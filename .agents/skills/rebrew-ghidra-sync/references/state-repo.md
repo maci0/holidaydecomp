@@ -1,8 +1,7 @@
 # Git-backed state repo and sibling overlays (`rebrew binsync`)
 
-Load this when the BinSync state dir is a shared git repo, or when borrowing
-names and prototypes from a related target's state dir. Plain
-`rebrew sync push / rebrew sync pull --state-dir` is in the SKILL.md.
+Use for shared Git BinSync state or borrowing a related target’s names and
+prototypes. See SKILL.md for `rebrew sync push / rebrew sync pull --state-dir`.
 
 ## Git-backed state repo (`rebrew binsync push/pull`)
 

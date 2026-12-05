@@ -1,12 +1,12 @@
 # Finding index
 
-These records link concrete questions to current source and tests. They are scoped findings; the [status tracker](../STATUS.md) remains authoritative for stored progress and per-function verdict counts.
+Scoped findings link questions to current source and tests. The [status tracker](../STATUS.md) owns stored progress and per-function verdict counts.
 
 ## Signed flag index
 
 **Observation:** DATEN's `2:0x2AC7` and `2:0x2ADE` setters use a signed byte index, reflected by `A0: ShortInt` in [DATEN.PAS](../src/main/DATEN.PAS). The index selects a byte in `MAP.Pad651A`; the setters then refresh state through `Proc2_2AF5`.
 
-The historical correction was from a mistaken zero-extension reading to `cbw`, which sign-extends AL. This establishes why Byte/Word are different candidates; it does not establish valid application index bounds or every callee's semantics.
+The historical correction was from a mistaken zero-extension reading to `cbw`, which sign-extends AL. This establishes why Byte/Word are different candidates; it does not prove valid application index bounds or every callee's semantics.
 
 ## Self and Sender
 
@@ -48,7 +48,7 @@ The original reference sites and Action contract do not prove an original array 
 No raw byte verdict is claimed. Whole-build ne-compare and the native recovery suite still show the same pre-existing failures as the clean tree.
 ## Overview gate index
 
-**Candidate:** 23:0x02e9 (HitTestOverviewControl) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+**Candidate:** 23:0x02e9 (HitTestOverviewControl) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not prove that the gate is byte-matched in the linked image.
 
 ## 2026-11-12 - segment 24 rectangle flag setter
 
@@ -135,79 +135,79 @@ relocation verdict is claimed.
 
 The nine existing no-ops are `5:0x3e3a`, `5:0x3e41`, `24:0x00b3`, `24:0x0116`, `24:0x0552`, `24:0x0725`, `24:0x191b`, `24:0x1922`, `24:0x1929`. They contain only frame entry/exit and far cleanup (8 bytes for 0116, 4 for the others). 3e41 has six physical bytes and a zero-filled instruction tail. No additional behavior belongs in those bodies; their empty source is retained. No new per-function verdict is assigned.
 
-For indirect-dispatch rows, the existing object model inserts an implicit Self argument; the native code pushes only the explicit arguments, loads a near table pointer from record +9, then calls its slot. The next action is to establish the table entry type and complete receiver extent without that extra argument. For direct-call rows, resolve the indicated call using NE fixups and bind its actual Pascal signature/provider before emitting it; the on-disk selector is a relocation-chain artifact, not provider identity. A known field offset alone does not establish allocation ownership.
+For indirect-dispatch rows, the existing object model inserts an implicit Self argument; the native code pushes only the explicit arguments, loads a near table pointer from record +9, then calls its slot. The next action is to establish the table entry type and complete receiver extent without that extra argument. For direct-call rows, resolve the indicated call using NE fixups and bind its actual Pascal signature/provider before emitting it; the on-disk selector is a relocation-chain artifact, not provider identity. A known field offset alone does not prove allocation ownership.
 
 | Native identity | Bytes | Initial analysis question |
 | Native identity | Bytes | Concrete blocker and next evidence |
 | --- | ---: | --- |
-| `5:0x01d4` | 77 | resolve `lcall 0x638, 0x1517`. Confirm callee signature and operand ownership. |
-| `5:0x0221` | 597 | Bind DS storage 0x6590, 0x6594, 0x6544; resolve `lcall 0x238, 0x56ac` and 21 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x0476` | 299 | Bind DS storage 0x6544, 0x6532, 0x6574; resolve `lcall 0x5e1, 0x123d` and 18 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x05a3` | 777 | Bind DS storage 0x6544, 0x657c, 0x658c; resolve `lcall 0x5ce, 0x56ac` and 27 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x08ac` | 59 | Bind DS storage 0x654a, 0x654c, 0x659c; resolve `lcall 0xfb4, 0x123d`. Confirm callee signature and operand ownership. |
-| `5:0x08e7` | 923 | Bind DS storage 0x654a, 0x654c, 0x6548; resolve `lcall 0xb39, 0x1e7` and 32 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x0c82` | 348 | Bind DS storage 0x6554, 0x6552, 0x6558; resolve `lcall 0xcc8, 0xf19` and 10 other call sites. Confirm callee signature and operand ownership. |
+| `5:0x01d4` | 77 | resolve `lcall 0x638, 0x1517`. Verify callee signature and operand ownership. |
+| `5:0x0221` | 597 | Bind DS storage 0x6590, 0x6594, 0x6544; resolve `lcall 0x238, 0x56ac` and 21 other call sites. Verify callee signature and operand ownership. |
+| `5:0x0476` | 299 | Bind DS storage 0x6544, 0x6532, 0x6574; resolve `lcall 0x5e1, 0x123d` and 18 other call sites. Verify callee signature and operand ownership. |
+| `5:0x05a3` | 777 | Bind DS storage 0x6544, 0x657c, 0x658c; resolve `lcall 0x5ce, 0x56ac` and 27 other call sites. Verify callee signature and operand ownership. |
+| `5:0x08ac` | 59 | Bind DS storage 0x654a, 0x654c, 0x659c; resolve `lcall 0xfb4, 0x123d`. Verify callee signature and operand ownership. |
+| `5:0x08e7` | 923 | Bind DS storage 0x654a, 0x654c, 0x6548; resolve `lcall 0xb39, 0x1e7` and 32 other call sites. Verify callee signature and operand ownership. |
+| `5:0x0c82` | 348 | Bind DS storage 0x6554, 0x6552, 0x6558; resolve `lcall 0xcc8, 0xf19` and 10 other call sites. Verify callee signature and operand ownership. |
 | `5:0x0dde` | 2065 | Explicit-argument dispatch ABI: `lcall es:[di + 0x30]`. Resolve near table entry and receiver layout. |
-| `5:0x15ef` | 798 | Bind DS storage 0x6544, 0x6596, 0x65a0; resolve `lcall 0x1690, 0x123d` and 33 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x190d` | 51 | Bind DS storage 0x6544; resolve `lcall 0x195a, 0x123d` and 1 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x1940` | 49 | Bind DS storage 0x662d, 0x6544, 0x656e; resolve `lcall 0x1a4e, 0x123d`. Confirm callee signature and operand ownership. |
-| `5:0x1973` | 516 | Bind DS storage 0x65ae, 0x65a2, 0x65a4; resolve `lcall 0x1ab2, 0x1d8c` and 17 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x1b77` | 214 | Bind DS storage 0x6599, 0x54bc, 0x658e; resolve `lcall 0x1ba2, 0x56ac` and 7 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x1c4d` | 134 | Bind DS storage 0x6599, 0x54fc, 0x6544; resolve `lcall 0, 0x2e3d` and 6 other call sites. Confirm callee signature and operand ownership. |
+| `5:0x15ef` | 798 | Bind DS storage 0x6544, 0x6596, 0x65a0; resolve `lcall 0x1690, 0x123d` and 33 other call sites. Verify callee signature and operand ownership. |
+| `5:0x190d` | 51 | Bind DS storage 0x6544; resolve `lcall 0x195a, 0x123d` and 1 other call sites. Verify callee signature and operand ownership. |
+| `5:0x1940` | 49 | Bind DS storage 0x662d, 0x6544, 0x656e; resolve `lcall 0x1a4e, 0x123d`. Verify callee signature and operand ownership. |
+| `5:0x1973` | 516 | Bind DS storage 0x65ae, 0x65a2, 0x65a4; resolve `lcall 0x1ab2, 0x1d8c` and 17 other call sites. Verify callee signature and operand ownership. |
+| `5:0x1b77` | 214 | Bind DS storage 0x6599, 0x54bc, 0x658e; resolve `lcall 0x1ba2, 0x56ac` and 7 other call sites. Verify callee signature and operand ownership. |
+| `5:0x1c4d` | 134 | Bind DS storage 0x6599, 0x54fc, 0x6544; resolve `lcall 0, 0x2e3d` and 6 other call sites. Verify callee signature and operand ownership. |
 | `5:0x1ce0` | 308 | Explicit-argument dispatch ABI: `lcall es:[di + 0x30]`. Resolve near table entry and receiver layout. |
 | `5:0x1e23` | 995 | Explicit-argument dispatch ABI: `lcall es:[di + 0x30]`. Resolve near table entry and receiver layout. |
-| `5:0x2208` | 565 | Bind DS storage 0x63, 0x65ae, 0x6599; resolve `lcall 0x2255, 0x56ac` and 19 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2449` | 168 | Bind DS storage 0x65b0, 0x65b2, 0x65b8; resolve `lcall 0x2470, 0x182` and 8 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x24f1` | 21 | Bind DS storage 0x65b2, 0x65b0; resolve `lcall 0x251c, 0x19c`. Confirm callee signature and operand ownership. |
-| `5:0x2506` | 238 | resolve `lcall 0x2531, 0xcb7` and 10 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x25f4` | 238 | resolve `lcall 0x261f, 0xcbe` and 10 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x26e4` | 540 | Bind DS storage 0x63, 0x65ae, 0x657c; resolve `lcall 0x28f7, 0x476` and 20 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2ad7` | 77 | resolve `lcall 0x2b99, 0x1517`. Confirm callee signature and operand ownership. |
-| `5:0x2b24` | 123 | resolve `lcall 0x2c12, 0x23d3`. Confirm callee signature and operand ownership. |
-| `5:0x2b9f` | 121 | resolve `lcall 0x2f04, 0x23d3`. Confirm callee signature and operand ownership. |
-| `5:0x2c18` | 74 | Bind DS storage 0x735a, 0x735e; resolve `lcall 0x2c42, 0x33d0` and 2 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2c62` | 261 | Bind DS storage 0x54bc, 0x65cc, 0x735a; resolve `lcall 0x3375, 0xe60` and 8 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2d67` | 357 | Bind DS storage 0x65d0, 0x6046, 0x65c0; resolve `lcall 0x2dcf, 0x2c62` and 13 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2ecc` | 130 | Bind DS storage 0x65d0, 0x54fc, 0x6042; resolve `lcall 0, 0xffff` and 6 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x2f4e` | 297 | Bind DS storage 0x65d0, 0x65c0, 0x6056; resolve `lcall 0x2fc5, 0x2c18` and 16 other call sites. Confirm callee signature and operand ownership. |
+| `5:0x2208` | 565 | Bind DS storage 0x63, 0x65ae, 0x6599; resolve `lcall 0x2255, 0x56ac` and 19 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2449` | 168 | Bind DS storage 0x65b0, 0x65b2, 0x65b8; resolve `lcall 0x2470, 0x182` and 8 other call sites. Verify callee signature and operand ownership. |
+| `5:0x24f1` | 21 | Bind DS storage 0x65b2, 0x65b0; resolve `lcall 0x251c, 0x19c`. Verify callee signature and operand ownership. |
+| `5:0x2506` | 238 | resolve `lcall 0x2531, 0xcb7` and 10 other call sites. Verify callee signature and operand ownership. |
+| `5:0x25f4` | 238 | resolve `lcall 0x261f, 0xcbe` and 10 other call sites. Verify callee signature and operand ownership. |
+| `5:0x26e4` | 540 | Bind DS storage 0x63, 0x65ae, 0x657c; resolve `lcall 0x28f7, 0x476` and 20 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2ad7` | 77 | resolve `lcall 0x2b99, 0x1517`. Verify callee signature and operand ownership. |
+| `5:0x2b24` | 123 | resolve `lcall 0x2c12, 0x23d3`. Verify callee signature and operand ownership. |
+| `5:0x2b9f` | 121 | resolve `lcall 0x2f04, 0x23d3`. Verify callee signature and operand ownership. |
+| `5:0x2c18` | 74 | Bind DS storage 0x735a, 0x735e; resolve `lcall 0x2c42, 0x33d0` and 2 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2c62` | 261 | Bind DS storage 0x54bc, 0x65cc, 0x735a; resolve `lcall 0x3375, 0xe60` and 8 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2d67` | 357 | Bind DS storage 0x65d0, 0x6046, 0x65c0; resolve `lcall 0x2dcf, 0x2c62` and 13 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2ecc` | 130 | Bind DS storage 0x65d0, 0x54fc, 0x6042; resolve `lcall 0, 0xffff` and 6 other call sites. Verify callee signature and operand ownership. |
+| `5:0x2f4e` | 297 | Bind DS storage 0x65d0, 0x65c0, 0x6056; resolve `lcall 0x2fc5, 0x2c18` and 16 other call sites. Verify callee signature and operand ownership. |
 | `5:0x3079` | 855 | Explicit-argument dispatch ABI: `lcall es:[di + 0x30]`. Resolve near table entry and receiver layout. |
-| `5:0x33d0` | 188 | Bind DS storage 0x65c4; resolve `lcall 0x33e8, 0x56ac` and 4 other call sites. Confirm callee signature and operand ownership. |
+| `5:0x33d0` | 188 | Bind DS storage 0x65c4; resolve `lcall 0x33e8, 0x56ac` and 4 other call sites. Verify callee signature and operand ownership. |
 | `5:0x34a2` | 332 | Explicit-argument dispatch ABI: `lcall es:[di + 0x30]`. Resolve near table entry and receiver layout. |
-| `5:0x35ee` | 36 | Bind DS storage 0x65c4, 0x65cc; resolve `lcall 0x3a17, 0x30b6` and 2 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x361f` | 729 | Bind DS storage 0x7356, 0x7358, 0x735a; resolve `lcall 0x3638, 0x182` and 38 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x38f8` | 84 | Bind DS storage 0x7358, 0x7356, 0x735c; resolve `lcall 0x3919, 0x19c` and 4 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x394c` | 284 | Bind DS storage 0x65c0, 0x6056, 0x65ba; resolve `lcall 0x3a2d, 0x56ce` and 13 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x3a68` | 276 | Bind DS storage 0x7c, 0x6fd6, 0x6f04; resolve `lcall 0x3b88, 0x3dad` and 11 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x3b7c` | 276 | Bind DS storage 0x7c, 0x6fd6, 0x6f04; resolve `lcall 0x3c9c, 0x3dad` and 11 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x3c90` | 33 | resolve `lcall 0x3cbd, 0x3d8d` and 1 other call sites; near ret 2 requires a byte-valued formal; current declaration has none. Confirm callee signature and operand ownership. |
-| `5:0x3cb1` | 116 | Bind DS storage 0x6058, 0x64bc, 0x64ba; resolve `lcall 0x3d99, 0x3d8d` and 5 other call sites. Confirm callee signature and operand ownership. |
-| `5:0x3d93` | 61 | Bind DS storage 0x65ba, 0x605c, 0x605a; resolve `lcall 0xffff, 0x39b3` and 1 other call sites. Confirm callee signature and operand ownership. |
+| `5:0x35ee` | 36 | Bind DS storage 0x65c4, 0x65cc; resolve `lcall 0x3a17, 0x30b6` and 2 other call sites. Verify callee signature and operand ownership. |
+| `5:0x361f` | 729 | Bind DS storage 0x7356, 0x7358, 0x735a; resolve `lcall 0x3638, 0x182` and 38 other call sites. Verify callee signature and operand ownership. |
+| `5:0x38f8` | 84 | Bind DS storage 0x7358, 0x7356, 0x735c; resolve `lcall 0x3919, 0x19c` and 4 other call sites. Verify callee signature and operand ownership. |
+| `5:0x394c` | 284 | Bind DS storage 0x65c0, 0x6056, 0x65ba; resolve `lcall 0x3a2d, 0x56ce` and 13 other call sites. Verify callee signature and operand ownership. |
+| `5:0x3a68` | 276 | Bind DS storage 0x7c, 0x6fd6, 0x6f04; resolve `lcall 0x3b88, 0x3dad` and 11 other call sites. Verify callee signature and operand ownership. |
+| `5:0x3b7c` | 276 | Bind DS storage 0x7c, 0x6fd6, 0x6f04; resolve `lcall 0x3c9c, 0x3dad` and 11 other call sites. Verify callee signature and operand ownership. |
+| `5:0x3c90` | 33 | resolve `lcall 0x3cbd, 0x3d8d` and 1 other call sites; near ret 2 requires a byte-valued formal; current declaration has none. Verify callee signature and operand ownership. |
+| `5:0x3cb1` | 116 | Bind DS storage 0x6058, 0x64bc, 0x64ba; resolve `lcall 0x3d99, 0x3d8d` and 5 other call sites. Verify callee signature and operand ownership. |
+| `5:0x3d93` | 61 | Bind DS storage 0x65ba, 0x605c, 0x605a; resolve `lcall 0xffff, 0x39b3` and 1 other call sites. Verify callee signature and operand ownership. |
 | `5:0x3dd0` | 106 | CS jump table at 3db0, selector DS:6056 minus 6. Recover all 16 case slots and fix near callee argument types (3c90 consumes two bytes despite its no-argument declaration). |
 | `24:0x0002` | 60 | Hidden constructor/destructor ABI (`lcall 0x47, 0x468`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x003e` | 15 | Hidden constructor/destructor ABI (`lcall 0x18a, 0x4b2`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x00ba` | 42 | Explicit-argument dispatch ABI: `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x00e4` | 50 | Explicit-argument dispatch ABI: `lcall [di + 0x18]`. Resolve near table entry and receiver layout. |
-| `24:0x011d` | 100 | resolve `lcall 0x1e8, 0xe60` and 4 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x011d` | 100 | resolve `lcall 0x1e8, 0xe60` and 4 other call sites. Verify callee signature and operand ownership. |
 | `24:0x0181` | 91 | Hidden constructor/destructor ABI (`lcall 0x279, 0x468`). Recover object allocation size, VMT and hidden arguments. |
-| `24:0x01dc` | 198 | resolve `lcall 0x4f9, 0xe60` and 9 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x01dc` | 198 | resolve `lcall 0x4f9, 0xe60` and 9 other call sites. Verify callee signature and operand ownership. |
 | `24:0x02a2` | 116 | Hidden constructor/destructor ABI (`lcall 0x2f7, 0x468`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x0316` | 135 | Hidden constructor/destructor ABI (`lcall 0x344, 0x468`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x039d` | 47 | Hidden constructor/destructor ABI (`lcall 0x57a, 0x4b2`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x0431` | 188 | Explicit-argument dispatch ABI: `lcall [di + 0x1c]`, `lcall [di + 8]`, `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
-| `24:0x04ed` | 101 | resolve `lcall 0x5e2, 0xe60` and 4 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x04ed` | 101 | resolve `lcall 0x5e2, 0xe60` and 4 other call sites. Verify callee signature and operand ownership. |
 | `24:0x0559` | 125 | Hidden constructor/destructor ABI (`lcall 0x74d, 0x468`). Recover object allocation size, VMT and hidden arguments. |
-| `24:0x05d6` | 144 | resolve `lcall 0x8d7, 0xe60` and 6 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x05d6` | 144 | resolve `lcall 0x8d7, 0xe60` and 6 other call sites. Verify callee signature and operand ownership. |
 | `24:0x0666` | 97 | Explicit-argument dispatch ABI: `lcall [di + 0x1c]`, `lcall [di + 8]`, `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x06c7` | 55 | Explicit-argument dispatch ABI: `lcall [di + 0x1c]`, `lcall [di + 8]`, `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x06fe` | 39 | Explicit-argument dispatch ABI: `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x072c` | 107 | Hidden constructor/destructor ABI (`lcall 0x85c, 0x468`). Recover object allocation size, VMT and hidden arguments. |
 | `24:0x07fa` | 65 | Explicit-argument dispatch ABI: `lcall [di + 0x1c]`, `lcall [di + 8]`, `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x083b` | 144 | Hidden constructor/destructor ABI (`lcall 0x8b4, 0x468`). Recover object allocation size, VMT and hidden arguments. |
-| `24:0x08cb` | 141 | resolve `lcall 0xaf8, 0xe60` and 6 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x08cb` | 141 | resolve `lcall 0xaf8, 0xe60` and 6 other call sites. Verify callee signature and operand ownership. |
 | `24:0x0958` | 64 | Explicit-argument dispatch ABI: `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 | `24:0x0998` | 83 | Explicit-argument dispatch ABI: `lcall [di + 0x14]`, `lcall [di + 8]`. Resolve near table entry and receiver layout. |
 | `24:0x09eb` | 257 | Hidden constructor/destructor ABI (`lcall 0xd65, 0x468`). Recover object allocation size, VMT and hidden arguments. |
-| `24:0x0aec` | 821 | resolve `lcall 0xffff, 0xe60` and 25 other call sites. Confirm callee signature and operand ownership. |
+| `24:0x0aec` | 821 | resolve `lcall 0xffff, 0xe60` and 25 other call sites. Verify callee signature and operand ownership. |
 | `24:0x0e21` | 239 | Explicit-argument dispatch ABI: `lcall [di + 0x1c]`, `lcall [di + 0x24]`. Resolve near table entry and receiver layout. |
 | `24:0x0f10` | 211 | Explicit-argument dispatch ABI: `lcall [di + 0x20]`. Resolve near table entry and receiver layout. |
 | `24:0x0fe3` | 973 | Explicit-argument dispatch ABI: `lcall [di + 0x14]`, `lcall [di + 8]`. Resolve near table entry and receiver layout. |
@@ -308,121 +308,121 @@ Concrete blocker: the current DataVal generator consumes the encoded view, so it
 
 ## DATEN wrapper 15D2 (2026-11-12)
 
-**Candidate:** `MAIN.0x000215D2`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x000215D2`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python tools/byte_match.py --target 2:0x15d2 --source .scratch/g01w15d2.PAS --tag g01w15d2 --call 'Run(0,0);'` compiles the probe. Its automatic closest match selects unrelated library code, so it is rejected as this procedure's measurement. Explicitly selecting the source wrapper in probe segment 0 instead finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python tools/byte_match.py --target 2:0x15d2 --source .scratch/g01w15d2.PAS --tag g01w15d2 --call 'Run(0,0);'` compiles the probe. Its automatic closest match selects unrelated library code, so it is rejected as this procedure's measurement. Explicitly selecting the source wrapper in probe segment 0 instead finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 169D (2026-11-12)
 
-**Candidate:** `MAIN.0x0002169D`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x0002169D`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 1715 (2026-11-12)
 
-**Candidate:** `MAIN.0x00021715`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x00021715`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0725` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 17F0 (2026-11-12)
 
-**Candidate:** `MAIN.0x000217F0`, 24 native bytes. Forwards its four argument bytes to the native empty `24:191B` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(8)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x000217F0`, 24 native bytes. Forwards its four argument bytes to the native empty `24:191B` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(8)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 1808 (2026-11-12)
 
-**Candidate:** `MAIN.0x00021808`, 24 native bytes. Forwards its four argument bytes to the native empty `24:1922` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(10)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x00021808`, 24 native bytes. Forwards its four argument bytes to the native empty `24:1922` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(10)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 1820 (2026-11-12)
 
-**Candidate:** `MAIN.0x00021820`, 24 native bytes. Forwards its four argument bytes to the native empty `24:1929` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x00021820`, 24 native bytes. Forwards its four argument bytes to the native empty `24:1929` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## DATEN wrapper 1919 (2026-11-12)
 
-**Candidate:** `MAIN.0x00021919`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0552` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Both exact providers are established by walking the segment-word chain of the original atype-2 records, including tails after direct call heads. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
+**Candidate:** `MAIN.0x00021919`, 24 native bytes. Forwards its four argument bytes to the native empty `24:0552` (reviewed complete seven-byte body, far return popping four), then calls `20:30B6(9)` (reviewed complete 143-byte sound body). Walking original atype-2 segment-word chains, including tails after direct call heads, establishes both exact providers. Existing two-Word declarations preserve the forwarded high/low words; no other unit is changed.
 
-`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: recover a source spelling preserving the pointer load while retaining the shared callee signature.
+`uv run --frozen python .scratch/wrapper-batch-fast.py` compiles the probe through byte_match.compile_probe with the configured `-$S-`, and explicitly selects the unique complete source wrapper in probe segment 0. This finds a complete 25-byte, nine-instruction body, F1 0.7368 against ten native instructions. It forwards the same words with two stack pushes instead of native LES/PUSH ES/PUSH DI; this is a codegen gap, not a byte match. The call identities and sound constant are preserved. Whole build and byte-match tool tests pass; reference/profile as above. Next: preserve the pointer load and shared callee signature in source.
 
 ## Route dummy form keyboard input (2026-11-12)
 
 **Candidate:** `MAIN.0x00003D0C`. Both call providers are established by native NE chains: 13:198A is TSchlussform.FormKeyDown (reviewed 17-byte body, far return popping 14); 0:3938 is THintergrund.FormKeyDown (reviewed complete 127-byte body). Route Sender, Key and Shift according to the Visible byte at receiver+29. P6EEE is a four-byte view inside MAP.Pad1751; no new storage is allocated.
 
-Probe `g01dummy-s1-forms`: 30/30 instructions, 72-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 31, 32, 36, 37, 38, 39, 59, 60, 64, 65, 66, 67]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01dummy-s1-forms`: 30/30 instructions, 72-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 31, 32, 36, 37, 38, 39, 59, 60, 64, 65, 66, 67]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover indexed grid reader (2026-11-12)
 
 **Candidate:** `MAIN.0x00003D54`. Signed coordinate guards use A2 then A1; row stride is 251, and the pointer index scales by four at native 551C. All four reviewed call sites (18:2095, 19:01EC, 19:029A, 19:12B7) push selector zero. The one-entry view is backed by MAP.MapTile1 itself; it allocates nothing and does not assert a larger pointer-table extent.
 
-Probe `g01grid-s0-forms`: 25/25 instructions, 74-byte body, 46-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [46, 47]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01grid-s0-forms`: 25/25 instructions, 74-byte body, 46-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [46, 47]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Save and disable control states (2026-11-12)
 
 **Candidate:** `MAIN.0x00022970`. Save Enabled bytes for indices 0..16 except 10/11, and disable all except the supplied signed byte index. The 17-pointer view starts 18 bytes into the existing 96-byte MAP.Pad645A BSS span. The VCL Enabled setter identity was checked against its complete native 42-byte body in the control-state restore finding.
 
-Probe `g01disable-s0-forms`: 34/34 instructions, 92-byte body, 36-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [36, 37, 50, 51, 73, 74, 78, 79, 80, 81]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01disable-s0-forms`: 34/34 instructions, 92-byte body, 36-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [36, 37, 50, 51, 73, 74, 78, 79, 80, 81]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover buffer record initialization (2026-11-12)
 
 **Candidate:** `MAIN.0x00023006`. The native 3AB4 allocation pushes 0854 and stores the returned far pointer at 6536; 0854 equals 41 records of stride 52. The view writes LongInts at offsets 0,14,2C,30, leaving the opaque byte regions alone. A3 supplies offset 14, A1 supplies 2C, and PLong2(@A6)^ preserves the contiguous native low/high formal words at bp+6/bp+8. The full 22-byte cleanup and unused A2/A4 slots are retained.
 
-Probe `g01record-s1-forms`: 38/38 instructions, 112-byte body, 12-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [12, 13, 42, 43, 69, 70, 96, 97]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01record-s1-forms`: 38/38 instructions, 112-byte body, 12-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [12, 13, 42, 43, 69, 70, 96, 97]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Release the record buffer (2026-11-12)
 
 **Candidate:** `MAIN.0x00023E75`. The exact NE chain provider is runtime 33:019C. Its reviewed frame reads size at bp+6 and pointer words at bp+8/bp+A, calls the memory manager and returns far popping six bytes. FreeMem releases the pointer stored at 6536 with size 0854, without clearing the native slot.
 
-Probe `g01free-s1-forms`: 8/8 instructions, 21-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 9, 10, 15, 16, 17, 18]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01free-s1-forms`: 8/8 instructions, 21-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 9, 10, 15, 16, 17, 18]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Read record buffer state (2026-11-12)
 
 **Candidate:** `MAIN.0x00023E8A`. The four atype-2 call chains name runtime 33:0CB7. The reviewed shared body selects DOS read (AH=3F), uses file record size, accepts optional result pointer, writes InOutRes on errors, and returns far popping 14. BlockRead transfers 0854 bytes through pointer 6536, then 4/2/4 bytes at 653A/653E/6540. Local I-minus preserves the native unchecked-call sequence and is restored afterward.
 
-Probe `g01statein-s1-forms`: 48/48 instructions, 93-byte body, 10-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 32, 33, 43, 44, 45, 46, 53, 54, 64, 65, 66, 67, 74, 75, 85, 86, 87, 88]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01statein-s1-forms`: 48/48 instructions, 93-byte body, 10-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 32, 33, 43, 44, 45, 46, 53, 54, 64, 65, 66, 67, 74, 75, 85, 86, 87, 88]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Write record buffer state (2026-11-12)
 
 **Candidate:** `MAIN.0x00023EE7`. The four atype-2 chains name runtime 33:0CBE, selecting DOS write (AH=40) in the reviewed shared BlockRead/BlockWrite implementation. Transfer 0854 bytes through pointer 6536, then 4/2/4 bytes at 653A/653E/6540 with local I-minus restored afterward. The native physical extent is 92 bytes; the final retf immediate is completed by one mapped zero byte, and comparison covers all 93 bytes.
 
-Probe `g01stateout-direct-forms`: 48/48 instructions, 93-byte mapped body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 32, 33, 43, 44, 45, 46, 53, 54, 64, 65, 66, 67, 74, 75, 85, 86, 87, 88]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01stateout-direct-forms`: 48/48 instructions, 93-byte mapped body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 32, 33, 43, 44, 45, 46, 53, 54, 64, 65, 66, 67, 74, 75, 85, 86, 87, 88]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover the screen forwarder (2026-11-12)
 
 **Candidate:** `MAIN.0x000226EA`. Native atype-2 chains bind the call to 4:067C. Its complete 27-byte body forwards its four-byte parameter to C8B and 1413, then returns far popping four. The address expression @MAP.P6532^ preserves the native LES/PUSH ES/PUSH DI sequence while retaining the existing Pointer formal.
 
-Probe `g01ptrval-direct-forms`: 8/8 instructions, 16-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 10, 11, 12, 13]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01ptrval-direct-forms`: 8/8 instructions, 16-byte body, 5-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 10, 11, 12, 13]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Release the three screen buffers (2026-11-12)
 
 **Candidate:** `MAIN.0x00020765`. Native chains bind all three calls to runtime 33:019C, reviewed as the six-byte pointer/size memory-release ABI. The native 064A allocator establishes slots 6502/64B0/64B4 and byte counts C8/A8/7E. The source uses four-byte views entirely inside MAP.Pad64F6 and MAP.Pad645A; no additional storage is allocated.
 
-Probe `g01free3-direct-forms`: native 52-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 9, 10, 15, 16, 17, 18, 21, 22, 25, 26, 31, 32, 33, 34, 37, 38, 41, 42, 46, 47, 48, 49]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01free3-direct-forms`: native 52-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [5, 6, 9, 10, 15, 16, 17, 18, 21, 22, 25, 26, 31, 32, 33, 34, 37, 38, 41, 42, 46, 47, 48, 49]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover the long threshold chance test (2026-11-12)
 
 **Candidate:** `MAIN.0x00003D9E`. The native provider 33:1D8C is the Word-range Random helper: its complete body multiplies the generated random value by the caller range and returns a Word popping two bytes. The caller increments Random(65000), zero-extends it, compares against a signed LongInt, and returns Boolean in AL. Preserve the native ten-byte frame with eight reserved local bytes. The prior two-Word procedure declaration is corrected to a LongInt Boolean function without changing the four-byte argument footprint.
 
-Probe `g01chance-direct-forms`: 17/17 instructions, 43-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [8, 9, 10, 11]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01chance-direct-forms`: 17/17 instructions, 43-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [8, 9, 10, 11]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover guarded cell lookup (2026-11-12)
 
 **Candidate:** `MAIN.0x00003E51`. The original chain binds the one call to 6:1FDB. Its complete 178-byte body returns Byte in AL with four-byte cleanup and signed coordinate guards; its existing Pascal declaration is SmallInt,SmallInt to Byte. This wrapper returns Word, zero-extends AL and returns zero outside coordinates 1..249. The prior procedure declaration is corrected to a Word function with signed coordinate parameters.
 
-Probe `g01gridcall-direct-forms`: 20/20 instructions, 60-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [37, 38, 39, 40]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01gridcall-direct-forms`: 20/20 instructions, 60-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [37, 38, 39, 40]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Release graphic and hide form (2026-11-12)
 
 **Candidate:** `MAIN.0x00003CEC`. The native chains bind System.TObject.Free at 33:20C4 and the VCL hide wrapper at 30:56CE. The complete Free body checks nil, dispatches the virtual destructor with flag one and returns far popping four; its complete bytes also occur in the stock probe. Free the TObject field at receiver+180 (the object created in the existing 3C01 body), then hide the receiver. The var formal preserves its native four-byte self address; the local packed record is a view, not storage.
 
-Probe `g01release-direct-forms`: 13/13 instructions, 32-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [14, 15, 16, 17, 24, 25, 26, 27]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01release-direct-forms`: 13/13 instructions, 32-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [14, 15, 16, 17, 24, 25, 26, 27]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Stock WinProcs GlobalAllocPtr (2026-11-12)
 
-**Library origin:** native `MAIN.0x00003F59`, 34 physical bytes / 34 complete mapped bytes. The original relocations identify KERNEL ordinals [15, 18], in addition to the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalAllocPtr API.
+**Library origin:** native `MAIN.0x00003F59`, 34 physical bytes / 34 complete mapped bytes. The original relocations identify KERNEL ordinals [15, 18], besides the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalAllocPtr API.
 
 `uv run --frozen rebrew build delphi build/bmatch-src/g01memlib-direct/BMATCHP.DPR --output build/MEMLIB.EXE --map build/MEMLIB.MAP --work-dir build/dcc-memlib-map --dcc-args='-$S-'` produced a fresh executable and same-invocation segment map. Its SHA-256 is `475babf807829c6d0aee48b9c1a699c5957a562ec77e15cc80295f891dd9043d`. The map places WinProcs at zero-based segment 0 offset 10B4, length 75 hex; the full corresponding helper at 10B4 matches every native byte outside its explicitly resolved far-call operands. The three helpers occupy the whole 117-byte WinProcs contribution. The reference hash is recorded above; stock units are unmodified.
 
@@ -430,7 +430,7 @@ Retired the incorrect empty project-source binding through `rebrew source bindin
 
 ## Stock WinProcs GlobalReAllocPtr (2026-11-12)
 
-**Library origin:** native `MAIN.0x00003F7B`, 49 physical bytes / 49 complete mapped bytes. The original relocations identify KERNEL ordinals [21, 19, 16, 18], in addition to the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalReAllocPtr API.
+**Library origin:** native `MAIN.0x00003F7B`, 49 physical bytes / 49 complete mapped bytes. The original relocations identify KERNEL ordinals [21, 19, 16, 18], besides the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalReAllocPtr API.
 
 `uv run --frozen rebrew build delphi build/bmatch-src/g01memlib-direct/BMATCHP.DPR --output build/MEMLIB.EXE --map build/MEMLIB.MAP --work-dir build/dcc-memlib-map --dcc-args='-$S-'` produced a fresh executable and same-invocation segment map. Its SHA-256 is `475babf807829c6d0aee48b9c1a699c5957a562ec77e15cc80295f891dd9043d`. The map places WinProcs at zero-based segment 0 offset 10B4, length 75 hex; the full corresponding helper at 10D6 matches every native byte outside its explicitly resolved far-call operands. The three helpers occupy the whole 117-byte WinProcs contribution. The reference hash is recorded above; stock units are unmodified.
 
@@ -438,7 +438,7 @@ Retired the incorrect empty project-source binding through `rebrew source bindin
 
 ## Stock WinProcs GlobalFreePtr (2026-11-12)
 
-**Library origin:** native `MAIN.0x00003FAC`, 33 physical bytes / 34 complete mapped bytes. The original relocations identify KERNEL ordinals [21, 19, 17], in addition to the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalFreePtr API.
+**Library origin:** native `MAIN.0x00003FAC`, 33 physical bytes / 34 complete mapped bytes. The original relocations identify KERNEL ordinals [21, 19, 17], besides the System stack-check helper at 33:0444. These are the memory-helper imports and argument order emitted by the stock GlobalFreePtr API.
 
 `uv run --frozen rebrew build delphi build/bmatch-src/g01memlib-direct/BMATCHP.DPR --output build/MEMLIB.EXE --map build/MEMLIB.MAP --work-dir build/dcc-memlib-map --dcc-args='-$S-'` produced a fresh executable and same-invocation segment map. Its SHA-256 is `475babf807829c6d0aee48b9c1a699c5957a562ec77e15cc80295f891dd9043d`. The map places WinProcs at zero-based segment 0 offset 10B4, length 75 hex; the full corresponding helper at 1107 matches every native byte outside its explicitly resolved far-call operands. The three helpers occupy the whole 117-byte WinProcs contribution. The reference hash is recorded above; stock units are unmodified.
 
@@ -448,73 +448,73 @@ Retired the incorrect empty project-source binding through `rebrew source bindin
 
 **Candidate:** `MAIN.0x00022A0C`. The two native guards test a Byte at P65FC+1E6 and the Visible field of the receiver at 6EEE. The packed state record is only a view ending at the observed byte, not a claimed allocation size. Restore Enabled for control indices 0..16 except 10/11 through the existing pointer-table view in MAP.Pad645A. The native atype-2 chain selects the reviewed VCL Enabled setter 29:1CB8, whose complete bytes match the stock probe as documented above.
 
-Probe `g01enable-direct-forms`: 78-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [6, 7, 18, 19, 61, 62, 66, 67, 68, 69]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01enable-direct-forms`: 78-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [6, 7, 18, 19, 61, 62, 66, 67, 68, 69]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Advance animation timer on keyboard input (2026-11-12)
 
 **Candidate:** `MAIN.0x00003938`. The complete native setter at 27:125E takes a Word, compares/stores receiver+1C and calls UpdateTimer. The stock probe binds its TTimer.Interval setter to the matching complete 33-byte body; it is not the Boolean Enabled setter. Timer1 is the third component pointer at self+184, and its inherited Tag is LongInt at +C. Set Interval to one, advance tag 459 to 460, and advance tag 19A to 1A4 with Interval one.
 
-Probe `g01timer-direct-forms`: 36/36 instructions, 127-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [16, 17, 18, 19, 99, 100, 101, 102]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01timer-direct-forms`: 36/36 instructions, 127-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [16, 17, 18, 19, 99, 100, 101, 102]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Advance animation timer on panel input (2026-11-12)
 
 **Candidate:** `MAIN.0x000039B7`. At tag 459 set Timer1.Interval to one and tag 460; independently, at tag 19A set Interval one and tag 1A4. Other tags leave the interval untouched. The complete 27:125E setter and its Word interval field at +1C are verified against the compiler library. Sender remains unused and the native eight-byte cleanup is preserved.
 
-Probe `g01timer-direct-forms`: 36/36 instructions, 127-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [39, 40, 41, 42, 99, 100, 101, 102]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01timer-direct-forms`: 36/36 instructions, 127-byte body; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [39, 40, 41, 42, 99, 100, 101, 102]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Recover aggregate record addition (2026-11-12)
 
 **Candidate:** `MAIN.0x00022225`. Two 204-byte TBoard2 values are copied into the native 410-byte frame. Add all 51 LongInt cells, using unsigned Byte I for cells and ShortInt J for rows/tail. The compiler leaves the hidden result-buffer address at bp+E while retf 8 cleans only the two record arguments. The native copy helper 33:148C reads source/destination far pointers and a Word count, copies forward with REP MOVSB, restores DS and returns far popping ten. The probe call resolves to a helper whose full 24 bytes are identical. No guessed caller-frame casts or extra parameters are used.
 
-Probe `g01boardadd-final-direct-forms`: 148/148 instructions, 433-byte body, 425-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [425, 426, 427, 428]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01boardadd-final-direct-forms`: 148/148 instructions, 433-byte body, 425-byte prefix; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [425, 426, 427, 428]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Set the tile state and refresh views (2026-11-12)
 
 **Candidate:** `MAIN.0x000211CD`. Write 24 hex into MapTileMid[row,column], then write the low byte of Random(Word at Sel10Board+240) into G5510. The packed upper-bound view ends at the observed Word and asserts no allocation size. The native chains select runtime Random at 33:1D8C, DARSTELL 10:21F9 and UEBERMAP 23:1624; their complete bodies and cleanup widths were reviewed. The third Word argument remains unused but is retained for six-byte cleanup. Both redraw calls receive row,column,1,1; the overview receiver is the existing G723A pointer.
 
-Probe `g01tile11cd-direct-forms`: 98-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [13, 14, 25, 26, 33, 34, 35, 36, 49, 50, 69, 70, 71, 72, 85, 86, 90, 91, 92, 93]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01tile11cd-direct-forms`: 98-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [13, 14, 25, 26, 33, 34, 35, 36, 49, 50, 69, 70, 71, 72, 85, 86, 90, 91, 92, 93]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Clear the tile state and refresh views (2026-11-12)
 
 **Candidate:** `MAIN.0x0002122F`. Write FF into MapTileMid[row,column], retain the native Random(1) call (which consumes random state despite producing zero), store its low byte into G5510, and clear G5514. The atype-2 chains identify 10:21F9 and 23:1564; the alternate same-offset candidates have incompatible cleanup and are rejected. Preserve both redraw argument groups and the G723A receiver address expression.
 
-Probe `g01tile122f-direct-forms`: 111-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [13, 14, 26, 27, 28, 29, 42, 43, 61, 62, 82, 83, 84, 85, 98, 99, 103, 104, 105, 106]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01tile122f-direct-forms`: 111-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [13, 14, 26, 27, 28, 29, 42, 43, 61, 62, 82, 83, 84, 85, 98, 99, 103, 104, 105, 106]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Restore the application and control group (2026-11-12)
 
 **Candidate:** `MAIN.0x00022A5A`. Preserve both modal guards, then call canonical Forms.Application.Restore and ProcessMessages before raising control indices 0..16 except 10/11 and raising index 13 once more. The complete stock VCL bodies at 30:697E (127 bytes), 30:6D18 (23 bytes), and 29:201C (22 bytes) were compared against the actual probe call targets, excluding their globals/far operands; all other bytes agree. Application is the stock Forms singleton, independent of the control-table BSS view.
 
-Probe `g01restore-direct-forms`: 109-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [6, 7, 18, 19, 29, 30, 34, 35, 36, 37, 40, 41, 45, 46, 47, 48, 81, 82, 86, 87, 88, 89, 98, 99, 103, 104, 105, 106]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01restore-direct-forms`: 109-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [6, 7, 18, 19, 29, 30, 34, 35, 36, 37, 40, 41, 45, 46, 47, 48, 81, 82, 86, 87, 88, 89, 98, 99, 103, 104, 105, 106]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Draw text beside the control (2026-11-12)
 
 **Candidate:** `MAIN.0x0002152D`. Forward the receiver and record to native SEG24 0116, then draw through GFX 6:23D3. Both complete callee bodies were read: the base returns far popping eight, while the renderer copies a short-string value into its frame and returns far popping twenty. The source formal is corrected from four raw words to Pointer plus var, retaining eight argument bytes; no reconstructed caller currently names this function. A packed two-Word view of the receiver and Seg/Ofs of the var argument preserve the existing four-Word foreign interface without changing it. Record fields and signed division by two come from the native code; no initialized data is inferred.
 
-Probe `g01draw152d-words-forms`: 69-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 61, 62, 63, 64]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw152d-words-forms`: 69-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 61, 62, 63, 64]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Draw text below the control (2026-11-12)
 
 **Candidate:** `MAIN.0x00021572`. Forward the receiver and record to native SEG24 05D6, then draw through GFX 6:23D3. Both complete callee bodies were read: the base returns far popping eight, while the renderer copies a short-string value into its frame and returns far popping twenty. The source formal is corrected from four raw words to Pointer plus var, retaining eight argument bytes; no reconstructed caller currently names this function. A packed two-Word view of the receiver and Seg/Ofs of the var argument preserve the existing four-Word foreign interface without changing it. Record fields and signed division by two come from the native code; no initialized data is inferred.
 
-Probe `g01draw1572-words-forms`: 96-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 88, 89, 90, 91]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw1572-words-forms`: 96-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 88, 89, 90, 91]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Draw alternate text below the control (2026-11-12)
 
 **Candidate:** `MAIN.0x000216B5`. Forward the receiver and record to native SEG24 05D6, then draw through GFX 6:23D3. Both complete callee bodies were read: the base returns far popping eight, while the renderer copies a short-string value into its frame and returns far popping twenty. The source formal is corrected from four raw words to Pointer plus var, retaining eight argument bytes; no reconstructed caller currently names this function. A packed two-Word view of the receiver and Seg/Ofs of the var argument preserve the existing four-Word foreign interface without changing it. Record fields and signed division by two come from the native code; no initialized data is inferred.
 
-Probe `g01draw16b5-words-forms`: 96-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 88, 89, 90, 91]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw16b5-words-forms`: 96-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 88, 89, 90, 91]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Draw the selected control caption (2026-11-12)
 
 **Candidate:** `MAIN.0x000215EA`. Forward the receiver and record to native SEG24 05D6, then draw through GFX 6:23D3. Both complete callee bodies were read: the base returns far popping eight, while the renderer copies a short-string value into its frame and returns far popping twenty. The source formal is corrected from four raw words to Pointer plus var, retaining eight argument bytes; no reconstructed caller currently names this function. A packed two-Word view of the receiver and Seg/Ofs of the var argument preserve the existing four-Word foreign interface without changing it. Record fields and signed division by two come from the native code; no initialized data is inferred.
 
-Probe `g01draw15ea-words-forms`: 179-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 96, 97, 98, 99, 171, 172, 173, 174]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw15ea-words-forms`: 179-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 96, 97, 98, 99, 171, 172, 173, 174]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Draw the pressed control caption (2026-11-12)
 
 **Candidate:** `MAIN.0x00021432`. Forward the receiver and record to native SEG24 08CB, then draw through GFX 6:23D3. Both complete callee bodies were read: the base returns far popping eight, while the renderer copies a short-string value into its frame and returns far popping twenty. The source formal is corrected from four raw words to Pointer plus var, retaining eight argument bytes; no reconstructed caller currently names this function. A packed two-Word view of the receiver and Seg/Ofs of the var argument preserve the existing four-Word foreign interface without changing it. Record fields and signed division by two come from the native code; no initialized data is inferred.
 
-Probe `g01draw1432-words-forms`: 143-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 79, 80, 81, 82, 135, 136, 137, 138]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw1432-words-forms`: 143-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [15, 16, 17, 18, 79, 80, 81, 82, 135, 136, 137, 138]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Write control geometry and flags (2026-11-12)
 
@@ -526,19 +526,19 @@ The unique source probe at segment 0 offset 003A in `g01writewindows-direct-form
 
 **Candidate:** `MAIN.0x0002172F`. The native chain binds 24:19C0 (complete 23-byte forwarder, retf 8), runtime 33:15E7 short-string assignment (complete 36-byte helper), runtime 33:1716 Insert (complete 95-byte helper, retf 12), and GFX 6:23D3. Copy the record string to a local string, insert the code literal vertical bar at byte-index plus one, then render it; otherwise render the original field. Both complete runtime bodies were read directly because inventory discovery does not list their assembly-only entries. The two-byte code literal was checked as 01 7C in the actual probe; its code offset is excluded separately from far-call operands. The Pointer-plus-var signature retains eight argument bytes and has no reconstructed source callers.
 
-Probe `g01draw172f-insert-forms`: 193-byte body, all native instructions; complete bytes agree except explicitly excluded the code-literal address and far-call operands at body offsets [16, 17, 18, 19, 46, 47, 48, 49, 51, 52, 77, 78, 79, 80, 130, 131, 132, 133, 185, 186, 187, 188]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01draw172f-insert-forms`: 193-byte body, all native instructions; complete bytes agree except explicitly excluded the code-literal address and far-call operands at body offsets [16, 17, 18, 19, 46, 47, 48, 49, 51, 52, 77, 78, 79, 80, 130, 131, 132, 133, 185, 186, 187, 188]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Initialize screen buffers and control pointers (2026-11-12)
 
 **Candidate:** `MAIN.0x0002064A`. Allocate buffers of C8, A8 and 7E bytes, call the existing configuration and form initializers, then copy the seventeen native table entries (two nil entries at indices 10/11). All source views reuse MAP storage: 7342 is TileAnchorB+FC, and the four-byte 6FB4 pointer view covers the declared Word plus its adjacent two-byte Pad1822; it claims no new allocation or storage owner. The near 2:000E and far 2:0414 callee tails have no argument cleanup, matching their declarations. The allocation helper 33:0182 reads its Word size, invokes the allocator and returns DX:AX popping two. Every masked global displacement is checked for its relative difference, including the two words of each pointer.
 
-Probe `g01initcontrols-direct-forms`: 283-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and near/far-call operands at body offsets [7, 8, 9, 10, 12, 13, 16, 17, 22, 23, 24, 25, 27, 28, 31, 32, 36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 51, 52, 53, 54, 56, 57, 60, 61, 63, 64, 67, 68, 70, 71, 74, 75, 77, 78, 81, 82, 84, 85, 88, 89, 91, 92, 95, 96, 98, 99, 102, 103, 105, 106, 109, 110, 112, 113, 116, 117, 119, 120, 123, 124, 126, 127, 130, 131, 133, 134, 137, 138, 140, 141, 144, 145, 147, 148, 151, 152, 154, 155, 158, 159, 161, 162, 165, 166, 168, 169, 172, 173, 175, 176, 179, 180, 182, 183, 186, 187, 189, 190, 193, 194, 198, 199, 201, 202, 206, 207, 209, 210, 212, 213, 216, 217, 219, 220, 223, 224, 226, 227, 230, 231, 233, 234, 237, 238, 240, 241, 244, 245, 247, 248, 251, 252, 254, 255, 258, 259, 261, 262, 265, 266, 268, 269, 272, 273, 275, 276, 279, 280]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01initcontrols-direct-forms`: 283-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and near/far-call operands at body offsets [7, 8, 9, 10, 12, 13, 16, 17, 22, 23, 24, 25, 27, 28, 31, 32, 36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 51, 52, 53, 54, 56, 57, 60, 61, 63, 64, 67, 68, 70, 71, 74, 75, 77, 78, 81, 82, 84, 85, 88, 89, 91, 92, 95, 96, 98, 99, 102, 103, 105, 106, 109, 110, 112, 113, 116, 117, 119, 120, 123, 124, 126, 127, 130, 131, 133, 134, 137, 138, 140, 141, 144, 145, 147, 148, 151, 152, 154, 155, 158, 159, 161, 162, 165, 166, 168, 169, 172, 173, 175, 176, 179, 180, 182, 183, 186, 187, 189, 190, 193, 194, 198, 199, 201, 202, 206, 207, 209, 210, 212, 213, 216, 217, 219, 220, 223, 224, 226, 227, 230, 231, 233, 234, 237, 238, 240, 241, 244, 245, 247, 248, 251, 252, 254, 255, 258, 259, 261, 262, 265, 266, 268, 269, 272, 273, 275, 276, 279, 280]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Load the fixed-width record table (2026-11-12)
 
 **Candidate:** `MAIN.0x000236F8`. Accept a value short string (the same four-byte caller address footprint), assign and reset a text file, read exactly 41 lines, and Halt(0) on premature EOF as the native does. Parse twelve ten-character signed integers per line using StrToInt(Copy(S,1,10)), deleting each consumed field. Write offsets 00 through 2C of each existing 52-byte record; leave 30 untouched. Preserve the 402-hex frame including the copied parameter, file, ShortInt index, line and compiler Copy temporary. The actual probe parser target has the complete 81 native bytes of SysUtils 32:0795 outside its call operands. An I/O-check-enabled negative control emitted 20 extra bytes/four check calls; disabled checks recover all 943 native bytes outside relocated operands. No new storage or file-format assumptions are introduced.
 
-Probe `g01loadrecords-io-off-forms`: 943-byte body, 354/354 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [40, 41, 42, 43, 51, 52, 53, 54, 73, 74, 75, 76, 97, 98, 99, 100, 102, 103, 104, 105, 111, 112, 113, 114, 132, 133, 134, 135, 137, 138, 139, 140, 155, 156, 177, 178, 179, 180, 198, 199, 200, 201, 203, 204, 205, 206, 221, 222, 244, 245, 246, 247, 265, 266, 267, 268, 270, 271, 272, 273, 288, 289, 311, 312, 313, 314, 332, 333, 334, 335, 337, 338, 339, 340, 355, 356, 378, 379, 380, 381, 399, 400, 401, 402, 404, 405, 406, 407, 422, 423, 445, 446, 447, 448, 466, 467, 468, 469, 471, 472, 473, 474, 489, 490, 512, 513, 514, 515, 533, 534, 535, 536, 538, 539, 540, 541, 556, 557, 579, 580, 581, 582, 600, 601, 602, 603, 605, 606, 607, 608, 623, 624, 646, 647, 648, 649, 667, 668, 669, 670, 672, 673, 674, 675, 690, 691, 713, 714, 715, 716, 734, 735, 736, 737, 739, 740, 741, 742, 757, 758, 780, 781, 782, 783, 801, 802, 803, 804, 806, 807, 808, 809, 824, 825, 847, 848, 849, 850, 868, 869, 870, 871, 873, 874, 875, 876, 891, 892, 914, 915, 916, 917, 935, 936, 937, 938]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01loadrecords-io-off-forms`: 943-byte body, 354/354 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [40, 41, 42, 43, 51, 52, 53, 54, 73, 74, 75, 76, 97, 98, 99, 100, 102, 103, 104, 105, 111, 112, 113, 114, 132, 133, 134, 135, 137, 138, 139, 140, 155, 156, 177, 178, 179, 180, 198, 199, 200, 201, 203, 204, 205, 206, 221, 222, 244, 245, 246, 247, 265, 266, 267, 268, 270, 271, 272, 273, 288, 289, 311, 312, 313, 314, 332, 333, 334, 335, 337, 338, 339, 340, 355, 356, 378, 379, 380, 381, 399, 400, 401, 402, 404, 405, 406, 407, 422, 423, 445, 446, 447, 448, 466, 467, 468, 469, 471, 472, 473, 474, 489, 490, 512, 513, 514, 515, 533, 534, 535, 536, 538, 539, 540, 541, 556, 557, 579, 580, 581, 582, 600, 601, 602, 603, 605, 606, 607, 608, 623, 624, 646, 647, 648, 649, 667, 668, 669, 670, 672, 673, 674, 675, 690, 691, 713, 714, 715, 716, 734, 735, 736, 737, 739, 740, 741, 742, 757, 758, 780, 781, 782, 783, 801, 802, 803, 804, 806, 807, 808, 809, 824, 825, 847, 848, 849, 850, 868, 869, 870, 871, 873, 874, 875, 876, 891, 892, 914, 915, 916, 917, 935, 936, 937, 938]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Switch building modes (2026-11-12)
 
@@ -550,13 +550,13 @@ Probe `g01switchbuild-direct-forms`, segment 0 offset 0056: native 100 bytes/35 
 
 **Candidate:** `MAIN.0x00023AB4`. Clear the event counter G653A, allocate 854 hex bytes at the existing 6536 buffer cell, then read 41 rows of twelve ten-character signed integers from the native path expression G4DE2 plus the code literal ereignis.dat. This reuses the buffer extent and parsing established for 36F8; field 30 stays untouched. G4DE2 is used only as a read-only short-string address view, matching the native concat input; no allocation extent or new owner is claimed. The exact thirteen code-literal bytes (0C plus ereignis.dat) are checked in the probe, and all DS displacement differences are checked independently of that literal address. The 302-hex frame, no-argument return, disabled I/O checks and premature-EOF Halt(0) behavior are retained.
 
-Probe `g01initrecords-raw-forms`: 961-byte body, 357/357 instructions; complete bytes agree except explicitly excluded absolute global displacements, the code-literal address and far-call operands at body offsets [7, 8, 10, 11, 16, 17, 18, 19, 21, 22, 25, 26, 40, 41, 45, 46, 47, 48, 50, 51, 55, 56, 57, 58, 60, 61, 62, 63, 71, 72, 73, 74, 93, 94, 95, 96, 117, 118, 119, 120, 122, 123, 124, 125, 131, 132, 133, 134, 152, 153, 154, 155, 157, 158, 159, 160, 175, 176, 197, 198, 199, 200, 218, 219, 220, 221, 223, 224, 225, 226, 241, 242, 264, 265, 266, 267, 285, 286, 287, 288, 290, 291, 292, 293, 308, 309, 331, 332, 333, 334, 352, 353, 354, 355, 357, 358, 359, 360, 375, 376, 398, 399, 400, 401, 419, 420, 421, 422, 424, 425, 426, 427, 442, 443, 465, 466, 467, 468, 486, 487, 488, 489, 491, 492, 493, 494, 509, 510, 532, 533, 534, 535, 553, 554, 555, 556, 558, 559, 560, 561, 576, 577, 599, 600, 601, 602, 620, 621, 622, 623, 625, 626, 627, 628, 643, 644, 666, 667, 668, 669, 687, 688, 689, 690, 692, 693, 694, 695, 710, 711, 733, 734, 735, 736, 754, 755, 756, 757, 759, 760, 761, 762, 777, 778, 800, 801, 802, 803, 821, 822, 823, 824, 826, 827, 828, 829, 844, 845, 867, 868, 869, 870, 888, 889, 890, 891, 893, 894, 895, 896, 911, 912, 934, 935, 936, 937, 955, 956, 957, 958]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01initrecords-raw-forms`: 961-byte body, 357/357 instructions; complete bytes agree except explicitly excluded absolute global displacements, the code-literal address and far-call operands at body offsets [7, 8, 10, 11, 16, 17, 18, 19, 21, 22, 25, 26, 40, 41, 45, 46, 47, 48, 50, 51, 55, 56, 57, 58, 60, 61, 62, 63, 71, 72, 73, 74, 93, 94, 95, 96, 117, 118, 119, 120, 122, 123, 124, 125, 131, 132, 133, 134, 152, 153, 154, 155, 157, 158, 159, 160, 175, 176, 197, 198, 199, 200, 218, 219, 220, 221, 223, 224, 225, 226, 241, 242, 264, 265, 266, 267, 285, 286, 287, 288, 290, 291, 292, 293, 308, 309, 331, 332, 333, 334, 352, 353, 354, 355, 357, 358, 359, 360, 375, 376, 398, 399, 400, 401, 419, 420, 421, 422, 424, 425, 426, 427, 442, 443, 465, 466, 467, 468, 486, 487, 488, 489, 491, 492, 493, 494, 509, 510, 532, 533, 534, 535, 553, 554, 555, 556, 558, 559, 560, 561, 576, 577, 599, 600, 601, 602, 620, 621, 622, 623, 625, 626, 627, 628, 643, 644, 666, 667, 668, 669, 687, 688, 689, 690, 692, 693, 694, 695, 710, 711, 733, 734, 735, 736, 754, 755, 756, 757, 759, 760, 761, 762, 777, 778, 800, 801, 802, 803, 821, 822, 823, 824, 826, 827, 828, 829, 844, 845, 867, 868, 869, 870, 888, 889, 890, 891, 893, 894, 895, 896, 911, 912, 934, 935, 936, 937, 955, 956, 957, 958]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Preserve the native control receiver while saving (2026-11-12)
 
 **Candidate:** `MAIN.0x00020799`. A compiler-managed with context, rather than an explicit local pointer assignment, explains the native hidden far-pointer slot at bp-A. The packed view contains only the observed Left/Top/Width/Height and Visible/Enabled fields, at their VCL offsets. This removes the previous extra copies/reload while preserving the exact six writes, nil-slot guards and loop. The prior 325-byte candidate is superseded by this complete 318-byte agreement; original six providers remain 33:0CBE. The no-with negative control and the complete source body were both measured.
 
-Probe `g01writewindows-with-forms`: 318-byte body, 129/129 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [33, 34, 86, 87, 88, 89, 129, 130, 131, 132, 172, 173, 174, 175, 215, 216, 217, 218, 258, 259, 260, 261, 301, 302, 303, 304]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01writewindows-with-forms`: 318-byte body, 129/129 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [33, 34, 86, 87, 88, 89, 129, 130, 131, 132, 172, 173, 174, 175, 215, 216, 217, 218, 258, 259, 260, 261, 301, 302, 303, 304]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Apply the paid record upgrade (2026-11-12)
 
@@ -570,13 +570,13 @@ Probe `g01upgrade19f1-with-forms`, segment 0 offset 00BA: 243 bytes/96 instructi
 
 **Candidate:** `MAIN.0x0002000E`. Read MoDatyp.dat from the existing read-only G4DE2 path view. Preserve skipped header lines, language case order E/A/F, Byte writes at 64BE/64BF/64C0, sixteen LongInt values at 64C2..64FE, the 10x10 signed Word grid through 6502, six key bytes indexed -1..4, and three button bytes indexed by ShortInt. All storage views stay within the existing MAP fields/padding; the native 64C0 Byte intentionally uses a Byte view of the current Word declaration. The frame is 208 hex, I/O checks are disabled, and the helper stays near with no arguments. The complete runtime character, integer, line-end and read-end helper paths were reviewed; ReadChar/ReadLong leave the file argument for the subsequent ReadLn/Read-end helper. An if-chain negative control compared the character from memory, while case recovers the native AL comparisons. The 1030-byte inventory extent includes following code-string bytes: the executable body ends at RET 03FD, giving 1008 bytes; those trailing strings are excluded explicitly rather than claimed as instructions. The exact twelve bytes 0B plus MoDatyp.dat are separately checked at both code-literal addresses.
 
-Probe `g01initconfig-case-forms`: 1008 executable bytes, 333/333 instructions; complete bytes agree except explicitly excluded absolute global displacements, the checked code-literal address and far-call operands at body offsets [17, 18, 22, 23, 24, 25, 27, 28, 32, 33, 34, 35, 37, 38, 39, 40, 48, 49, 50, 51, 59, 60, 61, 62, 70, 71, 72, 73, 79, 80, 81, 82, 93, 94, 104, 105, 115, 116, 122, 123, 132, 133, 134, 135, 143, 144, 145, 146, 148, 149, 151, 152, 153, 154, 162, 163, 164, 165, 173, 174, 175, 176, 178, 179, 181, 182, 183, 184, 192, 193, 194, 195, 203, 204, 205, 206, 208, 209, 212, 213, 215, 216, 217, 218, 226, 227, 228, 229, 237, 238, 239, 240, 242, 243, 246, 247, 249, 250, 251, 252, 260, 261, 262, 263, 271, 272, 273, 274, 276, 277, 280, 281, 283, 284, 285, 286, 294, 295, 296, 297, 305, 306, 307, 308, 310, 311, 314, 315, 317, 318, 319, 320, 328, 329, 330, 331, 339, 340, 341, 342, 344, 345, 348, 349, 351, 352, 353, 354, 362, 363, 364, 365, 373, 374, 375, 376, 378, 379, 382, 383, 385, 386, 387, 388, 396, 397, 398, 399, 407, 408, 409, 410, 412, 413, 416, 417, 419, 420, 421, 422, 430, 431, 432, 433, 441, 442, 443, 444, 446, 447, 450, 451, 453, 454, 455, 456, 464, 465, 466, 467, 475, 476, 477, 478, 480, 481, 484, 485, 487, 488, 489, 490, 498, 499, 500, 501, 509, 510, 511, 512, 514, 515, 518, 519, 521, 522, 523, 524, 532, 533, 534, 535, 543, 544, 545, 546, 548, 549, 552, 553, 555, 556, 557, 558, 566, 567, 568, 569, 577, 578, 579, 580, 582, 583, 586, 587, 589, 590, 591, 592, 600, 601, 602, 603, 611, 612, 613, 614, 616, 617, 620, 621, 623, 624, 625, 626, 634, 635, 636, 637, 645, 646, 647, 648, 650, 651, 654, 655, 657, 658, 659, 660, 668, 669, 670, 671, 679, 680, 681, 682, 684, 685, 688, 689, 691, 692, 693, 694, 702, 703, 704, 705, 713, 714, 715, 716, 718, 719, 722, 723, 725, 726, 727, 728, 736, 737, 738, 739, 771, 772, 773, 774, 792, 793, 802, 803, 804, 805, 820, 821, 822, 823, 838, 839, 840, 841, 849, 850, 851, 852, 854, 855, 857, 858, 859, 860, 868, 869, 870, 871, 891, 892, 893, 894, 901, 902, 904, 905, 906, 907, 922, 923, 924, 925, 933, 934, 935, 936, 955, 956, 957, 958, 970, 971, 973, 974, 975, 976, 991, 992, 993, 994, 1002, 1003, 1004, 1005]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01initconfig-case-forms`: 1008 executable bytes, 333/333 instructions; complete bytes agree except explicitly excluded absolute global displacements, the checked code-literal address and far-call operands at body offsets [17, 18, 22, 23, 24, 25, 27, 28, 32, 33, 34, 35, 37, 38, 39, 40, 48, 49, 50, 51, 59, 60, 61, 62, 70, 71, 72, 73, 79, 80, 81, 82, 93, 94, 104, 105, 115, 116, 122, 123, 132, 133, 134, 135, 143, 144, 145, 146, 148, 149, 151, 152, 153, 154, 162, 163, 164, 165, 173, 174, 175, 176, 178, 179, 181, 182, 183, 184, 192, 193, 194, 195, 203, 204, 205, 206, 208, 209, 212, 213, 215, 216, 217, 218, 226, 227, 228, 229, 237, 238, 239, 240, 242, 243, 246, 247, 249, 250, 251, 252, 260, 261, 262, 263, 271, 272, 273, 274, 276, 277, 280, 281, 283, 284, 285, 286, 294, 295, 296, 297, 305, 306, 307, 308, 310, 311, 314, 315, 317, 318, 319, 320, 328, 329, 330, 331, 339, 340, 341, 342, 344, 345, 348, 349, 351, 352, 353, 354, 362, 363, 364, 365, 373, 374, 375, 376, 378, 379, 382, 383, 385, 386, 387, 388, 396, 397, 398, 399, 407, 408, 409, 410, 412, 413, 416, 417, 419, 420, 421, 422, 430, 431, 432, 433, 441, 442, 443, 444, 446, 447, 450, 451, 453, 454, 455, 456, 464, 465, 466, 467, 475, 476, 477, 478, 480, 481, 484, 485, 487, 488, 489, 490, 498, 499, 500, 501, 509, 510, 511, 512, 514, 515, 518, 519, 521, 522, 523, 524, 532, 533, 534, 535, 543, 544, 545, 546, 548, 549, 552, 553, 555, 556, 557, 558, 566, 567, 568, 569, 577, 578, 579, 580, 582, 583, 586, 587, 589, 590, 591, 592, 600, 601, 602, 603, 611, 612, 613, 614, 616, 617, 620, 621, 623, 624, 625, 626, 634, 635, 636, 637, 645, 646, 647, 648, 650, 651, 654, 655, 657, 658, 659, 660, 668, 669, 670, 671, 679, 680, 681, 682, 684, 685, 688, 689, 691, 692, 693, 694, 702, 703, 704, 705, 713, 714, 715, 716, 718, 719, 722, 723, 725, 726, 727, 728, 736, 737, 738, 739, 771, 772, 773, 774, 792, 793, 802, 803, 804, 805, 820, 821, 822, 823, 838, 839, 840, 841, 849, 850, 851, 852, 854, 855, 857, 858, 859, 860, 868, 869, 870, 871, 891, 892, 893, 894, 901, 902, 904, 905, 906, 907, 922, 923, 924, 925, 933, 934, 935, 936, 955, 956, 957, 958, 970, 971, 973, 974, 975, 976, 991, 992, 993, 994, 1002, 1003, 1004, 1005]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Write the native map buffers (2026-11-12)
 
 **Candidate:** `MAIN.0x00000243`. Write seven 63001-byte buffers at MAP.Map0 through G5518, the 15876-byte G5524 buffer, the 63252-byte HalfMap buffer, and the two-byte W552C count, in native order. All ten original atype-2 call chains bind the already reviewed complete System 33:0CBE block-write helper. The existing four raw argument bytes become a var-file formal without changing stack cleanup. I/O checks remain disabled around the ten writes. No global allocation or extra serialization record is introduced; each pointer/count is read directly from native code and its relative MAP address is checked in the probe.
 
-Probe `g01writemaps-direct-forms`: 235-byte body, 114/114 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 33, 34, 45, 46, 47, 48, 56, 57, 68, 69, 70, 71, 79, 80, 91, 92, 93, 94, 102, 103, 114, 115, 116, 117, 125, 126, 137, 138, 139, 140, 148, 149, 160, 161, 162, 163, 171, 172, 183, 184, 185, 186, 194, 195, 206, 207, 208, 209, 216, 217, 227, 228, 229, 230]. Relative global offsets are checked too (for the dummy callback, against the actual linked published callback rather than the compact isolated probe). Same reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Storage and call identities come from disassembly/relocation evidence, not encoded segment-34 contents. No raw byte verdict is recorded. Next: verify linked placement and remaining callers/callees.
+Probe `g01writemaps-direct-forms`: 235-byte body, 114/114 instructions; complete bytes agree except explicitly excluded absolute global displacements and far-call operands at body offsets [10, 11, 22, 23, 24, 25, 33, 34, 45, 46, 47, 48, 56, 57, 68, 69, 70, 71, 79, 80, 91, 92, 93, 94, 102, 103, 114, 115, 116, 117, 125, 126, 137, 138, 139, 140, 148, 149, 160, 161, 162, 163, 171, 172, 183, 184, 185, 186, 194, 195, 206, 207, 208, 209, 216, 217, 227, 228, 229, 230]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
 ## Account stock library declarations separately (2026-11-12)
 
@@ -875,10 +875,10 @@ body. The file formal is a var File and the buffer is a var far pointer. Callee 
 instruction shapes, F1 1.00, 24/32 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0c42-measure-io.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0c42-measure-io.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c42-build-io.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `266c0239722194df646f4c16c97b7d311d6fbb38d9c997023ce725f7c352875f`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover fixed buffer read (2026-11-12)
 
@@ -889,10 +889,10 @@ body. Callee 33:0CB7 selects DOS AH=$3F and shares the inspected file-transfer b
 instruction shapes, F1 1.00, 24/32 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0c62-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0c62-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c62-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `2107e138dfe40be45ac84b6165693ad7905643a60e7f188c25d401029055bf0b`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ### G05 data-loader dependency and callback aliases
 
@@ -922,10 +922,10 @@ body. The receiver is the existing TThree6 pointer record. Three allocation call
 instruction shapes, F1 1.00, 9/45 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0c82-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0c82-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c82-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `8cbdceab168b54f4233b4f6e5a549d4d4d01b89c8ada839ab6bf7938595f16fe`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 direct-head segment chains (2026-11-12)
 
@@ -941,7 +941,7 @@ For example, walking the chain from the relocation covering 6:2E4B proves all
 12 calls in 6:2E48 target segment 9, preserving each call's own offset.
 6:0C59 resolves to 33:0CBE; 6:0C79 resolves to 33:0CB7; 6:2BBC resolves to
 6:03C1 and 6:2BD3 to 6:0413. The prior ambiguous-CBE analysis is now backed by
-native relocation evidence in addition to rejecting return-convention controls.
+native relocation evidence and controls rejecting other return conventions.
 Receipt: `.scratch/g05-chain-targets.json`. Continue inspecting callee bodies;
 do not treat the earlier table as established blockers.
 
@@ -961,10 +961,10 @@ body. The receiver is the existing TThree6 pointer record. Three calls release f
 instruction shapes, F1 1.00, 9/45 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0e42-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0e42-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0e42-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `a5106de23ce399b27d411298752e510307e024e4dc5ed2b8f9341ba9f4be4767`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover three buffer write (2026-11-12)
 
@@ -975,10 +975,10 @@ body. The native file argument is forwarded three times, paired in order with po
 instruction shapes, F1 1.00, 14/60 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0e6f-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0e6f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0e6f-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `faa97c50c3728eff4c0d398edba4ec448cc19b7d57aab175189b9bc271cfe280`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover three buffer read (2026-11-12)
 
@@ -989,10 +989,10 @@ body. The native file argument is forwarded three times with pointer fields at o
 instruction shapes, F1 1.00, 14/60 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0eab-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0eab-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0eab-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `7f58ab17d269b7191299d67e1eb1068d1fb27d4b4bbaf0e27f9c3073fa12d06d`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover cursor field write (2026-11-12)
 
@@ -1003,10 +1003,10 @@ body. The two Byte fields at receiver offsets 4 and 5 are written separately, fo
 instruction shapes, F1 1.00, 24/82 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/03c1-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/03c1-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/03c1-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `b967321dcf2c715adb237b417e8058565805a0afb2117d190141bd86281a7bcd`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover cursor field read (2026-11-12)
 
@@ -1017,10 +1017,10 @@ body. The two Byte fields at receiver offsets 4 and 5 are read separately, follo
 instruction shapes, F1 1.00, 24/82 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the
 native call operand bytes; no constants, fields, frame slots or cleanup bytes
-are excluded. Receipt: `.scratch/0413-measure.txt`. The full locked regenerate/build/compare
+are excluded. Receipt: `.scratch/0413-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0413-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `ef63676937494b41576a6de7a4b8d16fbd289f4909146a43531cdcf7f365c7b5`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover long integer square (2026-11-12)
 
@@ -1029,10 +1029,10 @@ body. Native AX:DX and CX:BX receive the same LongInt before calling 33:14A4. Th
 `uv run --frozen python tools/byte_match.py --target 6:0x0f8d
 --source .scratch/g05-0f8d.pas --tag g05-0f8d` measures 12/12
 instruction shapes, F1 1.00, 17/37 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0f8d-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0f8d-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0f8d-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `27e473923c6f297278c9c167a9976bbe4daaf21e7e9e96f3c3dcb342c282cfdb`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover cursor string lookup (2026-11-12)
 
@@ -1041,10 +1041,10 @@ body. The native Byte at receiver offset 5 selects a 16-byte Pascal-string slot 
 `uv run --frozen python tools/byte_match.py --target 6:0x032c
 --source .scratch/g05-032c.pas --tag g05-032c-12` measures 18/18
 instruction shapes, F1 1.00, 35/43 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/032c-measure-12.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/032c-measure-12.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/032c-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `71fc3a2fafbc6ef739a8e61b74606e2a19cebcd34ff990245d72b371f2e4309e`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 near-marker regression correction (2026-11-12)
 
@@ -1076,10 +1076,10 @@ body. The native near function copies its value String argument, chooses separat
 `uv run --frozen python tools/byte_match.py --target 6:0x108b
 --source .scratch/g05-108b.pas --tag g05-108b` measures 99/99
 instruction shapes, F1 1.00, 28/273 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/108b-build-retry.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `e08ab5579a4a987b60ce882e4c19e17ebf1b5a9b567e35b8f38d760d009f8672`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover record word formatting (2026-11-12)
 
@@ -1088,10 +1088,10 @@ body. The Word at receiver offset 6 is zero-extended to a LongInt, converted thr
 `uv run --frozen python tools/byte_match.py --target 6:0x0357
 --source .scratch/g05-0357.pas --tag g05-0357` measures 17/17
 instruction shapes, F1 1.00, 22/43 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0357-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0357-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0357-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `0010e354d1bf62c81b8bfa854b47589b7f0ebd9bd6f0d8ad0f4e7f75a053d41c`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 bind grouped formatter to its native identity (2026-11-12)
 
@@ -1100,10 +1100,10 @@ body. The managed source identity is Proc6_0108B. Replaced its old two-parameter
 `uv run --frozen python tools/byte_match.py --target 6:0x108b
 --source .scratch/g05-108b.pas --tag g05-108b` measures 99/99
 instruction shapes, F1 1.00, 28/273 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/108b-canonical-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `fbea0a63c5008daa981f5a4644a3e93a1a1cbe04061b5a9bc1318a04c06139b7`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 recover grouped integer string protocol (2026-11-12)
 
@@ -1112,10 +1112,10 @@ body. The native value String is copied from bp+6 and the hidden result pointer 
 `uv run --frozen python tools/byte_match.py --target 6:0x0fdd
 --source .scratch/g05-0fdd.pas --tag g05-0fdd` measures 65/65
 instruction shapes, F1 1.00, 28/172 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/0fdd-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/0fdd-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0fdd-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `557a1f6e4d9d0e411e1335bf796eeaade1524825b95437cfbfa705c04405d2bf`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 adjusted-word decimal conversion (2026-11-12)
 
@@ -1177,10 +1177,10 @@ body. The native LES at BP+8 and six-byte far cleanup require a reference to the
 `uv run --frozen python tools/byte_match.py --target 6:0x0b3d
 --source .scratch/g05-0b3d.pas --tag g05-0b3d` measures 21/21
 instruction shapes, F1 1.00, 10/57 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0b3d-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0b3d-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0b3d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `ce4dcd9b8e32932e35503125d6901f14d95a380b2095da7d82d7a17bd32b6f04`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore indexed buffer removal (2026-11-12)
 
@@ -1189,10 +1189,10 @@ body. The routine returns the removed Byte, shifts the remaining bytes, and decr
 `uv run --frozen python tools/byte_match.py --target 6:0x0b76
 --source .scratch/g05-0b76.pas --tag g05-0b76` measures 53/53
 instruction shapes, F1 1.00, 10/139 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0b76-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0b76-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0b76-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `88a7e428aa4eceab18111a3262ed538d7f7c0fa5c5f8097b79d3b52f753c0957`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore data loading root calls (2026-11-12)
 
@@ -1201,10 +1201,10 @@ body. All twelve far-call targets resolve through native NE chains to the existi
 `uv run --frozen python tools/byte_match.py --target 6:0x2e48
 --source .scratch/g05-2e48.pas --tag g05-2e48` measures 16/16
 instruction shapes, F1 1.00, 5/65 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/2e48-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/2e48-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2e48-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `aa410c046da66000583de3e0d293e05de0d90664bfb829ce560261f133f068f8`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore setup buffer allocations (2026-11-12)
 
@@ -1213,10 +1213,10 @@ body. Thirteen inspected GetMem calls retain their native allocation sizes and o
 `uv run --frozen python tools/byte_match.py --target 6:0x2d80
 --source .scratch/g05-2d80.pas --tag g05-2d80-view` measures 56/56
 instruction shapes, F1 1.00, 7/200 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2d80-measure-view.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2d80-measure-view.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2d80-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `9a88b369412bb5d5fe256175aa319acb0f1be3f989191cba3e5671207272bb9f`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore coordinate grid initialization (2026-11-12)
 
@@ -1225,10 +1225,10 @@ body. The eleven by sixty-one grid uses four-byte coordinate pairs, native colum
 `uv run --frozen python tools/byte_match.py --target 6:0x2bdc
 --source .scratch/g05-2bdc.pas --tag g05-2bdc-view` measures 45/45
 instruction shapes, F1 1.00, 6/131 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bdc-measure-view.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bdc-measure-view.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bdc-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `39c6c946203cac02d57d1c0e6f71bd198474d9532691831f5e4b81e8b1c6d92f`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore indexed three-buffer lookup (2026-11-12)
 
@@ -1237,10 +1237,10 @@ body. The native order reads buffer 1 into unsigned Word X, buffer 2 into Word Y
 `uv run --frozen python tools/byte_match.py --target 6:0x0d20
 --source .scratch/g05-0d20.pas --tag g05-0d20` measures 31/31
 instruction shapes, F1 1.00, 18/81 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0d20-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0d20-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0d20-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `e169eed86b653e4bd9996c6f7899973403e78908dacad2e08af516efa22189ea`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore three-buffer indexed removal (2026-11-12)
 
@@ -1249,10 +1249,10 @@ body. Short circuit evaluation preserves the native mutation order 0, 2, 1 and t
 `uv run --frozen python tools/byte_match.py --target 6:0x0d71
 --source .scratch/g05-0d71.pas --tag g05-0d71` measures 35/35
 instruction shapes, F1 1.00, 14/90 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0d71-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and include constants, fields, frame slots and cleanup. Receipt: `.scratch/0d71-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0d71-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d9303972c553d26b1b560f59bab741af6e08056f232765f851ff26d89c67f6da`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore saved cursor field output (2026-11-12)
 
@@ -1261,10 +1261,10 @@ body. The native global 65D6 is the existing MAP pointer cell. The pointed recor
 `uv run --frozen python tools/byte_match.py --target 6:0x2bae
 --source .scratch/g05-2bae.pas --tag g05-2bae` measures 11/11
 instruction shapes, F1 1.00, 10/23 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bae-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bae-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bae-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `a24805305fc35d2bb36149a5d11b7a027b5ed2ba8caadbfb525e3543db46b3fb`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore saved cursor field input (2026-11-12)
 
@@ -1273,10 +1273,10 @@ body. The native global 65D6 is the existing MAP pointer cell. The pointed recor
 `uv run --frozen python tools/byte_match.py --target 6:0x2bc5
 --source .scratch/g05-2bc5.pas --tag g05-2bc5` measures 11/11
 instruction shapes, F1 1.00, 10/23 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bc5-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bc5-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bc5-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `c219d8de83145ac0c80dec696074808554409d78ef33b819e653c06f1f46c6c0`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore scaled integer formatting (2026-11-12)
 
@@ -1285,10 +1285,10 @@ body. The native factor is the LongInt at DS7346, the final four bytes of MAP.Ti
 `uv run --frozen python tools/byte_match.py --target 6:0x13da
 --source .scratch/g05-13da.pas --tag g05-13da` measures 23/23
 instruction shapes, F1 1.00, 24/62 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/13da-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/13da-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/13da-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d8f603c993e1af1a80bbb7be4153fc56c42a1555b3b8e12b73eb1ea4676efd3b`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 credit mouse-down dispatch (2026-11-12)
 
@@ -1337,10 +1337,10 @@ body. The inspected runtime 33:20C4 is nil-guarded virtual destruction, expresse
 `uv run --frozen python tools/byte_match.py --target 6:0x2b7e
 --source .scratch/g05-2b7e.pas --tag g05-2b7e` measures 16/16
 instruction shapes, F1 1.00, 5/48 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2b7e-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2b7e-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2b7e-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `4d638d89922ef0a2d32bebabdbfefb2d25d5cc8dd443a7ead02ae8d5f0616df4`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore loading progress sequence (2026-11-12)
 
@@ -1349,10 +1349,10 @@ body. The four progress updates use the existing pointer cell at 722E and the in
 `uv run --frozen python tools/byte_match.py --target 6:0x3932
 --source .scratch/g05-3932.pas --tag g05-3932` measures 27/27
 instruction shapes, F1 1.00, 7/66 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3932-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3932-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3932-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `20cef2556bcfa8de98ed88a2376b09aa1f31813369d827701eee8022e720193f`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore loading cursor transitions (2026-11-12)
 
@@ -1361,10 +1361,10 @@ body. The inspected 30:5DBE setter is expressed by Screen.Cursor around the boun
 `uv run --frozen python tools/byte_match.py --target 6:0x390e
 --source .scratch/g05-390e.pas --tag g05-390e` measures 15/15
 instruction shapes, F1 1.00, 7/36 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/390e-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/390e-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/390e-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `5674488ac9117a2c03b0bcfd6726f02a1e601755a4cde35a49b2dc6a39ac10ff`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore finance window collapse path (2026-11-12)
 
@@ -1373,10 +1373,10 @@ body. The resolved SOUND and DATEN calls precede the native Height setter and Br
 `uv run --frozen python tools/byte_match.py --target 14:0x2bb4
 --source .scratch/g05-2bb4.pas --tag g05-2bb4` measures 17/17
 instruction shapes, F1 1.00, 6/44 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bb4-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bb4-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bb4-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `9f3c54d208c033cd79464bacb55224d32a815b7e7cb033c5b3bd59b10e6f1e9f`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 event boundary predicate storage blocker (2026-11-12)
 
@@ -1412,10 +1412,10 @@ body. The inspected bitmap canvas getter, image canvas getter and canvas handle 
 `uv run --frozen python tools/byte_match.py --target 6:0x213f
 --source .scratch/g05-213f.pas --tag g05-213f` measures 37/37
 instruction shapes, F1 1.00, 6/105 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/213f-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/213f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/213f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `78a0272e686127cd19bb3a007b076c3f5e338c85f09976679270cdd020b9f46a`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore status image clearing (2026-11-12)
 
@@ -1424,10 +1424,10 @@ body. The same inspected stock canvas methods clear THauptschirm.Statusimage at 
 `uv run --frozen python tools/byte_match.py --target 6:0x21a8
 --source .scratch/g05-21a8.pas --tag g05-21a8` measures 37/37
 instruction shapes, F1 1.00, 6/105 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/21a8-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/21a8-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/21a8-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `12c57a82e0cf307fcd9f1a54dcdbe7d50910bdbd0320db890b8707d949319c46`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore information text display (2026-11-12)
 
@@ -1436,10 +1436,10 @@ body. The single String formal preserves the native 256-byte value copy and four
 `uv run --frozen python tools/byte_match.py --target 6:0x228d
 --source .scratch/g05-228d.pas --tag g05-228d` measures 31/31
 instruction shapes, F1 1.00, 34/81 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/228d-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/228d-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/228d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d974b0d93ca743485563dd48a091cbd71463f5403a6bf03b758dbf8f93be2d27`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore status text display (2026-11-12)
 
@@ -1448,10 +1448,10 @@ body. The String value parameter preserves the native copy frame and cleanup. St
 `uv run --frozen python tools/byte_match.py --target 6:0x22de
 --source .scratch/g05-22de.pas --tag g05-22de` measures 31/31
 instruction shapes, F1 1.00, 33/79 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/22de-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/22de-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/22de-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f5d7851fbea6668d901af2b6c995dde5e08a772dc2a9bc9604bb3b502f7b8383`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore credit resource closing path (2026-11-12)
 
@@ -1460,10 +1460,10 @@ body. Native Hide, Enabled, Free and Close callees were inspected. Three owned p
 `uv run --frozen python tools/byte_match.py --target 6:0x3e6f
 --source .scratch/g05-3e6f.pas --tag g05-3e6f` measures 32/32
 instruction shapes, F1 1.00, 9/85 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3e6f-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3e6f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3e6f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `b16d9d877d37a0608899eda4c423853b08a116cf88bdf87c5aa8ccac37eb30d0`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore credit close forwarding (2026-11-12)
 
@@ -1472,10 +1472,10 @@ body. The native 7232 pointer cell is MAP.G71F2 element 16. The unused four inco
 `uv run --frozen python tools/byte_match.py --target 6:0x3c0f
 --source .scratch/g05-3c0f.pas --tag g05-3c0f` measures 8/8
 instruction shapes, F1 1.00, 5/18 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3c0f-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3c0f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3c0f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f0b415dd350d9a2b05ec00e784e213e99ece9111bf1fa23f50b528909024264e`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore finance heading refresh (2026-11-12)
 
@@ -1484,10 +1484,10 @@ body. Both native GELD callees were inspected: 0CEF takes a signed byte and poin
 `uv run --frozen python tools/byte_match.py --target 14:0x1f3f
 --source .scratch/g05-1f3f.pas --tag g05-1f3f` measures 24/24
 instruction shapes, F1 1.00, 11/58 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f3f-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f3f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1f3f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `548bbdb5e12d95f9805d95369b56b2a9f213838dd86176d8e1c2556c07df87d6`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 finance shared-menu forwarder with residual (2026-11-12)
 
@@ -1529,10 +1529,10 @@ body. The single String value formal preserves the 256-byte copy frame. Its firs
 `uv run --frozen python tools/byte_match.py --target 6:0x2211
 --source .scratch/g05-2211.pas --tag g05-2211` measures 47/47
 instruction shapes, F1 1.00, 33/124 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2211-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2211-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2211-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `03e22a62a1dc9130875009682ae0e94d2ae0b757b396497e8d679a17fb3e1f42`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore indexed status messages (2026-11-12)
 
@@ -1541,10 +1541,10 @@ body. The native setup allocation at 734A is 1F00 bytes, exactly thirty-one 256-
 `uv run --frozen python tools/byte_match.py --target 6:0x232d
 --source .scratch/g05-232d.pas --tag g05-232d` measures 15/15
 instruction shapes, F1 1.00, 5/43 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/232d-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/232d-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/232d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `04e0afeaf37b9eab5abc813cdb697b97fec672f27bcd53dd9d368c21e7cf7771`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore tile status message selection (2026-11-12)
 
@@ -1553,10 +1553,10 @@ body. The unsigned tile kind selects a zero-based String table only below 127. K
 `uv run --frozen python tools/byte_match.py --target 6:0x235a
 --source .scratch/g05-235a.pas --tag g05-235a` measures 41/41
 instruction shapes, F1 1.00, 14/121 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/235a-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/235a-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/235a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `38e87c613ebccc1f5e758f23d97b1dabc8e95079e4ca7e13b75b9835b1712937`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 signed name-table storage blocker (2026-11-12)
 
@@ -1630,10 +1630,10 @@ body. Native code supplies the TBitmap class VMT at 28:083F and calls its inspec
 `uv run --frozen python tools/byte_match.py --target 6:0x2b19
 --source .scratch/g05-2b19.pas --tag g05-2b19` measures 37/37
 instruction shapes, F1 1.00, 11/101 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2b19-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2b19-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2b19-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d0abf894ded86f5c5c7b71334193b83e92d31b833873fca5895dc517b186a9e2`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore terrain grid allocations (2026-11-13)
 
@@ -1642,10 +1642,10 @@ body. Nine existing MAP pointer cells receive the native allocation sizes in exa
 `uv run --frozen python tools/byte_match.py --target 6:0x2c5f
 --source .scratch/g05-2c5f.pas --tag g05-2c5f` measures 40/40
 instruction shapes, F1 1.00, 7/140 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2c5f-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2c5f-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2c5f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `93754f686b0314cf070f876f9f422708a29027b5ed3068124b8242bb8c1faaf5`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore terrain grid releases (2026-11-13)
 
@@ -1654,10 +1654,10 @@ body. The same nine pointers and sizes are released in native order through Free
 `uv run --frozen python tools/byte_match.py --target 6:0x2ceb
 --source .scratch/g05-2ceb.pas --tag g05-2ceb` measures 40/40
 instruction shapes, F1 1.00, 5/149 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2ceb-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2ceb-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2ceb-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `ca1931d3b0f4e9edf15323cbb8b8b99d44d2c1545769aa09211a6578e8762b8a`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 font table text loader (2026-11-13)
 
@@ -1693,10 +1693,10 @@ body. Ten bitmap references and Word handle destinations reuse existing MAP stor
 `uv run --frozen python tools/byte_match.py --target 6:0x1418
 --source .scratch/g05-1418.pas --tag g05-1418` measures 104/104
 instruction shapes, F1 1.00, 5/255 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1418-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1418-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1418-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `2a5e9616cd460f29ebdccacb84abe3ab4de9e376a0dc55b9be84e74f3d0cd87b`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore terrain height and kind predicate (2026-11-13)
 
@@ -1705,10 +1705,10 @@ body. The signed coordinate guard and Word height getter are confirmed from thei
 `uv run --frozen python tools/byte_match.py --target 6:0x15d2
 --source .scratch/g05-15d2.pas --tag g05-15d2` measures 67/67
 instruction shapes, F1 1.00, 15/208 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/15d2-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/15d2-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/15d2-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `60a8e2d236c73f703b95326b6e25e6b84e73a0f24c911aad7200015cda6aa53d`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore finance state refresh (2026-11-13)
 
@@ -1717,10 +1717,10 @@ body. The native visibility setter reads field 2A; the Height setter forwards Le
 `uv run --frozen python tools/byte_match.py --target 14:0x2b3a
 --source .scratch/g05-2b3a.pas --tag g05-2b3a` measures 43/43
 instruction shapes, F1 1.00, 5/122 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2b3a-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2b3a-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2b3a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d2350f4e05071afddb2c934730aabf45d5075407c9463983c46ba5e897ab5afa`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 finance heading mouse release (2026-11-13)
 
@@ -1771,10 +1771,10 @@ body. Native signed index extension establishes a ShortInt followed by one recor
 `uv run --frozen python tools/byte_match.py --target 14:0x1178
 --source .scratch/g05-1178.pas --tag g05-1178` measures 181/181
 instruction shapes, F1 1.00, 14/461 common prefix and zero exact
-occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1178-measure.txt`. The full locked regenerate/build/compare
+occurrences. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1178-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1178-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f62a0c3dc706e408778e34d97acb36f5307935b95dc88c9e622c6b014ed2e827`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore terrain scaling and refresh (2026-11-13)
 
@@ -1783,10 +1783,10 @@ body. The 126-byte grid stride reuses MAP.G5524. LongInt loop counters, signed d
 `uv run --frozen python tools/byte_match.py --target 6:0x185d
 --source .scratch/g05-185d.pas --tag g05-185d` measures 248/248
 instruction shapes, F1 1.00, 70/652 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/185d-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/185d-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/185d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `26f593de48a4d280259f287f912b6ae5c82053682bc1ae4434648850395ba71b`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 finance refresh property identity correction (2026-11-13)
 
@@ -1810,10 +1810,10 @@ body. This native near variant shares the evidenced diamond scaling, signed long
 `uv run --frozen python tools/byte_match.py --target 6:0x1ae9
 --source .scratch/g05-1ae9.pas --tag g05-1ae9` measures 204/204
 instruction shapes, F1 1.00, 70/551 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1ae9-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1ae9-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1ae9-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `a9d2784a46e707d8b195c7a692ff032556bd4acedaf8bb00b65acc3def72b7c9`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 finance heading mouse-down (2026-11-13)
 
@@ -1835,10 +1835,10 @@ body. The standalone probe contains one complete exact occurrence of all 376 nat
 `uv run --frozen python tools/byte_match.py --target 14:0x1ba5
 --source .scratch/g05-1ba5.pas --tag g05-1ba5` measures 125/125
 instruction shapes, F1 1.00, 376/376 common prefix and 1 exact
-occurrence(s) in the isolated probe. The strict assertion checks all 376 bytes without exclusions, including every indirect call and branch. Receipt: `.scratch/1ba5-measure.txt`. The full locked regenerate/build/compare
+occurrence(s) in the isolated probe. The strict assertion checks all 376 bytes without exclusions, including every indirect call and branch. Receipt: `.scratch/1ba5-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1ba5-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `c2ed11f7bc41854d118d08c101efb18b1a1138b031b38f3eb024f1202e6777a9`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore finance text and coordinate input (2026-11-13)
 
@@ -1847,10 +1847,10 @@ body. Native unchecked Text I/O reads one header, 25 Strings at signed indices 2
 `uv run --frozen python tools/byte_match.py --target 14:0x2bfa
 --source .scratch/g05-2bfa.pas --tag g05-2bfa` measures 163/163
 instruction shapes, F1 1.00, 17/438 common prefix and 0 exact
-occurrence(s) in the isolated probe. The strict assertion checks every byte except direct call operands, the two mapped root addresses and two separately content-checked filename addresses. It also checks the 83 non-address bytes of the actual stock integer reader and scanner. Receipt: `.scratch/2bfa-measure.txt`. The full locked regenerate/build/compare
+occurrence(s) in the isolated probe. The strict assertion checks every byte except direct call operands, the two mapped root addresses and two separately content-checked filename addresses. It also checks the 83 non-address bytes of the actual stock integer reader and scanner. Receipt: `.scratch/2bfa-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bfa-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `feb2ce6baf8a98b722c5602261cca640994784938fd476fe34a6780dab69df12`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore bitmap loading stages (2026-11-13)
 
@@ -1859,10 +1859,10 @@ body. All 22 allocations, 22 filename literals and 21 progress updates retain na
 `uv run --frozen python tools/byte_match.py --target 6:0x307a
 --source .scratch/g05-307a.pas --tag g05-307a` measures 658/658
 instruction shapes, F1 1.00, 11/1643 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/307a-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/307a-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/307a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `8e45bf33e1a5b1ad06143935873a5855e64d7a1c8fe38f03ec6496b96659b09b`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 shutdown and bitmap release order (2026-11-13)
 
@@ -1934,10 +1934,10 @@ body. Published FormKeyDown retains the Shift and Alt tests, eight mode changes 
 `uv run --frozen python tools/byte_match.py --target 14:0x39bf
 --source .scratch/g05-39bf.pas --tag g05-39bf2` measures 135/135
 instruction shapes, F1 1.00, 40/360 common prefix and 0 exact
-occurrence(s) in the isolated probe. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/39bf2-measure.txt`. The full locked regenerate/build/compare
+occurrence(s) in the isolated probe. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/39bf2-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/39bf-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `066226b1056794dd62c188cdcc3ddf184be5aa384792f33aed1eae0b821c30f3`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore finance selection painting (2026-11-13)
 
@@ -1946,10 +1946,10 @@ body. A typed reference preserves the native four-byte formal and avoids the red
 `uv run --frozen python tools/byte_match.py --target 14:0x1f79
 --source .scratch/g05-1f79.pas --tag g05-1f79c` measures 130/130
 instruction shapes, F1 1.00, 12/366 common prefix and 0 exact
-occurrence(s) in the isolated probe. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f79c-measure.txt`. The full locked regenerate/build/compare
+occurrence(s) in the isolated probe. Scratch strict-byte checks exclude only native call operands and explicitly mapped absolute data displacements. Adjacent Word addresses must differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f79c-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1f79-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `4efd8d3e2791ecea6658a0ed9f9da162342fd4d896b81bdac412866a4b28de94`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 credit bitmap and native button setup (2026-11-13)
 
@@ -1996,10 +1996,10 @@ body. The former procedure scaffold is a String function with one Byte at BP6, h
 `uv run --frozen python tools/byte_match.py --target 6:0x0465
 --source .scratch/g05-0465.pas --tag g05-0465b` measures 37/37
 instruction shapes, F1 1.00, 36/92 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/0465b-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/0465b-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0465-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f1375c33046bceb09d9c1d5404d2184dae5812cf4054caeb017b56ae3023d382`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore event site coordinate check (2026-11-13)
 
@@ -2008,10 +2008,10 @@ body. The private near Boolean formal and twelve-byte frame preserve the native 
 `uv run --frozen python tools/byte_match.py --target 18:0x2c1f
 --source .scratch/g05-2c1f.pas --tag g05-2c1fb` measures 63/63
 instruction shapes, F1 1.00, 10/198 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2c1fb-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2c1fb-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2c1f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `ca77a7a01114d2b5b5379fbff3beb9b2804c2a74500ae5fbd1ca89043ffb9925`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 restore event spawn selection (2026-11-13)
 
@@ -2020,10 +2020,10 @@ body. A packed coordinate LongInt replaces the two-Word scaffold, with no active
 `uv run --frozen python tools/byte_match.py --target 18:0x1a25
 --source .scratch/g05-1a25.pas --tag g05-1a25b` measures 820/820
 instruction shapes, F1 1.00, 23/2358 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1a25b-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1a25b-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1a25-build2.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `5437d4ae2a6928a5453c10131adffb77344196658f87ac50b271d824952857ef`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 text renderer stock bindings (2026-11-13)
 
@@ -2346,8 +2346,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Toggle activation, 24:06c7
 
@@ -2366,8 +2366,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Button press, 24:0958
 
@@ -2386,8 +2386,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Toggle inversion, 24:07fa
 
@@ -2406,8 +2406,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Button release, 24:0998
 
@@ -2426,8 +2426,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Guarded toggle hit, 24:0666
 
@@ -2446,8 +2446,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Toggle hit, 24:0797
 
@@ -2466,8 +2466,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed. This replaces an existing constant-zero candidate and is not counted as a newly filled initial stub.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim. This replaces an existing constant-zero candidate and is not counted as a newly filled initial stub.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Input activation, 24:1c1b
 
@@ -2486,8 +2486,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### List input, 24:0431
 
@@ -2506,8 +2506,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Slider step release, 24:0f10
 
@@ -2526,8 +2526,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### Slider page activation, 24:0e21
 
@@ -2546,8 +2546,8 @@ were independently read from their own callees and expanded DGROUP tables.
 Only non-instantiated typed views and canonical native entries are used; no
 new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
-No main-link equality or managed EXACT/RELOC verdict is claimed.
-Same reference SHA-256 as the preceding shared-loader receipt.
+No main-link equality or managed EXACT/RELOC claim.
+Reference SHA-256 as in the preceding shared-loader receipt.
 
 ### GFX string-result declaration, 6:11A0
 
@@ -2798,7 +2798,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 259..280 bound the
 candidate at 0:02E6..0:0411; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-ready-evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2810,7 +2810,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2825,7 +2825,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 223..252 bound the
 candidate at 0:0091..0:02E6; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-ready-evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2837,7 +2837,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2852,7 +2852,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 289..314 bound the
 candidate at 0:0413..0:071C; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-ready-evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2864,7 +2864,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2879,7 +2879,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 554..594 bound the
 candidate at 0:145F..0:177D; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-ready-evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2891,7 +2891,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2906,7 +2906,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 879..882 bound the
 candidate at 0:1F68..0:1F89; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2918,7 +2918,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2933,7 +2933,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 637..650 bound the
 candidate at 0:1789..0:1831; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2945,7 +2945,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2960,7 +2960,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 664..676 bound the
 candidate at 0:1831..0:191F; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2972,7 +2972,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -2987,7 +2987,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 683..695 bound the
 candidate at 0:191F..0:1A0D; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -2999,7 +2999,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3014,7 +3014,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 772..800 bound the
 candidate at 0:1A67..0:1D40; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3026,7 +3026,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3041,7 +3041,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1062..1105 bound the
 candidate at 0:2178..0:237C; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3053,7 +3053,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3068,7 +3068,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1135..1145 bound the
 candidate at 0:2452..0:24D8; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3080,7 +3080,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3095,7 +3095,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1343..1353 bound the
 candidate at 0:3127..0:31A9; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3107,7 +3107,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3122,7 +3122,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1151..1164 bound the
 candidate at 0:24E5..0:2619; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3134,7 +3134,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3149,7 +3149,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1221..1241 bound the
 candidate at 0:2A0D..0:2C42; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3161,7 +3161,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3176,7 +3176,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1413..1419 bound the
 candidate at 0:3410..0:34CC; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3188,7 +3188,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3203,7 +3203,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1392..1395 bound the
 candidate at 0:334D..0:33C6; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3215,7 +3215,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3230,7 +3230,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1384..1387 bound the
 candidate at 0:32D2..0:334D; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3242,7 +3242,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3257,7 +3257,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1400..1406 bound the
 candidate at 0:33C6..0:3410; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3269,7 +3269,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3284,7 +3284,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1427..1440 bound the
 candidate at 0:34CC..0:35D1; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3296,7 +3296,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3311,7 +3311,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1452..1498 bound the
 candidate at 0:35D3..0:392A; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3323,7 +3323,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3338,7 +3338,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1278..1295 bound the
 candidate at 0:2E76..0:2FC2; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3350,7 +3350,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3365,7 +3365,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1312..1336 bound the
 candidate at 0:2FC2..0:3127; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3377,7 +3377,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3392,7 +3392,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1359..1379 bound the
 candidate at 0:31A9..0:32D2; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3404,7 +3404,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3419,7 +3419,7 @@ addresses. No stack, field, branch, literal value, instruction width or
 return cleanup is excluded. The same-invocation Detailed MAP source
 begin/end lines 1505..1530 bound the
 candidate at 0:392A..0:3A46; this is not a best-window
-search. Complete masks and byte differences are frozen in
+search. Full masks and byte differences are frozen in
 `.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
 `0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
 `aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
@@ -3431,7 +3431,7 @@ bitmap references/handles, timer counters, flags and the string-pool
 pointer. Heap string/record views retain evidenced strides; their existing
 allocation owners remain unchanged. The seven/fifteen-row coordinate views
 are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
-No other unit's callee declaration is changed. Actual native targets and
+Other units retain their callee declarations. Actual native targets and
 stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
@@ -3467,7 +3467,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3490,7 +3490,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3513,7 +3513,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3536,7 +3536,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3551,7 +3551,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 106 bytes /
 44 instructions; isolated candidate
 106 bytes / 44 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is106 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3559,7 +3559,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3582,7 +3582,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3597,7 +3597,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 51 bytes /
 17 instructions; isolated candidate
 51 bytes / 17 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is51 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3605,7 +3605,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `7ef457a23db2f48f7d2a5eca252155c8e39cff93c2d271638f3fcf6209c2d411`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3628,7 +3628,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3643,7 +3643,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 2065 bytes /
 739 instructions; isolated candidate
 2065 bytes / 739 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is2065 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3651,7 +3651,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3666,7 +3666,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 49 bytes /
 19 instructions; isolated candidate
 49 bytes / 19 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is49 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3674,7 +3674,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `f8de935fcfc48283b122b4e41f91c6c43e297b3adb043d70e925f2b27a1b36b5`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3689,7 +3689,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 214 bytes /
 78 instructions; isolated candidate
 214 bytes / 78 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is214 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3697,7 +3697,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3712,7 +3712,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 540 bytes /
 183 instructions; isolated candidate
 540 bytes / 183 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is540 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3720,7 +3720,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3735,7 +3735,7 @@ not claimed. Reference SHA-256 remains unchanged.
 **Candidate, measured:** native code 995 bytes /
 352 instructions; isolated candidate
 995 bytes / 352 instructions.
-All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+All code bytes agree except excluded call operands and DS/CS addresses. Checks include field widths, stack slots, branches and return cleanup.
 
 Native inventory extent is995 bytes; code extent
 is distinguished from trailing literals/tables. Return instructions agree:
@@ -3743,7 +3743,7 @@ is distinguished from trailing literals/tables. Return instructions agree:
 Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
 
 The raw-Word probe compiles against the actual locked external PAS snapshot,
-whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+whose hashes are unchanged. Only AUKTION declarations/bodies changed.
 The two Word-pair types are zero-storage aliases; high/low word ordering
 follows the native little-endian LongInt call ABI. No guessed callee,
 new allocation, external signature edit or helper provider is introduced.
@@ -3764,18 +3764,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-01-00b3-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3798,18 +3798,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-02-00ba-review.json` and `-applied.json`.
 
-The complete canonical body is 42 bytes, agreeing with
+The full canonical body is 42 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3832,18 +3832,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-03-00e4-review.json` and `-applied.json`.
 
-The complete canonical body is 50 bytes, agreeing with
+The full canonical body is 50 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3866,7 +3866,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-04-0116-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -3877,7 +3877,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 23 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3900,18 +3900,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-05-011d-review.json` and `-applied.json`.
 
-The complete canonical body is 100 bytes, agreeing with
+The full canonical body is 100 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3934,18 +3934,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-06-003e-review.json` and `-applied.json`.
 
-The complete canonical body is 15 bytes, agreeing with
+The full canonical body is 15 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -3968,18 +3968,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-07-0002-review.json` and `-applied.json`.
 
-The complete canonical body is 60 bytes, agreeing with
+The full canonical body is 60 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4002,18 +4002,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-08-02a2-review.json` and `-applied.json`.
 
-The complete canonical body is 116 bytes, agreeing with
+The full canonical body is 116 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4036,18 +4036,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-09-01dc-review.json` and `-applied.json`.
 
-The complete canonical body is 198 bytes, agreeing with
+The full canonical body is 198 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4070,18 +4070,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-10-0181-review.json` and `-applied.json`.
 
-The complete canonical body is 91 bytes, agreeing with
+The full canonical body is 91 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4104,7 +4104,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-11-05d6-review.json` and `-applied.json`.
 
-The complete canonical body is 144 bytes, agreeing with
+The full canonical body is 144 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4115,7 +4115,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 23 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4138,7 +4138,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-12-0725-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4149,7 +4149,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 24 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4172,18 +4172,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-13-0559-review.json` and `-applied.json`.
 
-The complete canonical body is 125 bytes, agreeing with
+The full canonical body is 125 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4206,18 +4206,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-14-072c-review.json` and `-applied.json`.
 
-The complete canonical body is 107 bytes, agreeing with
+The full canonical body is 107 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4240,7 +4240,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-15-19c0-review.json` and `-applied.json`.
 
-The complete canonical body is 23 bytes, agreeing with
+The full canonical body is 23 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4251,7 +4251,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 23 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4274,18 +4274,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-16-1930-review.json` and `-applied.json`.
 
-The complete canonical body is 144 bytes, agreeing with
+The full canonical body is 144 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4308,7 +4308,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-17-08cb-review.json` and `-applied.json`.
 
-The complete canonical body is 141 bytes, agreeing with
+The full canonical body is 141 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4319,7 +4319,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 23 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4342,7 +4342,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-18-0958-review.json` and `-applied.json`.
 
-The complete canonical body is 64 bytes, agreeing with
+The full canonical body is 64 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4353,7 +4353,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 36 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4376,7 +4376,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-19-0998-review.json` and `-applied.json`.
 
-The complete canonical body is 83 bytes, agreeing with
+The full canonical body is 83 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4387,7 +4387,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 36 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4410,18 +4410,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-20-083b-review.json` and `-applied.json`.
 
-The complete canonical body is 144 bytes, agreeing with
+The full canonical body is 144 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4444,18 +4444,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-21-0aec-review.json` and `-applied.json`.
 
-The complete canonical body is 821 bytes, agreeing with
+The full canonical body is 821 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4478,7 +4478,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-22-191b-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4489,7 +4489,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 24 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4512,7 +4512,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-23-1922-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4523,7 +4523,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 24 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4546,7 +4546,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-24-1929-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4557,7 +4557,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 24 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4580,18 +4580,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-25-09eb-review.json` and `-applied.json`.
 
-The complete canonical body is 257 bytes, agreeing with
+The full canonical body is 257 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4614,7 +4614,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-26-04ed-review.json` and `-applied.json`.
 
-The complete canonical body is 101 bytes, agreeing with
+The full canonical body is 101 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4625,7 +4625,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 23 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4648,7 +4648,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-27-0552-review.json` and `-applied.json`.
 
-The complete canonical body is 7 bytes, agreeing with
+The full canonical body is 7 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4659,7 +4659,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 24 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4682,7 +4682,7 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-28-0431-review.json` and `-applied.json`.
 
-The complete canonical body is 188 bytes, agreeing with
+The full canonical body is 188 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
@@ -4693,7 +4693,7 @@ ordinary native no-ops retain empty bodies. The retained legacy path adds 40 wra
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4716,18 +4716,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-29-039d-review.json` and `-applied.json`.
 
-The complete canonical body is 47 bytes, agreeing with
+The full canonical body is 47 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4750,18 +4750,18 @@ The staged Pascal definition was unique; the managed writer preserves
 binding history and clears any old verdict. Review/apply receipts are
 `.scratch/owned-30-0316-review.json` and `-applied.json`.
 
-The complete canonical body is 135 bytes, agreeing with
+The full canonical body is 135 bytes, agreeing with
 native outside direct-call operands in the final measured ownership probe.
 `uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
 all33 native bodies, nine canonical owning VMTs, actual internal/import
 edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
 retained. Empty destructor source uses the compiler lifecycle protocol;
-ordinary native no-ops retain empty bodies. No redundant legacy free wrapper is retained; addressless view support uses its nonvirtual static ancestor helper where required.
+ordinary native no-ops retain empty bodies. Removed redundant legacy free wrapper. Addressless view support uses the nonvirtual static ancestor helper where required.
 
 Steps1..5 never construct the partial root inherited from its layout view.
 Step6 detaches that staging ancestor and installs the real nine field bytes;
 all five slot providers are canonical before the first owning constructor.
-Every derived constructor is gated on all inherited/new native providers.
+Every derived constructor requires all inherited and new native providers.
 All eleven obsolete all-Word constructor/destructor free APIs have no
 source consumers and disappear individually; bridges add no fields or
 virtual slots and are never instantiated. Native getters/flag setters
@@ -4888,7 +4888,7 @@ The final isolated root against generated units emits all 186 native bytes with 
 
 Expanded VMT 1492 has a 271-byte instance extent. Following its logical segment-word fixup chains resolves slots +08/+0C/+10/+14/+18 to 24:00B3/00BA/00E4, 2:152D and 24:011D. All five complete bodies were reviewed; +14 draws through the already recovered 69-byte 2:152D and pops eight bytes (DC pointer plus object receiver). The map object's VMT field is at +40C+9. The recovered caller reads its runtime VMT and calls the typed +14 slot; it neither installs an invented VMT nor embeds the unrelocated native selector bytes.
 
-DS:005B (one byte, anchored in D005A's two-byte view) selects media-player Close versus Open; DS:0072 is the money toggle byte. Native +24 is Height, preserved explicitly. The complete callees close the overview, active menu, compass, money toggle, map refresh, payment, text construction and BringToFront ABIs. Native 6:0148 returns a short string through the hidden result address and pops only the cell argument; 6:228D accepts a string value and copies it locally. Local callable views preserve those reviewed ABIs without changing foreign units. Their current source declarations/providers remain imperfect, so this caller does not establish complete runtime behavior for those providers.
+DS:005B (one byte, anchored in D005A's two-byte view) selects media-player Close versus Open; DS:0072 is the money toggle byte. Native +24 is Height, preserved explicitly. The complete callees close the overview, active menu, compass, money toggle, map refresh, payment, text construction and BringToFront ABIs. Native 6:0148 returns a short string through the hidden result address and pops only the cell argument; 6:228D accepts a string value and copies it locally. Local callable views preserve those reviewed ABIs without changing foreign units. Their current source declarations/providers remain imperfect, so this caller does not prove complete runtime behavior for those providers.
 
 The whole build succeeds. An isolated root against generated units emits 350 bytes versus native 294, with 81 matching normalized instructions out of native 95 / rebuilt 109 (byte_match.shape F1 0.7941). The eight-byte callable locals, pointer forwarding and far spelling of the near VMT read account for the source/compiler differences; the complete instruction diff is in `.scratch/transition-measure.json`. Both logical operands bind to the unique complete pool at 0040. Explicit checks retain all accessed field offsets, Height and draw slot +14. Logical-data/byte-match tests pass. This is a measured candidate with forwarding gaps, not raw byte identity.
 
@@ -5277,10 +5277,10 @@ body. Ownership was transferred to G05 after the three authorized G04 commits. T
 `uv run --frozen python tools/byte_match.py --target 6:0x11a0
 --source .scratch/g05-11a0.pas --tag g05-11a0b` measures 205/205
 instruction shapes, F1 1.00, 19/570 common prefix and zero exact
-occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/11a0b-measure.txt`. The full locked regenerate/build/compare
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/11a0b-measure.txt`. Locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/11a0-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `6372e7200b1b2113477aa3b8ec5dc4ece8473c4f357dc9c3fe65357ebbddc4b1`.
-This is a candidate body, not raw linked equality.
+Candidate body only. Raw linked equality unverified.
 
 ## G05 price caption callback and current ABI view (2026-11-13)
 
@@ -5977,7 +5977,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-0239` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### Track 3 wrapper at 12:024e
 
@@ -5988,7 +5988,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-024e` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### Track 4 wrapper at 12:0263
 
@@ -5999,7 +5999,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-0263` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### Track 5 wrapper at 12:0278
 
@@ -6010,7 +6010,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-0278` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### Track 6 wrapper at 12:028d
 
@@ -6021,7 +6021,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-028d` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### Track 7 wrapper at 12:02a2
 
@@ -6032,7 +6032,7 @@ is 21 bytes. The locked build and option-track regression passed.
 --tag g08-02a2` measured 10/10 instruction shapes, a 15/21-byte raw
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
-differs. No stored verdict or actual main-image linkage is claimed.
+differs. No claimed stored verdict or main-image linkage.
 
 ### 2026-11-12: HAUS 249d
 
@@ -6042,7 +6042,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-249d` measured 43/43 instruction shapes, a 22/135-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-below for semantics and the operand limits. This does not establish main-image
+below for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ## 2026-11-12: shared HAUS runtime callee evidence
@@ -6101,7 +6101,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-2524` measured 103/103 instruction shapes, a 9/198-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-below for semantics and the operand limits. This does not establish main-image
+below for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 25ea
@@ -6112,7 +6112,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-25ea` measured 103/103 instruction shapes, a 9/198-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-below for semantics and the operand limits. This does not establish main-image
+below for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 2dff
@@ -6123,7 +6123,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-2dff` measured 79/79 instruction shapes, a 17/206-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-below for semantics and the operand limits. This does not establish main-image
+below for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 2ed8
@@ -6147,7 +6147,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-2fbd` measured 79/79 instruction shapes, a 17/206-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 3098
@@ -6158,7 +6158,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-3098` measured 80/80 instruction shapes, a 17/207-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 3172
@@ -6169,7 +6169,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-3172` measured 82/82 instruction shapes, a 17/215-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 3256
@@ -6180,7 +6180,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-3256` measured 82/82 instruction shapes, a 17/214-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 3339
@@ -6191,7 +6191,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-3339` measured 82/82 instruction shapes, a 17/214-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 341c
@@ -6202,7 +6202,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-341c` measured 71/71 instruction shapes, a 17/197-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 34ee
@@ -6213,7 +6213,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-34ee` measured 56/56 instruction shapes, a 17/148-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 358f
@@ -6224,7 +6224,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-358f` measured 98/98 instruction shapes, a 17/279-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 36b2
@@ -6235,7 +6235,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-36b2` measured 61/61 instruction shapes, a 17/159-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 375e
@@ -6246,7 +6246,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-375e` measured 104/104 instruction shapes, a 17/275-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ### 2026-11-12: HAUS 387c
@@ -6257,7 +6257,7 @@ locked project build and house native-contract regressions passed.
 --tag g08-387c` measured 67/67 instruction shapes, a 17/177-byte
 raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
-in this finding index for semantics and the operand limits. This does not establish main-image
+in this finding index for semantics and the operand limits. This does not prove main-image
 linkage or a managed byte-match verdict.
 
 ## 2026-11-12: television close sequence at 9:034f
@@ -6474,7 +6474,7 @@ segment-word fixup chains distinguish ANIM from the unrelated 21:0002.
 The latter two source callees remain scaffolds, so this restores the caller
 sequence without claiming an end-to-end reset implementation.
 
-The isolated probe measured 7/7 instruction shapes, 20 bytes and a four-byte
+Isolated probe measured 7/7 instruction shapes, 20 bytes and a four-byte
 raw prefix, with no exact occurrence. All differences are far-call operands;
 those operands are independently bound by the native relocation chains.
 The full project build and native call-order regression passed.
@@ -6485,8 +6485,8 @@ Recovered Proc12_044F forwarding literal 1 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6497,8 +6497,8 @@ Recovered Proc12_0464 forwarding literal 2 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6509,8 +6509,8 @@ Recovered Proc12_0479 forwarding literal 3 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6521,8 +6521,8 @@ Recovered Proc12_048E forwarding literal 4 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6533,8 +6533,8 @@ Recovered Proc12_04A3 forwarding literal 5 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6545,8 +6545,8 @@ Recovered Proc12_04B8 forwarding literal 6 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6557,8 +6557,8 @@ Recovered Proc12_04CD forwarding literal 7 and the receiver Byte at $10f
 to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
 selector, BP+4/+6 is a Byte reference, and its near return discards six
 bytes. The prototype now expresses that existing ABI; the helper body
-remains a scaffold. This restores only the caller's forwarding behavior.
-The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+remains a scaffold. Restores only caller forwarding.
+Isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
@@ -6644,7 +6644,7 @@ The full build and release-order regression passed. The isolated probe
 measured 79/79 instruction shapes, a 14/232-byte raw prefix and no exact
 occurrence; only the far-call operand fields differ. The generic class views
 are used only through inherited TObject.Free and add no allocation/VMT.
-This does not establish the concrete subclasses or linked operand equality.
+This does not prove the concrete subclasses or linked operand equality.
 
 ## 2026-11-12: options closure at 12:0e80
 
@@ -6675,7 +6675,7 @@ bodies distinguish field $11e/Controls $18ce from $120/Controls $1919.
 The typed internal chains bind Hide/Show to Forms 30:56ce/56e1 and the
 sound calls to SOUND; all callees' native ABI bodies were reviewed.
 
-The isolated probe measured 82/82 instructions, 261 bytes, five-byte raw
+Isolated probe measured 82/82 instructions, 261 bytes, five-byte raw
 prefix and no exact occurrence. The project build and visibility/sound-tail
 regression passed. Reused the existing TFernseher field order and MAP cells;
 no new storage, class VMT or simulated media behavior was introduced.
@@ -6716,7 +6716,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0c58;
 0 intra-body address words adjusted, no other masking. The full
 21-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6729,7 +6729,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0dc1;
 0 intra-body address words adjusted, no other masking. The full
 75-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6742,7 +6742,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0e0c;
 0 intra-body address words adjusted, no other masking. The full
 144-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6755,7 +6755,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0e9c;
 0 intra-body address words adjusted, no other masking. The full
 128-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6768,7 +6768,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0f1c;
 0 intra-body address words adjusted, no other masking. The full
 90-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6781,7 +6781,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0f76;
 0 intra-body address words adjusted, no other masking. The full
 111-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6794,7 +6794,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0fe5;
 5 intra-body address words adjusted, no other masking. The full
 120-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6807,7 +6807,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$105d;
 7 intra-body address words adjusted, no other masking. The full
 152-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6820,7 +6820,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$10f5;
 0 intra-body address words adjusted, no other masking. The full
 96-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6833,7 +6833,7 @@ rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$1155;
 0 intra-body address words adjusted, no other masking. The full
 102-byte extent, including inline float tables where present, was checked.
 Removed the duplicate HAUS definition and retired its incorrect binding
-through the reviewed digest API. The generator preserves reviewed retirements.
+through the reviewed digest API. Generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
@@ -6853,7 +6853,7 @@ canvas getter), 28:1f2e (45-byte canvas Handle), ExtCtrls 27:0e60
 17 and GDI ordinal 34 identify GetCursorPos/BitBlt. The Graphics.TBitmap
 qualification is necessary because WinTypes also exports TBitmap.
 
-The isolated probe measured 92/92 instruction shapes, 274 bytes, five-byte
+Isolated probe measured 92/92 instruction shapes, 274 bytes, five-byte
 raw prefix and no exact occurrence. The project build and latch/cursor
 regression passed. The primitive/library ABI evidence establishes this
 caller's behavior; live display, linked placement and global values remain
@@ -6877,7 +6877,7 @@ borrows the live file pointer consumed by ReadLnEnd, explaining the native
 five-push window without inventing a five-argument string reader. Each
 complete entry body through RETF was reviewed directly.
 
-The isolated probe measured 494/494 instruction shapes, 1,315 bytes,
+Isolated probe measured 494/494 instruction shapes, 1,315 bytes,
 17-byte raw prefix and no exact occurrence. The whole project build and
 26-destination/copy-width regression passed. Operand placement and actual
 file reading were not executed or claimed as verified.
@@ -7046,7 +7046,7 @@ The title at $6634 is viewed as string[30], consistent with the native
 $1f allocation and string argument ABI; no new backing storage is created.
 Existing bitmap/image/canvas and GFX 6:23d3 contracts are reused.
 
-The isolated probe measured 82/82 instruction shapes, 238 bytes, 12-byte
+Isolated probe measured 82/82 instruction shapes, 238 bytes, 12-byte
 raw prefix and no exact occurrence. The full project build and close-gate/
 width/latch regression passed. Initialized bounds, live redraws and raw
 callee/global placement were not verified.
@@ -7297,7 +7297,7 @@ import audit finds 224 ordinal imports versus the native 241, with no
 rebuilt-only ordinal imports and no by-name imports. Seventeen native
 imports remain absent. USER #13 is among them, although the retained
 isolated 9:1b3e probe imports USER #13 as expected. Thus full-build success
-does not establish that every recovered free body survives smart linking
+does not prove that every recovered free body survives smart linking
 in the current program; the per-procedure measurements refer to retained
 isolated probes. No new entry roots are invented to alter that fact.
 
@@ -7704,7 +7704,7 @@ scratch check includes the head and every bounded typed chain word. Record
 heads are $021D (System) and $02B8 (GFX); no new parser or loader change was
 introduced. The same chains settle 0907's four direct callees.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x097f --source .scratch/097f.pas --tag g10-097f --call 'Run;'`
 gives 25/25 shapes, 73-byte procedure, F1 1.00, zero raw exact occurrences.
 The retained-probe test compares all bytes except four DS operands and four
@@ -7723,7 +7723,7 @@ The two eleven-entry tables use the same storage view as 0709; their values
 are not read from the encoded initialized-data stream. No source callers
 needed changes. Native cleanup is near `ret 6`.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x0907 --source .scratch/0907.pas --tag g10-0907 --call 'Run;'`
 gives 47/47 shapes, 120-byte procedure, F1 1.00, zero raw exact occurrences.
 The complete retained-probe test excludes six DS operands and four far calls,
@@ -7747,7 +7747,7 @@ the native with-frame and near four-byte cleanup. Unknown record bytes stay
 padding. These pointers and their runtime pointees do not read the encoded
 DataVal table used by the held bitmap blit.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x0a56 --source .scratch/0a56.pas --tag g10-0a56 --call 'Run;'`
 gives 64/64 shapes, 181-byte procedure, F1 1.00, zero raw exact occurrences.
 The applied Pointer-value version passes the full-body retained-probe test,
@@ -7789,7 +7789,7 @@ Native scratch cursors are $4C8A/$4C8E/$4C92 and total is $4C96. Generator-local
 aliases reuse the existing MAP owners, including Pad0DF4 for the third cursor.
 Unknown node bytes remain padding. No roots or new allocations were added.
 
-Same reference/profile as above. Initial `byte_match.py --target 1:0x0b0b
+Reference/profile as above. Initial `byte_match.py --target 1:0x0b0b
 --source .scratch/0b0b.pas --tag g10-0b0b --call 'Run;'` found a 363-byte
 candidate with two extra pointer reloads. Narrow with scopes on the first
 two node coordinate reads remove those reloads. The final retained probes
@@ -7812,7 +7812,7 @@ result. The rate aliases the first four bytes of existing MAP.Pad64C2;
 05D9 uses the following four bytes instead. No new storage is allocated.
 No source callers needed changes.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x0660 --source .scratch/0660.pas --tag g10-0660 --call 'Run;'`
 gives 29/29 shapes, 86-byte procedure, F1 1.00, zero raw exact occurrences.
 The full retained-probe regression excludes three DS operands and three
@@ -7831,7 +7831,7 @@ observed fields and preserves all other bytes as padding. The with scope
 keeps the native four-byte receiver temporary alongside the LongInt result.
 No source callers needed changes; the native 0297 caller consumes DX:AX.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x00a2 --source .scratch/00a2.pas --tag g10-00a2 --call 'Run;'`
 gives 45/45 shapes, 146-byte procedure, F1 1.00, zero raw exact occurrences.
 The complete retained-probe check excludes DS operands only and checks all
@@ -7849,7 +7849,7 @@ add the signed Integer at +$10 into total $4C96. The signed word widens before
 the LongInt addition; the predicate uses signed high-word comparison. Unknown
 node bytes remain padding. The native 0297 caller consumes the LongInt result.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x0134 --source .scratch/0134.pas --tag g10-0134 --call 'Run;'`
 gives 49/49 shapes, 158-byte procedure, F1 1.00, zero raw exact occurrences.
 The applied-source retained-probe regression agrees over all 158 bytes except
@@ -7868,7 +7868,7 @@ $6FB8 to 16:$02D9. Local aliases reuse existing MAP cells; unknown entry
 bytes remain padding. Both DATEN callees' complete native bodies and
 LongInt return protocols were inspected; their existing prototypes agree.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 16:0x01b2 --source .scratch/01b2.pas --tag g10-01b2 --call 'Run(0,0);'`
 gives 40/40 shapes, 131-byte procedure, F1 1.00, zero raw exact occurrences.
 The applied-source retained-probe test agrees over all 131 bytes except eight
@@ -7900,7 +7900,7 @@ to DATEN 2:$122F, then decrement the original receiver's count. The full
 uses the two coordinate words separately and returns with `retf 4`.
 The retained outer receiver slot remains at BP-4/BP-2 across that call.
 
-Same reference/profile as above. The nested-with spelling emits `enter 8`
+Reference/profile as above. The nested-with spelling emits `enter 8`
 against native `enter 4`, materializes pair base +$13, then pushes fields
 +2/+0 instead of native +$15/+$13. Those address expressions select the
 same argument words. The extra four stack bytes are unused. The complete
@@ -7934,7 +7934,7 @@ callees to GFX, not MAP. Their complete 47/305-byte native bodies were
 inspected and the existing Boolean/Word prototypes agree with the caller.
 The new body does not reinterpret encoded initialized-data bytes.
 
-Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+Reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 1:0x179f --source .scratch/179f.pas --tag g10-179f --call 'Run;'`
 gives 54/54 shapes, 169-byte procedure, F1 1.00, zero raw exact occurrences.
 The applied-source retained-probe test compares all 169 bytes except five
@@ -7952,7 +7952,7 @@ rectangle through the 16-byte descriptor table at Sel10Board, using words
 Boolean result and separate found flag retain their native stack slots;
 the four-byte var output receives two Integer coordinates only on success.
 
-Same reference/profile as above. The retained-probe regression checks all
+Reference/profile as above. The retained-probe regression checks all
 418 bytes except four DS operands and one direct far call, verifies both
 distinct pointer cells relative to Map0, and retains all four near-call
 displacements literally by compiling the complete 169-byte 179F helper first.
@@ -8122,7 +8122,7 @@ because the coordinator requires STATUS.md/status.json to stay uncommitted.
 All other tests, including every retained lane probe, pass. Baseline build
 hashes, exact main/branch revisions and failing test identities are in
 [[evidence/g10-baseline-check.json]]. This establishes the failures predate
-the lane; it does not establish native data placement or resolve them.
+the lane; it does not prove native data placement or resolve them.
 
 ## 2026-11-12: rounded bounded interpolation at 1:0EA1
 
@@ -8531,7 +8531,7 @@ compiled those inputs freshly. No comparison exclusions were broadened.
 
 `rebrew data list --json` has no annotated native data extents and no
 G4DE2/G4CAE entries for this Pascal target. Its generic symbol inventory
-does not establish those allocations. Local views continue to use the
+does not prove those allocations. Local views continue to use the
 canonical MAP definitions and explicit native access/extent evidence;
 no data row, storage definition or data verdict was invented. The
 iterated-DGROUP loader change remains outside this lane.
@@ -9507,7 +9507,7 @@ all73 global cells and both MOVDI address immediates across both compiler
 contexts. Full native-derived bytes agree outside those checked operands.
 A complete normalized occurrence also exists in actual HOLIDAY.EXE; the
 whole build now contains207063 code and29558 data bytes (336896-byte file).
-This does not establish raw linked equality or a managed byte verdict.
+This does not prove raw linked equality or a managed byte verdict.
 
 The existing discovered4150-byte prefix stops before the final import
 call. At1E9D the native opcode is9A; bytes starting1E9E are that call's
@@ -9708,7 +9708,7 @@ Recovered the 140-byte routine: Assign with the existing logical-4E74 prefix vie
 
 ### Clear one score column, 8:0x1CA7
 
-Recovered ten row updates in the signed selected category: zero LongInt then empty strings at 00, 15 and 2E, save through 2517, then forward to the existing 1D49 renderer. Clearing only each string's length preserves unused tails, matching the native writes. The renderer's own receiver reads and retf 4 were checked; its body remains unrecovered, so this does not establish the complete visible refresh.
+Recovered ten row updates in the signed selected category: zero LongInt then empty strings at 00, 15 and 2E, save through 2517, then forward to the existing 1D49 renderer. Clearing only each string's length preserves unused tails, matching the native writes. The renderer's own receiver reads and retf 4 were checked; its body remains unrecovered, so this does not prove the complete visible refresh.
 
 The bounded probe `.scratch/1ca7.pas` measures 55/55 shapes and 158 bytes with tools/byte_match.py. The actual-source root `.scratch/source-score-clear-guard/PROBE.EXE` checks all 130 non-operand bytes, including every signed index, stride, field displacement, loop edge and zero-width store. Main-tree build and 49 focused tests pass. Global/call placement and the rendering dependency remain open; no exact verdict is assigned.
 
@@ -9744,37 +9744,37 @@ The public data-dispatch command returned no candidates for this target. An igno
 
 Recovered flag 1, five row resets omitting row 2CAE, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-14A5-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-14A5-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Scenario selection 2, 11:0x1584
 
 Recovered flag 2, five row resets omitting row 2DC8, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-1584-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-1584-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Scenario selection 3, 11:0x1663
 
 Recovered flag 3, five row resets omitting row 2EE2, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-1663-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-1663-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Scenario selection 4, 11:0x1742
 
 Recovered flag 4, five row resets omitting row 2FFC, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-1742-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-1742-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Scenario selection 5, 11:0x1821
 
 Recovered flag 5, five row resets omitting row 3116, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-1821-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-1821-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Scenario selection 6, 11:0x1900
 
 Recovered flag 6, five row resets omitting row 3230, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
-The actual-source temporary root `.scratch/source-1900-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+The actual-source temporary root `.scratch/source-1900-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. Virtual slots, all field displacements, frame slots and flag values remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
 
 ### Byte-valued startup selection, 11:0x016F
 
@@ -9980,7 +9980,7 @@ Integration dependency by name: this branch binds existing Proc24_0181, Proc24_0
 
 The authorized direct-head tail fix changes reference-chain classification from 773 covered / 40 strict pairs / 203 unknown siblings to 969 / 20 / 23; total chains remain 1973. The old test_emit_chains fixture failed after the fix. Its expected native counts and description now reflect complete type-2 walks; all per-word addend, successor, split-membership and untouched-terminal assertions remain. This also agrees with G04's independently maintained fixture. All eleven emitter/internal-call/logical-segment tests pass; no emitter behavior was changed.
 
-Final `make check`: lint passes; 135 tests, eight failures and one skip. Exact failure-case comparison reproduces the seven native cases from the unchanged-source baseline; the sole additional case is expected generated-status freshness. Metadata, 23 form layouts and documentation checks pass separately. All 75 original lane stubs are accounted for: 71 recovered bodies and four byte-verified native no-ops, with no remaining lane blocker. The 15 reconstructed VMTs have 94 checked symbolic relocations. Shared-provider implementations and naming remain integration work, including DATEN Proc2_14C1/14F7/169D/1919 in addition to the SEG24/DATWIN providers listed above. Runtime game execution and whole-image byte identity remain unverified. Receipts are `.scratch/final-resolved-check2.log`, `.scratch/resolved-chain-tests.log` and `.scratch/resolved-lane-audit.json`.
+Final `make check`: lint passes; 135 tests, eight failures and one skip. Exact failure-case comparison reproduces the seven native cases from the unchanged-source baseline; the sole additional case is expected generated-status freshness. Metadata, 23 form layouts and documentation checks pass separately. All 75 original lane stubs are accounted for: 71 recovered bodies and four byte-verified native no-ops, with no remaining lane blocker. The 15 reconstructed VMTs have 94 checked symbolic relocations. Shared-provider implementations and naming remain integration work, including DATEN Proc2_14C1/14F7/169D/1919 besides the SEG24/DATWIN providers listed above. Runtime game execution and whole-image byte identity remain unverified. Receipts are `.scratch/final-resolved-check2.log`, `.scratch/resolved-chain-tests.log` and `.scratch/resolved-lane-audit.json`.
 ## 2026-11-13: resolved map writer header blocks at 9:2d72
 
 The authorized logical-DGROUP commits provide both formerly absent header
@@ -10143,7 +10143,7 @@ Pointer/Word reset shape at `$6F14/$6F16/$6F1C`. The source uses an absolute
 Pointer alias over `MAP.W6F14` and clears `MAP.W6F1C`. The same isolated
 reset probe, targeted at `13:0x19be` with tag `g09-19be`, is measured
 separately: 9/9 instructions agree, F1 1.00, 6/18 raw prefix, zero raw
-matches. It does not establish normal program linkage or raw equality.
+matches. It does not prove normal program linkage or raw equality.
 The whole build and reset source tests are rerun for this procedure.
 
 ### Native integration baseline control
@@ -12259,7 +12259,7 @@ g02-1e4a-var --call 'InitializeOverviewVerticalScroll(0,0,0,ProbeObj);'`. The ge
 `var Obj: TOver23`, and both local POver23 callers now pass `A0^`. The ABI
 remains ten argument bytes. Full build/source checks pass; no raw linked
 verdict is assigned. Receipts: `.scratch/1e4a-var-match.log`,
-`.scratch/1e4a-var-build.log`. Reference hash is unchanged. Next: prove the
+`.scratch/1e4a-var-build.log`. Reference hash unchanged. Next: prove the
 actual 200e callee binding in the final link.
 
 ## Scroll-position receiver control, 2026-11-12
@@ -12273,7 +12273,7 @@ view instead of its Pointer value; no other unit calls this routine. The
 four-byte receiver ABI is retained. Full build and source checks pass;
 individual caller bodies and final linked call bindings remain unverified.
 Receipts: `.scratch/1e25-var-match.log`, `.scratch/1e25-var-build.log`.
-Reference hash is unchanged. Next: prove both setter targets in the raw link.
+Reference hash unchanged. Next: prove both setter targets in the raw link.
 
 ## Whole-region receiver control, 2026-11-12
 
@@ -12328,7 +12328,7 @@ Enabled setter was independently checked in the preceding receipt.
 bytes outside the call operand and three named global displacements agree;
 repeated G723A rebases consistently. Full build/source checks pass. Receipts:
 `.scratch/21fa-match.log`, `.scratch/21fa-assert.txt`, `.scratch/21fa-build.log`.
-Reference hash is unchanged. Next: verify the two global bindings in the
+Reference hash unchanged. Next: verify the two global bindings in the
 expanded data model/raw link; no final-placement claim is made.
 
 ## Overview horizontal timer start, 2026-11-12
@@ -12344,7 +12344,7 @@ g02-293e --call 'Proc23_293E(1,nil);'` gives 17/17 shapes, F1 1.00, prefix
 and three global displacements agree; the repeated G723A binding is
 consistent. The Enabled setter proof above applies. Full build/source
 checks pass. Receipts: `.scratch/293e-match.log`, `.scratch/293e-assert.txt`,
-`.scratch/293e-build.log`. Reference hash is unchanged. Next: raw-link
+`.scratch/293e-build.log`. Reference hash unchanged. Next: raw-link
 verification of the two named globals and the Enabled provider.
 
 ## Object direction table and iterated data, 2026-11-12
@@ -12414,7 +12414,7 @@ F1 1.00, prefix 4/15 and zero raw occurrences (`-$S-`). A complete assert
 checks all nine bytes outside the two-byte named global displacement and
 four-byte call operand. Full project build and source checks pass. Receipts:
 `.scratch/39b3-match.log`, `.scratch/39b3-assert.txt`, `.scratch/39b3-build.log`.
-Reference hash is unchanged. Application linkage/provider and the global's
+Reference hash unchanged. Application linkage/provider and the global's
 full storage relationship still require independent verification.
 
 ## Object randomized destination search, 2026-11-12
@@ -12443,7 +12443,7 @@ operand was excluded. `test_objekt_selector.py` compiles both actual object
 helper bodies with the actual slot/coordinate declarations in one harness;
 both complete-body subtests pass (72.736s). Full build and source checks
 pass. Receipts: `.scratch/03b3-generated-test.log`, `.scratch/03b3-build.log`.
-Reference hash is unchanged. Next: verify Slots and all call providers in
+Reference hash unchanged. Next: verify Slots and all call providers in
 the final link, including the random generator's nested helper.
 
 ## Overview vertical drag callback, 2026-11-12
@@ -12467,7 +12467,7 @@ operands or cleanup bytes were excluded. Receipt:
 both actual mappers and the actual callback with the actual form/record
 declarations in one harness; all three complete-body subtests pass (3.755s).
 Full build and source checks pass. Receipts: `.scratch/2421-generated-test.log`,
-`.scratch/2421-build.log`. Reference hash is unchanged. Final call-provider
+`.scratch/2421-build.log`. Reference hash unchanged. Final call-provider
 bindings and raw application placement remain open.
 
 ## Build-menu rectangle hit gate, 2026-11-12
@@ -12486,7 +12486,7 @@ destructor 3:3203 calls 33:019c at 3:327d with that pointer and 512 bytes.
 Both heap wrappers were read and compared with actual compiled GetMem and
 FreeMem calls outside their nested relative operands. This establishes the
 512-byte table extent; the receiver declaration is only a prefix view and
-does not establish the original form allocation extent. No storage was added.
+does not prove the original form allocation extent. No storage was added.
 
 The public type-binding dry run rejects Pascal THitTable3 because it has no
 parseable C struct definition. No type record was written or bypassed.
@@ -12530,7 +12530,7 @@ Refresh callee agrees on all 19 bytes. The first callee remains an existing
 unrecovered body; its provider is not claimed by this probe. Full build and
 combined hit/reset/refresh regression pass (1.504s). Receipts:
 `.scratch/29f7-generated-test.log`, `.scratch/29f7-recovered-build.log`.
-Reference hash is unchanged. Final application placement and the first
+Reference hash unchanged. Final application placement and the first
 callee's implementation remain open.
 
 The complete suite after the preceding hit/reset commits ran 134 tests in
@@ -12563,7 +12563,7 @@ strict comparison failed. Keeping that helper private matches the production
 unit and restores the native near call. The corrected combined BAUFEN
 regression passes (1.790s), and the full build passes. Receipts:
 `.scratch/3d8d-private-test.log`, `.scratch/3d8d-final-build.log`.
-Reference hash is unchanged. The near helper body, final application placement
+Reference hash unchanged. The near helper body, final application placement
 and actual output semantics beyond this forwarding remain open.
 
 ## Offset cursor-to-map forwarding, 2026-11-12
@@ -12580,7 +12580,7 @@ resolved in the preceding entry. Its body is still unrecovered.
 The combined actual generated-body regression passes (1.653s), including
 both cursor wrappers, hit gate, reset, refresh and the predicate/heap checks.
 Full build passes. Receipts: `.scratch/3dad-generated-test.log`,
-`.scratch/3dad-build.log`. Reference hash is unchanged. Final placement,
+`.scratch/3dad-build.log`. Reference hash unchanged. Final placement,
 provider identities and the shared near helper implementation remain open.
 
 ## Native empty build-menu callback 38f6, 2026-11-12
@@ -12593,7 +12593,7 @@ intentional native empty body. No behavior was invented and no stored exact
 verdict was assigned. The isolated compiler receipt `.scratch/empty-proof.txt`
 checks the complete bytes without exclusions. Full build and combined BAUFEN
 checks pass; receipts `.scratch/38f6-build.log`, `.scratch/38f6-check.log`.
-This does not establish its placement or retention in the application link.
+This does not prove its placement or retention in the application link.
 
 ## Native empty build-menu callback 38fd, 2026-11-12
 
@@ -12623,7 +12623,7 @@ All four references to the same backing span must share one rebase delta
 in the regression. The actual generated body and canonical backing/gate
 declarations pass (1.414s); the full build passes. Receipts:
 `.scratch/37de-proof.log`, `.scratch/37de-generated-test.log`,
-`.scratch/37de-build.log`. Reference hash is unchanged. Final global placement
+`.scratch/37de-build.log`. Reference hash unchanged. Final global placement
 and application retention remain unverified.
 
 ## Build-menu mode30 text forwarding, 2026-11-12
@@ -12646,7 +12646,7 @@ The regression compiles actual declarations, verifies the 2,560-byte heap
 calls as well as the existing 512-byte table, and checks all 37 wrapper bytes
 outside its two far-call operands. It passes (2.358s); the full build passes.
 Receipts: `.scratch/1d23-generated-test.log`,
-`.scratch/1d23-recovered-build.log`. Reference hash is unchanged. Final
+`.scratch/1d23-recovered-build.log`. Reference hash unchanged. Final
 application placement and the two callee bodies/providers remain open.
 
 ## Build-menu mode28 text forwarding, 2026-11-12
@@ -12661,7 +12661,7 @@ The actual generated-body regression checks both wrappers in the same fresh
 compiler invocation. All 37 bytes outside exactly two far-call operands
 agree, including the table field and +800 element address. It passes
 (2.608s); full build passes. Receipts: `.scratch/1d50-generated-test.log`,
-`.scratch/1d50-build.log`. Reference hash is unchanged. Final application
+`.scratch/1d50-build.log`. Reference hash unchanged. Final application
 placement and unrecovered callee bodies/providers remain open.
 
 ## Gated background music shutdown, 2026-11-12
@@ -12683,7 +12683,7 @@ No player-field, gate, branch or cleanup bytes were excluded.
 
 The actual generated-body regression passes (2.249s); full build passes.
 Receipts: `.scratch/38c5-generated-test.log`, `.scratch/38c5-build.log`.
-Reference hash is unchanged. Native caller fixups do not independently settle
+Reference hash unchanged. Native caller fixups do not independently settle
 these two provider edges in the current resolver; complete callee comparison
 supports the API identification, without final linked-provider/placement or
 nested-runtime-call claims.
@@ -12704,7 +12704,7 @@ displacements agree, with repeated global references consistent. No player
 field, capability, gate, branch or cleanup bytes were excluded. The combined
 actual generated-body regression passes (2.271s); full build passes.
 Receipts: `.scratch/3814-generated-test.log`, `.scratch/3814-build.log`.
-Reference hash is unchanged. Native caller-provider fixups, nested runtime
+Reference hash unchanged. Native caller-provider fixups, nested runtime
 providers and final application placement remain independently unverified.
 
 ## Range selector data integration dependency, 2026-11-12
@@ -12748,7 +12748,7 @@ BlockWrite entry/common body agrees on all 91 of 97 bytes outside the one
 nested near call and two IOResult displacements. The combined actual-body
 regression passes (2.218s), and the full build passes. Receipts:
 `.scratch/3dd6-io-proof.log`, `.scratch/3dd6-generated-test.log`,
-`.scratch/3dd6-build.log`. Reference hash is unchanged. Final file/global
+`.scratch/3dd6-build.log`. Reference hash unchanged. Final file/global
 placement and nested runtime providers remain unverified.
 
 The sibling 3:3e46 boundary is not an inventory error: its segment has 16,053
@@ -12785,7 +12785,7 @@ otherwise identical caller bodies by their actual read/write callee prefixes.
 The combined actual-body regression passes (1.476s); full build passes.
 Receipts: `.scratch/3e46-generated-test.log`, `.scratch/3e46-build.log`,
 `.scratch/3e46-extent-check.txt`. No native inventory extent was changed.
-Reference hash is unchanged. Final file/global placement and nested runtime
+Reference hash unchanged. Final file/global placement and nested runtime
 providers remain unverified; loaded instruction agreement is not raw file
 identity.
 
@@ -12815,7 +12815,7 @@ string copy, frame size, image field, rectangle addressing, signed extension,
 width subtraction and cleanup. The actual generated-body regression passes
 (1.460s), and the full build passes. Receipts: `.scratch/15e1-proof.log`,
 `.scratch/15e1-generated-test.log`, `.scratch/15e1-build.log`.
-Reference hash is unchanged. Final application placement and the existing
+Reference hash unchanged. Final application placement and the existing
 GFX callee's byte/provider result remain open.
 
 ## Call-headed internal relocation chains, 2026-11-12
@@ -12873,7 +12873,7 @@ unit; the new callback and existing bitmap code now build together. The final
 actual generated-body regression passes (2.386s), including both interpolation
 bodies and vertical drag. Full build passes. Receipts:
 `.scratch/heading-drag-proof.log`, `.scratch/heading-drag-final-test.log`,
-`.scratch/heading-drag-final-build.log`. Reference hash is unchanged. Final
+`.scratch/heading-drag-final-build.log`. Reference hash unchanged. Final
 application placement, global placement and dynamic SetBounds providers remain
 unverified.
 
@@ -12901,7 +12901,7 @@ error-handler jump; all CPU references must share one rebase delta. The
 actual generated-body regression passes (2.397s), and full build passes.
 Receipts: `.scratch/26a8-proof.log`, `.scratch/26a8-generated-test.log`,
 `.scratch/26a8-build.log`, `.scratch/native-math-runtime.asm`.
-Reference hash is unchanged. Final placement, geometry allocation extent and
+Reference hash unchanged. Final placement, geometry allocation extent and
 the nested division-error provider remain unverified.
 
 ## Horizontal forward mapper and obsolete view, 2026-11-12
@@ -12925,7 +12925,7 @@ for both horizontal directions, including common CPU-cell rebasing. The
 combined actual-body regression passes (2.285s); full build and caller/source
 checks pass. Receipts: `.scratch/25cb-generated-test.log`,
 `.scratch/25cb-build.log`, `.scratch/25cb-native-direct.asm`.
-Reference hash is unchanged. Final placement and the nested error provider
+Reference hash unchanged. Final placement and the nested error provider
 remain unverified; no raw linked equality is claimed.
 
 ## Overview horizontal drag callback, 2026-11-12
@@ -12951,7 +12951,7 @@ calls. The fixture uses the actual generated mapper and 2869 bodies with
 canonical record declarations; the latter's nested helper signatures remain
 explicit fixture stubs. The combined eight-body regression passes (3.331s),
 and full build passes. Receipts: `.scratch/menu-drag-generated-test.log`,
-`.scratch/menu-drag-build.log`. Reference hash is unchanged. Final placement,
+`.scratch/menu-drag-build.log`. Reference hash unchanged. Final placement,
 geometry allocation bounds and nested repaint/scroll providers remain open.
 
 ## Build-menu discrete selector, 2026-11-13
@@ -12980,7 +12980,7 @@ checks and verifying both compiled 24-byte heap calls. Heap-call inspection
 now uses instruction predecessors, covering short immediate pushes as well
 as the existing 512/2,560-byte cases. Full build passes. Receipts:
 `.scratch/237f-generated-test.log`, `.scratch/237f-build.log`.
-Reference hash is unchanged. Final placement and the unrecovered redraw/update
+Reference hash unchanged. Final placement and the unrecovered redraw/update
 callee bodies remain open.
 
 ## Build-menu window drag callback, 2026-11-13
@@ -13005,7 +13005,7 @@ setters on all 34 each. The cursor import is USER ordinal 17. The actual
 class component and private-state declarations are retained in the fixture.
 The combined generated-body regression passes (4.753s); full build passes.
 Receipts: `.scratch/baufen-drag-generated-test.log`,
-`.scratch/baufen-drag-build.log`. Reference hash is unchanged. Final placement,
+`.scratch/baufen-drag-build.log`. Reference hash unchanged. Final placement,
 dynamic SetBounds providers and the unrecovered mouse-down setup remain open.
 
 ## Build-menu buffer release and hide, 2026-11-13
@@ -13034,7 +13034,7 @@ compiled allocation/free calls, alongside 24/512/2560-byte typed views.
 The combined actual-body regression passes (36.145s); full build passes.
 Receipts: `.scratch/3203-generated-test.log`, `.scratch/3203-build.log`,
 `.scratch/form-hide-native.asm`, `.scratch/hide-set-visible-native.asm`.
-Reference hash is unchanged. Final placement and the heap/visibility setters'
+Reference hash unchanged. Final placement and the heap/visibility setters'
 nested providers remain independently unverified.
 
 ## Build-menu destroy callback, 2026-11-13
@@ -13058,7 +13058,7 @@ the fixture; production already inherited that correct event signature.
 The final combined generated-body regression passes (5.191s), and full build
 passes. Receipts: `.scratch/baufen-destroy-final-test.log`,
 `.scratch/baufen-destroy-build.log`, `.scratch/object-free-native.asm`.
-Reference hash is unchanged. Original instance allocation extent, resource
+Reference hash unchanged. Original instance allocation extent, resource
 construction and final linked placement remain unverified.
 
 ## Overview menu caption forwarding, 2026-11-13
@@ -13082,7 +13082,7 @@ complete parameter ABI was established in the shared BAUFEN text entry.
 The fixture uses that signature without claiming a new renderer byte verdict.
 The combined nine-body overview regression passes (2.070s); full build passes.
 Receipts: `.scratch/3eee-generated-test.log`, `.scratch/3eee-build.log`.
-Reference hash is unchanged. Complete bank extent, initialization and final
+Reference hash unchanged. Complete bank extent, initialization and final
 linked placement remain unverified.
 
 The full suite after the preceding destroy callback ran 135 tests in
@@ -13139,7 +13139,7 @@ share one entry matching 59/61 bytes outside its CPU-cell displacement.
 
 The actual generated-body regression passes (3.430s), and full build passes.
 Receipts: `.scratch/35f0-midi-proof.log`, `.scratch/35f0-generated-test.log`,
-`.scratch/35f0-build.log`. Reference hash is unchanged. Final placement, player
+`.scratch/35f0-build.log`. Reference hash unchanged. Final placement, player
 setup and actual audio-device behavior remain unverified.
 
 ## Vertical scroll release, 2026-11-13
@@ -13265,7 +13265,7 @@ chain assertion verifies GDI ordinal 34 in both images. Actual-body
 regression passes (4.984s). Receipts: `.scratch/overview-key-callees.asm`,
 `.scratch/303e-test.log`, `.scratch/303e-import-proof.txt`,
 `.scratch/303e-build.log`. This establishes the caller dependency for the
-keyboard callback; it does not establish final placement or symbol-bank
+keyboard callback; it does not prove final placement or symbol-bank
 allocation bounds.
 
 ## Overview keyboard callback, 2026-11-13
@@ -15112,7 +15112,7 @@ prefix 9/32, no raw occurrence. `.scratch/check3682.py` asserts the entire body
 outside the one G6ED0 operand and two direct call operands. A scalar Pointer
 forwarding control measured F1 0.85; the typed reference retains les/push es/di.
 Whole build succeeds, files differ. Next: recover 7:3A95 and establish linked
-placement; this gate's probe result does not establish that callee's behavior.
+placement; this gate's probe result does not prove that callee's behavior.
 
 ## 2026-11-12: compass subobject gate 7:3836
 
@@ -15126,7 +15126,7 @@ the same record contracts as 7:3682; no interface dependency was needed.
 measures 15/15 shapes, F1 1.00, 37 bytes, prefix 5/37, no raw occurrence.
 `.scratch/check3836.py` asserts complete agreement excluding only the two
 G6ED0 operands and direct calls. The unused callback arguments retain retf 4.
-Whole build succeeds and differs; focused byte-match/generator/form checks pass.
+Whole build passes, image differs; focused byte-match/generator/form checks pass.
 Next: recover shared callee 7:3A95; its runtime behavior remains unverified.
 
 ## 2026-11-12: compass text-list clear 7:385B
@@ -15191,8 +15191,8 @@ The old source note claiming that this interface edge was required is retired.
 measures 19/19 shapes, F1 1.00, 51 bytes, prefix 26/51, no raw occurrence.
 `.scratch/check36a2.py` asserts all bytes except the single far-call operand,
 including the two-byte frame, byte argument and result, branches and retf E.
-Whole build succeeds and differs; 54 focused checks pass. Next: recover the
-callee's dispatch behavior separately; its current stub does not establish a
+Whole build passes, image differs; 54 focused checks pass. Next: recover the
+callee's dispatch behavior separately; its current stub does not prove a
 working event path, and this measurement does not claim linked/raw equality.
 
 ## 2026-11-12: compass string lookup 7:390D
@@ -15211,7 +15211,7 @@ measures 42/42 shapes, F1 1.00, 112 bytes, prefix 10/112, no raw occurrence.
 `.scratch/check390d.py` checks every byte except the head operands, string
 literal address and two string-copy call operands; it independently verifies
 the emitted literal contents. The native hidden-result stack slots, signed
-loop comparison and near cleanup all agree. Whole build succeeds and differs;
+loop comparison and near cleanup all agree. Whole build passes, image differs;
 54 focused checks pass. Next: recover the population caller 7:3A13; no linked
 or raw equality claim is made for this isolated result.
 
@@ -15238,7 +15238,7 @@ any observation. A signed-Word declaration control produces the same gap and
 is not used. `.scratch/check30b6.py` normalizes only that zero-store pair and
 explicit address bindings, then asserts all 45 remaining instructions and
 branch destinations, wave/session-relative offsets and WAVEMIX ordinal 7.
-Whole build succeeds and differs; 54 focused checks pass. Next: try a justified
+Whole build passes, image differs; 54 focused checks pass. Next: try a justified
 request-field declaration to recover the immediate-zero store, then check linked
 operand placement. No raw, EXACT or whole-runtime claim is made.
 
@@ -15261,7 +15261,7 @@ only their own call/global operands. This distinguishes the callees from
 unrelated wrappers with matching push shapes. The class-by-value spelling
 has the same helper body but gives its caller a different pointer-push form;
 the reference spelling agrees with both native receiver contracts.
-Whole build succeeds and differs; 54 focused checks pass. Next: recover the
+Whole build passes, image differs; 54 focused checks pass. Next: recover the
 close callback 7:3817 and verify retained linkage; no raw/EXACT claim is made.
 
 ## 2026-11-12: compass close callback 7:3817
@@ -15278,7 +15278,7 @@ measures 13/13 shapes, F1 1.00, 31 bytes, prefix 7/31, no raw occurrence.
 complete setter provider outside its internal call/global operands. The
 class-value forwarding control gives 33 bytes/F1 0.80; the evidenced far
 record reference preserves les/push es/di. Existing MAP storage supplies
-both receivers without new allocation. Whole build succeeds and differs;
+both receivers without new allocation. Whole build passes, image differs;
 54 focused checks pass. Next: establish callback linkage; no raw verdict.
 
 ## 2026-11-12: compass list population 7:3A13
@@ -15299,9 +15299,9 @@ measures 43/43 shapes, F1 1.00, 125 bytes, prefix 6/125, no raw occurrence.
 identities and near/far call operands. The 108-hexadecimal-byte frame retains
 I, the with temporary, the for bound and a hidden string result. Explicit
 pointer-local controls emitted 131 and 128 bytes; the natural with block
-reproduces the native frame and pointer setup. Whole build succeeds and differs;
+reproduces the native frame and pointer setup. Whole build passes, image differs;
 54 focused checks pass. Next: recover 7:3983 and verify retained linkage; this
-caller does not establish correct initial list contents or a raw match.
+caller does not prove correct initial list contents or a raw match.
 
 ## 2026-11-12: sound state read 20:23C9
 
@@ -15326,7 +15326,7 @@ measures 69/69 shapes, F1 1.00, 138 bytes, prefix 11/138, no raw occurrence.
 `.scratch/check23c9.py` checks every wrapper byte outside global/call operands,
 follows all six emitted fixups, and compares each complete 104-byte BlockRead
 provider against the native body outside its internal call/global operands.
-Whole build succeeds and differs; 54 focused checks pass. Next: recover the
+Whole build passes, image differs; 54 focused checks pass. Next: recover the
 write counterpart and verify the caller's file setup; no linked/raw verdict.
 
 ## 2026-11-12: sound state write 20:232F
@@ -15365,7 +15365,7 @@ rows; the Byte-indexed building view does not claim an allocation owner.
 measures 138/138 shapes, F1 1.00, 381 bytes, prefix 13/381, no raw occurrence.
 `.scratch/check03a6.py` compares the complete body excluding only the two
 logical global pointer identities; every field offset, sentinel, branch,
-signed/unsigned extension and cleanup agrees. Whole build succeeds and differs;
+signed/unsigned extension and cleanup agrees. Whole build passes, image differs;
 54 focused checks pass. Next: recover 21:0523's eligibility-bucket caller,
 then establish linked global placement; no raw/EXACT verdict is claimed.
 
@@ -15396,7 +15396,7 @@ bytes, same reference hash/profile. Its receiver is mutable, and its two
 coordinate words have signed Integer comparisons. The existing TObj7 view
 now names Image +17C, size pointers +189/+18D, stored height/width +19D/+19F,
 and flag +1E6 while preserving the old B180 and L1E2 offsets. The minimum
-referenced span is 487 bytes; this does not establish original allocation or
+referenced span is 487 bytes; this does not prove original allocation or
 class ownership. The field geometry comes from code, not encoded DGROUP.
 The receiver's saved value and flag are set, the image is sized, 7:1B92 is
 called, and the window is positioned directly or relative to the main client
@@ -15414,7 +15414,7 @@ BringToFront (22), excluding only their own call/global operands. It also
 retains the existing TObj7.SetFlag facade in a compile-only harness, checks
 its full native-shaped 41-byte body against 7:1E83, and follows its call back
 to this implementation. No new native binding or verdict is assigned to that
-already-existing facade. Whole build succeeds and differs; 54 focused checks
+already-existing facade. Whole build passes, image differs; 54 focused checks
 pass. Next: recover 1B92 and the positioning entry 1EAC; no linked/raw claim.
 
 ## 2026-11-12: positioning entry 7:1EAC
@@ -15430,7 +15430,7 @@ byte and has far ret 2; its current Word declaration preserves this call.
 S- profile and existing byte_match candidate scoring: 18/18 shapes, F1 1.00,
 52 bytes, no raw occurrence. `.scratch/check-position.py` compares all bytes
 outside the 64B8 flag and two direct call operands; all constants, fields,
-branches and retf 12 agree. Whole build succeeds and differs; 54 focused tests
+branches and retf 12 agree. Whole build passes, image differs; 54 focused tests
 pass. Next: recover the collapse entry and establish retained linkage. No
 raw or stored EXACT claim.
 
@@ -15447,7 +15447,7 @@ The same `.scratch/position-entries` compiler probe measures 18/18 shapes,
 F1 1.00, 51 bytes, no raw occurrence. `.scratch/check-position.py` compares
 all body bytes except those two globals and three direct calls. Stock
 SetHeight (34 bytes) and BringToFront (22) were independently checked in the
-1CCF provider controls. Whole build succeeds and differs; 54 focused tests
+1CCF provider controls. Whole build passes, image differs; 54 focused tests
 pass. Next: recover the shared drawing helper; linked placement remains open.
 
 ## 2026-11-12: nested construction budget helper 21:0167
@@ -15503,7 +15503,7 @@ view emits one redundant LES between the two bounds-call arguments at each
 of two sites; no call or store intervenes. `.scratch/check0221.py` removes
 exactly those two loads and compares all 111 instructions and branch targets,
 retaining field offsets, stride, signedness, global aliases and four hidden
-parent-frame pushes. All agree. Whole build succeeds and differs; 54 focused
+parent-frame pushes. All agree. Whole build passes, image differs; 54 focused
 tests pass. Next: recover the eight-player 0373 caller; the eight-byte caller
 gap and seven-byte nested getter gap remain explicit, without EXACT claims.
 
@@ -15564,7 +15564,7 @@ comment. Its generic pointer-sized payload contract remains uninterpreted.
 has bytes 55 89 E5 C9 CA 04 00: all six initialized reference bytes agree,
 and appending the single allocation-zero byte gives all seven logical bytes.
 This is not a seven-initialized-byte or whole-linked match, and earns no
-managed EXACT verdict. Whole build succeeds and differs; 54 focused tests
+managed EXACT verdict. Whole build passes, image differs; 54 focused tests
 pass. Next: record the adjacent initialized seven-byte no-op separately.
 
 ## 2026-11-12: native empty callback 20:3145
@@ -15578,7 +15578,7 @@ comment, with no invented statement or metadata verdict upgrade.
 
 The compiled empty four-byte-cleanup control at SEG0:0072 of
 `.scratch/hint-abi/MAIN.EXE` equals all seven native bytes (55 89 E5 C9 CA
-04 00) without masking. This isolated raw control does not establish a native
+04 00) without masking. This isolated raw control does not prove a native
 identity at the rebuilt whole-program address. Whole build succeeds and
 differs; 54 focused tests pass. Next: recover the state-buffer initializer.
 
@@ -15599,7 +15599,7 @@ body bytes except its four global words and four direct calls. It follows
 the compiled call fixups and compares both complete 26-byte SYSTEM allocator
 controls at native 33:0182 and both 20-byte FillChar controls at 33:203D,
 excluding only their internal call operands. Strides, field offsets, loop
-bounds, allocation sizes and returns agree. Whole build succeeds and differs;
+bounds, allocation sizes and returns agree. Whole build passes, image differs;
 54 focused tests pass. Next: recover state-buffer users; linked/global data
 placement remains open and no EXACT verdict is claimed.
 
@@ -15643,7 +15643,7 @@ the native BP-2 byte write requires a Word local with an absolute low-byte
 view. `.scratch/check302e.py` checks the complete body outside calls, globals
 and literal-pointer operands, then separately checks all eight literal bytes.
 Long increment, signed modulo, unsigned divisor extension, local slot and
-near/far cleanup agree. Whole build succeeds and differs; 54 focused tests
+near/far cleanup agree. Whole build passes, image differs; 54 focused tests
 pass. Next: recover the compass bounds predicate; no EXACT claim is made.
 
 ## 2026-11-12: compass entry bounds predicate 7:2478
@@ -15662,7 +15662,7 @@ initialized table-content claim is added. `.scratch/2478-probe` measures
 26/26 shapes, F1 1.00, 76 bytes, no raw occurrence. `.scratch/check2478.py`
 checks all 76 bytes outside the table pointer, and rechecks 0AFE's complete
 66-byte body with the same shared type outside its two address operands.
-Whole build succeeds and differs; 54 focused checks pass. Next: recover
+Whole build passes, image differs; 54 focused checks pass. Next: recover
 sound-location lookup. No raw or stored EXACT claim.
 
 ## 2026-11-12: comparison helper argument grouping 20:0002
@@ -15680,11 +15680,11 @@ and retention role. No new root, literal-pointer owner or wrapper is added.
 
 `.scratch/0002-probe` public compiler/byte_match probe measures 14/14 shapes,
 F1 1.00, 36 bytes, one raw occurrence. A separate full 36-byte equality
-assertion passes without any masking, including both branches and ret 8.
+assertion passes without masking, including both branches and ret 8.
 The prospective 0EC8 caller independently resolves its near call to the same
-raw-identical helper. Whole build succeeds and differs; 54 focused tests
+raw-identical helper. Whole build passes, image differs; 54 focused tests
 pass. Next: recover 0EC8 and 0E17. This isolated raw equality is not a stored
-or linked EXACT verdict, and does not establish placement at native 0002.
+or linked EXACT verdict, and does not prove placement at native 0002.
 
 ## 2026-11-12: normalized sound-location lookup 20:0EC8
 
@@ -15707,7 +15707,7 @@ change. `.scratch/check0ec8.py` compares the entire body outside explicit
 calls and globals and resolves the near call to all 36 raw native helper
 bytes. `.scratch/check-lookup.py` repeats this with the shared-type control
 and rechecks all 128 allocator bytes outside their approved operands.
-Whole build succeeds and differs; 54 focused tests pass. Next: recover 0E17's
+Whole build passes, image differs; 54 focused tests pass. Next: recover 0E17's
 marking caller. Set1358 initialized contents and retained placement remain
 unverified under the data-loader issue; no EXACT verdict is claimed.
 
@@ -15728,7 +15728,7 @@ shape discrepancy is decimal-versus-hex near-call address formatting.
 `.scratch/check-lookup.py` compares the complete 177-byte body outside three
 global operands and its direct calls, verifies the near target's full raw
 36-byte helper body, and rechecks the 164-byte lookup and 128-byte allocator
-with the same shared row definition. Whole build succeeds and differs;
+with the same shared row definition. Whole build passes, image differs;
 54 focused tests pass. Next: recover the infobox mouse callbacks. Initialized
 set contents and linked placement remain open; no EXACT verdict is claimed.
 
@@ -15793,7 +15793,7 @@ F1 0.9778, no raw occurrence. `.scratch/check284b.py` removes exactly the
 AH clear and repeated popup load, then checks all 44 instructions and branch
 targets, including byte +29 and key writes. Both close calls resolve to the
 complete native-shaped 51-byte 1EE0 body outside its explicit address operands.
-Whole build succeeds and differs; all 55 focused/native checks pass. Next:
+Whole build passes, image differs; all 55 focused/native checks pass. Next:
 recover 098D/0A44; replace the popup adapter when its owner fixes the prototype.
 No linked or stored EXACT claim is made.
 
@@ -15818,7 +15818,7 @@ the BitBlt import as GDI ordinal 34. The other getter controls (27:0E60,
 247 bytes; 28:56AC, 143) retain explicit VMT/code-literal binding differences;
 in particular 56CD's 4D2B and callback offsets 3DBE/554B are not silently
 masked into a full-provider claim. Their segment/owner cannot be inferred
-from those literal values alone. Whole build succeeds and differs; all 55
+from those literal values alone. Whole build passes, image differs; all 55
 focused/native checks pass. Next: recover the pressed renderer 0A44 and
 resolve those remaining getter operands; no stored or linked EXACT claim.
 
@@ -15879,7 +15879,7 @@ no raw occurrence. `.scratch/check1b92.py` compares every byte outside the
 14 direct calls, retaining every pointer/member offset, signed dimension,
 border coordinate, raster operation, local slot and retf 4. It also resolves
 the final call to all 19 raw native Refresh bytes. Explicit qualifications
-avoid adding a with temporary. Whole build succeeds and differs; all 55
+avoid adding a with temporary. Whole build passes, image differs; all 55
 focused/native checks pass. Next: recover descriptor selection 1899 and
 entry enabling 1A75. No linked or stored EXACT verdict is claimed.
 
@@ -15924,7 +15924,7 @@ fields preserve the observed offsets through +3F, including the +5 string
 region. `.scratch/0d3a-probe` measures 67/67 shapes, F1 1.00, 181 bytes,
 no raw occurrence. `.scratch/check0d3a.py` checks all bytes outside two global
 pointers and four calls, then resolves the final call to all 58 raw native
-MaxLong bytes at 6:0F19. Whole build succeeds and differs; all 55 focused/native
+MaxLong bytes at 6:0F19. Whole build passes, image differs; all 55 focused/native
 checks pass. Next: recover header/footer rendering and descriptor selection.
 No linked or stored EXACT verdict is claimed.
 
@@ -15956,7 +15956,7 @@ redundant receiver LES and commutes six PUSH ES/ADD DI pairs whose operands
 are independent and whose final flags/stack are identical. All 133 remaining
 instructions and branch targets agree, including every field width and the
 three returned-pointer stores. The three-byte growth is the receiver reload;
-commutations change bytes but not size. Whole build succeeds and differs;
+commutations change bytes but not size. Whole build passes, image differs;
 all 55 focused/native checks pass. Next: recover group captions and correct
 shared signatures at integration; no linked or stored EXACT claim.
 
@@ -15983,7 +15983,7 @@ shape F1 0.9048, no raw occurrence. `.scratch/check0b40.py` verifies both branch
 targets, the unchanged drawing argument block and else path, the explicit
 AL spill/reload, and the lookup's absence of heap writes/calls. The eight-byte
 frame remains. This is semantic/ABI recovery, not full masked byte equality.
-Whole build succeeds and differs; all 55 focused/native checks and lint pass.
+Whole build passes, image differs; all 55 focused/native checks and lint pass.
 Next: recover footer formatting and its hidden result buffers; no EXACT claim.
 
 ## 2026-11-13: infobox group footer rendering 7:0C00
@@ -16008,7 +16008,7 @@ temporary; they do not reproduce native concatenation code.
 F1 0.5637, no raw occurrence. `.scratch/check0c00.py` checks frame and buffer
 slots, hidden-result stack setup/cleanup, signed arithmetic, bounded append
 setup and formatter output-only accesses. This is not masked byte equality.
-Whole build succeeds and differs; all 55 focused/native checks pass. A global
+Whole build passes, image differs; all 55 focused/native checks pass. A global
 shape search of the full linked image selects an unrelated 186-byte routine,
 so its score is not attributed to this footer. Next: repair shared formatter
 signatures at integration and reduce the 127-byte isolated gap. No EXACT claim.
@@ -16040,7 +16040,7 @@ DOS find-first/next behavior, return status and filename conversion at +30.
 `.scratch/3983-probe` measures 61/61 instructions, F1 1.00, 144 bytes, no raw
 occurrence. `.scratch/check3983.py` verifies all bytes outside actual address
 operands, the owned `*.map` literal and both complete stock provider controls
-outside their near-call operands. Whole build succeeds and differs; all 55
+outside their near-call operands. Whole build passes, image differs; all 55
 focused/native checks pass. No raw-link or stored EXACT claim.
 
 ## 2026-11-13: compass dragging callback 7:346F
@@ -16058,7 +16058,7 @@ occurrence. `.scratch/check346f.py` checks all bytes outside two globals and
 seven calls plus complete MinLong/MaxLong (58 bytes each) and position setter
 (34 bytes each) controls outside their own call operands. The new native
 regression resolves the published callback and repeats those checks against
-the actual linked helpers. Whole build succeeds and differs; all 56 focused
+the actual linked helpers. Whole build passes, image differs; all 56 focused
 checks and lint pass. No linked or stored EXACT claim.
 
 ## 2026-11-13: nearby sound-event placement 20:10C6
@@ -16075,7 +16075,7 @@ The outputs are overwritten by the next successful search before reuse.
 `.scratch/10c6-probe` measures 178 versus 168 bytes, 64/62 instructions,
 F1 0.9524, no raw occurrence. `.scratch/check10c6.py` verifies all 62 native
 instructions and branch targets after the two five-byte spill/test bridges.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 repair the shared Boolean declaration at integration to remove the ten bytes.
 No linked or stored EXACT claim.
 
@@ -16153,7 +16153,7 @@ are a dereferenceable pointer. Callee entry/stack/return evidence establishes
 `.scratch/1000-probe` measures 67/67 instructions, F1 1.00, 198 bytes, no raw
 occurrence. `.scratch/check1000.py` verifies all bytes outside three identified
 globals and five calls, including repeated shape-pointer identity, the ten-byte
-frame, signed bounds and byte effect. Whole build succeeds and differs; all
+frame, signed bounds and byte effect. Whole build passes, image differs; all
 56 focused/native checks pass. No linked or stored EXACT claim.
 
 Full `make check` after 21:11F7 ran 132 tests: eight failures and one skip,
@@ -16179,7 +16179,7 @@ operations and control-flow destinations after seven exact SS-frame bridge
 patterns, two commutative bounds, commuting pure actor/grid reads and branch
 expansion. It also checks the native reused DI frame reference before the
 inner-loop initializer. This is a structural semantic check, not byte equality.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 recover the footprint predicate and restore lexical nesting with its callers.
 No linked or stored EXACT claim.
 
@@ -16198,7 +16198,7 @@ F1 0.6412, no raw occurrence. `.scratch/check0f67.py` checks all 80 normalized
 operations and branch destinations after eight exact SS-view patterns and
 equivalent evaluation of the two for-loop bounds. The native DI reuse for
 initial coordinates is checked; every-cell traversal and both repeated height
-calls remain. Whole build succeeds and differs; all 56 focused/native checks
+calls remain. Whole build passes, image differs; all 56 focused/native checks
 pass. Next: recover the placement predicate and its enclosing search, then
 replace the explicit frame views with native lexical nesting. No EXACT claim.
 
@@ -16239,7 +16239,7 @@ the original conditional branch exactly; it disappears when nesting returns.
 `.scratch/1309-probe` measures 85/85 instructions, F1 1.00, 237 bytes, no raw
 occurrence. `.scratch/check1309.py` checks every byte outside two globals and
 four call operands, repeated shape-pointer identity, signed arithmetic and
-attempt limits. Whole build succeeds and differs; all 56 focused/native checks
+attempt limits. Whole build passes, image differs; all 56 focused/native checks
 pass. Next: restore lexical nesting, one predicate at a time, and remove the
 measured SS-view gaps. No linked or stored EXACT claim.
 
@@ -16255,7 +16255,7 @@ targets outside the two five-byte result bridges and one three-byte expanded
 branch. This removes 55 of the previous 68 extra bytes. Independently,
 `.scratch/nest1269-parent` and its check retain complete 237-byte non-address
 agreement for 1309. Both native frame sizes and parameter layouts remain.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 nest 0F67 and 11F7, then 1098, and measure each changed caller. No EXACT claim.
 
 ## 2026-11-13: restore footprint scan lexical scope 21:0F67
@@ -16268,7 +16268,7 @@ every byte outside four globals/four calls, repeated pointer identity and the
 two height calls' common provider. Separate predicate/parent controls measure
 165 versus 160 bytes (one remaining result bridge) and 237 native bytes;
 their complete operation/branch and non-address checks pass respectively.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 nest 11F7 and 1098. No linked or stored EXACT claim.
 
 ## 2026-11-13: restore terrain gate lexical scope 21:11F7
@@ -16281,7 +16281,7 @@ native instruction sequence. The neighborhood return bridge remains pending.
 F1 0.9610. Its check verifies every operation and branch outside the sole
 five-byte bridge. Separate predicate/parent controls now have complete
 160/237-byte non-address agreement, including all frame and operand widths.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 nest 1098 and verify the complete contiguous cluster. No EXACT claim.
 
 ## 2026-11-13: restore neighborhood scan lexical scope 21:1098
@@ -16297,7 +16297,7 @@ and 237-byte search agreement. `.scratch/check-cluster.py` checks the entire
 call to 0CB6. All four internal near-call operands agree raw. The nine global
 identities remain consistent and distinct across all five routines. Relative
 to the explicit-frame versions this removes all 435 extra bytes.
-Whole build succeeds and differs; all 56 focused/native checks pass. A strict
+Whole build passes, image differs; all 56 focused/native checks pass. A strict
 search for the 237-byte parent in the linked image finds no retained body;
 genuine unrecovered caller paths still prevent this cluster from linking.
 The measurements above are isolated controls, not retained-link claims. Next:
@@ -16316,7 +16316,7 @@ allocation extent. No new global or reachability root is introduced.
 `.scratch/1454-probe` measures 33/33 instructions, F1 1.00, 94 bytes, no raw
 occurrence. `.scratch/check1454.py` verifies all bytes outside the two pointer
 cells and one near call, their four-byte relationship, frame eight and
-conditional output transfer. Whole build succeeds and differs; all 56
+conditional output transfer. Whole build passes, image differs; all 56
 focused/native checks pass. No linked or stored EXACT claim.
 
 ## 2026-11-13: bounded construction random walk 21:0E30
@@ -16333,7 +16333,7 @@ MaxLong and region declarations preserve all eight call contracts.
 occurrence. `.scratch/check0e30.py` verifies every byte outside two globals
 and eight calls, repeated data aliases, four distinct/paired callee groups,
 frame ten, loop bounds, clamp arithmetic and conditional coordinate writes.
-Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+Whole build passes, image differs; all 56 focused/native checks pass. Next:
 recover 13F6, its coordinate-transfer caller. No linked or stored EXACT claim.
 
 ## 2026-11-13: random-walk coordinate transfer 21:13F6
@@ -16344,7 +16344,7 @@ result to 70A6. Existing MAP.Pad7080 pointer views and the four-byte TFit21 pair
 are reused, with the same explicitly unchecked one-row view as 1454.
 `.scratch/13f6-probe` measures 33/33 instructions, F1 1.00 and 94 bytes;
 its check verifies every non-address byte, frame eight, Boolean return and
-the pointer cells' four-byte relationship. Whole build succeeds and differs;
+the pointer cells' four-byte relationship. Whole build passes, image differs;
 all 56 focused/native checks pass.
 
 An additional isolated control compiles actual recovered bodies 0CB6, 0E30,
@@ -16420,11 +16420,11 @@ The canonical MAP.G4DE2 owner is viewed as string[145]; no new storage is added.
 Unchecked text IO matches the native sequence. The input operation is Read,
 followed by ReadEnd, not Readln; runtime entry comparisons distinguish them.
 
-The isolated control measures 66/66 instructions, F1 1.00 and 177 bytes, no
+Isolated control measures 66/66 instructions, F1 1.00 and 177 bytes, no
 raw occurrence. `.scratch/check37da.py` checks every non-address byte, the
 filename literal, both table-root uses, frame 516 and entry blocks of all seven
 runtime providers. Callback/code addresses within those blocks are normalized;
-this is not complete library-body proof. Whole build succeeds and differs;
+this is not complete library-body proof. Whole build passes, image differs;
 all 56 focused/native checks pass. No linked or stored EXACT claim.
 
 ## 2026-11-13: canonical compass release callback 7:34FC
@@ -16445,7 +16445,7 @@ fixup to 2:14F7. That complete 54-byte callee returns Boolean in AL and retf12;
 its complete underlying 24:0998 handler also returns AL and retf12. This
 cross-check does not use raw encoded offsets and does not alter the loader.
 
-The isolated control measures 31/31 instructions, F1 1.00 and 91 bytes, no
+Isolated control measures 31/31 instructions, F1 1.00 and 91 bytes, no
 raw occurrence. The new native regression verifies the retained published
 body's complete non-address bytes, including the unmasked indirect call,
 and complete Refresh/height-setter controls outside direct calls. Whole build
@@ -16463,10 +16463,10 @@ Boolean short circuit reaches a single Bild.Refresh. Constructor sites
 relocation chains establish all four slot targets as the fully read 2:14F7
 Boolean handler with retf12. No loader or data-unit changes are made.
 
-The isolated control measures 57/57 instructions, F1 1.00 and 166 bytes, no
+Isolated control measures 57/57 instructions, F1 1.00 and 166 bytes, no
 raw occurrence. The native release regression now checks both published
 callbacks, leaving all indirect dispatch bytes unmasked and checking Refresh's
-complete 19-byte provider. Whole build succeeds and differs; all 57 focused
+complete 19-byte provider. Whole build passes, image differs; all 57 focused
 checks pass. Embedded-object initialization still depends on unrecovered
 constructors. No linked or stored EXACT claim.
 
@@ -16483,10 +16483,10 @@ resolve to fully read 2:14C1, which delegates to fully read 24:0958 and returns
 Boolean AL with retf12. All bindings use the scratch expanded DGROUP, never
 raw encoded logical offsets.
 
-The isolated control measures 72/72 instructions, F1 1.00 and 209 bytes, no
+Isolated control measures 72/72 instructions, F1 1.00 and 209 bytes, no
 raw occurrence. The native callback regression now also checks this retained
 published body, keeping its five indirect calls and Shift width unmasked.
-Whole build succeeds and differs; all 57 focused checks pass. Reconstructed
+Whole build passes, image differs; all 57 focused checks pass. Reconstructed
 constructor integration remains incomplete; no linked or stored EXACT claim.
 
 ## 2026-11-13: compass mode indicator redraw 7:3256
@@ -16504,7 +16504,7 @@ The first Pointer-alias draft added four LES instructions and was discarded.
 
 Constructor-selected VMTs 18FA/191A/193A/195A all resolve logical +14 to
 2:1572 (complete 96-byte callee read), with image and receiver and retf8.
-The isolated control measures 65/65 instructions, F1 1.00 and 211 bytes,
+Isolated control measures 65/65 instructions, F1 1.00 and 211 bytes,
 no raw occurrence. `.scratch/check3256.py` checks all bytes outside the mode
 address and direct Refresh address, leaving the four indirect slots intact;
 Refresh's complete 19 bytes agree raw in that control. Whole build succeeds
@@ -16523,7 +16523,7 @@ contract is preserved with a local absolute TModeView7 view. An initially
 typed formal compiled in isolation but rejected that real caller, and was
 replaced before committing. No caller or other unit is changed.
 
-The isolated control measures 75/75 instructions, F1 1.00 and 244 bytes,
+Isolated control measures 75/75 instructions, F1 1.00 and 244 bytes,
 no raw occurrence. `.scratch/check314f.py` checks every byte outside mode
 and the height-setter address, including all five indirect dispatches; the
 complete 34-byte height-setter control agrees outside its direct call.
@@ -16547,11 +16547,11 @@ proves their displacements +80/+A0 from canonical Set1358. Initialized set
 contents remain subject to the shared iterated-data repair; this work does
 not interpret encoded bytes at logical offsets or modify the data owner.
 
-The isolated control measures 95/95 instructions, F1 1.00 and 297 bytes,
+Isolated control measures 95/95 instructions, F1 1.00 and 297 bytes,
 no raw occurrence. `.scratch/check064b.py` checks all non-address bytes,
 six consistent/distinct roots, both set deltas, the bounds wrapper outside
 its call and the complete 32-byte set-bit helper including both returns.
-Whole build succeeds and differs; all 57 focused checks pass. Genuine caller
+Whole build passes, image differs; all 57 focused checks pass. Genuine caller
 recovery and shared data-layout repair remain; no linked or stored EXACT claim.
 
 ## 2026-11-13: queued construction candidate extraction 21:1DED
@@ -16569,14 +16569,14 @@ lane, so two narrow assembly bridges preserve the actual ABI and result.
 No replacement provider or storage is created. The canonical GFX cursor
 record, existing MAP padding views and unchecked twelve-byte row views are used.
 
-The isolated control measures 126/126 instructions, shape F1 1.00 and 343
+Isolated control measures 126/126 instructions, shape F1 1.00 and 343
 bytes, no raw occurrence. Strict comparison finds 20 different bytes in ten
 equivalent register encodings: inline assembly emits 01C7 for eight native
 03F8 additions and 88C2 for two native 8AD0 moves. `.scratch/check1ded.py`
 checks those exact alternatives, all other non-address bytes, five consistent
 roots, queue/coordinate-code deltas four, all eight repeated call bindings,
 the count provider outside its calls, and current shared stub pop counts.
-Whole build succeeds and differs; all 57 focused checks pass. This is not a
+Whole build passes, image differs; all 57 focused checks pass. This is not a
 complete byte match. Runtime integration also requires the GFX owner to
 recover 0D20/0D71, currently empty providers. No linked or stored EXACT claim.
 
@@ -16594,14 +16594,14 @@ direction/actor Bytes, AL result and retf8, matching the existing MAP contract.
 The already recovered 0582 definition is moved before its new caller without
 changing its body, to satisfy private Pascal declaration order.
 
-The isolated control measures 98/98 instructions, F1 1.00 and 284 bytes,
+Isolated control measures 98/98 instructions, F1 1.00 and 284 bytes,
 no raw occurrence. `.scratch/check1f44.py` verifies all non-address bytes,
 three consistent roots, coordinate/direction separation four and both far
 calls sharing a provider. The relative call to the real preceding 343-byte
 queue reader agrees raw. The separate existing 0582 pointer-form provider
 measures 225 versus native 201 bytes, with eight extra LES instructions; no
 provider match is claimed. The scratch MAP provider is a signature-only stub,
-not behavioral evidence. Whole build succeeds and differs; all 57 focused
+not behavioral evidence. Whole build passes, image differs; all 57 focused
 checks pass. Shared cursor helpers and initialized data still need integration;
 no linked or stored EXACT claim.
 
@@ -16610,10 +16610,10 @@ no linked or stored EXACT claim.
 Native 21:0x2060 (27 bytes, same reference hash/profile) takes an actor Byte,
 calls the recovered 1F44 loop, saves its Boolean in the second native byte
 local and copies that to the function result. The near ABI returns AL with
-ret2. The isolated control measures 10/10 instructions, F1 1.00 and 27 bytes;
+ret2. Isolated control measures 10/10 instructions, F1 1.00 and 27 bytes;
 all 27 bytes agree raw, including the call to the actual recovered 284-byte
 placement loop immediately before it. This raw isolated agreement earns no
-whole-image or stored EXACT verdict. Whole build succeeds and differs;
+whole-image or stored EXACT verdict. Whole build passes, image differs;
 all 57 focused checks pass. The known shared-helper/data integration limits
 of the called placement loop still apply.
 
@@ -16635,11 +16635,11 @@ Its required private signature is amended while its body remains a stub for
 the next recovery. Separate coordinate expressions initially emitted five
 extra instructions/fourteen bytes; the record-value call removes them.
 
-The isolated control measures 90/90 instructions, shape F1 1.00 and 256 bytes,
+Isolated control measures 90/90 instructions, shape F1 1.00 and 256 bytes,
 no raw occurrence. `.scratch/check163b.py` checks all non-address bytes apart
 from six explicitly identified alternate ADD encodings (01C7 versus native
 03F8), four consistent roots and callee pop counts 12/14/8. Scratch external
-providers verify signatures only. Whole build succeeds and differs; all 57
+providers verify signatures only. Whole build passes, image differs; all 57
 focused checks pass. Full check after 2060 ran 133 tests with the same eight
 baseline failures and one skip. No complete byte match, linked or stored
 EXACT verdict is claimed; shared-provider integration remains incomplete.
@@ -16664,7 +16664,7 @@ measures 144/144 instructions, F1 1.00 and 393 bytes, no raw occurrence.
 `.scratch/check14b2.py` verifies all non-address bytes, six consistent roots,
 set delta +80 and eight call bindings, plus complete reset45, set-helper32,
 sample178 and append113 controls outside calls and the sample's Map0 address.
-Whole build succeeds and differs; all 57 focused checks pass. Initialized
+Whole build passes, image differs; all 57 focused checks pass. Initialized
 sets and shared cursor removal/read providers still need integration; no
 linked or stored EXACT claim is made.
 
@@ -16688,7 +16688,7 @@ control measures 130/130 instructions, F1 1.00 and 333 bytes, no raw occurrence.
 uses, all nine rebased CS targets, both near calls to the actual recovered
 198-byte clear helper, five identical message bindings and external pop20/6.
 It also checks the complete clear body outside calls and its globals. External
-scratch stubs establish signatures only. Whole build succeeds and differs;
+scratch stubs establish signatures only. Whole build passes, image differs;
 all 57 focused checks pass. No linked or stored EXACT claim.
 
 ## 2026-11-13: canonical compass press and drag callback 7:3329
@@ -16711,7 +16711,7 @@ small AL-branch/VMT blocks preserve the original sequence; no replacement
 VMT or method bodies are invented. A scratch abstract Turbo-object declaration
 was rejected by Delphi 1, so that unsupported alternative was not applied.
 
-The isolated control measures 104/104 instructions, F1 1.00 and 326 bytes,
+Isolated control measures 104/104 instructions, F1 1.00 and 326 bytes,
 no raw occurrence. `.scratch/check3329.py` verifies every byte outside seven
 direct addresses, all indirect dispatch/branch/field bytes, four equal button
 bindings, full Refresh19 and height34 controls outside calls, and the cursor
@@ -16741,11 +16741,11 @@ assumption about initialized DGROUP contents or exact logical directory
 capacity is made; startup recovery should name these interior fields.
 Filename contents come from native CS literals, independent of iterated data.
 
-The isolated control measures 733/733 instructions, F1 1.00 and 1850 bytes,
+Isolated control measures 733/733 instructions, F1 1.00 and 1850 bytes,
 no raw occurrence. `.scratch/check2824.py` verifies every non-address byte,
 all forty-two complete short-string literals, the two consistent directory
 roots/delta, all forty-two rebased CS targets and the repeated three-provider
-pattern of 127 runtime calls. Whole build succeeds and differs; all 58 focused
+pattern of 127 runtime calls. Whole build passes, image differs; all 58 focused
 checks pass. This is an isolated body measurement, not a linked or stored
 EXACT verdict.
 
@@ -16774,14 +16774,14 @@ over adjacent MAP definitions is reused, and its end equals the first wave
 slot. No storage owner is duplicated. Wave state fits existing TileAnchorB,
 and saved numeric volume reuses Pad633C and P6330's bit-storage view.
 
-The isolated control measures 113/113 instructions, F1 1.00 and 344 bytes,
+Isolated control measures 113/113 instructions, F1 1.00 and 344 bytes,
 no raw occurrence. `.scratch/check2f5e.py` verifies all non-address bytes,
 eighteen consistent operand identities and array boundaries, all eight imported
 call identities, and the raw near call to the actual preceding 1850-byte
 filename selector. Complete FillChar20 and StrPCopy28 controls agree raw;
 the LongInt division's 46-byte entry agrees outside the CPU cell, and complete
 activation40 agrees outside calls/three shared cells with WAVEMIX#4 verified.
-Whole build succeeds and differs; all 58 focused checks and ruff pass. The
+Whole build passes, image differs; all 58 focused checks and ruff pass. The
 main image still has 225 of native 241 ordinal imports, no extras and the
 same sixteen missing imports: this initializer has no recovered genuine caller
 yet, so its new imports are not retained there. No runtime device execution,
@@ -16807,7 +16807,7 @@ canonical Word fields. Complete native 17:2DF2 (657 bytes) confirms the Word
 record index/retf2; the previously inspected 15:280B uses the six-byte pair/flag
 contract. No other unit is edited.
 
-The isolated control measures 114/114 instructions, F1 1.00 and 351 bytes,
+Isolated control measures 114/114 instructions, F1 1.00 and 351 bytes,
 no raw occurrence. `.scratch/check09ea.py` verifies all non-address bytes,
 nine consistent/distinct roots, exact set-helper32, both callee pop contracts,
 and the complete actual animation657 provider outside its globals/child call.
@@ -16836,7 +16836,7 @@ minimum layout is 868 bytes, including known key/+352/+360 fields; no actual
 allocation extent beyond that minimum or semantic name for +352 is asserted.
 Existing coordinate storage and the GFX Word region result are reused.
 
-The isolated control measures 129/129 instructions, F1 1.00 and 355 bytes,
+Isolated control measures 129/129 instructions, F1 1.00 and 355 bytes,
 no raw occurrence. `.scratch/check207b.py` checks all non-address bytes, the
 single consistent coordinate root, thirteen repeated call bindings, full raw
 min/max58 controls, frame fourteen and pointer-result stores. Scratch region
@@ -16865,7 +16865,7 @@ Native FreeMem's valid-return wrapper confirms pointer/value plus Word size
 and retf6. Allocator evidence establishes storage extents without interpreting
 encoded DGROUP contents.
 
-The isolated control measures 102/102 instructions, shape F1 1.00 and 358
+Isolated control measures 102/102 instructions, shape F1 1.00 and 358
 bytes, no raw occurrence. Strict comparison finds four bytes of equivalent
 ADD register encoding differences in the two ABI bridges (01C7 versus 03F8).
 `.scratch/check3a6c.py` checks those alternatives and all remaining non-address
@@ -16895,11 +16895,11 @@ read-only 868-byte minimum lookup view and AX:DX result bridge as 207B are
 used without creating storage or changing SCHLUSS. Local order preserves
 frame fourteen and the Word attempt count.
 
-The isolated control measures 136/136 instructions, F1 1.00 and 365 bytes,
+Isolated control measures 136/136 instructions, F1 1.00 and 365 bytes,
 no raw occurrence. `.scratch/check21de.py` verifies all non-address bytes,
 the consistent coordinate root, thirteen call bindings, three static region
 calls but one original-record lookup, full raw min/max58 providers and the
-unmasked signed conversion. Whole build succeeds and differs; all 58 focused
+unmasked signed conversion. Whole build passes, image differs; all 58 focused
 checks pass. Shared region/getter control stubs establish ABI only, and the
 linked-record provider remains incomplete; no linked or stored EXACT claim.
 
@@ -16921,11 +16921,11 @@ tests the instance for nil and calls its virtual destructor at VMT -4, with
 retf4, establishing the bitmap release operation without interpreting raw
 DGROUP VMT data.
 
-The isolated control measures 108/108 instructions, F1 1.00 and 374 bytes,
+Isolated control measures 108/108 instructions, F1 1.00 and 374 bytes,
 no raw occurrence. `.scratch/check2302.py` verifies every non-address byte,
 ten consistent pointer halves/family spacing, all twenty-two call bindings,
 all instance offsets/sizes and bitmap order, plus Hide19 and FreeMem26 outside
-calls and complete raw TObject.Free27. Whole build succeeds and differs;
+calls and complete raw TObject.Free27. Whole build passes, image differs;
 all 58 focused checks pass. Constructor/caller recovery still governs actual
 runtime ownership setup; no linked or stored EXACT claim is made.
 
@@ -16942,12 +16942,12 @@ cells become FF; the loop continues after a match. The snapshot uses canonical
 DataVal.Pair0070[2], without interpreting encoded DGROUP contents.
 
 The existing coordinate value-pair ABI and recovered ANIM:2DF2 body are reused.
-The isolated control measures 127/127 instructions, F1 1.00 and 389 bytes,
+Isolated control measures 127/127 instructions, F1 1.00 and 389 bytes,
 no raw occurrence. `.scratch/check0b49.py` verifies all non-address bytes,
 twelve consistent roots, six call bindings, raw set-helper32/min58 controls,
 terrain178 and animation657 outside addresses, signed division's 46-byte
 valid-386 entry outside its CPU cell, and the coordinate helper's retf6 ABI.
-Whole build succeeds and differs; all 58 focused checks pass. The coordinate
+Whole build passes, image differs; all 58 focused checks pass. The coordinate
 clear provider remains a stub and the animation child is ABI-only in this
 control; no linked or stored EXACT claim is made.
 
@@ -16966,12 +16966,12 @@ explicit label lists preserve Delphi's jump-table choice. The pointer at
 previously read allocator's 533-byte allocation; no new storage is created.
 The existing caller already supplies a Byte and consumes a Boolean.
 
-The isolated control measures 147/147 instructions, F1 1.00 and 413 bytes,
+Isolated control measures 147/147 instructions, F1 1.00 and 413 bytes,
 no raw occurrence. `.scratch/check078a.py` verifies all non-address bytes,
 three consistent roots, four identical Random bindings, all eleven rebased
 case-table targets, Random's complete 29-byte entry and complete 54-byte
 seed-update helper outside seed/literal addresses, and the raw multiplier.
-Whole build succeeds and differs; all 58 focused checks pass. Random state
+Whole build passes, image differs; all 58 focused checks pass. Random state
 placement and genuine caller recovery still govern linked agreement; no linked
 or stored EXACT claim is made.
 
@@ -16995,7 +16995,7 @@ and pop counts. The totals getter returns AX:DX despite its current procedure
 declaration in ABRECHNE. A local ABI bridge saves and reloads AX:DX through
 the existing total cells; changing that other unit is outside this lane.
 
-The isolated control measures 165 versus 161 instructions, F1 0.98773 and
+Isolated control measures 165 versus 161 instructions, F1 0.98773 and
 470 versus 456 bytes, no raw occurrence. `.scratch/check074d.py` proves that
 the fourteen extra bytes are exactly that four-instruction save/reload bridge;
 all other bytes agree outside six consistent roots and twenty call operands.
@@ -17023,13 +17023,13 @@ and zeros byte zero. The existing scalar declaration requires a local far
 record ABI bridge; its source provider remains outside this lane. GetMem's
 valid-return twenty-byte entry establishes the Word-size/AX:DX result ABI.
 
-The isolated control measures 152/152 instructions, F1 1.00 and 481 bytes,
+Isolated control measures 152/152 instructions, F1 1.00 and 481 bytes,
 no raw occurrence. `.scratch/check388b.py` verifies forty-one consistent root
 operands, twenty allocation sizes/order, twenty-five call bindings, GetMem20
 outside its heap-manager operand, complete rule-reader177 and predicate381
 outside addresses, and the 0C82 pop4 contract. Four non-address bytes differ
 in two equivalent ADD encodings in the ABI bridge; every other non-address
-byte agrees. Whole build succeeds and differs; all 58 focused checks pass.
+byte agrees. Whole build passes, image differs; all 58 focused checks pass.
 Cursor initialization and final setup still have incomplete providers; no
 complete byte match or linked/stored EXACT claim is made.
 
@@ -17052,7 +17052,7 @@ of existing MAP Word pairs, without duplicate storage. The actor is a Byte;
 the existing caller already supplies that width. A with statement preserves
 the shared four-byte compiler temporary and native sixteen-byte frame.
 
-The isolated control measures 160/160 instructions, F1 1.00 and 483 bytes,
+Isolated control measures 160/160 instructions, F1 1.00 and 483 bytes,
 no raw occurrence. `.scratch/check2ade.py` verifies all non-address bytes,
 seven consistent roots, three call bindings, complete multiplication61 and
 the valid-386 division46 entry outside the CPU cell. Signed IDIV, field offsets,
@@ -17081,7 +17081,7 @@ with its LongInt location as a view of the adjacent coordinate parameters.
 The same-unit rejection helper's prototype is corrected to Byte actor,
 ShortInt kind and coordinate Words so its later body can retain that ABI.
 
-The isolated control measures 171/171 instructions, F1 1.00 and 501 bytes,
+Isolated control measures 171/171 instructions, F1 1.00 and 501 bytes,
 no raw occurrence. `.scratch/check1d5e.py` verifies every byte except four
 consistent roots, ten call operands and four bytes of equivalent ADD encodings
 in the two bridges. All callee pop counts, account-add57 raw bytes,
@@ -17105,11 +17105,11 @@ read/write view covers the existing +2F actor-byte range without new storage.
 The Byte actor/ShortInt kind prototype was established with the preceding
 queue dispatcher; all source callers use that contract.
 
-The isolated control measures 219/219 instructions, F1 1.00 and 557 bytes,
+Isolated control measures 219/219 instructions, F1 1.00 and 557 bytes,
 no raw occurrence. `.scratch/check1b31.py` verifies all non-address bytes,
 two consistent roots, ten call bindings, every rebased nine-entry case target,
 all message IDs, the raw complete maximum58 provider and message retf20.
-Whole build succeeds and differs; all 58 focused checks pass. The message
+Whole build passes, image differs; all 58 focused checks pass. The message
 provider remains incomplete; no linked or stored EXACT claim is made.
 
 ## 2026-11-13: construction state save stream 21:3080
@@ -17130,12 +17130,12 @@ and record far-argument bridge. Complete System.BlockWrite's 97-byte entry
 establishes the count, nil optional result pointer, DOS write and I/O-result
 behavior; the controlled build is compiled only and performs no file I/O.
 
-The isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
+Isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
 no raw occurrence. `.scratch/check3080.py` verifies all bytes except twenty-seven
 consistent root operands, twenty-six calls and four bytes of equivalent ADD
 encodings in the two cursor bridges. Fixed-view offsets, every transfer
 size/order, BlockWrite97 outside its helper/I/O-cell addresses and cursor
-retf8 are checked. Whole build succeeds and differs; all 58 focused checks
+retf8 are checked. Whole build passes, image differs; all 58 focused checks
 pass. Cursor serialization remains a shared stub; no complete byte match or
 linked/stored EXACT claim is made.
 
@@ -17155,7 +17155,7 @@ seven-byte entry selects DOS read and shares the complete BlockWrite tail;
 the 104-byte combined entry/control extent is checked outside its file-mode
 helper call and I/O-result cell. The probe compiles only, with no file reads.
 
-The isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
+Isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
 no raw occurrence. `.scratch/check3080.py 32ec` checks every byte except
 twenty-seven consistent roots, twenty-six call operands and four equivalent
 ADD encoding bytes in the two bridges, plus all transfer sizes/order, fixed
@@ -17189,11 +17189,11 @@ storing the result. MENU's pointer argument uses an equivalent local bridge.
 Complete native DATEN buy192/sell241/increase420/queue112 bodies establish
 pointer, byte, return-register and pop contracts. The menu655 entry/exit
 establishes a far receiver and retf4; no menu-provider recovery is claimed.
-The isolated control measures 202/202 instructions, F1 1.00 and 620 bytes,
+Isolated control measures 202/202 instructions, F1 1.00 and 620 bytes,
 no raw occurrence. `.scratch/check24d6.py` verifies all non-address bytes,
 five consistent roots, twenty call bindings, all nine case-table targets,
 three complete price-ladder providers, multiply61/division46 controls and
-callee pop counts. Whole build succeeds and differs; all 58 focused checks
+callee pop counts. Whole build passes, image differs; all 58 focused checks
 pass. Import audit remains 225/241, no extras and the same sixteen missing.
 Shared action/UI providers remain incomplete; no linked/stored EXACT claim.
 
@@ -17218,11 +17218,11 @@ bridge captures it without extra instructions. Region getter ABI was already
 read, and complete DARSTELL610/UEBERMAP48 bodies establish rectangle arguments
 and the final far receiver. No encoded DGROUP contents are interpreted.
 
-The isolated control measures 219/219 instructions, F1 1.00 and 623 bytes,
+Isolated control measures 219/219 instructions, F1 1.00 and 623 bytes,
 no raw occurrence. `.scratch/check0026.py` verifies all non-address bytes,
 eight consistent roots, twelve call bindings, set32/minimum58 raw controls,
 animation657 outside addresses, multiply61/division46 and all getter/draw
-pop counts. Whole build succeeds and differs; all 58 focused checks pass.
+pop counts. Whole build passes, image differs; all 58 focused checks pass.
 The preceding full133 run retains eight baseline failures and one skip.
 Node/region lookup and display providers remain incomplete; no linked or
 stored EXACT claim is made.
@@ -17247,7 +17247,7 @@ by 388B allocations and 3080/32EC stream sizes. Actor is Byte; the two inner
 indices are ShortInt, preserving CBW and the native four-byte frame. The
 already recovered typed cursor reset calls need no ABI bridge.
 
-The isolated control measures 216/216 instructions, F1 1.00 and 630 bytes,
+Isolated control measures 216/216 instructions, F1 1.00 and 630 bytes,
 no raw occurrence. `.scratch/check3558.py` verifies all non-address bytes,
 twenty-six consistent roots, six call bindings, all lower-bound offsets,
 Random29 entry outside its seed-helper operand, complete reset45 outside
@@ -17281,7 +17281,7 @@ button constructor143 establish hidden VMT, string/reference and Self slots.
 Existing graphics-directory, output-reference, caption-table and loaded-flag
 storage is reused. No encoded segment-34 offset supplies a data conclusion.
 
-The isolated control measures 269/269 instructions, F1 0.988848 and 692 bytes,
+Isolated control measures 269/269 instructions, F1 0.988848 and 692 bytes,
 no raw occurrence. `.scratch/check3b46.py` verifies all bytes except sixteen
 consistent roots, five descriptor operands, twenty-four direct-call operands
 and three CS-to-DS caption pushes. All six indirect-call instructions remain
@@ -17294,7 +17294,7 @@ refresh19/show19/front22 controls outside call operands pass.
 Qualified private procedure names now retain their complete symbol in the
 existing metadata generator. An assert-based check proves all1304 previous
 rows unchanged by that parser extension and only 7:3B46 changes after recovery.
-Whole build succeeds and differs; all58 focused checks, metadata freshness
+Whole build passes, image differs; all58 focused checks, metadata freshness
 and lint pass. Import audit remains225/241, no extras and the same sixteen
 missing. Constructor/action providers remain incomplete; no linked or stored
 EXACT claim, data verdict or runtime UI execution is claimed.
@@ -17318,7 +17318,7 @@ view of its relocated address preserves the compiler's with-temporary scope:
 frame8, special-branch bounds at BP-7/-8, normal bounds at BP-3/-4. This avoids
 inventing a local result slot or changing another unit's declaration.
 
-The isolated control measures 246/246 instructions, F1 0.995935 and 694
+Isolated control measures 246/246 instructions, F1 0.995935 and 694
 versus native695 bytes, no raw occurrence. `.scratch/check03ca.py` verifies
 all other non-address bytes, four consistent roots, every branch target,
 four display call bindings/pop counts and the getter pointer's NE relocation
@@ -17350,12 +17350,12 @@ Min-then-Max call order. Complete absolute-distance43 confirms signed LongInt
 promotion of the coordinate fields. Local order preserves frame16/result
 spills; allocation-backed queue/coordinate views retain lower bound two.
 
-The isolated control measures 290/290 instructions, F1 1.00 and 739 bytes,
+Isolated control measures 290/290 instructions, F1 1.00 and 739 bytes,
 no raw occurrence. `.scratch/check1b0a.py` verifies all non-address bytes
 except four equivalent ADD encoding bytes in two bridges, five consistent
 roots, nineteen call bindings and all branch/arithmetic/stack instructions.
 Append113, min/max samples178, raw min/max58, buffer-append and absolute-
-distance43 controls pass. Whole build succeeds and differs; all58 focused
+distance43 controls pass. Whole build passes, image differs; all58 focused
 checks pass. The existing advance provider is225 versus native201 bytes;
 segment construction remains a shared stub. No complete call-closure match
 or linked/stored EXACT claim is made.
@@ -17419,12 +17419,12 @@ recovered2302 destructor: globals520/387/72/120/286 and instance buffers
 0E13 provider is retained with a far receiver bridge; Show reuses the receiver
 already in ES:DI after the final field store.
 
-The isolated control measures319/319 instructions, F1 1.00 and921 bytes, no raw
+Isolated control measures319/319 instructions, F1 1.00 and921 bytes, no raw
 occurrence. `.scratch/check1f69.py` verifies all non-address bytes, eleven
 consistent data roots, nine constructor VMT words, 43 callee identities and
 all nine unmasked virtual loads at slot30. Copy26/concat44 controls are raw;
 constructor, allocation, setup and VCL providers have their pop counts checked.
-Whole build succeeds and differs; all58 focused checks pass. Setup0E13 remains
+Whole build passes, image differs; all58 focused checks pass. Setup0E13 remains
 incomplete, and no linked/stored EXACT or executed UI behavior is claimed.
 
 ## 2026-11-13: event request validation 20:1F65 and its native caller
@@ -17445,7 +17445,7 @@ two Integer coordinates. The public signature now records that contract.
 Own callee bodies cash15:0191 (84), coordinate6:154C (134) and message6:232D
 (43) were read; the latter uses a Word message key and ret2.
 
-The isolated control measures341/341 instructions, F1 1.00 and970 bytes,
+Isolated control measures341/341 instructions, F1 1.00 and970 bytes,
 no raw occurrence. `.scratch/check1f65.py` verifies every non-address byte,
 seven distinct roots, all36 callees and nine rebased dispatch entries.
 Coordinate134, bounds25 with raw47 child, and complete set32 controls pass.
@@ -17469,12 +17469,12 @@ Integer target, Byte actor, far output cost and Word result with pop12.
 It is not GFX6:2C83. Fixed inline arrays use the proven existing allocation
 and preserve target/owner offsets17/25 relative to the state indexing base.
 
-The isolated control measures360/360 instructions, F1 1.00 and975 bytes,
+Isolated control measures360/360 instructions, F1 1.00 and975 bytes,
 no raw occurrence. `.scratch/check173b.py` checks every non-address byte,
 ten distinct roots, all seven callee bindings, frame34 and signed loop
 arithmetic. Min/max58 controls are raw; Random29 and adjustment pop12 pass.
 The average is written High+Low to retain Delphi's native evaluation order.
-Whole build succeeds and differs; all58 focused checks pass.
+Whole build passes, image differs; all58 focused checks pass.
 
 Concrete external data gap: expanded logical DGROUP A2 is20 (1400 as a Word),
 whereas the current generated DataVal.Pair00A2[0] is6. No conclusion uses the
@@ -17501,12 +17501,12 @@ identities are checked against expanded logical DGROUP18FA..197A, native
 constructor size/use evidence and same-invocation map plus NE relocations.
 These are normal compiler-relocated addresses, not copied native pointers.
 
-The isolated control measures464/464 instructions, F1 0.989224 and1203 bytes,
+Isolated control measures464/464 instructions, F1 0.989224 and1203 bytes,
 no raw occurrence. `.scratch/check2c04.py` verifies all non-address bytes
 except five equivalent empty-caption CS-to-DS pushes, nine complete filename
 literals, fourteen consistent roots, 44 direct bindings and all13 unmasked
 indirect calls. String-copy/concat and VCL setter/show controls pass, as do
-constructor/canvas pop contracts. Whole build succeeds and differs; all58
+constructor/canvas pop contracts. Whole build passes, image differs; all58
 focused checks pass. Shared widget providers remain incomplete; no linked
 or stored EXACT and no executed UI behavior is claimed.
 
@@ -17530,7 +17530,7 @@ pointer constants provide four string calls and one category call locally.
 This preserves natural temporary lifetimes, including the branch's with-temp
 at BP-104 and string temporary at BP-204, without changing other units.
 
-The isolated control measures757/757 instructions, F1 0.993395 and2109 versus
+Isolated control measures757/757 instructions, F1 0.993395 and2109 versus
 native2114 bytes, no raw occurrence. `.scratch/check014b.py` verifies all other
 non-address bytes, all branch destinations, seven roots, four complete string
 literals (including the native underscore/asterisk suffix), seventeen dispatch
@@ -17553,14 +17553,14 @@ clears Used; otherwise it decrements after dispatch, including native forced
 countdown changes. The linked-node getter's AX:DX bridge preserves the native
 pointer local and nested with-temporary without changing its shared API.
 
-The isolated control measures725/725 instructions, F1 1.00 and2114 bytes,
+Isolated control measures725/725 instructions, F1 1.00 and2114 bytes,
 no raw occurrence. `.scratch/check117e.py` verifies every non-address byte,
 six consistent roots, all42 callee identities and eight rebased case entries.
 A nested case preserves the two distinct tile111/112 equality comparisons;
 a set expression incorrectly compressed these into a range in the first
 probe. Frame14, reused with-temp at BP-A, node with-temp BP-E and all slot
 writes agree. Min/max58 controls are raw and all provider stack contracts
-pass. Whole build succeeds and differs; all58 focused checks pass. Shared
+pass. Whole build passes, image differs; all58 focused checks pass. Shared
 provider completion and runtime execution are separate; no linked/stored
 EXACT is claimed.
 
@@ -17576,7 +17576,7 @@ and ' left'. Read, Readln and Delete widths remain distinct. Every guarded
 unexpected EOF retains native Halt(0); I/O checking stays disabled locally.
 Packed views describe existing allocation extents and add no storage.
 
-The isolated control measures906/906 instructions, F1 1.00 and2528 bytes,
+Isolated control measures906/906 instructions, F1 1.00 and2528 bytes,
 no raw occurrence. `.scratch/check0e13.py` verifies every non-address byte,
 seven consistent roots, four complete literals and140 call sites resolving
 to sixteen distinct runtime providers. All loop limits, field widths and
@@ -17909,7 +17909,7 @@ complete 26-byte and 44-byte bodies.
 
 Later widget construction still uses unresolved helpers. The whole rebuilt
 body has 3,586 bytes against 3,627 native bytes; the prefix comparison excludes
-validated address operands and does not establish raw byte equality.
+validated address operands and does not prove raw byte equality.
 
 ## START bitmap loading and numeric caption
 
@@ -18011,7 +18011,7 @@ The private parent is located by its unique size and entry prefix in the
 rebuilt MAP segment, then verified across every instruction. Tests validate
 both bodies' data operands, far providers, initial and recursive near calls,
 and allocation/free sizes. The nested helper is bound through the managed
-metadata writer. Address-aware agreement does not establish raw linked
+metadata writer. Address-aware agreement does not prove raw linked
 equality.
 
 ## Component-label map
@@ -18269,7 +18269,7 @@ It separately checks all twelve bytes of the scatter jump table, seventeen
 near calls, twenty-three far calls, four heap operations and eleven progress
 calls with their arguments. Nested 22:517B is registered through the managed
 writer. These are relocated body comparisons; downstream callees may remain
-incomplete, and this does not establish raw file equality or runtime behavior.
+incomplete, and this does not prove raw file equality or runtime behavior.
 
 ### HIGHSCOR progress updates and redraw
 
@@ -18590,7 +18590,7 @@ Isolated whole-program command:
 `uv run --frozen python .scratch/run-animation-visibility-test.py`.
 The source changes cover all current callers of the grouped four-byte formal.
 The check establishes body and operand agreement after address resolution;
-it does not establish raw linked placement or successful gameplay.
+it does not prove raw linked placement or successful gameplay.
 
 The canonical executable is byte-identical to the checked isolated candidate.
 All 121 native regressions and 12 project/binding checks pass. Metadata, status,
@@ -19052,12 +19052,12 @@ The source-organization review command refuses Pascal inputs, so its C/C++
 provider/order checks were not used as evidence. The raw baseline is retained
 in ignored `.scratch/state-unit-baseline`; validation uses fresh Delphi maps,
 complete serializer checks and the native regression suite. Native placement
-of the metadata does not establish equality of its relocated method pointers.
+of the metadata does not prove equality of its relocated method pointers.
 
 The canonical file remains810752 bytes and35 segments. Window16 union is418264
 /672992; same-offset agreement is18253. SHA-256:
 `44759adb717b1725beb8fe918621b4e25c4328f2d463fc44e6069c51c1a6f602`.
-Whole-file equality remains false.
+Whole files still differ.
 
 The canonical split passes all134 native recovery tests. The full `make check`
 passes427 tests with one skip, including metadata, status, forms and docs checks.
@@ -20089,7 +20089,7 @@ union is420756 /672992 and same-offset agreement is19092. SHA-256:
 `73fe1f212fddcd2b4f9eacdcef0c6ceb6cb423f41c942612dcf2529aae6ead93`.
 Receipts: `.scratch/shared-tables-canonical-build.log`,
 `.scratch/shared-tables-imports.json`, `.scratch/shared-tables-build.json`
-and `.scratch/shared-tables-compare.json`. Whole-file equality remains false.
+and `.scratch/shared-tables-compare.json`. Whole files still differ.
 
 Thirteen native tables containing88 slots remain unmodeled. Four cross the
 current reconstruction chunk boundaries; the other nine require resolving
@@ -20177,7 +20177,7 @@ data decreases224 bytes to19282,208 excess versus native19074; the pool remains
 imports. The executable is834048 bytes. SHA-256:
 `ae206b01867103172dc58c854f2727a60f3d130dd0661df1ec93947fcee8cd82`.
 Receipts: `.scratch/menu-pool-canonical-build.log` and
-`.scratch/menu-pool-image-check.json`. Whole-file equality remains false.
+`.scratch/menu-pool-image-check.json`. Whole files still differ.
 Three tables remain unmodeled: finance324A/326E and credit3D5C, totaling20 slots.
 
 ## Evidence-based menu names (2026-12-01)
@@ -20254,7 +20254,7 @@ This prototype is not adopted. Its six generated VMTs add 220 bytes alongside th
 existing manual tables, increasing initialized data from 19282 to 19502 bytes.
 The generated tables must replace their native storage before this approach
 can improve whole-file equality. Matching instruction shapes or table contents
-does not establish correct placement. No inline assembly or opcode helper is
+does not prove correct placement. No inline assembly or opcode helper is
 introduced. Receipts: `.scratch/menu-derived-objects-build.json` and
 `.scratch/menu-derived-objects-complete-check.json`.
 
@@ -20329,7 +20329,7 @@ added or missing imports. Window 16 coverage rises from 422510 to 422537 of 6729
 reference bytes; this is content overlap, not a byte-match verdict. The rebuilt
 file remains 834048 bytes, SHA-256
 `faab63b2f073a2665f057cdcc95c8a5270301ad2cbdded94b17eff91531e5242`.
-Whole-file equality remains false. Receipts: `.scratch/typed-region-image.json`,
+Whole files still differ. Receipts: `.scratch/typed-region-image.json`,
 `.scratch/typed-callers-image.json`, `.scratch/typed-region-complete-tests-final.log`
 and `.scratch/infobox-complete-proof-tests.log`. No per-function byte verdict is
 assigned by these Pascal whole-program checks.
@@ -20377,7 +20377,7 @@ excess. SHA-256:
 `22a59c855090559010be88bf7207142ea6a6713d4c762156f83181843ea9dd75`.
 The complete native proof passes in19.228 seconds; receipt:
 `.scratch/coordinate-queues-native-proof.log`. These Pascal whole-program checks
-do not assign per-function verdicts. Whole-file equality remains false.
+do not assign per-function verdicts. Whole files still differ.
 
 The broader native-recovery/logical-data run executes149 checks in50.550 seconds:
 148 pass and the shutdown regression encounters one old generated procedure
@@ -20485,7 +20485,7 @@ The control naming build is byte-for-byte equal to its pre-rename baseline:
 834048 bytes, SHA-256
 `511f5e640d90d89da37c1b98af6e0e9650329f23dc5a04f2cfd41a230de846d8`.
 Receipt: `.scratch/control-names-image-check.json`. This establishes that this
-naming batch changes no compiled behavior; it does not establish equality with
+naming batch changes no compiled behavior; it does not prove equality with
 the original executable. No inline assembly is added.
 
 Graphics names now identify scaled number formatting, bitmap text rendering,
@@ -20525,7 +20525,7 @@ Receipt: `.scratch/graphics-name-fixture-regressions.log`.
 The final naming build remains byte-for-byte equal to the baseline above.
 Receipt: `.scratch/semantic-names-image-check.json`. There are still 943 native
 procedure bindings with address-based names outside GFX; the naming work is
-incomplete. Lint reports zero errors and 162 warnings. Whole-file equality with
+incomplete. Lint: 0 errors, 162 warnings. Whole-file equality with
 the original remains false. Live GUI/input/audio remain unchecked.
 
 The final `make check` run passes: 426 tests in 331.863 seconds, with 425 passes
@@ -20640,7 +20640,7 @@ from 18843 to 18886 bytes. Neither measurement establishes a byte-match verdict.
 SHA-256: `45729522723cefb6689b367130f28cca49bd7b3635ca6ae2038f3bd43792a578`.
 Receipts: `.scratch/finance-reference-image-check.json`,
 `.scratch/finance-shared-label-result.json` and
-`.scratch/finance-named-canonical-build.log`. No stored verdict is promoted.
+`.scratch/finance-named-canonical-build.log`. No stored verdict promotion.
 
 The release validation passes all 429 tests in 355.388 seconds: 428 pass and
 one is skipped. Ruff and metadata/status/forms/documentation freshness checks
@@ -20730,14 +20730,14 @@ The file is still 834048 bytes, initialized data is 19242 bytes against native
 19074, and the game pool remains at DS:0040. Receipts:
 `.scratch/control-enable-image-check.json`,
 `.scratch/virtual-pascal-result.json` and
-`.scratch/control-enable-canonical-build.log`. No stored verdict is promoted.
+`.scratch/control-enable-canonical-build.log`. No stored verdict promotion.
 Assembly blocks in KOMPASS fall from 38 to 29; constructor, drawing and input
 sequences and the two caption byte-inline helpers still need Pascal recovery.
 Whole-file equality to the original remains false. GUI/input/audio are unchecked.
 
 The full `make check` passes 430 tests in 301.810 seconds: 429 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
-Lint reports zero errors and 164 warnings. Receipts:
+Lint: 0 errors, 164 warnings. Receipts:
 `.scratch/control-enable-full-check.log` and `.scratch/control-enable-lint.json`.
 
 ## Compass collapse calls the native height setter (2026-12-01)
@@ -20768,13 +20768,13 @@ are not verdicts. SHA-256:
 `b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
 Receipts: `.scratch/compass-collapse-result.json`,
 `.scratch/compass-collapse-image-check.json` and
-`.scratch/compass-collapse-canonical-build.log`. No stored verdict is promoted.
+`.scratch/compass-collapse-canonical-build.log`. No stored verdict promotion.
 Other proxy calls and remaining assembly still need recovery. Whole-file
 agreement is false, and live GUI/input/audio remain unchecked.
 
 The full `make check` passes 431 tests in 328.821 seconds: 430 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
-Lint reports zero errors and 164 warnings. Receipts:
+Lint: 0 errors, 164 warnings. Receipts:
 `.scratch/compass-collapse-full-check.log` and `.scratch/compass-collapse-lint.json`.
 
 ## Compass redraw and mouse dispatch in Pascal (2026-12-01)
@@ -20802,20 +20802,20 @@ The focused run also retains the corrected CollapseCompass setter and both
 caller packets. Three checks pass in 19.553 seconds. Receipt:
 `.scratch/compass-dispatch-native-proof.log`.
 
-The canonical executable remains byte-for-byte identical to the compass-collapse
+The canonical executable remains byte-identical to the compass-collapse
 fix image: 834048 bytes, SHA-256
 `b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
 Both isolated Pascal experiments also preserve their corresponding baseline
 images. Receipts: `.scratch/compass-redraw-pascal-result.json`,
 `.scratch/compass-input-state-result.json` and
-`.scratch/compass-dispatch-canonical-build.log`. No stored verdict is promoted.
+`.scratch/compass-dispatch-canonical-build.log`. No stored verdict promotion.
 Assembly blocks in KOMPASS fall from 29 to 20: construction and the loader
 mouse callbacks remain. The two caption byte-inline helpers remain too.
 Whole-file equality to the original is false; live GUI/input/audio are unchecked.
 
 The full `make check` passes 432 tests in 305.848 seconds: 431 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
-Lint reports zero errors and 164 warnings. Receipts:
+Lint: 0 errors, 164 warnings. Receipts:
 `.scratch/compass-dispatch-full-check.log` and `.scratch/compass-dispatch-lint.json`.
 
 Compile-only constructor experiments reject direct procedural-cast invocation
@@ -20853,14 +20853,14 @@ and the pre-change image: 834048 bytes, SHA-256
 `b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
 Receipts: `.scratch/loader-input-pascal-result.json`,
 `.scratch/loader-input-image-check.json` and
-`.scratch/loader-input-canonical-build.log`. No stored verdict is promoted.
+`.scratch/loader-input-canonical-build.log`. No stored verdict promotion.
 Assembly blocks in KOMPASS fall from 20 to 18; all remaining blocks belong to
 construction. The two caption byte-inline helpers remain. Whole-file equality
 to the original is false, and live GUI/input/audio remain unchecked.
 
 The full `make check` passes 432 tests in 294.135 seconds: 431 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
-Lint reports zero errors and 163 warnings. Receipts:
+Lint: 0 errors, 163 warnings. Receipts:
 `.scratch/loader-input-full-check.log` and `.scratch/loader-input-lint.json`.
 
 ## Compiler-owned label table and direct finance construction (2026-12-01)
@@ -20893,7 +20893,7 @@ The isolated prototype has initialized data length 19238 with game pool base
 MAP's `Map0` moves from 55A8 to 55A4, still 164 bytes after its native 5500 position.
 The canonical executable is 834048 bytes, SHA-256
 `026badc2b614d89c215eab348288d374e5bda61f22c07999f58f54e51a7f93db`.
-Whole-file equality remains false. Window overlap is 423421/672992 and
+Whole files still differ. Window overlap is 423421/672992 and
 same-offset agreement 18831/672992; neither is a function verdict. No stored
 verdict is promoted, and no assembly or byte-inline helper is introduced.
 
@@ -20964,7 +20964,7 @@ The ten native query calls and argument packets pass in 19.284 seconds. Receipts
 
 The final full `make check` passes 432 tests in 311.782 seconds: 431 pass and one
 integration check is skipped. Ruff and metadata/status/forms/documentation
-freshness checks pass. Lint reports zero errors and 163 warnings. Receipts:
+freshness checks pass. Lint: 0 errors, 163 warnings. Receipts:
 `.scratch/finance-tables-full-check-2.log` and `.scratch/finance-tables-lint.json`.
 
 ## Pascal compass construction and native table ownership (2026-12-01)
@@ -21012,7 +21012,7 @@ south action at MAIN.0x000729E3, the existing built body is 109 bytes versus 94 
 capture uses AX/DX rather than DI/ES, and pointer-valued reset arguments reload
 DI before each receiver. Native table ownership and Pascal constructor lowering
 do not establish a byte match for those actions. Whole-file equality remains
-false, and live GUI/input/audio remain unchecked. No stored verdict is promoted.
+false, and live GUI/input/audio remain unchecked. No stored verdict promotion.
 
 Expanded loader-fixup maps also agree for every segment. All 98 differing file
 bytes lie inside the data relocation-record block [0xBE4DE, 0xBFF38); segment
@@ -21083,7 +21083,7 @@ Full `make check` runs 434 tests in 298.935 seconds: 433 pass and one integratio
 check is skipped. Ruff and metadata/status/forms/documentation freshness checks
 pass. The final coordinate/shift-state parameter-name cleanup preserves the
 executable exactly, and three focused body/source checks pass in 20.344 seconds.
-Lint reports zero errors and 162 warnings. Receipts:
+Lint: 0 errors, 162 warnings. Receipts:
 `.scratch/loader-full-check.log`, `.scratch/loader-final-proof.log`,
 `.scratch/loader-final-image-check.json` and `.scratch/loader-lint.json`.
 
@@ -21138,7 +21138,7 @@ remain unchecked. Receipts: `.scratch/toggle-clear-canonical-build.log` and
 
 Full `make check` passes 435 tests in 336.084 seconds: 434 pass and one integration
 check is skipped. Ruff and metadata/status/forms/documentation freshness checks
-pass. Lint reports zero errors and 162 warnings. Receipts:
+pass. Lint: 0 errors, 162 warnings. Receipts:
 `.scratch/toggle-clear-full-check.log` and `.scratch/toggle-clear-lint.json`.
 
 
@@ -21167,7 +21167,7 @@ The rebuilt image is 833792 bytes, SHA-256
 Seven two-byte call-packet reductions remove 14 code bytes without crossing a
 file-alignment boundary. Initialized data remains 19166 bytes, still 92 above
 native. Matching-window overlap remains 424546/672992; same-offset agreement is
-18748/672992. Complete-file equality remains false. Live GUI/input/audio remain
+18748/672992. Complete files still differ. Live GUI/input/audio remain
 unchecked. Receipts: `.scratch/score-baseline-test.log`,
 `.scratch/score-build.log`, `.scratch/score-proof-test.log` and
 `.scratch/score-full-check.log`.
@@ -21425,7 +21425,7 @@ not establish raw linked-byte equality or live GUI behavior.
 The rebuilt image remains 833792 bytes, SHA-256
 `24f640c45dfe1af9b5d0c09f043660a9e3d0fbb5f3123ba7d02f7df4eb0a1919`.
 Matching-window overlap remains 425752/672992; same-offset agreement rises
-from 18737 to 18798 bytes. Complete-file equality remains false. Focused
+from 18737 to 18798 bytes. Complete files still differ. Focused
 constructor and complete-body checks pass. The native setter bodies use
 the expected field positions and virtual SetBounds dispatch.
 
@@ -21465,7 +21465,7 @@ The checks do not establish raw linked-byte equality or live input behavior.
 The rebuilt image is 833536 bytes, SHA-256
 `6c5543ffdedd2c12ce74d9122de8e7f2d7978efa78048e47ebc0b8068e549e5f`.
 Matching-window overlap is 425795/672992; same-offset agreement is 18956 bytes.
-Complete-file equality remains false. The cursor type import also exposes a
+Complete files still differ. The cursor type import also exposes a
 WinTypes bitmap record, so the existing constructor uses Graphics.TBitmap
 explicitly, as the compass unit already does.
 
@@ -21522,7 +21522,7 @@ field offsets remain checked. Live GUI and gameplay remain unchecked.
 
 Final validation: `make check` passes 435 tests in 303.821 seconds,
 with 434 passing and one skipped. Ruff and metadata/status/forms/documentation
-checks pass. Lint reports zero errors and 163 warnings. The initial complete
+checks pass. Lint: 0 errors, 163 warnings. The initial complete
 run found two stale expectations for the retired record and pointer view.
 The layout probe now imports the real control and form types, preserving
 slider-width, selected-byte and image-pointer checks; both targeted repairs
@@ -21569,7 +21569,7 @@ The rebuilt image is 833024 bytes, SHA-256
 `e1c655b1df628968ec1b24f003781b3d492b36f0fcc505ed4fa96a20d2147333`.
 Matching-window overlap rises from 425795 to 434026 of 672992 bytes; same-offset
 agreement rises from 18956 to 19087. The shared pool still begins at 0040.
-Whole-file equality remains false. Live UI and gameplay remain unchecked.
+Whole files still differ. Live UI and gameplay remain unchecked.
 
 The initial full run exposed two probe assumptions. The isolated object-vector
 probe had copied neighboring credit metadata; it now retains the complete
@@ -21585,7 +21585,7 @@ Both targeted repairs pass; no instruction mask is widened.
 
 Final validation: `make check` passes 435 tests in 308.454 seconds,
 with 434 passing and one skipped. Ruff and metadata/status/forms/documentation
-checks pass. Lint reports zero errors and 162 warnings. The earlier credit
+checks pass. Lint: 0 errors, 162 warnings. The earlier credit
 constructor exception check is replaced by the stronger complete-body case,
 and a new check identifies all 16 remaining initialized adapter bytes.
 Receipts: `.scratch/native-tables-focused.log`,
@@ -21625,11 +21625,11 @@ The rebuilt file is 833024 bytes, SHA-256
 027cf82dc7857c563c6830605c2dc5ed06d58b11be52355c32f4954f87dc89b8.
 Matching-window coverage is 435865/672992 bytes, with 19065 same-offset
 bytes. These measurements do not establish raw function or file equality.
-The reference hash is unchanged. Whole-file equality remains false.
+Reference hash unchanged. Whole files still differ.
 
 Validation: `make check` passes 435 tests in 312.449 seconds, with 434
 passing and one skipped. Metadata, status, forms and documentation checks
-pass. Lint reports zero errors and 162 warnings. Complete comparisons
+pass. Lint: 0 errors, 162 warnings. Complete comparisons
 cover the 615-byte file initializer, both 18-byte activation callbacks,
 the existing 66-byte up/down actions, the 178-byte list pointer handler,
 the 193-byte text draw method and the 77-byte calendar routine. All fixed
@@ -21667,11 +21667,11 @@ types. The whole-file size remains 833024 bytes and equality remains false.
 Rebuilt SHA-256:
 df9af934f160c29d4445cf70137e49b998d8ecb658da163e5eb4d112dcb2689e.
 Matching-window coverage is 523514/672992 bytes, with 19058 same-offset
-bytes. The reference hash is unchanged. Coverage is not a raw byte verdict.
+bytes. Reference hash unchanged. Coverage is not a raw byte verdict.
 
 Validation: `make check` passes 435 tests in 293.123 seconds, with 434
 passing and one skipped. All metadata, status, form and documentation
-checks pass. Lint reports zero errors and 162 warnings. Nineteen isolated
+checks pass. Lint: 0 errors, 162 warnings. Nineteen isolated
 menu/return-convention probes pass. The canonical complete-body comparison
 covers the 1733-byte initializer and all six callbacks, with native
 instruction counts, four-byte receiver cleanup, fixed bytes, literals,
@@ -21679,7 +21679,7 @@ class constructors, data operands and actual providers. Its aggregate adds
 78 far calls, 57 data operands, 19 literals and 16 bitmap class references.
 The former 1727-byte indirect-constructor probe is replaced by the stronger
 canonical comparison without the six call-length exceptions. Frozen native
-table contracts remain independently checked. Live gameplay is unchecked.
+table contracts remain independently checked. Live gameplay unchecked.
 Receipts: `.scratch/menu-controls-full-check.log`,
 `.scratch/menu-controls-probes.log`, `.scratch/menu-controls-lint.json` and
 `.scratch/menu-controls-build.log`.
@@ -21709,12 +21709,12 @@ Initialized data remains 19074 bytes with MAP.Map0 at native DS:5500.
 The rebuilt file remains 833024 bytes, SHA-256
 c50ec275a428ef026dbd3d2cfe47654841c86e04dd0846a975484408a228e647.
 Matching-window coverage is 523658/672992 bytes, with 19064 same-offset
-bytes. The reference hash is unchanged. Whole-file equality remains false;
+bytes. Reference hash unchanged. Whole-file equality remains false;
 no stored function byte verdict is assigned from these comparisons.
 
 Validation: `make check` passes 435 tests in 294.929 seconds, with 434
 passing and one skipped. Ruff and metadata/status/forms/documentation checks
-pass. Lint reports zero errors and 162 warnings. The focused whole-program
+pass. Lint: 0 errors, 162 warnings. The focused whole-program
 keyboard check passes; the expanded UI comparison adds 507 fixed bytes,
 14 far calls, six near calls and 36 bound data operands. Its aggregate
 counts now include that independently checked native body. Receipts:
@@ -21755,7 +21755,7 @@ Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
 The rebuilt file shrinks by 256 bytes to 832768 bytes, SHA-256
 5310ed3ffd744d8f229a23740b4e949ff3512b91f82c6470f405632c44093173.
 Matching-window coverage is 523676/672992 bytes, with 19114 same-offset
-bytes. The reference hash is unchanged. Whole-file equality remains false,
+bytes. Reference hash unchanged. Whole-file equality remains false,
 and no stored function byte verdict is assigned.
 
 Validation: `make check` passes 433 tests in 293.288 seconds, with 432
@@ -21806,11 +21806,11 @@ Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
 The rebuilt file remains 832768 bytes, SHA-256
 fad4b9bd2d98a9598b21350b22b4f94b738dee0765bc3094318a104433636d59.
 Matching-window coverage is 523677/672992 bytes, with 19127 same-offset
-bytes. The reference hash is unchanged. Whole-file equality remains false.
+bytes. Reference hash unchanged. Whole files still differ.
 
 Validation: `make check` passes 434 tests in 282.411 seconds, with 433
 passing and one skipped. Ruff and metadata/status/forms/documentation
-checks pass. Lint reports zero errors and 162 warnings. The focused
+checks pass. Lint: 0 errors, 162 warnings. The focused
 caption-slot, complete-body and ten-query checks pass; the expanded UI
 aggregate adds 492 fixed bytes, twelve far calls, one bound data operand
 and the underscore literal. The frozen final call is segment index 29,
@@ -21858,12 +21858,12 @@ Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
 The rebuilt file shrinks by 256 bytes to 832512 bytes, SHA-256
 bbc3b197f79673f512fb3e97b5077e6f729c56063c17f8cc36f2550ede01e30b.
 Matching-window coverage is 523694/672992 bytes, with 19065 same-offset
-bytes. The reference hash is unchanged. Whole-file equality remains false,
+bytes. Reference hash unchanged. Whole-file equality remains false,
 and these checks do not assign stored function byte verdicts.
 
 Validation: `make check` passes 435 tests in 281.642 seconds, with 434
 passing and one skipped. Ruff and metadata/status/forms/documentation
-checks pass. Lint reports zero errors and 162 warnings. The expanded UI
+checks pass. Lint: 0 errors, 162 warnings. The expanded UI
 aggregate adds 1328 fixed bytes, sixteen far calls, one GDI import site
 and ten checked case destinations. The project binding assertion now uses
 the descriptive picker name while retaining native VA 0E:0BE5, size 166
@@ -21871,7 +21871,7 @@ and the candidate-only source note. Its focused check passes.
 Receipts: `.scratch/finance-text-full-check.log`,
 `.scratch/finance-text-project-binding.log`, `.scratch/finance-text-lint.json`
 and `.scratch/finance-text-build.log`. The prior rebuilt image and status
-are retained in `.scratch/finance-text-baseline/`. Live gameplay is unchecked.
+are retained in `.scratch/finance-text-baseline/`. Live gameplay unchecked.
 
 ## Native finance cleanup and state I/O
 
@@ -21920,14 +21920,14 @@ field offsets, sizes, order and return packets. Initialized data remains
 by 256 bytes to 832256 bytes, SHA-256
 3c6b800e341640c21d09cafeece720fe77f28764f905b443226f0af813f4a807.
 Matching-window coverage is 523768/672992 bytes, with 18996 same-offset
-bytes. The reference hash is unchanged. Whole-file equality remains false;
+bytes. Reference hash unchanged. Whole-file equality remains false;
 no stored byte verdict is assigned from the mapped or operand comparisons.
 
 Validation: `make check` ran 436 tests in 281.661 seconds, with 435
 passing and one skipped. Ruff and metadata/status/forms/documentation
-checks pass. Lint reports zero errors and 162 warnings. The expanded UI
+checks pass. Lint: 0 errors, 162 warnings. The expanded UI
 comparison adds 535 fixed bytes, thirty far calls and one mapped-tail byte.
-Live gameplay is unchecked. Temporary experiment receipts are removed
+Live gameplay unchecked. Temporary experiment receipts are removed
 during repository cleanup; the measured image hashes remain recorded above.
 
 ## Native finance graph drawing and account summary
@@ -21964,7 +21964,7 @@ file shrinks by 256 bytes to 832000 bytes, SHA-256
 834194fafa94d79a3dba8e26c6921242aa33045488febf338e805ce87ccda72d.
 Matching-window coverage is 523773/672992 bytes, with 19067 same-offset
 bytes; complete-file equality remains false. Lint reports zero errors and
-156 warnings. Live gameplay is unchecked.
+156 warnings. Live gameplay unchecked.
 
 Validation: `make check` ran 436 tests in 284.085 seconds, with 435
 passing and one skipped. Ruff and metadata/status/forms/documentation
@@ -22005,10 +22005,10 @@ calls. No stored byte verdict is assigned. The rebuilt file remains
 8c71a911295ae35d4c51c9c4f1e21dce6ffd8a0289cb29b34b0725e74197ab52.
 Matching-window coverage is 523792/672992 bytes, with 19038 same-offset
 bytes. The reference hash is unchanged; complete-file equality remains
-false. Lint reports zero errors and 157 warnings. Its additional W022
+false. Lint: 0 errors, 157 warnings. Its additional W022
 flags a Pascal statement as a file-scope initializer; the compiler output
 and complete-body comparison establish it as the native accumulator store.
-Live gameplay is unchecked.
+Live gameplay unchecked.
 
 The affected refresh wrappers at 14:2617 and 14:2630 also pass complete
 25-byte/nine-instruction and 35-byte/thirteen-instruction comparisons.
@@ -22057,8 +22057,8 @@ table. No allocation, execution root or new data owner is introduced.
 The rebuilt file remains 832000 bytes, SHA-256
 1903da96e21ed4067d26809b5c50f7c83c5777791a72763e46c9ffdc191aa1f0.
 Matching-window coverage is 523837/672992 bytes, with 18982 same-offset
-bytes. The reference hash is unchanged. Complete-file equality remains
-false. Lint reports zero errors and 158 warnings. Live gameplay is unchecked.
+bytes. Reference hash unchanged. Complete-file equality remains
+false. Lint: 0 errors, 158 warnings. Live gameplay unchecked.
 
 A fresh baseline build from the previous committed Pascal sources reproduces
 SHA-256 8c71a911295ae35d4c51c9c4f1e21dce6ffd8a0289cb29b34b0725e74197ab52.
@@ -22106,7 +22106,7 @@ All affected callers and isolated compiler fixtures use the shared names.
 The two long SEG15 statements and fixture declarations are wrapped for the
 Delphi line limit without changing their tokens.
 
-The rebuilt executable is byte-for-byte identical to the saved pre-change
+The rebuilt executable is byte-identical to the saved pre-change
 image, SHA-256
 1903da96e21ed4067d26809b5c50f7c83c5777791a72763e46c9ffdc191aa1f0.
 This is a comparison against the previous rebuild, not the original game.
@@ -22114,8 +22114,8 @@ Its 832000-byte size and 523837/672992 matching-window coverage are unchanged;
 original-file equality remains false. Complete-body cases for the account
 getter, adder and clear routine add 171 fixed native bytes. The guarded
 refreshes and rollover retain their existing complete-body checks. No stored
-byte verdict is assigned. Lint reports zero errors and 158 warnings.
-Live gameplay is unchecked.
+byte verdict is assigned. Lint: 0 errors, 158 warnings.
+Live gameplay unchecked.
 
 Validation: `make check` ran 436 tests in 308.044 seconds, with 435 passing
 and one skipped. Ruff and metadata/status/forms/documentation checks pass.
@@ -22161,7 +22161,7 @@ and hexadecimal table locations.
 The rebuilt file shrinks by 512 bytes to 831488 bytes, SHA-256
 f58986cef47bc87886326477929f920af148a6e461824548431740aa5c073afe.
 Matching-window coverage rises from 523837 to 524733 of 672992 bytes; same-offset
-bytes are 18862. The reference hash is unchanged. Complete-file equality
+bytes are 18862. Reference hash unchanged. Complete-file equality
 remains false and no stored byte verdict is assigned. Lint reports zero errors
 and 158 warnings. Live construction interaction is unchecked.
 
@@ -22214,7 +22214,7 @@ by 512 bytes to 830976 bytes, SHA-256
 8c5afa6f8be9bccfaa85edf57f36ed5284e013f0e5b92fe2cb5e8f4bb6994958.
 Matching-window coverage rises to 525029/672992 bytes, with 18969 same-offset
 bytes. The reference hash is unchanged; complete-file equality remains false.
-Lint reports zero errors and 159 warnings. The additional W022 is the generic
+Lint: 0 errors, 159 warnings. The additional W022 is the generic
 source scanner treating a Pascal state assignment as a global initializer.
 Live scenario selection and window interaction are unchecked.
 
@@ -22251,12 +22251,12 @@ No stored byte-match verdict is assigned.
 The rebuilt image is 829952 bytes, 1024 fewer than the previous build, with
 SHA-256 dda643c66cb99edfb1a55b5dbffcd303c4027a4b2393417f807244beee3379a2.
 Matching-window coverage remains 525029/672992 bytes; same-offset agreement
-is 18999 bytes. Complete-file equality remains false. Live save/load behavior
+is 18999 bytes. Complete files still differ. Live save/load behavior
 is unchecked. The two focused regressions pass in 26.881 seconds.
 
 Validation: make check ran 437 tests in 272.855 seconds, with 436 passing
 and one skipped. Metadata, status, form and documentation checks pass.
-Lint reports zero errors and 159 warnings. Temporary validation logs and
+Lint: 0 errors, 159 warnings. Temporary validation logs and
 probe builds are disposable and may be removed during repository cleanup.
 
 
@@ -22285,13 +22285,13 @@ comparison does not assign a stored Pascal byte-match verdict.
 The rebuilt file remains 829952 bytes, SHA-256
 0dab6fcff3af3eea886fbf056da84b24afe2e8a16509f0eaea393b5c30513f30.
 Matching-window coverage is 525030/672992 bytes and same-offset agreement is
-19029 bytes. Whole-file equality remains false. Live compass teardown is
+19029 bytes. Whole files still differ. Live compass teardown is
 unchecked. The focused complete-body and shutdown-packet regression passes
 in 25.580 seconds.
 
 Validation: make check ran 437 tests in 272.809 seconds, with 436 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 159 warnings. Receipts are
+Lint: 0 errors, 159 warnings. Receipts are
 .scratch/compass-cleanup-focused.log, .scratch/compass-cleanup-full-check.log,
 .scratch/compass-cleanup-lint.json and .scratch/compass-cleanup-build.log.
 
@@ -22325,7 +22325,7 @@ The rebuilt file remains 829952 bytes, SHA-256
 Matching-window coverage is 525027/672992 bytes and same-offset agreement is
 19024 bytes. Those file metrics fall slightly as linked operands move; the
 complete activation body and provider bindings agree under the independent
-comparison. Whole-file equality remains false. Live overview activation
+comparison. Whole files still differ. Live overview activation
 and resizing are unchecked.
 
 Validation: six focused regressions pass in 26.645 seconds. make check ran
@@ -22366,13 +22366,13 @@ byte-match verdict is assigned.
 The rebuilt file remains 829952 bytes, SHA-256
 82d9b29a69188ed7f86d8105ff24477c50aa5a75356bce9821261ba8e20834cf.
 Matching-window coverage rises by 373 bytes to 525400/672992, with 19041
-same-offset bytes. Complete-file equality remains false. Live ending-text
+same-offset bytes. Complete files still differ. Live ending-text
 loading and financial display are unchecked.
 
 Validation: both focused regressions pass in 25.718 seconds, including the
 sole loader caller's unchanged receiver packet. make check ran 437 tests in
 274.146 seconds, with 436 passing and one skipped. Ruff, metadata, status,
-forms and documentation checks pass. Lint reports zero errors and 159 warnings.
+forms and documentation checks pass. Lint: 0 errors, 159 warnings.
 Receipts are .scratch/ending-text-focused.log, .scratch/ending-text-full-check.log,
 .scratch/ending-text-lint.json and .scratch/ending-text-build.log. The previous
 image remains in .scratch/ending-text-baseline/HOLIDAY.EXE.
@@ -22407,7 +22407,7 @@ passes with the canonical renamed callees. No Pascal byte verdict is stored.
 The rebuilt file falls by 256 bytes to 829696 bytes, SHA-256
 f8b8ad304d23c0b51b21b82ec56ca84cf203a61ec6315ae30401a98058e8aabe.
 Matching-window coverage rises by 240 bytes to 525640/672992, with 19097
-same-offset bytes. Complete-file equality remains false. Live actor motion
+same-offset bytes. Complete files still differ. Live actor motion
 is unchecked.
 
 Validation: both focused regressions pass in 27.238 seconds. make check ran
@@ -22460,7 +22460,7 @@ Pascal byte verdict is assigned.
 The rebuilt file remains 829696 bytes, SHA-256
 861d3c52df70630a79036a556bdba936615973fde710c19b963a0d320f306feb.
 Matching-window coverage rises by 168 bytes to 525808/672992, with 19104
-same-offset bytes. Complete-file equality remains false. Live actor spawning
+same-offset bytes. Complete files still differ. Live actor spawning
 and event timing are unchecked.
 
 Validation: five focused regressions pass in 24.574 seconds, including the
@@ -22518,7 +22518,7 @@ is preserved explicitly. No stored Pascal byte verdict is assigned.
 The rebuilt file falls by 256 bytes to 829440 bytes, SHA-256
 2bd44fde1a7024bee74df69c966eb5a32d6310f152dd268b400203a5951d1732.
 Matching-window coverage rises by 400 bytes to 526208/672992, with 19151
-same-offset bytes. Complete-file equality remains false. Live item purchase,
+same-offset bytes. Complete files still differ. Live item purchase,
 balance display and build-coordinate interaction are unchecked.
 
 Validation: the shared complete-body regression passes in 25.935 seconds.
@@ -22685,7 +22685,7 @@ start-window behavior. The initialized data extent remains 19074 bytes.
 The rebuilt file remains 829952 bytes, with SHA-256
 bd38ef3665837858b4e701a6f7556ff3fbebd005f952b44c9d4640c8afcd493f.
 Matching-window coverage rises by 617 bytes to 527220/672992; same-offset
-agreement is 18890 bytes. Whole-file equality remains false. Build, focused
+agreement is 18890 bytes. Whole files still differ. Build, focused
 and lint receipts are .scratch/start-window-build.log,
 .scratch/start-window-focused.log and .scratch/start-window-lint.json.
 
@@ -22737,12 +22737,12 @@ bytes checked without masking geometry, VMT offsets or receiver construction.
 Of these, eight color packets contribute 437 bytes and 389 fixed bytes.
 The constructor-packet, setup-tail and bitmap-prefix regressions pass together
 in 19.190 seconds. Their receipts are .scratch/start-colors-focused.log and
-.scratch/start-colors-constructor.log. Lint reports zero errors and 163 warnings.
+.scratch/start-colors-constructor.log. Lint: 0 errors, 163 warnings.
 
 The rebuilt file remains 829952 bytes, with SHA-256
 6a0a19c5eb01ea84bd30098b9a255a991597dcccc1538a07a3c7e68520d14a45.
 Matching-window coverage rises by 112 bytes to 527332/672992; same-offset
-agreement is 18896 bytes. Whole-file equality remains false. Build and lint
+agreement is 18896 bytes. Whole files still differ. Build and lint
 receipts are .scratch/start-colors-build.log and .scratch/start-colors-lint.json.
 The prior image is in .scratch/start-colors-baseline/HOLIDAY.EXE. Live color
 selection is unchecked, and no Pascal byte verdict is promoted.
@@ -22793,7 +22793,7 @@ geometry, selected-font index, VMT offsets and receivers remain unmasked.
 The complete-body, VMT-storage and data-extent regressions pass together in
 27.052 seconds; constructor-packet, setup-tail and bitmap-prefix tests pass in
 18.880 seconds. Receipts are .scratch/start-choices-focused.log and
-.scratch/start-choices-constructor.log. Lint reports zero errors and 163 warnings.
+.scratch/start-choices-constructor.log. Lint: 0 errors, 163 warnings.
 
 Eleven start-window constructor sites still use empty proxies: five sliders,
 five buttons and one text input. These checks do not establish the entire
@@ -22801,7 +22801,7 @@ initializer or live mode/scenario interaction. No Pascal byte verdict is promote
 The rebuilt file remains 829952 bytes, with SHA-256
 e3042b96638a63cfc42437956ecaf0ebce07958e2d2c5e0c84182020f4d053e9.
 Matching-window coverage rises by 126 bytes to 527458/672992; same-offset
-agreement is 18894 bytes. Whole-file equality remains false. Build and lint
+agreement is 18894 bytes. Whole files still differ. Build and lint
 receipts are .scratch/start-choices-build.log and .scratch/start-choices-lint.json.
 The prior image is in .scratch/start-choices-baseline/HOLIDAY.EXE.
 
@@ -22870,7 +22870,7 @@ errors and 163 warnings. No Pascal byte verdict is promoted. Receipts are
 The rebuilt file remains 829952 bytes, with SHA-256
 eb76581853fe31e922e92e67f1be05fa2f2fd96745fa26aadab4eacab9b9e211.
 Matching-window coverage rises by 197 bytes to 527655/672992; same-offset
-agreement is 18898 bytes. Complete-file equality remains false. Native provider
+agreement is 18898 bytes. Complete files still differ. Native provider
 and complete-body agreement here do not establish raw linked placement or live
 start-window behavior.
 
@@ -22908,7 +22908,7 @@ native header, 278-byte instance extent and seven independently resolved slots.
 Their zero-size anchors add no duplicate storage. All 109 configured control
 tables are now emitted through their reviewed compiler-owned types. The shared
 storage regression checks all headers and 699 native slot providers, including
-the default and inherited methods. This does not establish every provider's
+the default and inherited methods. This does not prove every provider's
 body or all live control behavior. The complete game-data pool outside bound
 slots agrees, and initialized data remains 19074 bytes.
 
@@ -22922,7 +22922,7 @@ The prior image is in .scratch/ending-controls-baseline/HOLIDAY.EXE.
 The rebuilt file is 830208 bytes, 256 more than the prior build, with SHA-256
 38f20033f60568c865c6f05500a4063dfdbaf3a897e9ae860b57388830d76500.
 Matching-window coverage rises by 276 bytes to 527931/672992; same-offset
-agreement is 19112 bytes. Complete-file equality remains false. Native body
+agreement is 19112 bytes. Complete files still differ. Native body
 and operand agreement here do not establish raw linked placement or live
 ending-window interaction.
 
@@ -22960,7 +22960,7 @@ three near calls, eleven data operands and 809 fixed bytes. The terrain-map
 binding at DS5500 is checked, and a shifted pointer is rejected. The focused
 regression passes in 26.578 seconds. No stored Pascal verdict is promoted.
 
-Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+Initialized data remains 19074 bytes. Lint: 0 errors, 163 warnings.
 The rebuilt file remains 830208 bytes with SHA-256
 ae3e175113d6ed0bbf08700ef929561e479641fdf946060e4e3bd7e48c860827.
 Matching-window coverage is 528270/672992 and same-offset agreement is 19118
@@ -23006,7 +23006,7 @@ map pointer is rejected. The active-selection fixture, owner-line provider,
 queued construction callers and expanded complete-body regression pass together
 in 33.542 seconds. No stored Pascal verdict is promoted.
 
-Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+Initialized data remains 19074 bytes. Lint: 0 errors, 163 warnings.
 The rebuilt file remains 830208 bytes with SHA-256
 1ae722184d365df72dce9e644670753de793544c240e8c1619529674d8bfa8ba.
 Matching-window coverage rises by 92 bytes to 528362/672992; same-offset agreement
@@ -23053,7 +23053,7 @@ pointer is rejected by the complete-body negative control.
 
 The complete-body, private-helper, layered-renderer, animation-renderer and
 preview regressions pass together in 31.029 seconds. Initialized data remains
-19074 bytes. Lint reports zero errors and 163 warnings. No Pascal verdict is
+19074 bytes. Lint: 0 errors, 163 warnings. No Pascal verdict is
 promoted. The generator-note refresh is independently rebuilt and leaves the
 executable hash unchanged.
 
@@ -23106,7 +23106,7 @@ Together the four new complete-body cases cover 2046 bytes/736 instructions,
 32 far calls, eleven data operands and 1896 fixed bytes. No stored Pascal
 verdict is promoted. The generator-note refresh preserves the executable hash.
 
-Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+Initialized data remains 19074 bytes. Lint: 0 errors, 163 warnings.
 The rebuilt file remains 830208 bytes with SHA-256
 994e356a8184091923dfeae7def5e169d64ee34dee7350fa8b7757bffcc27901.
 Matching-window coverage rises by 204 bytes to 528626/672992. Same-offset
@@ -23156,7 +23156,7 @@ its body and argument contracts remain intact. Overview, options and sound
 callers retain their existing payloads. The focused complete-body and renderer
 checks pass together in 29.789 seconds. No Pascal verdict is promoted.
 
-Initialized data remains 19074 bytes. Lint reports zero errors and 159 warnings.
+Initialized data remains 19074 bytes. Lint: 0 errors, 159 warnings.
 The generator-note refresh leaves the executable hash unchanged. The rebuilt
 file remains 830208 bytes with SHA-256
 f4777b53499dac4343077274863d6738202fefef86cadd0a36fd90b9a1f00f7a.
@@ -23219,7 +23219,7 @@ their existing bounds and explicit limits. The canonical-view cleanup,
 additional naming and generator-note refresh each preserve the compiled
 executable exactly. No storage is added and no Pascal verdict is promoted.
 
-Initialized data remains 19074 bytes. Lint reports zero errors and 159 warnings.
+Initialized data remains 19074 bytes. Lint: 0 errors, 159 warnings.
 The rebuilt file remains 830208 bytes with SHA-256
 37c2adc0455b6012e3369329a866eee106a3ee1131fb2685a74ccc49d4dbf5c2.
 Matching-window coverage rises by 22 bytes to 528733/672992; same-offset agreement
@@ -23326,7 +23326,7 @@ remains 830208 bytes, with SHA-256
 Matching-window coverage rises by 23 bytes to 528833/672992. Same-offset
 agreement falls by five bytes to 19168 as code positions change. These are
 separate measurements; whole-file equality remains false. Initialized data
-remains 19074 bytes. Lint reports zero errors and 160 warnings. Receipts:
+remains 19074 bytes. Lint: 0 errors, 160 warnings. Receipts:
 .scratch/forwarder-final-build.log and .scratch/forwarder-lint.json.
 No runtime root or inline assembly is added, and no Pascal verdict is promoted.
 
@@ -23374,7 +23374,7 @@ difference. Several other one-byte gaps are mapped return tails. Receipts:
 
 Validation: make check ran 440 tests in 296.272 seconds, with 439 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 160 warnings. Receipts:
+Lint: 0 errors, 160 warnings. Receipts:
 .scratch/event-full-check.log and .scratch/event-lint.json.
 
 ## 2026-12-02: overview refresh entrypoints and stock provider
@@ -23417,7 +23417,7 @@ before the tool update. The file remains 830208 bytes with SHA-256
 2d7c3dec20207a46296f542e6c36826b53b3b51356c4ef73ee8f4fc08935c0a6.
 Matching-window coverage rises by 108 bytes to 528957/672992. Same-offset
 agreement falls by 24 bytes to 19110 as code and relocation positions change.
-Whole-file equality remains false. Lint reports zero errors and 160 warnings.
+Whole files still differ. Lint: 0 errors, 160 warnings.
 Receipts: .scratch/overview-refresh-current-build.log and
 .scratch/overview-refresh-lint.json. Live overview rendering remains unchecked.
 
@@ -23465,7 +23465,7 @@ The executable remains 830208 bytes with SHA-256
 fc2c222bd196d3ae3a5a1b4827c7406c6bf96311bc89b284c265cfbd223a0e3c.
 Matching-window coverage rises by 181 bytes to 529138/672992, or 78.62%.
 Same-offset agreement falls by eleven bytes to 19099 as code positions change.
-Whole-file equality remains false. Lint reports zero errors and 159 warnings.
+Whole files still differ. Lint: 0 errors, 159 warnings.
 Receipts: .scratch/overview-canvas-final-build.log and
 .scratch/overview-canvas-lint.json. Live menu drawing remains unchecked.
 
@@ -23499,7 +23499,7 @@ hash. No stored Pascal verdict is promoted. Receipts:
 The executable remains 830208 bytes, with SHA-256
 15f4209c42c2c888ef7ecd963d507d5479130521348b0f26c8ce747809bfdcd6.
 Matching-window coverage rises by thirty bytes to 529168/672992. Same-offset
-agreement remains 19099 bytes. Whole-file equality remains false. Lint reports
+agreement remains 19099 bytes. Whole files still differ. Lint reports
 zero errors and 159 warnings. Receipt: .scratch/bitmap-text-lint.json.
 Live text rendering remains unchecked.
 
@@ -23539,7 +23539,7 @@ Receipts: .scratch/current-unit-order/storage-receipt.json,
 
 The rebuild remains 830208 bytes. Matching-window coverage increases by 362
 bytes to 529530/672992 (78.68%). Same-offset agreement is 18822 bytes.
-Whole-file equality remains false. Lint reports zero errors and 159 warnings.
+Whole files still differ. Lint: 0 errors, 159 warnings.
 No stored Pascal verdict is promoted. Live execution remains unchecked.
 
 A fresh stock DCC invocation without source arguments prints its own command
@@ -23601,7 +23601,7 @@ final SHA-256 is
 Initialized DGROUP bytes are unchanged. HAUS loses 168 code bytes and KOMPASS
 loses six; alignment keeps the complete image at 830208 bytes. Window-16
 coverage increases by 143 bytes to 529673/672992 (78.70%), and same-offset
-agreement reaches 18859 bytes. Whole-file equality remains false. Lint has
+agreement reaches 18859 bytes. Whole files still differ. Lint has
 zero errors and 159 warnings. Live dragging and keyboard behavior remain
 unchecked. Receipts: .scratch/tv-drag/receipt.json,
 .scratch/tv-caller/receipt.json, .scratch/tv-caller-build.log,
@@ -23717,7 +23717,7 @@ The scoped resource inventory remains an ignored experiment because the
 shipped resource command is PE-only.
 
 The optimized candidate's window-16 union is 609415/672992 (90.55%), with
-89963 same-offset bytes. Whole-file equality remains false. This is a separate
+89963 same-offset bytes. Whole files still differ. This is a separate
 stock-optimizer experiment: the canonical raw build, its status measurement,
 compiler pins and Pascal verdicts are unchanged. Build integration and the
 remaining source differences still need verification. No assembly is added.
@@ -23760,7 +23760,7 @@ bodies retain their complete seven-byte form.
 A reviewed atomic binding batch retains all twelve native identities, extents
 and prior evidence, records the old names in binding history and binds the
 new source names. No byte verdict is assigned. The focused native regression
-passes in 20.039 seconds. Lint reports zero errors and 159 warnings. Receipts:
+passes in 20.039 seconds. Lint: 0 errors, 159 warnings. Receipts:
 .scratch/state-hook-names/receipt.json,
 .scratch/state-hook-binding-applied.json, .scratch/state-hook-build.log and
 .scratch/state-hook-focused-final.log.
@@ -23869,7 +23869,7 @@ difference, not a proposed replacement name for an unknown role.
 
 An isolated generator probe orders the 88 bound GFX definitions by their native
 identities, leaving unbound support rows in place. It compiles and packages
-successfully but still emits the form metadata at the beginning of the unit.
+successfully but still emits the form metadata at the start of the unit.
 AdvanceCalendarDay moves to 01F5 rather than native 00EB, a 266-byte displacement.
 The packaged image stays 673120 bytes and has 609498 matching-window bytes,
 nine fewer than the canonical build. The probe is not promoted. Sorting helpers
@@ -23927,10 +23927,10 @@ Matching-window coverage is 616536/672992 (91.61%), up by 7029 bytes.
 Same-offset agreement is 105903 bytes. Within code segment six, 16112 of 16269
 stored bytes agree at the same segment offset, up from 319. These measurements
 include embedded data and fixup representation and are not source completion.
-Whole-file equality remains false.
+Whole files still differ.
 
 The prefix/entry regression passes in 20.946 seconds and the release-provider
-regression in 20.023 seconds. Lint reports zero errors and 153 warnings.
+regression in 20.023 seconds. Lint: 0 errors, 153 warnings.
 The optimizer audit preserves all 35 allocations, 632095 modeled bytes, 19026
 expanded fixup fields, 334 OS fixups, 13 import modules, 54 entry-table bytes,
 92 resources and 13365 internal calls. Its receipt is
@@ -23983,7 +23983,7 @@ The image remains 673120 bytes. Matching-window coverage is 616538/672992
 (91.61%), and same-offset agreement is 105905 bytes. Segment six has 155
 remaining byte differences, all in literal far-call offset operands; there are
 no other differing stored bytes in that segment. Those callee placements still
-need recovery in their owning units. The diagnostic does not establish all
+need recovery in their owning units. The diagnostic does not prove all
 callee identities or complete game behavior. Receipts are
 .scratch/placement-height/check-inputs.json,
 .scratch/placement-height/range-comparison.json,
@@ -23993,7 +23993,7 @@ callee identities or complete game behavior. Receipts are
 Final combined validation: make check runs 453 tests in 356.328 seconds with
 452 passing and one existing skip. Ruff, metadata, status, form and documentation
 checks pass. Source and raw/packaged hashes remain unchanged throughout the
-run. Lint reports zero errors and 153 warnings. The refreshed optimizer audit
+run. Lint: 0 errors, 153 warnings. The refreshed optimizer audit
 retains the same allocation, fixup, import, entry, resource and call counts as
 the Credit recovery. Receipts are .scratch/placement-height/full-check.log,
 .scratch/placement-height/lint.json and
@@ -24035,7 +24035,7 @@ far-pointer packets. Existing tests cover the height-collapse helper and its
 native allocation tail. These are bounded artifact checks, not stored Pascal
 byte-match verdicts or complete execution tests. Matching-window coverage is
 616522/672992 (91.61%), 16 bytes fewer than the prior build; it is a window
-union and does not establish whole-file equality. Probe inputs, build logs,
+union and does not prove whole-file equality. Probe inputs, build logs,
 metadata preview and receipts remain in .scratch/pause-help-collapse/.
 
 Combined validation: make check runs 454 tests in 339.214 seconds with
@@ -24724,7 +24724,7 @@ unproven.
 
 Final make check runs 464 tests in 268.237 seconds, with 463 passing and one
 existing skip. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 113 warnings. All 156 recorded verification
+Lint: 0 errors, 113 warnings. All 156 recorded verification
 inputs remain unchanged through the gate. The passing log, lint report and
 input receipt are full-check.log, lint.json and check-inputs.json under
 .scratch/map-unit-order/.
@@ -24752,7 +24752,7 @@ zero is loader padding omitted by stock packaging.
 All 402 direct far calls resolve through the fresh compiler map to the
 native identities. Four calls retain eight differing stored operand bytes:
 three calls into the main-window unit and one into the finance unit, whose
-callee layouts are still different. This does not establish literal equality
+callee layouts are still different. This does not prove literal equality
 for the complete ending segment. The expanded regression checks fifteen
 complete segments, 249543 non-call bytes and 5496 resolved direct far calls.
 The focused test passes in 20.850 seconds. No function binding, native extent
@@ -24767,7 +24767,7 @@ execution remain unproven.
 
 Final make check runs 464 tests in 269.059 seconds, with 463 passing and one
 existing skip. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 114 warnings. The added warning is the generic
+Lint: 0 errors, 114 warnings. The added warning is the generic
 C-oriented zero-initializer heuristic on reordered Pascal source. The patch
 changes procedure order and unit spelling without adding storage declarations. All 156
 recorded verification inputs remain unchanged through the gate. Receipts are
@@ -24827,7 +24827,7 @@ units, DLL identity and live Windows behavior are still unproven.
 
 Final make check runs 464 tests in 267.927 seconds, with 463 passing and one
 existing skip. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 114 warnings. All 156 recorded verification
+Lint: 0 errors, 114 warnings. All 156 recorded verification
 inputs remain unchanged through the gate, with the two renamed paths carried
 into the input receipt. The passing log, lint report and input receipt are
 full-check.log, lint.json and check-inputs.json under
@@ -24955,7 +24955,7 @@ DLL identity and live Windows behavior remain unproven.
 
 Final make check runs 465 tests in 270.672 seconds, with 464 passing and one
 existing skip. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 113 warnings. All 158 recorded verification
+Lint: 0 errors, 113 warnings. All 158 recorded verification
 inputs remain unchanged through the gate. The first full run exposed old
 unit prefixes in two compiler fixtures and two text assertions; the repaired
 checks retain their prior byte and argument-order requirements. The VMT-layout
@@ -25126,7 +25126,7 @@ Window overlap is 669918/672992 (99.54%), with 93957 same-position bytes. The
 packaged file still has 672912 bytes and is not identical. Remaining literal
 differences occur in runtime-library segments 25, 26, 28, 29 and 30 and initialized
 data segment 34; segment 28 is 93 bytes shorter than the reference. This segment
-check does not establish full headers, resources or packaging equality. The
+check does not prove full headers, resources or packaging equality. The
 Graphics provider, initialized-data bindings, complete-file and DLL equality,
 and live Windows behavior remain unproven.
 
@@ -25140,7 +25140,7 @@ retain that investigation beside the build receipts.
 
 Final make check runs 465 tests in 269.649 seconds, with 464 passing and one
 existing skip. Ruff, metadata, status, forms and documentation checks pass.
-Lint reports zero errors and 101 warnings. All 160 recorded verification inputs
+Lint: 0 errors, 101 warnings. All 160 recorded verification inputs
 stay unchanged through the gate. Full-check, literal-check, lint and input
 fingerprint receipts remain under .scratch/overview-unit-order/.
 
@@ -25249,7 +25249,7 @@ README.TXT and README.VCL agree between the separate VCL and Client/Server
 packages. No updater was executed and no SDK files were patched. The full
 655044608-byte ISO has not been downloaded or checksum-verified; preview
 files, range receipts, archive listings and the readme remain local under
-.scratch/sdk-german/. This preview does not establish a matching provider.
+.scratch/sdk-german/. This preview does not prove a matching provider.
 
 The strengthened initialized-data check passes in the full 465-test run
 (427.779 seconds, 464 passing and one existing skip). Ruff, metadata,

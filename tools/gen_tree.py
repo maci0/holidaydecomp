@@ -97,9 +97,8 @@ LIB_UNITS = {
     30: "Forms",
     31: "Classes",
     32: "SysUtils",
-    # Segment 33 is System.  Every unit references it and Delphi uses it
-    # implicitly, so naming it in a `uses` clause is Error 4: Duplicate
-    # identifier (System), it stays out of the table on purpose.
+    # Every unit implicitly uses System (segment 33). Listing it raises Error 4:
+    # Duplicate identifier (System). Omit it from this table.
 }
 
 #: The original's resource name table order (`docs/segment-map.md`): the form
@@ -169,11 +168,10 @@ def form_units() -> dict[int, list[tuple[str, str]]]:
 
 DPR_TEMPLATE = """{{ ADDRESS: MAIN 0x00000043 }}
 program HOLIDAY;
-{{ Reconstructed from original/holiday.exe. Native main at 0:0043 contains
-  the module guard, title, eighteen CreateForm calls, background setup and Run.
-  The form streams come from the tracked asset-free model and local resources.
-  DATAVAL supplies the initialized game-data backing; no retention loaders run.
-  Delphi 1 requires the uses list to fit its source line limit. }}
+{{ Source: original/holiday.exe, main 0:0043. Module guard, title, eighteen
+  CreateForm calls, background setup and Run. Form streams use the tracked
+  asset-free model and local resources. DATAVAL backs initialized game data.
+  No retention loaders run. Keep the uses list within Delphi 1's line limit. }}
 {uses}
 {{$IFDEF ENGLISH}}
 {{$R HOLIDAYE.RES}}
@@ -5347,12 +5345,11 @@ const
   SabotageApplyRegion = 6;
   SabotageListRegion = 12;
 """
-    # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
-    # holding five form classes names them all (round 463 hit Error 11 here)
-    header = [f"{{ Reconstructed Pascal unit for German code segment {index} ({length} bytes).",
+    # Wrap headers: Delphi 1 limits lines to 126 characters (Error 11 with five form names, round 463).
+    header = [f"{{ Pascal reconstruction of German code segment {index} ({length} bytes).",
               f"  Role: {evidence}.",
-              "  Native RTTI and form streams preserve published class members.",
-              "  Source ownership and language partitions: docs/source-layout.md. }"]
+              "  Published members follow native RTTI and form streams.",
+              "  Ownership and language partitions: docs/source-layout.md. }"]
     wrapped: list[str] = []
     for header_line in header:
         rest = header_line
@@ -6201,54 +6198,46 @@ def main() -> int:
         if not is_83_safe(f"{name}.PAS"):
             raise SystemExit(f"unit name {name} is not DOS 8.3 safe")
         targets = sorted(t for t in refs.get(index, ()) if t != index)
-        # Round 627: the fill bodies reference MAP's measured DGROUP cells; data
-        # references never create a sibling edge, so state it (both sides are
-        # implementation uses, which Delphi 1 allows as a cycle).
+        # Data references create no relocation-derived sibling edge (round 627).
+        # Delphi 1 permits implementation uses cycles. Add the measured
+        # MAP DGROUP edges below, starting with the fill bodies.
         if index in (13, 17):
             targets = sorted(set(targets) | {22})
-        # DARSTELL and ABRECHNE view MAP-owned DS storage; data references
-        # do not create a relocation-derived sibling edge.
+        # DARSTELL and ABRECHNE view MAP-owned DS storage.
         if index in (1, 10):
             targets = sorted(set(targets) | {22})
-        # DATEN (index 2) reads MAP ModeButtonStates/MainScreenFormPtr in 2:2AC7/2ADE/2AF5; data
-        # references never create a sibling edge, so state it (round 627 rule).
+        # DATEN (index 2) reads MAP ModeButtonStates/MainScreenFormPtr at 2:2AC7/2ADE/2AF5.
         if index == 2:
             targets = sorted(set(targets) | {22})
-        # round 705: MAP (index 22) far-calls RefreshOverviewMapArea via the unrelocated
-        # 0x1504 site; segment_refs misses 0xffff entries, so state it.
+        # MAP (index 22) far-calls RefreshOverviewMapArea at unrelocated 0x1504.
+        # segment_refs misses 0xffff entries (round 705).
         if index == 22:
             targets = sorted(set(targets) | {23})
         # round 671 thin test: THINTERG (index 0) -> MAP
         if index == 0:
             targets = sorted(set(targets) | {22})
-        # EREIGN reads MAP's object tables and isometric grid; those data
-        # references do not appear in the relocation-derived call graph.
+        # EREIGN reads MAP's object tables and isometric grid.
         if index == 18:
             targets = sorted(set(targets) | {22})
-        # MenubildMouseDown reads MAP's LeftScrollPressedBitmap and RightScrollPressedBitmap pointers (0x602a,
-        # 0x602e); later UEBERMAP bodies also need the 0x5504/0x5508/0x550c/0x5514
-        # boards. Data references never create a sibling edge, so state it
-        # (round 627 rule); both sides are implementation uses, which Delphi 1
-        # allows as a cycle.
+        # MenubildMouseDown reads MAP LeftScrollPressedBitmap/RightScrollPressedBitmap
+        # (0x602a/0x602e). Later UEBERMAP bodies need boards 0x5504/0x5508/0x550c/0x5514.
+        # Both uses clauses are implementation-only.
         if index == 23:
             targets = sorted(set(targets) | {22})
-        # Round 712: KOMPASS (index 7), HIGHSCOR (index 8) and DATWIN (index 4)
-        # read MAP's measured DGROUP cells: CompassFormPtr at 0x6620 and HighscoreFormPtr/G6EE8 at
-        # 0x6ee0/0x6ee8 for 7/8, MapWorkspacePointers[18] at 0x723a for 4; data references
-        # never create a sibling edge, so state it (round 627 rule).
+        # Round 712: KOMPASS (7) reads CompassFormPtr at 0x6620. HIGHSCOR (8)
+        # reads HighscoreFormPtr/G6EE8 at 0x6ee0/0x6ee8. DATWIN (4) reads
+        # MapWorkspacePointers[18] at 0x723a.
         if index in (4, 7, 8):
             targets = sorted(set(targets) | {22})
-        # Round 771: OBJEKT (index 19) reads MAP's measured DGROUP cells - the
-        # object table at Slots (0x6FD6), PrimaryActorTileStateMap (0x551C) and the carved CompactActorFrameTablePtr
-        # pointer (0x6FC6); data references never create a sibling edge, so state
-        # it (round 627 rule, same shape as rounds 627/665/712/770).
+        # OBJEKT (19) reads Slots (0x6FD6), PrimaryActorTileStateMap (0x551C)
+        # and CompactActorFrameTablePtr (0x6FC6), carved in round 771.
+        # Same DGROUP dependency as rounds 627/665/712/770.
         if index == 19:
             targets = sorted(set(targets) | {22})
-        # Round 781: MONITOR (index 9) reads MAP's measured DGROUP cells in 9:0x1FFD:
-        # the three-plane table at NewsTemplateTablePtrs, the line buffers at NewsTitleTextPtr and NewsMediaNamesPtr, the
-        # record array at NewsQueuePtr, the four VMT cells, the derived scalars, and the
-        # line constants TextFilesDirectory, GameDataPathHead and BitmapPathHead. Data references never create
-        # a sibling edge, so state it (round 627 rule).
+        # MONITOR (9), 9:0x1FFD, reads MAP's three-plane NewsTemplateTablePtrs,
+        # NewsTitleTextPtr/NewsMediaNamesPtr line buffers, NewsQueuePtr records,
+        # four VMT cells, derived scalars and TextFilesDirectory/GameDataPathHead/
+        # BitmapPathHead line constants (round 781).
         if index == 9:
             targets = sorted(set(targets) | {22})
         library = [LIB_UNITS[t] for t in targets if t in LIB_UNITS]

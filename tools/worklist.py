@@ -37,7 +37,7 @@ ORIGINAL = ROOT / "original" / "holiday.exe"
 OUT = ROOT / "docs" / "worklist.csv"
 
 
-#: sections that name procedures in order to list work rather than describe it
+#: sections that name procedures to list work rather than describe it
 NOT_DOCUMENTATION = ("## What is left to read",)
 
 

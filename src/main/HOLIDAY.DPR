@@ -1,10 +1,9 @@
 { ADDRESS: MAIN 0x00000043 }
 program HOLIDAY;
-{ Reconstructed from original/holiday.exe. Native main at 0:0043 contains
-  the module guard, title, eighteen CreateForm calls, background setup and Run.
-  The form streams come from the tracked asset-free model and local resources.
-  DATAVAL supplies the initialized game-data backing; no retention loaders run.
-  Delphi 1 requires the uses list to fit its source line limit. }
+{ Source: original/holiday.exe, main 0:0043. Module guard, title, eighteen
+  CreateForm calls, background setup and Run. Form streams use the tracked
+  asset-free model and local resources. DATAVAL backs initialized game data.
+  No retention loaders run. Keep the uses list within Delphi 1's line limit. }
 {$IFDEF ENGLISH}
 uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,

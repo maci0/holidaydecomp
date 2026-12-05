@@ -29,7 +29,7 @@ import decompile  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 UNIT = ROOT / "src" / "main" / "DATAVAL.PAS"
 CHUNK = 512
-#: DCC writes the first 64 DGROUP bytes itself; both images hold the same header.
+#: DCC writes the same 64-byte DGROUP header in both images.
 GAME_DATA_START = 0x0040
 #: The stock units' typed constants follow the game's (data order is reverse unit
 #: initialization, System last). The rebuilt 3,096-byte library block equals the

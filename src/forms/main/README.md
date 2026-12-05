@@ -1,9 +1,9 @@
 # Form sources
 
-[layouts.json](../layouts.json) is the shared editable model. The `.DFM` files are generated snapshots.
+Edit the shared [layouts.json](../layouts.json) model. `.DFM` files are generated snapshots.
 Run `make forms` after editing the model. `make build` compiles these layouts into local `HOLIDAY.RES`.
-The source build supplies the application icon from its textual model.
-Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.
+The source build uses the textual application icon model.
+Layouts define geometry, properties and event wiring. Pascal implements callbacks.
 
 See [form reconstruction](../../../docs/forms.md) for the build and evidence boundaries.
 

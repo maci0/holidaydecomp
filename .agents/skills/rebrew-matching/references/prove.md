@@ -1,8 +1,8 @@
 # Prove (symbolic equivalence): details
 
-Use when structural diffs block EXACT/RELOC. Single-function mode accepts
-NEAR_MATCHING/SIZE_MISMATCH or a STUB with nonempty BLOCKER or nonzero
-BLOCKER_DELTA. Classify first, then prove.
+For structural diffs blocking EXACT/RELOC, classify then prove. Single-function
+mode accepts NEAR_MATCHING/SIZE_MISMATCH or STUB with nonempty BLOCKER or
+nonzero BLOCKER_DELTA.
 
 ```bash
 rebrew diagnose near src/main/<file>.c --json    # classify: register/equivalent/reloc/structural

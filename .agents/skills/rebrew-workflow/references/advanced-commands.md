@@ -1,7 +1,7 @@
 # Advanced / linkage commands
 
-Manual inspection and linkage tools outside the main reverse loop. Run
-`rebrew <cmd> --help` for options; structured output uses `--json`.
+Inspection and linkage outside the main loop. See `rebrew <cmd> --help`
+for options. Use `--json` for structured output.
 
 | Command | Purpose |
 |---------|---------|

@@ -35,7 +35,7 @@ def layout() -> dict:
 
 def body_state(body: str) -> str:
     text = re.sub(r"\{.*?\}|\(\*.*?\*\)|//[^\n]*", "", body, flags=re.S)
-    # An empty old-object destructor still emits the compiler lifecycle protocol.
+    # Empty old-object destructors still emit lifecycle code.
     if re.match(r"\s*destructor\b", text, re.I):
         return "candidate"
     return "empty stub" if re.search(r"\bbegin\s*end\s*;\s*$", text, re.I) else "candidate"
@@ -81,7 +81,7 @@ def rows() -> list[dict]:
         for (owner, method), body in gen_tree._RECOVERED_METHOD_BODIES.items():
             if owner in classes:
                 definitions[f"{owner}.{method}"] = body
-        # Reviewed metadata owns overrides whose Pascal names do not encode a VA.
+        # Metadata owns reviewed overrides without a VA in the Pascal name.
         for (module, va), stored in current.items():
             symbol = stored.get("symbol", "")
             owner = definition_file(segment, unit, symbol)
@@ -94,7 +94,7 @@ def rows() -> list[dict]:
                 continue
             va = segment * 0x10000 + int(match[3], 16)
             stored = current.get(("MAIN", va), {})
-            # An old free wrapper cannot reactivate a retired or replaced claim.
+            # Old free wrappers cannot revive retired or replaced claims.
             if stored.get("binding_history") or (stored.get("file") and stored.get("symbol") != symbol):
                 continue
             owner = definition_file(segment, unit, symbol)
@@ -117,7 +117,7 @@ def rows() -> list[dict]:
                             f"src/main/{unit}.PAS", f"{owner}.{method}", body_state(body),
                         )
     else:
-        # RTTI addresses were imported with the local reference; preserve them on asset-free clones.
+        # Preserve reference-imported RTTI addresses in asset-free clones.
         for (module, va), stored in current.items():
             name = stored.get("name", "")
             if module == "MAIN" and "." in name and stored.get("file"):

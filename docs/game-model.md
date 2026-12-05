@@ -1,6 +1,6 @@
 # Working game model
 
-This page orients subsystem research. It does not claim complete recovered game behavior. The [unit map](units.md) ties working roles to source; [finding records](findings.md) carry concrete source/byte questions.
+Working subsystem model for research. Full game behavior remains unverified. See [source roles](units.md) and [source/byte findings](findings.md).
 
 ## Subsystems
 

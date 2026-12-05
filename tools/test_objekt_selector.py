@@ -29,7 +29,7 @@ class ObjektSelectorTest(unittest.TestCase):
         record = maps[start:maps.index("\n  end;", start) + 7]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
-        # This isolated probe reads only these byte views, not the VMTs.
+        # Isolated probe reads only these byte views, never VMTs.
         native_data = decompile.Image(ORIGINAL).data_segment()
         constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants

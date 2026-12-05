@@ -101,7 +101,7 @@ def component(row: dict, *, target: str = "main") -> dfm.Component:
         properties.append((prop["name"], decoded))
     result = dfm.Component(row["class"], row["name"], properties,
                            [component(child, target=target) for child in row["children"]])
-    dfm.encode(result)  # validate Delphi widths, identifiers and short strings before writing resources
+    dfm.encode(result)  # Check Delphi widths, identifiers and short strings before resource writes.
     return result
 
 
@@ -136,10 +136,10 @@ def render_index(forms: list[dfm.Component], *, target: str = "main", directory:
     resource_name = "HOLIDAY.RES" if target == "main" else "HOLIDAYE.RES"
     build_command = "make build" if target == "main" else "./build.sh english"
     lines = ["# Form sources", "",
-             f"[layouts.json]({link(MODEL)}) is the shared editable model. The `.DFM` files are generated snapshots.",
+             f"Edit the shared [layouts.json]({link(MODEL)}) model. `.DFM` files are generated snapshots.",
              f"Run `make forms` after editing the model. `{build_command}` compiles these layouts into local `{resource_name}`.",
-             "The source build supplies the application icon from its textual model.",
-             "Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.", "",
+             "The source build uses the textual application icon model.",
+             "Layouts define geometry, properties and event wiring. Pascal implements callbacks.", "",
              f"See [form reconstruction]({link(ROOT / 'docs/forms.md')}) for the build and evidence boundaries.", "",
              "| Form | Pascal unit | Components | Events |", "| --- | --- | ---: | ---: |"]
     for root in forms:
@@ -188,7 +188,7 @@ def recover_icon(data: bytes, first_form: int) -> tuple[bytes, bytes] | None:
             continue
         if size <= 0 or ident == 0:
             continue
-        # The image ends at most one 512-byte alignment unit before the directory.
+        # Image ends within one 512-byte alignment unit of the directory.
         absolute = start + pos
         for pad in range(0, 512):
             image_end = absolute - pad

@@ -1,9 +1,9 @@
-{ Reconstructed original SDK assembler, not verbatim recovered D1 source.
+{ Reconstructed SDK assembly. Original Delphi 1 source unavailable verbatim.
   Provider: pristine Delphi 1 GRAPHICS.DCU implementation members 392/400.
   SDK SHA256: 3a639dbefeac45b7e5e5806721aa7e5c00bd3bde8b282a94cb710a90987c61ce.
-  Both full compiled members must retain the pinned 24/26-byte hashes.
-  Related vendor Delphi 2 source supports algorithm intent, not Win16 ABI.
-  This packet contains only these two SDK primitives; no game assembly. }
+  Both complete compiled members must retain pinned 24/26-byte hashes.
+  Related vendor Delphi 2 source supports intent only, excluding Win16 ABI.
+  Contains only two SDK primitives, no game assembly. }
 {$F-}{$S-}
 function GetHashCode(const Buffer; Count: Integer): Word; assembler;
 asm

@@ -64,7 +64,7 @@ import emit_chains  # noqa: E402
 from rebrew.formats import ne_analysis  # noqa: E402
 from rebrew.formats.ne_analysis import NeImage  # noqa: E402
 
-#: The window the project's score quotes (docs/roadmap.md); the gates read 32.
+#: Score window (docs/roadmap.md). Gates use 32.
 DEFAULT_WINDOW = 16
 #: One record: atype, rtype, source offset, target, addend.
 RECORD = "<BBHHH"

@@ -1,6 +1,6 @@
 # Research history
 
-The former research repository and worker notebooks were preserved privately before the separate repository was created. They are historical records with evolving hypotheses, not current verified state. [STATUS.md](../STATUS.md), managed metadata and source-hashed receipts own current results.
+The former research repository and notebooks were archived privately before this repository split. Their hypotheses are historical. Current results live in [STATUS.md](../STATUS.md), managed metadata and source-hashed receipts.
 
 ## Historical notebook owners
 

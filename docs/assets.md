@@ -1,7 +1,7 @@
 # Extracting game assets
 
-Run from the repository root with a game folder or an ISO 9660 CD image.
-Python uses only the standard library. ISO input requires `bsdtar`.
+Run from the repository root with a game folder or ISO 9660 CD image.
+Python uses the standard library only. ISO input needs `bsdtar`.
 
 ```sh
 python tools/extract_assets.py "/path/to/Holiday Island.iso"

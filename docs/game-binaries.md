@@ -1,9 +1,8 @@
 # Game binary inventory
 
-The supplied `HOLIDAY` directory contains ten EXE/DLL paths and eight unique
-binaries. Its `holiday.exe` exactly matches the German reference used by the
-main target. Reference copies live under ignored `original/game/`; the supplied
-directory was read without modification. None of these files is checked in.
+The supplied `HOLIDAY` directory has ten EXE/DLL paths and eight unique binaries.
+Its `holiday.exe` exactly matches the main target’s German reference. Inspection
+left the directory untouched. Reference copies stay untracked in ignored `original/game/`.
 
 All eight unique binaries are Win16 NE images. Stock SDK components are
 dependencies to identify and reuse, outside the reversing scope. The main
@@ -64,7 +63,7 @@ segments. These facts require separate source grouping and form variants.
 
 The English code contains additional event-table, ending-movie and high-score
 asset-name anchors. These are references, not proof that the named assets are
-available. Reusing the recovered German source does not establish an English
+available. Reusing the recovered German source does not prove an English
 rebuild or make this a resource-only translation.
 
 The binaries do not establish whether the original developers kept one source

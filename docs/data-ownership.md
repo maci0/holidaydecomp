@@ -1,6 +1,6 @@
 # Data ownership and record views
 
-The [data registry](../rebrew-data.toml) records selected globals, literals and views. [Current work](TODO.md) owns the remaining migration and verification. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
+The [data registry](../rebrew-data.toml) records selected globals, literals and views. See [remaining migration and verification](TODO.md). Pascal and notebook names are working identities. Review storage contracts separately.
 
 ## Object slot view and background rectangles
 
@@ -447,7 +447,7 @@ pieces; it does not become another allocation.
 Generator checks compare the complete producer and adjacent table with both
 references. The compiler fixture independently captures owner sizes, adjacency
 and compatibility aliases before comparing the English tables. This local
-layout result does not establish English VMT targets, later data placement,
+layout result does not prove English VMT targets, later data placement,
 callback recovery or complete executable equality.
 
 ## Concrete boundaries
@@ -456,7 +456,7 @@ callback recovery or complete executable equality.
 - `MAP.WaveEffectsVolume` is numeric LongInt state in the reviewed volume path, formerly named P6334. [The volume finding](findings.md#numeric-volume) explains the arithmetic evidence.
 - `ShutdownObjects` is declared in MAP and used by BACKGROU's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
 - An opaque packed record can expose one observed field without establishing the pointee's total allocation size or original class.
-- GELD's previous-mode, next-mode, item-to-mode and selected-item tables are six-byte fields at DS 0x3232, 0x3238, 0x323E and 0x3244. `FinanceModeTables` is a 74-byte view over DataVal's `Data3200` composite view. The four managed aliases use the owning `Data3200_L0000` literal prefix as backing. The larger composite view does not establish an original semantic allocation boundary.
+- GELD's previous-mode, next-mode, item-to-mode and selected-item tables are six-byte fields at DS 0x3232, 0x3238, 0x323E and 0x3244. `FinanceModeTables` is a 74-byte view over DataVal's `Data3200` composite view. The four managed aliases use the owning `Data3200_L0000` literal prefix as backing. The larger composite view does not prove an original semantic allocation boundary.
 
 [MAP.PAS](../src/main/MAP.PAS) declares all three examples; [BACKGROU.PAS](../src/main/BACKGROU.PAS) releases `ShutdownObjects` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
 
@@ -779,7 +779,7 @@ providers, including 73 compiler-owned types.
 The final slider and button constructor-pointer adapters are removed.
 Initialized data is now 19074 bytes, equal to the native extent, and
 MAP.TerrainHeightMap is at native DS:5500. All non-pointer bytes of the shared pool
-retain their native offsets and contents. This does not establish complete
+retain their native offsets and contents. This does not prove complete
 file equality or raw equality of the relocated pointers.
 
 FinanceModeNameIndices is the canonical six-byte signed view at DS:328E,

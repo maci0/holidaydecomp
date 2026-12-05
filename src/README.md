@@ -1,9 +1,8 @@
 # Source tree
 
-Both language builds compile the shared program in `main/HOLIDAY.DPR`.
-The English configuration selects `ENGLISH`. The DPR and unit dependencies
-select the edition's Pascal units, and conditional blocks handle differences
-within shared units.
+Both editions build `main/HOLIDAY.DPR`. The English profile sets `ENGLISH`.
+The DPR and dependencies select each edition’s units. Conditionals handle
+differences inside shared units.
 
 | Directory | Ownership |
 | --- | --- |

@@ -1,8 +1,8 @@
 unit ANIM;
-{ Reconstructed Pascal unit for German code segment 17 (35517 bytes).
+{ Pascal reconstruction of German code segment 17 (35517 bytes).
   Role: animdat1-4.dat, neintrag.dat: animation tables.
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

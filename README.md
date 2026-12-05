@@ -4,10 +4,9 @@
 
 # holidaydecomp
 
-Reconstructed Object Pascal source for the German and English editions of
-Win16 **Holiday Island**. Both builds reproduce their original executables byte
-for byte from the source in this repository. Building requires no original game EXE.
-Readable names and source annotations are still being improved.
+Object Pascal reconstruction of both Win16 **Holiday Island** editions.
+This source builds byte-identical German and English executables without the
+original game EXEs. Naming and annotations are still improving.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/forms/README.md)
 

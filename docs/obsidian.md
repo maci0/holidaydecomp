@@ -1,6 +1,6 @@
 # Obsidian vault
 
-The **repository root** is the vault: one Markdown knowledge base shared by GitHub and Obsidian, with relative links and local application settings.
+The **repository root** is the vault. GitHub and Obsidian share Markdown and relative links. App settings stay local.
 
 ## Open it
 

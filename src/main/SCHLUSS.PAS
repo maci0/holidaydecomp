@@ -1,8 +1,8 @@
 unit Schluss;
-{ Reconstructed Pascal unit for German code segment 13 (13061 bytes).
+{ Pascal reconstruction of German code segment 13 (13061 bytes).
   Role: form TSchlussform (component count 6).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -554,8 +554,8 @@ BAUMENU.StopMusicPlayback
    4:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
   end;
 {$IFDEF ENGLISH}
-  { Preserve the unreferenced English short-string pool entries.
-    The last short string encodes the twelve native pool-tail bytes. }
+  { Keep unreferenced English short-string pool entries. The last encodes
+    the twelve native tail bytes. }
   if False then
   begin
     R.Filmplayer.FileName := 'ABluxus.avi';

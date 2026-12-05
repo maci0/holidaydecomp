@@ -4,7 +4,7 @@
 
 ```bash
 rebrew doctor                           # toolchain/config health (run first on breakage)
-rebrew verify --summary                 # summary table with match %
+rebrew verify --summary                 # match summary (%)
 rebrew verify --json                    # every function in the selected target; cache reused unless --no-cache
 rebrew verify --jobs 8 --output report.json       # parallel compile, save report
 rebrew verify --compare --json          # regressions vs last baseline

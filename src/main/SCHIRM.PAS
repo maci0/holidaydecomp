@@ -1,8 +1,8 @@
 unit Schirm;
-{ Reconstructed Pascal unit for German code segment 4 (16212 bytes).
+{ Pascal reconstruction of German code segment 4 (16212 bytes).
   Role: form THauptschirm (component count 11).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -120,18 +120,14 @@ type
     UnresolvedSavedTailByte: Byte;                       { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
-  { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,
-    never allocated in our build: prefix 420B to the stored far
-    pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the
-    receiver at +0x1DB. Total before Disp = 420+4+51 = 475
-    = 0x1DB. Receiver is a synthetic nine-byte nonvirtual
-    ancestor (Activate to RestoreBackground plus Hit as the sixth virtual) so
-    the call emits VMT+9 and slot 0x1C; original class/ancestor/
-    VMT slot identity is unknown, and extent beyond receiver
-    plus Hit read is unestablished. No VMT install, constructor
-    or storage is created. Tail 29:22C6 proven as Controls Refresh
-    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual
-    declaring base is TControl, the lowest VCL base checked. }
+  { Nonallocating opaque reconstruction for 4:0x32C0 KleinbildMouseDown.
+    Disp at +0x1DB = 475B: 420B prefix, 4B far pointer at +0x1A4, 51B gap
+    (0x1DB-0x1A8). Synthetic nine-byte nonvirtual ancestor, Activate through
+    RestoreBackground plus Hit as sixth virtual, emits VMT+9 and slot 0x1C.
+    Original class, ancestor, slot identity and extent beyond receiver plus
+    Hit read are unknown. No VMT installation, constructor or storage.
+    Tail 29:22C6 is Controls Refresh (19 bytes, 9 instructions, VMT slot 48,
+    retf4), declared by TControl, the lowest checked VCL base. }
   TMainButtonDispatchBase = object
     Top, Left, Width, Height: Integer;
     Enabled: Byte;

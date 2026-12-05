@@ -3,5 +3,5 @@ set -eu
 cd "$(dirname "$0")"
 ./build.sh
 uv run --frozen python -m unittest discover -s tools -p 'test_*.py'
-# A differing executable is a report; a comparison error remains a failure.
+# Report differing bytes. Comparison errors fail.
 uv run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16 || [ "$?" -eq 1 ]

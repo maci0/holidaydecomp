@@ -1,7 +1,7 @@
 # Data command JSON shapes and failure modes
 
-`--json` prints one JSON document on **stdout** (rich tables go to stderr). Parse it
-with `jq` or Python; do not parse the terminal output.
+`--json` writes one document to **stdout** and rich tables to stderr. Parse JSON
+with `jq` or Python. Never parse terminal tables.
 
 ## Inventory (`--json` / `--conflicts` / `--summary`)
 

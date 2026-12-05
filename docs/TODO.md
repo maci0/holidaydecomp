@@ -1,6 +1,6 @@
 # Current work
 
-[STATUS.md](../STATUS.md) is the current measured inventory; do not copy its counts or headline into this page. [Investigation guide](investigation.md) describes how to resume one bounded task.
+Keep current counts and headlines in [STATUS.md](../STATUS.md). Resume bounded tasks with the [investigation guide](investigation.md).
 
 ## Validation scope
 

@@ -1,8 +1,8 @@
 unit SOUND;
-{ Reconstructed Pascal unit for German code segment 20 (12626 bytes).
+{ Pascal reconstruction of German code segment 20 (12626 bytes).
   Role: wav bank (butt*.wav, brandung.wav and more).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

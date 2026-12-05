@@ -1,6 +1,6 @@
 # Negative results and unresolved codegen
 
-A failed spelling rejects that spelling under those inputs. It does not prove the compiler can never express the native shape. [Research history](research-history.md) retains the old notebooks; [investigation guide](investigation.md) describes how to resume a bounded probe.
+A failed probe rejects only its spelling and inputs. See [old notebooks](research-history.md) and [how to resume a bounded probe](investigation.md).
 
 | Family | Observed obstacle | Required next evidence |
 | --- | --- | --- |
@@ -60,5 +60,5 @@ The packaged German EXE matches all 672,992 reference bytes and SHA-256
 The raw linker output remains separate from the packaged image.
 
 Two edition-specific routine variants preserve the current English build's stock
-SDK behavior. This compatibility does not establish English reference equality.
+SDK behavior. This compatibility does not prove English reference equality.
 Compilation and file equality do not constitute runtime testing.

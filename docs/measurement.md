@@ -1,6 +1,6 @@
 # What a measurement proves
 
-Choose the artifact that decides the claim. Keep source/input hashes and exact commands with the result. [STATUS.md](../STATUS.md) owns the current numbers; [evidence rules](evidence.md) own confidence labels.
+Use the artifact that tests the claim. Record result, source/input hashes and exact commands. See [current numbers](../STATUS.md) and [confidence labels](evidence.md).
 
 | Check | Establishes | Does not establish |
 | --- | --- | --- |

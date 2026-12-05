@@ -1,7 +1,7 @@
 # File organization and dependency graph
 
-One-function-per-file is the default. Split when a file mixes CFLAGS, merge
-when functions share a translation unit (file statics or file-scope globals).
+Default to one function per file. Split mixed CFLAGS. Merge functions sharing
+a translation unit through file statics or file-scope globals.
 Every writer here accepts `--dry-run` except `layout-map` and `graph`, which
 only read: preview the mutating ones first.
 
@@ -13,14 +13,14 @@ contexts, storage/namespace collisions, static header instances and native order
 cycles. A header guard can collapse separate per-TU statics after a merge. Preserve
 source comments, ADDRESS anchors, file-scope state and preprocessor boundaries;
 do not choose one target's order when another contradicts it. `--shared` models
-body-sharing candidates; it does not establish common storage ownership.
+body-sharing candidates; it does not prove common storage ownership.
 
 Preserve each pre-change raw link, make the reviewed source change, and rebuild
 every affected target. `rebrew source organize check old.dll build/raw.dll --json`
 compares independent complete PE images, full code/data bytes and placement.
 Unsupported formats, incomplete tables/spans and changed inputs fail explicitly.
 Object matches and a common order do not prove raw-link agreement. This check earns
-no source STATUS and does not establish reference equality: verify functions and
+no source STATUS and does not prove reference equality: verify functions and
 data as well. The review is read-only and never automatically reorders definitions.
 
 ## Add optional anchors to existing bindings
@@ -150,7 +150,7 @@ the rename: unchanged text can still bind to a different definition.
 `--pending-owner FILE=MODULE.0xVA` pairs a selected reference owner with a
 reviewed, retired and unbound native identity in another caller target. The
 preview pins inventories and marks the claim prospective; rebind and verify the
-identity before linking. It does not establish native call or provider proof.
+identity before linking. It does not prove native call or provider proof.
 
 ## Dependency graph
 

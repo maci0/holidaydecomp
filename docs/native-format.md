@@ -1,6 +1,6 @@
 # Native format and addresses
 
-The recorded German reference is a 16-bit Windows **NE** executable behind an MZ stub. It is the Windows 3.1 target, not a Win32 PE build. Windows 95 compatibility does not itself imply a different executable. Other language/patch editions require their own hashes and inventory.
+The German reference targets Windows 3.1 in 16-bit **NE** format with an MZ stub. It is not Win32 PE. Windows 95 compatibility alone does not imply a different executable. Keep separate hashes and inventories for other languages and patches.
 
 The current reference has 35 NE segments: program code at zero-based indices 0–24, library/runtime code at 25–33, and DGROUP at 34. [The unit map](units.md) owns how segments map to source units; [source layout](source-layout.md#ownership-evidence) covers the evidence behind that grouping.
 
@@ -22,7 +22,7 @@ git grep -n -i -F '{ ADDRESS: MAIN 0x00142453 }' -- src/main
 
 Generated comments use lowercase hex digits; `-i` matches either case.
 
-[Function metadata](../rebrew-functions.toml) carries the source binding and native size. [The inventory](../src/main/function_structure.json) carries reviewed discovery extents. An identity without a reconstructed definition stays unbound rather than acquiring an invented one; a bound empty scaffold does not establish recovered behavior.
+[Function metadata](../rebrew-functions.toml) carries the source binding and native size. [The inventory](../src/main/function_structure.json) carries reviewed discovery extents. An identity without a reconstructed definition stays unbound rather than acquiring an invented one; a bound empty scaffold does not prove recovered behavior.
 
 ## Calls and relocations
 

@@ -1,8 +1,8 @@
 unit Ende;
-{ Reconstructed Pascal unit for German code segment 4 (16212 bytes).
+{ Pascal reconstruction of German code segment 4 (16212 bytes).
   Role: form TEndeform (component count 1).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

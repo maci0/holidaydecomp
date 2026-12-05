@@ -1,8 +1,8 @@
 unit DATEN;
-{ Reconstructed Pascal unit for German code segment 2 (16195 bytes).
+{ Pascal reconstruction of German code segment 2 (16195 bytes).
   Role: MoDatyp/Namen/ereignis/holiday.mid, font tables.
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -947,10 +947,9 @@ end;
 { ADDRESS: MAIN 0x00021838 }
 procedure TListCallbacks.Draw;
 type
-  { One element is enough: the array only exists to make D1 scale by 256, which
-    is the size of a string in a record. It starts at 1 so that indexing it
-    yields base + (Idx-1)*256 the way the original computes it, shl 8 then an
-    add of $FF00, rather than a dec before the shift. }
+  { One element suffices to scale by the 256-byte record-string size.
+    A lower bound of 1 gives base + (Idx-1)*256 via native shl 8 then
+    add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
   TListItemsView = packed record

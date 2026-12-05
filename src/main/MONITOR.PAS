@@ -1,8 +1,8 @@
 unit Monitor;
-{ Reconstructed Pascal unit for German code segment 9 (16016 bytes).
+{ Pascal reconstruction of German code segment 9 (16016 bytes).
   Role: form TFernseher (component count 5).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -12,19 +12,19 @@ type
   PWordValue = ^Word;
 
   PPointerSlot = ^Pointer;
-  { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00
-    and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight
-    tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.
-    1FFD clears only 0x00..0x12 and FillChars 0x14 for 255 bytes, and never reads the array at all:
-    every es:[di + ...] in that body is a store, and its four es:[di] reads are the VMT loads through
-    0x6650, 0x666c, 0x6666 and 0x6658, not through 0x663a. 0A54 writes the tail at rel 0x1a0, 0x1a5,
-    0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304 and 0x309 and reads it at rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344,
-    0x355, 0x469, 0x47a, 0x58e, 0x59f, 0x6b3 and 0x6c4, so the split is safe: 0x113 is touched by
-    neither body, and every tail read in 0A54 sees either loader zero or a value 0A54 itself stored on
-    an earlier call, which is the state the original also has. The one ordering that does matter is the
-    head: 0A54 tests 0x00 and 0x02 against $FFFF at rel 0x1e and 0x25, so 1FFD's clear must already have
-    run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION
-    and SOUND. }
+  { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
+    Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
+    unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.
+    1FFD clears the header and FillChars the 255-byte field. It never reads
+    the array: es:[di + ...] stores and four es:[di] VMT reads through
+    0x6650, 0x666c, 0x6666 and 0x6658 bypass 0x663a.
+    0A54 tail writes: rel 0x1a0, 0x1a5, 0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304, 0x309.
+    Reads: rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344, 0x355, 0x469, 0x47a,
+    0x58e, 0x59f, 0x6b3, 0x6c4. Each sees native loader zero or a prior
+    0A54 store. Neither body touches 0x113, so the split is safe.
+    1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
+    rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
+    in DATEN, AUKTION and SOUND. }
   TMonitorWordPair = array[0..1] of Word;
   TNewsTimestamp = packed record
     case Byte of

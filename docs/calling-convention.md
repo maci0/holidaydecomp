@@ -1,6 +1,6 @@
 # Delphi 1 calling convention
 
-Read the native stack and use the stock compiler to test a proposed declaration. [Codegen patterns](codegen-patterns.md) owns source-shape effects, and [findings](findings.md) links concrete examples.
+Read the native stack. Test proposed declarations with the stock compiler. See [source-shape effects](codegen-patterns.md) and [examples](findings.md).
 
 ## Frames and arguments
 

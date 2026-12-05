@@ -1,6 +1,6 @@
 # MSVC6 codegen hints
 
-Load this only when picking flags by hand or deciding a blocker is cheaper than more GA.
+Use only for manual flag selection or weighing a blocker against more GA.
 
 ## Read the codegen before sweeping
 

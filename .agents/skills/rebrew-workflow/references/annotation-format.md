@@ -1,8 +1,7 @@
 # Source addresses and metadata
 
-All Rebrew state lives in dedicated metadata files. C source may carry optional
-address anchors immediately above a function definition, variable declaration,
-or data constant:
+Dedicated metadata owns all Rebrew state. C may anchor addresses directly
+above a function definition, variable declaration or data constant:
 
 ```c
 /* ADDRESS: SERVER 0x10001000 */

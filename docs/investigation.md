@@ -10,7 +10,7 @@ Read the relevant form callback entry or subsystem note. Search the [finding ind
 
 ## Minimum handoff record
 
-Use the [finding template](templates/finding.md). Record:
+Record in the [finding template](templates/finding.md):
 
 - Native identity, complete reviewed extent and reference hash.
 - Source file/symbol, current declaration and what is still unknown.
@@ -24,4 +24,4 @@ Do not overwrite generator-owned Pascal by hand; follow the [generator edit flow
 
 Refresh managed metadata through Rebrew's writers, run relevant tests, build/measure when the claim needs native evidence, and refresh [status](../STATUS.md). Add a dated decision to [provenance](provenance.md). Report failed or skipped checks without converting them into a success claim.
 
-Private historical notebooks can be recovered as described in [research history](research-history.md). A missing receipt is a limitation, not permission to infer its result.
+Private historical notebooks can be recovered as described in [research history](research-history.md). Report missing receipts. Never infer their results.

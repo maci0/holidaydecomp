@@ -78,7 +78,7 @@ class BaumenuHitTest(unittest.TestCase):
             cursors.append(source[start:source.index("\nend;", start) + 5])
         near_decl = next(line for line in source.splitlines() if line.startswith("procedure ScreenPointToMapCell("))
         start = source.index("  TBaumenue = class(TForm)")
-        # Cut before the first visibility section; the probe re-adds the members it needs.
+        # Cut before first visibility section. The probe restores needed members.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
         state = next(line for line in source.splitlines() if line.strip().startswith("PrivateStateStorage:"))
         form += "\n  private\n" + state + "\n    procedure CollapseBuildMenu;\n  public "
@@ -142,7 +142,7 @@ class BaumenuHitTest(unittest.TestCase):
         music_view = re.search(r"^  MusicOptionsView: [^\n]*;", data, re.M)[0].replace(
             "DATEN.TMusicOptionsState", "TMusicOptionsState")
         data_names = ("MusicOptionBytes",)
-        # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
+        # Split into _Lxxxx pieces. The full name aliases the first via var.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
         # This isolated probe reads byte views only; it never uses the VMT slots.

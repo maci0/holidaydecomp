@@ -1,6 +1,6 @@
 # Knowledge base
 
-Each topic has one owner. Link to it instead of copying its rules, measurements or findings.
+Link to each topic’s sole owner for rules, measurements and findings.
 
 ## Start here
 

@@ -316,7 +316,7 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
     for offset, entry in census.items():
         candidates = entry["candidates"]
         if len(candidates) == 1:
-            # One credible entry point in the whole image: nothing to choose.
+            # Only credible entry point in the image.
             out[offset] = candidates[0]
             continue
         if offset in settled:
@@ -428,7 +428,7 @@ def published_method_candidates(
             continue
         count = struct.unpack_from("<H", data, pos)[0]
         pos += 2
-        # Bound speculative class-marker probes before accepting a complete table.
+        # Bound class-marker probes before accepting a complete table.
         if not 0 < count <= 64:
             continue
         methods = []
@@ -475,9 +475,8 @@ def form_classes_by_segment(image: Image) -> dict[int, list[str]]:
     try:
         from gen_tree import UNITS
     except (ImportError, SyntaxError) as error:
-        # The generator is edited while this runs, so a half-written
-        # `tools/gen_tree.py` reaches here as a SyntaxError. The decoding tools
-        # should name that and say to retry rather than die in an import.
+        # Name SyntaxError from a concurrent partial write to `tools/gen_tree.py`
+        # and suggest retry instead of dying at import.
         raise RuntimeError(
             "tools/gen_tree.py is mid-write or broken, so the unit table is "
             f"unreadable; retry once it parses ({error})"
@@ -571,10 +570,9 @@ def procedure_body(segment, function) -> list:
     377 measured it: one procedure's *call* list and eight parameter lists were
     affected. Every consumer that counts operands should read the body through here.
     """
-    # A COPY, not the cached list. Some callers annotate or sort the body they are given, and
-    # handing them the shared cache corrupted it: round 603 found `jump_tables` reporting segment
-    # 19's table at 0x1001 instead of 0x2406 once the memo existed. The copy costs a fraction of the
-    # decode it saves.
+    # Copy the cached list before callers annotate or sort it. Shared mutation made
+    # `jump_tables` report segment 19 at 0x1001 instead of 0x2406 (round 603).
+    # Copying costs a fraction of decoding.
     return list(_memo(
         f"body:{segment.index}:{function.offset}:{function.end}",
         getattr(segment, "image", None),
@@ -660,20 +658,18 @@ def _discover_uncached(
         pos = data.find(bytes([ENTER_OPCODE]), pos)
         if pos < 0:
             break
-        # A 0xC8 only starts an `enter` where the decoder agrees; elsewhere it
-        # is a displacement or immediate byte, so check before adding.
+        # Require decoded `enter` before adding 0xC8. It may be an operand byte.
         decoded = next(md.disasm(data[pos : pos + 4], pos), None)
         if decoded is not None and decoded.mnemonic == "enter":
             add(pos)
         pos += 1
 
-    # 2. published method tables — the name source, and the reason the
-    # 4-byte pointer's offset half is trusted as an entry point.
+    # 2. Published method tables supply names and validate 4-byte pointer offsets as entries.
     for cls in classes or []:
         for name, offset in published_methods(segment, cls):
             add(offset, f"{cls}.{name}", published=True)
 
-    # 3. call/jump targets (fixpoint, so nested-only procedures appear)
+    # 3. Call/jump target fixpoint includes nested-only procedures.
     for _round in range(4):
         found = []
         for offset, func in functions.items():
@@ -1633,7 +1629,7 @@ def jump_tables(image: Image | None = None) -> list[dict]:
                 table = int(text, 16) if text.startswith("0x") else int(text)
                 bound = base = None
                 for earlier in reversed(insns[max(0, index - 40) : index]):
-                    # note: `op_str` carries the operands only, no mnemonic
+                    # `op_str` contains only operands.
                     if earlier.mnemonic == "sub" and base is None:
                         found = re.search(r"(?:al|ax), (0x[0-9a-f]+|\d+)$", earlier.op_str)
                         if found:

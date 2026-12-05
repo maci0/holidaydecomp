@@ -1,8 +1,7 @@
 # Link fingerprints of discarded code (MSVC 6 LINK)
 
-Read when every function and data row matches but whole-image bytes still differ
-in the import address table, the hint/name table, `.reloc` size, or the order of
-library-member `.bss`/`.data`.
+Use when all function/data rows match but the import address table, hint/name
+table, `.reloc` size or library-member `.bss`/`.data` order still differs.
 
 A game or engine is often built from source files shared between several
 binaries (client and server, editor and runtime). VC6 `/O2` implies `/Gy`, so

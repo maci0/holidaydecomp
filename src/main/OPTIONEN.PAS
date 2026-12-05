@@ -1,8 +1,8 @@
 unit Optionen;
-{ Reconstructed Pascal unit for German code segment 12 (13272 bytes).
+{ Pascal reconstruction of German code segment 12 (13272 bytes).
   Role: form TOptionenform (component count 1).
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

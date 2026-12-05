@@ -3913,10 +3913,9 @@ end;""",
             "procedure TListCallbacks.Draw;",
             r"""procedure TListCallbacks.Draw;
 type
-  { One element is enough: the array only exists to make D1 scale by 256, which
-    is the size of a string in a record. It starts at 1 so that indexing it
-    yields base + (Idx-1)*256 the way the original computes it, shl 8 then an
-    add of $FF00, rather than a dec before the shift. }
+  { One element suffices to scale by the 256-byte record-string size.
+    A lower bound of 1 gives base + (Idx-1)*256 via native shl 8 then
+    add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
   TListItemsView = packed record
@@ -18745,8 +18744,8 @@ begin
    4:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
   end;
 {$IFDEF ENGLISH}
-  { Preserve the unreferenced English short-string pool entries.
-    The last short string encodes the twelve native pool-tail bytes. }
+  { Keep unreferenced English short-string pool entries. The last encodes
+    the twelve native tail bytes. }
   if False then
   begin
     R.Filmplayer.FileName := 'ABluxus.avi';

@@ -1,6 +1,6 @@
 # Build and compare
 
-[Current work](TODO.md) records the validation scope; [measurement](measurement.md) defines what each result establishes.
+See [validation scope](TODO.md) and [measurement definitions](measurement.md).
 
 ## Prerequisites
 

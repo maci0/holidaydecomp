@@ -1,8 +1,8 @@
 unit UIBASE;
-{ Reconstructed Pascal unit for German code segment 24 (7430 bytes).
+{ Pascal reconstruction of German code segment 24 (7430 bytes).
   Role: shared bitmap controls and input dispatch.
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

@@ -1,7 +1,7 @@
 ---
 name: rebrew-data-analysis
 description: >-
-  Analyze and verify Rebrew globals and data (dedicated data metadata,
+  Analyze and verify Rebrew data (dedicated metadata,
   complete extents, BSS gaps, dispatch tables/vtables, relocation mismatches,
   missing globals, and cross-TU type conflicts). Covers data layout repairs
   and stored verdict accounting. Trigger: "fix this global", "missing global",

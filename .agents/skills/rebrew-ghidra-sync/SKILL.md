@@ -1,9 +1,9 @@
 ---
 name: rebrew-ghidra-sync
 description: >-
-  Sync Rebrew with Ghidra (push/pull names, prototypes, comments, locals,
-  globals, and types through BinSync state directories, including conflict
-  resolution, provenance, git-backed state, and related-target overlays). Use
+  Sync Rebrew/Ghidra names, prototypes, comments, locals, globals and types
+  via BinSync state directories (push/pull), with conflict resolution,
+  provenance, git-backed state and related-target overlays. Use
   ReVa only for live Ghidra structural operations: function creation,
   bookmarks, and data-label pulls. Trigger: "sync with Ghidra", "push/pull
   to Ghidra", "import/export names to Ghidra", "rename in Ghidra",

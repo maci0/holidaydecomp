@@ -325,24 +325,14 @@ private
     property Pen: TPen read FPen write SetPen;
   end;
 
-  { The TGraphic class is a abstract base class for dealing with graphic images
-    such as metafile, bitmaps and icons; but is not limited to such.
-      LoadFromFile - Read the graphic from the file system.  The old contents of
-        the graphic are lost.  If the file is not of the right format, an
-        exception will be generated.
-      SaveToFile - Writes the graphic to disk in the file provided.
-      LoadFromStream - Like LoadFromFile except source is a stream (e.g.
-        TBlobStream).
-      SaveToStream - stream analogue of SaveToFile.
-      LoadFromClipboardFormat - Replaces the current image with the data
-        provided.  If the TGraphic does not support that format it will generate
-        an exception.
-      SaveToClipboardFormats - Converts the image to a clipboard format.  If the
-        image does not support being translated into a clipboard format it
-        will generate an exception.
-      Height - The native, unstretched, height of the graphic.
-      Width - The native, unstretched, width of the graphic.
-      OnChange - Called whenever the graphic changes }
+  { TGraphic is the abstract base for graphics, including metafiles, bitmaps and icons.
+    LoadFromFile replaces the image from disk and raises on incompatible format.
+    SaveToFile writes it to the supplied file.
+    LoadFromStream and SaveToStream are stream equivalents (e.g. TBlobStream).
+    LoadFromClipboardFormat replaces the image and raises on unsupported formats.
+    SaveToClipboardFormats converts the image or raises if conversion is unsupported.
+    Height and Width are native, unstretched dimensions.
+    OnChange runs whenever the graphic changes. }
 
   TGraphic = class(TPersistent)
 private
@@ -382,41 +372,20 @@ private
   TGraphicClass = class of TGraphic;
 
   { TPicture }
-  { TPicture is a TGraphic container.  It is used in place of a TGraphic if the
-    graphic can be of any TGraphic class.  LoadFromFile and SaveToFile are
-    polymorphic. For example, if the TPicture is holding an Icon, you can
-    LoadFromFile a bitmap file, where if the class was TIcon you could only read
-    .ICO files.
-      LoadFromFile - Reads a picture from disk.  The TGraphic class created
-        determined by the file extension of the file.  If the file extension is
-        not recognized an exception is generated.
-      SaveToFile - Writes the picture to disk.
-      LoadFromClipboardFormat - Reads the picture from the handle provided in
-        the given clipboard format.  If the format is not supported, an
-        exception is generated.
-      SaveToClipboardFormats - Allocates a global handle and writes the picture
-        in its native clipboard format (CF_BITMAP for bitmaps, CF_METAFILE
-        for metafiles, etc.).  Formats will contain the formats written.
-        Returns the number of clipboard items written to the array pointed to
-        by Formats and Datas or would be written if either Formats or Datas are
-        nil.
-      SupportsClipboardFormat - Returns true if the given clipboard format
-        is supported by LoadFromClipboardFormat.
-      Assign - Copys the contents of the given TPicture.  Used most often in
-        the implementation of TPicture properties.
-      RegisterFileFormat - Register a new TGraphic class for use in
-        LoadFromFile.
-      RegisterClipboardFormat - Registers a new TGraphic class for use in
-        LoadFromClipboardFormat.
-      Height - The native, unstretched, height of the picture.
-      Width - The native, unstretched, width of the picture.
-      Graphic - The TGraphic object contained by the TPicture
-      Bitmap - Returns a bitmap.  If the contents is not already a bitmap, the
-        contents are thrown away and a blank bitmap is returned.
-      Icon - Returns an icon.  If the contents is not already an icon, the
-        contents are thrown away and a blank icon is returned.
-      Metafile - Returns a metafile.  If the contents is not already a bitmap,
-        the contents are thrown away and a blank metafile is returned. }
+  { TPicture holds any TGraphic class. LoadFromFile and SaveToFile are
+    polymorphic: a picture holding an icon can load a bitmap, while TIcon reads only .ICO.
+    LoadFromFile selects the graphic class by file extension and raises if unknown.
+    SaveToFile writes to disk.
+    LoadFromClipboardFormat reads the supplied handle/format or raises if unsupported.
+    SaveToClipboardFormats allocates a global handle and writes native clipboard
+    formats (CF_BITMAP, CF_METAFILE, etc.). Formats lists written formats.
+    Returns items written to Formats/Datas, or the count if either array is nil.
+    SupportsClipboardFormat reports whether LoadFromClipboardFormat accepts a format.
+    Assign copies the supplied TPicture, usually for TPicture properties.
+    RegisterFileFormat and RegisterClipboardFormat register classes for their loaders.
+    Height and Width are native, unstretched dimensions. Graphic is the contained object.
+    Bitmap and Icon replace mismatched contents with a blank bitmap or icon.
+    Metafile replaces contents with a blank metafile when they are not already a bitmap. }
   TPicture = class(TPersistent)
 private
   FGraphic: TGraphic; { offset 4 }
@@ -460,12 +429,9 @@ private
   end;
 
   { TMetafile }
-  { TMetafile is an encapsulation of Windows metafile rendering.
-      Handle - The metafile handle.
-      Inch - The units per inch assumed by the metafile.  Changing this
-        value changes the coordinate system and, therefore, the width
-        and height of the metafile.  New metafiles default to the device
-        LOGPIXELSPERINCH value given by Windows GDI. }
+  { TMetafile wraps Windows metafile rendering. Handle is the metafile handle.
+    Inch is units per inch. Changing it changes coordinates, width and height.
+    New metafiles default to the Windows GDI device LOGPIXELSPERINCH. }
 
   TMetafileImage = class(TObject)
 private
@@ -512,20 +478,11 @@ private
   end;
 
   { TBitmap }
-  { TBitmap is an encapuslation of a Windows HBITMAP and HPALETTE.  It manages
-    the palette realizing automatically as well as having a Canvas to allow
-    modifications to the palette.  Creating copies of a TBitmap is very fast
-    since the handles is copied not the image.  If the image is modified, and
-    the handle is shared by more than one TBitmap object, the image is copied
-    before the modification is performed (i.e. copy on write).
-      Canvas - Allows drawing on the bitmap.
-      Handle - The HBITMAP encapsulated by the TBitmap.  Grabbing the handle
-        directly should be avoided since it causes the HBITMAP to be copied if
-        more than one TBitmap share the handle.
-      Palette - The HPALETTE realized by the TBitmap.  Grabbing this handle
-        directly should be avoided since it causes the HPALETTE to be copied if
-        more than one TBitmap share the handle.
-      Monochrome - True if the bitmap is a monochrome bitmap }
+  { TBitmap wraps Windows HBITMAP and HPALETTE, realizes palettes automatically,
+    and exposes Canvas for drawing and palette changes. Copies share handles,
+    so copying is fast. Modifying an image with a shared handle copies it first.
+    Avoid direct Handle/HBITMAP or Palette/HPALETTE access: it copies shared handles.
+    Palette is the realized HPALETTE. Monochrome identifies monochrome bitmaps. }
 
   TInternalImage = class(TObject)
 private
@@ -599,9 +556,7 @@ private
   end;
 
   { TIcon }
-  { TIcon encapsulates window HICON handle. Drawing of an icon does not stretch
-    so calling stretch draw is not meaningful.
-      Handle - The HICON used by the TIcon. }
+  { TIcon wraps a Windows HICON, exposed as Handle. Drawing cannot stretch it. }
 
   TIconImage = class(TInternalImage)
 private

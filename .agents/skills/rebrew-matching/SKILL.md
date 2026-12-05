@@ -5,7 +5,7 @@ description: >-
   EXACT) with structural diffs, compiler flag sweeps, GA, statement/qualifier
   search, symbolic proving, and library flag overrides. Trigger: "stuck byte
   match", "run GA / flag sweep", "function won't match", "prove this function",
-  "make this function EXACT". Use only after ordinary C edits stop improving
+  "make this function EXACT". Use only when ordinary C edits stop improving
   a match; use rebrew-workflow for the initial edit/test loop and for routine
   byte-match work.
 license: MIT
@@ -86,7 +86,7 @@ summary.reg / summary.structural` instead of parsing lines.
 
 Check `target_size` and `candidate_size` too: the latter is the complete emitted
 body size, even when instruction rows are clipped to the target span. A clean
-prefix diff does not establish a complete match; use `rebrew test` for the verdict.
+prefix diff does not prove a complete match; use `rebrew test` for the verdict.
 
 ### Auto-Classified Blockers
 

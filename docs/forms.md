@@ -1,6 +1,6 @@
 # Form reconstruction
 
-The [German index](../src/forms/main/README.md) and [English index](../src/forms/english/README.md) list their layouts, shared Pascal owners, event handlers and bound native callback addresses. Each index selects its own metadata namespace; an unbound English handler does not borrow a German address.
+The [German](../src/forms/main/README.md) and [English](../src/forms/english/README.md) indexes list layouts, shared Pascal owners, handlers and bound native addresses from their respective metadata namespaces. Unbound English handlers stay unbound.
 
 ## What is tracked
 
@@ -29,22 +29,18 @@ make forms
 make build
 ```
 
-Edit the JSON model first. `make forms` renders both editions’ snapshots and
-callback indexes without reference executables. `make build` packs the German
-variant into `HOLIDAY.RES`. `./build.sh english` packs the English variant into
-`HOLIDAYE.RES` and enables the Pascal `ENGLISH` conditional. Both builds use
-`src/data/icon.json` and the shared form model. DFM text has no Pascal
-preprocessing. Delphi sees a resolved resource, and the generated DFM
-snapshots each describe one edition.
+Edit JSON first. `make forms` renders both editions’ snapshots and callback
+indexes without reference EXEs. `make build` packs German `HOLIDAY.RES`.
+`./build.sh english` packs `HOLIDAYE.RES` and sets Pascal `ENGLISH`.
+Both builds use `src/data/icon.json` and the shared model. DFM has no Pascal
+preprocessing. Delphi receives resolved resources. Each snapshot shows one edition.
 
 Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 
-The explicit `tools/gen_forms.py --import-reference` command reads both native
-references, checks their shared tree, and imports the layout properties while
-omitting binary values. Replacing the model requires `--force`. Use
-`--target english` to render the English snapshots after the import, or run
-`make forms` to refresh both. The optional `--resource` path is for local
-reference research and can restore omitted reference payloads.
+`tools/gen_forms.py --import-reference` reads both references, checks their
+shared tree and imports nonbinary layout properties. Replacing the model needs
+`--force`. Render English with `--target english` or both with `make forms`.
+Optional `--resource` can restore omitted payloads for local reference research.
 
 [dfm_extract.py](../tools/dfm_extract.py) writes reference research views under
 ignored `build/forms-reference/`. To package the raw form streams for local

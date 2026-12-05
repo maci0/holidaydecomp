@@ -1,10 +1,9 @@
 ---
 name: rebrew-workflow
 description: >-
-  Reverse, decompile and byte-match functions on an onboarded Rebrew target:
-  pick work with todo, generate skeletons, edit/test/diff C, verify progress,
-  manage metadata, and reorganize sources. Covers status accounting, coverage
-  documents, and local recon. Trigger: "reverse this function", "decompile
+  Reverse, decompile and byte-match an onboarded target: todo, skeletons,
+  C edits/tests/diffs, verification, metadata and source organization. Covers
+  status, coverage documents and local recon. Trigger: "reverse this function", "decompile
   this function", "generate a skeleton", "rebrew skeleton", "rebrew test/diff/verify".
   Use rebrew-matching for stalled byte matches, rebrew-data-analysis for globals,
   and rebrew-ghidra-sync for integration sync.

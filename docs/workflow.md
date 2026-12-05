@@ -1,6 +1,6 @@
 # Rebrew workflow and stores
 
-The target is `main`, namespace `MAIN`, architecture `x86_16`, format `ne`, with the `delphi-1.0` compiler profile. [Build](build.md) owns setup; [native format](native-format.md) owns address interpretation.
+Target `main` uses `MAIN`, `x86_16`, `ne` and `delphi-1.0`. See [setup](build.md) and [address interpretation](native-format.md).
 
 ## Durable owners
 

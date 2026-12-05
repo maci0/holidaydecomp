@@ -1,6 +1,6 @@
 # Source layout and naming
 
-The tracked tree contains reconstructed program units, form classes and support code. It is not recovered original source with established filenames. [The unit map](units.md) owns the current mapping; [native addressing](native-format.md#native-addresses) owns identity conventions.
+The tracked program units, form classes and support code are reconstructions. Original filenames remain unproven. See the [current unit map](units.md) and [native identity conventions](native-format.md#native-addresses).
 
 ## Generator templates
 
@@ -19,7 +19,7 @@ checked before a file is replaced, including in dry runs.
 
 Private type names describe their consuming subsystem or observed layout.
 Published RTTI names, array bounds, signedness and independent storage views
-retain their native constraints. A clearer type name does not establish a new
+retain their native constraints. A clearer type name does not prove a new
 storage owner or prove unknown field meanings.
 
 ## Ownership evidence
@@ -32,7 +32,7 @@ storage owner or prove unknown field meanings.
 
 Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. Local generated data includes supply initialized game-data backing in the declaring units. DATAVAL contains zero-storage compatibility views for isolated probes and remains unlinked. Generated data files are local build inputs, not reconstructed game logic.
 
-MONITOR.PAS uses the native `Monitor` unit identifier from TFernseher type information. Its eight callbacks precede the remaining file routines, restoring all 57 discovered procedure entries in segment nine. This does not establish original filesystem names or ownership of every free routine.
+MONITOR.PAS uses the native `Monitor` unit identifier from TFernseher type information. Its eight callbacks precede the remaining file routines, restoring all 57 discovered procedure entries in segment nine. This does not prove original filesystem names or ownership of every free routine.
 
 GFX.PAS contains the calendar, drawing and game-resource helpers. CREDIT.PAS
 uses the observed `Credit` identifier and owns the credit form and its callbacks.
@@ -45,7 +45,7 @@ Segment eight now uses five source units in native order: DATMENU, HIGHSCOR,
 WASNUN, PAUSE and HELP. Their identifiers retain the observed spelling
 `Datmenu`, `highscor`, `Wasnun`, `Pause` and `Help`. Published callbacks and free
 procedures are emitted together in native address order. Shared form views live in the type-only DATVIEWS unit, with compatibility
-aliases in DATMENU. This preserves interface traversal and does not establish
+aliases in DATMENU. This preserves interface traversal and does not prove
 their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
 records file moves, import precedence and comparison limits.
 
@@ -144,7 +144,7 @@ links and managed file bindings use the new names. The
 [options and finance finding](findings.md#native-options-and-finance-identities-and-order-2026-12-02)
 records the complete segment checks and numeric input correction.
 
-Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
+Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not prove original unit ownership.
 
 ## Generator and snapshots
 

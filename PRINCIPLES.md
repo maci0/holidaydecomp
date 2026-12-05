@@ -2,8 +2,8 @@
 
 ## 1. Idempotency First
 
-Repeating a command with unchanged inputs must be safe. Identical writes preserve
-content and timestamps; retries must not destroy evidence.
+Make unchanged-input retries safe. Preserve content and timestamps on identical
+writes, and preserve evidence on retries.
 
 ## 2. Config-Driven Execution
 
@@ -50,8 +50,8 @@ canonical inputs. Derived coverage and declarations are not evidence owners.
 
 ## 10. AI as a Baseline, Not a Finisher
 
-Use generated code as a hypothesis. Native review, compiler comparisons and
-bounded matching tools decide whether it holds.
+Treat generated code as a hypothesis. Verify it through native review,
+compiler comparisons and bounded matching.
 
 ## 11. Start with Direct Dependencies
 

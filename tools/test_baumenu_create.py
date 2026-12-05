@@ -23,7 +23,7 @@ class BaumenuCreateTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         declaration = "procedure FormCreate(Sender:TObject);"
         start = source.index("  TBaumenue = class(TForm)")
-        # Cut before the first visibility section; the probe re-adds the members it needs.
+        # Cut before first visibility section. The probe restores needed members.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
         state = next(line for line in source.splitlines() if "PrivateStateStorage:" in line)
         form += "\n  private\n" + state + "\n  public " + declaration + "\n  end;\n"

@@ -1,8 +1,8 @@
 unit MAP;
-{ Reconstructed Pascal unit for German code segment 22 (22740 bytes).
+{ Pascal reconstruction of German code segment 22 (22740 bytes).
   Role: Maperste.dat: map data.
-  Native RTTI and form streams preserve published class members.
-  Source ownership and language partitions: docs/source-layout.md. }
+  Published members follow native RTTI and form streams.
+  Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

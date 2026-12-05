@@ -41,7 +41,7 @@ from proj_lock import locked, project_root  # noqa: E402
 
 ROOT = project_root()
 
-#: The window the project's score quotes (docs/roadmap.md); the gates read 32.
+#: Score window (docs/roadmap.md). Gates use 32.
 DEFAULT_WINDOW = 16
 
 #: `ne-compare`: 0 identical, 1 the files differ, 2 the comparison broke.

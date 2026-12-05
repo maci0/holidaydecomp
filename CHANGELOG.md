@@ -4,8 +4,8 @@
 
 ## 0.19.0
 
-- Share typed music options and facing rotation tables while preserving byte-identical German and English executables.
-- Reuse canonical word options in startup, state IO and finance, removing duplicate save aliases.
+- Share typed music options and facing rotation tables. Both editions remain byte-identical.
+- Reuse canonical word options in startup, state IO and finance. Remove duplicate save aliases.
 
 ## 0.18.0
 
@@ -203,7 +203,7 @@
 ## 0.5.0 (2026-12-01)
 
 - Restore compass and loader tables in shared native storage and preserve native caption arguments.
-- Correct the end-screen receiver view and extend complete-body recovery checks.
+- Correct the end-screen receiver view and expand complete-body checks.
 - Validate 433 tests with one existing integration skip; whole-file byte equality remains false.
 
 ## 0.4.0 (2026-12-01)

@@ -1,9 +1,8 @@
 # Assemble a German game directory
 
-Build the German edition and use the packaged `dist/HOLIDAY.EXE`. You also need
-the German game media and the verified `WAVEMIX.DLL` from a local copy of the
-installed game. ISO extraction requires `bsdtar`. Use the Linux build host
-described in the [main README](../README.md).
+On the [Linux build host](../README.md), build the German edition for packaged
+`dist/HOLIDAY.EXE`. Supply German game media and verified `WAVEMIX.DLL` from a
+local installed copy. ISO extraction requires `bsdtar`.
 
 From the repository root, replace the CD image and vendor runtime paths with
 your own. Choose a new or empty installation directory whose parent exists.

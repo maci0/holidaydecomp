@@ -371,7 +371,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual(native.segments[34].data[0x71],0)
         data = flat_data_source()
         def initialized(name):
-            # Typed logical views split one pool constant into ordered NAME_Lxxxx pieces.
+            # Typed views split a pool constant into ordered NAME_Lxxxx pieces.
             pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',data,re.S)
             self.assertTrue(pieces)
             return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))
@@ -480,7 +480,7 @@ class LaneBodiesTest(unittest.TestCase):
                          [(x,x+24) for x in starts])
         declarations = flat_data_source()
         def data_bytes(name):
-            # Typed logical views split one pool constant into ordered NAME_Lxxxx pieces.
+            # Typed views split a pool constant into ordered NAME_Lxxxx pieces.
             pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',declarations,re.S)
             self.assertTrue(pieces)
             return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))

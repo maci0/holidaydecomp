@@ -1,9 +1,8 @@
 # Independent Delphi probe evidence
 
-This page records the independently compiled Pascal work consolidated from
-[the source probe](https://github.com/maci0/openholiday/tree/f723a1e/delphi).
-The generated units in [src/main](../src/main) remain this project's source
-owner. Matching an isolated probe does not verify those units or the linked game.
+Independent Pascal receipts from [the source probe](https://github.com/maci0/openholiday/tree/f723a1e/delphi).
+Generated [src/main](../src/main) units own project source. Isolated matches
+verify neither those units nor the linked game.
 
 ## Accepted source constraints
 

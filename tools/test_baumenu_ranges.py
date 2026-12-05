@@ -28,7 +28,7 @@ class BaumenuRangesTest(unittest.TestCase):
         data = flat_data_source()
         data_names = ("SlopeCornerDeltaTailBytes", "MapImageWidthBytes",
                       "MapImageHeightAndMenuBytes", "PadData1200_00CA")
-        # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
+        # Split into _Lxxxx pieces. The full name aliases the first via var.
         pieces = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = re.findall(r"^  (?:SlopeAndDisplayStorage|PadData1200_00CA): [^\n]* absolute \w+;", data, re.M)
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces)

@@ -1,12 +1,10 @@
-# Reviewed extent repairs, replayed by tools/gen_functions_json.py on every
-# inventory regeneration.  `rebrew binary repair-extents --merge <head>=<tail>`
-# applied each one; without this file the next regeneration restores the
-# discovered sizes and the review is lost (round 715 wiped two merges).
+# tools/gen_functions_json.py replays reviewed extent repairs on regeneration.
+# `rebrew binary repair-extents --merge <head>=<tail>` applied each merge.
+# Without this file discovery sizes return (round 715 lost two merges).
 #
-# Append a [[merge]] block when a repair-extents merge lands: head and tail are
-# the hex addresses, old_size the head's discovered size, new_size the size
-# after the fold (tail_va + tail_size - head_va), changed_at when the block was
-# recorded, reason naming the command and the receipt file.
+# Append [[merge]] after each repair-extents merge: hex head/tail VAs, discovered
+# head old_size, new_size = tail_va + tail_size - head_va, recording time
+# changed_at, and reason naming the command and receipt file.
 
 [[merge]]
 head = "0x000a0e68"

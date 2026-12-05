@@ -53,8 +53,7 @@ class TestDryRun(unittest.TestCase):
 
 class TestLock(unittest.TestCase):
     def test_locked_holds_against_a_second_handle_and_releases(self) -> None:
-        # A temporary root: the suite itself runs under the project lock, so a
-        # test that waited on .scratch/proj.lock would wait on its own runner.
+        # Use a temporary root. The runner already holds .scratch/proj.lock.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             with proj_lock.locked(root) as path:
@@ -85,10 +84,8 @@ class TestLock(unittest.TestCase):
             self.assertFalse(proj_lock.inherits_lock(path))
 
     def test_a_nested_lock_runs_under_the_outer_holder_instead_of_waiting(self) -> None:
-        # The 2026-10-30 deadlock: `flock FILE cmd` hands its descriptor to
-        # `cmd`, and a second lock on the same file then waits for the parent.
-        # The inner call is made on a daemon thread so a regression fails the
-        # assertion instead of wedging the suite.
+        # 2026-10-30 deadlock: `flock FILE cmd` passes its descriptor to `cmd`.
+        # Relocking waits for the parent. A daemon thread lets failures time out.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             finished = threading.Event()

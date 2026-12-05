@@ -1,6 +1,6 @@
 # Workflow traps
 
-These are project-specific mistakes to avoid. Tool behavior and durable state belong in [workflow](workflow.md); confidence rules belong in [evidence](evidence.md).
+Project-specific pitfalls. See [tools and durable state](workflow.md) and [confidence rules](evidence.md).
 
 ## Source and cleanup
 

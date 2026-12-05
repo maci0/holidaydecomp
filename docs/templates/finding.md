@@ -9,7 +9,7 @@ native: []
 
 ## Claim and confidence
 
-Describe one observation or hypothesis. State what remains unknown.
+State one observation or hypothesis and its unknowns.
 
 ## Inputs
 
@@ -28,4 +28,4 @@ Separate measured facts from proposed names, types, ownership and source spellin
 
 ## Next action
 
-Name one bounded follow-up and the evidence it will resolve.
+Name one bounded follow-up and what it resolves.

@@ -1,9 +1,6 @@
-# rebrew project configuration — Holiday Island (holiday.exe), 16-bit NE.
-#
-# The target is a Delphi 1.0 (Win 3.1, DOS-extended) NE executable.  The
-# compilation unit is the whole program (src/main/HOLIDAY.DPR), not one C
-# function: DCC links the VCL units into the image, so per-function C->OBJ
-# matching has no meaning here (rebrew ADR-001, notes.txt).
+# Rebrew project: Holiday Island (holiday.exe), Delphi 1.0 Win 3.1, DOS-extended NE.
+# Build all of src/main/HOLIDAY.DPR. DCC links VCL, so per-function C->OBJ
+# matching is inapplicable (rebrew ADR-001, notes.txt).
 
 [project]
 name = "holidaydecomp"
@@ -49,14 +46,11 @@ cflags = ""
 base_cflags = ""
 
 [compiler]
-# `delphi-1.0` is the rebrew toolchain name for Delphi 1.0 / 16-bit NE.
-# The old value here (`delphi16`) is not a rebrew toolchain, so every
-# `rebrew` command resolved no compiler at all.
-# The default `compile_timeout` is 60 seconds, measured with the
-# container already booting; on a loaded host the boot alone can eat
-# it (rounds 532-533, eight consecutive `timed out after 60 seconds`
-# failures while the dcc step itself needs 1.4s). The toolchain's own
-# container budget is 300, so the project matches it.
+# Rebrew toolchain `delphi-1.0` targets Delphi 1.0 / 16-bit NE. The former
+# `delphi16` value resolved no compiler in any `rebrew` command.
+# Match the toolchain's 300s container budget. Startup alone can consume the
+# default `compile_timeout` of 60s on loaded hosts. Rounds 532-533 timed out
+# eight times in a row (`timed out after 60 seconds`), despite DCC taking 1.4s.
 timeout = 300
 profile = "delphi-1.0"
 cflags = "-$S-"

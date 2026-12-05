@@ -1,6 +1,6 @@
 # Codegen patterns
 
-These are working rules for the stock Delphi 1 target, not universal Pascal laws. A particular spelling still needs its own compile/native check. [Calling convention](calling-convention.md) owns stack interpretation; [codegen walls](codegen-walls.md) owns unresolved spellings.
+These rules describe stock Delphi 1 specifically. Compile and compare each spelling against native code. See [stack interpretation](calling-convention.md) and [unresolved spellings](codegen-walls.md).
 
 ## Comments and source syntax
 

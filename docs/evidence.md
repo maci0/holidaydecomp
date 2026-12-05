@@ -1,6 +1,6 @@
 # Evidence rules
 
-State the claim, its inputs and its scope. A label is a reading aid, not a substitute for a receipt. [Measurement](measurement.md) owns comparison terminology; [managed metadata](workflow.md) owns verification state.
+Record claim, inputs, scope and receipt. Confidence labels aid reading. See [comparison terms](measurement.md) and [managed verification state](workflow.md).
 
 ## Confidence vocabulary
 

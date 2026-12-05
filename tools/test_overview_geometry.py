@@ -60,7 +60,7 @@ class OverviewGeometryTest(unittest.TestCase):
         text = p.read_text().replace("\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView", "\nPMainViewportProjectionView")
         first_end = text.index("\n  end;", text.index("  TOverviewMapImageBounds =")) + 7
         p.write_text(text[:first_end] + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;" + text[first_end:])
-        # This isolated probe reads only these byte views, not the VMTs.
+        # Isolated probe reads only these byte views, never VMTs.
         native_data = decompile.Image(ORIGINAL).data_segment()
         constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
         predicate = int.from_bytes(native_data.at(0x7C, 1), 'little', signed=True)
