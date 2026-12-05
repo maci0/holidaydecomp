@@ -261,6 +261,12 @@ Its 46-byte view skips eight prefix bytes and names nineteen Integer height
 offsets. Both animation readers keep their original index expressions and
 reuse this view. The original initialized bytes and allocation remain unchanged.
 
+MAP.ConstructionCosts is a packed view of the existing eight-byte
+DemolitionAndLineCostStorage. Its two signed LongInt fields name the
+demolition and line-placement costs per tile. Economy loading, demolition,
+line placement and preview share the fields. State IO still transfers only
+the first four bytes for the demolition cost. No storage is added.
+
 ## Main layout and file menu views
 
 SCHIRM.MainControlLayoutRows views eleven packed rows of five signed Integers

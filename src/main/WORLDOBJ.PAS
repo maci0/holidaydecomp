@@ -1144,19 +1144,17 @@ end;
 function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
  TKindSet=packed record Pad:array[0..$6D]of Byte;Values:UIBASE.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
- Quota:TQuota absolute MAP.DemolitionAndLineCostStorage;
  SetKinds:TKindSet absolute DATEN.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
  begin
   if (Actor=1) and
-   (Quota.Rate*GFX.MaxInt32(GFX.MaxInt32(C1,
+   (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(C1,
      C2)-GFX.MinInt32(C1,
      C2)+1,
      GFX.MaxInt32(R1,
@@ -1177,7 +1175,7 @@ begin
      R)+1),
      SmallInt(GFX.MaxInt32(C1,
      C)+1));
-    Cost:=Quota.Rate*Count;
+    Cost:=MAP.ConstructionCosts.LinePlacementPerTile*Count;
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
@@ -1281,14 +1279,13 @@ type
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
- Rate:LongInt absolute MAP.DemolitionAndLineCostStorage;
  SetA:TKindA absolute DATEN.AdjacentTerrainKindSetStorage;
  SetB:TKindB absolute DATEN.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
 procedure ClearDemolitionSegmentTile(C,R:Word);
 begin
- ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+Rate;
+ ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+MAP.ConstructionCosts.DemolitionPerTile;
  MAP.StructureTileKindMap^[R,C]:=$FF;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
    :=2;MAP.TileOwnerIdMap^[R,C]:=0;MAP.TileRatingMap^[R,C]:=0;
  ANIM.ClearInitialObjectKinds(C,R);
@@ -1388,16 +1385,17 @@ begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
     begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
-     if (GetActorBalance(Actor)<Rate) and (Actor=1) then
+     if (GetActorBalance(Actor)<MAP.ConstructionCosts.DemolitionPerTile) and (Actor=1) then
      begin GFX.ShowStatusMessage($E);end
      else
      begin
-      AdjustActorBalance(-Rate,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
+      AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.AddFinanceAccountValue($6A,-MAP.ConstructionCosts.DemolitionPerTile,
+        GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-       ANIM.SpawnFloatingValueIndicator(LongInt(Pos),Rate);
+       ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);
       end;
       MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
       if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$37) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then

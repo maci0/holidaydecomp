@@ -60,7 +60,6 @@ type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
-  TConstructionRateView = packed record Pad: LongInt; Amount: LongInt; end;
   TTileKindSet = set of Byte;
   TExistingKindsView = packed record Pad: array[0..13] of Byte; Kinds: TTileKindSet; Tail: array[0..17] of Byte; end;
   TRestrictedTerrainKindsView = packed record Pad: array[0..109] of Byte; Kinds: TTileKindSet; end;
@@ -90,7 +89,6 @@ var
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
-  Money: TConstructionRateView absolute MAP.DemolitionAndLineCostStorage;
   Existing: TExistingKindsView absolute DATEN.ClassSlotsAndTerrainKindStorage;
   Restricted: TRestrictedTerrainKindsView absolute DATEN.PadData1200_018A;
 begin
@@ -350,7 +348,7 @@ begin
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
-           not (WORLDOBJ.GetActorBalance(1) < Money.Amount) then
+           not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $37) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= $5E) then

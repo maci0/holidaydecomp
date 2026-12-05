@@ -2708,6 +2708,9 @@ MEASURED_VARS: dict[int, str] = {
     UnresolvedActorWordTables: array[0..3] of Pointer;
     TaskIteration: LongInt;
   end;
+  TConstructionCosts = packed record
+    DemolitionPerTile, LinePlacementPerTile: LongInt;
+  end;
   TFinanceTerms = packed record
     RepairCostFactor, CompanyChargeMultiplier, AILoanStep: LongInt;
     LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
@@ -2883,6 +2886,7 @@ const
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
   BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 36);
   EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
+  ConstructionCostsSizeCheck = 1 div Ord(SizeOf(TConstructionCosts) = 8);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
   SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
@@ -3104,6 +3108,7 @@ var
   TerrainLowerToZeroCost: LongInt;
   TerrainLowerAboveZeroCost: LongInt;
   DemolitionAndLineCostStorage: array[0..7] of Byte;
+  ConstructionCosts: TConstructionCosts absolute DemolitionAndLineCostStorage;
   TerrainEditKind12RemovalCost: LongInt;
   EconomyModelStorage: array[0..31] of Byte;
   EconomyModelState: TEconomyModelStateView absolute EconomyModelStorage;

@@ -45,11 +45,12 @@ def probe_source(root: Path) -> str:
     aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
     state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
-        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU;\ntype\n'
+        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU,MAP;\ntype\n'
         + inners + aliases + state + "\n"
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
         "  ActorOptionsSizeCheck=1 div Ord(SizeOf(DATEN.ActorProcessingOptions)=2);\n"
         "  GameSpeedSizeCheck=1 div Ord(SizeOf(DATEN.GameSpeedPeriod)=4);\n"
+        "  ConstructionCostsSizeCheck=1 div Ord(SizeOf(MAP.ConstructionCosts)=8);\n"
         "  MapDimensionsSizeCheck=1 div Ord(SizeOf(DATEN.PackedMapImageDimensions)=4);\n"
         "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n  SessionLabelSizeCheck=1 div Ord(SizeOf(DATEN.TSessionLabelView)=258);\n"
         "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuControlView)=$4E0);\n"

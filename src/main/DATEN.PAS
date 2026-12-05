@@ -211,10 +211,7 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
 type
- PShortString=^string;
  PByteValue=^Byte;
- PLongIntValue=^LongInt;
- PPointerSlot=^Pointer;
  TGrid=array[0..9,0..9]of Integer;
  PGrid=^TGrid;
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
@@ -255,9 +252,9 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.TerrainLowerAboveZeroCost);
  ReadLn(F);
- ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[0])^);
+ ReadLn(F,MAP.ConstructionCosts.DemolitionPerTile);
  ReadLn(F);
- ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[4])^);
+ ReadLn(F,MAP.ConstructionCosts.LinePlacementPerTile);
  ReadLn(F);
  ReadLn(F,MAP.TerrainEditKind12RemovalCost);
  ReadLn(F);
@@ -470,7 +467,7 @@ begin
  BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
  BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
  BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockWrite(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
@@ -506,7 +503,7 @@ begin
  BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
  BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
  BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockRead(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);

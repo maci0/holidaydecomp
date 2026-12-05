@@ -3171,12 +3171,9 @@ end;""",
         ),
         (
             "procedure LoadEconomyModelData;",
-            """procedure LoadEconomyModelData;
+            r"""procedure LoadEconomyModelData;
 type
- PShortString=^string;
  PByteValue=^Byte;
- PLongIntValue=^LongInt;
- PPointerSlot=^Pointer;
  TGrid=array[0..9,0..9]of Integer;
  PGrid=^TGrid;
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
@@ -3217,9 +3214,9 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.TerrainLowerAboveZeroCost);
  ReadLn(F);
- ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[0])^);
+ ReadLn(F,MAP.ConstructionCosts.DemolitionPerTile);
  ReadLn(F);
- ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[4])^);
+ ReadLn(F,MAP.ConstructionCosts.LinePlacementPerTile);
  ReadLn(F);
  ReadLn(F,MAP.TerrainEditKind12RemovalCost);
  ReadLn(F);
@@ -3439,7 +3436,7 @@ begin
  BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
  BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
  BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockWrite(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
@@ -3477,7 +3474,7 @@ begin
  BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
  BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
  BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockRead(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
@@ -21927,19 +21924,17 @@ end;""",
             r"""function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
  TKindSet=packed record Pad:array[0..$6D]of Byte;Values:DataVal.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
- Quota:TQuota absolute MAP.DemolitionAndLineCostStorage;
  SetKinds:TKindSet absolute DataVal.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
  begin
   if (Actor=1) and
-   (Quota.Rate*GFX.MaxInt32(GFX.MaxInt32(C1,
+   (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(C1,
      C2)-GFX.MinInt32(C1,
      C2)+1,
      GFX.MaxInt32(R1,
@@ -21960,7 +21955,7 @@ begin
      R)+1),
      SmallInt(GFX.MaxInt32(C1,
      C)+1));
-    Cost:=Quota.Rate*Count;
+    Cost:=MAP.ConstructionCosts.LinePlacementPerTile*Count;
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
@@ -22067,14 +22062,13 @@ type
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
- Rate:LongInt absolute MAP.DemolitionAndLineCostStorage;
  SetA:TKindA absolute DataVal.AdjacentTerrainKindSetStorage;
  SetB:TKindB absolute DataVal.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
 procedure ClearDemolitionSegmentTile(C,R:Word);
 begin
- ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+Rate;
+ ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+MAP.ConstructionCosts.DemolitionPerTile;
  MAP.StructureTileKindMap^[R,C]:=$FF;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
    :=2;MAP.TileOwnerIdMap^[R,C]:=0;MAP.TileRatingMap^[R,C]:=0;
  ANIM.ClearInitialObjectKinds(C,R);
@@ -22174,16 +22168,17 @@ begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
     begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
-     if (GetActorBalance(Actor)<Rate) and (Actor=1) then
+     if (GetActorBalance(Actor)<MAP.ConstructionCosts.DemolitionPerTile) and (Actor=1) then
      begin GFX.ShowStatusMessage($E);end
      else
      begin
-      AdjustActorBalance(-Rate,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
+      AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.AddFinanceAccountValue($6A,-MAP.ConstructionCosts.DemolitionPerTile,
+        GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-       ANIM.SpawnFloatingValueIndicator(LongInt(Pos),Rate);
+       ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);
       end;
       MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
       if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$37) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
@@ -27031,7 +27026,6 @@ type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
-  TConstructionRateView = packed record Pad: LongInt; Amount: LongInt; end;
   TTileKindSet = set of Byte;
   TExistingKindsView = packed record Pad: array[0..13] of Byte; Kinds: TTileKindSet; Tail: array[0..17] of Byte; end;
   TRestrictedTerrainKindsView = packed record Pad: array[0..109] of Byte; Kinds: TTileKindSet; end;
@@ -27061,7 +27055,6 @@ var
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
-  Money: TConstructionRateView absolute MAP.DemolitionAndLineCostStorage;
   Existing: TExistingKindsView absolute DataVal.ClassSlotsAndTerrainKindStorage;
   Restricted: TRestrictedTerrainKindsView absolute DataVal.PadData1200_018A;
 begin
@@ -27321,7 +27314,7 @@ begin
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
-           not (WORLDOBJ.GetActorBalance(1) < Money.Amount) then
+           not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $37) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= $5E) then
