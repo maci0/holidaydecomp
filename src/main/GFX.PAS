@@ -807,7 +807,7 @@ var Cents: LongInt; Sign: String[1];
 begin
   if Value < 0 then Sign := '-' else Sign := '';
   Value := Abs(Value);
-  if Value < $7FFFFFFF div MAP.CurrencyDisplayState.Factor then
+  if Value < MaxLongInt div MAP.CurrencyDisplayState.Factor then
     FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyDisplayState.Factor))
   else
   begin

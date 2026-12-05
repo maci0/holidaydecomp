@@ -148,7 +148,7 @@ type
   Opaque: array[0..3] of Byte;
   Text: PString;
  end;
-const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
+const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;

@@ -8828,7 +8828,7 @@ var Cents: LongInt; Sign: String[1];
 begin
   if Value < 0 then Sign := '-' else Sign := '';
   Value := Abs(Value);
-  if Value < $7FFFFFFF div MAP.CurrencyDisplayState.Factor then
+  if Value < MaxLongInt div MAP.CurrencyDisplayState.Factor then
     FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyDisplayState.Factor))
   else
   begin
@@ -20890,7 +20890,7 @@ type
   Opaque: array[0..3] of Byte;
   Text: PString;
  end;
-const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
+const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
