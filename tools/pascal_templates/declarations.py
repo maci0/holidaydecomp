@@ -2150,6 +2150,8 @@ type
     20: r"""const
   SabotageEventSlotCount = 5;
   BuildingEventSlotCount = 3;
+  LowWordMask = $FFFF;
+  DefaultMessageBeep = $FFFF;
 type
   TBuildingEventSlot = packed record
     Kind: Byte;

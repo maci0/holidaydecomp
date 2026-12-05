@@ -32227,7 +32227,7 @@ begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
-    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div 655;
+    MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
@@ -32235,7 +32235,7 @@ begin
     Wave.MixSession := 0;
     Info.Size := 20;
     if WaveMixGetInfo(@Info) <> 0 then
-      MessageBeep($FFFF);
+      MessageBeep(DefaultMessageBeep);
     Config.Size := 10;
     Config.UnresolvedConfigLong := 1;
     Config.UnresolvedConfigWord := 1;
@@ -32250,8 +32250,8 @@ begin
     Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
     begin
-      MessageBeep($FFFF);
-      MessageBeep($FFFF);
+      MessageBeep(DefaultMessageBeep);
+      MessageBeep(DefaultMessageBeep);
     end;
     Wave.Active := False;
     ActivateWaveMixer;
