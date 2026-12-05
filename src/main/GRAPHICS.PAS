@@ -711,7 +711,7 @@ type
   TFileFormatView = record
     GraphicClass: TGraphicClass;
     Extension: TExtension;
-    Unknown08: Pointer;
+    FormatTextPtr: Pointer;
     Next: PFileFormatView;
   end;
 
@@ -3164,11 +3164,11 @@ var
 
 const
   DefaultMetafileFormat: TFileFormatView = (GraphicClass:TMetafile;
-    Extension:'WMF'; Unknown08:@MetafileFormatText; Next:nil);
+    Extension:'WMF'; FormatTextPtr:@MetafileFormatText; Next:nil);
   DefaultIconFormat: TFileFormatView = (GraphicClass:TIcon;
-    Extension:'ICO'; Unknown08:@IconFormatText; Next:@DefaultMetafileFormat);
+    Extension:'ICO'; FormatTextPtr:@IconFormatText; Next:@DefaultMetafileFormat);
   DefaultBitmapFormat: TFileFormatView = (GraphicClass:TBitmap;
-    Extension:'BMP'; Unknown08:@BitmapFormatText; Next:@DefaultIconFormat);
+    Extension:'BMP'; FormatTextPtr:@BitmapFormatText; Next:@DefaultIconFormat);
   FileFormatList: PFileFormatView = @DefaultBitmapFormat;
 
 {$F+}
