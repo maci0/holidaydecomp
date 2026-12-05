@@ -155,6 +155,7 @@ LOGICAL_VIEWS = {
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x009E: ('ScheduledEventPhaseSaveView', 'Word', 2),
     0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
+    0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
     0x008A: ('TerrainGeneratorSaveView', 'Word', 2),
     0x008E: ('TerrainPresetRowSaveWord', 'Word', 2),
     0x0090: ('TerrainPresetColumnSaveWord', 'Word', 2),

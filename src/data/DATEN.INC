@@ -479,6 +479,7 @@ var
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
   ScheduledEventPhaseSaveView: Word absolute ScheduledEventPhaseBytes;
   PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
+  FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
   TerrainGeneratorSaveView: Word absolute TerrainGeneratorBytes;
   TerrainPresetRowSaveWord: Word absolute TerrainPresetRowBytes;
   TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;

@@ -664,10 +664,7 @@ var
   StatusTicks: Integer absolute DataVal.StatusMessageTicksBytes;
   FrameTick: Integer absolute DataVal.ScheduledEventPhaseBytes;
 """,
-    ("THauptschirm", "FormKeyDown"): r"""type
-  TFacingRotationKeys = array[0..3] of Byte;
-  PFacingRotationKeys = ^TFacingRotationKeys;
-var Reserved: Word;
+    ("THauptschirm", "FormKeyDown"): r"""var Reserved: Word;
 """,
     ('THauptschirm', 'HauptbildMouseDown'): r"""var Cursor: TPoint;
 """,
@@ -2224,8 +2221,8 @@ end;""",
       $24, $67: ScrollMapFromKeyboard(-2, -2);
       $26, $68: ScrollMapFromKeyboard(0, -2);
       $21, $69: ScrollMapFromKeyboard(2, -2);
-      $2D, $60: RotateMapAndRefreshCompass(PFacingRotationKeys(@DataVal.FacingRotationKeyBytes[0])^[DataVal.MapFacing]);
-      $2E, $6E: RotateMapAndRefreshCompass(PFacingRotationKeys(@DataVal.FacingRotationKeyBytes[4])^[DataVal.MapFacing]);
+      $2D, $60: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.NextFacing[DataVal.MapFacing]);
+      $2E, $6E: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.PreviousFacing[DataVal.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of

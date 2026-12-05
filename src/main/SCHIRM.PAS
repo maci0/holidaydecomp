@@ -1461,9 +1461,6 @@ end;
 
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  TFacingRotationKeys = array[0..3] of Byte;
-  PFacingRotationKeys = ^TFacingRotationKeys;
 var Reserved: Word;
 
 {$F-}
@@ -1549,8 +1546,8 @@ begin
       $24, $67: ScrollMapFromKeyboard(-2, -2);
       $26, $68: ScrollMapFromKeyboard(0, -2);
       $21, $69: ScrollMapFromKeyboard(2, -2);
-      $2D, $60: RotateMapAndRefreshCompass(PFacingRotationKeys(@DATEN.FacingRotationKeyBytes[0])^[DATEN.MapFacing]);
-      $2E, $6E: RotateMapAndRefreshCompass(PFacingRotationKeys(@DATEN.FacingRotationKeyBytes[4])^[DATEN.MapFacing]);
+      $2D, $60: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
+      $2E, $6E: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of

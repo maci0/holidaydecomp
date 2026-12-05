@@ -20,6 +20,12 @@ const
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TFacingRotationTables = packed record
+    NextFacing, PreviousFacing: array[0..3] of Byte;
+  end;
+const
+  FacingRotationTablesSizeCheck = 1 div Ord(SizeOf(TFacingRotationTables) = 8);
+type
   TMusicOptionsState = packed record
     UnresolvedSavedByte, Enabled: Byte;
   end;

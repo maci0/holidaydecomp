@@ -369,6 +369,13 @@ one packed store for 624 by 405; state IO keeps its separate two-byte
 transfers. The height-save alias is retired, and backing extents stay
 unchanged at two bytes for width and twelve for height and menu data.
 
+FacingRotationTables views the existing eight FacingRotationKeyBytes as
+NextFacing and PreviousFacing arrays. The initialized rows map each of the
+four facing indices to its next or previous cyclic value. The main-window
+keyboard handler indexes these Byte tables directly and retains its
+reserved stack word, key pairs and near helper call order. No new storage
+or unit dependency is introduced.
+
 MusicOptionsView is a packed two-byte TMusicOptionsState over the unchanged
 MusicOptionBytes initializer. Enabled is the Byte used by MIDI playback and
 the options toggle. UnresolvedSavedByte retains the preceding byte without
