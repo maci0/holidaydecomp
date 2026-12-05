@@ -4268,7 +4268,7 @@ end;""",
     ("TKompassform", "FormKeyDown"): '  SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);',
     ("TStartform", "MaperstButtonClick"): r"""begin
   Self.Hide;
-  PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := $000002BC;
+  PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := 700;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;""",
