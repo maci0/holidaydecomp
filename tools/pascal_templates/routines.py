@@ -23,7 +23,7 @@ begin
  BlockWrite(StateFile,MAP.HighestRegionId,2);
  {$I+}
 end;""",
-            "shape only: 114 instructions, 10 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 114 instructions, 10 call(s), pops 2 word(s)",
         ),
         (
             "procedure WriteCoreGameState(var StateFile: file);",
@@ -274,7 +274,7 @@ begin
  BlockRead(StateFile,DataVal.FinanceSelectionFlagBytes[0],1);
  {$I+}
 end;""",
-            "shape only: 1225 instructions, 111 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 1225 instructions, 111 call(s), pops 2 word(s)",
         ),
         (
             "procedure LoadAndValidateInstallationPaths;",
