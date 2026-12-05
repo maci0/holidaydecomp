@@ -20713,7 +20713,7 @@ begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, 944);
   GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
-  GetMem(Finance.ShortLabel, 256);
+  GetMem(Finance.ShortLabel, SizeOf(String));
   GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   for GraphIndex := 2 to 5 do
     case GraphIndex of
@@ -20832,7 +20832,7 @@ type
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
-  FreeMem(Window.ShortLabel, 256);
+  FreeMem(Window.ShortLabel, SizeOf(String));
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, 944);
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
@@ -38012,9 +38012,9 @@ begin
   Window.PressedMenuAtlas.LoadFromFile(MAP.BitmapDirectory + 'uemenpre.BMP');
   Window.LargeVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uebigns.BMP');
   Window.SmallVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uesmans.BMP');
-  GetMem(Window.PressedLayerAtlasBounds, 48);
-  GetMem(Window.LayoutControlBounds, 352);
-  GetMem(Window.HeadingCaption, 256);
+  GetMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
+  GetMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
+  GetMem(Window.HeadingCaption, SizeOf(String));
   LoadOverviewCaptionsAndBounds(Window);
   Window.MapImageWidth := 0;
   Window.MapImageHeight := 0;
@@ -38073,7 +38073,7 @@ begin
   Window.SmallVerticalScrollBitmap.Free;
   FreeMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
   FreeMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
-  FreeMem(Window.HeadingCaption, 256);
+  FreeMem(Window.HeadingCaption, SizeOf(String));
 end;""",
             "native 23:4b29: Hide first, fifteen bitmap Free calls in field order1d2..20a, FreeMem1a8/20e/1ac sizes48/352/256 matching4538 allocator; no clears or loop, cleanup4; complete304-byte extent",
         ),

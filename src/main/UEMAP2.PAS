@@ -1955,9 +1955,9 @@ begin
   Window.PressedMenuAtlas.LoadFromFile(MAP.BitmapDirectory + 'uemenpre.BMP');
   Window.LargeVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uebigns.BMP');
   Window.SmallVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uesmans.BMP');
-  GetMem(Window.PressedLayerAtlasBounds, 48);
-  GetMem(Window.LayoutControlBounds, 352);
-  GetMem(Window.HeadingCaption, 256);
+  GetMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
+  GetMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
+  GetMem(Window.HeadingCaption, SizeOf(String));
   LoadOverviewCaptionsAndBounds(Window);
   Window.MapImageWidth := 0;
   Window.MapImageHeight := 0;
@@ -2009,7 +2009,7 @@ begin
   Window.SmallVerticalScrollBitmap.Free;
   FreeMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
   FreeMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
-  FreeMem(Window.HeadingCaption, 256);
+  FreeMem(Window.HeadingCaption, SizeOf(String));
 end;
 
 { ADDRESS: MAIN 0x00174c95 }
