@@ -4,6 +4,10 @@
 from __future__ import annotations
 
 import json
+import os
+import py_compile
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,6 +60,78 @@ class TestApply(unittest.TestCase):
         with self.assertRaises(patch_gen_tree.PatchRefused) as caught:
             patch_gen_tree.apply(self.TARGET_TEXT, spec_for("return 1", "return 1"))
         self.assertIn("change nothing", str(caught.exception))
+
+
+class TestTemplateOwners(unittest.TestCase):
+    def setUp(self) -> None:
+        (ROOT / ".scratch").mkdir(exist_ok=True)
+
+    def test_anchor_selects_its_only_owner(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            files = [Path(temporary) / name for name in ("gen_tree.py", "routines.py")]
+            for path, text in zip(files, ("ENGINE = 1\n", "BODY = 2\n")):
+                path.write_text(text)
+            self.assertEqual(patch_gen_tree.select_target(spec_for("BODY = 2", "BODY = 3"), files), files[1])
+
+    def test_anchor_shared_between_owners_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            files = [Path(temporary) / name for name in ("gen_tree.py", "routines.py")]
+            for path in files:
+                path.write_text("VALUE = 1\n")
+            with self.assertRaisesRegex(patch_gen_tree.PatchRefused, "occurs 2 times"):
+                patch_gen_tree.select_target(spec_for("VALUE = 1", "VALUE = 2"), files)
+
+    def test_spec_spanning_owners_leaves_both_untouched(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            files = [Path(temporary) / name for name in ("gen_tree.py", "routines.py")]
+            before = ["ENGINE = 1\n", "BODY = 2\n"]
+            for path, text in zip(files, before):
+                path.write_text(text)
+            spec = {"why": "crosses owners", "replacements": [
+                {"anchor": "ENGINE = 1", "replacement": "ENGINE = 3"},
+                {"anchor": "BODY = 2", "replacement": "BODY = 4"},
+            ]}
+            target = patch_gen_tree.select_target(spec, files)
+            with self.assertRaises(patch_gen_tree.PatchRefused):
+                patch_gen_tree.patch(target, spec)
+            self.assertEqual([path.read_text() for path in files], before)
+
+    def test_write_invalidates_cached_template_code(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            path = Path(temporary) / "routines.py"
+            path.write_text("VALUE = 1\n")
+            cache = Path(py_compile.compile(str(path), doraise=True))
+            self.assertTrue(cache.is_file())
+            patch_gen_tree.write(path, "VALUE = 2\n")
+            self.assertFalse(cache.exists())
+
+    def test_template_check_imports_the_generator_and_ignores_stale_bytecode(self) -> None:
+        (ROOT / ".scratch").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            project = Path(temporary)
+            tools = project / "tools"
+            package = tools / "pascal_templates"
+            package.mkdir(parents=True)
+            (project / "rebrew-project.toml").write_text("")
+            (package / "__init__.py").write_text("")
+            (package / "routines.py").write_text("ROWS = {5: 0}\n")
+            (tools / "gen_tree.py").write_text(
+                "from pascal_templates.routines import ROWS\nVALUE = ROWS[5]\n")
+            for name in ("patch_gen_tree.py", "proj_lock.py"):
+                shutil.copyfile(ROOT / "tools" / name, tools / name)
+            candidate = project / "candidate.py"
+            candidate.write_text("ROWS = {5: 0}\n")
+            command = [sys.executable, str(tools / "patch_gen_tree.py"), "--import-check",
+                       str(candidate), "pascal_templates.routines"]
+            good = subprocess.run(command, capture_output=True, text=True, cwd=project)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            py_compile.compile(str(candidate), doraise=True)
+            stamp = candidate.stat().st_mtime_ns
+            candidate.write_text("ROWS = {6: 0}\n")
+            os.utime(candidate, ns=(stamp, stamp))
+            bad = subprocess.run(command, capture_output=True, text=True, cwd=project)
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("KeyError", bad.stderr)
 
 
 class TestTheFileIsNeverLeftBroken(unittest.TestCase):

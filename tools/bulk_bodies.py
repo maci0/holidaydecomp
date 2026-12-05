@@ -1,14 +1,9 @@
-"""Emit generator entries for every procedure the tree does not yet carry.
+"""Emit shape-only Pascal routine entries for manual review.
 
-The objective's second clause is the source tree, and `tools/expressible.py --unwritten` measures what
-is missing: **686 procedures across 14 units**. Writing those one per round is about two thousand tool
-calls, and rounds 398 to 464 wrote fourteen bodies in that time. This script produces the entries in
-one pass instead: each missing procedure becomes a named, address-labelled declaration with a body
-that states what is known about it.
-
-The output is a Python fragment to paste into `gen_tree.py`'s `_RECOVERED_FREE_BODIES`, grouped by
-unit. Bodies are **shape-only** by construction and labelled so — this is a tree-completeness pass, not
-a byte-match pass, and the score is expected not to move.
+The output is a fragment for RECOVERED_FREE_BODIES in
+`tools/pascal_templates/routines.py`, grouped by native segment. These skeletons
+are not recovered bodies or byte matches; their names and Word parameters need
+independent evidence before integration.
 
 Usage: python tools/bulk_bodies.py [--unit 14] [--limit 5] [--write path.py]
 """

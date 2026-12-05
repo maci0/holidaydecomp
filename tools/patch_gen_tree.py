@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch `tools/gen_tree.py` atomically, or not at all.
+"""Patch one generator or static Pascal template owner atomically, or not at all.
 
     python3 tools/patch_gen_tree.py .scratch/wrap-published.json
     python3 tools/patch_gen_tree.py .scratch/wrap-published.json --dry-run
@@ -14,8 +14,11 @@ A patch spec is a JSON file, read as data and never executed:
       ]
     }
 
-`why` is one sentence naming the change; each `anchor` must occur exactly once
-in the file as its turn comes, so a stale or ambiguous anchor stops the patch
+`why` is one sentence naming the change. The first anchor selects its unique
+owner in `tools/gen_tree.py` or `tools/pascal_templates/*.py`. A spec edits one
+owner; split declarations and routine edits into separate specs when needed.
+Each `anchor` must occur exactly once in that file as its turn comes, so a stale
+or ambiguous anchor stops the patch
 instead of rewriting the wrong line. The whole result is parsed with
 `ast.parse` **and imported** before anything is written: a note whose quote
 closes early leaves a bare name, which parses and then raises `NameError` at
@@ -112,6 +115,18 @@ def apply(text: str, spec: dict) -> str:
     return patched
 
 
+def select_target(spec: dict, sources: list[Path]) -> Path:
+    """Select one owner without allowing an anchor shared by two templates."""
+    anchor = spec["replacements"][0]["anchor"]
+    occurrences = [(source, source.read_text(encoding="utf-8").count(anchor))
+                   for source in sources]
+    count = sum(count for _, count in occurrences)
+    if count != 1:
+        raise PatchRefused(f"the first anchor occurs {count} times across generator templates, "
+                           "expected exactly once")
+    return next(source for source, count in occurrences if count)
+
+
 def write(target: Path, text: str) -> None:
     """One atomic replace: a reader sees the old file or the new one."""
     mode = target.stat().st_mode
@@ -122,31 +137,38 @@ def write(target: Path, text: str) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.chmod(temporary, mode)
+        # Same-size edits within one timestamp tick must not reuse old template code.
+        Path(importlib.util.cache_from_source(str(target))).unlink(missing_ok=True)
         os.replace(temporary, target)
     finally:
         temporary.unlink(missing_ok=True)
 
 
-def import_check(path: Path) -> int:
+def import_check(path: Path, template_module: str | None = None) -> int:
     """Exit status for `--import-check`: load the module and report what it raises.
 
     Runs in a subprocess of its own so a failing import never reaches the caller
     as anything but a status and one line on stderr.
     """
-    spec = importlib.util.spec_from_file_location("gen_tree", path)
-    if spec is None or spec.loader is None:
-        print(f"cannot load {path}", file=sys.stderr)
-        return 2
-    module = importlib.util.module_from_spec(spec)
     try:
-        spec.loader.exec_module(module)
+        modules = [("gen_tree", path)]
+        if template_module:
+            modules = [(template_module, path), ("gen_tree", TARGET)]
+        for name, source in modules:
+            spec = importlib.util.spec_from_file_location(name, source)
+            if spec is None or spec.loader is None:
+                print(f"cannot load {source}", file=sys.stderr)
+                return 2
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+            exec(compile(source.read_bytes(), str(source), "exec"), module.__dict__)
     except BaseException as error:          # NameError, ImportError, SyntaxError, ...
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return 1
     return 0
 
 
-def import_failure(patched: str) -> str:
+def import_failure(patched: str, target: Path = TARGET) -> str:
     """The import error for `patched`, or "" when the module imports cleanly.
 
     `ast.parse` accepts a note whose quote closes early: what follows becomes a
@@ -158,10 +180,12 @@ def import_failure(patched: str) -> str:
     check = ROOT / ".scratch" / "gen_tree-import-check.py"
     check.parent.mkdir(parents=True, exist_ok=True)
     check.write_text(patched, encoding="utf-8")
+    module_args = (["pascal_templates." + target.stem]
+                   if target.parent == TARGET.parent / "pascal_templates" else [])
     try:
         result = subprocess.run(
             ["uv", "run", "--frozen", "--no-sync", "python", str(Path(__file__).resolve()),
-             "--import-check", str(check)],
+             "--import-check", str(check), *module_args],
             cwd=ROOT, capture_output=True, text=True, timeout=180)
     except (FileNotFoundError, subprocess.TimeoutExpired) as error:
         check.unlink(missing_ok=True)
@@ -177,7 +201,7 @@ def patch(target: Path, spec: dict, *, dry_run: bool = False) -> str:
     """The patched text, written unless `dry_run`; a refusal leaves `target` alone."""
     original = target.read_text(encoding="utf-8")
     patched = apply(original, spec)
-    failure = import_failure(patched)
+    failure = import_failure(patched, target)
     if failure:
         raise PatchRefused(f"the patched module does not import: {failure}")
     if not dry_run:
@@ -188,10 +212,10 @@ def patch(target: Path, spec: dict, *, dry_run: bool = False) -> str:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--import-check"]:
-        if len(argv) != 2:
-            print("usage: patch_gen_tree.py --import-check PATH", file=sys.stderr)
+        if len(argv) not in (2, 3):
+            print("usage: patch_gen_tree.py --import-check PATH [TEMPLATE_MODULE]", file=sys.stderr)
             return 2
-        return import_check(Path(argv[1]))
+        return import_check(Path(argv[1]), argv[2] if len(argv) == 3 else None)
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("spec", type=Path, help="JSON patch spec, usually under .scratch/")
@@ -202,10 +226,13 @@ def main(argv: list[str] | None = None) -> int:
     spec = load_spec(args.spec)
     try:
         with locked(ROOT):
-            patched = patch(TARGET, spec, dry_run=args.dry_run)
+            sources = [TARGET, *(source for source in sorted(
+                (TARGET.parent / "pascal_templates").glob("*.py")) if source.name != "__init__.py")]
+            target = select_target(spec, sources)
+            patched = patch(target, spec, dry_run=args.dry_run)
     except PatchRefused as error:
         print(f"refused: {error}", file=sys.stderr)
-        print(f"{TARGET} is unchanged", file=sys.stderr)
+        print("generator templates are unchanged; each spec must stay within one owner", file=sys.stderr)
         return 1
     print(f"why: {spec['why']}")
     print(f"{len(spec['replacements'])} replacement(s), "
@@ -213,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("dry run: nothing written")
         return 0
-    print(f"wrote {TARGET}")
+    print(f"wrote {target}")
     print("the generated tree is now stale; run python3 tools/regen_build_compare.py")
     return 0
 

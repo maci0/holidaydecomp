@@ -421,8 +421,9 @@ for `rebrew source organize review` and `rebrew source organize check`.
   addresses use the same zero-based segment index as the Holiday inventory.
 - Use `rebrew binary forms --pack-res` for raw form resources. The tracked form
   model and local icon restoration remain in `tools/gen_forms.py`.
-- `tools/gen_tree.py` owns Pascal generation. Use `tools/patch_gen_tree.py` for
-  anchored edits and `tools/regen_build_compare.py` for the locked build flow.
+- `tools/gen_tree.py` owns Pascal generation; static declarations and free bodies
+  live in `tools/pascal_templates/`. Use `tools/patch_gen_tree.py` for anchored
+  edits to their unique owner and `tools/regen_build_compare.py` for the locked build flow.
 - Preserve native stack slots, field widths, signedness, branches and near/far
   returns. Masked matches are not raw byte equality. Unknown semantics stay
   explicit; do not invent roots or callees to improve a score.

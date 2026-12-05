@@ -4,11 +4,18 @@ The tracked tree contains reconstructed program units, form classes and support 
 
 ## Generator templates
 
-`tools/gen_tree.py` keeps the recovered Pascal bodies and declarations in
-readable multiline literals. Raw strings preserve Windows path backslashes;
-Pascal strings keep their own quoting rules. The generated units remain the
-compiler inputs. Use the anchored patch tool and locked regeneration workflow
-when changing a template.
+[gen_tree.py](../tools/gen_tree.py) owns generation and native ordering.
+Static multiline literals live in [declarations.py](../tools/pascal_templates/declarations.py)
+for measured types and variables, and [routines.py](../tools/pascal_templates/routines.py)
+for recovered free routines and their evidence. Raw strings preserve Windows
+path backslashes; Pascal strings keep their own quoting rules. The generated
+units remain the compiler inputs.
+
+Use the anchored patch tool and locked regeneration workflow when changing a
+template. The first anchor selects its unique owner across the generator and
+static templates. Each patch spec stays within one owner; use separate specs
+when a change spans declarations and bodies. Syntax and composed imports are
+checked before a file is replaced, including in dry runs.
 
 Private type names describe their consuming subsystem or observed layout.
 Published RTTI names, array bounds, signedness and independent storage views
