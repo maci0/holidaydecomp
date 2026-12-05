@@ -73,7 +73,7 @@ begin
   BlockWrite(StateFile, GameFeatureFlags[4], 1);
   BlockWrite(StateFile, GameFeatureFlags[5], 1);
   BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
-  BlockWrite(StateFile, EndingFinanceColorState[4], 8);
+  BlockWrite(StateFile, EndingFinanceColorState[4], SizeOf(DATEN.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
@@ -194,7 +194,7 @@ begin
  BlockRead(StateFile,DATEN.GameFeatureFlags[4],1);
  BlockRead(StateFile,DATEN.GameFeatureFlags[5],1);
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[0],1);
- BlockRead(StateFile,DATEN.PlayerColorOrder,8);
+ BlockRead(StateFile,DATEN.PlayerColorOrder,SizeOf(DATEN.PlayerColorOrder));
  BlockRead(StateFile,DATEN.MapFacing,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags.LowTerrainDamageActive,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags.RandomTileDamageActive,1);

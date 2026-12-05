@@ -613,6 +613,7 @@ procedure InitializeMenu(var State:TMenuWindowState);
 type
   TMenuTextLines=array[0..10]of String[255];
   PMenuTextLines=^TMenuTextLines;
+  TMenuEntryStorage=array[0..2003]of Byte;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
   Entries:Pointer absolute MenuEntriesOffset;
@@ -622,7 +623,7 @@ begin
   Mode:=0;
   Selection:=0;
   GetMem(Texts,SizeOf(TMenuTextLines));
-  GetMem(Entries,2004);
+  GetMem(Entries,SizeOf(TMenuEntryStorage));
   LoadMenuText(@State);
   State.ScrollUpBitmap:=Graphics.TBitmap.Create;
   State.ScrollUpPressedBitmap:=Graphics.TBitmap.Create;
@@ -686,6 +687,7 @@ end;
 procedure ReleaseMenuResources(Window: Pointer);
 type
   TMenuTextLines = array[0..10] of String[255];
+  TMenuEntryStorage = array[0..2003] of Byte;
   TMenuResourceView = packed record
     Pad0: array[0..383] of Byte;
     ButtonBitmaps: array[0..14] of TObject;
@@ -698,7 +700,7 @@ var
   Entries: Pointer absolute MenuEntriesOffset;
 begin
   FreeMem(TextLines, SizeOf(TMenuTextLines));
-  FreeMem(Entries, 2004);
+  FreeMem(Entries, SizeOf(TMenuEntryStorage));
   PMenuResourceView(Window)^.ButtonBitmaps[0].Free;
   PMenuResourceView(Window)^.ButtonBitmaps[1].Free;
   PMenuResourceView(Window)^.ButtonBitmaps[2].Free;
