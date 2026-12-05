@@ -11397,12 +11397,12 @@ begin
  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,Image) then begin
   HandlePointerEvent:=True;
   if (Integer(Selection.SelectedRowIndex)<=Selection.RowCount) and (Integer(Selection.SelectedRowIndex)>=1) then
-   PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Text:=
+   PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text:=
     Selection.FileNames^[Integer(Selection.SelectedRowIndex)];
-  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Pad0[FileNameInputOffset])
+  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
     ^.RestoreBackground(
    PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image,@MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Pad0[FileNameInputOffset])
+  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
     ^.Draw(
    PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
  end else HandlePointerEvent:=False;
@@ -11593,10 +11593,10 @@ end;""",
             "procedure ActivateFileMenuSave(var Window: TFileMenuNameInputView);",
             r"""procedure ActivateFileMenuSave(var Window:TFileMenuNameInputView);
 begin
- if Window.Pad0[$18F]<>0 then begin
-  if IsValidSaveFileBaseName(Window.Text) then begin
+ if Window.NameInput.Focused<>0 then begin
+  if IsValidSaveFileBaseName(Window.NameInput.Text) then begin
    Screen.Cursor:=-11;
-   MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.Text+'.map');
+   MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
    MAP.FileMenuState.MapListCached:=0;
    PMenuControlDispatchView(@PFileMenuListView(@Window)^.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
      @MAP.FileMenuState.BackgroundBitmapPtr);
@@ -11614,10 +11614,10 @@ begin
   end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
 {$ENDIF}
  end else begin
-  Window.Pad0[$18F]:=1;
-  PMenuControlDispatchView(@Window.Pad0[FileNameInputOffset])^.RestoreBackground(PMenuImageView(@Window)^.Image,
+  Window.NameInput.Focused:=1;
+  PMenuControlDispatchView(@Window.NameInput)^.RestoreBackground(PMenuImageView(@Window)^.Image,
     @MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@Window.Pad0[FileNameInputOffset])^.Draw(PMenuImageView(@Window)^.Image);
+  PMenuControlDispatchView(@Window.NameInput)^.Draw(PMenuImageView(@Window)^.Image);
  end;
  TImage(PMenuImageView(@Window)^.Image).Refresh;
 end;""",

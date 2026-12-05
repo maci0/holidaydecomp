@@ -2321,7 +2321,13 @@ type
   { Common caption bank is allocated and loaded by ENDE. }
   TFileMenuText = DATEN.TCommonMenuCaptions;
   PFileMenuText = DATEN.PCommonMenuCaptions;
-  TFileMenuNameInputView=packed record Pad0:array[0..$190]of Byte;Text:string;end;
+  TFileMenuNameInputView = packed record
+    SkippedBeforeNameInput: array[0..$17F] of Byte;
+    NameInput: UIBASE.TTextInput;
+  end;
+const
+  FileMenuNameInputSizeCheck = 1 div Ord(SizeOf(TFileMenuNameInputView) = $293);
+type
   PFileMenuNameInputView=^TFileMenuNameInputView;
   TFileList = object(DATEN.TListCallbacks)
     procedure Activate;virtual;

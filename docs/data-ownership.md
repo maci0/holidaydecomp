@@ -269,6 +269,12 @@ as three Words and two Bytes. OptionsFormSlot names the far pointer at byte
 eight of Pad6ED4. These absolute aliases retain the original field widths and
 allocate no storage.
 
+DATMENU.TFileMenuNameInputView uses the existing UIBASE.TTextInput layout for
+the embedded file-name editor. Constructors keep their callback provider;
+keyboard, pointer, save and delete handlers use its Focused and Text fields.
+The packed view covers the editor's complete 659-byte form prefix. The layout
+probe checks the enabled, focus, string-length and maximum-length byte offsets.
+
 ## Start-screen caption owners
 
 StartFormPtr, StartNormalModeCaption, StartScenarioModeCaption,

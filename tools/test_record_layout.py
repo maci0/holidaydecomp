@@ -45,12 +45,14 @@ def probe_source(root: Path) -> str:
     aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
     state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
-        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN;\ntype\n'
+        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU;\ntype\n'
         + inners + aliases + state + "\n"
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
         "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n"
+        "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuNameInputView)=$293);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
         "  EndingScore:DATEN.TEndingScoreStateView;\n"
+        "  FileMenuInput:DATMENU.TFileMenuNameInputView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
         "  Control.Value:=100-Control.Value;\nend;\n"
@@ -58,6 +60,9 @@ def probe_source(root: Path) -> str:
         "  Control.Selected:=$EE;\nend;\n"
         "procedure CheckEndingScore(var Score:DATEN.TEndingScoreStateView);\nbegin\n"
         "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnresolvedTailByte:=$CD;\nend;\n"
+        "procedure CheckFileMenuInput(var Window:DATMENU.TFileMenuNameInputView);\nbegin\n"
+        "  Window.NameInput.Enabled:=$A1;Window.NameInput.Focused:=$A2;\n"
+        "  Window.NameInput.Text[0]:=#$A4;Window.NameInput.MaxLength:=$A3;\nend;\n"
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
         "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
@@ -68,6 +73,7 @@ def probe_source(root: Path) -> str:
         "  StateSize:=SizeOf(TMainWindowStateView);\n"
         "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(State);\n"
         "  CheckEndingScore(EndingScore);\n"
+        "  CheckFileMenuInput(FileMenuInput);\n"
         "end.\n"
     )
 
@@ -148,10 +154,15 @@ def _assert_layout(displacements: set[int], operands: set[str], records: list) -
     selected = [r for r in records if r[3] == 0x10F and r[1] == "mov"]
     assert selected, "selection byte access at +0x10F not observed"
     assert all(r[2] == 6 for r in selected), f"selection access not byte-wide (instr sizes {[r[2] for r in selected]})"
-    for offset, value in ((4, 0xAB), (5, 0xCD)):
+    for offset, value, label in ((4, 0xAB, "ending-score recorded flag"),
+                                 (5, 0xCD, "ending-score tail"),
+                                 (0x188, 0xA1, "file-name input enabled flag"),
+                                 (0x18F, 0xA2, "file-name input focus"),
+                                 (0x191, 0xA4, "file-name text length"),
+                                 (0x292, 0xA3, "file-name maximum length")):
         assert any(r[1] == "mov" and r[3] == offset and "byte ptr" in r[4]
                    and r[4].endswith(f", {value:#x}") for r in records), (
-            f"ending-score byte store {value:#x} missing at +{offset}")
+            f"{label} byte store {value:#x} missing at +{offset:#x}")
 
 
 @unittest.skipUnless(ORIGINAL.is_file(), "original binary absent")
