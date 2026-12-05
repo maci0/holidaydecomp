@@ -598,7 +598,7 @@ begin
     ReadBoundedActorTileState := PActorTileStateLayers(@MAP.PrimaryActorTileStateMap)^[LayerIndex]^[TileX, TileY]
   else ReadBoundedActorTileState := 0;
 end;""",
-            "hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, body still empty, pops 3 word(s)",
+            "hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, bounded body implemented, pops 3 word(s)",
         ),
         (
             "function RandomRollBelowThreshold(Threshold: LongInt): Boolean;",
@@ -4867,7 +4867,7 @@ begin
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;""",
-            "shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, 16, 18, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, 15/$4240, 152/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it. The body stays empty and keeps the matching header so the declaration and the implementation agree",
+            "native evidence: 38 instructions, 0 call(s), pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, 16, 18, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, 15/$4240, 152/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it.",
         ),
         (
             "procedure AdvanceTimedEvents;",
