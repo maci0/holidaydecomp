@@ -63,7 +63,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_form_restore_enables_timer_before_restoring_height(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
-        self.assertIn("Data0000_00A0[0] := 1;", body)
+        self.assertIn("DataVal.RestoreGameWindowsOnActivate := 1;", body)
         self.assertIn("TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;", body)
         self.assertIn("TControl(Window).Height := MainControlLayoutRows[0].Height;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))

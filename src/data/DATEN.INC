@@ -71,7 +71,7 @@ const
     $00, $00);
   ScheduledEventPhaseBytes: array[0..1] of Byte = (
     $00, $00);
-  Data0000_00A0: array[0..1] of Byte = (
+  WindowActivationRestoreStorage: array[0..1] of Byte = (
     $00, $00);
   LevelingMinHeightSeedBytes: array[0..1] of Byte = (
     $14, $00);
@@ -498,7 +498,7 @@ var
   MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
-  RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;
+  RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
   ActorCountBytes: array[0..1] of Byte absolute Data1400_L0078;

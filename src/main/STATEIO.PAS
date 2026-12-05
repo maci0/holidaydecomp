@@ -494,7 +494,7 @@ begin
   PWordValue(@StatusMessageTicksBytes)^ := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
-  Data0000_00A0[0] := 0;
+  DATEN.RestoreGameWindowsOnActivate := 0;
   PWordValue(@LevelingMinHeightSeedBytes)^ := $14;
   PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;

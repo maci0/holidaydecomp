@@ -1366,7 +1366,7 @@ end;
 { ADDRESS: MAIN 0x0004283b }
 procedure ActivateMainWindowAfterStartup(Window: Pointer);
 begin
-  Data0000_00A0[0] := 1;
+  DATEN.RestoreGameWindowsOnActivate := 1;
   TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;
   TControl(Window).Height := MainControlLayoutRows[0].Height;
 end;

@@ -887,7 +887,7 @@ SPLITS = {
              (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
              (0x009C, 2, "UnresolvedHelpSettingBytes", None),
              (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
-             (0x00A0, 2, None, None),
+             (0x00A0, 2, "WindowActivationRestoreStorage", None),
              (0x00A2, 2, "LevelingMinHeightSeedBytes", "LevelingMinHeightSeedByte"),
              (0x00A4, 94, "RenderOptionStorage", None),
              (0x0102, 254, "PlayerNamesFirstBytes", None)],

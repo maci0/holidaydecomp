@@ -491,7 +491,7 @@ begin
   PWordValue(@StatusMessageTicksBytes)^ := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
-  Data0000_00A0[0] := 0;
+  DataVal.RestoreGameWindowsOnActivate := 0;
   PWordValue(@LevelingMinHeightSeedBytes)^ := $14;
   PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;
@@ -7023,7 +7023,7 @@ end;""",
             "procedure ActivateMainWindowAfterStartup(Window: Pointer);",
             """procedure ActivateMainWindowAfterStartup(Window: Pointer);
 begin
-  Data0000_00A0[0] := 1;
+  DataVal.RestoreGameWindowsOnActivate := 1;
   TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;
   TControl(Window).Height := MainControlLayoutRows[0].Height;
 end;""",

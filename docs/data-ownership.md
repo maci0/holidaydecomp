@@ -351,6 +351,11 @@ their native two-byte extents and allocation order. Both stream operations
 use the complete scalar; runtime code no longer casts the low owner or
 writes four bytes through a Word declaration.
 
+WindowActivationRestoreStorage retains its two-byte allocation and initial
+contents. RestoreGameWindowsOnActivate names the first byte; the neighboring
+byte remains unresolved. Initialization, main-window startup and background
+activation use the same Byte alias.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from
