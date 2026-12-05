@@ -98,7 +98,8 @@ type
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedActorTileState := PActorTileStateLayers(@MAP.PrimaryActorTileStateMap)^[LayerIndex]^[TileX, TileY]
-  else ReadBoundedActorTileState := 0;
+  else
+    ReadBoundedActorTileState := 0;
 end;
 { ADDRESS: MAIN 0x00003d9e }
 function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
@@ -116,7 +117,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedStructureTileKind := StructureTileKindMap^[TileX, TileY]
-  else ReadBoundedStructureTileKind := 255;
+  else
+    ReadBoundedStructureTileKind := 255;
 end;
 { ADDRESS: MAIN 0x00003e0d }
 function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
@@ -125,7 +127,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[TileX, TileY]
-  else ReadBoundedTerrainBaseKind := 2;
+  else
+    ReadBoundedTerrainBaseKind := 2;
 end;
 { ADDRESS: MAIN 0x00003e51 }
 function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
@@ -134,7 +137,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedMaxCellHeight := GFX.GetMaxCellHeight(TileX, TileY)
-  else ReadBoundedMaxCellHeight := 0;
+  else
+    ReadBoundedMaxCellHeight := 0;
 end;
 { ADDRESS: MAIN 0x00003e8d }
 function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
@@ -143,7 +147,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[TileX, TileY]
-  else ReadBoundedTerrainSlopeKind := 16;
+  else
+    ReadBoundedTerrainSlopeKind := 16;
 end;
 { ADDRESS: MAIN 0x00003ed1 }
 function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
@@ -152,7 +157,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTileVisualVariant := TileVisualVariantMap^[TileX, TileY]
-  else ReadBoundedTileVisualVariant := 0;
+  else
+    ReadBoundedTileVisualVariant := 0;
 end;
 { ADDRESS: MAIN 0x00003f15 }
 function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
@@ -161,6 +167,7 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTileOwnerId := TileOwnerIdMap^[TileX, TileY]
-  else ReadBoundedTileOwnerId := 0;
+  else
+    ReadBoundedTileOwnerId := 0;
 end;
 end.

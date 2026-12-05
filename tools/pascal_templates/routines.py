@@ -596,7 +596,8 @@ type
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedActorTileState := PActorTileStateLayers(@MAP.PrimaryActorTileStateMap)^[LayerIndex]^[TileX, TileY]
-  else ReadBoundedActorTileState := 0;
+  else
+    ReadBoundedActorTileState := 0;
 end;""",
             "hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, bounded body implemented, pops 3 word(s)",
         ),
@@ -620,7 +621,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedStructureTileKind := StructureTileKindMap^[TileX, TileY]
-  else ReadBoundedStructureTileKind := 255;
+  else
+    ReadBoundedStructureTileKind := 255;
 end;""",
             "hand-written: body landed with the Integer retype under round-713 lead approval: 0:0x3dc9 guards are signed (cmp word ptr [bp + 8], 0 / jle; cmp word ptr [bp + 8], 0xfa / jge; same pair on [bp + 6]) and a Word decl cannot emit jle/jge, so params and result are Integer following tools/probes/grid_readers.pas which reproduces this body byte-exact; A0 is Row at bp+8 (the index multiplied by 0xfb), A1 is Col at bp+6, guard order Row first, access StructureTileKindMap^[A0, A1] at 0x5508, else sentinel 255, result slot [bp-2]; round-712 history: function because the body ends mov ax,[bp-2]; leave; retf 4; pops 2 words",
         ),
@@ -632,7 +634,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[TileX, TileY]
-  else ReadBoundedTerrainBaseKind := 2;
+  else
+    ReadBoundedTerrainBaseKind := 2;
 end;""",
             "hand-written: body landed with the Integer retype under round-713 lead approval: 0:0x3e0d guards are signed (cmp word ptr [bp + 8], 0 / jle; cmp word ptr [bp + 8], 0xfa / jge; same pair on [bp + 6]) and a Word decl cannot emit jle/jge, so params and result are Integer following tools/probes/grid_readers.pas which reproduces this body byte-exact; A0 is Row at bp+8, A1 is Col at bp+6, access TerrainBaseKindMap^[A0, A1] at 0x5504, else sentinel 2, result slot [bp-2]; round-712 history: function because the body ends mov ax,[bp-2]; leave; retf 4; pops 2 words",
         ),
@@ -644,7 +647,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedMaxCellHeight := GFX.GetMaxCellHeight(TileX, TileY)
-  else ReadBoundedMaxCellHeight := 0;
+  else
+    ReadBoundedMaxCellHeight := 0;
 end;""",
             "shape only: 20 instructions, 1 call(s), pops 2 word(s)",
         ),
@@ -656,7 +660,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[TileX, TileY]
-  else ReadBoundedTerrainSlopeKind := 16;
+  else
+    ReadBoundedTerrainSlopeKind := 16;
 end;""",
             "hand-written: body landed with the Integer retype under round-713 lead approval: 0:0x3e8d guards are signed (cmp word ptr [bp + 8], 0 / jle; cmp word ptr [bp + 8], 0xfa / jge; same pair on [bp + 6]) and a Word decl cannot emit jle/jge, so params and result are Integer following tools/probes/grid_readers.pas which reproduces this body byte-exact; A0 is Row at bp+8, A1 is Col at bp+6, access TerrainSlopeKindMap^[A0, A1] at 0x550c, else sentinel 16, result slot [bp-2]; round-712 history: function because the body ends mov ax,[bp-2]; leave; retf 4; pops 2 words",
         ),
@@ -668,7 +673,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTileVisualVariant := TileVisualVariantMap^[TileX, TileY]
-  else ReadBoundedTileVisualVariant := 0;
+  else
+    ReadBoundedTileVisualVariant := 0;
 end;""",
             "hand-written: body landed following grid_readers pattern: 0:0x3ed1 guards signed jle/jge, params and result Integer, access TileVisualVariantMap else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-",
         ),
@@ -680,7 +686,8 @@ const
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTileOwnerId := TileOwnerIdMap^[TileX, TileY]
-  else ReadBoundedTileOwnerId := 0;
+  else
+    ReadBoundedTileOwnerId := 0;
 end;""",
             "hand-written: body landed following grid_readers pattern: 0:0x3f15 guards signed jle/jge, params and result Integer, access TileOwnerIdMap else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-",
         ),
