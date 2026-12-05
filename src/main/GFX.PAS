@@ -945,7 +945,7 @@ begin
     Inc(Distance);
   end;
   if Found = 0 then
-    FindEligibleRegionTileDistance := $FFFF;
+    FindEligibleRegionTileDistance := TileDistanceNotFound;
 end;
 
 { ADDRESS: MAIN 0x0006180d }

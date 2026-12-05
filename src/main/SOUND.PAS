@@ -657,7 +657,7 @@ var
   XY: LongInt absolute X;
 begin
   for I := 1 to 5 do
-    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
+    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
           if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then

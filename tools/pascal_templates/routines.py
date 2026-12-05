@@ -1591,7 +1591,8 @@ begin
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearRegionTileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+    if FindClearRegionTileDistance(10, OriginTileX, OriginTileY,
+         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
       if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
@@ -1623,7 +1624,8 @@ begin
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearType2TileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+    if FindClearType2TileDistance(10, OriginTileX, OriginTileY,
+         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
       if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
@@ -4141,7 +4143,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearRegionTileDistance := $FFFF
+    FindClearRegionTileDistance := TileDistanceNotFound
   else
   begin
     FoundRow^ := Row;
@@ -4214,7 +4216,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearType2TileDistance := $FFFF
+    FindClearType2TileDistance := TileDistanceNotFound
   else
   begin
     FoundRow^ := Row;
@@ -8990,7 +8992,7 @@ begin
     Inc(Distance);
   end;
   if Found = 0 then
-    FindEligibleRegionTileDistance := $FFFF;
+    FindEligibleRegionTileDistance := TileDistanceNotFound;
 end;""",
             "hand-written: the perimeter probe walker (263 bytes, far retf 8, enter 0xe) - byte_match agrees on all 93 instructions, F1 = 1.00; the four parameters are Integer because every bound test is signed (jl/jg), the result is Word because the failure arm stores $FFFF, and T/U/V/I take bp-4/bp-6/bp-8/bp-0xa with Flag a Byte at bp-0xb, a 1-byte spare at bp-0xc and the for-bound temp at bp-0xe; the bound is written straight into that temp from the `for` bound expression (A2 + I, then A3 + I - 1) rather than through a source variable - declaring X2 as a local made DCC copy it into a second slot at bp-0x10 and cost enter 0x10 instead of 0xe, which is the same temp-placement question parked for 0B76; `Inc(I)` not `I := I + 1`, which DCC expands to load/inc/store and the original does not; the outer loop is `while (Flag = 0) and (I < 5)` whose back-edge jumps to the Flag test, each inner loop is a `for` whose pre-check skips to the next statement, and IsRegionTileEligible is a near Boolean function the original tests with call/or al,al/je; hand-written this round",
         ),
@@ -31647,7 +31649,7 @@ var
   XY: LongInt absolute X;
 begin
   for I := 1 to 5 do
-    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
+    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
           if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then

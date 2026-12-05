@@ -969,7 +969,8 @@ begin
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearRegionTileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+    if FindClearRegionTileDistance(10, OriginTileX, OriginTileY,
+         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
       if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
@@ -1001,7 +1002,8 @@ begin
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearType2TileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+    if FindClearType2TileDistance(10, OriginTileX, OriginTileY,
+         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
       if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end

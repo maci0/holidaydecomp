@@ -17,6 +17,7 @@ const
   FileMenuBoundsCount = 21;
 {$ENDIF}
   EndMenuBoundsOffset = FileMenuBoundsCount * 8;
+  TileDistanceNotFound = $FFFF;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
@@ -1205,7 +1206,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearRegionTileDistance := $FFFF
+    FindClearRegionTileDistance := TileDistanceNotFound
   else
   begin
     FoundRow^ := Row;
@@ -1276,7 +1277,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearType2TileDistance := $FFFF
+    FindClearType2TileDistance := TileDistanceNotFound
   else
   begin
     FoundRow^ := Row;

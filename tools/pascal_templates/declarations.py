@@ -1061,6 +1061,7 @@ type
   FileMenuBoundsCount = 21;
 {$ENDIF}
   EndMenuBoundsOffset = FileMenuBoundsCount * 8;
+  TileDistanceNotFound = $FFFF;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
