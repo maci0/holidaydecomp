@@ -153,9 +153,9 @@ procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,$C8);
- GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,$A8);
- GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,200);
+ GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,168);
+ GetMem(MAP.WindowUiState.RenovationCaptionsPtr,126);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
@@ -181,9 +181,9 @@ procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, $C8);
-  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, $A8);
-  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, $7E);
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, 200);
+  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, 168);
+  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, 126);
 end;
 
 {$F-}
@@ -380,7 +380,7 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 type
- TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then

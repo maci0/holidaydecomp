@@ -37,7 +37,7 @@ type
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
     ModeButtons: array[0..3] of UIBASE.TBitmapToggle;
-    CollapseButton: array[0..$115] of Byte;
+    CollapseButton: array[0..277] of Byte;
     Drag: TCompassDragState;
   public
     { GFX calls this receiver helper too. }
@@ -266,7 +266,7 @@ procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: 
 type
   PCompassMouseDragView = ^TCompassMouseDragView;
   TCompassMouseDragView = packed record
-    Pad: array[0..$719] of Byte;
+    Pad: array[0..1817] of Byte;
     Dragging: Byte;
     PointerOffset, ScreenCursor: TPoint;
   end;

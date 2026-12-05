@@ -57,9 +57,9 @@ end;
 procedure ShowCredits(var Window);
 type
   PCreditCaptionView = ^TCreditCaptionView;
-  TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
+  TCreditCaptionView = packed record Pad0: array[0..3327] of Byte; Caption: String; end;
 const
-  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = $3B8);
+  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = 952);
 
 var Credit:TCreditWindowStateView absolute Window;
 begin
@@ -75,7 +75,7 @@ begin
   Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, $F8, $1C4, $90, 22);
+    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, 248, 452, 144, 22);
   PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   Credit.Image.Height := 480;

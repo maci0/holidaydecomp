@@ -101,7 +101,7 @@ end;
 function GetActorClassZeroCount(Actor: Byte): LongInt;
 type
   TActorClassZeroCountView = packed record
-    Opaque: array[0..$5B] of Byte;
+    Opaque: array[0..91] of Byte;
     Counts: array[0..8] of LongInt;
   end;
 var
@@ -114,7 +114,7 @@ end;
 procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
 type
   TActorClassZeroCountView = packed record
-    Opaque: array[0..$5B] of Byte;
+    Opaque: array[0..91] of Byte;
     Counts: array[0..8] of LongInt;
   end;
 var
@@ -191,7 +191,7 @@ type
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
-    Opaque: array[0..$0F] of Byte;
+    Opaque: array[0..15] of Byte;
     LoanChargeFactor: LongInt;
   end;
 var
@@ -216,7 +216,7 @@ type
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
-    Opaque: array[0..$0F] of Byte;
+    Opaque: array[0..15] of Byte;
     LoanChargeFactor: LongInt;
   end;
 var
@@ -261,7 +261,7 @@ end;
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 type
   TLoanLimitView = packed record
-    Opaque: array[0..$0B] of Byte;
+    Opaque: array[0..11] of Byte;
     LoanLimit: LongInt;
   end;
 var
@@ -294,7 +294,7 @@ end;
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 type
   TSineDivisorView = packed record
-    Opaque: array[0..$7F] of Byte;
+    Opaque: array[0..127] of Byte;
     PrimaryDivisor: Integer;
     SecondaryDivisor: Integer;
   end;
@@ -315,15 +315,15 @@ end;
 procedure RandomizeSineWaveDivisors;
 type
   TSineDivisorView = packed record
-    Opaque: array[0..$7F] of Byte;
+    Opaque: array[0..127] of Byte;
     PrimaryDivisor: Integer;
     SecondaryDivisor: Integer;
   end;
 var
   WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin
-  WaveDivisors.PrimaryDivisor := Random($7D0) + $7D0;
-  WaveDivisors.SecondaryDivisor := Random($C8) + $12C;
+  WaveDivisors.PrimaryDivisor := Random(2000) + 2000;
+  WaveDivisors.SecondaryDivisor := Random(200) + 300;
 end;
 {$F+}
 
@@ -374,7 +374,7 @@ type
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..$CB] of Byte;
+    First, Second: array[0..203] of Byte;
     WaveValue: Byte;
   end;
   TGlobalStatisticsSlot = packed record
@@ -385,7 +385,7 @@ var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   I: Word;
 begin
-  GetMem(GlobalStatisticsSlot.State, $19B);
+  GetMem(GlobalStatisticsSlot.State, 411);
   with GlobalStatisticsSlot.State^ do
   begin
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
@@ -407,7 +407,7 @@ type
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
-  FreeMem(GlobalStatisticsSlot.Statistics, $19B);
+  FreeMem(GlobalStatisticsSlot.Statistics, 411);
 end;
 {$F+}
 
@@ -427,7 +427,7 @@ var
   ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
 begin
-  GetMem(ActorStatus, $88);
+  GetMem(ActorStatus, 136);
   with ActorStatus^ do
   begin
     for ActorIndex := 1 to 8 do
@@ -450,7 +450,7 @@ end;
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
 begin
-  FreeMem(MAP.ActorStatusPtr, $88);
+  FreeMem(MAP.ActorStatusPtr, 136);
 end;
 {$F+}
 
@@ -966,10 +966,10 @@ begin
   for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1) do
     for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1) do
     begin
-      if MAP.StructureTileKindMap^[R, C] = $0C then
+      if MAP.StructureTileKindMap^[R, C] = 12 then
       begin
         Dec(Parent^.Kind12AndFootprintCount);
-        GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
+        GFX.ApplyTileCoarseMapEffect(R, C, 12, 1);
       end;
       MAP.StructureTileKindMap^[R, C] := 31;
       GFX.ApplyTileCoarseMapEffect(R, C, 31, 0);
@@ -1002,7 +1002,7 @@ type
   PInfos = ^TInfos;
 var CoordinateWords:TPositionWords absolute Position;
 begin
- if Kind=$0C then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
+ if Kind=12 then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
  else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
@@ -1044,7 +1044,7 @@ begin
  begin
   if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
    case Kind of
-    $0C,0,21:Variant:=
+    12,0,21:Variant:=
       Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
         LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
     59:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
@@ -1088,7 +1088,7 @@ type
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TState=packed record Pad:array[0..47]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
- TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:UIBASE.TByteSet;end;
+ TKindFlags=packed record Opaque:array[0..87]of Byte;Values:UIBASE.TByteSet;end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.EconomyModelStorage;
  KindFlags:TKindFlags absolute DATEN.Data1400;
@@ -1102,7 +1102,7 @@ begin
    PlayerStorage.Data^[Owner].Values[Code]:=
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].CategoryDebitAmount);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
-  if Kind in[$6F..$7C] then
+  if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
   else if Kind in KindFlags.Values then
    PState(MAP.ActorStatusPtr)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.ActorStatusPtr)^.C[Owner]+30)));
@@ -1130,7 +1130,7 @@ begin
          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
   for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
           SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
-   if (MAP.StructureTileKindMap^[R,C]<$7F) and (MAP.TileVisualVariantMap^[R,C]=0) then
+   if (MAP.StructureTileKindMap^[R,C]<127) and (MAP.TileVisualVariantMap^[R,C]=0) then
     SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
      PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
        .FootprintWidth+R-1,
@@ -1143,7 +1143,7 @@ end;
 function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TKindSet=packed record Pad:array[0..$6D]of Byte;Values:UIBASE.TByteSet;end;
+ TKindSet=packed record Pad:array[0..109]of Byte;Values:UIBASE.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
@@ -1185,12 +1185,12 @@ begin
     end;
    end
    else if Actor=1 then
-    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>11) and
+    if (MAP.StructureTileKindMap^[R1,C1]<>255) and (MAP.StructureTileKindMap^[R1,C1]<>11) and
       (MAP.StructureTileKindMap^[R1,C1]<>52) then
      GFX.ShowTileStatusMessage(C1,R1)
     else if (MAP.TerrainBaseKindMap^[R1,
      C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
-     C1]<=$5E) and not(MAP.TerrainBaseKindMap^[R1,
+     C1]<=94) and not(MAP.TerrainBaseKindMap^[R1,
      C1] in SetKinds.Values) then
      GFX.ShowStatusMessage(31);
   Point.X:=R;Point.Y:=C;
@@ -1250,7 +1250,7 @@ end;
 procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
   case MAP.StructureTileKindMap^[TileX, TileY] of
-    26, $0A, 27, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
+    26, 10, 27, 109: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;
 {$F+}
@@ -1286,7 +1286,7 @@ var
 procedure ClearDemolitionSegmentTile(C,R:Word);
 begin
  ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+MAP.ConstructionCosts.DemolitionPerTile;
- MAP.StructureTileKindMap^[R,C]:=$FF;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
+ MAP.StructureTileKindMap^[R,C]:=255;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
    :=2;MAP.TileOwnerIdMap^[R,C]:=0;MAP.TileRatingMap^[R,C]:=0;
  ANIM.ClearInitialObjectKinds(C,R);
 end;
@@ -1328,7 +1328,7 @@ begin
        for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
         for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
         begin
-         MAP.StructureTileKindMap^[I,J]:=$FF;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
+         MAP.StructureTileKindMap^[I,J]:=255;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
            ;MAP.TileOwnerIdMap^[I,J]:=0;MAP.TileRatingMap^[I,J]:=0;
         end;
        DARSTELL.RedrawMapRect(At.X,At.Y,
@@ -1353,7 +1353,7 @@ begin
        for C0:=Y to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1 do
        begin
         ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.StructureTileKindMap^[R0,C0]
-          :=$FF;MAP.TileVisualVariantMap^[R0,C0]:=0;
+          :=255;MAP.TileVisualVariantMap^[R0,C0]:=0;
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
@@ -1401,7 +1401,7 @@ begin
       MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
       if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=55) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=58) then
       begin
-       MAP.StructureTileKindMap^[Pos.X,Pos.Y]:=$FF;
+       MAP.StructureTileKindMap^[Pos.X,Pos.Y]:=255;
        case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-55 of
         0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=59;
         1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=61;
@@ -1416,7 +1416,7 @@ begin
       ANIM.ClearInitialObjectKinds(Pos.Y,Pos.X);
      end;
    end
-   else if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$5F) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$64) then
+   else if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=95) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=100) then
    begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
     begin if Actor=1 then GFX.ShowStatusMessage(23);end
@@ -1426,12 +1426,12 @@ begin
      case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       2,4:begin
        Dec(R0);
-       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=95) and (MAP.TerrainBaseKindMap^[R0,C0]<=100) do
        begin ClearDemolitionSegmentTile(C0,R0);First:=Here;Dec(R0);end;
       end;
       3,5:begin
        Inc(C0);
-       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=95) and (MAP.TerrainBaseKindMap^[R0,C0]<=100) do
        begin ClearDemolitionSegmentTile(C0,R0);First:=Here;Inc(C0);end;
       end;
      end;
@@ -1439,13 +1439,13 @@ begin
      case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       0,4:begin
        Inc(R0);
-       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=95) and (MAP.TerrainBaseKindMap^[R0,C0]<=100) do
        begin ClearDemolitionSegmentTile(C0,R0);Inc(R0);end;
        Dec(R0);
       end;
       1,5:begin
        Dec(C0);
-       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=95) and (MAP.TerrainBaseKindMap^[R0,C0]<=100) do
        begin ClearDemolitionSegmentTile(C0,R0);Dec(C0);end;
        Inc(C0);
       end;

@@ -559,7 +559,7 @@ BAUMENU.StopMusicPlayback
     R.Filmplayer.FileName := 'ABgeld.avi';
     R.Filmplayer.FileName := 'ABleute.avi';
     R.Filmplayer.FileName := 'ABking.avi';
-    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#24#2#$C6;
+    R.Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
   end;
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
    8:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
@@ -807,10 +807,10 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    FallbackMultiplier := $7F;
+    FallbackMultiplier := 127;
     Kind := StructureKind;
     BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
-    FeeRatioScore := $50;
+    FeeRatioScore := 80;
     AuxiliaryTileCount := 0;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     ClassZeroCount := 0;
@@ -859,7 +859,7 @@ begin
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
-    FallbackMultiplier := $7F;
+    FallbackMultiplier := 127;
     Next := Head;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     AllocatedCount := 0;
@@ -896,7 +896,7 @@ var
   Head: PPlacement absolute MAP.PlacementHeadOffset;
   Node: PPlacement;
 begin
-  GetMem(Node, $0D);
+  GetMem(Node, 13);
   with Node^ do
   begin
     CellX := TileX;
@@ -1094,7 +1094,7 @@ begin
     if Head = PPlacementLinkView(Placement) then
     begin
       Head := Head^.Next;
-      FreeMem(Current, $0D);
+      FreeMem(Current, 13);
       Found := True;
       Dec(MAP.PlacementNodeCount);
     end
@@ -1114,7 +1114,7 @@ begin
       if Found then
       begin
         Prev^.Next := Current^.Next;
-        FreeMem(Current, $0D);
+        FreeMem(Current, 13);
         Dec(MAP.PlacementNodeCount);
       end;
     end;
@@ -1240,7 +1240,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, $0D);
+    FreeMem(Head, 13);
     Head := Next;
   end;
   MAP.PlacementNodeCount := 0;
@@ -1307,7 +1307,7 @@ begin
       begin
         Node := FindRegionById(Code);
         Inc(Node^.LandTileCount);
-        if MAP.StructureTileKindMap^[Y, X] = $0C then
+        if MAP.StructureTileKindMap^[Y, X] = 12 then
           Inc(Node^.Kind12AndFootprintCount);
       end;
     end;
@@ -1322,7 +1322,7 @@ var
   Node: PRegionState;
 begin
   Inc(MAP.HighestRegionId);
-  GetMem(Node, $364);
+  GetMem(Node, 868);
   Node^.Next := Head;
   Head := Node;
   with Head^ do
@@ -1393,7 +1393,7 @@ begin
   if MAP.HighestRegionId = RegionId then
   begin
     Node := Head^.Next;
-    FreeMem(Head, $364);
+    FreeMem(Head, 868);
     Head := Node;
   end
   else
@@ -1402,7 +1402,7 @@ begin
     begin
       Node := Head^.Next;
       Head^.Next := Node^.Next;
-      FreeMem(Node, $364);
+      FreeMem(Node, 868);
       Head^.RegionId := RegionId;
     end
     else
@@ -1414,7 +1414,7 @@ begin
       Prev^.Next := Head;
       Head^.Next := Next;
       Head := Held;
-      FreeMem(Node, $364);
+      FreeMem(Node, 868);
       Prev^.Next^.RegionId := RegionId;
     end;
     for I := 0 to 125 do
@@ -1435,7 +1435,7 @@ begin
   Head := nil;
   for I := 1 to MAP.HighestRegionId do
   begin
-    GetMem(Node, $364);
+    GetMem(Node, 868);
     Node^.Next := Head;
     Head := Node;
     with Head^ do
@@ -1477,7 +1477,7 @@ begin
     Next := Head^.Next;
     FreeFirstRegionChildReferences(Head^.First);
     FreeSecondRegionChildReferences(Head^.Second);
-    FreeMem(Head, $364);
+    FreeMem(Head, 868);
     Head := Next;
   end;
 end;
@@ -1625,8 +1625,8 @@ begin
   BlockRead(F, MAP.PlacementNodeCount, 2);
   for I := 1 to MAP.PlacementNodeCount do
   begin
-    GetMem(Node, $0D);
-    BlockRead(F, Node^, $0D);
+    GetMem(Node, 13);
+    BlockRead(F, Node^, 13);
     Node^.Next := Head;
     Head := Node;
   end;
@@ -1647,7 +1647,7 @@ begin
   BlockWrite(F, MAP.PlacementNodeCount, 2);
   for I := 1 to MAP.PlacementNodeCount do
   begin
-    BlockWrite(F, Current^, $0D);
+    BlockWrite(F, Current^, 13);
     Current := Current^.Next;
   end;
 end;
@@ -1667,16 +1667,16 @@ begin
   BlockRead(F, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
-    GetMem(Head, $364);
-    BlockRead(F, Head^, $364);
+    GetMem(Head, 868);
+    BlockRead(F, Head^, 868);
     ResetFirstRegionChildReferences(PPointerSlot(@Head^.First));
     ResetSecondRegionChildReferences(PPointerSlot(@Head^.Second));
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
-    GetMem(Node, $364);
-    BlockRead(F, Node^, $364);
+    GetMem(Node, 868);
+    BlockRead(F, Node^, 868);
     ResetFirstRegionChildReferences(PPointerSlot(@Node^.First));
     ResetSecondRegionChildReferences(PPointerSlot(@Node^.Second));
     Current^.Next := Node;
@@ -1700,7 +1700,7 @@ begin
   Current := Head;
   for I := 1 to MAP.HighestRegionId do
   begin
-    BlockWrite(F, Current^, $364);
+    BlockWrite(F, Current^, 868);
     Current := Current^.Next;
   end;
 end;

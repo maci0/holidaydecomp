@@ -48,7 +48,7 @@ procedure InitializeDummyCloseImage(var FormStorage);
 type
   PCloseImageSetupView = ^TCloseImageSetupView;
   TCloseImageSetupView = packed record
-    Pad: array[0..$17B] of Byte;   { 0x00 .. 0x17b }
+    Pad: array[0..379] of Byte;   { 0x00 .. 0x17b }
     Image: Pointer;                   { 0x17c .. 0x17f }
     CloseBitmap: TBitmap;                  { 0x180 .. 0x183 }
   end;
@@ -72,7 +72,7 @@ end;
 procedure ReleaseDummyCloseImage(var FormStorage);
 type
   TCloseBitmapReleaseView = packed record
-    Pad: array[0..$17F] of Byte;
+    Pad: array[0..383] of Byte;
     CloseBitmap: TObject;
   end;
   PCloseBitmapReleaseView = ^TCloseBitmapReleaseView;

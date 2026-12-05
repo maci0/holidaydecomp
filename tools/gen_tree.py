@@ -617,7 +617,7 @@ A:TAuctionStateView absolute MAP.AuctionStateStorage;
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
- TSessionPlayerFlags=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
+ TSessionPlayerFlags=packed record Pad:array[0..126]of Byte;Disabled:array[0..8]of Byte;end;
  PSessionPlayerFlags=^TSessionPlayerFlags;
 var I:Integer;
 """,
@@ -628,17 +628,17 @@ var I:Integer;
   TTimerRects = array[0..255] of TTimerRect;
   PTimerRects = ^TTimerRects;
   TTimerMoney = packed record
-    Prefix: array[0..$183] of Byte;
+    Prefix: array[0..387] of Byte;
     Image: TImage;
-    Gap: array[0..$509] of Byte;
+    Gap: array[0..1289] of Byte;
     Rects: PTimerRects;
     Busy: Byte;
   end;
   PTimerMoney = ^TTimerMoney;
   TTimerOverview = packed record
-    Prefix: array[0..$187] of Byte;
+    Prefix: array[0..391] of Byte;
     Image: TImage;
-    Gap: array[0..$81] of Byte;
+    Gap: array[0..129] of Byte;
     Rects: UEMAP2.POverviewLayoutBounds;
     Busy: Byte;
     Mode: ShortInt;
@@ -726,8 +726,8 @@ var Src, Dest: Word;
     ("TGeldmenuform", "BildimageMouseUp"): r"""type
   TFinanceGlobalLabels = array[0..5] of String; PFinanceGlobalLabels = ^TFinanceGlobalLabels;
   TRenovationCycles = packed record
-    Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
-    Tail: array[0..$15F] of Byte;
+    Pad: array[0..147] of Byte; Previous, Next: array[0..5] of Byte;
+    Tail: array[0..351] of Byte;
   end;
   TFinanceTransferAmount = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11]
     of Byte; end;
@@ -744,7 +744,7 @@ var
     ("TGeldmenuform", "MenuImageMouseDown"): 'var I: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): r"""type
   TFinanceDrag = packed record
-    Pad0: array[0..$205] of Byte;
+    Pad0: array[0..517] of Byte;
     X0, Y0, X1, Y1: Integer;
   end;
   PFinanceDrag = ^TFinanceDrag;
@@ -752,7 +752,7 @@ var
 """,
     ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""type
   TFinanceDrag = packed record
-    Pad0: array[0..$205] of Byte;
+    Pad0: array[0..517] of Byte;
     X0, Y0, X1, Y1: Integer;
   end;
   PFinanceDrag = ^TFinanceDrag;
@@ -765,7 +765,7 @@ var
 """,
     ("TFernseher", "FormKeyDown"): r"""type
   TNewsEntryView = packed record
-    Pad: array[0..$113] of Byte;
+    Pad: array[0..275] of Byte;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
@@ -812,7 +812,7 @@ end;
     ('TBaumenue', 'BaumenuebildMouseUp'): r"""""",
     ('TUebersichtsmap2', 'MapBildMouseDown'): r"""type
   TOverviewPanAnchorView = packed record
-    Prefix: array[0..$1CB] of Byte;
+    Prefix: array[0..459] of Byte;
     X, Y: Integer;
   end;
   POverviewPanAnchorView = ^TOverviewPanAnchorView;
@@ -860,7 +860,7 @@ var Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
 """,
     ('TUebersichtsmap2', 'UeberschriftbildMouseMove'): r"""type
   TOverviewHeadingDragView = packed record
-    Pad00: array[0..$1B3] of Byte;
+    Pad00: array[0..435] of Byte;
     Origin, Cursor: TPoint;
   end;
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
@@ -880,7 +880,7 @@ var Reserved: Integer;
     ('TKompassform', 'BildMouseMove'): r"""type
   PCompassMouseDragView = ^TCompassMouseDragView;
   TCompassMouseDragView = packed record
-    Pad: array[0..$719] of Byte;
+    Pad: array[0..1817] of Byte;
     Dragging: Byte;
     PointerOffset, ScreenCursor: TPoint;
   end;
@@ -1001,7 +1001,7 @@ end;""",
  case Key of
  27,32: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
 {$IFNDEF ENGLISH}
- $0D: if (DATAVAL.GameFeatureFlags[3] <> 0) and not A.Active then begin
+ 13: if (DATAVAL.GameFeatureFlags[3] <> 0) and not A.Active then begin
   A.Active := True;
 A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
@@ -1020,7 +1020,7 @@ TAuktionsform(A.Form).knopfimage.Refresh;
  end else RaiseAuctionBid(1);
 {$ENDIF}
  end;
-end else if (Shift = [ssAlt]) and (Key = $73) then begin
+end else if (Shift = [ssAlt]) and (Key = 115) then begin
  CloseAuctionWindow; ResolveAuctionWithComputerBid;
 end;""",
     ('TAuktionsform', 'leisteMouseDown'): r"""if PointInAuctionRegion(X,Y,6) then begin
@@ -1058,13 +1058,13 @@ MAP.ActiveMapToolMode := 22; end;
   40: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
    Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
-  $0D: begin
+  13: begin
    Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
    MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(C.Form).Hide;
   end;
  end;
-end else if (Shift = [ssAlt]) and (Key = $73) then begin
- Key := $FF;
+end else if (Shift = [ssAlt]) and (Key = 115) then begin
+ Key := 255;
  TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
@@ -1276,7 +1276,7 @@ end;""",
 end;""",
     ('TAuktionsform', 'Timer3Timer'): r"""  if A.Active then begin
     Inc(A.Ticks);
-    if A.Phase <> $FF then
+    if A.Phase <> 255 then
       if A.Ticks > A.Limit + 10 then begin
         if Random(20) = 1 then begin
           Inc(A.Phase);
@@ -1296,8 +1296,8 @@ end;""",
             BitBlt(A.TransferBlitDC,
               Tables.AuctionRegions[2].Left,
               Tables.AuctionRegions[2].Top,
-              $154, $41, A.PanelBitmapDC, 0, 0, SRCCOPY);
-            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, $80, 1, 1,
+              340, 65, A.PanelBitmapDC, 0, 0, SRCCOPY);
+            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, 128, 1, 1,
               Names[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
@@ -2184,75 +2184,75 @@ end;""",
   else THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;""",
     ("THauptschirm", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, $51: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+      27, 81: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
-      49, $44: ToggleModeButtonFromKeyboard(0);
-      50, 19, $50: ToggleModeButtonFromKeyboard(1);
-      51, $4F: ToggleModeButtonFromKeyboard(2);
-      52, $4E: ToggleModeButtonFromKeyboard(3);
-      53, $47: ToggleModeButtonFromKeyboard(4);
-      54, $55, $BA: ToggleModeButtonFromKeyboard(5);
-      55, $48: ToggleModeButtonFromKeyboard(6);
-      56, $53: ToggleModeButtonFromKeyboard(7);
-      57, $41: ToggleModeButtonFromKeyboard(8);
-      48, $59: ToggleModeButtonFromKeyboard(21);
-      $DB, $49: ToggleModeButtonFromKeyboard(22);
-      $70: ToggleModeButtonFromKeyboard(9);
-      $71:
+      49, 68: ToggleModeButtonFromKeyboard(0);
+      50, 19, 80: ToggleModeButtonFromKeyboard(1);
+      51, 79: ToggleModeButtonFromKeyboard(2);
+      52, 78: ToggleModeButtonFromKeyboard(3);
+      53, 71: ToggleModeButtonFromKeyboard(4);
+      54, 85, 186: ToggleModeButtonFromKeyboard(5);
+      55, 72: ToggleModeButtonFromKeyboard(6);
+      56, 83: ToggleModeButtonFromKeyboard(7);
+      57, 65: ToggleModeButtonFromKeyboard(8);
+      48, 89: ToggleModeButtonFromKeyboard(21);
+      219, 73: ToggleModeButtonFromKeyboard(22);
+      112: ToggleModeButtonFromKeyboard(9);
+      113:
 {$IFDEF ENGLISH}
         if DATEN.ScenarioStateFlags[0] <> 10 then
 {$ENDIF}
           ToggleModeButtonFromKeyboard(10);
-      $72: ToggleModeButtonFromKeyboard(11);
-      $73: ToggleModeButtonFromKeyboard(12);
-      $74: ToggleModeButtonFromKeyboard(13);
-      $75: ToggleModeButtonFromKeyboard(14);
-      $76: ToggleModeButtonFromKeyboard(15);
-      $77: ToggleModeButtonFromKeyboard(16);
-      $78: ToggleModeButtonFromKeyboard(17);
-      $79: ToggleModeButtonFromKeyboard(18);
-      $7A: ToggleModeButtonFromKeyboard(19);
-      $7B: ToggleModeButtonFromKeyboard(20);
-      35, $61: ScrollMapFromKeyboard(-2, 2);
-      40, $62: ScrollMapFromKeyboard(0, 2);
-      34, $63: ScrollMapFromKeyboard(2, 2);
-      37, $64: ScrollMapFromKeyboard(-2, 0);
-      39, $66: ScrollMapFromKeyboard(2, 0);
-      36, $67: ScrollMapFromKeyboard(-2, -2);
-      38, $68: ScrollMapFromKeyboard(0, -2);
-      33, $69: ScrollMapFromKeyboard(2, -2);
-      45, $60: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.NextFacing[DataVal.MapFacing]);
-      46, $6E: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.PreviousFacing[DataVal.MapFacing]);
+      114: ToggleModeButtonFromKeyboard(11);
+      115: ToggleModeButtonFromKeyboard(12);
+      116: ToggleModeButtonFromKeyboard(13);
+      117: ToggleModeButtonFromKeyboard(14);
+      118: ToggleModeButtonFromKeyboard(15);
+      119: ToggleModeButtonFromKeyboard(16);
+      120: ToggleModeButtonFromKeyboard(17);
+      121: ToggleModeButtonFromKeyboard(18);
+      122: ToggleModeButtonFromKeyboard(19);
+      123: ToggleModeButtonFromKeyboard(20);
+      35, 97: ScrollMapFromKeyboard(-2, 2);
+      40, 98: ScrollMapFromKeyboard(0, 2);
+      34, 99: ScrollMapFromKeyboard(2, 2);
+      37, 100: ScrollMapFromKeyboard(-2, 0);
+      39, 102: ScrollMapFromKeyboard(2, 0);
+      36, 103: ScrollMapFromKeyboard(-2, -2);
+      38, 104: ScrollMapFromKeyboard(0, -2);
+      33, 105: ScrollMapFromKeyboard(2, -2);
+      45, 96: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.NextFacing[DataVal.MapFacing]);
+      46, 110: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.PreviousFacing[DataVal.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      35, $61: ScrollMapFromKeyboard(-6, 6);
-      40, $62: ScrollMapFromKeyboard(0, 6);
-      34, $63: ScrollMapFromKeyboard(6, 6);
-      37, $64: ScrollMapFromKeyboard(-6, 0);
-      39, $66: ScrollMapFromKeyboard(6, 0);
-      36, $67: ScrollMapFromKeyboard(-6, -6);
-      38, $68: ScrollMapFromKeyboard(0, -6);
-      33, $69: ScrollMapFromKeyboard(6, -6);
+      35, 97: ScrollMapFromKeyboard(-6, 6);
+      40, 98: ScrollMapFromKeyboard(0, 6);
+      34, 99: ScrollMapFromKeyboard(6, 6);
+      37, 100: ScrollMapFromKeyboard(-6, 0);
+      39, 102: ScrollMapFromKeyboard(6, 0);
+      36, 103: ScrollMapFromKeyboard(-6, -6);
+      38, 104: ScrollMapFromKeyboard(0, -6);
+      33, 105: ScrollMapFromKeyboard(6, -6);
     end
   else if Shift = [ssAlt] then
   begin
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
     end;
   end
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
-      $47: begin
+      71: begin
         WORLDOBJ.AdjustActorBalance(1000000000, 1);
         DataVal.ScenarioStateFlags[1] := 1;
       end;
 {$IFNDEF ENGLISH}
-      $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
-      $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
+      78: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
+      77: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
 {$ENDIF}
     end;""",
     ('THauptschirm', 'HauptbildMouseDown'): r"""  if Shift = [] then PMainWindowStateView(Self)^.HasPointerShiftState := 0
@@ -2517,7 +2517,7 @@ end;""",
       Hide;
       ResumeMainAnimationTimer;
     end;
-  $0D:
+  13:
     begin
       Hide;
       PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
@@ -2779,9 +2779,9 @@ end;""",
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       CloseFinanceWindow(@PFinanceInteractionView(Self)^);
     end;""",
     ("TGeldmenuform", "MenuImageMouseDown"): r"""  if Button = mbLeft then
@@ -2915,7 +2915,7 @@ end;""",
     ("Tumenuform", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       27,32: HideMenu(@PMenuWindowState(Self)^);
-      $52: begin
+      82: begin
         TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
@@ -2969,24 +2969,24 @@ end;""",
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $BB,$6B: begin
+      187,107: begin
         TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $BD,$6D: begin
+      189,109: begin
         TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $0D: begin
+      13: begin
         TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
     end
-  else if (Shift=[ssAlt]) and (Key=$73) then
+  else if (Shift=[ssAlt]) and (Key=115) then
   begin
-    Key:=$FF;
+    Key:=255;
     HideMenu(@PMenuWindowState(Self)^);
   end;""",
     ("Tumenuform", "BildMouseDown"): r"""  PMenuWindowState(Self)^.Dragging := 0;
@@ -3420,27 +3420,27 @@ end;""",
   end;""",
     ('TUebersichtsmap2', 'FormKeyDown'): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      49, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
-      50, $71: SelectOverviewLayer(17, POverviewWindowView(Self)^);
-      51, $72: SelectOverviewLayer(18, POverviewWindowView(Self)^);
-      52, $73: SelectOverviewLayer(19, POverviewWindowView(Self)^);
-      53, $74: SelectOverviewLayer(20, POverviewWindowView(Self)^);
-      35, $61: PanOverviewFromKeyboard(-20, 20);
-      40, $62: PanOverviewFromKeyboard(0, 20);
-      34, $63: PanOverviewFromKeyboard(20, 20);
-      37, $64: PanOverviewFromKeyboard(-20, 0);
-      39, $66: PanOverviewFromKeyboard(20, 0);
-      36, $67: PanOverviewFromKeyboard(-20, -20);
-      38, $68: PanOverviewFromKeyboard(0, -20);
-      33, $69: PanOverviewFromKeyboard(20, -20);
-      $0D, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
+      49, 112: SelectOverviewLayer(16, POverviewWindowView(Self)^);
+      50, 113: SelectOverviewLayer(17, POverviewWindowView(Self)^);
+      51, 114: SelectOverviewLayer(18, POverviewWindowView(Self)^);
+      52, 115: SelectOverviewLayer(19, POverviewWindowView(Self)^);
+      53, 116: SelectOverviewLayer(20, POverviewWindowView(Self)^);
+      35, 97: PanOverviewFromKeyboard(-20, 20);
+      40, 98: PanOverviewFromKeyboard(0, 20);
+      34, 99: PanOverviewFromKeyboard(20, 20);
+      37, 100: PanOverviewFromKeyboard(-20, 0);
+      39, 102: PanOverviewFromKeyboard(20, 0);
+      36, 103: PanOverviewFromKeyboard(-20, -20);
+      38, 104: PanOverviewFromKeyboard(0, -20);
+      33, 105: PanOverviewFromKeyboard(20, -20);
+      13, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
       32: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = $73 then begin
-      Key := $FF;
+    if Key = 115 then begin
+      Key := 255;
       CloseOverviewWindow(POverviewWindowView(Self)^);
     end;""",
     ('TUebersichtsmap2', 'NSScrollBildMouseUp'): r"""  if State.ScrollDownPressed <> 0 then begin
@@ -3479,11 +3479,11 @@ end;""",
         GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
     end;""",
     ('TUebersichtsmap2', 'MenubildMouseMove'): r"""  if ssLeft in Shift then
-    if State.ActiveControl = $0D then begin
+    if State.ActiveControl = 13 then begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
       if ThumbPixelX < 0 then ThumbPixelX := 0
-      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E < ThumbPixelX then
-        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E;
+      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14 < ThumbPixelX then
+        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14;
       NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POverviewWindowView(Self)^));
       StepOverviewHorizontalScroll(NewScrollValue - Integer(State.MapScrollPixelX), POverviewWindowView(Self)^);
     end;""",
@@ -3516,7 +3516,7 @@ end;""",
     4: StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
   end;""",
     ('TBaumenue', 'FormKeyDown'): r"""  case Key of
-    $70..$7B, 49..57, 19:
+    112..123, 49..57, 19:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     39: begin
       MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.NextMode[PBuildMenuHit(Self)^.BuildMode];
@@ -3538,7 +3538,7 @@ end;""",
       DATEN.DeactivateModeAndSelectDefault(PBuildMenuHit(Self)^.MainMenuItem);
       CollapseBuildMenu;
     end;
-    $0D: CollapseBuildMenu;
+    13: CollapseBuildMenu;
     32: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;""",
     ("TUebersichtsmap2", "MapBildMouseUp"): '  if Button = mbLeft then RedrawMainMap(@MAP.MainScreenFormPtr^);',
@@ -3590,31 +3590,31 @@ end;""",
     # Self. sites sit on classes that do declare theirs (THauptschirm).
     ("TUebersichtsmap2", "MenubildMouseDown"):
         r"""  if Button <> mbLeft then Exit;
-  if HitTestOverviewControl(X, Y, $0C, POverviewWindowView(Self)^) <> 0 then
+  if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := $0C;
+    POverviewWindowView(Self)^.ActiveControl := 12;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
     StartOverviewHorizontalScroll(1, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0E, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 14, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
         SourceHandle, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := $0E;
+    POverviewWindowView(Self)^.ActiveControl := 14;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
     StartOverviewHorizontalScroll(4, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0D, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 13, POverviewWindowView(Self)^) <> 0 then
   begin
     if X < GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) then
     begin
@@ -3632,7 +3632,7 @@ end;""",
     begin
       POverviewWindowView(Self)^.HorizontalThumbGrabX := X - GetOverviewHorizontalThumbX(POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      POverviewWindowView(Self)^.ActiveControl := $0D;
+      POverviewWindowView(Self)^.ActiveControl := 13;
     end;
   end
   else if HitTestOverviewControl(X, Y, 16, POverviewWindowView(Self)^) <> 0 then
@@ -3731,22 +3731,22 @@ end;""",
           Hide;
           SCHIRM.ResumeMainAnimationTimer;
         end;
-      $0D:
+      13:
         begin
           PFileMenuControlView(Self)^.NameInput.Focused := 1;
           PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)
             ^.RestoreBackground(PMenuImageView(Self)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
           PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
         end;
-      $4C: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-      $53: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
-      $51:
+      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      81:
         begin
           Hide;
           TForm(MAP.EndFormPtr).Show;
         end;
-      $44: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
-      $4E: DATEN.ReturnToStartMenu;
+      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
+      78: DATEN.ReturnToStartMenu;
       38:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
@@ -3765,9 +3765,9 @@ end;""",
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
-  else if (Shift = [ssAlt]) and (Key = $73) then
+  else if (Shift = [ssAlt]) and (Key = 115) then
   begin
-    Key := $FF;
+    Key := 255;
     Hide;
     SCHIRM.ResumeMainAnimationTimer;
   end;
@@ -3783,21 +3783,21 @@ end;""",
           Hide;
           SCHIRM.ResumeMainAnimationTimer;
         end;
-      $0D:
+      13:
         begin
           PFileMenuControlView(Self)^.NameInput.Focused := 1;
           PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)
             ^.RestoreBackground(PMenuImageView(Self)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
           PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
         end;
-      $4C: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-      $53: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
-      $51:
+      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      81:
         begin
           Hide;
           TForm(MAP.EndFormPtr).Show;
         end;
-      $4E: DATEN.ReturnToStartMenu;
+      78: DATEN.ReturnToStartMenu;
       38:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
@@ -3816,9 +3816,9 @@ end;""",
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
-  else if (Shift = [ssAlt]) and (Key = $73) then
+  else if (Shift = [ssAlt]) and (Key = 115) then
   begin
-    Key := $FF;
+    Key := 255;
     Hide;
     SCHIRM.ResumeMainAnimationTimer;
   end;
@@ -4142,12 +4142,12 @@ end;""",
       then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ENDIF}""",
-    ("TDateimenue", "EditierfensterKeyDown"): r"""  if Key = $0D then begin
+    ("TDateimenue", "EditierfensterKeyDown"): r"""  if Key = 13 then begin
     if MAP.FileMenuState.NameEntryAction = 1 then
       ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^)
     else if MAP.FileMenuState.NameEntryAction = 0 then
       LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-    Key := $FF;
+    Key := 255;
   end;""",
     ("TPauseform", "FormKeyDown"): '  ClosePauseWindow(@PByteValue(Self)^);',
     ("TPauseform", "FormClose"): "  Action := caFree;",
@@ -4250,15 +4250,15 @@ end;""",
     end;
   end
   else if Shift = [ssAlt] then
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       CloseNewsMonitor;
     end;""",
     ("TStartform", "SprachButtonClick"): "",
     ("TStartform", "FormKeyDown"): r"""begin
-  if (Shift = [ssAlt]) and (Key = $73) then begin
-    Key := $00FF;
+  if (Shift = [ssAlt]) and (Key = 115) then begin
+    Key := 255;
     GFX.ReleaseGameResources;
     Application.Terminate;
   end
@@ -4424,10 +4424,10 @@ end;""",
   end;""",
     ("TOptionenform", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, $0D: CloseButton.Activate;
+      27, 13: CloseButton.Activate;
       32: CreditsButton.Activate;
-      $54: ScoresButton.Activate;
-      $4D: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
+      84: ScoresButton.Activate;
+      77: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
       49: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
       50: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
       51: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
@@ -4435,13 +4435,13 @@ end;""",
       53: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
       54: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
       55: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
-      $61: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
-      $62: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
-      $63: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
-      $64: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
-      $65: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
-      $66: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
-      $67: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
+      97: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
+      98: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
+      99: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
+      100: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
+      101: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
+      102: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
+      103: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
       37: begin
         MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
         MidiVolumeSlider.Activate;
@@ -4452,30 +4452,30 @@ end;""",
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
       end;
-      $47: UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
-      $53: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
-      $70: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
-      $71: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
-      $72: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
-      $73: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
-      $74: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
-      $75: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
-      $76: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
-      $78: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
-      $79: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
-      $7A: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
-      $7B: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
-      $BD, $6D: begin
+      71: UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
+      83: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
+      112: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
+      113: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
+      114: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
+      115: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
+      116: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
+      117: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
+      118: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
+      120: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
+      121: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
+      122: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
+      123: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
+      189, 109: begin
         GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
         GameSpeedSlider.Activate;
         GameSpeedSlider.Draw(Pointer(bild));
       end;
-      $BB, $6B: begin
+      187, 107: begin
         GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
         GameSpeedSlider.Activate;
         GameSpeedSlider.Draw(Pointer(bild));
       end;
-      $4B: UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
+      75: UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of
@@ -4504,8 +4504,8 @@ end;""",
         NewsVolumeSlider.Activate;
         NewsVolumeSlider.Draw(Pointer(bild));
       end;
-      $73: begin
-        Key := $00FF;
+      115: begin
+        Key := 255;
         CloseButton.Activate;
       end;
     end;
@@ -4590,14 +4590,14 @@ end;""",
   else if (RawShift = 0) or (RawShift = 1) then
   begin
     case Key of
-      $0D, 27: HideInfoBox(@PInfoBoxState(Self)^);
+      13, 27: HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end
   else if RawShift = 2 then
   begin
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end;
@@ -4885,7 +4885,7 @@ def class_block(
             decls.extend(("  private",
                           "    Bitmaps: array[0..8] of Graphics.TBitmap;",
                           '    ModeButtons: array[0..3] of UIBASE.TBitmapToggle;',
-                          "    CollapseButton: array[0..$115] of Byte;",
+                          "    CollapseButton: array[0..277] of Byte;",
                           "    Drag: TCompassDragState;",
                           "  public",
                           "    { GFX calls this receiver helper too. }",
@@ -4894,7 +4894,7 @@ def class_block(
         elif cls == "TLadenForm":
             decls.extend(("  private",
                           '    Selector: TLoaderMapList;',
-                          "    UpButton, DownButton, LoadButton, CancelButton: array[0..$115] of Byte;",
+                          "    UpButton, DownButton, LoadButton, CancelButton: array[0..277] of Byte;",
                           "    BackgroundBitmap: Graphics.TBitmap;",
                           "  public",
                           "    { START calls this receiver helper too. }",
@@ -5335,7 +5335,7 @@ const
   ThumbImageSlot = 4;
   TrackImageSlot = 5;
   ListSelectShift = $08;
-  ListActivateShift = $48;
+  ListActivateShift = 72;
 """
     if name == "SABOTAGE":
         impl_uses += r"""
@@ -6363,7 +6363,7 @@ def main() -> int:
             for support in ("WinProcs", "DataVal"):
                 if support not in sibling:
                     sibling.append(support)
-        # ABRECHNE 062C uses the individually checked scalar flag at $72.
+        # ABRECHNE 062C uses the individually checked scalar flag at 114.
         if index == 1 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # DARSTELL coordinate backing awaits the logical iterated-data owner.

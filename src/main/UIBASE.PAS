@@ -271,7 +271,7 @@ const
   ThumbImageSlot = 4;
   TrackImageSlot = 5;
   ListSelectShift = $08;
-  ListActivateShift = $48;
+  ListActivateShift = 72;
 
 function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin
@@ -703,7 +703,7 @@ type
     Top, Left, Width, Height: SmallInt;
     Enabled: Byte;
     VmtOffset: Word;
-    TextLabelFields: array[0..$103] of Byte;
+    TextLabelFields: array[0..259] of Byte;
     Selected: Byte;
     NormalBitmap, SelectedBitmap: POwnedBitmapReference;
   end;
@@ -1161,26 +1161,26 @@ begin
   begin
     Handled := True;
     case Key of
-      $41..$5A:
+      65..90:
         if 0 in Shift then InsertTextInputCharacter(ShortInt(Key),InputStorage)
-        else InsertTextInputCharacter(ShortInt(Key-$41+$61),InputStorage);
-      $DE:
+        else InsertTextInputCharacter(ShortInt(Key-65+97),InputStorage);
+      222:
         if 0 in Shift then InsertTextInputCharacter(-60,InputStorage) else InsertTextInputCharacter(-28,InputStorage);
-      $C0:
+      192:
         if 0 in Shift then InsertTextInputCharacter(-42,InputStorage) else InsertTextInputCharacter(-10,InputStorage);
-      $BA:
+      186:
         if 0 in Shift then InsertTextInputCharacter(-36,InputStorage) else InsertTextInputCharacter(-4,InputStorage);
-      $DB:
+      219:
         if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
       48..57,32: InsertTextInputCharacter(ShortInt(Key),InputStorage);
-      $60..$69: InsertTextInputCharacter(ShortInt(Key+48-$60),InputStorage);
+      96..105: InsertTextInputCharacter(ShortInt(Key+48-96),InputStorage);
       8: if Input.Cursor > 0 then begin Delete(Input.Text,Input.Cursor,1); Dec(Input.Cursor) end;
       36: Input.Cursor := 0;
       35: Input.Cursor := Length(Input.Text);
       46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
       37: if Input.Cursor > 0 then Dec(Input.Cursor);
       39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
-      $0D: begin Input.Activate; Input.Focused := 0 end;
+      13: begin Input.Activate; Input.Focused := 0 end;
       else Handled := False;
     end;
     if Handled then begin Input.RestoreBackground(Image,Background); Input.Draw(Image) end;

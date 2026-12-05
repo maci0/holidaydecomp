@@ -26,7 +26,7 @@ var
   MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
 begin
   MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MidiVolumePercent * $028F + (MidiVolumePercent * $028F) * $10000;
+  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) * $10000;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -37,7 +37,7 @@ end;
 procedure UpdateMidiPlayback;
 type
   TMidiPlaylistNamesView = packed record
-    Prefix: array[0..$1D5] of Byte;
+    Prefix: array[0..469] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
 var
@@ -98,7 +98,7 @@ end;
 procedure StartMusicPlayback;
 type
   TMidiPlaylistNamesView = packed record
-    Prefix: array[0..$1D5] of Byte;
+    Prefix: array[0..469] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
 var

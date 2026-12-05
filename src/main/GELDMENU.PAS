@@ -228,16 +228,16 @@ type
     UnknownPrefix: array[0..8] of Byte; VmtOffset: Word; Text: String; UnknownTail: array[0..3] of Byte;
   end;
   TFinanceCaptionWindowView = packed record
-    Pad0: array[0..$17F] of Byte; Image: TImage;
-    Pad184: array[0..$8E] of Byte; FinanceBackground: Graphics.TBitmap;
-    Pad217: array[0..$36B] of Byte; Caption: TFinanceValueCaption;
+    Pad0: array[0..383] of Byte; Image: TImage;
+    Pad184: array[0..142] of Byte; FinanceBackground: Graphics.TBitmap;
+    Pad217: array[0..875] of Byte; Caption: TFinanceValueCaption;
   end;
   PFinanceCaptionWindowView = ^TFinanceCaptionWindowView;
   TFinanceValueLabels = array[0..5] of String;
   PFinanceValueLabels = ^TFinanceValueLabels;
 const
-  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceValueCaption) = $10F);
-  FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = $692);
+  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceValueCaption) = 271);
+  FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = 1682);
 begin
   DATEN.EndingFinanceColorState[2] := Selected;
   PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
@@ -354,8 +354,8 @@ procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; 
 type
   TFinanceGlobalLabels = array[0..5] of String; PFinanceGlobalLabels = ^TFinanceGlobalLabels;
   TRenovationCycles = packed record
-    Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
-    Tail: array[0..$15F] of Byte;
+    Pad: array[0..147] of Byte; Previous, Next: array[0..5] of Byte;
+    Tail: array[0..351] of Byte;
   end;
   TFinanceTransferAmount = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11]
     of Byte; end;
@@ -492,7 +492,7 @@ procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMou
   X, Y: Integer);
 type
   TFinanceDrag = packed record
-    Pad0: array[0..$205] of Byte;
+    Pad0: array[0..517] of Byte;
     X0, Y0, X1, Y1: Integer;
   end;
   PFinanceDrag = ^TFinanceDrag;
@@ -527,7 +527,7 @@ end;
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
   TFinanceDrag = packed record
-    Pad0: array[0..$205] of Byte;
+    Pad0: array[0..517] of Byte;
     X0, Y0, X1, Y1: Integer;
   end;
   PFinanceDrag = ^TFinanceDrag;
@@ -638,7 +638,7 @@ end;
 { ADDRESS: MAIN 0x000e0b76 }
 function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
 begin
-  if (ItemIndex >= 17) and (ItemIndex <= $75) then
+  if (ItemIndex >= 17) and (ItemIndex <= 117) then
     Result := Window^.Image
   else if (ItemIndex >= 8) and (ItemIndex <= 16) then
     Result := Window^.MenuImage
@@ -732,7 +732,7 @@ begin
   case ItemIndex of
     23: DrawFinanceText(32, 9, Window.ItemLabels^.TakeLoanLabel, Window);
     24: DrawFinanceText(33, 9, Window.ItemLabels^.RepayLoanLabel, Window);
-    $0F: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
+    15: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
 
@@ -864,7 +864,7 @@ type
   TFinanceGraphLabels = array[0..5] of String; PFinanceGraphLabels = ^TFinanceGraphLabels;
 const
   HistorySampleCapacity = 120;
-  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = $F0A);
+  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var
   Scale, Origin, Span, Bottom, Top: Double;
@@ -893,25 +893,25 @@ begin
                 Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin),
                 PFinanceWindowStateView(@Window)^);
         end;
-        DrawFinanceText($74, 2, GFX.GetEarlierCalendarMonthName(120, PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText(116, 2, GFX.GetEarlierCalendarMonthName(120, PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
           GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PFinanceItemTableView(@Window)^);
-        DrawFinanceText($75, 0, GFX.GetCalendarMonthName(PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText(117, 0, GFX.GetCalendarMonthName(PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
           GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PFinanceItemTableView(@Window)^);
         case Window.ViewMode of
           2, 3:
           begin
-            DrawFinanceText($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
+            DrawFinanceText(113, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
               PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-            DrawFinanceText($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
+            DrawFinanceText(114, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
               PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-            DrawFinanceText($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
+            DrawFinanceText(115, 2, GFX.FormatScaledInteger(MinValue) + '_' +
               PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
           end;
           4, 5:
           begin
-            DrawFinanceText($71, 0, IntToStr(MaxValue), PFinanceItemTableView(@Window)^);
-            DrawFinanceText($72, 0, IntToStr((MaxValue + MinValue) div 2), PFinanceItemTableView(@Window)^);
-            DrawFinanceText($73, 0, IntToStr(MinValue), PFinanceItemTableView(@Window)^);
+            DrawFinanceText(113, 0, IntToStr(MaxValue), PFinanceItemTableView(@Window)^);
+            DrawFinanceText(114, 0, IntToStr((MaxValue + MinValue) div 2), PFinanceItemTableView(@Window)^);
+            DrawFinanceText(115, 0, IntToStr(MinValue), PFinanceItemTableView(@Window)^);
           end;
         end;
       end;
@@ -952,19 +952,19 @@ end;
 procedure RefreshFinanceValueCaptions(var Window: TFinanceInteractionView);
 type
   TFinanceValueControlsView = packed record
-    Pad0: array[0..$17F] of Byte; Image: TImage;
+    Pad0: array[0..383] of Byte; Image: TImage;
     Pad184: array[0..3] of Byte; Mode: Byte;
-    Pad189: array[0..$89] of Byte; BackgroundBitmap: Graphics.TBitmap;
-    Pad217: array[0..$14D] of Byte;
+    Pad189: array[0..137] of Byte; BackgroundBitmap: Graphics.TBitmap;
+    Pad217: array[0..333] of Byte;
     PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
     Pad692: array[0..4] of Byte; ValueToggle: TFinanceValueToggle;
   end;
   TFinanceLabelPrefix = array[0..5] of String;
   PFinanceLabelPrefix = ^TFinanceLabelPrefix;
 const
-  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = $10F);
-  ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = $118);
-  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceValueControlsView) = $7AF);
+  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
+  ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280);
+  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceValueControlsView) = 1967);
 var Finance: TFinanceValueControlsView absolute Window;
 begin
   case Finance.Mode of
@@ -1020,18 +1020,18 @@ procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
 type
   PFinanceSelectionPaint = ^TFinanceSelectionPaint;
   TFinanceSelectionPaint = packed record
-    Pad0: array[0..$183] of Byte;
+    Pad0: array[0..387] of Byte;
     MenuImage: TImage;
     Mode: ShortInt;
-    Pad189: array[0..$9D] of Byte;
+    Pad189: array[0..157] of Byte;
     Bitmap227: Graphics.TBitmap;
     Pad22B: array[0..35] of Byte;
     Dispatch: OPTIONEN.TControlDispatchView;
-    Pad25A: array[0..$437] of Byte;
+    Pad25A: array[0..1079] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
 const
-  PaintViewSize14 = 1 div Ord(SizeOf(TFinanceSelectionPaint) = $696);
+  PaintViewSize14 = 1 div Ord(SizeOf(TFinanceSelectionPaint) = 1686);
 var Src, Dst: Word; N: ShortInt;
 begin
   RestoreFinanceItemBackground(8, PFinanceItemTableView(@PFinanceSelectionPaint(@Window)^));
@@ -1065,7 +1065,7 @@ type
   PFinancePlayerCounters = ^TFinancePlayerCounters;
 const
   HistorySampleCapacity = 120;
-  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = $F0A);
+  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var ActorIndex: Byte;
 begin
@@ -1175,8 +1175,8 @@ type
 const
   FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
   ModeViewSize14 = 1 div Ord(SizeOf(TFinanceRenovationModeView) = 128);
-  AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = $A8);
-  RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = $7E);
+  AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = 168);
+  RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = 126);
 var
   ItemIndex: ShortInt;
   Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
@@ -1220,7 +1220,7 @@ type
   PFinanceShortLabels = ^TFinanceShortLabels;
 const
   MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceMenuLabels) = $1900);
-  ShortLabelsSize14 = 1 div Ord(SizeOf(TFinanceShortLabels) = $43D);
+  ShortLabelsSize14 = 1 div Ord(SizeOf(TFinanceShortLabels) = 1085);
 var
   ItemIndex: ShortInt;
 begin
@@ -1256,7 +1256,7 @@ begin
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
-      DrawFinanceText($70, 1, PFinanceShortLabels(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
+      DrawFinanceText(112, 1, PFinanceShortLabels(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
         PFinanceItemTableView(@Window)^);
   end;
 end;
@@ -1337,7 +1337,7 @@ type
   PFinancePathString = ^String;
   TFinanceMenuTextLines = array[28..52] of String;
   PFinanceMenuTextLines = ^TFinanceMenuTextLines;
-  TFinanceBoundsWords = array[0..$75, 0..3] of Word;
+  TFinanceBoundsWords = array[0..117, 0..3] of Word;
   PFinanceBoundsWords = ^TFinanceBoundsWords;
 var
   ItemIndex, CoordinateIndex: ShortInt;
@@ -1358,7 +1358,7 @@ begin
   Close(InputFile);
   Assign(InputFile, MAP.GameDataDirectory + 'Geldmenu.dat');
   Reset(InputFile);
-  for ItemIndex := 0 to $75 do
+  for ItemIndex := 0 to 117 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);
     for CoordinateIndex := 0 to 3 do
@@ -1376,14 +1376,14 @@ type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
 const
-  FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
+  FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
   Finance:TFinanceWindowStateView absolute Window;
 begin
   Finance.ViewMode := 0;
-  GetMem(Finance.ItemBounds, $3B0);
+  GetMem(Finance.ItemBounds, 944);
   GetMem(Finance.WindowLabels, $1900);
-  GetMem(Finance.ShortLabel, $100);
+  GetMem(Finance.ShortLabel, 256);
   GetMem(Finance.HistoryGraphs, $3C28);
   for GraphIndex := 2 to 5 do
     case GraphIndex of
@@ -1452,7 +1452,7 @@ begin
   PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
     PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
-    9, 8, 5, $70, 32);
+    9, 8, 5, 112, 32);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
   Finance.Bitmaps[11].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
@@ -1460,7 +1460,7 @@ begin
   PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
-    0, 9, $F2, $7C, $82, 18);
+    0, 9, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
     0, 9, 10, 124, 200, 18);
@@ -1498,9 +1498,9 @@ procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
-  FreeMem(Window.ShortLabel, $100);
+  FreeMem(Window.ShortLabel, 256);
   FreeMem(Window.WindowLabels, $1900);
-  FreeMem(Window.ItemBounds, $3B0);
+  FreeMem(Window.ItemBounds, 944);
   FreeMem(Window.HistoryGraphs, $3C28);
   Window.Bitmaps[0].Free;
   Window.Bitmaps[1].Free;
@@ -1540,9 +1540,9 @@ begin
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       CloseFinanceWindow(@PFinanceInteractionView(Self)^);
     end;
 end;
@@ -1552,7 +1552,7 @@ procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowSt
 begin
   {$I-}
   BlockWrite(Stream, Window.ViewMode, 1);
-  BlockWrite(Stream, Window.AccountValues, $74);
+  BlockWrite(Stream, Window.AccountValues, 116);
   BlockWrite(Stream, Window.PressedButton, 1);
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
@@ -1567,7 +1567,7 @@ procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowSta
 begin
   {$I-}
   BlockRead(Stream, Window.ViewMode, 1);
-  BlockRead(Stream, Window.AccountValues, $74);
+  BlockRead(Stream, Window.AccountValues, 116);
   BlockRead(Stream, Window.PressedButton, 1);
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);

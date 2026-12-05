@@ -77,18 +77,18 @@ end;
 procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, $3F18);
-  GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
-  GetMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
-  GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
-  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
-  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
-  GetMem(MAP.BuildingPricesPtr, $7F0);
-  GetMem(MAP.BuildingAttributesPtr, $9EC);
+  GetMem(MAP.TileRenderDefinitionsPtr, 2032);
+  GetMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
+  GetMem(MAP.GroundNumberTablePtr, 380);
+  GetMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
+  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
+  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
+  GetMem(MAP.BuildingPricesPtr, 2032);
+  GetMem(MAP.BuildingAttributesPtr, 2540);
   GetMem(MAP.StatusMessagesPtr, $1F00);
   GetMem(MAP.BuildingShortNamesPtr, $7F00);
   GetMem(MAP.BuildingLongNamesPtr, $7F00);
-  GetMem(MAP.BuildingCategoryNamesPtr, $800);
+  GetMem(MAP.BuildingCategoryNamesPtr, 2048);
 end;
 {$F+}
 
@@ -122,17 +122,17 @@ end;
 procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, $3F18);
-  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
-  FreeMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
-  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
-  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
-  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, 2032);
+  FreeMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
+  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, 380);
+  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
+  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
+  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
-  FreeMem(MAP.BuildingCategoryNamesPtr, $800);
-  FreeMem(MAP.BuildingPricesPtr, $7F0);
-  FreeMem(MAP.BuildingAttributesPtr, $9EC);
+  FreeMem(MAP.BuildingCategoryNamesPtr, 2048);
+  FreeMem(MAP.BuildingPricesPtr, 2032);
+  FreeMem(MAP.BuildingAttributesPtr, 2540);
   FreeMem(MAP.StatusMessagesPtr, $1F00);
 end;
 {$F+}
@@ -354,7 +354,7 @@ begin
   LoadGameBitmaps;
   WASNUN.UpdateProgressPercent(50, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
-  WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(100, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;
 
 procedure ReleaseGameSession;

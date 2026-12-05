@@ -339,10 +339,10 @@ function GetOwnershipReliefAtlasY;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
     GetOwnershipReliefAtlasY := 24
-  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
     GetOwnershipReliefAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
@@ -374,10 +374,10 @@ function GetOwnershipSlopeAtlasY;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
     GetOwnershipSlopeAtlasY := 24
-  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
     GetOwnershipSlopeAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipSlopeAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
@@ -398,7 +398,7 @@ end;
 { ADDRESS: MAIN 0x001707df }
 function GetTerrainReliefAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
     GetTerrainReliefAtlasY := 26
   else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
           ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
@@ -410,7 +410,7 @@ end;
 { ADDRESS: MAIN 0x001708a8 }
 function GetTerrainSlopeAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
     GetTerrainSlopeAtlasX := 48
   else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
           ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
@@ -422,7 +422,7 @@ end;
 { ADDRESS: MAIN 0x00170934 }
 function GetTerrainSlopeAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
     GetTerrainSlopeAtlasY := 26
   else
     GetTerrainSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
@@ -442,13 +442,13 @@ end;
 { ADDRESS: MAIN 0x00170a0a }
 function GetStructureReliefAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
   begin
     GetStructureReliefAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
   begin
     GetStructureReliefAtlasY := 26;
     Exit;
@@ -483,13 +483,13 @@ end;
 { ADDRESS: MAIN 0x00170c10 }
 function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
   begin
     GetStructureSlopeAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
   begin
     GetStructureSlopeAtlasY := 26;
     Exit;
@@ -510,7 +510,7 @@ end;
 { ADDRESS: MAIN 0x00170d28 }
 function GetCoarseValuesAtlasY;
 begin
-  GetCoarseValuesAtlasY := 36 - (Integer(GFX.GetCoarseMapValue(Integer(CellX), Integer(CellY))) * 36) div $FF;
+  GetCoarseValuesAtlasY := 36 - (Integer(GFX.GetCoarseMapValue(Integer(CellX), Integer(CellY))) * 36) div 255;
 end;
 
 { ADDRESS: MAIN 0x00170d53 }
@@ -537,7 +537,7 @@ end;
 { ADDRESS: MAIN 0x00170dd2 }
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 begin
-  if StructureTileKindMap^[CellX, CellY] = $0C then
+  if StructureTileKindMap^[CellX, CellY] = 12 then
   begin
     GetStructureClassesAtlasY := 30;
     Exit;
@@ -551,13 +551,13 @@ begin
   end
   else
   begin
-    if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-       ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
+    if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
+       ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
     begin
       GetStructureClassesAtlasY := 34;
       Exit;
     end;
-    if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
       GetStructureClassesAtlasY := 32
     else
       GetStructureClassesAtlasY := 36;
@@ -1251,9 +1251,9 @@ end;
 procedure EraseOverviewHorizontalThumb;
 begin
   if Window.LayoutIndex = 0 then
-    RestoreOverviewControlBitmap(Window.MenuImage, $0D, Window.LargeMenuBitmap, Window)
+    RestoreOverviewControlBitmap(Window.MenuImage, 13, Window.LargeMenuBitmap, Window)
   else
-    RestoreOverviewControlBitmap(Window.MenuImage, $0D, Window.SmallMenuBitmap, Window);
+    RestoreOverviewControlBitmap(Window.MenuImage, 13, Window.SmallMenuBitmap, Window);
 end;
 
 { ADDRESS: MAIN 0x00172869 }
@@ -1304,31 +1304,31 @@ procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButt
 var SourceHandle, DestinationHandle: Word;
 begin
   if Button <> mbLeft then Exit;
-  if HitTestOverviewControl(X, Y, $0C, POverviewWindowView(Self)^) <> 0 then
+  if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := $0C;
+    POverviewWindowView(Self)^.ActiveControl := 12;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
     StartOverviewHorizontalScroll(1, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0E, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 14, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
         SourceHandle, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := $0E;
+    POverviewWindowView(Self)^.ActiveControl := 14;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
     StartOverviewHorizontalScroll(4, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0D, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 13, POverviewWindowView(Self)^) <> 0 then
   begin
     if X < GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) then
     begin
@@ -1346,7 +1346,7 @@ begin
     begin
       POverviewWindowView(Self)^.HorizontalThumbGrabX := X - GetOverviewHorizontalThumbX(POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      POverviewWindowView(Self)^.ActiveControl := $0D;
+      POverviewWindowView(Self)^.ActiveControl := 13;
     end;
   end
   else if HitTestOverviewControl(X, Y, 16, POverviewWindowView(Self)^) <> 0 then
@@ -1404,11 +1404,11 @@ var
   Pad6: Integer;
 begin
   if ssLeft in Shift then
-    if State.ActiveControl = $0D then begin
+    if State.ActiveControl = 13 then begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
       if ThumbPixelX < 0 then ThumbPixelX := 0
-      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E < ThumbPixelX then
-        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E;
+      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14 < ThumbPixelX then
+        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14;
       NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POverviewWindowView(Self)^));
       StepOverviewHorizontalScroll(NewScrollValue - Integer(State.MapScrollPixelX), POverviewWindowView(Self)^);
     end;
@@ -1594,7 +1594,7 @@ end;
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   TOverviewPanAnchorView = packed record
-    Prefix: array[0..$1CB] of Byte;
+    Prefix: array[0..459] of Byte;
     X, Y: Integer;
   end;
   POverviewPanAnchorView = ^TOverviewPanAnchorView;
@@ -1730,7 +1730,7 @@ end;
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
   TOverviewHeadingDragView = packed record
-    Pad00: array[0..$1B3] of Byte;
+    Pad00: array[0..435] of Byte;
     Origin, Cursor: TPoint;
   end;
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
@@ -1793,7 +1793,7 @@ procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);
 type
   { shortcut: prefix through the referenced caption; expand after bank extent verification. }
   TOverviewCloseCaptionView = packed record
-    Pad00: array[0..$CFF] of Byte;
+    Pad00: array[0..3327] of Byte;
     Text: string[255];
   end;
   POverviewCloseCaptionView = ^TOverviewCloseCaptionView;
@@ -1848,13 +1848,13 @@ procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
 begin
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-    Window.MapImageWidth div 2, $3EA -
+    Window.MapImageWidth div 2, 1002 -
     Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - Window.MapImageHeight div 2,
-    $1F6 - Window.MapImageHeight), 0);
-  InitializeOverviewVerticalScroll(0, $1F6 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
-  InitializeOverviewHorizontalScroll(0, $3EA - Window.MapImageWidth, Window.MapScrollPixelX, Window);
+    502 - Window.MapImageHeight), 0);
+  InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
+  InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   SelectOverviewLayer(10, Window);
   TControl(@Window).BringToFront;
   SyncOverviewScrollThumbs(Window);
@@ -1956,8 +1956,8 @@ begin
   Window.LargeVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uebigns.BMP');
   Window.SmallVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uesmans.BMP');
   GetMem(Window.PressedLayerAtlasBounds, 48);
-  GetMem(Window.LayoutControlBounds, $160);
-  GetMem(Window.HeadingCaption, $100);
+  GetMem(Window.LayoutControlBounds, 352);
+  GetMem(Window.HeadingCaption, 256);
   LoadOverviewCaptionsAndBounds(Window);
   Window.MapImageWidth := 0;
   Window.MapImageHeight := 0;
@@ -1969,7 +1969,7 @@ begin
   Window.ScrollUpPressed := 0;
   Window.ScrollDownPressed := 0;
   Window.ReliefEnabled := 1;
-  Window.SelectedLayerControl := $0A;
+  Window.SelectedLayerControl := 10;
   Window.ActiveControl := 0;
   Window.LayerIndex := 5;
   LayoutOverviewControls(Window);
@@ -1979,12 +1979,12 @@ begin
   TForm(@Window).Left := 0;
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-    Window.MapImageWidth div 2, $3EA - Window.MapImageWidth), 0);
+    Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 -
-    Window.MapImageHeight div 2, $1F6 - Window.MapImageHeight), 0);
-  InitializeOverviewVerticalScroll(0, $1F6 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
-  InitializeOverviewHorizontalScroll(0, $3EA - Window.MapImageWidth, Window.MapScrollPixelX, Window);
+    Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
+  InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
+  InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   TForm(@Window).Show;
 end;
 
@@ -2009,7 +2009,7 @@ begin
   Window.SmallVerticalScrollBitmap.Free;
   FreeMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
   FreeMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
-  FreeMem(Window.HeadingCaption, $100);
+  FreeMem(Window.HeadingCaption, 256);
 end;
 
 { ADDRESS: MAIN 0x00174c95 }
@@ -2026,27 +2026,27 @@ end;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      49, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
-      50, $71: SelectOverviewLayer(17, POverviewWindowView(Self)^);
-      51, $72: SelectOverviewLayer(18, POverviewWindowView(Self)^);
-      52, $73: SelectOverviewLayer(19, POverviewWindowView(Self)^);
-      53, $74: SelectOverviewLayer(20, POverviewWindowView(Self)^);
-      35, $61: PanOverviewFromKeyboard(-20, 20);
-      40, $62: PanOverviewFromKeyboard(0, 20);
-      34, $63: PanOverviewFromKeyboard(20, 20);
-      37, $64: PanOverviewFromKeyboard(-20, 0);
-      39, $66: PanOverviewFromKeyboard(20, 0);
-      36, $67: PanOverviewFromKeyboard(-20, -20);
-      38, $68: PanOverviewFromKeyboard(0, -20);
-      33, $69: PanOverviewFromKeyboard(20, -20);
-      $0D, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
+      49, 112: SelectOverviewLayer(16, POverviewWindowView(Self)^);
+      50, 113: SelectOverviewLayer(17, POverviewWindowView(Self)^);
+      51, 114: SelectOverviewLayer(18, POverviewWindowView(Self)^);
+      52, 115: SelectOverviewLayer(19, POverviewWindowView(Self)^);
+      53, 116: SelectOverviewLayer(20, POverviewWindowView(Self)^);
+      35, 97: PanOverviewFromKeyboard(-20, 20);
+      40, 98: PanOverviewFromKeyboard(0, 20);
+      34, 99: PanOverviewFromKeyboard(20, 20);
+      37, 100: PanOverviewFromKeyboard(-20, 0);
+      39, 102: PanOverviewFromKeyboard(20, 0);
+      36, 103: PanOverviewFromKeyboard(-20, -20);
+      38, 104: PanOverviewFromKeyboard(0, -20);
+      33, 105: PanOverviewFromKeyboard(20, -20);
+      13, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
       32: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = $73 then begin
-      Key := $FF;
+    if Key = 115 then begin
+      Key := 255;
       CloseOverviewWindow(POverviewWindowView(Self)^);
     end;
 end;

@@ -155,13 +155,13 @@ SOUND.DeactivateWaveMixer
     Other.SetFocus;
     TV.Panel1.Left := 9;
     TV.Panel1.Top := 25;
-    TV.Panel1.Width := $14C;
+    TV.Panel1.Width := 332;
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
     TV.MediaPlayer1.Open;
     TV.MediaPlayer1.Play;
     App.ProcessMessages;
-    TV.Panel1.Height := $100;
+    TV.Panel1.Height := 256;
     Main.AnimationsTimer.Enabled := SavedTimer;
   end;
 end;
@@ -369,7 +369,7 @@ type
   TMonitorMediaNames = array[0..89] of TMonitorMediaName;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
-  TMonitorMarkerPos = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
+  TMonitorMarkerPos = packed record Pad: array[0..89] of Byte; X, Y: Integer; end;
   PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -385,20 +385,20 @@ begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 54, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 54, 72, 125, 125, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, 32, 32, MarkerHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, 38, $87, 0, 1, Queue^[Index].DateText);
-  GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, $D6, $131, 0, 1, FormatNewsMessage(Index));
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, 214, 305, 0, 1, FormatNewsMessage(Index));
   TV.tvimage.Refresh;
 end;
 {$F+}
@@ -625,7 +625,7 @@ type
   PIntegerValue = ^Integer;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
-  TMonitorLabelBounds = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
+  TMonitorLabelBounds = packed record Pad: array[0..129] of Byte; Left, Top, Right, Bottom: Integer; end;
   TMonitorLabelText = string[30];
   PMonitorLabelText = ^TMonitorLabelText;
 var
@@ -667,24 +667,24 @@ DATEN.ActivateModeButton
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
-          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, $46);
+          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);
         end;
       TV.Left := 0;
     end;
-    TV.ClientWidth := $160;
-    TV.ClientHeight := $14F;
+    TV.ClientWidth := 352;
+    TV.ClientHeight := 335;
     TV.tvimage.Top := 16;
     TV.tvimage.Left := 0;
-    TV.tvleiimage.Width := $160;
+    TV.tvleiimage.Width := 352;
     TV.tvleiimage.Height := 16;
     TV.tvleiimage.Top := 0;
     TV.tvleiimage.Left := 0;
-    TV.tvimage.Width := $160;
-    TV.tvimage.Height := $13F;
+    TV.tvimage.Width := 352;
+    TV.tvimage.Height := 319;
     DrawNewsEntry(Index);
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
@@ -789,7 +789,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
-      32, 32, MarkerHandle, $48, 0, SRCCOPY);
+      32, 32, MarkerHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -815,7 +815,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
-      32, 32, MarkerHandle, $6C, 0, SRCCOPY);
+      32, 32, MarkerHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -831,7 +831,7 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsEntryView = packed record Pad: array[0..$113] of Byte; EventX, EventY, PreviousViewportX, PreviousViewportY: Word; end;
+  TNewsEntryView = packed record Pad: array[0..275] of Byte; EventX, EventY, PreviousViewportX, PreviousViewportY: Word; end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
@@ -981,7 +981,7 @@ procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
   TMonitorLabelBounds = packed record
-    Pad: array[0..$81] of Byte;
+    Pad: array[0..129] of Byte;
     Left, Top, Right, Bottom: Integer;
   end;
   TMonitorLabelText = string[30];
@@ -996,12 +996,12 @@ begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5) then
     MAP.NewsMonitorCloseRequested := 1;
   if Region = 6 then
-    TV.ClientHeight := $14F;
+    TV.ClientHeight := 335;
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
@@ -1067,29 +1067,29 @@ SOUND.ApplyNewsVolume
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
           if Random(20) = 1 then
-            WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16,
+            WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16,
               SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then
@@ -1171,7 +1171,7 @@ begin
       Templates[J]^[I] := Line;
     end;
   Close(F);
-  GetMem(MAP.NewsMediaNamesPtr, $DB6);
+  GetMem(MAP.NewsMediaNamesPtr, 3510);
   GetMem(MAP.NewsQueuePtr, $1CD8);
   Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
@@ -1208,8 +1208,8 @@ begin
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
     PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
   end;
-  MAP.NewsWindowTop := (ScreenHeight - $14E) div 2;
-  MAP.NewsWindowLeft := (ScreenWidth - $160) div 2;
+  MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
+  MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;
   MAP.NewsQueueEmptyFlag := 1;
   MAP.NewsMonitorInputReady := 1;
   MAP.NewsMonitorCloseRequested := 0;
@@ -1233,7 +1233,7 @@ var
 begin
   for I := 0 to 2 do
     FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
-  FreeMem(MAP.NewsMediaNamesPtr, $DB6);
+  FreeMem(MAP.NewsMediaNamesPtr, 3510);
   FreeMem(MAP.NewsQueuePtr, $1CD8);
   FreeMem(MAP.NewsTitleTextPtr, 31);
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
@@ -1284,7 +1284,7 @@ end;
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
   TNewsEntryView = packed record
-    Pad: array[0..$113] of Byte;
+    Pad: array[0..275] of Byte;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
@@ -1393,9 +1393,9 @@ SOUND.PlaySoundEffect
     end;
   end
   else if Shift = [ssAlt] then
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       CloseNewsMonitor;
     end;
 end;
@@ -1667,9 +1667,9 @@ end;
 procedure SaveTerrainMapToFile(FileName: string);
 {$I-}
 type
-  TMonitorMapHeader = packed array[0..$FF] of Byte;
+  TMonitorMapHeader = packed array[0..255] of Byte;
   TMonitorMapHeaders = packed record
-    Pad2E00: array[0..$1D5] of Byte;
+    Pad2E00: array[0..469] of Byte;
     BeforeMap, AfterMap: TMonitorMapHeader;
   end;
 var

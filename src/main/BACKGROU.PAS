@@ -65,27 +65,27 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 { ADDRESS: ENGLISH 0x000201d5 }
 procedure RemoveScenario11BuildingChoices;
 begin
-  RemoveBuildMenuChoice($6F, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(111, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(113, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(121, BuildMenuFormPtr^);
 end;
 {$ENDIF}
 { ADDRESS: ENGLISH 0x00020201 }
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
-  RemoveBuildMenuChoice($6F, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(111, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(113, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(121, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(126, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(60, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(30, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(29, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($7D, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(125, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(35, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($6C, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($6E, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(108, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(110, BuildMenuFormPtr^);
 end;
 {$F+}
 
@@ -135,7 +135,7 @@ type
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
- TSessionPlayerFlags=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
+ TSessionPlayerFlags=packed record Pad:array[0..126]of Byte;Disabled:array[0..8]of Byte;end;
  PSessionPlayerFlags=^TSessionPlayerFlags;
 var I:Integer;
 begin

@@ -50,7 +50,7 @@ begin
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
+      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * $10000;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -62,7 +62,7 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
+      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * $10000;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -185,7 +185,7 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
-    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;

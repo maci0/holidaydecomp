@@ -412,9 +412,9 @@ Temp:string;
 K:Integer;
 TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
-GetMem(R.SabotageHeadingText,$100);
-GetMem(R.SabotageCancelButtonText,$100);
-GetMem(R.SabotageApplyButtonText,$100);
+GetMem(R.SabotageHeadingText,256);
+GetMem(R.SabotageCancelButtonText,256);
+GetMem(R.SabotageApplyButtonText,256);
 GetMem(Items,$13C2);
 GetMem(C.DetailLabels,42);
 Assign(F,PShortString(@MAP.AuktionTxt)^ + 'sabotage.txt');
@@ -447,9 +447,9 @@ procedure FreeSabotageData;
 var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
- FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
- FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
- FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,$100);
+ FreeMem(SabotageCaptionPointers.SabotageHeadingText,256);
+ FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,256);
+ FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,256);
  FreeMem(MAP.SabotageActionsPtr,$13C2);
  FreeMem(SabotageWindowState.DetailLabels,42);
 end;
@@ -484,7 +484,7 @@ MAP.ActiveMapToolMode := 22; end;
   40: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
    Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
-  $0D: begin
+  13: begin
    Malbuttonunpressed(6); Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -495,8 +495,8 @@ SOUND.PlaySoundEffect
    MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(C.Form).Hide;
   end;
  end;
-end else if (Shift = [ssAlt]) and (Key = $73) then begin
- Key := $FF;
+end else if (Shift = [ssAlt]) and (Key = 115) then begin
+ Key := 255;
  TSabowin(C.Form).Hide;
 
 {$IFDEF ENGLISH}

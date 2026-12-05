@@ -699,7 +699,7 @@ end;
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 type
   TInfoBoxDescriptor = packed record
-    Pad0: array[0..$17F] of Byte;
+    Pad0: array[0..383] of Byte;
     PreferRegionSelection: Byte;
     Pad181: array[0..31] of Byte;
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
@@ -777,7 +777,7 @@ type
   TModeGroupMasks = array[0..0, 0..7] of Byte;
   PModeGroupMasks = ^TModeGroupMasks;
   TInfoBoxVisibilityView = packed record
-    Pad0: array[0..$180] of Byte;
+    Pad0: array[0..384] of Byte;
     TextRowMasks: PModeTextRowMasks;
     Pad185: array[0..30] of Byte;
     DisplayMode: ShortInt;
@@ -826,8 +826,8 @@ begin
   Info.StoredHeight := Info.StoredHeight + 2;
   DestDC := Info.Image.Canvas.Handle;
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-  WinProcs.BitBlt(DestDC, Info.StoredWidth - 3, 0, 4, Info.StoredHeight, SourceDC, $11B, 0, SRCCOPY);
-  WinProcs.BitBlt(DestDC, 0, Info.StoredHeight - 3, Info.StoredWidth - 1, 4, SourceDC, 0, $CB, SRCCOPY);
+  WinProcs.BitBlt(DestDC, Info.StoredWidth - 3, 0, 4, Info.StoredHeight, SourceDC, 283, 0, SRCCOPY);
+  WinProcs.BitBlt(DestDC, 0, Info.StoredHeight - 3, Info.StoredWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
   Info.Image.Refresh;
 end;
 
@@ -898,7 +898,7 @@ procedure InitializeInfoBox(var Window);
 type
   TInfoBoxBitmapDirectory = string[247];
 const
-  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = $1E7);
+  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = 487);
 var
   Info: TInfoBoxState absolute Window;
 begin
@@ -945,7 +945,7 @@ procedure FreeInfoBoxResources(Window: TForm);
 type
   PInfoBoxResourceView = ^TInfoBoxResourceView;
   TInfoBoxResourceView = packed record
-    Pad0: array[0..$180] of Byte;
+    Pad0: array[0..384] of Byte;
     Buffers: array[0..6] of Pointer;
     Pad19D: array[0..32] of Byte;
     Bitmaps: array[0..8] of Graphics.TBitmap;
@@ -1006,7 +1006,7 @@ type
       1: (Lo, Hi: Word);
   end;
   TInfoBoxActionView = packed record
-    Pad0: array[0..$1A0] of Byte;
+    Pad0: array[0..416] of Byte;
     Kind: Byte;
     Pad1A2: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
@@ -1019,7 +1019,7 @@ type
   TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
   TInfoBoxGate = packed record
-    Pad0: array[0..$1DF] of Byte;
+    Pad0: array[0..479] of Byte;
     Pending: LongInt;
   end;
   PInfoBoxGate = ^TInfoBoxGate;
@@ -1149,14 +1149,14 @@ begin
   else if (RawShift = 0) or (RawShift = 1) then
   begin
     case Key of
-      $0D, 27: HideInfoBox(@PInfoBoxState(Self)^);
+      13, 27: HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end
   else if RawShift = 2 then
   begin
-    if Key = $73 then
+    if Key = 115 then
     begin
-      Key := $FF;
+      Key := 255;
       HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end;

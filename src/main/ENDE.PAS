@@ -71,7 +71,7 @@ end;
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..379] of Byte;
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -101,7 +101,7 @@ end;
 procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..379] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -123,7 +123,7 @@ end;
 procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..379] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -160,7 +160,7 @@ end;
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..379] of Byte;
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -345,7 +345,7 @@ end;
 procedure DrawEndMenuCaptions(Window: Pointer);
 type
   TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..379] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -429,7 +429,7 @@ begin
       Hide;
       ResumeMainAnimationTimer;
     end;
-  $0D:
+  13:
     begin
       Hide;
       PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
@@ -485,9 +485,9 @@ type
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
-  GetMem(UnresolvedBuffer, $4C8);
-  GetMem(ContextHints, $43D);
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  GetMem(UnresolvedBuffer, 1224);
+  GetMem(ContextHints, 1085);
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -496,10 +496,10 @@ end;
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
 begin
-  FreeMem(UnresolvedBuffer, $4C8);
+  FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
-  FreeMem(ContextHints, $43D);
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  FreeMem(ContextHints, 1085);
 end;
 
 { ADDRESS: MAIN 0x00043f47 }

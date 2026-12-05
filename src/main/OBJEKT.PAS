@@ -34,17 +34,17 @@ uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 function ResolveAdjacentKind88To107Heading(ActorIndex: Word): Word;
 begin
   with PActorStates(Slots)^[ActorIndex] do
-    if (ReadBoundedStructureTileKind(TileX + 1, TileY) >= $58) and (ReadBoundedStructureTileKind(TileX + 1, TileY) <=
-    $6B) then
+    if (ReadBoundedStructureTileKind(TileX + 1, TileY) >= 88) and (ReadBoundedStructureTileKind(TileX + 1, TileY) <=
+    107) then
       ResolveAdjacentKind88To107Heading := 2
-    else if (ReadBoundedStructureTileKind(TileX - 1, TileY) >= $58) and (ReadBoundedStructureTileKind(TileX - 1,
-    TileY) <= $6B) then
+    else if (ReadBoundedStructureTileKind(TileX - 1, TileY) >= 88) and (ReadBoundedStructureTileKind(TileX - 1,
+    TileY) <= 107) then
       ResolveAdjacentKind88To107Heading := 2
-    else if (ReadBoundedStructureTileKind(TileX, TileY - 1) >= $58) and (ReadBoundedStructureTileKind(TileX, TileY -
-    1) <= $6B) then
+    else if (ReadBoundedStructureTileKind(TileX, TileY - 1) >= 88) and (ReadBoundedStructureTileKind(TileX, TileY -
+    1) <= 107) then
       ResolveAdjacentKind88To107Heading := 0
-    else if (ReadBoundedStructureTileKind(TileX, TileY + 1) >= $58) and (ReadBoundedStructureTileKind(TileX, TileY +
-    1) <= $6B) then
+    else if (ReadBoundedStructureTileKind(TileX, TileY + 1) >= 88) and (ReadBoundedStructureTileKind(TileX, TileY +
+    1) <= 107) then
       ResolveAdjacentKind88To107Heading := 0
     else
       RemoveActorSlot(ActorIndex);
@@ -58,7 +58,7 @@ const
 type
   TPackedTilePoint = packed record TileX, TileY: Word; end;
   TMapCornerCoordinateView = packed record
-    Prefix: array[0..$E3] of Byte;
+    Prefix: array[0..227] of Byte;
     Corners: array[0..LastCornerIndex, 0..1] of Word;
   end;
   TPackedMapCorners = array[0..LastCornerIndex] of LongInt;
@@ -92,7 +92,7 @@ end;
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
   if (ReadBoundedTerrainBaseKind(TileX, TileY) = 2) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
-     (ReadBoundedActorTileState(0, TileY, TileX) = $FF) and (ReadBoundedStructureTileKind(TileX, TileY) = $FF) then
+     (ReadBoundedActorTileState(0, TileY, TileX) = 255) and (ReadBoundedStructureTileKind(TileX, TileY) = 255) then
     IsActorNavigationTileClear := True
   else
     IsActorNavigationTileClear := False;
@@ -103,7 +103,7 @@ end;
 function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
 type
   TActorOctantStepView = packed record
-    Prefix: array[0..$5F] of Byte;
+    Prefix: array[0..95] of Byte;
     Steps: array[0..7, 0..1] of Integer;
   end;
 var
@@ -115,7 +115,7 @@ begin
     Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
     X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
     if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
-       (ReadBoundedStructureTileKind(Y, X) = $FF) and (ReadBoundedActorTileState(0, X, Y) = $FF) then
+       (ReadBoundedStructureTileKind(Y, X) = 255) and (ReadBoundedActorTileState(0, X, Y) = 255) then
       IsActorDirectionBlocked := 0
     else
       IsActorDirectionBlocked := 1;
@@ -133,7 +133,7 @@ end;
 function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 type
   TActorOctantStepView = packed record
-    Prefix: array[0..$5F] of Byte;
+    Prefix: array[0..95] of Byte;
     Steps: array[0..7, 0..1] of Integer;
   end;
 var
@@ -145,7 +145,7 @@ begin
     Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
     X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
     if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
-       (ReadBoundedStructureTileKind(Y, X) = $FF) then
+       (ReadBoundedStructureTileKind(Y, X) = 255) then
       IsActorDirectionTerrainBlocked := 0
     else
       IsActorDirectionTerrainBlocked := 1;
@@ -163,7 +163,7 @@ end;
 function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 type
   TActorOctantStepView = packed record
-    Prefix: array[0..$5F] of Byte;
+    Prefix: array[0..95] of Byte;
     Steps: array[0..7, 0..1] of Integer;
   end;
 var
@@ -220,7 +220,7 @@ end;
 { ADDRESS: MAIN 0x001304ca }
 function IsOutsideInnerMapBounds(UnusedInput, TileX, TileY: Integer): Boolean;
 begin
-  if (TileX > 0) and (TileX < $FA) and (TileY > 0) and (TileY < $FA) then
+  if (TileX > 0) and (TileX < 250) and (TileY > 0) and (TileY < 250) then
     IsOutsideInnerMapBounds := False
   else
     IsOutsideInnerMapBounds := True;
@@ -238,11 +238,11 @@ type
   end;
   PLongIntValue = ^LongInt;
   TActorOctantStepView = packed record
-    Prefix: array[0..$5F] of Byte;
+    Prefix: array[0..95] of Byte;
     Steps: array[0..7, 0..1] of Integer;
   end;
   TActorDetourDirectionOrderView = packed record
-    Prefix: array[0..$73] of Byte;
+    Prefix: array[0..115] of Byte;
     Rows: array[0..7, 0..5] of Integer;
   end;
 var
@@ -664,23 +664,23 @@ type
   TWideActorMotionTable = array[0..7, 0..30, 0..2] of Integer;
   PWideActorMotionTable = ^TWideActorMotionTable;
   TActorSpriteCycleView = packed record
-    Prefix: array[0..$1B1] of Byte;
+    Prefix: array[0..433] of Byte;
     SpriteOffsets: array[0..61] of Word;
   end;
   TActorDirectionStepView = packed record
-    Prefix: array[0..$5F] of Byte;
+    Prefix: array[0..95] of Byte;
     Steps: array[0..7, 0..1] of Integer;
   end;
   TActorProbeRotationView = packed record
-    Prefix: array[0..$D3] of Byte;
+    Prefix: array[0..211] of Byte;
     Steps: array[0..3, 0..1] of Integer;
   end;
   TActorRouteDirectionView = packed record
-    Prefix: array[0..$191] of Byte;
+    Prefix: array[0..401] of Byte;
     DirectionByRoute: array[0..15] of Byte;
   end;
   TActorMotionTimings = packed record
-    Prefix: array[0..$63] of Byte;
+    Prefix: array[0..99] of Byte;
     Values: array[0..7] of Integer;
   end;
   TActorMotionCounts = packed record
@@ -688,7 +688,7 @@ type
     Values: array[0..15, 0..1] of Integer;
   end;
   TActorFacingSpriteBaseView = packed record
-    Prefix: array[0..$1BF] of Byte;
+    Prefix: array[0..447] of Byte;
     BaseByFacingAndKind: array[0..3, 53..58] of Integer;
   end;
 var

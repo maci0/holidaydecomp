@@ -150,7 +150,7 @@ type
   end;
   PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
   TPlacementRegion = packed record
-    Pad0: array[0..$ED] of Byte;
+    Pad0: array[0..237] of Byte;
     Available: LongInt;
   end;
   PPlacementRegion = ^TPlacementRegion;
@@ -232,17 +232,17 @@ begin
         Location := Position;
         Used := 1;
         case Code of
-          $6F:
+          111:
             begin
               Kind := 0;
               Delay := 60;
             end;
-          $71, $72, $73, $74:
+          113, 114, 115, 116:
             begin
               Kind := 1;
               Delay := 60;
             end;
-          $79, $7A:
+          121, 122:
             begin
               Kind := 2;
               Delay := 30;
@@ -258,12 +258,12 @@ procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 var
   I, J: Byte;
 begin
-  for I := 0 to $FA do
-    for J := 0 to $FA do
+  for I := 0 to 250 do
+    for J := 0 to 250 do
       if MAP.TileOwnerIdMap^[I, J] = OldOwner then
         MAP.TileOwnerIdMap^[I, J] := NewOwner;
   SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
-  UEMAP2.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.OverviewMapFormPtr)^);
+  UEMAP2.RefreshOverviewChangedArea(1, 1, 249, 249, @PChar(MAP.OverviewMapFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
@@ -303,7 +303,7 @@ begin
           OverviewMapFormPtr)^);
     end;
   end
-  else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> $FF then
+  else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
     for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
       StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
@@ -334,7 +334,7 @@ begin
       begin
         AddBuildMenuChoice(Code, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
         case Code of
-          $60, $64, $68:
+          96, 100, 104:
             begin
               AddBuildingToMatchingChoices(Code);
               AddBuildingToMatchingChoices(Code + 1);
@@ -423,7 +423,7 @@ begin
       (Slots^[I].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(I);
-      PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
+      PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := 255;
     end;
 end;
 
@@ -443,13 +443,13 @@ begin
         (TileOwnerIdMap^[I, J] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
-        if (PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF) then
+        if (PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255) then
           for K := 47 to Integer(ActorSlotHighWater) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
-              PrimaryActorTileStateMap^[I, J] := $FF;
-              SecondaryActorTileStateMap^[I, J] := $FF;
+              PrimaryActorTileStateMap^[I, J] := 255;
+              SecondaryActorTileStateMap^[I, J] := 255;
             end;
       end;
   DATEN.GameFeatureFlags[1] := SavedFlag;
@@ -476,13 +476,13 @@ begin
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
-          ((PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF)) then
+          ((PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255)) then
           for K := 47 to Integer(ActorSlotHighWater) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
-              PrimaryActorTileStateMap^[I, J] := $FF;
-              SecondaryActorTileStateMap^[I, J] := $FF;
+              PrimaryActorTileStateMap^[I, J] := 255;
+              SecondaryActorTileStateMap^[I, J] := 255;
             end;
       end;
 end;
@@ -644,7 +644,7 @@ begin
   if not (Kind in TerrainLikeStructureKinds) then
     for J := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
       for I := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
-        SpawnActorAtPosition(MAP.PLongIntValue(@J)^, $DB);
+        SpawnActorAtPosition(MAP.PLongIntValue(@J)^, 219);
 end;
 {$F+}
 
@@ -866,10 +866,10 @@ begin
     1: MONITOR.QueueNewsMessage(29, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     2: MONITOR.QueueNewsMessage(62, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     4: MONITOR.QueueNewsMessage(63, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    5: MONITOR.QueueNewsMessage($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    5: MONITOR.QueueNewsMessage(64, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     6: MONITOR.QueueNewsMessage(30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     7: MONITOR.QueueNewsMessage(31, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    8: MONITOR.QueueNewsMessage($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    8: MONITOR.QueueNewsMessage(65, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}
@@ -879,7 +879,7 @@ end;
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 type
   TPlacementAmount = packed record
-    Pad0: array[0..$221] of Byte;
+    Pad0: array[0..545] of Byte;
     Amount: LongInt;
     Tail: array[0..11] of Byte;
   end;
@@ -938,7 +938,7 @@ end;
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
   TPlacementRequestCost = packed record
-    Pad0: array[0..$221] of Byte;
+    Pad0: array[0..545] of Byte;
     Amount: LongInt;
     Allowed: array[0..5] of Word;
   end;
@@ -1076,7 +1076,7 @@ begin
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
+      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * $10000;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -1089,7 +1089,7 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
+      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * $10000;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -1217,7 +1217,7 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
-    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;

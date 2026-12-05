@@ -56,7 +56,7 @@ uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
 procedure DrawActiveModeButton(Index: ShortInt);
 type
   PBitmapReference=^Pointer;
-  TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
+  TMainModeImageView=packed record Prefix:array[0..383]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
   MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
@@ -71,7 +71,7 @@ procedure DrawInactiveModeButtons(Index: ShortInt);
 const AllModeButtons=23;
 type
   PBitmapReference=^Pointer;
-  TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
+  TMainModeImageView=packed record Prefix:array[0..383]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
   if Index=AllModeButtons then
@@ -94,7 +94,7 @@ end;
 procedure ScrollMapView(X,Y:Integer);
 type
   TScrollMapFormView=packed record
-    Pad0:array[0..$183]of Byte;
+    Pad0:array[0..387]of Byte;
     Image:TImage;
   end;
   PScrollMapFormView=^TScrollMapFormView;
@@ -296,7 +296,7 @@ begin
   case Tile.Kind of
     11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
     52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
-    0, 21, $0c, 31, 36: RotateTileKindAndFrame := Frame;
+    0, 21, 12, 31, 36: RotateTileKindAndFrame := Frame;
   else
     begin
     RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
@@ -309,112 +309,112 @@ begin
     case MapFacing of
       2, 1:
         case Tile.Kind of
-          40: Tile.Kind := $51;
-          44: Tile.Kind := $53;
-          48: Tile.Kind := $55;
+          40: Tile.Kind := 81;
+          44: Tile.Kind := 83;
+          48: Tile.Kind := 85;
         end;
     end;
     case MapFacing of
       2, 3:
         case Tile.Kind of
-          41: Tile.Kind := $52;
-          45: Tile.Kind := $54;
-          49: Tile.Kind := $56;
+          41: Tile.Kind := 82;
+          45: Tile.Kind := 84;
+          49: Tile.Kind := 86;
         end;
     end;
     case MapFacing of
       2:
       case Tile.Kind of
-      $58: Tile.Kind := $5a;
-      $59: Tile.Kind := $5b;
-      $5a: Tile.Kind := $58;
-      $5b: Tile.Kind := $59;
-      $5c: Tile.Kind := $5e;
-      $5d: Tile.Kind := $5f;
-      $5e: Tile.Kind := $5c;
-      $5f: Tile.Kind := $5d;
-      $60: Tile.Kind := $62;
-      $61: Tile.Kind := $63;
-      $62: Tile.Kind := $60;
-      $63: Tile.Kind := $61;
-      $64: Tile.Kind := $66;
-      $65: Tile.Kind := $67;
-      $66: Tile.Kind := $64;
-      $67: Tile.Kind := $65;
-      $68: Tile.Kind := $6a;
-      $69: Tile.Kind := $6b;
-      $6a: Tile.Kind := $68;
-      $6b: Tile.Kind := $69;
-      $71: Tile.Kind := $73;
-      $72: Tile.Kind := $74;
-      $73: Tile.Kind := $71;
-      $74: Tile.Kind := $72;
-      $75: Tile.Kind := $77;
-      $76: Tile.Kind := $78;
-      $77: Tile.Kind := $75;
-      $78: Tile.Kind := $76;
+      88: Tile.Kind := 90;
+      89: Tile.Kind := 91;
+      90: Tile.Kind := 88;
+      91: Tile.Kind := 89;
+      92: Tile.Kind := 94;
+      93: Tile.Kind := 95;
+      94: Tile.Kind := 92;
+      95: Tile.Kind := 93;
+      96: Tile.Kind := 98;
+      97: Tile.Kind := 99;
+      98: Tile.Kind := 96;
+      99: Tile.Kind := 97;
+      100: Tile.Kind := 102;
+      101: Tile.Kind := 103;
+      102: Tile.Kind := 100;
+      103: Tile.Kind := 101;
+      104: Tile.Kind := 106;
+      105: Tile.Kind := 107;
+      106: Tile.Kind := 104;
+      107: Tile.Kind := 105;
+      113: Tile.Kind := 115;
+      114: Tile.Kind := 116;
+      115: Tile.Kind := 113;
+      116: Tile.Kind := 114;
+      117: Tile.Kind := 119;
+      118: Tile.Kind := 120;
+      119: Tile.Kind := 117;
+      120: Tile.Kind := 118;
       end;
       3:
       case Tile.Kind of
-      $58: Tile.Kind := $5b;
-      $59: Tile.Kind := $58;
-      $5a: Tile.Kind := $59;
-      $5b: Tile.Kind := $5a;
-      $5c: Tile.Kind := $5f;
-      $5d: Tile.Kind := $5c;
-      $5e: Tile.Kind := $5d;
-      $5f: Tile.Kind := $5e;
-      $60: Tile.Kind := $63;
-      $61: Tile.Kind := $60;
-      $62: Tile.Kind := $61;
-      $63: Tile.Kind := $62;
-      $64: Tile.Kind := $67;
-      $65: Tile.Kind := $64;
-      $66: Tile.Kind := $65;
-      $67: Tile.Kind := $66;
-      $68: Tile.Kind := $6b;
-      $69: Tile.Kind := $68;
-      $6a: Tile.Kind := $69;
-      $6b: Tile.Kind := $6a;
-      $71: Tile.Kind := $74;
-      $72: Tile.Kind := $71;
-      $73: Tile.Kind := $72;
-      $74: Tile.Kind := $73;
-      $75: Tile.Kind := $78;
-      $76: Tile.Kind := $75;
-      $77: Tile.Kind := $76;
-      $78: Tile.Kind := $77;
+      88: Tile.Kind := 91;
+      89: Tile.Kind := 88;
+      90: Tile.Kind := 89;
+      91: Tile.Kind := 90;
+      92: Tile.Kind := 95;
+      93: Tile.Kind := 92;
+      94: Tile.Kind := 93;
+      95: Tile.Kind := 94;
+      96: Tile.Kind := 99;
+      97: Tile.Kind := 96;
+      98: Tile.Kind := 97;
+      99: Tile.Kind := 98;
+      100: Tile.Kind := 103;
+      101: Tile.Kind := 100;
+      102: Tile.Kind := 101;
+      103: Tile.Kind := 102;
+      104: Tile.Kind := 107;
+      105: Tile.Kind := 104;
+      106: Tile.Kind := 105;
+      107: Tile.Kind := 106;
+      113: Tile.Kind := 116;
+      114: Tile.Kind := 113;
+      115: Tile.Kind := 114;
+      116: Tile.Kind := 115;
+      117: Tile.Kind := 120;
+      118: Tile.Kind := 117;
+      119: Tile.Kind := 118;
+      120: Tile.Kind := 119;
       end;
       1:
       case Tile.Kind of
-      $58: Tile.Kind := $59;
-      $59: Tile.Kind := $5a;
-      $5a: Tile.Kind := $5b;
-      $5b: Tile.Kind := $58;
-      $5c: Tile.Kind := $5d;
-      $5d: Tile.Kind := $5e;
-      $5e: Tile.Kind := $5f;
-      $5f: Tile.Kind := $5c;
-      $60: Tile.Kind := $61;
-      $61: Tile.Kind := $62;
-      $62: Tile.Kind := $63;
-      $63: Tile.Kind := $60;
-      $64: Tile.Kind := $65;
-      $65: Tile.Kind := $66;
-      $66: Tile.Kind := $67;
-      $67: Tile.Kind := $64;
-      $68: Tile.Kind := $69;
-      $69: Tile.Kind := $6a;
-      $6a: Tile.Kind := $6b;
-      $6b: Tile.Kind := $68;
-      $71: Tile.Kind := $72;
-      $72: Tile.Kind := $73;
-      $73: Tile.Kind := $74;
-      $74: Tile.Kind := $71;
-      $75: Tile.Kind := $76;
-      $76: Tile.Kind := $77;
-      $77: Tile.Kind := $78;
-      $78: Tile.Kind := $75;
+      88: Tile.Kind := 89;
+      89: Tile.Kind := 90;
+      90: Tile.Kind := 91;
+      91: Tile.Kind := 88;
+      92: Tile.Kind := 93;
+      93: Tile.Kind := 94;
+      94: Tile.Kind := 95;
+      95: Tile.Kind := 92;
+      96: Tile.Kind := 97;
+      97: Tile.Kind := 98;
+      98: Tile.Kind := 99;
+      99: Tile.Kind := 96;
+      100: Tile.Kind := 101;
+      101: Tile.Kind := 102;
+      102: Tile.Kind := 103;
+      103: Tile.Kind := 100;
+      104: Tile.Kind := 105;
+      105: Tile.Kind := 106;
+      106: Tile.Kind := 107;
+      107: Tile.Kind := 104;
+      113: Tile.Kind := 114;
+      114: Tile.Kind := 115;
+      115: Tile.Kind := 116;
+      116: Tile.Kind := 113;
+      117: Tile.Kind := 118;
+      118: Tile.Kind := 119;
+      119: Tile.Kind := 120;
+      120: Tile.Kind := 117;
       end;
     end;
     end;
@@ -485,7 +485,7 @@ type
   TRenderDamageRects=array[1..3,0..10]of TRenderRects;
   PRenderDamageRects=^TRenderDamageRects;
   TRenderFixed=packed record
-    Pad0:array[0..$289]of Byte;
+    Pad0:array[0..649]of Byte;
     X,Y:Integer;
   end;
   PRenderFixed=^TRenderFixed;
@@ -519,7 +519,7 @@ type
     Height:Integer;
   end;
   TRenderImage=packed record
-    Pad0:array[0..$183]of Byte;
+    Pad0:array[0..387]of Byte;
     Image:TImage;
   end;
   PRenderImage=^TRenderImage;

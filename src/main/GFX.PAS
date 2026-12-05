@@ -248,7 +248,7 @@ constructor TCalendarState.Initialize;
 type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
-  GetMem(MonthNames, $C0);
+  GetMem(MonthNames, 192);
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
@@ -262,7 +262,7 @@ begin
   Close(F);
   Day := 1;
   Month := 1;
-  Year := $7CC;
+  Year := 1996;
 end;
 {$I+}
 
@@ -310,7 +310,7 @@ end;
 { ADDRESS: MAIN 0x00060263 }
 function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
 begin
-  if (Calendar.Year - $7CC) * 12 + Calendar.Month > MonthsBefore then
+  if (Calendar.Year - 1996) * 12 + Calendar.Month > MonthsBefore then
     GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]
   else
     GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
@@ -319,7 +319,7 @@ end;
 { ADDRESS: MAIN 0x000602ef }
 function FormatEarlierCalendarYear;
 begin
-  FormatEarlierCalendarYear := IntToStr(MaxInt32($7CC, Calendar.Year - YearsBefore));
+  FormatEarlierCalendarYear := IntToStr(MaxInt32(1996, Calendar.Year - YearsBefore));
 end;
 
 { ADDRESS: MAIN 0x0006032c }
@@ -402,8 +402,8 @@ begin
   ResultCode := 0;
   if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[
     BuildingKind].Width +
-    OriginColumn - 1 > $FA)
-     or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > $FA) then
+    OriginColumn - 1 > 250)
+     or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > 250) then
   begin
     ResultCode := 22;
     goto Done;
@@ -456,7 +456,7 @@ ScanColumns:
               ResultCode := 16;
               goto AfterBaseChecks;
             end;
-            if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $FF) and
+            if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> 255) and
               (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> 12)
               then
             begin
@@ -473,7 +473,7 @@ ScanColumns:
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
               0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
               1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := 18;
-              2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
+              2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := 11;
               3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
               4: if ScanColumn = OriginColumn then
                  begin
@@ -541,21 +541,21 @@ end;
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer;
 begin
-  GetMem(Buffer, $100);
+  GetMem(Buffer, 256);
   Buffer^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00060af2 }
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 begin
-  if Ord(Buffer[0]) < $FE then
+  if Ord(Buffer[0]) < 254 then
   begin
     Inc(Buffer[0]);
     Buffer[Ord(Buffer[0])] := Value;
     AppendByteBufferEntry := Ord(Buffer[0]);
   end
   else
-    AppendByteBufferEntry := $FF;
+    AppendByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
@@ -564,7 +564,7 @@ begin
   if (GetByteBufferCount(@Buffer) >= Index) and (Index > 0) then
     GetByteBufferEntry := Ord(PChar(Buffer)[Index])
   else
-    GetByteBufferEntry := $FF;
+    GetByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
@@ -579,7 +579,7 @@ begin
     Dec(Buffer^);
   end
   else
-    RemoveByteBufferEntry := $FF;
+    RemoveByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060c01 }
@@ -597,14 +597,14 @@ end;
 { ADDRESS: MAIN 0x00060c29 }
 procedure ReleaseByteBuffer;
 begin
-  FreeMem(Buffer, $100);
+  FreeMem(Buffer, 256);
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
 procedure WriteByteBuffer;
 begin
   {$I-}
-  BlockWrite(Stream, Buffer^, $100);
+  BlockWrite(Stream, Buffer^, 256);
   {$I+}
 end;
 
@@ -612,7 +612,7 @@ end;
 procedure ReadByteBuffer;
 begin
   {$I-}
-  BlockRead(Stream, Buffer^, $100);
+  BlockRead(Stream, Buffer^, 256);
   {$I+}
 end;
 
@@ -632,14 +632,14 @@ begin
   if IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
+    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
       and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
-      AppendCoordinateQueueEntry := $FF;
+      AppendCoordinateQueueEntry := 255;
   end
   else
-    AppendCoordinateQueueEntry := $FF;
+    AppendCoordinateQueueEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060d20 }
@@ -655,12 +655,12 @@ function RemoveCoordinateQueueEntry;
 var Value: Byte;
 begin
   Value := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
-  if (Value <> $FF) and
-     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> $FF) and
-     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> $FF) then
+  if (Value <> 255) and
+     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> 255) and
+     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> 255) then
     RemoveCoordinateQueueEntry := Value
   else
-    RemoveCoordinateQueueEntry := $FF;
+    RemoveCoordinateQueueEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060dcb }
@@ -672,7 +672,7 @@ begin
   if (GetByteBufferCount(@Queue^.XCoordinates) = Count) and (GetByteBufferCount(@Queue^.YCoordinates) = Count) then
     GetCoordinateQueueCount := Count
   else
-    GetCoordinateQueueCount := $FF;
+    GetCoordinateQueueCount := 255;
 end;
 
 { ADDRESS: MAIN 0x00060e15 }
@@ -892,7 +892,7 @@ begin
      (GetRegionIdAtCell(Integer(Row), Integer(Column)) = RegionId) then
     if (MAP.TerrainBaseKindMap^[Row, Column] >= 10) and (MAP.TerrainBaseKindMap^[Row, Column] <= 58) then
       Eligible := True
-    else if (MAP.StructureTileKindMap^[Row, Column] <= $7F) and
+    else if (MAP.StructureTileKindMap^[Row, Column] <= 127) and
       ((PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
        (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
       Eligible := True;
@@ -907,7 +907,7 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and
-     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= 58) then
+     (TerrainBaseKindMap^[Row, Column] >= 10) and (TerrainBaseKindMap^[Row, Column] <= 58) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;
@@ -951,7 +951,7 @@ end;
 { ADDRESS: MAIN 0x0006180d }
 function GetCoarseMapValue(Row, Column: Integer): Byte;
 begin
-  if (Row >= 0) and (Row <= $FA) and (Column >= 0) and (Column <= $FA) then
+  if (Row >= 0) and (Row <= 250) and (Column >= 0) and (Column <= 250) then
     GetCoarseMapValue := CoarseMapValues^[Row div 2, Column div 2]
   else
     GetCoarseMapValue := 0;
@@ -1012,7 +1012,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - 100) div 6)),
     ReverseScale);
 end;
 
@@ -1033,7 +1033,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - 100) div 6)),
     ReverseScale);
 end;
 
@@ -1041,7 +1041,7 @@ end;
 { ADDRESS: MAIN 0x00061e62 }
 function GetRegionIdAtCell(Row, Col: SmallInt): Word;
 begin
-  if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
+  if (Row < 0) or (Row > 250) or (Col < 0) or (Col > 250) then
     GetRegionIdAtCell := 0
   else if TileRegionIdHalfMap^[Row div 2, Col] > 0 then
     GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col]
@@ -1062,7 +1062,7 @@ end;
 { ADDRESS: MAIN 0x00061f93 }
 function IsValidMapPoint(X, Y: Integer): Boolean;
 begin
-  if (X < 0) or (X > $FA) or (Y < 0) or (Y > $FA) then
+  if (X < 0) or (X > 250) or (Y < 0) or (Y > 250) then
     IsValidMapPoint := False
   else
     IsValidMapPoint := True;
@@ -1080,7 +1080,7 @@ end;
 { ADDRESS: MAIN 0x00061fdb }
 function GetMaxCellHeight(Row, Column: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= $FA) or (Column <= 0) or (Column >= $FA) then
+  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
     GetMaxCellHeight := 0
   else
     GetMaxCellHeight := MaxInt32(TerrainHeightMap^[Row, Column],
@@ -1091,7 +1091,7 @@ end;
 { ADDRESS: MAIN 0x0006208d }
 function GetMinCellHeight(Row, Column: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= $FA) or (Column <= 0) or (Column >= $FA) then
+  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
     GetMinCellHeight := 0
   else
     GetMinCellHeight := MinInt32(TerrainHeightMap^[Row, Column],
@@ -1122,25 +1122,25 @@ end;
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText;
 begin
-  RestoreInfoImageStrip(0, $98);
+  RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, $78, 1, 2, S)
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, 120, 1, 2, S)
   else
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 4, 1, $78, 1, 2, S);
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 4, 1, 120, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText;
 begin
-  RestoreInfoImageStrip($190, $280);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, $1C2, 1, $B6, 1, 2, S);
+  RestoreInfoImageStrip(400, 640);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText;
 begin
-  RestoreStatusImageStrip(0, $DC);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, $C8, 1, 1, S);
+  RestoreStatusImageStrip(0, 220);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1404,8 +1404,8 @@ type PShortString = ^String;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
-  GetMem(MAP.FontGlyphAdvances, $100);
-  GetMem(MAP.FontGlyphColumns, $100);
+  GetMem(MAP.FontGlyphAdvances, 256);
+  GetMem(MAP.FontGlyphColumns, 256);
   LoadFontMetrics;
 end;
 
@@ -1413,8 +1413,8 @@ end;
 procedure ReleaseFontResources;
 begin
   TObject(MAP.FontBitmap).Free;
-  FreeMem(MAP.FontGlyphAdvances, $100);
-  FreeMem(MAP.FontGlyphColumns, $100);
+  FreeMem(MAP.FontGlyphAdvances, 256);
+  FreeMem(MAP.FontGlyphColumns, 256);
 end;
 
 { ADDRESS: MAIN 0x00062bae }
@@ -1491,18 +1491,18 @@ end;
 procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, $3F18);
-  GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
-  GetMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
-  GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
-  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
-  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
-  GetMem(MAP.BuildingPricesPtr, $7F0);
-  GetMem(MAP.BuildingAttributesPtr, $9EC);
+  GetMem(MAP.TileRenderDefinitionsPtr, 2032);
+  GetMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
+  GetMem(MAP.GroundNumberTablePtr, 380);
+  GetMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
+  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
+  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
+  GetMem(MAP.BuildingPricesPtr, 2032);
+  GetMem(MAP.BuildingAttributesPtr, 2540);
   GetMem(MAP.StatusMessagesPtr, $1F00);
   GetMem(MAP.BuildingShortNamesPtr, $7F00);
   GetMem(MAP.BuildingLongNamesPtr, $7F00);
-  GetMem(MAP.BuildingCategoryNamesPtr, $800);
+  GetMem(MAP.BuildingCategoryNamesPtr, 2048);
 end;
 {$F+}
 
@@ -1539,17 +1539,17 @@ end;
 procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, $3F18);
-  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
-  FreeMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
-  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
-  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
-  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, 2032);
+  FreeMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
+  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, 380);
+  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
+  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
+  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
-  FreeMem(MAP.BuildingCategoryNamesPtr, $800);
-  FreeMem(MAP.BuildingPricesPtr, $7F0);
-  FreeMem(MAP.BuildingAttributesPtr, $9EC);
+  FreeMem(MAP.BuildingCategoryNamesPtr, 2048);
+  FreeMem(MAP.BuildingPricesPtr, 2032);
+  FreeMem(MAP.BuildingAttributesPtr, 2540);
   FreeMem(MAP.StatusMessagesPtr, $1F00);
 end;
 {$F+}
@@ -1741,7 +1741,7 @@ begin
   LoadGameBitmaps;
   WASNUN.UpdateProgressPercent(50, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
-  WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(100, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;
 
 { ADDRESS: MAIN 0x00063974 }

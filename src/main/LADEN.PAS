@@ -36,7 +36,7 @@ type
     Bild: TImage;
   private
     Selector: TLoaderMapList;
-    UpButton, DownButton, LoadButton, CancelButton: array[0..$115] of Byte;
+    UpButton, DownButton, LoadButton, CancelButton: array[0..277] of Byte;
     BackgroundBitmap: Graphics.TBitmap;
   public
     { START calls this receiver helper too. }
@@ -239,7 +239,7 @@ end;
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
   TMapLoaderLoadTimer = packed record
-    Pad0: array[0..$183] of Byte;
+    Pad0: array[0..387] of Byte;
     Timer: TTimer;
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
@@ -304,7 +304,7 @@ procedure CloseMapLoader(var Loader: TMapLoaderControlState);
 type
   PMapLoaderBitmapView = ^TMapLoaderBitmapView;
   TMapLoaderBitmapView = packed record
-    Pad: array[0..$5F8] of Byte;
+    Pad: array[0..1528] of Byte;
     BackgroundBitmapObject: TObject;
   end;
 begin

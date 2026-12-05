@@ -229,19 +229,19 @@ end;
 procedure RedrawHighScoreRows(Window:Pointer);
 var ReservedDC:Word; RowIndex:Integer;
 begin
- WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,48,$280,$A0,
+ WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,48,640,160,
   TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,48,SRCCOPY);
  for RowIndex:=0 to 9 do begin
-  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,IntToStr(RowIndex+1))
-  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,'...');
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+48,$80,0,1,
+  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,128,0,1,IntToStr(RowIndex+1))
+  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,128,0,1,'...');
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,128,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+48,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,256,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+48,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,384,RowIndex*16+48,128,0,1,
    IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
      ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+48,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,512,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
  end;
 end;
@@ -1313,12 +1313,12 @@ end;
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 begin
 {$IFDEF ENGLISH}
-  FreeMem(MAP.HighScoreCaptionsPtr, $1000);
+  FreeMem(MAP.HighScoreCaptionsPtr, 4096);
   FreeMem(MAP.HighScoreTablePtr, $24A4);
   FreeMem(MAP.LegacyHighScoreTablePtr, $1252);
-  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, $600);
+  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
 {$ELSE}
-  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, $1000);
+  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
   FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
 {$ENDIF}
 end;
@@ -1328,14 +1328,14 @@ end;
 procedure InitializeHighScoreResources(Window: Pointer);
 begin
 {$IFDEF ENGLISH}
-  GetMem(MAP.HighScoreCaptionsPtr, $1000);
+  GetMem(MAP.HighScoreCaptionsPtr, 4096);
   GetMem(MAP.HighScoreTablePtr, $24A4);
   GetMem(MAP.LegacyHighScoreTablePtr, $1252);
-  GetMem(MAP.AdditionalHighScoreCaptionsPtr, $600);
+  GetMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
-  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, $1000);
+  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
   GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);

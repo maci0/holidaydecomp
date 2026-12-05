@@ -958,7 +958,7 @@ end;
 procedure AddBuildMenuChoice;
 type
   TBuildMenuModeMap = packed record
-    Prefix: array[0..$45] of Byte;
+    Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
   end;
   TBuildMenuKindView = packed record
@@ -1015,7 +1015,7 @@ end;
 procedure RemoveBuildMenuChoice;
 type
   TBuildMenuModeMap = packed record
-    Prefix: array[0..$45] of Byte;
+    Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
   end;
   TBuildMenuKindView = packed record
@@ -1217,9 +1217,9 @@ procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
   FreeMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
-  FreeMem(Obj.ChoiceVariants, $0780);
+  FreeMem(Obj.ChoiceVariants, 1920);
   FreeMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
-  FreeMem(Obj.ModeCaptions, $0C00);
+  FreeMem(Obj.ModeCaptions, 3072);
   FreeMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   TBaumenue(@Obj).Hide;
 end;
@@ -1228,7 +1228,7 @@ end;
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-    $70..$7B, 49..57, 19:
+    112..123, 49..57, 19:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     39: begin
       MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuHit(Self)^.BuildMode];
@@ -1268,7 +1268,7 @@ DATEN.DeactivateModeAndSelectDefault
 (PBuildMenuHit(Self)^.MainMenuItem);
       CollapseBuildMenu;
     end;
-    $0D: CollapseBuildMenu;
+    13: CollapseBuildMenu;
     32: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;
 end;
@@ -1321,7 +1321,7 @@ var
   MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
 begin
   MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MidiVolumePercent * $028F + (MidiVolumePercent * $028F) * $10000;
+  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) * $10000;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -1332,7 +1332,7 @@ end;
 procedure UpdateMidiPlayback;
 type
   TMidiPlaylistNamesView = packed record
-    Prefix: array[0..$1D5] of Byte;
+    Prefix: array[0..469] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
 var
@@ -1393,7 +1393,7 @@ end;
 procedure StartMusicPlayback;
 type
   TMidiPlaylistNamesView = packed record
-    Prefix: array[0..$1D5] of Byte;
+    Prefix: array[0..469] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
 var
@@ -1518,7 +1518,7 @@ end;
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 type
   TBuildMenuMapForm = packed record
-    Prefix: array[0..$183] of Byte;
+    Prefix: array[0..387] of Byte;
     Image: TImage;
   end;
   PBuildMenuMapForm = ^TBuildMenuMapForm;

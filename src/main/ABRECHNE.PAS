@@ -49,7 +49,7 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 function IsActorBankrupt(ActorIndex: Byte): Boolean;
 type
   TBankruptcyGateView = packed record
-    Pad: array[0..$7E]of Byte;
+    Pad: array[0..126]of Byte;
     SkipBankruptcyCheck: array[0..255]of Byte;
   end;
   PBankruptcyGateView = ^TBankruptcyGateView;
@@ -95,7 +95,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (Kind = $6D) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
+      if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Total := Total + SummedValue;
     Cursor := Cursor^.Next;
   end;
@@ -174,9 +174,9 @@ type
   TRegionScoreWeightNode = packed record
     Pad0: array[0..3] of Byte;
     Score: Byte;
-    Pad5: array[$5..$351] of Byte;
+    Pad5: array[$5..849] of Byte;
     Weight: Word;
-    Pad354: array[$354..$35F] of Byte;
+    Pad354: array[852..863] of Byte;
     Next: PRegionScoreWeightNode;
   end;
 var
@@ -207,9 +207,9 @@ function HasSingleRegionAtThreshold42: Boolean;
 type
   PRegionThresholdNode = ^TRegionThresholdNode;
   TRegionThresholdNode = packed record
-    Pad0: array[0..$351] of Byte;
+    Pad0: array[0..849] of Byte;
     Kind12AndFootprintCount: Word;
-    Pad354: array[$354..$35F] of Byte;
+    Pad354: array[852..863] of Byte;
     Next: PRegionThresholdNode;
   end;
 var
@@ -273,9 +273,9 @@ type
   PRegionNode = ^TRegionNode;
   TRegionNode = packed record
     RegionId: Word;
-    Pad02: array[$2..$ED] of Byte;
+    Pad02: array[$2..237] of Byte;
     ThresholdBase: LongInt;
-    PadF2: array[$F2..$35F] of Byte;
+    PadF2: array[242..863] of Byte;
     Next: PRegionNode;
   end;
 var
@@ -316,7 +316,7 @@ end;
 function HasPlayerWonScenario: Boolean;
 type
   TScenarioVictoryActorFlags = packed record
-    Pad: array[0..$7F]of Byte;
+    Pad: array[0..127]of Byte;
     ActorFlags: array[0..7]of Byte;
   end;
   PScenarioVictoryActorFlags = ^TScenarioVictoryActorFlags;
@@ -362,7 +362,7 @@ end;
 function HasPlayerLostScenario: Boolean;
 type
   TScenarioLossPlayerFlagView = packed record
-    Pad: array[0..$7F]of Byte;
+    Pad: array[0..127]of Byte;
     PlayerFlag: Byte;
   end;
   PScenarioLossPlayerFlagView = ^TScenarioLossPlayerFlagView;
@@ -844,9 +844,9 @@ type
     Rows:array[0..2]of TAccountingBandRow;
     Weight27InputTotal,Weight26InputTotal,Weight28InputTotal,UnusedInputTotal,Weight29InputTotal,
       Weight30InputTotal,Weight31InputTotal:LongInt;
-    PadEE:array[$EE..$351]of Byte;
+    PadEE:array[238..849]of Byte;
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
-    Pad358:array[$358..$35B]of Byte;
+    Pad358:array[856..859]of Byte;
     List:PRegionScoredChildLink;
   end;
   PRegionCompositeScoreView=^TRegionCompositeScoreView;
@@ -965,7 +965,7 @@ begin
   with Root^ do
   begin
   ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
-  if ActiveActorCount = $FF then
+  if ActiveActorCount = 255 then
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
@@ -997,7 +997,7 @@ begin
   with Root^ do
   begin
   ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
-  if ActiveActorCount = $FF then
+  if ActiveActorCount = 255 then
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
@@ -1020,7 +1020,7 @@ begin
   Flag := False;
   if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId)
     and (TerrainBaseKindMap^[X, Y] = 0) and (TerrainSlopeKindMap^[X, Y] = 16)
-    and (StructureTileKindMap^[X, Y] = $FF) and (TileOwnerIdMap^[X, Y] = 0)
+    and (StructureTileKindMap^[X, Y] = 255) and (TileOwnerIdMap^[X, Y] = 0)
     and (TerrainHeightMap^[X, Y] = 1) then
     Flag := True;
   IsClearGroundTileInRegion := Flag;
@@ -1184,7 +1184,7 @@ type
   end;
   PKind36TileVariantView = ^TKind36TileVariantView;
   TKind36VariantRangeView = packed record
-    Pad: array[0..$23F]of Byte;
+    Pad: array[0..575]of Byte;
     RandomVariantRange: Word;
   end;
   PKind36VariantRangeView = ^TKind36VariantRangeView;
@@ -1287,7 +1287,7 @@ type
   TAccountingRefA=packed record Data:PAccountingNodeA;Next:PAccountingRefA;end;
   TAccountingRefB=packed record Data:PAccountingNodeB;Next:PAccountingRefB;end;
   TAccountingPhaseStorageView=packed record
-    Pad0:array[0..$67]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
+    Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
     Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
     FirstChildReferenceCursor:PAccountingRefA;SecondChildReferenceCursor:PAccountingRefB;
       FirstChildCursor:PAccountingNodeA;SecondChildCursor:PAccountingNodeB;
@@ -1311,7 +1311,7 @@ type
   end;
   PAccountingPlayerStats=^TAccountingPlayerStats;
   TGlobalAccountingView = packed record
-    Prefix: array[0..$CD] of Byte;
+    Prefix: array[0..205] of Byte;
     SecondBoard: TAccountingBoardView;
     UnresolvedScoreInputByte: Byte;
   end;
@@ -2194,7 +2194,7 @@ type
     Next:PAccountingExpiry;
   end;
   TAccountingPeriods=packed record
-    Pad0:array[0..$68]of Byte;
+    Pad0:array[0..104]of Byte;
     Values:array[0..0]of Byte;
   end;
   TAccountingBalance=packed record
@@ -2228,7 +2228,7 @@ begin
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
-        State:=$7F;
+        State:=127;
       end;
     CursorA:=CursorA^.Next;
   end;
@@ -2245,7 +2245,7 @@ begin
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
-        State:=$7F;
+        State:=127;
       end;
     CursorB:=CursorB^.Next;
   end;
@@ -2285,7 +2285,7 @@ type
       True:(LowWord,HighWord:Word);
   end;
   TInfoBoxViewportView=packed record
-    Pad0:array[0..$1E1]of Byte;
+    Pad0:array[0..481]of Byte;
     X,Y:Integer;
     Active:Byte;
   end;
@@ -2484,10 +2484,10 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Init: TAccountingClockInitView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(Bounds.Lower, $98);
-  GetMem(Bounds.Upper, $98);
-  GetMem(Bounds.PercentLower, $98);
-  GetMem(Bounds.PercentUpper, $98);
+  GetMem(Bounds.Lower, 152);
+  GetMem(Bounds.Upper, 152);
+  GetMem(Bounds.PercentLower, 152);
+  GetMem(Bounds.PercentUpper, 152);
   LoadAccountingTablesFromFile;
   Init.DayMark := 0;
   Init.Tick := 0;
@@ -2503,9 +2503,9 @@ type
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  FreeMem(Bounds.Lower, $98);
-  FreeMem(Bounds.Upper, $98);
-  FreeMem(Bounds.PercentLower, $98);
-  FreeMem(Bounds.PercentUpper, $98);
+  FreeMem(Bounds.Lower, 152);
+  FreeMem(Bounds.Upper, 152);
+  FreeMem(Bounds.PercentLower, 152);
+  FreeMem(Bounds.PercentUpper, 152);
 end;
 end.

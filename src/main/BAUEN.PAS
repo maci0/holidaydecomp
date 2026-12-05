@@ -130,7 +130,7 @@ function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLongIntValue = ^LongInt;
   TAuctionBidTileView = packed record
-    Pad: array[0..$203] of Byte;
+    Pad: array[0..515] of Byte;
     TileX, TileY: Word;
   end;
   PAuctionBidTileView = ^TAuctionBidTileView;
@@ -222,22 +222,22 @@ type
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute = $FF) or
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].FirstMatchedAttribute)) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 = $FF) or
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 = $FF) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute)) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = $FF) or (
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = 255) or (
       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = $FF) or (
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = 255) or (
        PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = $FF) or (
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = 255) or (
        PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = $FF) or (
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = 255) or (
        PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = Building));
 end;
 {$F+}
@@ -304,7 +304,7 @@ end;
 function ClassifyBuildRouteTile(Y, X: Word): Byte;
 type
   TConstructionTileSets = packed record
-    Pad: array[0..$4D] of Byte;
+    Pad: array[0..77] of Byte;
     Occupied, Special: UIBASE.TByteSet;
   end;
 var
@@ -618,7 +618,7 @@ begin
         IsBuildFootprintTerrainClear := False
       else if TerrainBaseKindMap^[I, J] >= 10 then
         IsBuildFootprintTerrainClear := False
-      else if (Kind >= $58) and (Kind <= $6B) then
+      else if (Kind >= 88) and (Kind <= 107) then
       begin
         if GetMaxCellHeight(I, J) <> 1 then
           IsBuildFootprintTerrainClear := False
@@ -783,7 +783,7 @@ type
   PFootprintRouteQueueRows = ^TFootprintRouteQueueRows;
   PPFootprintRouteQueueRows = ^PFootprintRouteQueueRows;
   TConstructionTileSets = packed record
-    Pad: array[0..$4D] of Byte;
+    Pad: array[0..77] of Byte;
     Occupied: UIBASE.TByteSet;
   end;
 var
@@ -1152,7 +1152,7 @@ type
   { Read-only minimum layout from the getter's key and next pointer. }
   TIslandRegionView = packed record
     RegionKey: Integer;
-    Pad2: array[0..$34F] of Byte;
+    Pad2: array[0..847] of Byte;
     TileCount: Word;
     Pad354: array[0..11] of Byte;
     Next: Pointer;
@@ -1203,7 +1203,7 @@ type
   { Read-only minimum layout from the getter's key and next pointer. }
   TIslandRegionView = packed record
     RegionKey: Integer;
-    Pad2: array[0..$34F] of Byte;
+    Pad2: array[0..847] of Byte;
     TileCount: Word;
     Pad354: array[0..11] of Byte;
     Next: Pointer;
@@ -1288,7 +1288,7 @@ begin
         else
         begin
           Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures);
-          if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures >= $64 then
+          if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures >= 100 then
           begin
             PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
@@ -1595,7 +1595,7 @@ begin
             begin
               NormalizeMapPoint(MAP.PLongIntValue(@DemolitionTarget.Coordinate.X)^, BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
-              if BuildingKind <> $FF then
+              if BuildingKind <> 255 then
               begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
@@ -1797,7 +1797,7 @@ begin
     PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := 9;
     PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := 2;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
-    PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := $FF;
+    PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for J := 0 to 12 do
       PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
@@ -1833,7 +1833,7 @@ begin
     begin
       Read(RulesFile, RuleValue);
       if RuleValue < 0 then
-        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := $FF
+        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := 255
       else
         PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := Byte(RuleValue);
     end;

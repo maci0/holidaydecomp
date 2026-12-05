@@ -66,9 +66,9 @@ type
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
-  GetMem(UnresolvedBuffer, $4C8);
-  GetMem(ContextHints, $43D);
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  GetMem(UnresolvedBuffer, 1224);
+  GetMem(ContextHints, 1085);
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -77,10 +77,10 @@ end;
 { ADDRESS: ENGLISH 0x00023f80 }
 procedure ReleaseCommonTextResources;
 begin
-  FreeMem(UnresolvedBuffer, $4C8);
+  FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
-  FreeMem(ContextHints, $43D);
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  FreeMem(ContextHints, 1085);
 end;
 
 procedure WriteStateHook;

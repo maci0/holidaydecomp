@@ -342,9 +342,9 @@ procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,$C8);
- GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,$A8);
- GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,200);
+ GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,168);
+ GetMem(MAP.WindowUiState.RenovationCaptionsPtr,126);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
@@ -371,9 +371,9 @@ procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, $C8);
-  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, $A8);
-  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, $7E);
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, 200);
+  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, 168);
+  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, 126);
 end;
 
 {$F-}
@@ -565,9 +565,9 @@ end;
 { ADDRESS: MAIN 0x00021129 }
 procedure SetTileKind12;
 type
- TRegionCounterView=packed record Pad:array[0..$353]of Byte;Count:Word;end;
+ TRegionCounterView=packed record Pad:array[0..851]of Byte;Count:Word;end;
  PRegionCounterView=^TRegionCounterView;
- TTileScaleView=packed record Pad:array[0..$CB]of Byte;Scale:Word;end;
+ TTileScaleView=packed record Pad:array[0..203]of Byte;Scale:Word;end;
  PTileScaleView=^TTileScaleView;
 var Region:Pointer;
 begin
@@ -585,7 +585,7 @@ end;
 procedure SetTileKind36;
 type
   TKind36VariantsView = packed record
-    Pad: array[0..$23F] of Byte;
+    Pad: array[0..575] of Byte;
     VariantCount: Word;
   end;
   PKind36VariantsView = ^TKind36VariantsView;
@@ -602,7 +602,7 @@ procedure ClearMiddleTileAtPosition;
 type TSessionInput = packed record Lo, Hi: Word; end;
 var XY: TSessionInput absolute Position;
 begin
-  MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := $FF;
+  MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := 255;
   MAP.TileVisualVariantMap^[XY.Lo, XY.Hi] := Random(1);
   MAP.TileOwnerIdMap^[XY.Lo, XY.Hi] := 0;
   DARSTELL.RedrawMapRect(XY.Lo, XY.Hi, 1, 1);
@@ -612,7 +612,7 @@ end;
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdateRandomType12Tiles;
 type
- TSessionScale=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
+ TSessionScale=packed record Pad:array[0..203]of Byte;Scale:Integer;end;
  PSessionScale=^TSessionScale;
  TSignedMapPoint=packed record X,Y:Integer;end;
 var Row,Col,I:Integer;P:TSignedMapPoint;
@@ -632,13 +632,13 @@ begin
     begin
      MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
        MAP.TileRenderDefinitionsPtr)^.Scale;
-     MAP.StructureTileKindMap^[Row,Col]:=$FF;
+     MAP.StructureTileKindMap^[Row,Col]:=255;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,12,1);
     end;
    end;
    DARSTELL.RedrawMapRect(Row,Col,1,1);
   end
-  else if MAP.StructureTileKindMap^[Row,Col]=$FF then
+  else if MAP.StructureTileKindMap^[Row,Col]=255 then
    if MAP.TerrainBaseKindMap^[Row,Col] in CoarseEffectTerrainKinds then
     if Random(100)<30 then
     begin
@@ -1003,7 +1003,7 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
-   PriceCode:=$7F;
+   PriceCode:=127;
   end
   else if Actor=1 then GFX.ShowStatusMessage(14);
 end;
@@ -1114,8 +1114,8 @@ end;
 function AreMapTileLayersClear(Row, Column: Word): Boolean;
 begin
   if IsValidMapPoint(Row, Column) then
-    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[Row, Column] = $FF) and
-      (MAP.SecondaryActorTileStateMap^[Row, Column] = $FF)
+    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[Row, Column] = 255) and
+      (MAP.SecondaryActorTileStateMap^[Row, Column] = 255)
   else
     AreMapTileLayersClear := False;
 end;
@@ -1353,9 +1353,9 @@ procedure SetMapOrientation;
 type
  TSessionMapState=SCHIRM.TMainWindowStateView;
  PSessionMapState=^TSessionMapState;
- TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
- TSessionImage=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
+ TSessionImage=packed record Pad:array[0..395]of Byte;Image:TControl;end;
  PSessionImage=^TSessionImage;
 begin
   ANIM.ClearInitialActorSlotKinds;
@@ -1451,17 +1451,17 @@ type
  PSessionMoneyState=^TSessionMoneyState;
  TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TSessionMain=packed record
-  Pad:array[0..$183]of Byte;Image:TControl;
+  Pad:array[0..387]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
   Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
  end;
  PSessionMain=^TSessionMain;
  TSessionMoney=packed record
-  Pad:array[0..$17F]of Byte;DC:Pointer;
-  Pad184:array[0..$512]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  Pad:array[0..383]of Byte;DC:Pointer;
+  Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ TSessionBuild=packed record Pad:array[0..509]of Byte;Active:Byte;end;
  PSessionBuild=^TSessionBuild;
 begin
  if MusicOptionsView.Enabled=0 then
@@ -1497,17 +1497,17 @@ type
  PSessionMoneyState=^TSessionMoneyState;
  TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TSessionMain=packed record
-  Pad:array[0..$183]of Byte;Image:TControl;
+  Pad:array[0..387]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
   Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
  end;
  PSessionMain=^TSessionMain;
  TSessionMoney=packed record
-  Pad:array[0..$17F]of Byte;DC:Pointer;
-  Pad184:array[0..$512]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  Pad:array[0..383]of Byte;DC:Pointer;
+  Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ TSessionBuild=packed record Pad:array[0..509]of Byte;Active:Byte;end;
  PSessionBuild=^TSessionBuild;
 begin
 
@@ -1587,7 +1587,7 @@ end;
 procedure EnableGameWindowsIfUnblocked;
 type
   TSessionEnableState = packed record
-    Pad: array[0..$1E5] of Byte;
+    Pad: array[0..485] of Byte;
     InfoBoxActive: Byte;
   end;
   PSessionEnableState = ^TSessionEnableState;
@@ -1607,7 +1607,7 @@ end;
 procedure RestoreAndFocusGameWindows;
 type
   TSessionEnableState = packed record
-    Pad: array[0..$1E5] of Byte;
+    Pad: array[0..485] of Byte;
     InfoBoxActive: Byte;
   end;
   PSessionEnableState = ^TSessionEnableState;
@@ -1672,7 +1672,7 @@ end;
 { ADDRESS: MAIN 0x00022b60 }
 procedure RestoreBuildOrDefaultMode;
 type
- TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
@@ -2087,7 +2087,7 @@ type
  TEventTextRows=array[0..40]of TEventTextRow;
  PEventTextRows=^TEventTextRows;
  PShortString=^string;
-const EventTextFieldWidth = 10; TimedEventTableBytes = $854;
+const EventTextFieldWidth = 10; TimedEventTableBytes = 2132;
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
@@ -2129,14 +2129,14 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
-const TimedEventTableBytes = $854;
+const TimedEventTableBytes = 2132;
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = $854;
+const TimedEventTableBytes = 2132;
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
@@ -2148,7 +2148,7 @@ end;
 
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = $854;
+const TimedEventTableBytes = 2132;
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
