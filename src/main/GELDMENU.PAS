@@ -80,7 +80,18 @@ type
   TFinanceAccountValues = array[$52..$6E] of LongInt;
   TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;
   PFinanceCurrentStats = ^TFinanceCurrentStats;
+{ Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
+const
+  FinanceAccountArrayLow = $52;
+  FinanceAccountPreviousTotal = $5E;
+  FinanceAccountPeriodFirst = $5F;
+  FinanceAccountPeriodLast = $6A;
+  FinanceAccountPeriodTotal = $6B;
+  FinanceAccountBalance = $6C;
+  FinanceAccountLoan = $6D;
+  FinanceAccountNet = $6E;
 
+type
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -771,11 +782,11 @@ end;
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 var ItemIndex: ShortInt;
 begin
-  Window.AccountValues[$6B] := 0;
-  for ItemIndex := $5F to $6A do
-    Window.AccountValues[$6B] :=
+  Window.AccountValues[FinanceAccountPeriodTotal] := 0;
+  for ItemIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
+    Window.AccountValues[FinanceAccountPeriodTotal] :=
       Window.AccountValues[ItemIndex] +
-      Window.AccountValues[$6B];
+      Window.AccountValues[FinanceAccountPeriodTotal];
   RefreshFinanceAccountSummary(Window);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
 end;
@@ -1117,9 +1128,9 @@ end;
 procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
 var PreviousIndex, CurrentIndex: ShortInt;
 begin
-  PreviousIndex := $52;
-  CurrentIndex := $5F;
-  while PreviousIndex <= $5E do
+  PreviousIndex := FinanceAccountArrayLow;
+  CurrentIndex := FinanceAccountPeriodFirst;
+  while PreviousIndex <= FinanceAccountPreviousTotal do
   begin
     Window^.AccountValues[PreviousIndex] := 0;
     Window^.AccountValues[CurrentIndex] := 0;
@@ -1133,9 +1144,9 @@ procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
 var PreviousIndex, CurrentIndex: ShortInt;
 begin
   RefreshFinanceAccountTotals(Window^);
-  PreviousIndex := $52;
-  CurrentIndex := $5F;
-  while PreviousIndex <= $5E do
+  PreviousIndex := FinanceAccountArrayLow;
+  CurrentIndex := FinanceAccountPeriodFirst;
+  while PreviousIndex <= FinanceAccountPreviousTotal do
   begin
     Window^.AccountValues[PreviousIndex] := Window^.AccountValues[CurrentIndex];
     Window^.AccountValues[CurrentIndex] := 0;
@@ -1168,7 +1179,7 @@ begin
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
-      for ItemIndex := $6C to $6E do
+      for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
     PFinanceItemTableView(@Window)^)
@@ -1177,7 +1188,7 @@ begin
     PFinanceItemTableView(@Window)^);
     end;
     1:
-      for ItemIndex := $52 to $6E do
+      for ItemIndex := FinanceAccountArrayLow to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
     PFinanceItemTableView(@Window)^)
@@ -1242,9 +1253,9 @@ end;
 { ADDRESS: MAIN 0x000e2ab8 }
 procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 begin
-  Window.AccountValues[$6C] := WORLDOBJ.GetActorBalance(1);
-  Window.AccountValues[$6D] := -WORLDOBJ.GetActorLoanBalance(1);
-  Window.AccountValues[$6E] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  Window.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
+  Window.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
+  Window.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
 end;
 
 { ADDRESS: MAIN 0x000e2b11 }
@@ -1397,10 +1408,10 @@ begin
       end;
     end;
   LoadFinanceWindowData(PFinanceItemTableView(@Window)^);
-  for AccountIndex := 82 to 107 do Finance.AccountValues[AccountIndex] := 0;
-  Finance.AccountValues[108] := WORLDOBJ.GetActorBalance(1);
-  Finance.AccountValues[109] := -WORLDOBJ.GetActorLoanBalance(1);
-  Finance.AccountValues[110] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  for AccountIndex := FinanceAccountArrayLow to FinanceAccountPeriodTotal do Finance.AccountValues[AccountIndex] := 0;
+  Finance.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
+  Finance.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
+  Finance.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
   Finance.Bitmaps[0] := Graphics.TBitmap.Create;
   Finance.Bitmaps[1] := Graphics.TBitmap.Create;
   Finance.Bitmaps[2] := Graphics.TBitmap.Create;

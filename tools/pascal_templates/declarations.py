@@ -1509,7 +1509,18 @@ type
   TFinanceAccountValues = array[$52..$6E] of LongInt;
   TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;
   PFinanceCurrentStats = ^TFinanceCurrentStats;
+{ Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
+const
+  FinanceAccountArrayLow = $52;
+  FinanceAccountPreviousTotal = $5E;
+  FinanceAccountPeriodFirst = $5F;
+  FinanceAccountPeriodLast = $6A;
+  FinanceAccountPeriodTotal = $6B;
+  FinanceAccountBalance = $6C;
+  FinanceAccountLoan = $6D;
+  FinanceAccountNet = $6E;
 
+type
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;

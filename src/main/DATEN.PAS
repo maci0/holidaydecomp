@@ -999,7 +999,7 @@ begin
    WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
    if Actor=1 then
    begin
-    GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
@@ -1028,7 +1028,8 @@ begin
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
   begin
-   GELDMENU.AddFinanceAccountValue($6A,-SpeedupPrice,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+   GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-SpeedupPrice,
+     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
    ANIM.SpawnFloatingValueIndicator(Position,SpeedupPrice);
   end;
   end;

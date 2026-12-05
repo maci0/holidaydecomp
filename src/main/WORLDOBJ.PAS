@@ -1178,7 +1178,8 @@ begin
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
-     GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
+       GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
      ANIM.SpawnFloatingValueIndicator(C2R2,Cost);
     end;
@@ -1314,7 +1315,7 @@ begin
       begin
        AdjustActorBalance(-Cost,Actor);
        if Actor=1 then
-       begin GELDMENU.AddFinanceAccountValue($6A,-Cost,
+       begin GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
          GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
@@ -1361,7 +1362,8 @@ begin
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
+         GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
@@ -1391,7 +1393,7 @@ begin
       AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-MAP.ConstructionCosts.DemolitionPerTile,
+       GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-MAP.ConstructionCosts.DemolitionPerTile,
         GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);

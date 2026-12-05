@@ -414,7 +414,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -493,7 +493,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -538,7 +538,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;

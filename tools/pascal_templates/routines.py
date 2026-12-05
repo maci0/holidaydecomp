@@ -704,7 +704,7 @@ begin
     IsActorBankrupt := False
   else if ActorIndex = 1 then
     IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold)
-      and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
+      and (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
     IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold;
 end;""",
@@ -2014,7 +2014,8 @@ begin
       end;
       GELDMENU.AddFinanceAccountValue($68,-G.OwnerLedgerRows[8,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue($69,-G.OwnerLedgerRows[10,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($6A,G.OwnerLedgerRows[9,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,G.OwnerLedgerRows[9,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     6:begin
@@ -2835,7 +2836,7 @@ begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
@@ -2852,7 +2853,7 @@ begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
@@ -3946,7 +3947,7 @@ begin
    WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
    if Actor=1 then
    begin
-    GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
@@ -3977,7 +3978,8 @@ begin
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
   begin
-   GELDMENU.AddFinanceAccountValue($6A,-SpeedupPrice,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+   GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-SpeedupPrice,
+     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
    ANIM.SpawnFloatingValueIndicator(Position,SpeedupPrice);
   end;
   end;
@@ -7984,7 +7986,7 @@ end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
@@ -8010,7 +8012,7 @@ end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
@@ -20004,11 +20006,11 @@ end;""",
             r"""procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 var ItemIndex: ShortInt;
 begin
-  Window.AccountValues[$6B] := 0;
-  for ItemIndex := $5F to $6A do
-    Window.AccountValues[$6B] :=
+  Window.AccountValues[FinanceAccountPeriodTotal] := 0;
+  for ItemIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
+    Window.AccountValues[FinanceAccountPeriodTotal] :=
       Window.AccountValues[ItemIndex] +
-      Window.AccountValues[$6B];
+      Window.AccountValues[FinanceAccountPeriodTotal];
   RefreshFinanceAccountSummary(Window);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
 end;""",
@@ -20380,9 +20382,9 @@ end;""",
             r"""procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
 var PreviousIndex, CurrentIndex: ShortInt;
 begin
-  PreviousIndex := $52;
-  CurrentIndex := $5F;
-  while PreviousIndex <= $5E do
+  PreviousIndex := FinanceAccountArrayLow;
+  CurrentIndex := FinanceAccountPeriodFirst;
+  while PreviousIndex <= FinanceAccountPreviousTotal do
   begin
     Window^.AccountValues[PreviousIndex] := 0;
     Window^.AccountValues[CurrentIndex] := 0;
@@ -20398,9 +20400,9 @@ end;""",
 var PreviousIndex, CurrentIndex: ShortInt;
 begin
   RefreshFinanceAccountTotals(Window^);
-  PreviousIndex := $52;
-  CurrentIndex := $5F;
-  while PreviousIndex <= $5E do
+  PreviousIndex := FinanceAccountArrayLow;
+  CurrentIndex := FinanceAccountPeriodFirst;
+  while PreviousIndex <= FinanceAccountPreviousTotal do
   begin
     Window^.AccountValues[PreviousIndex] := Window^.AccountValues[CurrentIndex];
     Window^.AccountValues[CurrentIndex] := 0;
@@ -20435,7 +20437,7 @@ begin
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
-      for ItemIndex := $6C to $6E do
+      for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
     PFinanceItemTableView(@Window)^)
@@ -20444,7 +20446,7 @@ begin
     PFinanceItemTableView(@Window)^);
     end;
     1:
-      for ItemIndex := $52 to $6E do
+      for ItemIndex := FinanceAccountArrayLow to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
     PFinanceItemTableView(@Window)^)
@@ -20513,9 +20515,9 @@ end;""",
             "procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);",
             r"""procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 begin
-  Window.AccountValues[$6C] := WORLDOBJ.GetActorBalance(1);
-  Window.AccountValues[$6D] := -WORLDOBJ.GetActorLoanBalance(1);
-  Window.AccountValues[$6E] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  Window.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
+  Window.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
+  Window.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
 end;""",
             "hand-written: native 89-byte account summary refresh; two existing balance providers and native signed LongInt arithmetic, stores and call order preserved",
         ),
@@ -20648,10 +20650,10 @@ begin
       end;
     end;
   LoadFinanceWindowData(PFinanceItemTableView(@Window)^);
-  for AccountIndex := 82 to 107 do Finance.AccountValues[AccountIndex] := 0;
-  Finance.AccountValues[108] := WORLDOBJ.GetActorBalance(1);
-  Finance.AccountValues[109] := -WORLDOBJ.GetActorLoanBalance(1);
-  Finance.AccountValues[110] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  for AccountIndex := FinanceAccountArrayLow to FinanceAccountPeriodTotal do Finance.AccountValues[AccountIndex] := 0;
+  Finance.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
+  Finance.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
+  Finance.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
   Finance.Bitmaps[0] := Graphics.TBitmap.Create;
   Finance.Bitmaps[1] := Graphics.TBitmap.Create;
   Finance.Bitmaps[2] := Graphics.TBitmap.Create;
@@ -21944,7 +21946,8 @@ begin
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
-     GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
+       GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
      ANIM.SpawnFloatingValueIndicator(C2R2,Cost);
     end;
@@ -22083,7 +22086,7 @@ begin
       begin
        AdjustActorBalance(-Cost,Actor);
        if Actor=1 then
-       begin GELDMENU.AddFinanceAccountValue($6A,-Cost,
+       begin GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
          GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
@@ -22130,7 +22133,8 @@ begin
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
+         GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
@@ -22160,7 +22164,7 @@ begin
       AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-MAP.ConstructionCosts.DemolitionPerTile,
+       GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-MAP.ConstructionCosts.DemolitionPerTile,
         GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);
@@ -31368,7 +31372,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -31453,7 +31457,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -31504,7 +31508,7 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;

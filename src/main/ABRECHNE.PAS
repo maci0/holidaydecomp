@@ -65,7 +65,7 @@ begin
     IsActorBankrupt := False
   else if ActorIndex = 1 then
     IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold)
-      and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
+      and (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
     IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold;
 end;
@@ -1369,7 +1369,8 @@ begin
       end;
       GELDMENU.AddFinanceAccountValue($68,-G.OwnerLedgerRows[8,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue($69,-G.OwnerLedgerRows[10,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($6A,G.OwnerLedgerRows[9,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,G.OwnerLedgerRows[9,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     6:begin
@@ -2214,7 +2215,7 @@ begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
@@ -2231,7 +2232,7 @@ begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
