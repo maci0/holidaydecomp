@@ -6653,7 +6653,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorImageMouseUp('))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
-        self.assertEqual(body.count('SOUND.PlaySoundEffect($A);'), 5)
+        self.assertEqual(body.count('SOUND.PlaySoundEffect(10);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
         self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex)', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
@@ -6667,8 +6667,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('SOUND.PlaySoundEffect(8);'), 4)
-        for column in ('$24', '$48', '$6C'):
-            self.assertIn(f'MarkerHandle, {column}, 0, $00CC0020', body)
+        for column in (36, 72, 108):
+            self.assertIn(f'MarkerHandle, {column}, 0, SRCCOPY', body)
         self.assertNotIn('else if', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
@@ -6676,7 +6676,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseUp('))
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
-        self.assertIn('if Region = 6 then\n    TV.ClientHeight := $14F;', body)
+        self.assertIn('if Region = 6 then\n    TV.ClientHeight := 335;', body)
         self.assertIn('Bounds.Right - Bounds.Left,', body)
         self.assertIn('TMonitorLabelText = string[30];', body)
         self.assertIn('PMonitorLabelText(MAP.NewsTitleTextPtr)^', body)
@@ -6741,7 +6741,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
-        self.assertIn('Key := $FF;', body)
+        self.assertIn('Key := 255;', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
 
@@ -7531,7 +7531,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('WinProcs.GetCursorPos(Cursor);', body)
         self.assertIn('Cursor.X := Cursor.X - TV.Left;', body)
         self.assertIn('Cursor.Y := Cursor.Y - TV.Top;', body)
-        self.assertIn('TV.ClientHeight := $10;', body)
+        self.assertIn('TV.ClientHeight := 16;', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_stock_typinfo_source_claims_stay_retired(self) -> None:
@@ -7598,7 +7598,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(f'TV.{field}.{dimension} := 0;', body)
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
-        self.assertIn('SOUND.PlaySoundEffect($E);', body)
+        self.assertIn('SOUND.PlaySoundEffect(14);', body)
         self.assertIn('end;\n  DataVal.NewsAudioAndPauseFlags[1] := 0;\n  if DataVal.GameFeatureFlags[1] <> 0 then', body)
         self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
@@ -7792,7 +7792,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
         view = gen_tree._MEASURED_TYPES[9]
-        self.assertIn('UnknownControlFields: array[0..$169] of Byte;', view)
+        self.assertIn('UnknownControlFields: array[0..361] of Byte;', view)
         self.assertIn('Anchor, Cursor: TPoint;', view)
         self.assertIn('ExpandedHeight: Integer;', view)
         self.assertIn('Collapsed: Byte;', view)
