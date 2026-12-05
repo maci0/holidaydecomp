@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.19.0
+
+- Share typed music options and facing rotation tables while preserving byte-identical German and English executables.
+- Reuse canonical word options in startup, state IO and finance, removing duplicate save aliases.
+
 ## 0.18.0
 
 - Share one canonical form model and named Pascal state views while preserving byte-identical German and English executables.
