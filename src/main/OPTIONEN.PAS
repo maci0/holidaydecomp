@@ -334,20 +334,13 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000c01fa }
 procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
-type
-  TMusicTrackFlagsView = packed record
-    Pad: array[0..7] of Byte;
-    TrackEnabled: array[0..6] of Byte;
-    Gap: Byte;
-    SelectedTrackIndex: Word;
-  end;
 var
-  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
 begin
-  if TrackNumber - 1 = Tracks.SelectedTrackIndex then
+  if TrackNumber - 1 = SelectedTrack then
     Enabled := 1
   else
-    Tracks.TrackEnabled[TrackNumber - 1] := Enabled;
+    MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;
 end;
 {$F+}
 
@@ -397,12 +390,6 @@ end;
 { ADDRESS: MAIN 0x000c02b7 }
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
-  TMusicTrackFlagsView = packed record
-    Pad: array[0..7] of Byte;
-    TrackEnabled: array[0..6] of Byte;
-    Gap: Byte;
-    SelectedTrackIndex: Word;
-  end;
   POptionsWidgetView = ^TOptionsWidgetView;
   TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
@@ -417,13 +404,13 @@ type
   TTrackFilenames = array[0..6] of TTrackFilename;
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
 var
-  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
 begin
-  if Tracks.TrackEnabled[TrackNumber - 1] <> 0 then
+  if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
     with Options.Value^ do
     begin
@@ -441,7 +428,7 @@ begin
       Music^.Player.Eject;
       Music^.Player.Close;
     end;
-    Tracks.SelectedTrackIndex := TrackNumber - 1;
+    SelectedTrack := TrackNumber - 1;
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + TrackData.Names[TrackNumber - 1];
     if DATEN.MusicOptionBytes[1] <> 0 then
     begin
@@ -715,11 +702,8 @@ end;
 procedure TOptionenform.ShowOptionsWindow;
 type
   PControlByte = ^Byte;
-  TMusicTrackStateView = packed record
-    Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
-  end;
 var
-  Tracks: TMusicTrackStateView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
   GameSpeed: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
 begin
@@ -729,20 +713,20 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DATEN.MusicOptionBytes[1];
-  Track1EnabledToggle.Selected := Tracks.Enabled[0];
-  Track2EnabledToggle.Selected := Tracks.Enabled[1];
-  Track3EnabledToggle.Selected := Tracks.Enabled[2];
-  Track4EnabledToggle.Selected := Tracks.Enabled[3];
-  Track5EnabledToggle.Selected := Tracks.Enabled[4];
-  Track6EnabledToggle.Selected := Tracks.Enabled[5];
-  Track7EnabledToggle.Selected := Tracks.Enabled[6];
-  Track1SelectionToggle.Selected := Ord(Tracks.Selected = 0);
-  Track2SelectionToggle.Selected := Ord(Tracks.Selected = 1);
-  Track3SelectionToggle.Selected := Ord(Tracks.Selected = 2);
-  Track4SelectionToggle.Selected := Ord(Tracks.Selected = 3);
-  Track5SelectionToggle.Selected := Ord(Tracks.Selected = 4);
-  Track6SelectionToggle.Selected := Ord(Tracks.Selected = 5);
-  Track7SelectionToggle.Selected := Ord(Tracks.Selected = 6);
+  Track1EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[0];
+  Track2EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[1];
+  Track3EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[2];
+  Track4EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[3];
+  Track5EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[4];
+  Track6EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[5];
+  Track7EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[6];
+  Track1SelectionToggle.Selected := Ord(SelectedTrack = 0);
+  Track2SelectionToggle.Selected := Ord(SelectedTrack = 1);
+  Track3SelectionToggle.Selected := Ord(SelectedTrack = 2);
+  Track4SelectionToggle.Selected := Ord(SelectedTrack = 3);
+  Track5SelectionToggle.Selected := Ord(SelectedTrack = 4);
+  Track6SelectionToggle.Selected := Ord(SelectedTrack = 5);
+  Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := $64;
   MidiVolumeSlider.Value := MidiVolume;

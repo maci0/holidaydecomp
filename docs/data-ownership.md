@@ -577,9 +577,9 @@ they do not recover the original Pascal unit ownership.
 DCC supplies the alignment gaps before the caption pointer and selected track.
 The next owner is FinanceMenuFormPtr at 6F04 or 7730. EndingMusicStateView is
 a 26-byte absolute view, beginning at HighScoreCaptionsPtr in MAIN and
-AdditionalHighScoreCaptionsPtr in English. Music readers retain fields at
-+8 through +22. Caption and ending-window readers use their named pointer
-owners directly; ending callbacks use typed absolute aliases of EndingFormPtr.
+AdditionalHighScoreCaptionsPtr in English. Playback, caption and ending-window
+readers use their named owners directly; ending callbacks use typed absolute
+aliases of EndingFormPtr.
 The native pointer test checks its relationship to the compatibility span.
 These views span existing owners and alignment, without a second allocation.
 
@@ -605,14 +605,14 @@ record the complete compiler literals, with native headers and all six
 providers checked independently. The music conversion brought the selection map to 46 compiler-owned
 tables; all 107 headers and 692 virtual providers remain checked.
 
-MAP.EndingMusicStateView is word-aligned after SelectedHighScoreCategory in MAIN. Native enabled bytes at DS:6EF2..6EF8
-are offsets 8..14 from its first byte, and the selected word at DS:6EFA is
-offset 16. Three options views had a nine-byte prefix and addressed these
-fields one byte late. Their prefix is now eight bytes. The enabled-state and
-selection helpers have complete native-body checks, and the linked state-loader
-check compares every track-flag cell reference with native code. Named MAP
-owners now expose the same ending-window and music cells; the compatibility
-view adds no allocation. Current image measurements belong to [status](../STATUS.md).
+Playback uses MusicTrackEnabledFlags, SelectedMusicTrack, SavedMusicPosition
+and ScaledMidiVolume from their MAP owners. Options routines retain a Word
+absolute alias for the selected track; playback keeps the owning Integer
+type. Prefix records introduce no additional owners and are no longer
+needed by these readers. The linked checks independently calibrate the
+owners against the compatibility span and compare every track-flag cell
+reference with native code. Complete helper and playback bodies remain
+checked. Current image measurements belong to [status](../STATUS.md).
 
 ## Remaining options settings tables
 

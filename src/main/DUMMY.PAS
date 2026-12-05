@@ -82,7 +82,6 @@ begin
 end;
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type PPointerSlot = ^Pointer;
 begin
   if TControl(MAP.EndingFormPtr).Visible then
     SCHLUSS.TSchlussform(MAP.EndingFormPtr).FormKeyDown(Sender, Key, Shift)

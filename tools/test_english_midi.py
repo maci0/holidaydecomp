@@ -1,8 +1,7 @@
 """Check the English MIDI partition and its complete stock SDK providers.
 
-The partition's native placement at segment 2:3B21 is still unresolved. These
-complete-body checks allow later placement repair and claim no whole-image
-identity or runtime execution.
+These compile-only checks keep caller operand bindings and complete SDK
+provider equality separate. They do not launch the game.
 """
 from pathlib import Path
 import functools

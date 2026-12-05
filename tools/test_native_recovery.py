@@ -6543,7 +6543,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TrackData: TTrackFilenameDataView absolute DataVal.Data3000;', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
-                      'Tracks.SelectedTrackIndex := TrackNumber - 1;', 'Music^.Player.FileName :=',
+                      'SelectedTrack := TrackNumber - 1;', 'Music^.Player.FileName :=',
                       'Music^.Player.Open;', 'Music^.Player.Play;']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         original = _image().data_segment().data
@@ -8076,6 +8076,10 @@ class NativeRecoveryTest(unittest.TestCase):
         offsets = {0x6EF2: 8, 0x6EFA: 16}
         self.assertEqual({ins.disp for ins in reference if ins.disp >= 0x6EF0}, set(offsets))
         self.assertEqual(symbols['EndingMusicStateView'][0], data_owner)
+        base = symbols['EndingMusicStateView'][1]
+        for name, offset in (('MusicTrackEnabledFlags', 8), ('SelectedMusicTrack', 16),
+                             ('SavedMusicPosition', 18), ('ScaledMidiVolume', 22)):
+            self.assertEqual(symbols[name], (data_owner, base + offset))
         self.assertEqual([ins.disp for ins in actual if ins.disp >= symbols['EndingMusicStateView'][1]],
                          [symbols['EndingMusicStateView'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
         # The options state loader must read the same flag cells as the helpers.
@@ -8103,10 +8107,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
-        self.assertIn('TMusicTrackFlagsView absolute MAP.EndingMusicStateView', body)
-        self.assertIn('Pad: array[0..7] of Byte;', body)
-        self.assertIn('TrackEnabled: array[0..6] of Byte;', body)
-        self.assertIn('Gap: Byte;\n    SelectedTrackIndex: Word;', body)
+        self.assertIn('SelectedTrack: Word absolute MAP.SelectedMusicTrack;', body)
+        self.assertIn('TrackNumber - 1 = SelectedTrack', body)
+        self.assertIn('MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;', body)
         self.assertEqual(0x6eea + 8, 0x6ef2)
         self.assertEqual(0x6eea + 8 + 7 + 1, 0x6efa)
 

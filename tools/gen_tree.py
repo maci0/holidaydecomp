@@ -621,7 +621,7 @@ A:TAuctionStateView absolute MAP.AuctionStateStorage;
  PSessionPlayerFlags=^TSessionPlayerFlags;
 var I:Integer;
 """,
-    ("TDummyForm", "FormKeyDown"): "type PPointerSlot = ^Pointer;\n",
+    ("TDummyForm", "FormKeyDown"): "",
     ("THauptschirm", "AnimationsTimerTimer"): r"""type
   PTimerState = ^TMainWindowStateView;
   TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;

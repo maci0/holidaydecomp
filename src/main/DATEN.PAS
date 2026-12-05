@@ -1570,7 +1570,6 @@ type
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
-  PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin
@@ -1591,7 +1590,6 @@ type
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
-  PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin

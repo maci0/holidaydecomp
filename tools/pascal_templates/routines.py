@@ -1043,7 +1043,6 @@ end;""",
             "procedure CheckScenarioOutcome;",
             r"""procedure CheckScenarioOutcome;
 type
-  PPointerSlot=^Pointer;
   TAccountingTitle=string[7];PAccountingTitle=^TAccountingTitle;
 var Score: DATEN.TEndingScoreStateView absolute DataVal.EndingScoreState;
 begin
@@ -4524,7 +4523,6 @@ type
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
-  PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin
@@ -4547,7 +4545,6 @@ type
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
-  PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin
@@ -6014,22 +6011,16 @@ end;""",
         (
             "procedure SetMidiOutputVolume(VolumePercent: LongInt);",
             r"""procedure SetMidiOutputVolume(VolumePercent: LongInt);
-type
-  TMidiVolumeStateView = packed record
-    Pad00: array[0..21] of Byte;
-    StereoVolume: LongInt;
-  end;
 var
   MidiResultCode: Word;
   MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
-  VolumeState: TMidiVolumeStateView absolute MAP.EndingMusicStateView;
 begin
   MidiVolumePercent := VolumePercent;
-  VolumeState.StereoVolume := MidiVolumePercent * $028F + (MidiVolumePercent * $028F) * $10000;
+  MAP.ScaledMidiVolume := MidiVolumePercent * $028F + (MidiVolumePercent * $028F) * $10000;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
-    VolumeState.StereoVolume);
+    MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
-    VolumeState.StereoVolume);
+    MAP.ScaledMidiVolume);
 end;""",
             "native 3:35f0: store LongInt input6330, scale655 stereo expression with three multiplies, store6f00 in aligned EndingMusicStateView final4bytes, MIDI volume212 for player DeviceID andID+1; complete142-byte extent",
         ),
@@ -6041,30 +6032,22 @@ type
     Prefix: array[0..$1D5] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
-  TMidiPlaybackStateView = packed record
-    Prefix: array[0..7] of Byte;
-    TrackEnabledFlags: array[0..6] of Byte;
-    Pad0F: Byte;
-    SelectedTrackIndex: Integer;
-    LastPlaybackPosition: LongInt;
-  end;
 var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
-  PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
 begin
   if DataVal.MusicOptionBytes[1] <> 0 then
   begin
-    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = PlaybackState.LastPlaybackPosition then
+    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = MAP.SavedMusicPosition then
     begin
-      PreviousTrackIndex := PlaybackState.SelectedTrackIndex;
-      Inc(PlaybackState.SelectedTrackIndex);
-      if PlaybackState.SelectedTrackIndex > 6 then PlaybackState.SelectedTrackIndex := 0;
-      while (PlaybackState.TrackEnabledFlags[PlaybackState.SelectedTrackIndex] = 0) and (PreviousTrackIndex <>
-        PlaybackState.SelectedTrackIndex) do
+      PreviousTrackIndex := MAP.SelectedMusicTrack;
+      Inc(MAP.SelectedMusicTrack);
+      if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
+      while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <>
+        MAP.SelectedMusicTrack) do
       begin
-        Inc(PlaybackState.SelectedTrackIndex);
-        if PlaybackState.SelectedTrackIndex > 6 then PlaybackState.SelectedTrackIndex := 0;
+        Inc(MAP.SelectedMusicTrack);
+        if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
       end;
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
@@ -6072,13 +6055,13 @@ begin
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
-        Playlist.TrackFileNames[PlaybackState.SelectedTrackIndex];
+        Playlist.TrackFileNames[MAP.SelectedMusicTrack];
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     end;
-    PlaybackState.LastPlaybackPosition := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
+    MAP.SavedMusicPosition := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
   end;
 end;""",
             "candidate: native3:367E complete352 bytes; active gate, saved-position equality, signed cyclic seven-song search and exact per-operation error guards with unconditional Close; existing logical name/path/state views,102h frame, no new owner or raw identity claim",
@@ -6086,23 +6069,12 @@ end;""",
         (
             "procedure ResetMidiPlaylist;",
             r"""procedure ResetMidiPlaylist;
-type
-  TMidiPlaylistResetView = packed record
-    Pad00: array[0..7] of Byte;
-    TrackEnabledFlags: array[0..6] of Byte;
-    Pad0F: Byte;
-    SelectedTrackIndex: Integer;
-    LastPlaybackPosition: LongInt;
-    Pad16: array[0..3] of Byte;
-  end;
 var
   TrackIndex: Integer;
-  { EndingMusicStateView begins two bytes after SelectedHighScoreCategory because of word alignment. }
-  PlaylistState: TMidiPlaylistResetView absolute MAP.EndingMusicStateView;
 begin
-  for TrackIndex := 0 to 6 do PlaylistState.TrackEnabledFlags[TrackIndex] := 1;
-  PlaylistState.SelectedTrackIndex := 0;
-  PlaylistState.LastPlaybackPosition := 12345;
+  for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
+  MAP.SelectedMusicTrack := 0;
+  MAP.SavedMusicPosition := 12345;
   if DataVal.MusicOptionBytes[1] <> 0 then begin end;
 end;""",
             "native 3:37de: flags6ef2..6ef8=1, word6efa=0, long6efc=12345, retain5b gate; complete26-byte EndingMusicStateView view with offsets8/16/18, aligned base+2 fromG6EE8 and endG6F04 verified; complete54-byte extent",
@@ -6127,20 +6099,14 @@ type
     Prefix: array[0..$1D5] of Byte;
     TrackFileNames: array[0..6] of string[12];
   end;
-  TMidiPlaybackPositionView = packed record
-    Prefix: array[0..15] of Byte;
-    SelectedTrackIndex: Integer;
-    LastPlaybackPosition: LongInt;
-  end;
 var
   Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
-  PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
 begin
   if DataVal.MusicOptionBytes[1] = 0 then
   begin
-    PlaybackPosition.LastPlaybackPosition := 12345;
+    MAP.SavedMusicPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
-      Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
+      Playlist.TrackFileNames[MAP.SelectedMusicTrack];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     DataVal.MusicOptionBytes[1] := 1;
@@ -17581,20 +17547,13 @@ end;""",
         (
             "procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);",
             r"""procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
-type
-  TMusicTrackFlagsView = packed record
-    Pad: array[0..7] of Byte;
-    TrackEnabled: array[0..6] of Byte;
-    Gap: Byte;
-    SelectedTrackIndex: Word;
-  end;
 var
-  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
 begin
-  if TrackNumber - 1 = Tracks.SelectedTrackIndex then
+  if TrackNumber - 1 = SelectedTrack then
     Enabled := 1
   else
-    Tracks.TrackEnabled[TrackNumber - 1] := Enabled;
+    MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;
 end;""",
             "shape only: 17 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), near",
         ),
@@ -17658,12 +17617,6 @@ end;""",
             "procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);",
             r"""procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
-  TMusicTrackFlagsView = packed record
-    Pad: array[0..7] of Byte;
-    TrackEnabled: array[0..6] of Byte;
-    Gap: Byte;
-    SelectedTrackIndex: Word;
-  end;
   POptionsWidgetView = ^TOptionsWidgetView;
   TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
@@ -17678,13 +17631,13 @@ type
   TTrackFilenames = array[0..6] of TTrackFilename;
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
 var
-  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute DataVal.Data3000;
 begin
-  if Tracks.TrackEnabled[TrackNumber - 1] <> 0 then
+  if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
     with Options.Value^ do
     begin
@@ -17702,7 +17655,7 @@ begin
       Music^.Player.Eject;
       Music^.Player.Close;
     end;
-    Tracks.SelectedTrackIndex := TrackNumber - 1;
+    SelectedTrack := TrackNumber - 1;
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + TrackData.Names[TrackNumber - 1];
     if DataVal.MusicOptionBytes[1] <> 0 then
     begin
@@ -18022,11 +17975,8 @@ end;""",
             r"""procedure TOptionenform.ShowOptionsWindow;
 type
   PControlByte = ^Byte;
-  TMusicTrackStateView = packed record
-    Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
-  end;
 var
-  Tracks: TMusicTrackStateView absolute MAP.EndingMusicStateView;
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
   GameSpeed: LongInt absolute DataVal.GameSpeedPeriodLowBytes;
 begin
@@ -18036,20 +17986,20 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DataVal.MusicOptionBytes[1];
-  Track1EnabledToggle.Selected := Tracks.Enabled[0];
-  Track2EnabledToggle.Selected := Tracks.Enabled[1];
-  Track3EnabledToggle.Selected := Tracks.Enabled[2];
-  Track4EnabledToggle.Selected := Tracks.Enabled[3];
-  Track5EnabledToggle.Selected := Tracks.Enabled[4];
-  Track6EnabledToggle.Selected := Tracks.Enabled[5];
-  Track7EnabledToggle.Selected := Tracks.Enabled[6];
-  Track1SelectionToggle.Selected := Ord(Tracks.Selected = 0);
-  Track2SelectionToggle.Selected := Ord(Tracks.Selected = 1);
-  Track3SelectionToggle.Selected := Ord(Tracks.Selected = 2);
-  Track4SelectionToggle.Selected := Ord(Tracks.Selected = 3);
-  Track5SelectionToggle.Selected := Ord(Tracks.Selected = 4);
-  Track6SelectionToggle.Selected := Ord(Tracks.Selected = 5);
-  Track7SelectionToggle.Selected := Ord(Tracks.Selected = 6);
+  Track1EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[0];
+  Track2EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[1];
+  Track3EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[2];
+  Track4EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[3];
+  Track5EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[4];
+  Track6EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[5];
+  Track7EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[6];
+  Track1SelectionToggle.Selected := Ord(SelectedTrack = 0);
+  Track2SelectionToggle.Selected := Ord(SelectedTrack = 1);
+  Track3SelectionToggle.Selected := Ord(SelectedTrack = 2);
+  Track4SelectionToggle.Selected := Ord(SelectedTrack = 3);
+  Track5SelectionToggle.Selected := Ord(SelectedTrack = 4);
+  Track6SelectionToggle.Selected := Ord(SelectedTrack = 5);
+  Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := $64;
   MidiVolumeSlider.Value := MidiVolume;

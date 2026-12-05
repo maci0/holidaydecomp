@@ -408,7 +408,6 @@ end;
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 type
-  PPointerSlot=^Pointer;
   TAccountingTitle=string[7];PAccountingTitle=^TAccountingTitle;
 var Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
