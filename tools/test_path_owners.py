@@ -158,9 +158,9 @@ begin
 end;
 procedure CaptureBindings;
 begin
- Captured[0]:=Ofs(MAP.TileAnchorA); Captured[1]:=SizeOf(MAP.TileAnchorA);
- Captured[2]:=Ofs(MAP.TileAnchorA[$2C]); Captured[3]:=Ofs(MAP.TileAnchorA[$BE]);
- Captured[4]:=Ofs(MAP.TileAnchorA[$150]);
+ Captured[0]:=Ofs(MAP.MapScenarioSoundPathStorage); Captured[1]:=SizeOf(MAP.MapScenarioSoundPathStorage);
+ Captured[2]:=Ofs(MAP.MapScenarioSoundPathStorage[$2C]); Captured[3]:=Ofs(MAP.MapScenarioSoundPathStorage[$BE]);
+ Captured[4]:=Ofs(MAP.MapScenarioSoundPathStorage[$150]);
 {$IFDEF ENGLISH}
  Captured[5]:=Ofs(MAP.UpgradeDirectoryPath); Captured[6]:=SizeOf(MAP.UpgradeDirectoryPath);
 {$ELSE}
@@ -252,7 +252,7 @@ begin
 end;
 procedure CaptureProjectedViews;
 begin
- ViewCaptured[0]:=Ofs(MAP.TileAnchorA);
+ ViewCaptured[0]:=Ofs(MAP.MapScenarioSoundPathStorage);
  ViewCaptured[1]:=Ofs(MAP.MapScenarioSoundPaths.MapDirectory);
  ViewCaptured[2]:=Ofs(MAP.MapScenarioSoundPaths.ScenarioDirectory);
  ViewCaptured[3]:=Ofs(MAP.MapScenarioSoundPaths.SoundDirectory);
@@ -339,9 +339,9 @@ begin
 end;
 procedure WritePaths;
 begin
- PDirectoryPath(@MAP.TileAnchorA[$2C])^:=PathText;
- PDirectoryPath(@MAP.TileAnchorA[$BE])^:=PathText;
- PDirectoryPath(@MAP.TileAnchorA[$150])^:=PathText;
+ PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$2C])^:=PathText;
+ PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$BE])^:=PathText;
+ PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$150])^:=PathText;
 {$IFDEF ENGLISH}
  MAP.UpgradeDirectoryPath:=PathText;
 {$ENDIF}

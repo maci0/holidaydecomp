@@ -43,7 +43,7 @@ def _english_datmenu_fixture():
             " ConsumerImage: TImage; ConsumerBitmap: TBitmap; ConsumerForm: TForm; ConsumerDC: Word;\n"
             "procedure CaptureBindings;\nbegin\n"
             " Captured[0] := Ofs(MAP.LocaleModeStorage);\n"
-            " Captured[1] := Ofs(MAP.TileAnchorA[$2C]);\n"
+            " Captured[1] := Ofs(MAP.MapScenarioSoundPathStorage[$2C]);\n"
             " Captured[2] := Ofs(MAP.FileMenuStorage);\n"
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
             "procedure CaptureCommonTextBindings;\nbegin\n"

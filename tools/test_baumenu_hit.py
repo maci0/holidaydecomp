@@ -123,7 +123,7 @@ class BaumenuHitTest(unittest.TestCase):
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
-        start = map_source.index("  TileAnchorA:")
+        start = map_source.index("  MapScenarioSoundPathStorage:")
         end = map_source.index("\n", map_source.index("  GraphicResourceStorage:", start))
         declarations.append("\n".join(line for line in map_source[start:end].splitlines()
                                      if not line.startswith("  MapScenarioSoundPaths:")))
@@ -180,7 +180,7 @@ class BaumenuHitTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
-                           "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
+                           "InspectBitmapStorage(MAP.MapScenarioSoundPathStorage,MAP.ShutdownObjects[0],\n"
                            "  MAP.ShutdownObjects[1],MAP.GraphicResourceStorage,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4],\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"

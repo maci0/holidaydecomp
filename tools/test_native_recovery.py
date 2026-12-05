@@ -4051,7 +4051,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[0].op_str, '0x102, 0')
         bindings = dict(_LINKED_DATA)
         bindings.update({0x4F06: ('MusicDirectoryStorage', 0x7A), 0x502A: ('BitmapPathTail', 0x8E),
-                         0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
+                         0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x514E: ('MapScenarioSoundPathStorage', 0xBE),
                          0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('PlayerSetupSnapshotStorage', 0),
                          0x6356: ('PlayerSetupSnapshotStorage', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
@@ -6799,7 +6799,7 @@ class NativeRecoveryTest(unittest.TestCase):
         actual_calls = decompile.internal_call_address_targets(rebuilt)
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(rebuilt)
         bindings = dict(_LINKED_DATA)
-        bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('MusicDirectoryStorage', 0x7A),
+        bindings.update({0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x4F06: ('MusicDirectoryStorage', 0x7A),
                          0x646C: ('WindowUiStateStorage', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuStorage', 16),

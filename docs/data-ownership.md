@@ -30,7 +30,7 @@ records the native byte, relocation and call-target checks.
 
 ## Directory path owners
 
-TileAnchorA retains its low 482 bytes. MapScenarioSoundPaths names the existing
+MapScenarioSoundPathStorage retains its low 482 bytes. MapScenarioSoundPaths names the existing
 Maps, scenario and sound strings at offsets 2C, BE and 150 hex. English inserts a separate
 145-byte UpgradeDirectoryPath after this region. PendingGeneratedMapFileName
 is a distinct string[144] in both targets, followed by SpeechDirectoryPaths,
@@ -46,7 +46,7 @@ all owner addresses relatively, every full string extent and assignment capacity
 MusicDirectoryView names the string at offset 7A hex in MusicDirectoryStorage.
 MovieDirectoryView starts at BitmapPathHead plus 146 bytes: its 145-byte
 shortstring spans the final 102 bytes of BitmapPathTail and the first 43 bytes of
-TileAnchorA. Existing wider string reads retain their original casts at the
+MapScenarioSoundPathStorage. Existing wider string reads retain their original casts at the
 named field. Neither view allocates storage.
 
 WindowUiState views the existing 96-byte WindowUiStateStorage. Seventeen saved

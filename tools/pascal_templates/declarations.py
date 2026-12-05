@@ -2350,7 +2350,7 @@ type
     Prefix: array[0..121] of Byte;
     Directory: TGameDirectoryPath;
   end;
-  { The movie path crosses into the prefix of TileAnchorA. }
+  { The movie path crosses into the prefix of MapScenarioSoundPathStorage. }
   TMovieDirectoryView = packed record
     Prefix: array[0..145] of Byte;
     Directory: TGameDirectoryPath;
@@ -3020,8 +3020,8 @@ var
   GraphicsPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
   MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
-  TileAnchorA: array[0..481] of Byte;
-  MapScenarioSoundPaths: TMapScenarioSoundPaths absolute TileAnchorA;
+  MapScenarioSoundPathStorage: array[0..481] of Byte;
+  MapScenarioSoundPaths: TMapScenarioSoundPaths absolute MapScenarioSoundPathStorage;
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
 {$ENDIF}

@@ -18,8 +18,8 @@ REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
     (0x667A, "MAP.BackgroundFormPtr"), (0x4EE2, "MAP.InstallationDirectoryStorage"),
     (0x4F74, "MAP.GameDataDirectory"), (0x5006, "MAP.AuktionTxt"),
-    (0x524E, "MAP.TileAnchorA[$2C]"), (0x5404, "MAP.UpgradeDirectoryPath"),
-    (0x52E0, "MAP.TileAnchorA[$BE]"), (0x5372, "MAP.TileAnchorA[$150]"),
+    (0x524E, "MAP.MapScenarioSoundPathStorage[$2C]"), (0x5404, "MAP.UpgradeDirectoryPath"),
+    (0x52E0, "MAP.MapScenarioSoundPathStorage[$BE]"), (0x5372, "MAP.MapScenarioSoundPathStorage[$150]"),
     (0x5098, "MAP.MusicDirectoryStorage[$7A]"), (0x5528, "MAP.SpeechDirectoryPaths[0]"),
     (0x512A, "MAP.BitmapDirectory"), (0x51BC, "MAP.BitmapPathTail[$8E]"),
     (0x62, "DATEN.WaveAudioInstalled"), (0x5700, "MAP.GraphicResources.LowQualitySound"), (0x627C, "MAP.SelectedConstructionKindStorage"),

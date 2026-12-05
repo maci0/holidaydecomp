@@ -15,7 +15,7 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls, walk_fixup_c
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
-CAPTURES = ((0x524E, "MAP.TileAnchorA[$2C]"), (0x6690, "MAP.WindowUiStateStorage[$12]"),
+CAPTURES = ((0x524E, "MAP.MapScenarioSoundPathStorage[$2C]"), (0x6690, "MAP.WindowUiStateStorage[$12]"),
             (0x667A, "MAP.BackgroundFormPtr"), (0x51BC, "MAP.BitmapPathTail[$8E]"),
             (0x5098, "MAP.MusicDirectoryStorage[$7A]"), (0x7CF6, "Forms.Application"),
             (0x68EE, "MAP.StartFormPtr"))
