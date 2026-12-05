@@ -18,7 +18,7 @@ REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
     "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.EndingFinanceColorState", "DATEN.EndingScoreState",
     "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionBytes", "MAP.ContextHintFormSlot.FormPointer",
-    "Forms.Application", "MAP.DummyFormPtr", "MAP.MusicDirectoryStorage[$7A]", "MAP.Pad4F9C[$8E]",
+    "Forms.Application", "MAP.DummyFormPtr", "MAP.MusicDirectoryStorage[$7A]", "MAP.BitmapPathTail[$8E]",
 )
 
 
@@ -237,7 +237,7 @@ class EnglishEndingsTest(unittest.TestCase):
                     0x7CF6: c["Forms.Application"], 0x6848: c["MAP.DummyFormPtr"],
                     0x71: c["DATEN.EndingFinanceColorState"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
                     0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.MusicDirectoryStorage[$7A]"],
-                    0x51BC: c["MAP.Pad4F9C[$8E]"]}
+                    0x51BC: c["MAP.BitmapPathTail[$8E]"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
                  (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",
                  (3, 0x39CA): "SaveAndDisableOtherWindows", (15, 0xB73): "InitializeEndingWindow",

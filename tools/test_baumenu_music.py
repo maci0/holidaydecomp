@@ -39,7 +39,7 @@ class BaumenuMusicTest(unittest.TestCase):
                                           + "\nvar\n" + music_view + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
-                 "SavedMusicPosition", "ScaledMidiVolume", "Pad4E8C", "MusicDirectoryView", "BackgroundFormPtr")
+                 "SavedMusicPosition", "ScaledMidiVolume", "MusicDirectoryStorage", "MusicDirectoryView", "BackgroundFormPtr")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         declarations.append(next(line for line in maps.splitlines()
                                  if line.startswith("  EndingMusicStateView:")
@@ -58,7 +58,7 @@ class BaumenuMusicTest(unittest.TestCase):
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.MusicOptionBytes,MAP.EndingMusicStateView,\n  MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
+                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.MusicOptionBytes,MAP.EndingMusicStateView,\n  MAP.MusicDirectoryStorage,MAP.BackgroundFormPtr);\n"
                            "StartMusicPlayback;UpdateMidiPlayback;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

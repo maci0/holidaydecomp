@@ -43,9 +43,9 @@ strings and the following ShutdownObjects naturally. The complete region is
 all owner addresses relatively, every full string extent and assignment capacity
 144. Complete build equality is measured separately in [status](../STATUS.md).
 
-MusicDirectoryView names the string at offset 7A hex in Pad4E8C.
+MusicDirectoryView names the string at offset 7A hex in MusicDirectoryStorage.
 MovieDirectoryView starts at BitmapPathHead plus 146 bytes: its 145-byte
-shortstring spans the final 102 bytes of Pad4F9C and the first 43 bytes of
+shortstring spans the final 102 bytes of BitmapPathTail and the first 43 bytes of
 TileAnchorA. Existing wider string reads retain their original casts at the
 named field. Neither view allocates storage.
 

@@ -260,10 +260,10 @@ begin
  ViewCaptured[5]:=SizeOf(MAP.MapScenarioSoundPaths.MapDirectory);
  ViewCaptured[6]:=SizeOf(MAP.MapScenarioSoundPaths.ScenarioDirectory);
  ViewCaptured[7]:=SizeOf(MAP.MapScenarioSoundPaths.SoundDirectory);
- ViewCaptured[8]:=Ofs(MAP.Pad4E8C);
+ ViewCaptured[8]:=Ofs(MAP.MusicDirectoryStorage);
  ViewCaptured[9]:=Ofs(MAP.MusicDirectoryView.Directory);
  ViewCaptured[10]:=SizeOf(MAP.MusicDirectoryView.Directory);
- ViewCaptured[11]:=Ofs(MAP.Pad4F9C);
+ ViewCaptured[11]:=Ofs(MAP.BitmapPathTail);
  ViewCaptured[12]:=Ofs(MAP.MovieDirectoryView.Directory);
  ViewCaptured[13]:=SizeOf(MAP.MovieDirectoryView.Directory);
  ViewCaptured[14]:=Ofs(MAP.WindowUiStateStorage);
