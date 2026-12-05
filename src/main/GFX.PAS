@@ -1504,20 +1504,24 @@ procedure AllocateGameDataTables;
 type
   TBuildingPositionTable = array[0..672, 0..11] of Word;
   TBuildingNameTable = array[0..126] of string[255];
+  TClosedFootprintTable = array[0..126] of TFootprintView;
+  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
+  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TBuildingCategoryNameTable = array[0..7] of string[255];
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
-  GetMem(MAP.TileRenderDefinitionsPtr, 2032);
+  GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TClosedFootprintTable));
   GetMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
   GetMem(MAP.GroundNumberTablePtr, 380);
   GetMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
   GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
   GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
-  GetMem(MAP.BuildingPricesPtr, 2032);
-  GetMem(MAP.BuildingAttributesPtr, 2540);
+  GetMem(MAP.BuildingPricesPtr, SizeOf(TClosedBuildingPriceTable));
+  GetMem(MAP.BuildingAttributesPtr, SizeOf(TClosedPlacementAttributeTable));
   GetMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
   GetMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
   GetMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
-  GetMem(MAP.BuildingCategoryNamesPtr, 2048);
+  GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(TBuildingCategoryNameTable));
 end;
 {$F+}
 
@@ -1555,9 +1559,13 @@ procedure ReleaseGameDataTables;
 type
   TBuildingPositionTable = array[0..672, 0..11] of Word;
   TBuildingNameTable = array[0..126] of string[255];
+  TClosedFootprintTable = array[0..126] of TFootprintView;
+  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
+  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TBuildingCategoryNameTable = array[0..7] of string[255];
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
-  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, 2032);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TClosedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, 380);
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
@@ -1565,9 +1573,9 @@ begin
   FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
   FreeMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
   FreeMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
-  FreeMem(MAP.BuildingCategoryNamesPtr, 2048);
-  FreeMem(MAP.BuildingPricesPtr, 2032);
-  FreeMem(MAP.BuildingAttributesPtr, 2540);
+  FreeMem(MAP.BuildingCategoryNamesPtr, SizeOf(TBuildingCategoryNameTable));
+  FreeMem(MAP.BuildingPricesPtr, SizeOf(TClosedBuildingPriceTable));
+  FreeMem(MAP.BuildingAttributesPtr, SizeOf(TClosedPlacementAttributeTable));
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
 {$F+}
