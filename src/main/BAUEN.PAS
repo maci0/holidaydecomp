@@ -421,26 +421,11 @@ type
   TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
-  TBuildCategoryDecisionRegionView = packed record
-    Pad0: array[0..2] of Byte;
-    TileCountBalancePercent: Byte;
-    Pad4: array[0..29] of Byte;
-    CategoryDecisionLimit: LongInt;
-    Pad26: array[0..39] of Byte;
-    Category8Adjustment: LongInt;
-    Pad52: array[0..39] of Byte;
-    Category6Adjustment: LongInt;
-    Pad7E: array[0..39] of Byte;
-    Category9Adjustment: LongInt;
-    PadAA: array[0..39] of Byte;
-    Category7Adjustment, Category5Adjustment, Category4Adjustment, Category0Adjustment, Category1Adjustment,
-      Category2Adjustment, Category3Adjustment: LongInt;
-  end;
-  PBuildCategoryDecisionRegionView = ^TBuildCategoryDecisionRegionView;
+
 var
   Coord: TBuildCoordinate;
   Region: Word;
-  Info: PBuildCategoryDecisionRegionView;
+  Info: SCHLUSS.PRegionState;
 { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   type
@@ -469,20 +454,20 @@ begin
   else
   begin
     ChooseActorBuildCategory := True;
-    Info := PBuildCategoryDecisionRegionView(SCHLUSS.FindRegionById(Region));
+    Info := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(Region));
     with Info^ do
     begin
-      if TrySelectActorBuildCategory(Category0Adjustment, CategoryDecisionLimit, 0) then Exit;
-      if TrySelectActorBuildCategory(Category1Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 1) then Exit;
-      if TrySelectActorBuildCategory(Category2Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 2) then Exit;
-      if TrySelectActorBuildCategory(Category3Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 3) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[6], Board0.Total, 0) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[7] + Random(50), Board0.Total * 3 div 5, 1) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[8] + Random(50), Board0.Total * 3 div 5, 2) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[9] + Random(50), Board0.Total * 3 div 5, 3) then Exit;
       if TrySelectActorBuildCategory(TileCountBalancePercent + Random(20), 51, 4) then Exit;
-      if TrySelectActorBuildCategory(Category4Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 4) then Exit;
-      if TrySelectActorBuildCategory(Category5Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 5) then Exit;
-      if TrySelectActorBuildCategory(Category6Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 6) then Exit;
-      if TrySelectActorBuildCategory(Category7Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 7) then Exit;
-      if not TrySelectActorBuildCategory(Category9Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 9) then
-        if not TrySelectActorBuildCategory(Category8Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 8) then
+      if TrySelectActorBuildCategory(Board0.CategoryValues[5] + Random(40), Board0.Total * 3 div 5, 4) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[4] + Random(40), Board0.Total * 3 div 5, 5) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryRows[1].Total + Random(40), Board0.Total * 3 div 5, 6) then Exit;
+      if TrySelectActorBuildCategory(Board0.CategoryValues[3] + Random(40), Board0.Total * 3 div 5, 7) then Exit;
+      if not TrySelectActorBuildCategory(Board0.CategoryRows[2].Total + Random(40), Board0.Total * 3 div 5, 9) then
+        if not TrySelectActorBuildCategory(Board0.CategoryRows[0].Total + Random(40), Board0.Total * 3 div 5, 8) then
           PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 10;
     end;
   end;
