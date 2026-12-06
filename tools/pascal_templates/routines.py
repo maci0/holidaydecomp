@@ -9516,7 +9516,7 @@ begin
           IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
-    15: Text := IntToStr(Info.Region^.LEE);
+    15: Text := IntToStr(Info.Region^.Board1Total);
     16: Text := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then

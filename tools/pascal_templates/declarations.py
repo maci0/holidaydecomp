@@ -1903,7 +1903,7 @@ const
     Pad0: array[0..3] of Byte;
     CompositePercent: Byte;
     Pad5: array[0..232] of Byte;
-    LEE: LongInt;
+    Board1Total: LongInt;
     PadF2: array[0..607] of Byte;
     LandTileCount: Word;
   end;

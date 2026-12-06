@@ -87,7 +87,7 @@ type
     Pad0: array[0..3] of Byte;
     CompositePercent: Byte;
     Pad5: array[0..232] of Byte;
-    LEE: LongInt;
+    Board1Total: LongInt;
     PadF2: array[0..607] of Byte;
     LandTileCount: Word;
   end;
@@ -285,7 +285,7 @@ begin
           IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
-    15: Text := IntToStr(Info.Region^.LEE);
+    15: Text := IntToStr(Info.Region^.Board1Total);
     16: Text := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
