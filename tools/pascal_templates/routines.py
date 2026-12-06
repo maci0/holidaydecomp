@@ -1879,7 +1879,7 @@ type
   TGlobalAccountingView = packed record
     Prefix: array[0..205] of Byte;
     SecondBoard: TAccountingBoardView;
-    UnresolvedScoreInputByte: Byte;
+    WaveValue: Byte;
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
 
@@ -2010,7 +2010,7 @@ begin
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),6),6),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),7),7);
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
     G.FirstWeightedScore,9),
@@ -2327,7 +2327,7 @@ begin
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),16),16),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),17),17)
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -2335,7 +2335,7 @@ begin
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),20),20),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),21),21);
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
                 LongInt(ValueRatioScore),22),G.FirstWeightedScore,23);
