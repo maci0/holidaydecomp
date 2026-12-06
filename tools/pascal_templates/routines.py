@@ -28442,9 +28442,6 @@ type
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
   TActorActionFrame = packed record OffsetX, OffsetY, Direction: Word; end;
   TActorActionFrameTable = array[0..15, 0..30] of TActorActionFrame; PActorActionFrameTable = ^TActorActionFrameTable;
-  TEventSpriteDimensions = packed record Height, Width: Integer; Tail: array[0..17] of Byte; end;
-  TEventSpriteDimensionTable = array[0..682] of TEventSpriteDimensions; PEventSpriteDimensionTable =
-    ^TEventSpriteDimensionTable;
   TEventGrid = array[0..250, 0..250] of Byte; PEventGrid = ^TEventGrid;
   TEventTiming = packed record Limit, Initial: Integer; end;
   TEventData = packed record
@@ -28467,7 +28464,7 @@ type
 const
   ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
   ActionsSize18 = 1 div Ord(SizeOf(TActorActionFrameTable) = 2976);
-  SpritesSize18 = 1 div Ord(SizeOf(TEventSpriteDimensionTable) = $3AB2);
+  SpritesSize18 = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = $3AB2);
   GridSize18 = 1 div Ord(SizeOf(TEventGrid) = $F619);
   EventDataSize18 = 1 div Ord(SizeOf(TEventData) = 512);
   FrameDataSize18 = 1 div Ord(SizeOf(TEventFrameData) = 1024);
@@ -29049,9 +29046,11 @@ begin
     (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 35) and (not Deferred) then
         begin
           HalfSpriteWidth :=
-    PEventSpriteDimensionTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite].Width div 2;
+            ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(
+              MAP.Slots)^[ActorIndex].Sprite].Width div 2;
           HalfSpriteHeight :=
-    PEventSpriteDimensionTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite].Height div 2;
+            ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(
+              MAP.Slots)^[ActorIndex].Sprite].Height div 2;
           PActorEventSlots(MAP.Slots)^[ActorIndex].DX :=
     Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.Motion[DataVal.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
