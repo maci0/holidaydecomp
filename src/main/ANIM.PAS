@@ -2102,9 +2102,9 @@ type
   TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;
   TRenderSprites = array[0..0] of TRenderSprite;
   PRenderSprites = ^TRenderSprites;
-  TRenderIndex = packed record Lo, Hi: Integer; end;
-  TRenderIndices = array[0..0] of TRenderIndex;
-  PRenderIndices = ^TRenderIndices;
+  TGroundFrameRange = packed record FrameCount, FirstSprite: Integer; end;
+  TGroundFrameRanges = array[0..0] of TGroundFrameRange;
+  PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
   TTerrainSpriteTables = packed record Road, River: PRenderSprites; end;
   TRenderPattern = packed record
@@ -2183,16 +2183,16 @@ begin
     case SpriteSourceMode of
       0: begin
         if SpriteOrActorIndex = 9 then
-          SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].Hi
+          SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+            GetRotatedTileVariant(TileX, TileY)].FirstSprite
         else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
-          SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].Hi
+          SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+            GetRotatedTileVariant(TileX, TileY)].FirstSprite
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
   DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(
     TileX, TileY)].FramePeriod
-        else SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-          GetRotatedTileVariant(TileX, TileY)].Hi
+        else SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+          GetRotatedTileVariant(TileX, TileY)].FirstSprite
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
