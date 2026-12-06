@@ -25249,13 +25249,6 @@ type
   end;
   TRenderSlots = array[0..1600] of TRenderSlot;
   PRenderSlots = ^TRenderSlots;
-  TRenderTileType = packed record
-    Opaque00, Opaque02, FirstPattern, Opaque06, Opaque08, Opaque0A: Integer;
-    Count: Integer;
-    Sheet: Integer;
-  end;
-  TRenderTileTypes = array[0..255] of TRenderTileType;
-  PRenderTileTypes = ^TRenderTileTypes;
   TRenderRow = packed record X, Y, OffsetX, OffsetY: Integer; end;
   TRenderRows = packed record
     Prefix: array[0..417] of Byte;
@@ -25439,7 +25432,7 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
@@ -25531,14 +25524,14 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[SpriteOrActorIndex].Kind >= 17)
                   and (PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
-                Draw.Sheet := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].Sheet;
+                Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
                 Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
                 Draw.SourceY := Patterns^[Draw.Pattern].SourceY;
