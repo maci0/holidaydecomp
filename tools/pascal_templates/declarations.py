@@ -1352,7 +1352,7 @@ type
     FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte;
     VariantSpan: Integer;
     FramePeriod: Integer;
-    Rest: array[0..1] of Byte;
+    ObjectSheetIndex: Word;
   end;
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
