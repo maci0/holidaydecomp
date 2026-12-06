@@ -691,10 +691,10 @@ type
     Pad181: array[0..31] of Byte;
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
     Mode: ShortInt;
-    DetailState, DetailKind: Byte;
-    Total, Value: LongInt;
-    Count: Integer;
-    DetailExtra: Byte;
+    DistanceLookupValue, FallbackMultiplier: Byte;
+    TotalPrice, BuildingPrice: LongInt;
+    CountOrPercent: Integer;
+    FeeRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
     X, Y: Integer;
@@ -729,8 +729,8 @@ begin
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
         if View.StructureKind <> 31 then
         begin
-          QueryClassifiedNodeValues(View.Y, View.X, View.DetailKind,
-            View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);
+          QueryClassifiedNodeValues(View.Y, View.X, View.FallbackMultiplier,
+            View.TotalPrice, View.BuildingPrice, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else
