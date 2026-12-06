@@ -145,6 +145,8 @@ var
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoices = ^TBuildMenuChoices;
   TBuildMenuModeMap = packed record
     Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;

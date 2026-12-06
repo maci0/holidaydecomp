@@ -21,6 +21,8 @@ type
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoices = ^TBuildMenuChoices;
   TBuildMenuModeMap = packed record
     Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
@@ -940,8 +942,6 @@ type
   end;
   TBuildMenuAlternates = array[0..126] of TBuildMenuAlternateChoiceView;
   PBuildMenuAlternates = ^TBuildMenuAlternates;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode: Integer;
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
@@ -982,8 +982,6 @@ procedure RemoveBuildMenuChoice;
 type
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode, Found, I: Integer;
   Obj: TBuildMenuHit absolute MenuState;
@@ -1125,7 +1123,6 @@ end;
 { ADDRESS: MAIN 0x00032fa2 }
 procedure InitializeBuildMenu;
 type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   TBuildMenuModeCaptions = array[9..20] of string[255];
 var
   Index: Byte;
@@ -1175,7 +1172,6 @@ end;
 { ADDRESS: MAIN 0x00033203 }
 procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
 type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   TBuildMenuModeCaptions = array[9..20] of string[255];
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
@@ -1238,8 +1234,6 @@ end;
 
 { ADDRESS: MAIN 0x00033350 }
 procedure WriteBuildMenuState;
-type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
   BlockWrite(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
@@ -1260,8 +1254,6 @@ end;
 
 { ADDRESS: MAIN 0x000334a0 }
 procedure ReadBuildMenuState;
-type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
   BlockRead(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));

@@ -5326,8 +5326,6 @@ type
   end;
   TBuildMenuAlternates = array[0..126] of TBuildMenuAlternateChoiceView;
   PBuildMenuAlternates = ^TBuildMenuAlternates;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode: Integer;
   ModeMap: TBuildMenuModeMap absolute DataVal.RenderOptionStorage;
@@ -5370,8 +5368,6 @@ end;""",
 type
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode, Found, I: Integer;
   Obj: TBuildMenuHit absolute MenuState;
@@ -5474,7 +5470,6 @@ end;""",
             "procedure InitializeBuildMenu(var Obj: TBuildMenuHit);",
             r"""procedure InitializeBuildMenu;
 type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   TBuildMenuModeCaptions = array[9..20] of string[255];
 var
   Index: Byte;
@@ -5512,7 +5507,6 @@ end;""",
             "procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);",
             r"""procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
 type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   TBuildMenuModeCaptions = array[9..20] of string[255];
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
@@ -5528,8 +5522,6 @@ end;""",
         (
             "procedure WriteBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
             r"""procedure WriteBuildMenuState;
-type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
   BlockWrite(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
@@ -5552,8 +5544,6 @@ end;""",
         (
             "procedure ReadBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
             r"""procedure ReadBuildMenuState;
-type
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
   BlockRead(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
