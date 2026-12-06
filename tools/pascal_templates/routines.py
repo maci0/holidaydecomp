@@ -9382,29 +9382,20 @@ end;""",
         (
             "procedure AllocateGameDataTables;",
             """procedure AllocateGameDataTables;
-type
-  TBuildingPositionTable = MAP.TBuildingPositionWords;
-  TBuildingNameTable = MAP.TBuildingNameRows;
-  TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
-  TGroupPositionRows = MAP.TGroupPositionTable;
-  TGroundNumberRows = MAP.TGroundNumberWords;
-  TGraphicPositionRows = MAP.TGraphicPositionTable;
-  TRoadPositionRows = MAP.TRoadPositionTable;
-  TRiverPositionRows = MAP.TRiverPositionTable;
 begin
-  GetMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
+  GetMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
-  GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(TGroupPositionRows));
-  GetMem(MAP.GroundNumberTablePtr, SizeOf(TGroundNumberRows));
-  GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(TGraphicPositionRows));
-  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(TRoadPositionRows));
-  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(TRiverPositionRows));
+  GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
+  GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
+  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
+  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(MAP.TRiverPositionTable));
   GetMem(MAP.BuildingPricesPtr, SizeOf(TAllocatedBuildingPriceTable));
   GetMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   GetMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
-  GetMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
-  GetMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
-  GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(TBuildingCategoryNameTable));
+  GetMem(MAP.BuildingShortNamesPtr, SizeOf(MAP.TBuildingNameRows));
+  GetMem(MAP.BuildingLongNamesPtr, SizeOf(MAP.TBuildingNameRows));
+  GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
 end;""",
             "shape only: 56 instructions, 13 call(s), absolute address means it is not expressible, near",
         ),
@@ -9439,26 +9430,17 @@ end;""",
         (
             "procedure ReleaseGameDataTables;",
             r"""procedure ReleaseGameDataTables;
-type
-  TBuildingPositionTable = MAP.TBuildingPositionWords;
-  TBuildingNameTable = MAP.TBuildingNameRows;
-  TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
-  TGroupPositionRows = MAP.TGroupPositionTable;
-  TGroundNumberRows = MAP.TGroundNumberWords;
-  TGraphicPositionRows = MAP.TGraphicPositionTable;
-  TRoadPositionRows = MAP.TRoadPositionTable;
-  TRiverPositionRows = MAP.TRiverPositionTable;
 begin
-  FreeMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
+  FreeMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
-  FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(TGroupPositionRows));
-  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(TGroundNumberRows));
-  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(TGraphicPositionRows));
-  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(TRoadPositionRows));
-  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(TRiverPositionRows));
-  FreeMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
-  FreeMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
-  FreeMem(MAP.BuildingCategoryNamesPtr, SizeOf(TBuildingCategoryNameTable));
+  FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));
+  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
+  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
+  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(MAP.TRiverPositionTable));
+  FreeMem(MAP.BuildingShortNamesPtr, SizeOf(MAP.TBuildingNameRows));
+  FreeMem(MAP.BuildingLongNamesPtr, SizeOf(MAP.TBuildingNameRows));
+  FreeMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
   FreeMem(MAP.BuildingPricesPtr, SizeOf(TAllocatedBuildingPriceTable));
   FreeMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
