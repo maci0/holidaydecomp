@@ -1134,14 +1134,14 @@ type
     function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;
   end;
   TRegionStatisticsRow = packed record
-    Pair: LongInt;
-    Cells: array[0..9] of LongInt;
+    Total: LongInt;
+    Bands: array[0..9] of LongInt;
   end;
   TRegionStatistics = packed record
-    Head: LongInt;
-    Mid: array[0..9] of LongInt;
-    Rows: array[0..2] of TRegionStatisticsRow;
-    Tail: array[3..9] of LongInt;
+    Total: LongInt;
+    Bands: array[0..9] of LongInt;
+    CategoryRows: array[0..2] of TRegionStatisticsRow;
+    CategoryValues: array[3..9] of LongInt;
   end;
   PRegionStatistics = ^TRegionStatistics;
   PWordValue = ^Word;""",

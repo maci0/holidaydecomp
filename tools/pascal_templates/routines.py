@@ -872,7 +872,7 @@ begin
   while (RegionCursor <> nil) and Passed do
   begin
     with RegionCursor^ do
-      Passed := Totals[Word(RegionId)] > BoardEE.Head div 2;
+      Passed := Totals[Word(RegionId)] > BoardEE.Total div 2;
     RegionCursor := RegionCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := Passed;
@@ -3967,15 +3967,15 @@ var
   Cell: Byte;
   Row: ShortInt;
 begin
-  Left.Head := Left.Head + Right.Head;
-  for Cell := 0 to 9 do Left.Mid[Cell] := Left.Mid[Cell] + Right.Mid[Cell];
+  Left.Total := Left.Total + Right.Total;
+  for Cell := 0 to 9 do Left.Bands[Cell] := Left.Bands[Cell] + Right.Bands[Cell];
   for Row := 0 to 2 do
   begin
-    Left.Rows[Row].Pair := Left.Rows[Row].Pair + Right.Rows[Row].Pair;
+    Left.CategoryRows[Row].Total := Left.CategoryRows[Row].Total + Right.CategoryRows[Row].Total;
     for Cell := 0 to 9 do
-      Left.Rows[Row].Cells[Cell] := Left.Rows[Row].Cells[Cell] + Right.Rows[Row].Cells[Cell];
+      Left.CategoryRows[Row].Bands[Cell] := Left.CategoryRows[Row].Bands[Cell] + Right.CategoryRows[Row].Bands[Cell];
   end;
-  for Row := 3 to 9 do Left.Tail[Row] := Left.Tail[Row] + Right.Tail[Row];
+  for Row := 3 to 9 do Left.CategoryValues[Row] := Left.CategoryValues[Row] + Right.CategoryValues[Row];
   AddRegionStatistics := Left;
 end;""",
             "Native region-statistics addition: 433 bytes and 148 instructions; two 204-byte value records, 51 LongInt sums, signed row and unsigned cell indices, frame 410, hidden result pointer at BP+E and far retf 8; complete body and result-copy provider checked",
@@ -3989,17 +3989,17 @@ var
 begin
   with Statistics^ do
   begin
-    Head := 0;
+    Total := 0;
     for Cell := 0 to 9 do
-      Mid[Cell] := 0;
+      Bands[Cell] := 0;
     for Row := 0 to 2 do
     begin
-      Rows[Row].Pair := 0;
+      CategoryRows[Row].Total := 0;
       for Cell := 0 to 9 do
-        Rows[Row].Cells[Cell] := 0;
+        CategoryRows[Row].Bands[Cell] := 0;
     end;
     for Row := 3 to 9 do
-      Tail[Row] := 0;
+      CategoryValues[Row] := 0;
   end;
 end;""",
             "Native region-statistics clearing: 189 bytes and 66 instructions; clear all 51 LongInt cells through the canonical 204-byte record; signed row and unsigned cell indices, frame 6 and far retf 4; complete body checked",
