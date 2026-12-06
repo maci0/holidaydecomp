@@ -64,7 +64,7 @@ type
   TExistingKindsView = packed record Pad: array[0..13] of Byte; Kinds: TTileKindSet; Tail: array[0..17] of Byte; end;
   TRestrictedTerrainKindsView = packed record Pad: array[0..109] of Byte; Kinds: TTileKindSet; end;
   TSabotageActionView = packed record
-    Pad: array[0..545] of Byte; Cost: LongInt; Allowed: array[0..5] of Word;
+    Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
   end;
   TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
   TFootprintDimensions = packed record Pad: array[0..5] of Byte; Width, Height: Word; Tail: array[0..5] of Byte; end;
@@ -379,7 +379,7 @@ begin
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
                      PSabotageActions(MAP.SabotageActionsPtr)^[
-             MAP.AuctionDecisions.SelectedSabotageItem].Allowed[K] then
+             MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[K] then
                   begin
                     K := 5;
                     Invalid := False;

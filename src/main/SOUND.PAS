@@ -937,7 +937,7 @@ type
   TSabotageActionView = packed record
     Pad0: array[0..545] of Byte;
     Cost: LongInt;
-    Allowed: array[0..5] of Word;
+    AllowedBuildingKinds: array[0..5] of Word;
   end;
   TSabotageActionViews = array[0..0] of TSabotageActionView;
   PSabotageActionViews = ^TSabotageActionViews;
@@ -967,7 +967,7 @@ begin
           I := 0;
           while I <= 5 do
           begin
-            if StructureTileKindMap^[X, Y] = PSabotageActionViews(SabotageActionsPtr)^[Kind].Allowed[I] then
+            if StructureTileKindMap^[X, Y] = PSabotageActionViews(SabotageActionsPtr)^[Kind].AllowedBuildingKinds[I] then
             begin
               I := 5;
               GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
