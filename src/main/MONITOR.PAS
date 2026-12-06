@@ -1798,7 +1798,7 @@ procedure LoadGroundNumbers;
 {$I-}
 type
   PShortString = ^string;
-  TGroundNumberRows = array[0..94, 0..1] of Word;
+  TGroundNumberRows = MAP.TGroundNumberWords;
   PGroundNumberRows = ^TGroundNumberRows;
 var
   I: Integer;

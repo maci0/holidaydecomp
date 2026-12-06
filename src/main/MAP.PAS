@@ -79,6 +79,7 @@ type
   TGraphicPositionTable = array[0..132, 0..5] of Word;
   TRoadPositionTable = array[0..44, 0..5] of Word;
   TRiverPositionTable = array[0..39, 0..5] of Word;
+  TGroundNumberWords = array[0..94, 0..1] of Word;
   TGroundFrameEntries = array[0..63] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;

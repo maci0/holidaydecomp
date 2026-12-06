@@ -91,7 +91,7 @@ type
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
   TBuildingCategoryNameTable = array[0..7] of string[255];
   TGroupPositionRows = MAP.TGroupPositionTable;
-  TGroundNumberRows = array[0..94, 0..1] of Word;
+  TGroundNumberRows = MAP.TGroundNumberWords;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
   TRoadPositionRows = MAP.TRoadPositionTable;
   TRiverPositionRows = MAP.TRiverPositionTable;
@@ -148,7 +148,7 @@ type
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
   TBuildingCategoryNameTable = array[0..7] of string[255];
   TGroupPositionRows = MAP.TGroupPositionTable;
-  TGroundNumberRows = array[0..94, 0..1] of Word;
+  TGroundNumberRows = MAP.TGroundNumberWords;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
   TRoadPositionRows = MAP.TRoadPositionTable;
   TRiverPositionRows = MAP.TRiverPositionTable;
