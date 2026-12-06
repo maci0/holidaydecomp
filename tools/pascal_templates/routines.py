@@ -9723,14 +9723,12 @@ end;""",
             "procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);",
             r"""procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoBoxDisplayRule = GFX.TPlacementTileRuleView;
   TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxStringRows = array[0..126] of string[255];
   PInfoBoxStringRows = ^TInfoBoxStringRows;
   TTileOwnerNameRows = array[0..8] of string[255];
   PTileOwnerNameRows = ^TTileOwnerNameRows;
-  TInfoBoxPriceView = GFX.TBuildingPriceView;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];
@@ -32084,7 +32082,6 @@ type
   end;
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
-  TBuildingChoiceAttributes = GFX.TPlacementTileRuleView;
   TBuildingChoiceAttributeTable = GFX.TByteIndexedPlacementRules;
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
@@ -32495,7 +32492,6 @@ end;
 
 function MeetsActorBuildSiteRules: Boolean;
 type
-  TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
 
@@ -33298,10 +33294,8 @@ type
     Percent: Byte;
     Value: LongInt;
   end;
-  TConstructionCost = GFX.TBuildingPriceView;
   TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
-  TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
   PPConstructionFirst = ^PConstructionFirst;

@@ -219,14 +219,12 @@ const
 { ADDRESS: MAIN 0x0007014b }
 procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoBoxDisplayRule = GFX.TPlacementTileRuleView;
   TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxStringRows = array[0..126] of string[255];
   PInfoBoxStringRows = ^TInfoBoxStringRows;
   TTileOwnerNameRows = array[0..8] of string[255];
   PTileOwnerNameRows = ^TTileOwnerNameRows;
-  TInfoBoxPriceView = GFX.TBuildingPriceView;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];

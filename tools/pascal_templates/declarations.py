@@ -2235,7 +2235,6 @@ type
   PActorByteTable = ^TActorByteTable;
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
-  TBuildingEventPriceView = GFX.TBuildingPriceView;
   TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record
