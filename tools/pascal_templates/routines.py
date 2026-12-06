@@ -26233,16 +26233,6 @@ end;
             r"""procedure InitializeAnimationSubsystem;
 type
   PTransitionStorage = ^Pointer;
-  TActorSlotInitView = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex, ScreenLeft, ScreenTop, ScreenWidth,
-      ScreenHeight: Word;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificState: Word;
-    KindSpecificValue: LongInt;
-    Tail: array[0..9] of Byte;
-  end;
-  TActorSlotInitViews = array[0..0] of TActorSlotInitView;
-  PActorSlotInitViews = ^TActorSlotInitViews;
 const
   LastMapTileIndex = 250;
   LastActorSlotIndex = 1600;
@@ -26268,27 +26258,27 @@ begin
     end;
   for I := 1 to LastActorSlotIndex do
   begin
-    PActorSlotInitViews(Slots)^[I].TileX := 0;
-    PActorSlotInitViews(Slots)^[I].TileY := 0;
-    PActorSlotInitViews(Slots)^[I].PixelOffsetX := 0;
-    PActorSlotInitViews(Slots)^[I].PixelOffsetY := 0;
-    PActorSlotInitViews(Slots)^[I].KindSpecificSelector := 0;
-    PActorSlotInitViews(Slots)^[I].SpriteIndex := 0;
-    PActorSlotInitViews(Slots)^[I].ScreenLeft := 0;
-    PActorSlotInitViews(Slots)^[I].ScreenTop := 0;
-    PActorSlotInitViews(Slots)^[I].ScreenWidth := 0;
-    PActorSlotInitViews(Slots)^[I].ScreenHeight := 0;
-    PActorSlotInitViews(Slots)^[I].Visible := 0;
-    PActorSlotInitViews(Slots)^[I].Kind := 0;
-    PActorSlotInitViews(Slots)^[I].KindSpecificState := 0;
-    PActorSlotInitViews(Slots)^[I].KindSpecificValue := 100;
+    MAP.PActorStates(Slots)^[I].TileX := 0;
+    MAP.PActorStates(Slots)^[I].TileY := 0;
+    MAP.PActorStates(Slots)^[I].PixelOffsetX := 0;
+    MAP.PActorStates(Slots)^[I].PixelOffsetY := 0;
+    MAP.PActorStates(Slots)^[I].KindSpecificSelector := 0;
+    MAP.PActorStates(Slots)^[I].SpriteIndex := 0;
+    MAP.PActorStates(Slots)^[I].ScreenLeft := 0;
+    MAP.PActorStates(Slots)^[I].ScreenTop := 0;
+    MAP.PActorStates(Slots)^[I].ScreenWidth := 0;
+    MAP.PActorStates(Slots)^[I].ScreenHeight := 0;
+    MAP.PActorStates(Slots)^[I].Visible := 0;
+    MAP.PActorStates(Slots)^[I].Kind := 0;
+    MAP.PActorStates(Slots)^[I].KindSpecificState := 0;
+    MAP.PActorStates(Slots)^[I].KindSpecificValue := 100;
   end;
   for I := 1 to LastReservedActorSlot do
-    PActorSlotInitViews(Slots)^[I].Kind := 6;
+    MAP.PActorStates(Slots)^[I].Kind := 6;
   for I := 0 to LastActorSlotIndex do
   begin
-    PActorSlotInitViews(Slots)^[I].UnresolvedByteBeforeOcclusion := 1;
-    PActorSlotInitViews(Slots)^[I].SkipOcclusionAndTileCleanup := 0;
+    MAP.PActorStates(Slots)^[I].UnresolvedByteBeforeOcclusion := 1;
+    MAP.PActorStates(Slots)^[I].SkipOcclusionAndTileCleanup := 0;
   end;
   ActorSlotHighWater := 47;
   SpawnedKind3Count := 0;
