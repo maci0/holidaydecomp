@@ -15395,8 +15395,8 @@ type
   TRowStepPairs = MAP.TViewportSteps;PRowStepPairs=^TRowStepPairs;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;PColumnOffsetRows=^TColumnOffsetRows;
   TRowOffsetRows = MAP.TViewportRowOffsets;PRowOffsetRows=^TRowOffsetRows;
-  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;PDamageRectangleWords=^TDamageRectangleWords;
-  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
+  TDamageRectangleWords = TDamageRectangleTableWords;PDamageRectangleWords=^TDamageRectangleWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
 var
   RotationIndex: ShortInt;
   TableRow,EntryIndex: Integer;
@@ -15517,8 +15517,8 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
-  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
+  TDamageRectangleWords = TDamageRectangleTableWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 begin
   GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
   GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
@@ -15546,8 +15546,8 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
-  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
+  TDamageRectangleWords = TDamageRectangleTableWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 begin
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
@@ -15574,8 +15574,8 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
-  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
+  TDamageRectangleWords = TDamageRectangleTableWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 {$I-}
 begin
   BlockWrite(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
@@ -15623,8 +15623,8 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
-  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
+  TDamageRectangleWords = TDamageRectangleTableWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 {$I-}
 begin
   BlockRead(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
