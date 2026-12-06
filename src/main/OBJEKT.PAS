@@ -16,6 +16,11 @@ procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 procedure UpdateActorTwoStepNegativeYOffsets(ActorIndex: Word);
 procedure UpdateActorTwoStepNegativeXOffsets(ActorIndex: Word);
 procedure AdvanceActorSlotState(ActorIndex: Word);
+type
+  TActorOctantStepView = packed record
+    Prefix: array[0..95] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
 var
   TerrainPathPointBounds: array[0..12, 0..3] of Integer absolute UBERMENU.TerrainPathPointBoundsBytes;
 
@@ -101,11 +106,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00130217 }
 function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute UBERMENU.Data3600;
@@ -131,11 +131,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001302c3 }
 function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute UBERMENU.Data3600;
@@ -161,11 +156,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00130357 }
 function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute UBERMENU.Data3600;
@@ -237,10 +227,6 @@ type
       1: (Value: LongInt);
   end;
   PLongIntValue = ^LongInt;
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
     Rows: array[0..7, 0..5] of Integer;
@@ -669,10 +655,7 @@ type
     Prefix: array[0..433] of Byte;
     SpriteOffsets: array[0..61] of Word;
   end;
-  TActorDirectionStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
+
   TActorProbeRotationView = packed record
     Prefix: array[0..211] of Byte;
     Steps: array[0..3, 0..1] of Integer;
@@ -694,7 +677,7 @@ var
   Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
-  Directions: TActorDirectionStepView absolute UBERMENU.Data3600;
+  Directions: TActorOctantStepView absolute UBERMENU.Data3600;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;

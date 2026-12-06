@@ -29064,11 +29064,6 @@ end;""",
         (
             "function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;",
             r"""function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute DataVal.Data3600;
@@ -29094,11 +29089,6 @@ end;""",
         (
             "function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;",
             r"""function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute DataVal.Data3600;
@@ -29124,11 +29114,6 @@ end;""",
         (
             "function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;",
             r"""function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
-type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
 var
   X, Y: Integer;
   Directions: TActorOctantStepView absolute DataVal.Data3600;
@@ -29202,10 +29187,6 @@ type
       1: (Value: LongInt);
   end;
   PLongIntValue = ^LongInt;
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
     Rows: array[0..7, 0..5] of Integer;
@@ -29643,10 +29624,7 @@ type
     Prefix: array[0..433] of Byte;
     SpriteOffsets: array[0..61] of Word;
   end;
-  TActorDirectionStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
+
   TActorProbeRotationView = packed record
     Prefix: array[0..211] of Byte;
     Steps: array[0..3, 0..1] of Integer;
@@ -29668,7 +29646,7 @@ var
   Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute DataVal.Data3A00;
-  Directions: TActorDirectionStepView absolute DataVal.Data3600;
+  Directions: TActorOctantStepView absolute DataVal.Data3600;
   Rotations: TActorProbeRotationView absolute DataVal.Data3C00;
   Routes: TActorRouteDirectionView absolute DataVal.Data3600;
   Timings: TActorMotionTimings absolute DataVal.Data3C00;
