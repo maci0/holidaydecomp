@@ -4571,7 +4571,7 @@ end;""",
   Word);
 type
   TArmedEventView = packed record
-    ElapsedTicks: LongInt;
+    StartThreshold: LongInt;
     Pad04: array[0..15] of Byte;
     Data: LongInt;
     Pad18: array[0..19] of Byte;
@@ -4580,9 +4580,9 @@ type
   TArmedEventTable = array[0..40] of TArmedEventView;
   PArmedEventTable = ^TArmedEventTable;
   PPackedPosition = ^LongInt;
-const ArmedElapsedTicks = $3FFFC;
+const ArmedStartThreshold = $3FFFC;
 begin
-  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].ElapsedTicks := ArmedElapsedTicks;
+  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].Data := EventData;
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
