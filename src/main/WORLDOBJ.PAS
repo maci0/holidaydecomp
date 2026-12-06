@@ -755,9 +755,7 @@ type
  Last:Byte;
  end;
 
- TPoint=GFX.TMapPoint;
- TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
-var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Boolean;Point:TPoint;
+var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Boolean;Point:GFX.TMapPoint;
  First:PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
  Second:PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
