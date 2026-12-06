@@ -5453,12 +5453,6 @@ type
     First, Second, Next: Pointer;
   end;
   PRegionContributionView = ^TRegionContributionView;
-  TGlobalContributionView = packed record
-    Count: Word;
-    First, Second: TRegionStatisticsView;
-    Value: Byte;
-  end;
-  PGlobalContributionView = ^TGlobalContributionView;
   TTileFootprintContributionView = packed record
     Count: SmallInt;
     Pad: array[0..7] of Byte;
@@ -5472,7 +5466,7 @@ type
   PTileStatisticsRuleTable = ^TTileStatisticsRuleTable;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
-    State: PGlobalContributionView;
+    State: PGlobalStatisticsView;
   end;
 
 """

@@ -20903,11 +20903,11 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    9:begin
     Inc(Region^.ClassNineOrTenTileCount);
-    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(Count);
+    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(ClassNineOrTenRegionCount);
    end;
    10:begin
     Inc(Region^.ClassNineOrTenTileCount);
-    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(Count);
+    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(ClassNineOrTenRegionCount);
    end;
   end;
   GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,0);
@@ -20964,11 +20964,11 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    9:begin
     Dec(Region^.ClassNineOrTenTileCount);
-    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(Count);
+    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(ClassNineOrTenRegionCount);
    end;
    10:begin
     Dec(Region^.ClassNineOrTenTileCount);
-    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(Count);
+    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(ClassNineOrTenRegionCount);
    end;
   end;
   GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,1);
