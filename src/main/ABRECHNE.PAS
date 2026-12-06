@@ -2285,13 +2285,7 @@ type
     Active:Byte;
   end;
   PInfoBoxViewportView=^TInfoBoxViewportView;
-  TPlacementFootprintView=packed record
-    Pad0:array[0..5]of Byte;
-    Width,Height:Integer;
-    PadA:array[0..5]of Byte;
-  end;
-  TPlacementFootprintViews=array[0..0]of TPlacementFootprintView;
-  PPlacementFootprintViews=^TPlacementFootprintViews;
+  PPlacementFootprintViews=GFX.PFootprintViews;
 var
   Current,Following:TTimedPlacementPointerView;
   PendingPlacements:PTimedPlacementView absolute PlacementHeadOffset;
