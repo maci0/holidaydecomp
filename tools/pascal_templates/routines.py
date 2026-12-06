@@ -26759,7 +26759,7 @@ type
     Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
   end;
   TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
-  TFootprintDimensions = packed record Pad: array[0..5] of Byte; Width, Height: Word; Tail: array[0..5] of Byte; end;
+  TFootprintDimensions = GFX.TFootprintView;
   TFootprintTable = array[0..126] of TFootprintDimensions; PFootprintTable = ^TFootprintTable;
   TBuildingKindView = GFX.TPlacementTileRuleView;
   TBuildingKinds = array[0..126] of TBuildingKindView; PBuildingKinds = ^TBuildingKinds;
@@ -27103,10 +27103,10 @@ begin
         end;
     end;
   CheckFootprint:
-    for I := 0 to PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
-      for J := 0 to PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
+    for I := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
+      for J := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
       begin
-        N := J + 1 + Integer(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height * Word(I));
+        N := J + 1 + Integer(Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(I));
         case MAP.ActiveMapToolMode of
           8, 21:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
@@ -27148,8 +27148,8 @@ begin
             end
             else
             begin
-              I := PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width - 1;
-              J := PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height - 1;
+              I := Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
+              J := Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
             end;
         else
           if not Invalid then
