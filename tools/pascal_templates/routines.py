@@ -30410,11 +30410,7 @@ end;""",
             "procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);",
             r"""procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 type
-  TPlacementKindView = packed record
-    Pad0: array[0..6] of Byte;
-    Kind: Byte;
-  end;
-  PPlacementKindView = ^TPlacementKindView;
+  PPlacementKindView = SCHLUSS.PPlacementNode;
 
 var
   I, J: Byte;
@@ -30849,12 +30845,7 @@ type
   end;
   TBuildingEventDispatchTable = array[1..3] of TBuildingEventDispatchView;
   PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
-  TPlacementCountdownView = packed record
-    Pad0: array[0..4] of Byte;
-    TicksRemaining: Word;
-    Kind: Byte;
-  end;
-  PPlacementCountdownView = ^TPlacementCountdownView;
+  PPlacementCountdownView = SCHLUSS.PPlacementNode;
 var
   I: Integer;
   Node: PPlacementCountdownView;
