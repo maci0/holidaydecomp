@@ -19030,15 +19030,15 @@ end;""",
             "candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent",
         ),
         (
-            "procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);",
-            r"""procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
+            "procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);",
+            r"""procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
     UnreadPrefixByte: Byte;
     CellX, CellY: SmallInt;
     TicksRemaining: Word;
-    Kind, PlacementDataByte: Byte;
+    Kind, CategoryIndex: Byte;
     Next: PPlacement;
   end;
   TTile = packed record
@@ -19061,7 +19061,7 @@ begin
     else
       TicksRemaining := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
     Kind := StructureKind;
-    PlacementDataByte := PlacementByte;
+    CategoryIndex := PlacementCategoryIndex;
     Next := Head;
   end;
   Head := Node;
@@ -21801,7 +21801,7 @@ type
     UnreadPrefixByte: Byte;
     X, Y: SmallInt;
     TicksRemaining: Word;
-    Kind, PlacementDataByte: Byte;
+    Kind, CategoryIndex: Byte;
     Next: PPlacementView;
   end;
 var

@@ -875,7 +875,7 @@ type
     UnreadPrefixByte: Byte;
     X, Y: SmallInt;
     TicksRemaining: Word;
-    Kind, PlacementDataByte: Byte;
+    Kind, CategoryIndex: Byte;
     Next: PPlacementView;
   end;
 var

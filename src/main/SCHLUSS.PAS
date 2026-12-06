@@ -112,7 +112,7 @@ procedure ResetFirstRegionChildReferences(P: PPointerSlot);
 procedure ResetSecondRegionChildReferences(P: PPointerSlot);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
-procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
@@ -881,14 +881,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
-procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
     UnreadPrefixByte: Byte;
     CellX, CellY: SmallInt;
     TicksRemaining: Word;
-    Kind, PlacementDataByte: Byte;
+    Kind, CategoryIndex: Byte;
     Next: PPlacement;
   end;
   TTile = packed record
@@ -911,7 +911,7 @@ begin
     else
       TicksRemaining := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
     Kind := StructureKind;
-    PlacementDataByte := PlacementByte;
+    CategoryIndex := PlacementCategoryIndex;
     Next := Head;
   end;
   Head := Node;
