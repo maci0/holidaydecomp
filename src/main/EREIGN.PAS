@@ -2027,7 +2027,7 @@ begin
           Inc(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
           Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].TileX,
             PEventActorSlots(MAP.Slots)^[Index].TileY) - 10;
-          case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+          case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
             Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
@@ -2259,7 +2259,7 @@ begin
             13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             255:
             begin
-              case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+              case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
                 Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].Direction of
                 0:
                 begin

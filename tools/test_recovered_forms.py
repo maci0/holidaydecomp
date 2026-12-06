@@ -378,7 +378,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure ReleaseAnimationSubsystem;")
         expected = ["FreeMem(Slots, SizeOf(TActorPositionSlots));",
                     "FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));",
-                    "FreeMem(Table, SizeOf(TAnimationByteFrameGrid));",
+                    "FreeMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));",
                     "FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);",
                     "FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);",
                     "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));",

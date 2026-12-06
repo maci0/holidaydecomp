@@ -23482,10 +23482,10 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 2;
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
                 PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX :=
-                  PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+                  PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
                     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0];
                 PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY :=
-                  PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+                  PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
                     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1];
                 case DUMMY.ReadBoundedTerrainBaseKind(Point.X, Point.Y) of
                   10, 12, 14, 16, 25, 27, 29, 31: PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 2;
@@ -25611,7 +25611,7 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
-    PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+    PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
     155 + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - 17) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
@@ -25619,12 +25619,12 @@ begin
   HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Height div 2;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := Integer(
-    PAnimationByteFrameGrid(Table)^[Maps.FacingFrameRows[DataVal.MapFacing,
+    PAnimationByteFrameGrid(ActorFrameTable)^[Maps.FacingFrameRows[DataVal.MapFacing,
       PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0]) -
       Integer(ActorSpriteHalfWidth);
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Integer(
-    PAnimationByteFrameGrid(Table)^[Maps.FacingFrameRows[DataVal.MapFacing,
+    PAnimationByteFrameGrid(ActorFrameTable)^[Maps.FacingFrameRows[DataVal.MapFacing,
       PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1]) -
       HalfHeight;
@@ -26431,7 +26431,7 @@ begin
   for RowIndex := 0 to 39 do
     for EntryIndex := 0 to 46 do
       for FrameByteIndex := 0 to 3 do
-        PAnimationByteFrameGrid(Table)^[RowIndex, EntryIndex, FrameByteIndex] := 0;
+        PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex, FrameByteIndex] := 0;
   Assign(AnimationFile, DataDirectory + 'animdat2.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 39 do
@@ -26441,12 +26441,12 @@ begin
       if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
       for FrameByteIndex := 0 to 3 do
       begin
-        PAnimationByteFrameGrid(Table)^[RowIndex, EntryIndex, FrameByteIndex] := StrToInt(Copy(DataLine, 1,
+        PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex, FrameByteIndex] := StrToInt(Copy(DataLine, 1,
           AnimationFieldWidth));
         Delete(DataLine, 1, AnimationFieldWidth);
       end;
       Inc(EntryIndex);
-    until PAnimationByteFrameGrid(Table)^[RowIndex, EntryIndex - 1, 3] = EndOfFrameSequence;
+    until PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex - 1, 3] = EndOfFrameSequence;
   end;
   Close(AnimationFile);
   Assign(AnimationFile, DataDirectory + 'neintrag.dat');
@@ -26525,7 +26525,7 @@ begin
   GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
   GetMem(Slots, SizeOf(TActorPositionSlots));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
-  GetMem(Table, SizeOf(TAnimationByteFrameGrid));
+  GetMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
   GetMem(PrimaryActorTileStateMap, TerrainGridBytes);
   GetMem(SecondaryActorTileStateMap, TerrainGridBytes);
   GetMem(PTransitionStorage(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
@@ -26578,7 +26578,7 @@ const
 begin
   FreeMem(Slots, SizeOf(TActorPositionSlots));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
-  FreeMem(Table, SizeOf(TAnimationByteFrameGrid));
+  FreeMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
   FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
   FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
@@ -26597,7 +26597,7 @@ var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
   BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(TActorPositionSlots));
-  BlockWrite(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
+  BlockWrite(StateFile, ActorFrameTable^, SizeOf(TAnimationByteFrameGrid));
   BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
   BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockWrite(StateFile, ActorSlotHighWater, 2);
@@ -26616,7 +26616,7 @@ var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
   BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(TActorPositionSlots));
-  BlockRead(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
+  BlockRead(StateFile, ActorFrameTable^, SizeOf(TAnimationByteFrameGrid));
   BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
   BlockRead(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockRead(StateFile, ActorSlotHighWater, 2);
@@ -26656,7 +26656,7 @@ end;""",
             "procedure ClearActorTransitionTileLayers(Idx: Word);",
             r"""procedure ClearActorTransitionTileLayers(Idx: Word);
 begin
-  case Table^[PActorFrames(Slots)^[Idx].FrameRow, PActorFrames(Slots)^[Idx].FrameIndex].StepAction of
+  case ActorFrameTable^[PActorFrames(Slots)^[Idx].FrameRow, PActorFrames(Slots)^[Idx].FrameIndex].StepAction of
     10:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] =
@@ -28699,7 +28699,7 @@ begin
           Inc(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
           Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].TileX,
             PEventActorSlots(MAP.Slots)^[Index].TileY) - 10;
-          case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+          case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
             Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
@@ -28931,7 +28931,7 @@ begin
             13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             255:
             begin
-              case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+              case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
                 Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].Direction of
                 0:
                 begin

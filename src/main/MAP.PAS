@@ -722,7 +722,7 @@ var
   ToolPreviewStorage: array[0..7] of Byte;
   ToolPreviewState: TToolPreviewStorageView absolute ToolPreviewStorage;
   Slots: PObjectSlotViews;
-  Table: PByteAnimationFrameTable;
+  ActorFrameTable: PByteAnimationFrameTable;
   TransitionRowsStorage: array[0..3] of Byte;
   ActorCoordinateFrameTablePtr: Pointer;
   ActorSpriteHalfWidth: Word;
