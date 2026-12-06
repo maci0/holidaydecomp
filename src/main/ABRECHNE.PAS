@@ -1315,8 +1315,6 @@ type
     UnresolvedScoreInputByte: Byte;
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
-  TAccountingCoeff=packed record V0,V4,V8,VC:LongInt;end;
-  TAccountingCoeffs=array[0..0]of TAccountingCoeff;PAccountingCoeffs=^TAccountingCoeffs;
 
   PAccountingFootprintViews=GFX.PFootprintViews;
   TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
@@ -1546,11 +1544,11 @@ begin
         with G.FirstChildCursor^ do
           if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=0 then
             G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]+
-            PAccountingCoeffs(
-              BuildingPricesPtr)^[Kind].V4
+            GFX.PBuildingPriceTable(
+              BuildingPricesPtr)^[Kind].MaintenanceCost
           else G.OwnerLedgerRows[5,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[5,TileOwnerIdMap^[TileX,TileY]]
-            +PAccountingCoeffs(
-            BuildingPricesPtr)^[Kind].V4;
+            +GFX.PBuildingPriceTable(
+            BuildingPricesPtr)^[Kind].MaintenanceCost;
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
     end;
@@ -1985,11 +1983,11 @@ begin
         with G.SecondChildCursor^ do
           if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=2 then
             G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]+
-            PAccountingCoeffs(
-              BuildingPricesPtr)^[Kind].V4
+            GFX.PBuildingPriceTable(
+              BuildingPricesPtr)^[Kind].MaintenanceCost
           else G.OwnerLedgerRows[7,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[7,TileOwnerIdMap^[TileX,TileY]]
-            +PAccountingCoeffs(
-            BuildingPricesPtr)^[Kind].V4;
+            +GFX.PBuildingPriceTable(
+            BuildingPricesPtr)^[Kind].MaintenanceCost;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
     end;
