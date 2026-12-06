@@ -207,33 +207,21 @@ end;
 
 { ADDRESS: MAIN 0x00110153 }
 procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
-type
-  TFloatingValueSlotView = packed record
-    Position: LongInt;
-    PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    PadC: array[0..7] of Byte;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificState: Word;
-    Value: LongInt;
-    Tail: array[0..9] of Byte;
-  end;
-  TFloatingValueSlotViews = array[0..0] of TFloatingValueSlotView;
-  PFloatingValueSlotViews = ^TFloatingValueSlotViews;
 var
   ActorIndex: Integer;
 begin
   for ActorIndex := 36 to 46 do
-    if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then
+    if PActorStates(Slots)^[ActorIndex].Kind = 0 then
     begin
-      PFloatingValueSlotViews(Slots)^[ActorIndex].Kind := 1;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].PixelOffsetY := 15;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].Visible := 1;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].KindSpecificState := 0;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].SpriteIndex := 0;
+      PActorStates(Slots)^[ActorIndex].Kind := 1;
+      PActorStates(Slots)^[ActorIndex].Position := Position;
+      PActorStates(Slots)^[ActorIndex].PixelOffsetY := 15;
+      PActorStates(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
+      PActorStates(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
+      PActorStates(Slots)^[ActorIndex].Visible := 1;
+      PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
+      PActorStates(Slots)^[ActorIndex].KindSpecificValue := Value;
+      PActorStates(Slots)^[ActorIndex].SpriteIndex := 0;
       ActorIndex := 46;
     end;
 end;

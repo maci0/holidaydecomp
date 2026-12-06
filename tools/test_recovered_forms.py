@@ -420,9 +420,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure SpawnFloatingValueIndicator(Position, Value: LongInt);")
         self.assertIn("for ActorIndex := 36 to 46 do", body)
-        self.assertIn("if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then", body)
-        self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;", body)
-        self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;", body)
+        self.assertIn("if PActorStates(Slots)^[ActorIndex].Kind = 0 then", body)
+        self.assertIn("PActorStates(Slots)^[ActorIndex].Position := Position;", body)
+        self.assertIn("PActorStates(Slots)^[ActorIndex].KindSpecificValue := Value;", body)
         self.assertIn("ActorIndex := 46;", body)
 
     def test_animation_sort_writer_preserves_key_span(self) -> None:

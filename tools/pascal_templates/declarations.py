@@ -2336,12 +2336,13 @@ type
   TByteAnimationFrameTable = array[0..0] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
   TActorRuntimeStateView = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificState: Word;
-    KindSpecificValue: LongInt;
-    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
+    case Boolean of
+      False: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
+        ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
+        UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+        KindSpecificState: Word; KindSpecificValue: LongInt;
+        KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
+      True: (Position: LongInt);
   end;
   TActorStates = array[0..0] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
