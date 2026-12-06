@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.21.0
+
+- Name actor motion and rendering fields and share terrain slope table types.
+- Update Rebrew to 6.109.0 and keep both executable builds byte-identical.
+
 ## 0.20.0
 
 - Clarify actor state, spawn origins, graphics names and historical evidence while preserving both executable builds.
