@@ -1023,7 +1023,7 @@ end;
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup;
 type
- TConstructionItemView=packed record UnresolvedPrefixByte:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
+ TConstructionItemView=packed record UnresolvedPrefixByte:Byte;Position:LongInt;TicksRemaining:SmallInt;Kind:Byte;end;
  PConstructionItemView=^TConstructionItemView;
  TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
  TTemplates=array[0..0]of TTemplate;
@@ -1034,8 +1034,8 @@ begin
  begin
   with PConstructionItemView(ConstructionItem)^ do
   begin
-  Speed:=GFX.MinInt32(LongInt(Speed),GFX.MaxInt32(LongInt(Speed-10),
-    GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)div 2))+
+  TicksRemaining:=GFX.MinInt32(LongInt(TicksRemaining),GFX.MaxInt32(LongInt(TicksRemaining-10),
+    GFX.ClampNonNegative(LongInt((TicksRemaining-PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)div 2))+
     LongInt(PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)));
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
