@@ -675,19 +675,10 @@ end;
 
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-type
-  PClassNodeView = ^TClassNodeView;
-  TClassNodeView = packed record
-    StructureKind, WeightedTargetPercent: Byte;
-    DistanceLookupValue: Byte;
-    X, Y: Word;
-    Condition: Byte;
-    Next: PClassNodeView;
-  end;
 var
-  ClassZeroHead: PClassNodeView absolute MAP.FirstRegionChildHeadOffset;
-  ClassOneOrTwoHead: PClassNodeView absolute MAP.SecondRegionChildHeadOffset;
-  Current: PClassNodeView;
+  ClassZeroHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  ClassOneOrTwoHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
 begin
