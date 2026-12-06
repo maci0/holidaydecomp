@@ -21983,16 +21983,12 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TUpperMenuCurrencyView = packed record
-    Pad: array[0..3]of Byte;
-    Text: PString;
-  end;
 var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Currency: TUpperMenuCurrencyView absolute SharedTextPointerStorage;
+  Currency: TMenuCurrencyView absolute SharedTextPointerStorage;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
@@ -22049,14 +22045,9 @@ end;""",
         (
             "procedure ShowMenu(var State:TMenuWindowState);",
             r"""procedure ShowMenu(var State:TMenuWindowState);
-type
-  TUpperMenuCurrencyView=packed record
-    Pad:array[0..3]of Byte;
-    Text:^String;
-  end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Currency:TUpperMenuCurrencyView absolute SharedTextPointerStorage;
+  Currency:TMenuCurrencyView absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin

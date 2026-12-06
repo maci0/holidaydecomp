@@ -25,6 +25,10 @@ type
   PMenuEntryTable = ^TMenuEntryTable;
   TMenuTextLines = array[0..10] of String[255];
   PMenuTextLines = ^TMenuTextLines;
+  TMenuCurrencyView = packed record
+    Prefix: array[0..3] of Byte;
+    Text: PString;
+  end;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
@@ -424,16 +428,12 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TUpperMenuCurrencyView = packed record
-    Pad: array[0..3]of Byte;
-    Text: PString;
-  end;
 var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Currency: TUpperMenuCurrencyView absolute SharedTextPointerStorage;
+  Currency: TMenuCurrencyView absolute SharedTextPointerStorage;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
@@ -485,14 +485,9 @@ end;
 
 { ADDRESS: MAIN 0x00100ea8 }
 procedure ShowMenu(var State:TMenuWindowState);
-type
-  TUpperMenuCurrencyView=packed record
-    Pad:array[0..3]of Byte;
-    Text:^String;
-  end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Currency:TUpperMenuCurrencyView absolute SharedTextPointerStorage;
+  Currency:TMenuCurrencyView absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
