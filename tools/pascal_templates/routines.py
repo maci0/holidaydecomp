@@ -21844,8 +21844,6 @@ end;""",
             "procedure DrawMenuRows(SelectedMode:Word);",
             r"""procedure DrawMenuRows(SelectedMode:Word);
 type
-  PUpperMenuNode=PMenuEntryView;
-  PUpperMenuNodeB=PMenuEntryView;
   TUpperMenuKind=GFX.TPlacementTileRuleView;
   TUpperMenuKinds=array[0..0]of TUpperMenuKind;
   PUpperMenuKinds=^TUpperMenuKinds;
@@ -21854,8 +21852,6 @@ type
   PUpperMenuFactors=^TUpperMenuFactors;
   TUpperMenuNames=array[0..0]of String[255];
   PUpperMenuNames=^TUpperMenuNames;
-  TUpperMenuEntries=array[0..0]of Pointer;
-  PUpperMenuEntries=^TUpperMenuEntries;
   TMenuRowColorView=packed record
     Prefix:array[0..379]of Byte;
     Values:array[Boolean]of Word;
@@ -21863,15 +21859,15 @@ type
 var
   Colors:TMenuRowColorView absolute DataVal.Data3200;
   Unused:Integer;
-  A,B:PUpperMenuNode;
+  A,B:PMenuEntryView;
   Count,Index:Integer;
   Menu:PMenuWindowState absolute MenuWindowOffset;
   Mode:Word absolute MenuMode;
   Selected:Integer absolute MenuSelectedIndex;
-  Entries:PUpperMenuEntries absolute MenuEntriesOffset;
+  Entries:PMenuEntryTable absolute MenuEntriesOffset;
   Last:Integer absolute MenuLastEntryIndex;
-  RootA:PUpperMenuNode absolute FirstRegionChildHeadOffset;
-  RootB:PUpperMenuNode absolute SecondRegionChildHeadOffset;
+  RootA:PMenuEntryView absolute FirstRegionChildHeadOffset;
+  RootB:PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
@@ -21917,7 +21913,7 @@ begin
     Index:=Count+Menu^.ScrollBar.Value;
     if Index<=Last then
       case Mode of
-        0,1:with PUpperMenuNode(Entries^[Index])^ do
+        0,1:with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PUpperMenuNames(BuildingShortNamesPtr)^[BuildingKind]);
@@ -21938,7 +21934,7 @@ begin
               PUpperMenuFactors(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       else
-        with PUpperMenuNodeB(Entries^[Index])^ do
+        with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PUpperMenuNames(BuildingShortNamesPtr)^[BuildingKind]);
@@ -21960,10 +21956,10 @@ begin
   end;
   if Selected<=Last then
     case Mode of
-      0,1:with PUpperMenuNode(Entries^[Selected])^ do
+      0,1:with Entries^[Selected]^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
     else
-      with PUpperMenuNodeB(Entries^[Selected])^ do
+      with Entries^[Selected]^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
           GFX.FormatScaledHundredths(((CategoryPrice*100) div 30) div
             PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].Capacity));
