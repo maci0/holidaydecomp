@@ -95,7 +95,6 @@ type
     ScrollBar:TMenuScrollState;
   end;
   PMenuWindowState = ^TMenuWindowState;
-  TConstructionDragEndpoint = packed record X, Y: Word; end;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
     Top, Left, Width, Height: Integer;
@@ -1131,7 +1130,7 @@ end;
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
 var
-  SavedPoint: TConstructionDragEndpoint absolute DragPreviewEndCoordBits;
+  SavedPoint: MAP.TMapTilePoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
@@ -1152,8 +1151,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TConstructionDragEndpoint(DragPreviewEndCoordBits).Y,
-      TConstructionDragEndpoint(DragPreviewEndCoordBits).X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, MAP.TMapTilePoint(DragPreviewEndCoordBits).Y,
+      MAP.TMapTilePoint(DragPreviewEndCoordBits).X, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

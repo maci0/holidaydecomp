@@ -4303,8 +4303,6 @@ type
  PPointerSlot=^Pointer;
  TSessionBytes=array[0..0]of Byte;
  PSessionBytes=^TSessionBytes;
- TSessionWordPair=packed record Lo,Hi:Word;end;
- PSessionWordPair=^TSessionWordPair;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
@@ -4389,8 +4387,8 @@ end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
-PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
+MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.X:=MAP.HoveredTileX;
+MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.Y:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
@@ -22526,7 +22524,7 @@ end;""",
             "procedure BeginConstructionLineDrag;",
             """procedure BeginConstructionLineDrag;
 var
-  SavedPoint: TConstructionDragEndpoint absolute DragPreviewEndCoordBits;
+  SavedPoint: MAP.TMapTilePoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
@@ -22549,8 +22547,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TConstructionDragEndpoint(DragPreviewEndCoordBits).Y,
-      TConstructionDragEndpoint(DragPreviewEndCoordBits).X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, MAP.TMapTilePoint(DragPreviewEndCoordBits).Y,
+      MAP.TMapTilePoint(DragPreviewEndCoordBits).X, Point, 1);
 end;""",
             "native 16:31ed: active flag634c gates2396 on two stored pairs and four-byte local var output, mode1; candidate41/native41, Seg/Ofs spells PUSH SS before LEA DI instead of after; identical outgoing payload and frame4; all41 candidate bytes checked against native with exactly four bytes reordered, all other bytes agree outside five DS operands and one direct far call; all five globals checked relative DragPreviewStartX; frame4/DI/BP output address and complete fourteen-byte payload preserved; generated far binding checked",
         ),

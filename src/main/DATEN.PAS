@@ -1663,8 +1663,6 @@ type
  PPointerSlot=^Pointer;
  TSessionBytes=array[0..0]of Byte;
  PSessionBytes=^TSessionBytes;
- TSessionWordPair=packed record Lo,Hi:Word;end;
- PSessionWordPair=^TSessionWordPair;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
@@ -1751,8 +1749,8 @@ end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
-PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
+MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.X:=MAP.HoveredTileX;
+MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.Y:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
