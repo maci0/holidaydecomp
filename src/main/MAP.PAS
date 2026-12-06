@@ -348,6 +348,17 @@ const
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
   GraphicResourceStateSizeCheck = 1 div Ord(SizeOf(TGraphicResourceStateView) = 10);
   TerrainPositionPointersSizeCheck = 1 div Ord(SizeOf(TTerrainPositionPointers) = 8);
+  ViewportColumnOffsetsSizeCheck = 1 div Ord(SizeOf(TViewportColumnOffsets) = 320);
+  ViewportRowOffsetsSizeCheck = 1 div Ord(SizeOf(TViewportRowOffsets) = 432);
+  ViewportStepsSizeCheck = 1 div Ord(SizeOf(TViewportSteps) = 16);
+  BuildingNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNameRows) = 32512);
+  BuildingCategoryNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingCategoryNameRows) = 2048);
+  BuildingPositionWordsSizeCheck = 1 div Ord(SizeOf(TBuildingPositionWords) = 16152);
+  GroupPositionTableSizeCheck = 1 div Ord(SizeOf(TGroupPositionTable) = 1692);
+  GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
+  RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
+  RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
+  GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
