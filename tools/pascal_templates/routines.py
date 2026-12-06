@@ -32150,13 +32150,13 @@ type
   end;
   TPlacementRequestCosts = array[0..0] of TPlacementRequestCost;
   PPlacementRequestCosts = ^TPlacementRequestCosts;
-  TPlacementRequestRule = packed record
+  TBuildingClassRule = packed record
     Pad0: array[0..9] of Byte;
-    WA: Word;
+    ClassID: Word;
     Tail: array[0..7] of Byte;
   end;
-  TPlacementRequestRules = array[0..0] of TPlacementRequestRule;
-  PPlacementRequestRules = ^TPlacementRequestRules;
+  TBuildingClassRules = array[0..0] of TBuildingClassRule;
+  PBuildingClassRules = ^TBuildingClassRules;
 var
   I: Integer;
   Coord: GFX.TMapPoint;
@@ -32215,7 +32215,7 @@ begin
       5:
         if not (StructureTileKindMap^[X, Y] in DataVal.TerrainLikeStructureKinds) then
         begin
-          if PPlacementRequestRules(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
+          if PBuildingClassRules(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
           begin
             GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
