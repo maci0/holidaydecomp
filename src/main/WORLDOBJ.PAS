@@ -63,6 +63,52 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
+  TStatisticsGroupView = packed record
+    Value: LongInt;
+    Entries: array[0..9] of LongInt;
+  end;
+  TRegionStatisticsView = packed record
+    Groups: array[-1..2] of TStatisticsGroupView;
+    Details: array[3..9] of LongInt;
+  end;
+  TRegionContributionView = packed record
+    UnreadRegionId: SmallInt;
+    ClassNineOrTenTileCount: Byte;
+    Opaque: array[0..30] of Byte;
+    Stats: TRegionStatisticsView;
+    Others: array[0..611] of Byte;
+    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
+    First, Second, Next: Pointer;
+  end;
+  PRegionContributionView = ^TRegionContributionView;
+  TGlobalContributionView = packed record
+    Count: Word;
+    First, Second: TRegionStatisticsView;
+    Value: Byte;
+  end;
+  PGlobalContributionView = ^TGlobalContributionView;
+  TTileFootprintContributionView = packed record
+    Count: SmallInt;
+    Pad: array[0..7] of Byte;
+    RegionCounterContribution: SmallInt;
+    Rest: array[0..3] of Byte;
+  end;
+  TTileFootprintContributionTable = array[0..0] of TTileFootprintContributionView;
+  PTileFootprintContributionTable = ^TTileFootprintContributionTable;
+  TTileStatisticsRuleView = packed record
+    Pad: array[0..5] of Byte;
+    StatisticsValue: SmallInt;
+    Pad8: Word;
+    ClassId: SmallInt;
+    Rest: array[0..7] of Byte;
+  end;
+  TTileStatisticsRuleTable = array[0..0] of TTileStatisticsRuleView;
+  PTileStatisticsRuleTable = ^TTileStatisticsRuleTable;
+  TGlobalStatisticsSlot = packed record
+    Opaque: Word;
+    State: PGlobalContributionView;
+  end;
+
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
@@ -519,26 +565,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f0eda }
 procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);
-type
- TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
- TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;
- TRegionContributionView=packed record
-  UnreadRegionId:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
-  Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;First,Second,Next:Pointer;
- end;
- PRegionContributionView=^TRegionContributionView;
- TGlobalStatisticsView=packed record Count:Word;First,
-   Second:TRegionStatisticsView;Value:Byte;end;PGlobalStatisticsView=^TGlobalStatisticsView;
- TTileFootprintContributionView=packed record Count:SmallInt;Pad:array[0..7]of
-   Byte;RegionCounterContribution:SmallInt;Rest:array[0..3]of Byte;end;
- TTileFootprintContributionTable=array[0..0]of
-   TTileFootprintContributionView;PTileFootprintContributionTable=^TTileFootprintContributionTable;
- TTileStatisticsRuleView=packed record Pad:array[0..5]of
-   Byte;StatisticsValue:SmallInt;Pad8:Word;ClassId:SmallInt;Rest:array[0..7]of Byte;end;
- TTileStatisticsRuleTable=array[0..0]of TTileStatisticsRuleView;PTileStatisticsRuleTable=^TTileStatisticsRuleTable;
- TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;
-
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:PRegionContributionView;Owner:Byte;RegionId:Word;
@@ -600,26 +626,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(Row, Column, Kind: Byte);
-type
- TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
- TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;
- TRegionContributionView=packed record
-  UnreadRegionId:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
-  Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;First,Second,Next:Pointer;
- end;
- PRegionContributionView=^TRegionContributionView;
- TGlobalStatisticsView=packed record Count:Word;First,
-   Second:TRegionStatisticsView;Value:Byte;end;PGlobalStatisticsView=^TGlobalStatisticsView;
- TTileFootprintContributionView=packed record Count:SmallInt;Pad:array[0..7]of
-   Byte;RegionCounterContribution:SmallInt;Rest:array[0..3]of Byte;end;
- TTileFootprintContributionTable=array[0..0]of
-   TTileFootprintContributionView;PTileFootprintContributionTable=^TTileFootprintContributionTable;
- TTileStatisticsRuleView=packed record Pad:array[0..5]of
-   Byte;StatisticsValue:SmallInt;Pad8:Word;ClassId:SmallInt;Rest:array[0..7]of Byte;end;
- TTileStatisticsRuleTable=array[0..0]of TTileStatisticsRuleView;PTileStatisticsRuleTable=^TTileStatisticsRuleTable;
- TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;
-
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:PRegionContributionView;Owner:Byte;RegionId:Word;
