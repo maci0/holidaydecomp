@@ -60,9 +60,10 @@ type
       True: (UnsignedMotionRows: array[0..3, 0..15] of Word);
   end;
   TAnimationSpriteMetrics = packed record
-    Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
-    UnresolvedBytes: array[0..7] of Byte;
-    SheetIndex: Integer;
+    case Boolean of
+      False: (Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
+        UnresolvedBytes: array[0..7] of Byte; SheetIndex: Integer);
+      True: (UnsignedHeight, UnsignedWidth, UnsignedMaskX, UnsignedMaskY: Word);
   end;
   TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
   PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
@@ -1961,12 +1962,6 @@ type
     Image: TImage;
   end;
   PMapImageWindowView = ^TMapImageWindowView;
-  TBackgroundSpriteMetrics = packed record
-    Height, Width, MaskX, MaskY: Word;
-    Pad: array[0..13] of Byte;
-  end;
-  TBackgroundSpriteMetricTable = array[0..682] of TBackgroundSpriteMetrics;
-  PBackgroundSpriteMetricTable = ^TBackgroundSpriteMetricTable;
 var
   Reserved: array[0..1] of Word;
   X, Y: Integer;
@@ -1977,17 +1972,17 @@ begin
   X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
   Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
-    PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
-    MAP.Slots)^[ActorIndex].SpriteIndex].Height;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedHeight;
   MAP.SpriteBackgroundScratch.ClipWidth :=
-    PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
-    MAP.Slots)^[ActorIndex].SpriteIndex].Width;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedWidth;
   MAP.SpriteBackgroundScratch.ClipMaskX :=
-    PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
-    MAP.Slots)^[ActorIndex].SpriteIndex].MaskX;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskX;
   MAP.SpriteBackgroundScratch.ClipMaskY :=
-    PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
-    MAP.Slots)^[ActorIndex].SpriteIndex].MaskY;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskY;
   case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
   26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
     61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:

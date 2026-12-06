@@ -1740,9 +1740,10 @@ type
       True: (UnsignedMotionRows: array[0..3, 0..15] of Word);
   end;
   TAnimationSpriteMetrics = packed record
-    Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
-    UnresolvedBytes: array[0..7] of Byte;
-    SheetIndex: Integer;
+    case Boolean of
+      False: (Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
+        UnresolvedBytes: array[0..7] of Byte; SheetIndex: Integer);
+      True: (UnsignedHeight, UnsignedWidth, UnsignedMaskX, UnsignedMaskY: Word);
   end;
   TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
   PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
