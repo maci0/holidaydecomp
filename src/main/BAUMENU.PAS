@@ -1535,11 +1535,11 @@ type
     Image: TImage;
   end;
   PBuildMenuMapForm = ^TBuildMenuMapForm;
-  TBuildMenuColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
+  TBuildMenuColumnOffsets = MAP.TViewportColumnOffsets;
   PBuildMenuColumnOffsets = ^TBuildMenuColumnOffsets;
-  TBuildMenuRowOffsets = array[0..3, 0..1, 0..26] of Integer;
+  TBuildMenuRowOffsets = MAP.TViewportRowOffsets;
   PBuildMenuRowOffsets = ^TBuildMenuRowOffsets;
-  TBuildMenuStepOffsets = array[0..3, 0..1] of Integer;
+  TBuildMenuStepOffsets = MAP.TViewportSteps;
   PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
