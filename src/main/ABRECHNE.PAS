@@ -1227,11 +1227,11 @@ type
     FirstChildReferences:PAccountingRefA;SecondChildReferences:PAccountingRefB;Next:PRegionAccountingState;
   end;
   TAccountingNodeA=packed record
-    Kind,WeightedTargetPercent,UnresolvedScoreInput:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeA;
+    Kind,WeightedTargetPercent,DistanceLookupValue:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeA;
     RequestedQuantity:LongInt;AllocatedQuantity:Integer;Fee:LongInt;ValueRatioScore:Byte;
   end;
   TAccountingNodeB=packed record
-    Kind,WeightedTargetPercent,UnresolvedScoreInput:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeB;
+    Kind,WeightedTargetPercent,DistanceLookupValue:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeB;
     AllocatedQuantity,RequestedQuantity:LongInt;ValueBand,CapacityPercent:Byte;Price:LongInt;ValueRatioScore:Byte;
   end;
   TAccountingRefA=packed record Data:PAccountingNodeA;Next:PAccountingRefA;end;
@@ -1363,7 +1363,7 @@ begin
         with G.FirstChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
             PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
-            NormalizeScorePercent(LongInt(Condition),0),0),NormalizeScorePercent(LongInt(UnresolvedScoreInput),1),1),
+            NormalizeScorePercent(LongInt(Condition),0),0),NormalizeScorePercent(LongInt(DistanceLookupValue),1),1),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),2),2);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
@@ -1639,7 +1639,7 @@ begin
         with G.SecondChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
             PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
-            NormalizeScorePercent(LongInt(Condition),10),10),NormalizeScorePercent(LongInt(UnresolvedScoreInput),11),11),
+            NormalizeScorePercent(LongInt(Condition),10),10),NormalizeScorePercent(LongInt(DistanceLookupValue),11),11),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),12),12);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
