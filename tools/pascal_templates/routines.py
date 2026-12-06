@@ -14076,13 +14076,11 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = GFX.TStatusMessageTable;
-  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PMonitorLines absolute MAP.StatusMessagesPtr;
+  Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
   Reset(F);
