@@ -21540,8 +21540,7 @@ end;""",
 type
  TNode=packed record UnreadPrefixByte:Byte;X,Y:SmallInt;TicksRemaining:Word;Kind:Byte;CategoryIndex:ShortInt;
    Next:Pointer;end;PNode=^TNode;
- TCompletedPlacementFootprint=packed record Count:SmallInt;Pad:array[0..3]of
-   Byte;FootprintWidth,FootprintHeight,VariantStride:SmallInt;Rest:array[0..3]of Byte;end;
+ TCompletedPlacementFootprint=GFX.TFootprintView;
  TCompletedPlacementFootprints=array[0..0]of TCompletedPlacementFootprint;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
@@ -21550,32 +21549,32 @@ var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
  with PNode(P)^ do
  begin
-  if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
+  if SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount)>1 then
    case Kind of
     12,0,21:Variant:=
-      Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
-        LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
+      Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
+        LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
     59:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
   for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-    .FootprintHeight+Y-1) do
+    .Height+Y-1) do
    for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-     .FootprintWidth+X-1) do
+     .Width+X-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,31,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
     MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
-      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth)*Word(J-Y));
+      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(J-Y));
    end;
   AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
   DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-    .FootprintWidth,
-    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight);
+    .Width,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth,
-    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight,
+    X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height,
     @PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
  end;
