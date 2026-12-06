@@ -14887,10 +14887,7 @@ type
   end;
   TRenderGroundRects=array[0..0]of TRenderGroundRect;
   PRenderGroundRects=^TRenderGroundRects;
-  TRenderBase=packed record
-    Reserved:Word;
-    First:Integer;
-  end;
+  TRenderBase=MAP.TGroundFrameEntry;
   TRenderBases=array[0..0]of TRenderBase;
   PRenderBases=^TRenderBases;
   TRenderByteRows19=array[0..3,0..18]of Byte;
@@ -15080,8 +15077,8 @@ if R.BaseMask then
           else
           begin
             GroundIndex:=Background.First[R.Tile]+R.LandKind;
-            if R.Kind=255 then TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+R.Phase
-            else TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+
+            if R.Kind=255 then TileIndex:=Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+R.Phase
+            else TileIndex:=Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+
               Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
             R.DestY:=R.ScreenY-ImageTop;
