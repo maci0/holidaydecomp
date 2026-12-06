@@ -694,7 +694,7 @@ type
     DistanceLookupValue, Condition: Byte;
     TotalValue, UnitValue: LongInt;
     CountOrPercent: Integer;
-    FeeRatioScore: Byte;
+    ValueRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
     X, Y: Integer;
@@ -730,7 +730,7 @@ begin
         if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.Condition,
-            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
+            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else

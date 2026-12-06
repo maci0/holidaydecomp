@@ -786,14 +786,14 @@ procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PItem;
     RequestedCount: LongInt;
     ClassZeroCount: Word;
-    BuildingPrice: LongInt;
-    FeeRatioScore: Byte;
+    Fee: LongInt;
+    ValueRatioScore: Byte;
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;
@@ -812,12 +812,12 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    FallbackMultiplier := 127;
+    Condition := 127;
     Kind := StructureKind;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
-    FeeRatioScore := 80;
+    Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
+    ValueRatioScore := 80;
     AuxiliaryTileCount := 0;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
@@ -836,9 +836,9 @@ procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PItem;
     AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
@@ -864,9 +864,9 @@ begin
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
-    FallbackMultiplier := 127;
+    Condition := 127;
     Next := Head;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedCount := 0;
     RequestedCount := 0;
     ValueBand := 0;

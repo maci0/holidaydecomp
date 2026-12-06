@@ -1236,9 +1236,9 @@ end;""",
             r"""function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
   TBuildingValueNodeView = packed record
-    Kind, PositiveDivisorMultiplier: Byte;
+    Kind, WeightedTargetPercent: Byte;
     Pad: array[2..6] of Byte;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
   end;
   PBuildingValueNodeView = ^TBuildingValueNodeView;
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
@@ -1248,10 +1248,10 @@ const
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * WeightedTargetPercent) div
     PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * Condition)
         div FallbackDivisor;
 end;""",
             "native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4, near",
@@ -10206,7 +10206,7 @@ type
     DistanceLookupValue, Condition: Byte;
     TotalValue, UnitValue: LongInt;
     CountOrPercent: Integer;
-    FeeRatioScore: Byte;
+    ValueRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
     X, Y: Integer;
@@ -10242,7 +10242,7 @@ begin
         if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.Condition,
-            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
+            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else
@@ -18567,14 +18567,14 @@ end;""",
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PItem;
     RequestedCount: LongInt;
     ClassZeroCount: Word;
-    BuildingPrice: LongInt;
-    FeeRatioScore: Byte;
+    Fee: LongInt;
+    ValueRatioScore: Byte;
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;
@@ -18593,12 +18593,12 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    FallbackMultiplier := 127;
+    Condition := 127;
     Kind := StructureKind;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
-    FeeRatioScore := 80;
+    Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
+    ValueRatioScore := 80;
     AuxiliaryTileCount := 0;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
@@ -18619,9 +18619,9 @@ end;""",
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PItem;
     AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
@@ -18647,9 +18647,9 @@ begin
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
-    FallbackMultiplier := 127;
+    Condition := 127;
     Next := Head;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedCount := 0;
     RequestedCount := 0;
     ValueBand := 0;
@@ -21204,9 +21204,9 @@ end;""",
             "candidate: normalize coordinates, select the native dispatch class and find the matching coordinate node; retain uninitialized result on no match",
         ),
         (
-            "procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var\n  CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);",
+            "procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var\n  CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);",
             r"""procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;
- var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
+ var CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
   PSecondRegionChildView = ^TSecondRegionChildView;
@@ -21219,7 +21219,7 @@ type
     Pad: array[0..3] of Byte;
     ClassZeroCount: SmallInt;
     Fee: LongInt;
-    FeeRatioScore: Byte;
+    ValueRatioScore: Byte;
     Rest: array[0..20] of Byte;
   end;
   TSecondRegionChildView = packed record
@@ -21257,7 +21257,7 @@ begin
      UnitValue:=FirstChild^.Fee;
      CountOrPercent:=FirstChild^.ClassZeroCount;
      DistanceValue:=FirstChild^.DistanceLookupValue;
-     FeeScore:=FirstChild^.FeeRatioScore;
+     ValueScore:=FirstChild^.ValueRatioScore;
      Found:=True;
     end;
     FirstChild:=FirstChild^.Next;

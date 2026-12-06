@@ -642,9 +642,9 @@ end;
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
   TBuildingValueNodeView = packed record
-    Kind, PositiveDivisorMultiplier: Byte;
+    Kind, WeightedTargetPercent: Byte;
     Pad: array[2..6] of Byte;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
   end;
   PBuildingValueNodeView = ^TBuildingValueNodeView;
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
@@ -654,10 +654,10 @@ const
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * WeightedTargetPercent) div
     PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * Condition)
         div FallbackDivisor;
 end;
 {$F+}

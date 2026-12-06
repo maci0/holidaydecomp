@@ -26,7 +26,7 @@ procedure UpdateCellRegionMembership(R,C:Byte);
 procedure RemoveCellFromRegion(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var
-  CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
+  CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
@@ -729,7 +729,7 @@ end;
 
 { ADDRESS: MAIN 0x000f17a0 }
 procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;
- var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
+ var CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
   PSecondRegionChildView = ^TSecondRegionChildView;
@@ -742,7 +742,7 @@ type
     Pad: array[0..3] of Byte;
     ClassZeroCount: SmallInt;
     Fee: LongInt;
-    FeeRatioScore: Byte;
+    ValueRatioScore: Byte;
     Rest: array[0..20] of Byte;
   end;
   TSecondRegionChildView = packed record
@@ -780,7 +780,7 @@ begin
      UnitValue:=FirstChild^.Fee;
      CountOrPercent:=FirstChild^.ClassZeroCount;
      DistanceValue:=FirstChild^.DistanceLookupValue;
-     FeeScore:=FirstChild^.FeeRatioScore;
+     ValueScore:=FirstChild^.ValueRatioScore;
      Found:=True;
     end;
     FirstChild:=FirstChild^.Next;
