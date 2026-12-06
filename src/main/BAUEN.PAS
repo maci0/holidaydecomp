@@ -83,9 +83,9 @@ type
   PConstructionCoords = ^TConstructionActorPoints;
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = SCHLUSS.PRegionState;
-  TConstructionActorValues = array[2..8, 0..12] of LongInt;
-  PConstructionActorValues = ^TConstructionActorValues;
-  PPConstructionActorValues = ^PConstructionActorValues;
+  TConstructionCategoryCosts = array[2..8, 0..12] of LongInt;
+  PConstructionCategoryCosts = ^TConstructionCategoryCosts;
+  PPConstructionCategoryCosts = ^PConstructionCategoryCosts;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildFixedState = packed record
@@ -423,7 +423,7 @@ var
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
+    if PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -1647,7 +1647,7 @@ begin
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for J := 0 to 12 do
-      PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
+      PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
@@ -1713,7 +1713,7 @@ begin
   GetMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));
-  GetMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionActorValues));
+  GetMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionCategoryCosts));
   GetMem(AIBuildStepStateTablePtr, SizeOf(TConstructionActorCells));
   GetMem(MAP.AIQueues.FootprintRouteQueues, SizeOf(TPlayerCoordinateQueues));
   GetMem(MAP.AIQueues.RouteCandidateQueues, SizeOf(TPlayerCoordinateQueues));
@@ -1761,7 +1761,7 @@ begin
   FreeMem(AIBuildStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AITaskStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenCategoryTablePtr, SizeOf(TConstructionActorBytes));
-  FreeMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionActorValues));
+  FreeMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionCategoryCosts));
   FreeMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));
