@@ -485,8 +485,8 @@ type
     Fixed:PRenderFixed;
     Base:PRenderGroundRects;
   end;
-  TRenderExtra=packed record
-    A,B:PRenderGroundRects;
+  TTerrainSprites=packed record
+    Road,River:PRenderGroundRects;
   end;
   TRenderHeights=packed record
     Pad0:array[0..7]of Byte;
@@ -522,7 +522,7 @@ var
   AllowGround,HasObject:Boolean;
   R:TMapColumnRenderState absolute SlopeRotationTablePtr;
   Roots:TRenderResourceRoots absolute GraphicResourceStorage;
-  Extra:TRenderExtra absolute TerrainPositionPointerStorage;
+  Terrain:TTerrainSprites absolute TerrainPositionPointerStorage;
   Objects:PRenderRectsArray absolute BuildingPositionPointerStorage;
   Heights:TRenderHeights absolute DATEN.RenderOptionStorage;
   Size:TRenderSize absolute DATEN.SlopeAndDisplayStorage;
@@ -613,13 +613,13 @@ begin
 if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Extra.A^[TileIndex].Height),GroundAtlasDC,Extra.A^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Extra.A^[TileIndex].MaskY,SRCAND);
+    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Extra.A^[TileIndex].Height),GroundAtlasDC,Extra.A^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Extra.A^[TileIndex].SourceY,SRCPAINT);
+    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].SourceX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
               end;
             end
@@ -632,13 +632,13 @@ if R.BaseMask then
 if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Extra.B^[TileIndex].Height),GroundAtlasDC,Extra.B^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Extra.B^[TileIndex].MaskY,SRCAND);
+    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Extra.B^[TileIndex].Height),GroundAtlasDC,Extra.B^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Extra.B^[TileIndex].SourceY,SRCPAINT);
+    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].SourceX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
               end;
             end;
