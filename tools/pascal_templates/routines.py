@@ -5180,20 +5180,15 @@ end;""",
             "procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuHit);",
             r"""procedure DrawBuildingPreviewBackground;
 type
-  TBuildPreviewBackgroundRule = packed record
-    Pad00: array[0..13] of Byte;
-    PreviewBackgroundSelector: Word;
-    Pad10: array[0..3] of Byte;
-  end;
-  { Native allocator and release both use 2540 bytes for these 127 records. }
-  TBuildPreviewBackgroundRules = array[0..126] of TBuildPreviewBackgroundRule;
+  { The terrain placement rule also selects the preview background. }
+  TBuildPreviewBackgroundRules = GFX.TAllocatedPlacementRuleTable;
   PBuildPreviewBackgroundRules = ^TBuildPreviewBackgroundRules;
 var
   Src, Dest: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
   Bank: PBuildPreviewBackgroundRules absolute MAP.BuildingAttributesPtr;
 begin
-  if Bank^[Selected].PreviewBackgroundSelector = 0 then
+  if Bank^[Selected].TerrainPlacementRule = 0 then
     Src := Graphics.TBitmap(Obj.MenuBitmaps[1]).Canvas.Handle
   else
     Src := Graphics.TBitmap(Obj.MenuBitmaps[0]).Canvas.Handle;
