@@ -3594,8 +3594,7 @@ end;""",
             "procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);",
             r"""procedure PayForConstructionSpeedup;
 type
- TConstructionItemView=packed record UnresolvedPrefixByte:Byte;Position:LongInt;TicksRemaining:SmallInt;Kind:Byte;end;
- PConstructionItemView=^TConstructionItemView;
+ PConstructionItemView=SCHLUSS.PPlacementNode;
 
 const SpeedupPrice = 5000;
 begin
@@ -3603,8 +3602,8 @@ begin
  begin
   with PConstructionItemView(ConstructionItem)^ do
   begin
-  TicksRemaining:=GFX.MinInt32(LongInt(TicksRemaining),GFX.MaxInt32(LongInt(TicksRemaining-10),
-    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
+  SignedTicksRemaining:=GFX.MinInt32(LongInt(SignedTicksRemaining),GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+    GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
       .InitialCountdown div 4)div 2))+
     LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
@@ -3612,7 +3611,7 @@ begin
   begin
    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-SpeedupPrice,
      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-   ANIM.SpawnFloatingValueIndicator(Position,SpeedupPrice);
+   ANIM.SpawnFloatingValueIndicator(PackedPosition,SpeedupPrice);
   end;
   end;
  end

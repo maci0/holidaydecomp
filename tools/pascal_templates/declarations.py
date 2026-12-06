@@ -1423,10 +1423,12 @@ type
   PPlacementNode = ^TPlacementNode;
   TPlacementNode = packed record
     UnreadPrefixByte: Byte;
-    CellX, CellY: SmallInt;
     case Boolean of
-      False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
-      True: (SignedTicksRemaining: SmallInt);
+      False: (CellX, CellY: SmallInt;
+        case Boolean of
+          False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
+          True: (SignedTicksRemaining: SmallInt));
+      True: (PackedPosition: LongInt);
   end;
   PPlacementLinkView = PPlacementNode;
 const
