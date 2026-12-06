@@ -1275,12 +1275,12 @@ type
     MotionDeltas: array[0..15] of ANIM.TAnimationDirectionDelta;
     SiteGap: array[0..215] of Byte;
     StateMotion: array[0..24] of Byte; Alignment: Byte;
-    Directions: array[0..15] of Byte; Tail: array[0..93] of Byte;
+    DirectionToMotion: array[0..15] of Byte; Tail: array[0..93] of Byte;
   end;
   TEventFrameData = packed record
     Pad: array[0..495] of Byte;
-    Sprite: array[0..3, 0..7] of Integer;
-    Motion: array[0..3, 0..15] of Word;
+    FacingSpriteOffsets: array[0..3, 0..7] of Integer;
+    FacingMotionRows: array[0..3, 0..15] of Word;
     Tail: array[0..335] of Byte;
   end;
   TEventHeightData = packed record Pad: array[0..7] of Byte;
@@ -1361,7 +1361,7 @@ begin
                         Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                        Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                        Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end
                     else
                     begin
@@ -1372,7 +1372,7 @@ begin
                         Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                        Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                        Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end;
                   end
                   else
@@ -1385,7 +1385,7 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                      Frames.Sprite[DATEN.MapFacing,
+                      Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                       Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                   end;
@@ -1398,7 +1398,7 @@ begin
                     Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                    Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                    Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                 end;
               end;
               36..60:
@@ -1419,7 +1419,7 @@ begin
                         Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                        Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                        Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end
                     else
                     begin
@@ -1430,7 +1430,7 @@ begin
                         Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                        Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                        Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end;
                   end
                   else
@@ -1443,7 +1443,7 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                      Frames.Sprite[DATEN.MapFacing,
+                      Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                       Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                   end;
@@ -1456,7 +1456,7 @@ begin
                     Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                    Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                    Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                 end;
               end;
               25, 30, 31:
@@ -1470,7 +1470,7 @@ begin
     PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Y then Direction := Direction + 4;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y <
     PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Y then Direction := Direction + 8;
-                if Data.Directions[Direction] = 255 then
+                if Data.DirectionToMotion[Direction] = 255 then
                   case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                     25:
                     begin
@@ -1488,7 +1488,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                             shl 3) + 107 +
-                            Frames.Sprite[DATEN.MapFacing,
+                            Frames.FacingSpriteOffsets[DATEN.MapFacing,
                             PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                               Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1502,7 +1502,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                             shl 3) + 107 +
-                            Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                            Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                         end;
                       end
                       else
@@ -1515,7 +1515,7 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                           shl 3) + 107 +
-                          Frames.Sprite[DATEN.MapFacing,
+                          Frames.FacingSpriteOffsets[DATEN.MapFacing,
                           PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                             Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1538,7 +1538,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                             shl 3) + 107 +
-                            Frames.Sprite[DATEN.MapFacing,
+                            Frames.FacingSpriteOffsets[DATEN.MapFacing,
                             PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                               Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1552,7 +1552,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                             shl 3) + 107 +
-                            Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                            Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                         end;
                       end
                       else
@@ -1565,7 +1565,7 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
                           shl 3) + 107 +
-                          Frames.Sprite[DATEN.MapFacing,
+                          Frames.FacingSpriteOffsets[DATEN.MapFacing,
                           PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                             Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1578,12 +1578,12 @@ begin
                     if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 36) or
     (PActorEventSlots(MAP.Slots)^[ActorIndex].State > 60) then
                     begin
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := Data.Directions[Direction];
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := Data.DirectionToMotion[Direction];
                       PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                         Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                        Frames.Sprite[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                        Frames.FacingSpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end;
               end;
               26, 32:
@@ -1671,7 +1671,7 @@ SOUND.PlaySoundEffect
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                      Frames.Sprite[DATEN.MapFacing,
+                      Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                       Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                   end;
@@ -1734,7 +1734,7 @@ SOUND.PlaySoundEffect
                             PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) -
                               7) shl 3) + 107 +
-                              Frames.Sprite[DATEN.MapFacing,
+                              Frames.FacingSpriteOffsets[DATEN.MapFacing,
                               PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1747,7 +1747,7 @@ SOUND.PlaySoundEffect
                             PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) -
                               7) shl 3) + 107 +
-                              Frames.Sprite[DATEN.MapFacing,
+                              Frames.FacingSpriteOffsets[DATEN.MapFacing,
                               PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1761,7 +1761,7 @@ SOUND.PlaySoundEffect
                             PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) -
                               7) shl 3) + 107 +
-                              Frames.Sprite[DATEN.MapFacing,
+                              Frames.FacingSpriteOffsets[DATEN.MapFacing,
                               PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1774,7 +1774,7 @@ SOUND.PlaySoundEffect
                             PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) -
                               7) shl 3) + 107 +
-                              Frames.Sprite[DATEN.MapFacing,
+                              Frames.FacingSpriteOffsets[DATEN.MapFacing,
                               PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(
     MAP.Slots)^[ActorIndex].Motion,
                                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
@@ -1794,7 +1794,7 @@ SOUND.PlaySoundEffect
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 9;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                  Frames.Sprite[DATEN.MapFacing,
+                  Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
@@ -1803,7 +1803,7 @@ SOUND.PlaySoundEffect
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 12;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                  Frames.Sprite[DATEN.MapFacing,
+                  Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
@@ -1854,7 +1854,7 @@ SOUND.PlaySoundEffect
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                      Frames.Sprite[DATEN.MapFacing,
+                      Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                       Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                   end;
@@ -1874,7 +1874,7 @@ SOUND.PlaySoundEffect
                   ^[ActorIndex].Pos.Value);
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                  Frames.Sprite[DATEN.MapFacing,
+                  Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
@@ -1888,7 +1888,7 @@ SOUND.PlaySoundEffect
                   ^[ActorIndex].Pos.Value);
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
-                  Frames.Sprite[DATEN.MapFacing,
+                  Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
@@ -1903,11 +1903,11 @@ SOUND.PlaySoundEffect
             ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(
               MAP.Slots)^[ActorIndex].Sprite].Height div 2;
           PActorEventSlots(MAP.Slots)^[ActorIndex].DX :=
-    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.Motion[DATEN.MapFacing,
+    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.FacingMotionRows[DATEN.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
     Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
           PActorEventSlots(MAP.Slots)^[ActorIndex].DY :=
-    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.Motion[DATEN.MapFacing,
+    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.FacingMotionRows[DATEN.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
     Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) -
               PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 5 +
@@ -1918,15 +1918,15 @@ SOUND.PlaySoundEffect
               ^[ActorIndex].Pos.Y)] - HalfSpriteHeight;
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].Sprite :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 131 +
-            Frames.Sprite[DATEN.MapFacing,
+            Frames.FacingSpriteOffsets[DATEN.MapFacing,
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
             Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].DX :=
-    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.Motion[DATEN.MapFacing,
+    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.FacingMotionRows[DATEN.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
     Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].DY :=
-    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.Motion[DATEN.MapFacing,
+    Integer(PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[Frames.FacingMotionRows[DATEN.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
     Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - HalfSpriteHeight;
         end
