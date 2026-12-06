@@ -1484,9 +1484,9 @@ type
   PRegionCompositeScoreView=^TRegionCompositeScoreView;
   TAccountingKind=packed record
     Pad0:array[0..5]of Byte;
-    Weight:Integer;
+    Capacity:Integer;
     Pad8:array[0..1]of Byte;
-    Category:Word;
+    ClassID:Word;
     PadC:array[12..19]of Byte;
   end;
   TAccountingKinds=array[0..0]of TAccountingKind;
@@ -1520,15 +1520,15 @@ begin
       while Cursor<>nil do
       begin
         with Cursor^.Data^ do
-          case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category] of
+          case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
                 Numerator.Bands[Group]:=Numerator.Bands[Group]+LongInt(Group)*PAccountingKinds(
-            BuildingAttributesPtr)^[Kind].Weight;
-                Denominator.Bands[Group]:=Denominator.Bands[Group]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Weight;
+            BuildingAttributesPtr)^[Kind].Capacity;
+                Denominator.Bands[Group]:=Denominator.Bands[Group]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
             2:begin
-                Numerator.Total:=Numerator.Total+LongInt(Units)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Weight;
-                Denominator.Total:=Denominator.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Weight;
+                Numerator.Total:=Numerator.Total+LongInt(Units)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                Denominator.Total:=Denominator.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
         Cursor:=Cursor^.Next;
@@ -1970,7 +1970,7 @@ type
   PGlobalAccountingView=^TGlobalAccountingView;
   TAccountingCoeff=packed record V0,V4,BaseScore,VC:LongInt;end;
   TAccountingCoeffs=array[0..0]of TAccountingCoeff;PAccountingCoeffs=^TAccountingCoeffs;
-  TAccountingKind=packed record Pad0:array[0..5]of Byte;Capacity,BaseScore:Integer;Category:Word;
+  TAccountingKind=packed record Pad0:array[0..5]of Byte;Capacity,BaseScore:Integer;ClassID:Word;
     PadC:array[0..7]of Byte;end;
   TAccountingKinds=array[0..0]of TAccountingKind;PAccountingKinds=^TAccountingKinds;
   PAccountingFootprintViews=GFX.PFootprintViews;
@@ -2186,7 +2186,7 @@ begin
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].Category=0 then
+          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=0 then
             G.OwnerLedgerRows[0,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[0,TileOwnerIdMap^[TileX,
     TileY]]+LongInt(AllocatedQuantity)*Fee
           else G.OwnerLedgerRows[1,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[1,TileOwnerIdMap^[TileX,
@@ -2199,7 +2199,7 @@ begin
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].Category=0 then
+          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=0 then
             G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]+
             PAccountingCoeffs(
               BuildingPricesPtr)^[Kind].V4
@@ -2377,11 +2377,11 @@ begin
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Data^ do
-              if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category]=1 then
+              if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
                 Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]:=
                   Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]+
                   PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity
-              else if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category]=2 then
+              else if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=2 then
                 Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
                   Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+PAccountingKinds(
     BuildingAttributesPtr)^[Kind].Capacity;
@@ -2406,7 +2406,7 @@ begin
           begin
             with G.SecondChildReferenceCursor^.Data^ do
             begin
-              if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category]=1 then
+              if DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
     G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -2462,7 +2462,7 @@ begin
             with G.SecondChildReferenceCursor^.Data^ do
             begin
               G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-              case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category] of
+              case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
                 1:begin
                   Boards[2].Full.CategoryRows[G.CategoryIndex].Total:=
                     Boards[2].Full.CategoryRows[G.CategoryIndex].Total+RequestedQuantity;
@@ -2531,7 +2531,7 @@ begin
               if not (Kind in Init.Blocked2) and not (Kind in Init.Blocked1) then
               begin
                 G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-                case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category] of
+                case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
                   1:begin
                     if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]=
                       Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
@@ -2625,7 +2625,7 @@ begin
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].Category=2 then
+          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=2 then
             G.OwnerLedgerRows[2,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[2,TileOwnerIdMap^[TileX,TileY]]+(
     LongInt(CapacityPercent)*Price+50) div 100
           else G.OwnerLedgerRows[3,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[3,TileOwnerIdMap^[TileX,TileY]]+(
@@ -2638,7 +2638,7 @@ begin
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].Category=2 then
+          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=2 then
             G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]+
             PAccountingCoeffs(
               BuildingPricesPtr)^[Kind].V4
@@ -2681,7 +2681,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           if (Condition>0) and
-            (Financial.Wear[ShortInt(DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].Category])
+            (Financial.Wear[ShortInt(DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID])
               ]>Word(Random(100)))
         then Dec(Condition);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
