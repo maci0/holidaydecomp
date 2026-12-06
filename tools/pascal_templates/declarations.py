@@ -1270,7 +1270,8 @@ type
     Pad2: array[0..3] of Byte;
     Capacity: SmallInt;
     BaseScoreLowByte, BaseScoreHighByte: Byte;
-    PadA: array[0..3] of Byte;
+    ClassID: Word;
+    PadC: array[0..1] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;

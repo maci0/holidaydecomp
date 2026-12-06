@@ -919,13 +919,6 @@ type
   end;
   TSabotageActionViews = array[0..0] of TSabotageActionView;
   PSabotageActionViews = ^TSabotageActionViews;
-  TBuildingClassRule = packed record
-    Pad0: array[0..9] of Byte;
-    ClassID: Word;
-    Tail: array[0..7] of Byte;
-  end;
-  TBuildingClassRules = array[0..0] of TBuildingClassRule;
-  PBuildingClassRules = ^TBuildingClassRules;
 var
   I: Integer;
   Coord: GFX.TMapPoint;
@@ -984,7 +977,7 @@ begin
       5:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          if PBuildingClassRules(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
+          if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
           begin
             GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
