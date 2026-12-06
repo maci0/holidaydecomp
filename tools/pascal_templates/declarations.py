@@ -1267,7 +1267,8 @@ type
     placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
-    Pad2: array[0..5] of Byte;
+    Pad2: array[0..3] of Byte;
+    Capacity: SmallInt;
     BaseScoreLowByte, BaseScoreHighByte: Byte;
     PadA: array[0..3] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;

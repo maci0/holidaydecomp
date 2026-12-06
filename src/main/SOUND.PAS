@@ -170,13 +170,6 @@ type
     Available: LongInt;
   end;
   PPlacementRegion = ^TPlacementRegion;
-  TPlacementRule = packed record
-    Pad0: array[0..5] of Byte;
-    Capacity: Integer;
-    Pad8: array[0..11] of Byte;
-  end;
-  TPlacementRules = array[0..255] of TPlacementRule;
-  PPlacementRules = ^TPlacementRules;
 
 var
   Node: PClassifiedBuildingNodeView;
@@ -204,8 +197,8 @@ begin
     with Node^ do
     begin
       Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
-      Amount := GFX.MinInt32(PPlacementRules(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
-      Percent := Amount * 100 div PPlacementRules(BuildingAttributesPtr)^[Kind].Capacity;
+      Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
+      Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end;
   end
   else if Kind in DATEN.ResetAmountBuildingKinds then
