@@ -1007,13 +1007,13 @@ procedure PlaceConstruction;
 type
   PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
-  TInfo = packed record
+  TConstructionMenuRule = packed record
     Opaque: array[0..11] of Byte;
-    FC: Word;
+    RemoveAfterPlacement: Word;
     Rest: array[0..5] of Byte;
   end;
-  TInfos = array[0..0] of TInfo;
-  PInfos = ^TInfos;
+  TConstructionMenuRules = array[0..0] of TConstructionMenuRule;
+  PConstructionMenuRules = ^TConstructionMenuRules;
 var CoordinateWords:TPositionWords absolute Position;
 begin
  if Kind=12 then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
@@ -1026,7 +1026,7 @@ begin
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);
  end;
- if (PInfos(MAP.BuildingAttributesPtr)^[Kind].FC=1) and (Actor=1) then
+ if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].RemoveAfterPlacement=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.MainMenuItemIndex:=22;
