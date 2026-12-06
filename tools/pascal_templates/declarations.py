@@ -1348,7 +1348,7 @@ type
   TTileRenderDefinitionView = packed record
     VariantCount: Word;
     QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4, UnresolvedKindByte5: Byte;
-    FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
+    FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte;
     UnresolvedBeforeFramePeriod: array[0..1] of Byte;
     FramePeriod: Integer;
     Rest: array[0..1] of Byte;
