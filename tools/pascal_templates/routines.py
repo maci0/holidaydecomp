@@ -1343,17 +1343,10 @@ end;""",
         (
             "function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;",
             r"""function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
-type
-  TScoreBoundValues = array[0..0] of LongInt;
-  PScoreBoundValues = ^TScoreBoundValues;
-  TScoreBoundTableView = packed record
-    Pad: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
-  end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TScoreBoundTableView absolute AccountingSaveTailAndBoundStorage;
+  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   if (Bounds.PercentLower^[BoundsIndex] = 0) and (Bounds.PercentUpper^[BoundsIndex] = MaximumPercent) then
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent, Score))
@@ -1367,17 +1360,10 @@ end;""",
         (
             "function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;",
             r"""function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
-type
-  TScoreBoundValues = array[0..0] of LongInt;
-  PScoreBoundValues = ^TScoreBoundValues;
-  TScoreBoundTableView = packed record
-    Pad: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
-  end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TScoreBoundTableView absolute AccountingSaveTailAndBoundStorage;
+  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(MaximumPercent,
     (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
@@ -1388,17 +1374,10 @@ end;""",
         (
             "function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;",
             r"""function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
-type
-  TScoreBoundValues = array[0..0] of LongInt;
-  PScoreBoundValues = ^TScoreBoundValues;
-  TScoreBoundTableView = packed record
-    Pad: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
-  end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TScoreBoundTableView absolute AccountingSaveTailAndBoundStorage;
+  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
     CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2))
