@@ -40,11 +40,11 @@ type
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
-    UnreadPrefix: array[0..5] of Byte;
-    Width: Integer;
-    Height: Integer;
-    VariantSpan: Integer;
-    UnreadSuffix: array[0..3] of Byte;
+    VariantCount, QuarterTurnKind: Word;
+    FirstObjectIndex: Integer;
+    Width, Height: Integer;
+    VariantSpan, FramePeriod: Integer;
+    ObjectSheetIndex: Word;
   end;
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
   PMultiTileFootprintTable = ^TMultiTileFootprintTable;
@@ -108,13 +108,7 @@ type
   PCreditMouseUpView = ^TCreditMouseUpView;
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
-  TFootprintView = packed record
-    VariantCount, QuarterTurnKind: Word;
-    FirstObjectIndex: Integer;
-    Width, Height: Integer;
-    VariantSpan, FramePeriod: Integer;
-    ObjectSheetIndex: Word;
-  end;
+  TFootprintView = TMultiTileFootprintView;
   TFootprintViews = array[0..0] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
   { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
