@@ -2252,9 +2252,9 @@ type
   PBuildSearchBudgetTable = ^TBuildSearchBudgetTable;""",
     22: r"""type
 
-  TLowHighWordPair = packed record
-    Lo: Word;
-    Hi: Word;
+  TGroundFrameEntry = packed record
+    FrameCount: Word;
+    FirstSprite: Word;
   end;
   TMapTilePoint = packed record
     X: Word;
@@ -2313,8 +2313,8 @@ type
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
   PByteValue = ^Byte;
-  TLowHighWordPairs = array[0..63] of TLowHighWordPair;
-  PLowHighWordPairs = ^TLowHighWordPairs;
+  TGroundFrameEntries = array[0..63] of TGroundFrameEntry;
+  PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;
   PWordGrid = ^TLocalWordGrid;
   TLocalByteMask = record

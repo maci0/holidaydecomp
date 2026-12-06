@@ -34930,9 +34930,9 @@ begin
       if TerrainBaseKindMap^[X, Y] <> 4 then
       begin
         if TileVisualVariantMap^[X, Y] >=
-          Integer(PLowHighWordPairs(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
+          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
     TerrainSlopeKindMap^[X,
-    Y]].Lo) then
+    Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
       end;
     end;
