@@ -84,17 +84,6 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TRegionStatisticsView = DATEN.TRegionStatistics;
-  TRegionContributionView = packed record
-    UnreadRegionId: SmallInt;
-    ClassNineOrTenTileCount: Byte;
-    Opaque: array[0..30] of Byte;
-    Stats: TRegionStatisticsView;
-    Others: array[0..611] of Byte;
-    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
-    First, Second, Next: Pointer;
-  end;
-  PRegionContributionView = ^TRegionContributionView;
   TTileFootprintContributionView = packed record
     Count: SmallInt;
     Pad: array[0..7] of Byte;
@@ -509,13 +498,13 @@ end;
 procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
- Region:PRegionContributionView;Owner:Byte;RegionId:Word;
+ Region:SCHLUSS.PRegionState;Owner:Byte;RegionId:Word;
 begin
  Owner:=MAP.TileOwnerIdMap^[Row,Column];
  RegionId:=GFX.GetRegionIdAtCell(Row,Column);
  if RegionId<>0 then
  begin
-  Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
+  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
@@ -526,15 +515,15 @@ begin
   case DATEN.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.AddFirstRegionChild(Row,Column,Kind);
-    with Region^ do Stats.Groups[-1].Total:=Stats.Groups[-1]
+    with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
       .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
       .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
-    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
-      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+    with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
+      Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
@@ -542,8 +531,8 @@ begin
    end;
    2:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
-    with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
-      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+    with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
@@ -570,13 +559,13 @@ end;
 procedure SubtractTileFromRegionStatistics(Row, Column, Kind: Byte);
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
- Region:PRegionContributionView;Owner:Byte;RegionId:Word;
+ Region:SCHLUSS.PRegionState;Owner:Byte;RegionId:Word;
 begin
  Owner:=MAP.TileOwnerIdMap^[Row,Column];
  RegionId:=GFX.GetRegionIdAtCell(Row,Column);
  if RegionId<>0 then
  begin
-  Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
+  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
@@ -587,15 +576,15 @@ begin
   case DATEN.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.RemoveFirstRegionChildAtTile(Row,Column);
-    with Region^ do Stats.Groups[-1].Total:=Stats.Groups[-1]
+    with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
       .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
       .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
-    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
-      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+    with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
+      Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
@@ -603,8 +592,8 @@ begin
    end;
    2:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
-    with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
-      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+    with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]

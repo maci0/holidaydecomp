@@ -5442,17 +5442,6 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TRegionStatisticsView = DATEN.TRegionStatistics;
-  TRegionContributionView = packed record
-    UnreadRegionId: SmallInt;
-    ClassNineOrTenTileCount: Byte;
-    Opaque: array[0..30] of Byte;
-    Stats: TRegionStatisticsView;
-    Others: array[0..611] of Byte;
-    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
-    First, Second, Next: Pointer;
-  end;
-  PRegionContributionView = ^TRegionContributionView;
   TTileFootprintContributionView = packed record
     Count: SmallInt;
     Pad: array[0..7] of Byte;
