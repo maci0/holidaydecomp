@@ -5482,11 +5482,7 @@ type
     if name == "SOUND":
         impl_uses += r"""
 type
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
+  TUnsignedFootprintRow = GFX.TFootprintView;
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
   TActorRatingView = packed record

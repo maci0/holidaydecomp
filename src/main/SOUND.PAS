@@ -103,11 +103,7 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
 
 
 type
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
+  TUnsignedFootprintRow = GFX.TFootprintView;
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
   TActorRatingView = packed record
@@ -188,8 +184,8 @@ begin
           ANIM.RemoveActorSlot(K);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
-  for I := Byte(X) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
-    for J := Byte(Y) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
+  for I := Byte(X) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1) do
+    for J := Byte(Y) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1) do
       StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -209,11 +205,11 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1,
-    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1);
-  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-    .Width + X - 1,
-    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
+  DARSTELL.RedrawMapRect(X, Y, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1);
+  UEMAP2.RefreshOverviewChangedArea(X, Y, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+    .Width) + X - 1,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1, @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 
@@ -286,39 +282,39 @@ begin
   begin
     with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-        .Width + Coord.Lo - 1) do
-        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-          .Height + Coord.Hi - 1) do
+      for I := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        .Width) + Coord.Lo - 1) do
+        for J := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+          .Height) + Coord.Hi - 1) do
           TileOwnerIdMap^[I, J] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1);
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1, @PChar(
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1, @PChar(
           OverviewMapFormPtr)^);
     end;
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
-    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
-      StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
+    for I := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+      StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width)
       + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+      for J := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
         StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height + Coord.Hi - 1) do
+        .Height) + Coord.Hi - 1) do
         TileOwnerIdMap^[I, J] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height + Coord.Hi - 1);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width) + Coord.Lo - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height) + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height + Coord.Hi - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width) + Coord.Lo - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height) + Coord.Hi - 1,
         @PChar(OverviewMapFormPtr)^);
   end;
 end;
