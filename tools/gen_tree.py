@@ -5302,6 +5302,24 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
+    if name == "BAUEN":
+        impl_uses += r"""
+type
+  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TConstructionActorBytes = array[2..8] of Byte;
+  TConstructionActorWords = array[2..8] of Word;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorCells = array[2..8, 0..11] of Byte;
+  TBuildingRuleRows = array[0..12, 0..6] of Byte;
+  TActorBuildSaveView = packed record
+    Pad0: array[0..1] of Byte;
+    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
+    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
+  end;
+"""
     if name == "MAP":
         impl_uses += r"""
 const

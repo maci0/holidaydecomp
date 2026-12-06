@@ -33775,22 +33775,6 @@ end;""",
             "procedure WriteBuildState(var StateFile: File);",
             r"""procedure WriteBuildState(var StateFile: File);
 {$I-}
-type
-  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
-  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointerSlot = ^Pointer;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  TConstructionActorBytes = array[2..8] of Byte;
-  TConstructionActorWords = array[2..8] of Word;
-  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
-  TConstructionActorCells = array[2..8, 0..11] of Byte;
-  TBuildingRuleRows = array[0..12, 0..6] of Byte;
-  TActorBuildSaveView = packed record
-    Pad0: array[0..1] of Byte;
-    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
-    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
-  end;
 var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
@@ -33832,22 +33816,6 @@ end;
             "procedure ReadBuildState(var StateFile: File);",
             r"""procedure ReadBuildState(var StateFile: File);
 {$I-}
-type
-  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
-  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointerSlot = ^Pointer;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  TConstructionActorBytes = array[2..8] of Byte;
-  TConstructionActorWords = array[2..8] of Word;
-  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
-  TConstructionActorCells = array[2..8, 0..11] of Byte;
-  TBuildingRuleRows = array[0..12, 0..6] of Byte;
-  TActorBuildSaveView = packed record
-    Pad0: array[0..1] of Byte;
-    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
-    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
-  end;
 var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
