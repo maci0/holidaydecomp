@@ -5299,6 +5299,18 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
+    if name == "ABRECHNE":
+        impl_uses += r"""
+type
+  TAccountingKind = packed record
+    Pad0: array[0..5] of Byte;
+    Capacity, BaseScore: Integer;
+    ClassID: Word;
+    PadC: array[0..7] of Byte;
+  end;
+  TAccountingKinds = array[0..0] of TAccountingKind;
+  PAccountingKinds = ^TAccountingKinds;
+"""
     if name == "WORLDOBJ":
         impl_uses += r"""
 type

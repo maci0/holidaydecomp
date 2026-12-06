@@ -44,6 +44,16 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
   WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
+type
+  TAccountingKind = packed record
+    Pad0: array[0..5] of Byte;
+    Capacity, BaseScore: Integer;
+    ClassID: Word;
+    PadC: array[0..7] of Byte;
+  end;
+  TAccountingKinds = array[0..0] of TAccountingKind;
+  PAccountingKinds = ^TAccountingKinds;
+
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
 function IsActorBankrupt(ActorIndex: Byte): Boolean;
@@ -850,15 +860,7 @@ type
     List:PRegionScoredChildLink;
   end;
   PRegionCompositeScoreView=^TRegionCompositeScoreView;
-  TAccountingKind=packed record
-    Pad0:array[0..5]of Byte;
-    Capacity:Integer;
-    Pad8:array[0..1]of Byte;
-    ClassID:Word;
-    PadC:array[12..19]of Byte;
-  end;
-  TAccountingKinds=array[0..0]of TAccountingKind;
-  PAccountingKinds=^TAccountingKinds;
+
 var
   Temp:LongInt;
   LocalRows:array[0..2]of TAccountingBandRow;
@@ -1313,11 +1315,9 @@ type
     UnresolvedScoreInputByte: Byte;
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
-  TAccountingCoeff=packed record V0,V4,BaseScore,VC:LongInt;end;
+  TAccountingCoeff=packed record V0,V4,V8,VC:LongInt;end;
   TAccountingCoeffs=array[0..0]of TAccountingCoeff;PAccountingCoeffs=^TAccountingCoeffs;
-  TAccountingKind=packed record Pad0:array[0..5]of Byte;Capacity,BaseScore:Integer;ClassID:Word;
-    PadC:array[0..7]of Byte;end;
-  TAccountingKinds=array[0..0]of TAccountingKind;PAccountingKinds=^TAccountingKinds;
+
   PAccountingFootprintViews=GFX.PFootprintViews;
   TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
   TAccountingNotice=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
