@@ -32054,7 +32054,7 @@ begin
   WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(106, -PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost,
       @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(XY, PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost);
