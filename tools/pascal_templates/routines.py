@@ -31543,12 +31543,8 @@ procedure SetScenario10BuildingChoiceCount;
 {$ENDIF}""",
             r"""{$IFDEF ENGLISH}
 procedure SetScenario10BuildingChoiceCount;
-type
-  TBuildingChoiceTable = array[0..12, 0..40] of Byte;
-  PBuildingChoiceTable = ^TBuildingChoiceTable;
-  PPBuildingChoiceTable = ^PBuildingChoiceTable;
 begin
-  PPBuildingChoiceTable(@MAP.AIQueues.BuildingChoiceBuckets)^^[10, 0] := 7;
+  PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[10, 0] := 7;
 end;
 {$ENDIF}
 procedure InitializeActorBuildSeeds;
@@ -31797,10 +31793,6 @@ end;""",
         (
             "function SelectActorBuildingChoice(Actor: Byte): Boolean;",
             r"""function SelectActorBuildingChoice(Actor: Byte): Boolean;
-type
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  PConstructionChoices = ^TConstructionChoices;
-  PPConstructionChoices = ^PConstructionChoices;
 var
   Kind: ShortInt;
   Done, Found: Boolean;
@@ -33158,8 +33150,6 @@ end;
             "procedure InitializeBuildState;",
             r"""procedure InitializeBuildState;
 type
-  PConstructionChoices = ^TConstructionChoices;
-  PPConstructionChoices = ^PConstructionChoices;
   TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = array[0..126] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;

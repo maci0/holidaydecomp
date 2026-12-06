@@ -5312,6 +5312,8 @@ type
   PPlayerCoordinateQueuePointers = ^TPlayerCoordinateQueuePointers;
   PPPlayerCoordinateQueuePointers = ^PPlayerCoordinateQueuePointers;
   TConstructionChoices = array[0..12, 0..40] of Byte;
+  PConstructionChoices = ^TConstructionChoices;
+  PPConstructionChoices = ^PConstructionChoices;
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;

@@ -75,6 +75,8 @@ type
   PPlayerCoordinateQueuePointers = ^TPlayerCoordinateQueuePointers;
   PPPlayerCoordinateQueuePointers = ^PPlayerCoordinateQueuePointers;
   TConstructionChoices = array[0..12, 0..40] of Byte;
+  PConstructionChoices = ^TConstructionChoices;
+  PPConstructionChoices = ^PConstructionChoices;
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
@@ -98,12 +100,8 @@ type
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00160002 }
 procedure SetScenario10BuildingChoiceCount;
-type
-  TBuildingChoiceTable = array[0..12, 0..40] of Byte;
-  PBuildingChoiceTable = ^TBuildingChoiceTable;
-  PPBuildingChoiceTable = ^PBuildingChoiceTable;
 begin
-  PPBuildingChoiceTable(@MAP.AIQueues.BuildingChoiceBuckets)^^[10, 0] := 7;
+  PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[10, 0] := 7;
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00150002 }
@@ -348,10 +346,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0015078a }
 function SelectActorBuildingChoice(Actor: Byte): Boolean;
-type
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  PConstructionChoices = ^TConstructionChoices;
-  PPConstructionChoices = ^PConstructionChoices;
 var
   Kind: ShortInt;
   Done, Found: Boolean;
@@ -1698,8 +1692,6 @@ end;
 { ADDRESS: MAIN 0x0015388b }
 procedure InitializeBuildState;
 type
-  PConstructionChoices = ^TConstructionChoices;
-  PPConstructionChoices = ^PConstructionChoices;
   TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = array[0..126] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;
