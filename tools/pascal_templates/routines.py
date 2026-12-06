@@ -18770,17 +18770,9 @@ end;""",
         (
             "procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);",
             r"""procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    Opaque: array[0..2] of Byte;
-    X, Y: Word;
-    UnreadByteBeforeLink: Byte;
-    Next: PItem;
-  end;
 var
-  Head: PItem absolute MAP.FirstRegionChildHeadOffset;
-  Current, Prev: PItem;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
@@ -18825,17 +18817,9 @@ end;""",
         (
             "procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);",
             r"""procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    Opaque: array[0..2] of Byte;
-    X, Y: Word;
-    UnreadByteBeforeLink: Byte;
-    Next: PItem;
-  end;
 var
-  Head: PItem absolute MAP.SecondRegionChildHeadOffset;
-  Current, Prev: PItem;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
@@ -19311,14 +19295,6 @@ end;""",
         (
             "procedure RebuildRegionChildLists;",
             r"""procedure RebuildRegionChildLists;
-type
-  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
-  TRegionChildCoordinatesView = packed record
-    Opaque: array[0..2] of Byte;
-    Row, Col: SmallInt;
-    Other: Byte;
-    Next: PRegionChildCoordinatesView;
-  end;
 var
   Head1: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   Head2: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;

@@ -1429,6 +1429,13 @@ type
     Opaque: array[0..7] of Byte;
     Next: PRegionChildLinkView;
   end;
+  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
+  TRegionChildCoordinatesView = packed record
+    Opaque: array[0..2] of Byte;
+    case Boolean of
+      False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
+      True: (Row, Col: SmallInt);
+  end;
   PPlacementLinkView = ^TPlacementLinkView;
   TPlacementLinkView = packed record
     Opaque: array[0..8] of Byte;
