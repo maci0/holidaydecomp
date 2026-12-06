@@ -161,11 +161,7 @@ type
     Percent: Byte;
   end;
   PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
-  TPlacementRegion = packed record
-    Pad0: array[0..237] of Byte;
-    Available: LongInt;
-  end;
-  PPlacementRegion = ^TPlacementRegion;
+  PPlacementRegion = SCHLUSS.PRegionState;
 
 var
   Node: PClassifiedBuildingNodeView;
@@ -193,7 +189,7 @@ begin
     with Node^ do
     begin
       Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
-      Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
+      Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Board1.Total);
       Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end;
   end

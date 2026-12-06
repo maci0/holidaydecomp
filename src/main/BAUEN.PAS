@@ -77,15 +77,7 @@ type
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionActorPoints;
   PPConstructionCoords = ^PConstructionCoords;
-  PIslandRegionView = ^TIslandRegionView;
-  { Read-only minimum layout from the getter's key and next pointer. }
-  TIslandRegionView = packed record
-    RegionKey: Integer;
-    Pad2: array[0..847] of Byte;
-    TileCount: Word;
-    Pad354: array[0..11] of Byte;
-    Next: Pointer;
-  end;
+  PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionActorValues = array[2..8, 0..12] of LongInt;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
@@ -1147,7 +1139,7 @@ begin
   Attempts := 0;
   Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
-  while ((Region = 0) or (RegionInfo^.TileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
+  while ((Region = 0) or (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
@@ -1187,7 +1179,7 @@ begin
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(Coord.X, Coord.Y) = 0) or
     (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
-    (RegionInfo^.TileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
+    (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
