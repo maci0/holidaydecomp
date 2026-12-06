@@ -1777,6 +1777,10 @@ type
   TAnimationFrameRangeSpan = packed record
     Prefix: array[0..31] of Byte;
     Ranges: array[0..15] of TAnimationFrameRange;
+    MotionDeltas: array[0..15] of TAnimationDirectionDelta;
+    SiteGap: array[0..215] of Byte;
+    StateToMotion: array[0..24] of Byte; Alignment: Byte;
+    DirectionToMotion: array[0..15] of Byte; Tail: array[0..93] of Byte;
   end;
 const
   VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);
