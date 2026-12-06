@@ -1677,7 +1677,9 @@ const
   TMenuWindowState = packed record
     Pad0:array[0..33]of Byte;
     Width,Height:Integer;
-    PadBeforeImage:array[0..341]of Byte;
+    PadBeforeRefreshGate:array[0..2]of Byte;
+    RefreshGateByte:Byte;
+    PadBeforeImage:array[0..337]of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;

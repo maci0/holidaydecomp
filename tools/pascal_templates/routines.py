@@ -21724,21 +21724,13 @@ end;""",
         (
             "procedure RefreshMenu;",
             r"""procedure RefreshMenu;
-type
-  TMenuRefreshView = packed record
-    Pad: array[0..40] of Byte;
-    RefreshGateByte: Byte;
-    SkippedBeforeImage: array[42..379] of Byte;
-    Image: TControl;
-  end;
-  PMenuRefreshView = ^TMenuRefreshView;
 var
-  State: PMenuRefreshView absolute MenuWindowOffset;
+  State: PMenuWindowState absolute MenuWindowOffset;
 begin
   if State^.RefreshGateByte <> 0 then
   begin
     DrawMenuRows(MenuMode);
-    State^.Image.Refresh;
+    TControl(State^.Image).Refresh;
   end;
 end;""",
             "native 16:0123: gate byte +29, forward MenuMode to 16:02d9, stock Controls.Refresh at 29:22c6 on field +17c; complete 41-byte probe agrees excluding two far calls and three DS operands; regular build unlinked; test_g10 preserves branch, fields and cleanup",

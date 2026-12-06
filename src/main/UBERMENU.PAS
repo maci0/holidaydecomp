@@ -67,7 +67,9 @@ type
   TMenuWindowState = packed record
     Pad0:array[0..33]of Byte;
     Width,Height:Integer;
-    PadBeforeImage:array[0..341]of Byte;
+    PadBeforeRefreshGate:array[0..2]of Byte;
+    RefreshGateByte:Byte;
+    PadBeforeImage:array[0..337]of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -184,21 +186,13 @@ end;
 
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
-type
-  TMenuRefreshView = packed record
-    Pad: array[0..40] of Byte;
-    RefreshGateByte: Byte;
-    SkippedBeforeImage: array[42..379] of Byte;
-    Image: TControl;
-  end;
-  PMenuRefreshView = ^TMenuRefreshView;
 var
-  State: PMenuRefreshView absolute MenuWindowOffset;
+  State: PMenuWindowState absolute MenuWindowOffset;
 begin
   if State^.RefreshGateByte <> 0 then
   begin
     DrawMenuRows(MenuMode);
-    State^.Image.Refresh;
+    TControl(State^.Image).Refresh;
   end;
 end;
 
