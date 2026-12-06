@@ -1289,6 +1289,8 @@ type
   TAllocatedFootprintTable = array[0..126] of TFootprintView;
   TAllocatedBuildingPriceTable = array[0..126] of TBuildingPriceView;
   TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
+  TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
+  TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   { The native object has eight data bytes followed by its constructor VMT word. }
   TCalendarState = object
     MonthNames: PMonthNameTable;
@@ -2234,7 +2236,7 @@ type
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
   TBuildingEventPriceView = GFX.TBuildingPriceView;
-  TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
+  TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record
     case Word of

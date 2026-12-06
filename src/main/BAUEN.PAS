@@ -18,7 +18,7 @@ type
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
   TBuildingEventPriceView = GFX.TBuildingPriceView;
-  TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
+  TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record
     case Word of
@@ -239,7 +239,7 @@ type
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
   TBuildingChoiceAttributes = GFX.TPlacementTileRuleView;
-  TBuildingChoiceAttributeTable = array[0..255] of TBuildingChoiceAttributes;
+  TBuildingChoiceAttributeTable = GFX.TByteIndexedPlacementRules;
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
@@ -647,7 +647,7 @@ end;
 function MeetsActorBuildSiteRules: Boolean;
 type
   TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..255] of TConstructionRule;
+  TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
 
 { ADDRESS: MAIN 0x00151098 }
@@ -1451,10 +1451,10 @@ type
     Value: LongInt;
   end;
   TConstructionCost = GFX.TBuildingPriceView;
-  TConstructionCosts = array[0..255] of TConstructionCost;
+  TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
   TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..255] of TConstructionRule;
+  TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
   PPConstructionFirst = ^PConstructionFirst;
   PPConstructionSecond = ^PConstructionSecond;

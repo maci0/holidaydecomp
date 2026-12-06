@@ -5349,7 +5349,7 @@ type
   TAccountingKind = GFX.TPlacementTileRuleView;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
-  TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
+  TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;

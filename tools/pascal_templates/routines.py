@@ -9724,14 +9724,14 @@ end;""",
             r"""procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
 type
   TInfoBoxDisplayRule = GFX.TPlacementTileRuleView;
-  TInfoBoxDisplayRules = array[0..255] of TInfoBoxDisplayRule;
+  TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxStringRows = array[0..126] of string[255];
   PInfoBoxStringRows = ^TInfoBoxStringRows;
   TTileOwnerNameRows = array[0..8] of string[255];
   PTileOwnerNameRows = ^TTileOwnerNameRows;
   TInfoBoxPriceView = GFX.TBuildingPriceView;
-  TInfoBoxPriceTable = array[0..255] of TInfoBoxPriceView;
+  TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];
   PInfoBoxCategoryNameRows = ^TInfoBoxCategoryNameRows;
@@ -32085,7 +32085,7 @@ type
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
   TBuildingChoiceAttributes = GFX.TPlacementTileRuleView;
-  TBuildingChoiceAttributeTable = array[0..255] of TBuildingChoiceAttributes;
+  TBuildingChoiceAttributeTable = GFX.TByteIndexedPlacementRules;
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
@@ -32496,7 +32496,7 @@ end;
 function MeetsActorBuildSiteRules: Boolean;
 type
   TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..255] of TConstructionRule;
+  TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
 
 function HasNearbyActorTag01Tile: Boolean;
@@ -33299,10 +33299,10 @@ type
     Value: LongInt;
   end;
   TConstructionCost = GFX.TBuildingPriceView;
-  TConstructionCosts = array[0..255] of TConstructionCost;
+  TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
   TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..255] of TConstructionRule;
+  TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
   PPConstructionFirst = ^PConstructionFirst;
   PPConstructionSecond = ^PConstructionSecond;
@@ -38233,9 +38233,9 @@ end;""",
         # Removed unused legacy Proc24_00BA after canonical binding change.
         # Removed unused legacy Proc24_00E4 after canonical binding change.
         (
-            "procedure DrawControlBase(Image: Pointer; var List);",
-            r"""procedure DrawControlBase(Image: Pointer; var List);
-var Receiver: TBitmapControlBaseMethods absolute List;
+            "procedure DrawControlBase(Image: Pointer; var ControlStorage);",
+            r"""procedure DrawControlBase(Image: Pointer; var ControlStorage);
+var Receiver: TBitmapControlBaseMethods absolute ControlStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;""",
