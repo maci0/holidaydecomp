@@ -1707,8 +1707,8 @@ type
     Prefix: array[0..383] of Byte;
     StructureOffsets: array[0..3, 104..107] of TAnimationDirectionDelta;
     FacingSpriteBases: array[0..3, 53..58] of Integer;
-    Direction8: array[0..3, 0..7] of Integer;
-    Direction16: array[0..3, 0..15] of Integer;
+    ViewDir8: array[0..3, 0..7] of Integer;
+    ViewDir16: array[0..3, 0..15] of Integer;
     FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
     FacingFrameRows: array[0..3, 0..39] of Integer;
   end;

@@ -25610,7 +25610,7 @@ var
   Maps: TAnimationLookupSpan absolute DataVal.Data3200;
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
-  PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+  PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
     PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
     155 + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - 17) * 8;
@@ -26034,13 +26034,13 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    34: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    34: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 307;
-    35: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    35: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 307 + 8;
-    36: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    36: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 307 + 16;
   end;
@@ -26049,10 +26049,10 @@ begin
   HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Height div 2;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.Direction8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
+    Maps.ViewDir8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.Direction8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
+    Maps.ViewDir8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight;
 end;""",
             "hand-written: three-kind frame projection using existing logical orientation map, frame banks and signed dimension halves; native557B, no calls",
@@ -26063,20 +26063,20 @@ end;""",
 var Maps: TAnimationLookupSpan absolute DataVal.Data3200;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    32: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    32: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 291;
-    33: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    33: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 291 + 8;
   end;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.Direction8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
+    Maps.ViewDir8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X -
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Width
       div 2;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.Direction8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
+    Maps.ViewDir8[DataVal.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y -
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Height
       div 2;
@@ -26094,23 +26094,23 @@ begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 107;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 131;
             end;
           8:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 107 + 8;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 131 + 8;
             end;
           9:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 107 + 16;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + 131 + 16;
             end;
         end;
@@ -26120,23 +26120,23 @@ begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 107;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 131;
             end;
           8:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 107 + 8;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 131 + 8;
             end;
           9:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 107 + 16;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + 131 + 16;
             end;
         end;
@@ -26146,28 +26146,28 @@ begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 107;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 131;
             end;
           8:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 107 + 8;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 131 + 8;
             end;
           9:
             begin
-              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 107 + 16;
-              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.ViewDir8[DataVal.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
             Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 131 + 16;
             end;
@@ -26185,7 +26185,7 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-    Maps.Direction8[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
+    Maps.ViewDir8[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue +
@@ -26195,13 +26195,13 @@ begin
   HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Height div 2;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DataVal.MapFacing, PSignedActorSlots(
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.ViewDir16[DataVal.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   { Both identical arms retain the native branch layout. }
   if PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 1 then
     PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DataVal.MapFacing, PSignedActorSlots(
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.ViewDir16[DataVal.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y -
       Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificTailWord) -
@@ -26210,7 +26210,7 @@ begin
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight
   else
     PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DataVal.MapFacing, PSignedActorSlots(
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.ViewDir16[DataVal.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y -
       Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificTailWord) -
@@ -26218,15 +26218,15 @@ begin
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight;
   PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex :=
-    Maps.Direction8[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
+    Maps.ViewDir8[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 408 + 16;
   PSignedActorSlots(Slots)^[ActorIndex + 100].PixelOffsetX :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DataVal.MapFacing, PSignedActorSlots(
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.ViewDir16[DataVal.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   PSignedActorSlots(Slots)^[ActorIndex + 100].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DataVal.MapFacing, PSignedActorSlots(
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.ViewDir16[DataVal.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],
     Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight + 5;
 end;""",
