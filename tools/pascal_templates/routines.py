@@ -3372,16 +3372,7 @@ end;""",
         (
             "procedure TButtonCallbacks.Draw(C: Pointer);",
             r"""procedure TButtonCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Pressed:Byte;
-  NormalBitmap,PressedBitmap:Pointer;
-  Text:string;
-  FontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapButton absolute Self;
 begin
  inherited Draw(C);
  if R.Pressed<>0 then
@@ -3424,14 +3415,7 @@ end;""",
         (
             "procedure TLabelCallbacks.Draw(C:Pointer);",
             r"""procedure TLabelCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TTextLabel absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left,R.Top+2,
@@ -3442,17 +3426,7 @@ end;""",
         (
             "procedure TToggleCallbacks.Draw(C:Pointer);",
             r"""procedure TToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
@@ -3473,17 +3447,7 @@ end;""",
         (
             "procedure TExtendedToggleCallbacks.Draw(C:Pointer);",
             r"""procedure TExtendedToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  if R.Selected<>0 then
@@ -3510,17 +3474,7 @@ end;""",
             "procedure TScenarioToggleCallbacks.Draw(C:Pointer);",
             r"""{$IFDEF ENGLISH}
 procedure TScenarioToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  if R.Selected<>0 then
@@ -3549,17 +3503,7 @@ end;
         (
             "procedure TAlternateToggleCallbacks.Draw(C:Pointer);",
             r"""procedure TAlternateToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,

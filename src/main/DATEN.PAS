@@ -661,16 +661,7 @@ end;
 
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Pressed:Byte;
-  NormalBitmap,PressedBitmap:Pointer;
-  Text:string;
-  FontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapButton absolute Self;
 begin
  inherited Draw(C);
  if R.Pressed<>0 then
@@ -719,14 +710,7 @@ end;
 
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TTextLabel absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left,R.Top+2,
@@ -735,17 +719,7 @@ end;
 
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
@@ -769,17 +743,7 @@ end;
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  if R.Selected<>0 then
@@ -809,17 +773,7 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
 procedure TScenarioToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  if R.Selected<>0 then
@@ -846,17 +800,7 @@ end;
 
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  Text:string;
-  TextAlignment,FontIndex:Word;
-  Selected:Byte;
-  NormalBitmap,SelectedBitmap:Pointer;
-  SelectedFontIndex:Word;
- end;
-var R:TCaptionControlView absolute Self;
+var R:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
