@@ -1631,7 +1631,7 @@ const
       2: (AllocatedQuantity, CategoryRequestedQuantity: LongInt;
         ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
-  TMenuEntryTable = array[0..0] of PMenuEntryView;
+  TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
