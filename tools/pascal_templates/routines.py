@@ -38275,7 +38275,7 @@ end;""",
         (
             "function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;",
             r"""function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
-var Input: TTextInputStateView absolute InputStorage;
+var Input: TTextInputCallView absolute InputStorage;
     Rect: TControlBoundsView absolute InputStorage;
     Background: TBitmap absolute BackgroundSlot;
 begin
@@ -38300,13 +38300,7 @@ end;""",
         (
             "procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);",
             r"""procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
-type
- TTextInputBufferView=packed record
-  Pad:array[0..16] of Byte;
-  Text:string;
-  Cursor,MaxLength:Byte;
- end;
-var Input:TTextInputBufferView absolute InputStorage;
+var Input:TTextInputCallView absolute InputStorage;
 begin
  if Length(Input.Text)<Input.MaxLength then
  begin

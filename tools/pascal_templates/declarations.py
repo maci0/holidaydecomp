@@ -2635,10 +2635,6 @@ type
   TBitmapButtonCallView = object(TBitmapControlCallView)
     Pressed: Byte;
   end;
-  TTextInputStateView = object(TBitmapControlCallView)
-    FontIndexBytes: array[0..3] of Byte;
-    Focused: Byte;
-  end;
   TBitmapSliderCallView = object(TBitmapControlCallView)
     Horizontal: Byte;
     Images: array[0..5] of Pointer;

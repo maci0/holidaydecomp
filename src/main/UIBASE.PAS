@@ -45,10 +45,6 @@ type
   TBitmapButtonCallView = object(TBitmapControlCallView)
     Pressed: Byte;
   end;
-  TTextInputStateView = object(TBitmapControlCallView)
-    FontIndexBytes: array[0..3] of Byte;
-    Focused: Byte;
-  end;
   TBitmapSliderCallView = object(TBitmapControlCallView)
     Horizontal: Byte;
     Images: array[0..5] of Pointer;
@@ -1196,7 +1192,7 @@ end;
 { ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
-var Input: TTextInputStateView absolute InputStorage;
+var Input: TTextInputCallView absolute InputStorage;
     Rect: TControlBoundsView absolute InputStorage;
     Background: TBitmap absolute BackgroundSlot;
 begin
@@ -1220,13 +1216,7 @@ end;
 { ADDRESS: ENGLISH 0x00191cc1 }
 { ADDRESS: MAIN 0x00181cc1 }
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
-type
- TTextInputBufferView=packed record
-  Pad:array[0..16] of Byte;
-  Text:string;
-  Cursor,MaxLength:Byte;
- end;
-var Input:TTextInputBufferView absolute InputStorage;
+var Input:TTextInputCallView absolute InputStorage;
 begin
  if Length(Input.Text)<Input.MaxLength then
  begin
