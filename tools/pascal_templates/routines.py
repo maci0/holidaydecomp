@@ -14430,7 +14430,7 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = array[1..31] of string;
+  TMonitorLines = GFX.TStatusMessageTable;
   PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
