@@ -22525,18 +22525,16 @@ end;""",
         (
             "procedure BeginConstructionLineDrag;",
             """procedure BeginConstructionLineDrag;
-type
-  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
-  SavedPoint: TUpperMenuPair absolute DragPreviewEndCoordBits;
+  SavedPoint: TConstructionDragEndpoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
-    SavedPoint.LowWord := HoveredTileX;
-    SavedPoint.HighWord := HoveredTileY;
+    SavedPoint.X := HoveredTileX;
+    SavedPoint.Y := HoveredTileY;
     DragPreviewActiveFlag := 1;
     PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
     PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
@@ -22547,14 +22545,12 @@ end;""",
         (
             "procedure PlaceSelectedConstructionLine;",
             r"""procedure PlaceSelectedConstructionLine;
-type
-  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TUpperMenuPair(DragPreviewEndCoordBits).HighWord,
-      TUpperMenuPair(DragPreviewEndCoordBits).LowWord, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TConstructionDragEndpoint(DragPreviewEndCoordBits).Y,
+      TConstructionDragEndpoint(DragPreviewEndCoordBits).X, Point, 1);
 end;""",
             "native 16:31ed: active flag634c gates2396 on two stored pairs and four-byte local var output, mode1; candidate41/native41, Seg/Ofs spells PUSH SS before LEA DI instead of after; identical outgoing payload and frame4; all41 candidate bytes checked against native with exactly four bytes reordered, all other bytes agree outside five DS operands and one direct far call; all five globals checked relative DragPreviewStartX; frame4/DI/BP output address and complete fourteen-byte payload preserved; generated far binding checked",
         ),

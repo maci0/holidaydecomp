@@ -95,6 +95,7 @@ type
     ScrollBar:TMenuScrollState;
   end;
   PMenuWindowState = ^TMenuWindowState;
+  TConstructionDragEndpoint = packed record X, Y: Word; end;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
     Top, Left, Width, Height: Integer;
@@ -1129,18 +1130,16 @@ end;
 
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
-type
-  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
-  SavedPoint: TUpperMenuPair absolute DragPreviewEndCoordBits;
+  SavedPoint: TConstructionDragEndpoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
-    SavedPoint.LowWord := HoveredTileX;
-    SavedPoint.HighWord := HoveredTileY;
+    SavedPoint.X := HoveredTileX;
+    SavedPoint.Y := HoveredTileY;
     DragPreviewActiveFlag := 1;
     PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
     PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
@@ -1149,14 +1148,12 @@ end;
 
 { ADDRESS: MAIN 0x001031ed }
 procedure PlaceSelectedConstructionLine;
-type
-  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TUpperMenuPair(DragPreviewEndCoordBits).HighWord,
-      TUpperMenuPair(DragPreviewEndCoordBits).LowWord, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TConstructionDragEndpoint(DragPreviewEndCoordBits).Y,
+      TConstructionDragEndpoint(DragPreviewEndCoordBits).X, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

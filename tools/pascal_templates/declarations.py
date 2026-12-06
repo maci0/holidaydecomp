@@ -1705,6 +1705,7 @@ const
     ScrollBar:TMenuScrollState;
   end;
   PMenuWindowState = ^TMenuWindowState;
+  TConstructionDragEndpoint = packed record X, Y: Word; end;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
     Top, Left, Width, Height: Integer;
