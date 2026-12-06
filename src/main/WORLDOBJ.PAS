@@ -48,6 +48,16 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
   UIBASE;
 {$ENDIF}
 
+type
+  PActorStatusTableView = ^TActorStatusTableView;
+  TActorStatusTableView = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
+  end;
+
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
 type
@@ -419,15 +429,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
-type
-  PActorStatusTableView = ^TActorStatusTableView;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
 var
   ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
@@ -454,14 +455,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
-type
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
 begin
   FreeMem(MAP.ActorStatusPtr, SizeOf(TActorStatusTableView));
 end;
@@ -1556,13 +1549,6 @@ type
     First, Second: array[0..203] of Byte;
     WaveValue: Byte;
   end;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -1592,13 +1578,6 @@ type
     ClassNineOrTenRegionCount: Word;
     First, Second: array[0..203] of Byte;
     WaveValue: Byte;
-  end;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
   end;
   TSlot = packed record
     Opaque: Word;

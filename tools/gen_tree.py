@@ -5299,6 +5299,18 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
+    if name == "WORLDOBJ":
+        impl_uses += r"""
+type
+  PActorStatusTableView = ^TActorStatusTableView;
+  TActorStatusTableView = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
+  end;
+"""
     if name == "SOUND":
         impl_uses += r"""
 type

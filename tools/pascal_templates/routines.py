@@ -21311,15 +21311,6 @@ end;""",
         (
             "procedure AllocateActorStatusTable;",
             """procedure AllocateActorStatusTable;
-type
-  PActorStatusTableView = ^TActorStatusTableView;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
 var
   ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
@@ -21346,14 +21337,6 @@ end;""",
         (
             "procedure FreeActorStatusTable;",
             """procedure FreeActorStatusTable;
-type
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
 begin
   FreeMem(MAP.ActorStatusPtr, SizeOf(TActorStatusTableView));
 end;""",
@@ -22466,13 +22449,6 @@ type
     First, Second: array[0..203] of Byte;
     WaveValue: Byte;
   end;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -22504,13 +22480,6 @@ type
     ClassNineOrTenRegionCount: Word;
     First, Second: array[0..203] of Byte;
     WaveValue: Byte;
-  end;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
   end;
   TSlot = packed record
     Opaque: Word;
