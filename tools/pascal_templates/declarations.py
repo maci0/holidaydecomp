@@ -1712,7 +1712,7 @@ type
   TSignedActorSlotView = packed record
     TileX, TileY: SmallInt;
     PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    Pad: array[0..7] of Byte;
+    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificState: Word;
     KindSpecificValue: LongInt;
