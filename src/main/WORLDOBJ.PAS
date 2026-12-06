@@ -735,26 +735,26 @@ type
   PSecondRegionChildView = ^TSecondRegionChildView;
   TFirstRegionChildView = packed record
     UnreadChildPrefix: Word;
-    NodeState: Byte;
+    DistanceLookupValue: Byte;
     X, Y: Word;
-    Kind: Byte;
+    FallbackMultiplier: Byte;
     Next: PFirstRegionChildView;
     Pad: array[0..3] of Byte;
-    Count: SmallInt;
-    Value: LongInt;
-    Extra: Byte;
+    ClassZeroCount: SmallInt;
+    BuildingPrice: LongInt;
+    FeeRatioScore: Byte;
     Rest: array[0..20] of Byte;
   end;
   TSecondRegionChildView = packed record
     UnreadChildPrefix: Word;
-    NodeState: Byte;
+    DistanceLookupValue: Byte;
     X, Y: Word;
-    Kind: Byte;
+    FallbackMultiplier: Byte;
     Next: PSecondRegionChildView;
     Pad: array[0..8] of Byte;
-    Count: Byte;
-    Value: LongInt;
-    Last: Byte;
+    AllocatedPercent: Byte;
+    BuildingPrice: LongInt;
+    ValueRatioScore: Byte;
   end;
 var
   FirstChild: PFirstRegionChildView;
@@ -775,12 +775,12 @@ begin
    begin
     if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
-     Kind:=FirstChild^.Kind;
-     Total:=FirstChild^.Value*LongInt(FirstChild^.Count);
-     Value:=FirstChild^.Value;
-     Count:=FirstChild^.Count;
-     State:=FirstChild^.NodeState;
-     Extra:=FirstChild^.Extra;
+     Kind:=FirstChild^.FallbackMultiplier;
+     Total:=FirstChild^.BuildingPrice*LongInt(FirstChild^.ClassZeroCount);
+     Value:=FirstChild^.BuildingPrice;
+     Count:=FirstChild^.ClassZeroCount;
+     State:=FirstChild^.DistanceLookupValue;
+     Extra:=FirstChild^.FeeRatioScore;
      Found:=True;
     end;
     FirstChild:=FirstChild^.Next;
@@ -792,11 +792,11 @@ begin
    begin
     if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
-     Kind:=SecondChild^.Kind;
-     Total:=(SecondChild^.Value*LongInt(SecondChild^.Count)) div 100;
-     Value:=SecondChild^.Value;
-     Count:=SecondChild^.Count;
-     State:=SecondChild^.NodeState;
+     Kind:=SecondChild^.FallbackMultiplier;
+     Total:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
+     Value:=SecondChild^.BuildingPrice;
+     Count:=SecondChild^.AllocatedPercent;
+     State:=SecondChild^.DistanceLookupValue;
      Found:=True;
     end;
     SecondChild:=SecondChild^.Next;
