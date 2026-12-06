@@ -7959,12 +7959,6 @@ end;""",
             "procedure LoadSabotageData;",
             r"""{$I-}
 procedure LoadSabotageData;
-type
-  TSabotageActionsBuffer = array[0..8] of packed record
-    Pad: array[0..545] of Byte;
-    Cost: LongInt;
-    Allowed: array[0..5] of Word;
-  end;
 var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
@@ -7979,7 +7973,7 @@ begin
 GetMem(R.SabotageHeadingText,SizeOf(String));
 GetMem(R.SabotageCancelButtonText,SizeOf(String));
 GetMem(R.SabotageApplyButtonText,SizeOf(String));
-GetMem(Items,SizeOf(TSabotageActionsBuffer));
+GetMem(Items,SizeOf(TSabotageListEntries));
 GetMem(C.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
@@ -8010,19 +8004,13 @@ end;
         (
             "procedure FreeSabotageData;",
             r"""procedure FreeSabotageData;
-type
-  TSabotageActionsBuffer = array[0..8] of packed record
-    Pad: array[0..545] of Byte;
-    Cost: LongInt;
-    Allowed: array[0..5] of Word;
-  end;
 var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,SizeOf(String));
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,SizeOf(String));
  FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,SizeOf(String));
- FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageActionsBuffer));
+ FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageListEntries));
  FreeMem(SabotageWindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 end;""",
             "hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
