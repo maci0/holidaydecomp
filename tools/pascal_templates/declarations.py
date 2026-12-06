@@ -1424,11 +1424,6 @@ const
   SecondRegionChildNodeBytes = 27;
   PlacementNodeBytes = 13;
 type
-  PRegionChildLinkView = ^TRegionChildLinkView;
-  TRegionChildLinkView = packed record
-    Opaque: array[0..7] of Byte;
-    Next: PRegionChildLinkView;
-  end;
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;

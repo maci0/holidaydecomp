@@ -18993,8 +18993,8 @@ end;""",
             "procedure FreeFirstRegionChildList;",
             r"""procedure FreeFirstRegionChildList;
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
-  Next: PRegionChildLinkView;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  Next: PRegionChildCoordinatesView;
 begin
   while Head <> nil do
   begin
@@ -19010,8 +19010,8 @@ end;""",
             "procedure FreeSecondRegionChildList;",
             r"""procedure FreeSecondRegionChildList;
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
-  Next: PRegionChildLinkView;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  Next: PRegionChildCoordinatesView;
 begin
   while Head <> nil do
   begin
@@ -19322,9 +19322,9 @@ end;""",
             "procedure ReadFirstRegionChildren(var F: File);",
             r"""procedure ReadFirstRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   I: Word;
-  Node, Current: PRegionChildLinkView;
+  Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   FreeFirstRegionChildList;
@@ -19350,9 +19350,9 @@ end;
             "procedure ReadSecondRegionChildren(var F: File);",
             r"""procedure ReadSecondRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   I: Word;
-  Node, Current: PRegionChildLinkView;
+  Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   FreeSecondRegionChildList;
@@ -19378,9 +19378,9 @@ end;
             "procedure WriteFirstRegionChildren(var F: File);",
             r"""procedure WriteFirstRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   I: Word;
-  Current: PRegionChildLinkView;
+  Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;
@@ -19398,9 +19398,9 @@ end;
             "procedure WriteSecondRegionChildren(var F: File);",
             r"""procedure WriteSecondRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   I: Word;
-  Current: PRegionChildLinkView;
+  Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;

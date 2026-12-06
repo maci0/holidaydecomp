@@ -34,11 +34,6 @@ const
   SecondRegionChildNodeBytes = 27;
   PlacementNodeBytes = 13;
 type
-  PRegionChildLinkView = ^TRegionChildLinkView;
-  TRegionChildLinkView = packed record
-    Opaque: array[0..7] of Byte;
-    Next: PRegionChildLinkView;
-  end;
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
@@ -1195,8 +1190,8 @@ end;
 { ADDRESS: MAIN 0x000d2435 }
 procedure FreeFirstRegionChildList;
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
-  Next: PRegionChildLinkView;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  Next: PRegionChildCoordinatesView;
 begin
   while Head <> nil do
   begin
@@ -1210,8 +1205,8 @@ end;
 { ADDRESS: MAIN 0x000d2479 }
 procedure FreeSecondRegionChildList;
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
-  Next: PRegionChildLinkView;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  Next: PRegionChildCoordinatesView;
 begin
   while Head <> nil do
   begin
@@ -1503,9 +1498,9 @@ end;
 { ADDRESS: MAIN 0x000d2e05 }
 procedure ReadFirstRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   I: Word;
-  Node, Current: PRegionChildLinkView;
+  Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   FreeFirstRegionChildList;
@@ -1531,9 +1526,9 @@ end;
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadSecondRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   I: Word;
-  Node, Current: PRegionChildLinkView;
+  Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   FreeSecondRegionChildList;
@@ -1559,9 +1554,9 @@ end;
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteFirstRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.FirstRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   I: Word;
-  Current: PRegionChildLinkView;
+  Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;
@@ -1579,9 +1574,9 @@ end;
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteSecondRegionChildren(var F: File);
 var
-  Head: PRegionChildLinkView absolute MAP.SecondRegionChildHeadOffset;
+  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   I: Word;
-  Current: PRegionChildLinkView;
+  Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;
