@@ -1044,7 +1044,7 @@ end;
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
- TNode=packed record UnreadPrefixByte:Byte;X,Y:SmallInt;UnreadCountdownWord:Word;Kind:Byte;Code:ShortInt;
+ TNode=packed record UnreadPrefixByte:Byte;X,Y:SmallInt;TicksRemaining:Word;Kind:Byte;CategoryIndex:ShortInt;
    Next:Pointer;end;PNode=^TNode;
  TCompletedPlacementFootprint=packed record Count:SmallInt;Pad:array[0..3]of
    Byte;FootprintWidth,FootprintHeight,VariantStride:SmallInt;Rest:array[0..3]of Byte;end;
@@ -1285,7 +1285,7 @@ type
  TNode=packed record
   UnreadPrefixByte:Byte;
   case Byte of
-   0:(X,Y,Remaining:SmallInt;Kind,Code:Byte;Next:Pointer);
+   0:(X,Y,TicksRemaining:SmallInt;Kind,CategoryIndex:Byte;Next:Pointer);
    1:(XY:LongInt);
  end;
  PNode=^TNode;PByte=^Byte;
@@ -1372,7 +1372,7 @@ begin
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
-      Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(Remaining)) div
+      Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(TicksRemaining)) div
     LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
