@@ -28437,7 +28437,7 @@ type
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
     KindSpecificValue: LongInt; Target: TEventPoint;
-    GridX, GridY, Counter: Integer;
+    OriginTileX, OriginTileY, Counter: Integer;
   end;
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
   TActorActionFrame = packed record OffsetX, OffsetY, Direction: Word; end;
@@ -28524,11 +28524,11 @@ begin
                 begin
                   if MatchesActorEventSite(ActorIndex) then
                   begin
-                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] = 255 then
+                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 0;
+                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].State := 26;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 0;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
@@ -28582,11 +28582,11 @@ begin
                 begin
                   if MatchesActorEventSite(ActorIndex) then
                   begin
-                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] = 255 then
+                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 0;
+                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].State := 32;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 2;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
@@ -28650,11 +28650,13 @@ begin
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
-                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] = 255 then
+                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                         begin
-                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                            PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 0;
+                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].State := 26;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 0;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
@@ -28700,11 +28702,13 @@ begin
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
-                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] = 255 then
+                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                         begin
-                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                            PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 0;
+                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].State := 32;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 2;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
@@ -28803,8 +28807,8 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].AlternateAscentVariant)) then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 255;
+                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
                       PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y] := 255;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
@@ -28983,8 +28987,8 @@ begin
                   begin
                     PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y] := 255;
-                    PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := 255;
+                    PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
@@ -29086,9 +29090,9 @@ begin
               61:
               begin
                 SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value);
-                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
+                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
-                  ^[ActorIndex].GridY] := 255;
+                  ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X);
                 ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
@@ -29097,9 +29101,9 @@ begin
               62:
               begin
                 SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value);
-                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
+                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
-                  ^[ActorIndex].GridY] := 255;
+                  ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y);
                 ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
