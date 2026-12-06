@@ -817,7 +817,7 @@ begin
     BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     FeeRatioScore := 80;
     AuxiliaryTileCount := 0;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScoreLowByte;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
@@ -866,7 +866,7 @@ begin
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     FallbackMultiplier := 127;
     Next := Head;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScoreLowByte;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedCount := 0;
     RequestedCount := 0;
     ValueBand := 0;

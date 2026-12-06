@@ -1254,9 +1254,9 @@ const
   FallbackDivisor = 127;
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
-    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore > 0 then
+    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value > 0 then
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
-    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore
+    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value
     else
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
         div FallbackDivisor;
@@ -1978,7 +1978,7 @@ begin
       begin
         with G.FirstChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
+            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),0),0),NormalizeScorePercent(LongInt(DistanceLookupValue),1),1),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),2),2);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -2254,7 +2254,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
+            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),10),10),NormalizeScorePercent(LongInt(DistanceLookupValue),11),11),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),12),12);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
@@ -18699,7 +18699,7 @@ begin
     BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     FeeRatioScore := 80;
     AuxiliaryTileCount := 0;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScoreLowByte;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
@@ -18750,7 +18750,7 @@ begin
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     FallbackMultiplier := 127;
     Next := Head;
-    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScoreLowByte;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedCount := 0;
     RequestedCount := 0;
     ValueBand := 0;

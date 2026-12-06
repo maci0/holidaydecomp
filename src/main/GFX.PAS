@@ -118,11 +118,16 @@ type
   { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
     127 records, terrain rule at +$E and slope rule at +$10 for the two
     placement checks, and coarse-map scale at +$12. }
+  TPlacementBaseScore = packed record
+    case Byte of
+      0: (Value: SmallInt);
+      1: (LowByte, HighByte: Byte);
+  end;
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
     Pad2: array[0..3] of Byte;
     Capacity: SmallInt;
-    BaseScoreLowByte, BaseScoreHighByte: Byte;
+    BaseScore: TPlacementBaseScore;
     ClassID: Word;
     PadC: array[0..1] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;

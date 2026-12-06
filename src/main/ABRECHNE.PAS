@@ -45,12 +45,7 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 {$ENDIF}
 
 type
-  TAccountingKind = packed record
-    Pad0: array[0..5] of Byte;
-    Capacity, BaseScore: Integer;
-    ClassID: Word;
-    PadC: array[0..7] of Byte;
-  end;
+  TAccountingKind = GFX.TPlacementTileRuleView;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
@@ -665,9 +660,9 @@ const
   FallbackDivisor = 127;
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
-    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore > 0 then
+    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value > 0 then
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
-    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore
+    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value
     else
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
         div FallbackDivisor;
@@ -1362,7 +1357,7 @@ begin
       begin
         with G.FirstChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
+            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),0),0),NormalizeScorePercent(LongInt(DistanceLookupValue),1),1),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),2),2);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -1638,7 +1633,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore,
+            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),10),10),NormalizeScorePercent(LongInt(DistanceLookupValue),11),11),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),12),12);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;

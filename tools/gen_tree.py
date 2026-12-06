@@ -5346,12 +5346,7 @@ type
     if name == "ABRECHNE":
         impl_uses += r"""
 type
-  TAccountingKind = packed record
-    Pad0: array[0..5] of Byte;
-    Capacity, BaseScore: Integer;
-    ClassID: Word;
-    PadC: array[0..7] of Byte;
-  end;
+  TAccountingKind = GFX.TPlacementTileRuleView;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
