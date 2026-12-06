@@ -5306,12 +5306,6 @@ end;""",
 type
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
-  TBuildMenuAlternateChoiceView = packed record
-    Pad00, Alternate: Word;
-    Tail: array[0..11] of Byte;
-  end;
-  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternateChoiceView;
-  PBuildMenuAlternates = ^TBuildMenuAlternates;
 var
   Mode: Integer;
   ModeMap: TBuildMenuModeMap absolute DataVal.RenderOptionStorage;
@@ -5327,13 +5321,13 @@ begin
       Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
       Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
     end;
-    else if PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate <> BuildingKind then
+    else if GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind <> BuildingKind then
     begin
       Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
-        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
       Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
       Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
-        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
     end
     else
     begin
