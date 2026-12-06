@@ -21828,12 +21828,6 @@ end;""",
             "procedure DrawMenuRows(SelectedMode:Word);",
             r"""procedure DrawMenuRows(SelectedMode:Word);
 type
-  TUpperMenuKind=GFX.TPlacementTileRuleView;
-  TUpperMenuKinds=array[0..0]of TUpperMenuKind;
-  PUpperMenuKinds=^TUpperMenuKinds;
-  TUpperMenuFactor=GFX.TBuildingPriceView;
-  TUpperMenuFactors=array[0..0]of TUpperMenuFactor;
-  PUpperMenuFactors=^TUpperMenuFactors;
   TUpperMenuNames=array[0..0]of String[255];
   PUpperMenuNames=^TUpperMenuNames;
   TMenuRowColorView=packed record
@@ -21866,7 +21860,7 @@ begin
       begin
         with FirstChild^ do
           if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
-            (PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
+            (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
           begin
             Entries^[Count]:=FirstChild;
             Inc(Count);
@@ -21881,7 +21875,7 @@ begin
     begin
       with SecondChild^ do
         if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
-          (PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
+          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
         begin
           Entries^[Count]:=SecondChild;
           Inc(Count);
@@ -21903,11 +21897,13 @@ begin
             PUpperMenuNames(BuildingShortNamesPtr)^[BuildingKind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(ClassZeroCount)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
+            (9-(((LongInt(ClassZeroCount)*100 div
+              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
               div 10))*32,0,
             SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
-            IntToStr(LongInt(ClassZeroCount)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].Capacity));
+            IntToStr(LongInt(ClassZeroCount)*100 div
+              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
@@ -21915,7 +21911,7 @@ begin
             IntToStr(LongInt(Condition)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
-              PUpperMenuFactors(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       else
         with Entries^[Index]^ do
@@ -21934,7 +21930,7 @@ begin
             IntToStr(LongInt(Condition)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent)*CategoryPrice div 100-
-              PUpperMenuFactors(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       end;
   end;
@@ -21946,7 +21942,7 @@ begin
       with Entries^[Selected]^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
           GFX.FormatScaledHundredths(((CategoryPrice*100) div 30) div
-            PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].Capacity));
+            GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
 end;
 """,
