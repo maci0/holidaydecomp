@@ -238,24 +238,20 @@ type
   end;
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
-  TBuildingChoiceAttributes = packed record
-    Pad0: array[0..7] of Byte;
-    FirstMatchedAttribute, SecondMatchedAttribute: Word;
-    Pad12: array[0..7] of Byte;
-  end;
+  TBuildingChoiceAttributes = GFX.TPlacementTileRuleView;
   TBuildingChoiceAttributeTable = array[0..255] of TBuildingChoiceAttributes;
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].FirstMatchedAttribute)) and
+       Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].BaseScore.Value))) and
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute) or
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].ClassID) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute)) and
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].ClassID)) and
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = 255) or (
       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = Building) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = 255) or (
