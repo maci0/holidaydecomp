@@ -21359,13 +21359,7 @@ end;""",
 type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
- TNode=packed record
-  UnreadPrefixByte:Byte;
-  case Byte of
-   0:(X,Y,TicksRemaining:SmallInt;Kind,CategoryIndex:Byte;Next:Pointer);
-   1:(XY:LongInt);
- end;
- PNode=^TNode;PByte=^Byte;
+ PNode=SCHLUSS.PPlacementNode;PByte=^Byte;
  TKindA=packed record Pad:array[0..13]of Byte;Values:DataVal.TByteSet;end;
  TKindB=packed record Pad:array[0..23]of Byte;Values:DataVal.TByteSet;end;
 var
@@ -21441,15 +21435,15 @@ begin
      Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
-      for R0:=X to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1 do
-       for C0:=Y to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1 do
+      for R0:=CellX to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+CellX-1 do
+       for C0:=CellY to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+CellY-1 do
        begin
         ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.StructureTileKindMap^[R0,C0]
           :=255;MAP.TileVisualVariantMap^[R0,C0]:=0;
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
-      Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(TicksRemaining)) div
+      Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(SignedTicksRemaining)) div
     LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
@@ -21457,15 +21451,15 @@ begin
        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
          GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-       ANIM.SpawnFloatingValueIndicator(XY,Cost);
+       ANIM.SpawnFloatingValueIndicator(PackedPosition,Cost);
       end;
-      DARSTELL.RedrawMapBetweenPoints(X,Y,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1);
-      UEMAP2.RefreshOverviewPlacementArea(X,
-       Y,
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1,
+      DARSTELL.RedrawMapBetweenPoints(CellX,CellY,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+CellX-1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+CellY-1);
+      UEMAP2.RefreshOverviewPlacementArea(CellX,
+       CellY,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+CellX-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+CellY-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
      end;
