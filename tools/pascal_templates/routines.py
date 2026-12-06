@@ -20978,14 +20978,7 @@ end;""",
             "function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;",
             r"""function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 type
-  PPlacementView = ^TPlacementView;
-  TPlacementView = packed record
-    UnreadPrefixByte: Byte;
-    X, Y: SmallInt;
-    TicksRemaining: Word;
-    Kind, CategoryIndex: Byte;
-    Next: PPlacementView;
-  end;
+  PPlacementView = SCHLUSS.PPlacementNode;
 var
   Head: PPlacementView absolute MAP.PlacementHeadOffset;
   Current: PPlacementView;
@@ -21000,9 +20993,9 @@ begin
     while (Current <> nil) and not Found do
     begin
       with Current^ do
-        if (X <= XCoord) and (Y <= YCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X > XCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y > YCoord) then
+        if (CellX <= XCoord) and (CellY <= YCoord) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > XCoord) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > YCoord) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
