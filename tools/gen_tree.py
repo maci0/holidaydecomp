@@ -3751,16 +3751,16 @@ end;""",
           begin
             Dec(SelectedRowIndex);
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
               Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then
@@ -3802,16 +3802,16 @@ end;""",
           begin
             Dec(SelectedRowIndex);
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
               Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then

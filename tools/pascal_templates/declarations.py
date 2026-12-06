@@ -2066,7 +2066,7 @@ type
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
-    Pad0: array[0..22] of Byte;
+    List: array[0..22] of Byte;
     FileNames: PFileMenuNameRows;
     SelectedRowIndex: Word;
     RowCount, FirstVisibleRow: Integer;

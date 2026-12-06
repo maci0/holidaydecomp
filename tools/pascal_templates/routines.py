@@ -11210,9 +11210,9 @@ end;""",
             r"""procedure TFileListUpButton.Activate;
 begin
  with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
-  if UIBASE.PBitmapList(@Pad0[0])^.CanScrollBackward then begin
+  if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then begin
    Dec(FirstVisibleRow);
-   PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
      ^.Image));
   end;
  end;
@@ -11224,9 +11224,9 @@ end;""",
             r"""procedure TFileListDownButton.Activate;
 begin
  with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
-  if UIBASE.PBitmapList(@Pad0[0])^.CanScrollForward then begin
+  if UIBASE.PBitmapList(@List[0])^.CanScrollForward then begin
    Inc(FirstVisibleRow);
-   PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
      ^.Image));
   end;
  end;
@@ -38317,9 +38317,9 @@ end;""",
         # Removed unused legacy Proc24_00BA after canonical binding change.
         # Removed unused legacy Proc24_00E4 after canonical binding change.
         (
-            "procedure DrawControlBase(Image: Pointer; var ControlStorage);",
-            r"""procedure DrawControlBase(Image: Pointer; var ControlStorage);
-var Receiver: TBitmapControlBaseMethods absolute ControlStorage;
+            "procedure DrawControlBase(Image: Pointer; var List);",
+            r"""procedure DrawControlBase(Image: Pointer; var List);
+var Receiver: TBitmapControlBaseMethods absolute List;
 begin
   Receiver.CallBaseDraw(Image);
 end;""",

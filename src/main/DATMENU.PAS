@@ -115,7 +115,7 @@ type
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
-    Pad0: array[0..22] of Byte;
+    List: array[0..22] of Byte;
     FileNames: PFileMenuNameRows;
     SelectedRowIndex: Word;
     RowCount, FirstVisibleRow: Integer;
@@ -308,9 +308,9 @@ end;
 procedure TFileListUpButton.Activate;
 begin
  with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
-  if UIBASE.PBitmapList(@Pad0[0])^.CanScrollBackward then begin
+  if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then begin
    Dec(FirstVisibleRow);
-   PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
      ^.Image));
   end;
  end;
@@ -320,9 +320,9 @@ end;
 procedure TFileListDownButton.Activate;
 begin
  with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
-  if UIBASE.PBitmapList(@Pad0[0])^.CanScrollForward then begin
+  if UIBASE.PBitmapList(@List[0])^.CanScrollForward then begin
    Inc(FirstVisibleRow);
-   PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
      ^.Image));
   end;
  end;
@@ -1226,16 +1226,16 @@ begin
           begin
             Dec(SelectedRowIndex);
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
               Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then
@@ -1277,16 +1277,16 @@ begin
           begin
             Dec(SelectedRowIndex);
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
               Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then
