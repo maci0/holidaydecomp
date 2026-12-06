@@ -1541,8 +1541,8 @@ type
   PBuildMenuRowOffsets = ^TBuildMenuRowOffsets;
   TBuildMenuStepOffsets = array[0..3, 0..1] of Integer;
   PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
-  TBuildMenuTerrainMap = array[0..3, 0..18] of Byte;
-  PBuildMenuTerrainMap = ^TBuildMenuTerrainMap;
+  TBuildMenuSlopeRotation = array[0..3, 0..18] of Byte;
+  PBuildMenuSlopeRotation = ^TBuildMenuSlopeRotation;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
   TBuildMenuHeightOffsets = packed record
@@ -1551,10 +1551,10 @@ type
   end;
 var
   Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
-  WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
+  WorldX, WorldY, Height, SlopeVariant, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
-  Heights: TBuildMenuHeightOffsets absolute DATEN.RenderOptionStorage;
+  SlopeHeights: TBuildMenuHeightOffsets absolute DATEN.RenderOptionStorage;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
@@ -1579,15 +1579,15 @@ begin
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PBuildMenuTerrainMap(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+      SlopeVariant := PBuildMenuSlopeRotation(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
         MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
       Height := 0;
-      Terrain := 16;
+      SlopeVariant := 16;
     end;
-    HeightPixels := 9 * Height + Heights.Values[Terrain];
+    HeightPixels := 9 * Height + SlopeHeights.Values[SlopeVariant];
     Top := YOffset - HeightPixels;
     if Top > MouseY then
     begin
@@ -1599,21 +1599,21 @@ begin
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PBuildMenuTerrainMap(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+        SlopeVariant := PBuildMenuSlopeRotation(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
           MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin
         Height := 0;
-        Terrain := 16;
+        SlopeVariant := 16;
       end;
-      HeightPixels := 9 * Height + Heights.Values[Terrain];
+      HeightPixels := 9 * Height + SlopeHeights.Values[SlopeVariant];
       Top := YOffset - HeightPixels;
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 1] + PixelX,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 2] + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant, 1] + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant, 2] + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
           - NextParity];
