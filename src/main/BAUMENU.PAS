@@ -21,6 +21,10 @@ type
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
+  TBuildMenuModeMap = packed record
+    Prefix: array[0..69] of Byte;
+    Modes: array[0..11] of Integer;
+  end;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
     Pad000: array[0..379] of Byte;
@@ -928,10 +932,6 @@ end;
 { ADDRESS: MAIN 0x000323f8 }
 procedure AddBuildMenuChoice;
 type
-  TBuildMenuModeMap = packed record
-    Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
-  end;
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuAlternateChoiceView = packed record
@@ -980,10 +980,6 @@ end;
 { ADDRESS: MAIN 0x000326b9 }
 procedure RemoveBuildMenuChoice;
 type
-  TBuildMenuModeMap = packed record
-    Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
-  end;
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;

@@ -5318,10 +5318,6 @@ end;""",
             "procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildMenuHit);",
             r"""procedure AddBuildMenuChoice;
 type
-  TBuildMenuModeMap = packed record
-    Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
-  end;
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuAlternateChoiceView = packed record
@@ -5372,10 +5368,6 @@ end;""",
             "procedure RemoveBuildMenuChoice(BuildingKind: Byte; var MenuState);",
             r"""procedure RemoveBuildMenuChoice;
 type
-  TBuildMenuModeMap = packed record
-    Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
-  end;
   TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;

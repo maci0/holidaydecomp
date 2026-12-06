@@ -145,6 +145,10 @@ var
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
+  TBuildMenuModeMap = packed record
+    Prefix: array[0..69] of Byte;
+    Modes: array[0..11] of Integer;
+  end;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
     Pad000: array[0..379] of Byte;
