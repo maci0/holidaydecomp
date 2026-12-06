@@ -2094,7 +2094,7 @@ end;
 procedure AllocateAndLoadTimedEvents;
 type
  PShortString=^string;
-const EventTextFieldWidth = 10; TimedEventTableBytes = 2132;
+const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventTextRows);
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
@@ -2136,14 +2136,14 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
-const TimedEventTableBytes = 2132;
+const TimedEventTableBytes = SizeOf(MAP.TTimedEventTextRows);
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = 2132;
+const TimedEventTableBytes = SizeOf(MAP.TTimedEventTextRows);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
@@ -2155,7 +2155,7 @@ end;
 
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = 2132;
+const TimedEventTableBytes = SizeOf(MAP.TTimedEventTextRows);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
