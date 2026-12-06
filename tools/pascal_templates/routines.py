@@ -5603,12 +5603,7 @@ type
     Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKindView = packed record
-    Prefix: array[0..9] of Byte;
-    Kind: Word;
-    Tail: array[0..7] of Byte;
-  end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
+  TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuAlternateChoiceView = packed record
     Pad00, Alternate: Word;
@@ -5622,7 +5617,7 @@ var
   Mode: Integer;
   ModeMap: TBuildMenuModeMap absolute DataVal.RenderOptionStorage;
 begin
-  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
+  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   if Obj.ChoiceCounts^[Mode] < 20 then
   begin
     PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
@@ -5662,12 +5657,7 @@ type
     Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKindView = packed record
-    Prefix: array[0..9] of Byte;
-    Kind: Word;
-    Tail: array[0..7] of Byte;
-  end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
+  TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -5677,7 +5667,7 @@ var
   ModeMap: TBuildMenuModeMap absolute DataVal.RenderOptionStorage;
 begin
   Found := 255;
-  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
+  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for I := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0]) or
        (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 1]) or
