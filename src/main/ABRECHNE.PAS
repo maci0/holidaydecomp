@@ -192,20 +192,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000101d2 }
 function ComputeWeightedRegionScore: LongInt;
-type
-  PRegionScoreWeightNode = ^TRegionScoreWeightNode;
-  TRegionScoreWeightNode = packed record
-    Pad0: array[0..3] of Byte;
-    Score: Byte;
-    Pad5: array[5..849] of Byte;
-    Weight: Word;
-    Pad354: array[852..863] of Byte;
-    Next: PRegionScoreWeightNode;
-  end;
 var
   WeightedSum, TotalWeight: LongInt;
-  Head: PRegionScoreWeightNode absolute RegionHeadOffset;
-  Cursor: PRegionScoreWeightNode absolute RegionAccountingCursorOffset;
+  Head: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  Cursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
   WeightedSum := 0;
   TotalWeight := 0;
@@ -214,8 +204,8 @@ begin
   begin
     with Cursor^ do
     begin
-      WeightedSum := LongInt(Score) * Weight + WeightedSum;
-      TotalWeight := LongInt(Weight) + TotalWeight;
+      WeightedSum := LongInt(CompositePercent) * LandTileCount + WeightedSum;
+      TotalWeight := LongInt(LandTileCount) + TotalWeight;
     end;
     Cursor := Cursor^.Next;
   end;
@@ -227,25 +217,17 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010317 }
 function HasSingleRegionAtThreshold42: Boolean;
-type
-  PRegionThresholdNode = ^TRegionThresholdNode;
-  TRegionThresholdNode = packed record
-    Pad0: array[0..849] of Byte;
-    Kind12AndFootprintCount: Word;
-    Pad354: array[852..863] of Byte;
-    Next: PRegionThresholdNode;
-  end;
 var
   Count: Integer;
-  Head: PRegionThresholdNode absolute RegionHeadOffset;
-  Cursor: PRegionThresholdNode absolute RegionAccountingCursorOffset;
+  Head: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  Cursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
   Count := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if Kind12AndFootprintCount >= 42 then Inc(Count);
+      if LandTileCount >= 42 then Inc(Count);
     Cursor := Cursor^.Next;
   end;
   HasSingleRegionAtThreshold42 := Count = 1;
