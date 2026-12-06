@@ -1283,9 +1283,6 @@ type
     FacingMotionRows: array[0..3, 0..15] of Word;
     Tail: array[0..335] of Byte;
   end;
-  TEventHeightData = packed record Pad: array[0..7] of Byte;
-    Values: array[0..18] of Integer; Tail: array[0..47] of Byte;
-  end;
 const
   ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
   ActionsSize18 = 1 div Ord(SizeOf(TActorActionFrameTable) = 2976);
@@ -1293,13 +1290,12 @@ const
   GridSize18 = 1 div Ord(SizeOf(TActorStateGrid) = $F619);
   EventDataSize18 = 1 div Ord(SizeOf(TEventData) = 512);
   FrameDataSize18 = 1 div Ord(SizeOf(TEventFrameData) = 1024);
-  HeightDataSize18 = 1 div Ord(SizeOf(TEventHeightData) = 94);
+  HeightDataSize18 = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   Reserved0, Direction, Reserved1, Reserved2: Integer;
   Deferred: Boolean;
   Data: TEventData absolute UBERMENU.Data3600;
   Frames: TEventFrameData absolute SCHLUSS.Data3200;
-  Heights: TEventHeightData absolute DATEN.RenderOptionStorage;
   HalfSpriteWidth: Integer absolute MAP.ActorSpriteHalfWidth;
   HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
@@ -1596,8 +1592,9 @@ begin
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 >
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                   PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
                 else
@@ -1617,7 +1614,7 @@ SOUND.PlaySoundEffect
                   PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y))
-                    - 1) * 9 + Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(
+                    - 1) * 9 + DATEN.TerrainSlopeHeights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(
                       MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)];
                 end;
@@ -1625,8 +1622,9 @@ SOUND.PlaySoundEffect
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 <=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                 begin
                   if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
@@ -1703,8 +1701,9 @@ SOUND.PlaySoundEffect
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 >
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                   PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
                 else
@@ -1728,8 +1727,9 @@ SOUND.PlaySoundEffect
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                      Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)];
+                      DATEN.TerrainSlopeHeights.Values[
+                        DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)];
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) =
                       Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(
@@ -1829,8 +1829,9 @@ SOUND.PlaySoundEffect
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 <=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                 begin
                   if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) =
@@ -1939,7 +1940,7 @@ SOUND.PlaySoundEffect
             (Integer(ANIM.GetViewCornerHeightOrZero(PActorEventSlots(
               MAP.Slots)^[ActorIndex].Position.X, PActorEventSlots(MAP.Slots)
               ^[ActorIndex].Position.Y)) - 1) * 9 +
-            Heights.Values[ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+            DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
     PActorEventSlots(MAP.Slots)
               ^[ActorIndex].Position.Y)] - HalfSpriteHeight;
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SpriteIndex :=
