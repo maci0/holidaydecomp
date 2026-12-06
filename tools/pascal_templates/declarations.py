@@ -1774,7 +1774,7 @@ type
   TAnimationByteRows = array[0..100, 0..3] of Byte;
   PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
-  TAnimationFrameRangeSpan = packed record
+  TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
     Ranges: array[0..15] of TAnimationFrameRange;
     MotionDeltas: array[0..15] of TAnimationDirectionDelta;

@@ -668,7 +668,7 @@ type
     Prefix: array[0..99] of Byte;
     Values: array[0..7] of Integer;
   end;
-  TActorMotionCounts = ANIM.TAnimationFrameRangeSpan;
+  TActorMotionCounts = ANIM.TAnimationMovementData;
   TActorFacingSpriteBaseView = ANIM.TAnimationLookupSpan;
 var
   Frame: TActorStepProbeFrame;

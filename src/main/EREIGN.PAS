@@ -1269,7 +1269,7 @@ type
   TActorActionFrame = packed record OffsetX, OffsetY, Direction: Word; end;
   TActorActionFrameTable = array[0..15, 0..30] of TActorActionFrame; PActorActionFrameTable = ^TActorActionFrameTable;
   TActorStateGrid = array[0..250, 0..250] of Byte; PActorStateGrid = ^TActorStateGrid;
-  TEventData = ANIM.TAnimationFrameRangeSpan;
+  TEventData = ANIM.TAnimationMovementData;
   TEventFrameData = packed record
     Pad: array[0..495] of Byte;
     FacingSpriteOffsets: array[0..3, 0..7] of Integer;

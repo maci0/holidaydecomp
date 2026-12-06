@@ -23354,7 +23354,7 @@ var
   Maps: TAnimationLookupSpan absolute DataVal.Data3200;
   SpawnLookup: TSpawnLookupView absolute DataVal.Data3A00;
   Vehicles: TSpawnVehicles absolute DataVal.Data3200;
-  FrameRanges: TAnimationFrameRangeSpan absolute DataVal.Data3600;
+  FrameRanges: TAnimationMovementData absolute DataVal.Data3600;
   Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
   ControlData: TAnimationControlView absolute DataVal.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
@@ -26307,7 +26307,7 @@ var
   EntryIndex: Integer;
   AnimationFile: Text;
   DataLine: string;
-  CoordinateFrameRanges: TAnimationFrameRangeSpan absolute DataVal.Data3600;
+  CoordinateFrameRanges: TAnimationMovementData absolute DataVal.Data3600;
   TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
@@ -27859,7 +27859,7 @@ type
   TActorActionFrame = packed record OffsetX, OffsetY, Direction: Word; end;
   TActorActionFrameTable = array[0..15, 0..30] of TActorActionFrame; PActorActionFrameTable = ^TActorActionFrameTable;
   TActorStateGrid = array[0..250, 0..250] of Byte; PActorStateGrid = ^TActorStateGrid;
-  TEventData = ANIM.TAnimationFrameRangeSpan;
+  TEventData = ANIM.TAnimationMovementData;
   TEventFrameData = packed record
     Pad: array[0..495] of Byte;
     FacingSpriteOffsets: array[0..3, 0..7] of Integer;
@@ -29630,7 +29630,7 @@ type
     Prefix: array[0..99] of Byte;
     Values: array[0..7] of Integer;
   end;
-  TActorMotionCounts = ANIM.TAnimationFrameRangeSpan;
+  TActorMotionCounts = ANIM.TAnimationMovementData;
   TActorFacingSpriteBaseView = ANIM.TAnimationLookupSpan;
 var
   Frame: TActorStepProbeFrame;

@@ -85,7 +85,7 @@ type
   TAnimationByteRows = array[0..100, 0..3] of Byte;
   PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
-  TAnimationFrameRangeSpan = packed record
+  TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
     Ranges: array[0..15] of TAnimationFrameRange;
     MotionDeltas: array[0..15] of TAnimationDirectionDelta;
@@ -262,7 +262,7 @@ var
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
-  FrameRanges: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
+  FrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
   Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
@@ -3388,7 +3388,7 @@ var
   EntryIndex: Integer;
   AnimationFile: Text;
   DataLine: string;
-  CoordinateFrameRanges: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
+  CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
   TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
