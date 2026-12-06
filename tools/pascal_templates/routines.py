@@ -2918,21 +2918,6 @@ end;""",
         (
             "procedure ReadAccountingStateFromFile(var StateFile: File);",
             r"""procedure ReadAccountingStateFromFile(var StateFile: File);
-type
-  TAccountingSaveHeaderView = packed record
-    Pad: array[0..1]of Byte;
-    Tick: LongInt;
-    DayMark: Word;
-    BaseLower,BaseUpper,Rate: LongInt;
-    Lower,Upper: array[0..10]of LongInt;
-  end;
-  TAccountingSaveBlock = array[0..383]of Byte;
-  TAccountingBoundValues = array[0..37]of LongInt;
-  PAccountingBoundValues = ^TAccountingBoundValues;
-  TAccountingBoundStorageView = packed record
-    Pad: array[0..59]of Byte;
-    Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
-  end;
 var
   Stream: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
@@ -2959,21 +2944,6 @@ end;
         (
             "procedure WriteAccountingStateToFile(var StateFile: File);",
             r"""procedure WriteAccountingStateToFile(var StateFile: File);
-type
-  TAccountingSaveHeaderView = packed record
-    Pad: array[0..1]of Byte;
-    Tick: LongInt;
-    DayMark: Word;
-    BaseLower,BaseUpper,Rate: LongInt;
-    Lower,Upper: array[0..10]of LongInt;
-  end;
-  TAccountingSaveBlock = array[0..383]of Byte;
-  TAccountingBoundValues = array[0..37]of LongInt;
-  PAccountingBoundValues = ^TAccountingBoundValues;
-  TAccountingBoundStorageView = packed record
-    Pad: array[0..59]of Byte;
-    Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
-  end;
 var
   Stream: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
