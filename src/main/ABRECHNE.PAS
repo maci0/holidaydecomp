@@ -1302,7 +1302,7 @@ type
     Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
   TAccountingPlayerStats=packed record
     Counts:array[1..8]of Byte;Averages:array[1..8]of LongInt;
-    Smoothed:array[1..8]of Byte;Rates:array[1..8]of Byte;
+    Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
     Pad38:array[0..7]of Byte;CountA,CountB:array[1..8]of LongInt;
     Issued:array[1..8]of Byte;
   end;
@@ -1443,7 +1443,7 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),5),5),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
@@ -1760,7 +1760,7 @@ begin
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)),13),13),
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),15),15),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
@@ -1768,7 +1768,7 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),19),19),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
@@ -2076,7 +2076,7 @@ begin
         begin
           if CountA[G.I]>0 then Smoothed[G.I]:=MaxInt32(0,MinInt32(100,(CountB[G.I]*5) div CountA[G.I]))
           else Smoothed[G.I]:=50;
-          Rates[G.I]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Rates[G.I]),
+          Ratings[G.I]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.I]),
             NormalizeScorePercent(Averages[G.I],36),36),
         LongInt(Smoothed[G.I]),37);
         end;
