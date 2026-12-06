@@ -8741,9 +8741,6 @@ end;""",
             r"""procedure ShowTileStatusMessage;
 const
   TileStatusMessageCount = 127;
-type
-  TTileStatusMessages = array[0..TileStatusMessageCount - 1] of String;
-  PTileStatusMessages = ^TTileStatusMessages;
 var Kind: Byte;
 begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
@@ -8752,7 +8749,7 @@ begin
     if Kind <> 12 then
     begin
       DataVal.StatusMessageTicks := 20;
-      DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
+      DrawStatusText(MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
       SOUND.PlaySoundEffect(12);
     end;
@@ -21828,8 +21825,6 @@ end;""",
             "procedure DrawMenuRows(SelectedMode:Word);",
             r"""procedure DrawMenuRows(SelectedMode:Word);
 type
-  TUpperMenuNames=array[0..0]of String[255];
-  PUpperMenuNames=^TUpperMenuNames;
   TMenuRowColorView=packed record
     Prefix:array[0..379]of Byte;
     Values:array[Boolean]of Word;
@@ -21894,7 +21889,7 @@ begin
         0,1:with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PUpperMenuNames(BuildingShortNamesPtr)^[BuildingKind]);
+            MAP.PBuildingNameRows(BuildingShortNamesPtr)^[BuildingKind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(ClassZeroCount)*100 div
@@ -21917,7 +21912,7 @@ begin
         with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PUpperMenuNames(BuildingShortNamesPtr)^[BuildingKind]);
+            MAP.PBuildingNameRows(BuildingShortNamesPtr)^[BuildingKind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32,0,SRCCOPY);

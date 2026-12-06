@@ -1189,9 +1189,6 @@ end;
 procedure ShowTileStatusMessage;
 const
   TileStatusMessageCount = 127;
-type
-  TTileStatusMessages = array[0..TileStatusMessageCount - 1] of String;
-  PTileStatusMessages = ^TTileStatusMessages;
 var Kind: Byte;
 begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
@@ -1200,7 +1197,7 @@ begin
     if Kind <> 12 then
     begin
       DATEN.StatusMessageTicks := 20;
-      DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
+      DrawStatusText(MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
 
 {$IFDEF ENGLISH}
