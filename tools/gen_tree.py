@@ -5469,6 +5469,15 @@ type
   end;
 
 """
+    if name == "ENDE":
+        impl_uses += r"""
+type
+  TEndMenuBounds = packed record
+    Left, Top, Right, Bottom: Integer;
+  end;
+  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
+  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
+"""
     if name == "SOUND":
         impl_uses += r"""
 type

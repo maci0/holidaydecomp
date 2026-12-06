@@ -49,6 +49,13 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
   ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
+type
+  TEndMenuBounds = packed record
+    Left, Top, Right, Bottom: Integer;
+  end;
+  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
+  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
+
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
 function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
@@ -75,11 +82,6 @@ type
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   PEndMenuBitmapSlot = ^Pointer;
 var Src, Dest: Word;
 begin
@@ -105,11 +107,6 @@ type
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
 begin
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 3,
@@ -127,11 +124,6 @@ type
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
 begin
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 2,
@@ -164,11 +156,6 @@ type
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
   PEndMenuPointerSlot = ^Pointer;
@@ -349,11 +336,6 @@ type
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
