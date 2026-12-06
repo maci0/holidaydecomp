@@ -678,7 +678,7 @@ function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 type
   PClassNodeView = ^TClassNodeView;
   TClassNodeView = packed record
-    UnreadChildPrefix: Word;
+    StructureKind, PositiveDivisorMultiplier: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
     FallbackMultiplier: Byte;
@@ -734,7 +734,7 @@ type
   PFirstRegionChildView = ^TFirstRegionChildView;
   PSecondRegionChildView = ^TSecondRegionChildView;
   TFirstRegionChildView = packed record
-    UnreadChildPrefix: Word;
+    StructureKind, PositiveDivisorMultiplier: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
     FallbackMultiplier: Byte;
@@ -746,7 +746,7 @@ type
     Rest: array[0..20] of Byte;
   end;
   TSecondRegionChildView = packed record
-    UnreadChildPrefix: Word;
+    StructureKind, PositiveDivisorMultiplier: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
     FallbackMultiplier: Byte;
