@@ -2370,12 +2370,6 @@ end;
 { ADDRESS: MAIN 0x000155ee }
 procedure LoadAccountingTablesFromFile;
 type
-  TAccountingBoundValues = array[0..37]of LongInt;
-  PAccountingBoundValues = ^TAccountingBoundValues;
-  TAccountingBoundStorageView = packed record
-    Pad: array[0..59]of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
-  end;
   TAccountingCalibrationView = packed record
     Pad: array[0..7]of Byte;
     BaseLower, BaseUpper, Rate: LongInt;
@@ -2419,11 +2413,6 @@ end;
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
 type
-  TAccountingBoundValues = array[0..37] of LongInt;
-  TAccountingBoundStorageView = packed record
-    Pad: array[0..59]of Byte;
-    Lower, Upper, PercentLower, PercentUpper: Pointer;
-  end;
   TAccountingClockInitView = packed record
     Pad: array[0..1]of Byte;
     Tick: LongInt;
@@ -2444,12 +2433,6 @@ end;
 
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
-type
-  TAccountingBoundValues = array[0..37] of LongInt;
-  TAccountingBoundStorageView = packed record
-    Pad: array[0..59]of Byte;
-    Lower, Upper, PercentLower, PercentUpper: Pointer;
-  end;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
