@@ -706,17 +706,9 @@ end;
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState:Pointer);
 type
-  TRegionScoredChildView=packed record
-    Kind:Byte;
-    Pad1:array[1..19]of Byte;
-    Group:Byte;
-    Pad15:array[21..25]of Byte;
-    Units:Byte;
-  end;
-  PRegionScoredChildView=^TRegionScoredChildView;
   PRegionScoredChildLink=^TRegionScoredChildLink;
   TRegionScoredChildLink=packed record
-    Data:PRegionScoredChildView;
+    Data:PAccountingCategoryNode;
     Next:PRegionScoredChildLink;
   end;
 
@@ -751,12 +743,14 @@ begin
         with Cursor^.Data^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
-                Numerator.Bands[Group]:=Numerator.Bands[Group]+LongInt(Group)*PAccountingKinds(
+                Numerator.Bands[ValueBand]:=Numerator.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
             BuildingAttributesPtr)^[Kind].Capacity;
-                Denominator.Bands[Group]:=Denominator.Bands[Group]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                Denominator.Bands[ValueBand]:=Denominator.Bands[ValueBand]+
+                  PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
             2:begin
-                Numerator.Total:=Numerator.Total+LongInt(Units)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                Numerator.Total:=Numerator.Total+LongInt(ValueRatioScore)*
+                  PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
                 Denominator.Total:=Denominator.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
