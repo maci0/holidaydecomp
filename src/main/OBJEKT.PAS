@@ -619,12 +619,6 @@ end;
 { ADDRESS: MAIN 0x0013109f }
 procedure AdvanceActorSlotState(ActorIndex: Word);
 type
-  TActorPackedCoordinateSlot = packed record
-    Coordinate: LongInt;
-    Tail: array[0..35] of Byte;
-  end;
-  TActorPackedCoordinateSlots = array[0..1600] of TActorPackedCoordinateSlot;
-  PActorPackedCoordinateSlots = ^TActorPackedCoordinateSlots;
   { Native reserves BP-6 without reading or writing it. }
   TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: Integer; end;
   TActorTilePair = packed record X, Y: Integer; end;
@@ -713,7 +707,7 @@ begin
     (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
                (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
             begin
-              if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+              if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -812,7 +806,7 @@ SOUND.PlaySoundEffect
     end;
     29:
     begin
-        if (IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0) and
+        if (IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0) and
     (PActorStateDispatchSlots(Slots)^[ActorIndex]
           .KindSpecificCounter = 0) then
 
@@ -1040,7 +1034,7 @@ SOUND.PlaySoundEffect
                 PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Finish;
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 100;
                 PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := ResolveAdjacentKind88To107Heading(ActorIndex);
-              if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+              if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1119,7 +1113,7 @@ SOUND.PlaySoundEffect
         end;
       end;
       0: begin
-              if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+              if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1539,7 +1533,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1561,7 +1555,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1583,7 +1577,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1605,7 +1599,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1627,7 +1621,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1649,7 +1643,7 @@ SOUND.PlaySoundEffect
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
-          if IsPackedPositionVisible(PActorPackedCoordinateSlots(Slots)^[ActorIndex].Coordinate) <> 0 then
+          if IsPackedPositionVisible(ANIM.PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
