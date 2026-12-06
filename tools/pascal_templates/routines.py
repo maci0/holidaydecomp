@@ -22017,10 +22017,10 @@ end;""",
 type
  TNode=packed record UnreadPrefixByte:Byte;
   case Byte of
-   0:(Location:LongInt;UnreadCountdownWord:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
+   0:(Location:LongInt;TicksRemaining:Word;Kind:Byte;CategoryIndex:ShortInt;Next:Pointer);
    1:(X,Y:SmallInt);
  end;PNode=^TNode;
- TPlayer=packed record Values:array[0..12]of LongInt;end;
+ TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TMeta=packed record Pad:array[0..5]of Byte;CategoryDebitAmount:SmallInt;Rest:array[0..11]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
@@ -22037,8 +22037,9 @@ begin
  begin
   Owner:=MAP.TileOwnerIdMap^[X,Y];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-   PlayerStorage.Data^[Owner].Values[Code]:=
-      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].CategoryDebitAmount);
+   PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]:=
+      PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]-
+      LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].CategoryDebitAmount);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
