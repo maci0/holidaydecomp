@@ -1355,7 +1355,9 @@ type
     Rest: array[0..1] of Byte;
   end;
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
-  PTileRenderDefinitions = ^TTileRenderDefinitions;""",
+  PTileRenderDefinitions = ^TTileRenderDefinitions;
+  TSlopeRotationRows = array[0..3, 0..18] of Byte;
+  PSlopeRotationRows = ^TSlopeRotationRows;""",
     13: r"""type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;

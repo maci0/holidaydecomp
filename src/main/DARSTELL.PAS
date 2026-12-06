@@ -24,6 +24,8 @@ type
   end;
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
+  TSlopeRotationRows = array[0..3, 0..18] of Byte;
+  PSlopeRotationRows = ^TSlopeRotationRows;
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure ScrollMapView(X,Y:Integer);
@@ -973,7 +975,6 @@ procedure LoadRenderTablesFromFile;
 const
   LastRotationIndex = 3;
 type
-  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;PSlopeRotationRows=^TSlopeRotationRows;
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;PUpperGroundRotationRows=^TUpperGroundRotationRows;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;PLowerGroundRotationRows=^TLowerGroundRotationRows;
   TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;PRowStepPairs=^TRowStepPairs;
@@ -1094,7 +1095,6 @@ procedure AllocateAndLoadRenderTables;
 const
   LastRotationIndex = 3;
 type
-  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
   TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
@@ -1122,7 +1122,6 @@ procedure FreeRenderTables;
 const
   LastRotationIndex = 3;
 type
-  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
   TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
@@ -1149,7 +1148,6 @@ procedure WriteRenderState(var StateFile:File);
 const
   LastRotationIndex = 3;
 type
-  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
   TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
@@ -1197,7 +1195,6 @@ procedure ReadRenderState(var StateFile:File);
 const
   LastRotationIndex = 3;
 type
-  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
   TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;

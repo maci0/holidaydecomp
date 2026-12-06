@@ -1541,8 +1541,6 @@ type
   PBuildMenuRowOffsets = ^TBuildMenuRowOffsets;
   TBuildMenuStepOffsets = array[0..3, 0..1] of Integer;
   PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
-  TBuildMenuSlopeRotation = array[0..3, 0..18] of Byte;
-  PBuildMenuSlopeRotation = ^TBuildMenuSlopeRotation;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
   TBuildMenuHeightOffsets = packed record
@@ -1579,7 +1577,7 @@ begin
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      SlopeVariant := PBuildMenuSlopeRotation(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+      SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
         MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
@@ -1599,7 +1597,7 @@ begin
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        SlopeVariant := PBuildMenuSlopeRotation(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+        SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
           MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else

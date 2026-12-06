@@ -54,7 +54,9 @@ class BaumenuPickerTest(unittest.TestCase):
                                       + "\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + "\n".join(math) + "\nend.\n")
         renderer = (ROOT / "src/main/DARSTELL.PAS").read_text()
         declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure GetViewCornerHeight(", "function GetViewCornerHeight(")))
-        (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + declaration
+        slope_types = "type\n" + "\n".join(line for line in renderer.splitlines()
+                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n"
+        (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
         arguments = ["MAP." + name for name in names] + ["DataVal.MapFacingStorage", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]

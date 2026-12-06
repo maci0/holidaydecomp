@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Isolated dispatch probes need storage views without constructed menu types.
 MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + gen_tree._MEASURED_TYPES[16].split('  TMenuButtonState', 1)[1]
+SLOPE_ROTATION_TYPES = 'type\n' + '\n'.join(
+    line for line in gen_tree._MEASURED_TYPES[10].splitlines()
+    if line.strip().startswith(('TSlopeRotationRows =', 'PSlopeRotationRows ='))
+) + '\n'
 
 LIST_GLOBALS = """type TTileByteGrid=array[0..0,0..250] of Byte;PTileByteGrid=^TTileByteGrid;
 var RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;
@@ -225,7 +229,7 @@ class LaneBodiesTest(unittest.TestCase):
         declaration = f'procedure {name}(var StateFile:File);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n' + SLOPE_ROTATION_TYPES +
                           'var SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
@@ -1845,7 +1849,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == 'procedure LoadRenderTablesFromFile;')
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
-                          'implementation\nvar GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
+                          'implementation\n' + SLOPE_ROTATION_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
                           'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
@@ -1911,7 +1915,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == declaration)
         source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure LoadRenderTablesFromFile;\nimplementation\nvar '
+                          '\nprocedure LoadRenderTablesFromFile;\nimplementation\n' + SLOPE_ROTATION_TYPES + 'var '
                           'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
