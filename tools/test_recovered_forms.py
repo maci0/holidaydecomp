@@ -1,6 +1,7 @@
 """Checks for reconstructed background-form source emitted by the tree generator."""
 
 import unittest
+from pathlib import Path
 
 import gen_tree
 
@@ -213,7 +214,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;")
-        self.assertIn("TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;", body)
+        source = (Path(__file__).resolve().parent.parent / "src/main/ENDE.PAS").read_text()
+        implementation = source.split("\nimplementation\n", 1)[1]
+        self.assertIn("TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;", implementation)
         self.assertEqual(body.count("PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex]."), 4)
         self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,", body)
 

@@ -7019,12 +7019,6 @@ end;""",
         (
             "function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;",
             r"""function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
-type
-  TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
 begin
   PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex].Left,
@@ -7085,9 +7079,6 @@ end;""",
         (
             "procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);",
             r"""procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
-type
-  TEndMenuCaptions = DATEN.TCommonMenuCaptions;
-  PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
@@ -7103,8 +7094,6 @@ end;""",
             "procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);",
             r"""procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  TEndMenuCaptions = DATEN.TCommonMenuCaptions;
-  PEndMenuCaptions = DATEN.PCommonMenuCaptions;
   PEndMenuPointerSlot = ^Pointer;
 var Src, Dest: Word;
 begin
@@ -7132,9 +7121,6 @@ end;""",
         (
             "procedure DrawEndMenuCaptions(Window: Pointer);",
             r"""procedure DrawEndMenuCaptions(Window: Pointer);
-type
-  TEndMenuCaptions = DATEN.TCommonMenuCaptions;
-  PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
   DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
