@@ -1127,10 +1127,10 @@ type
     Bands: array[0..9] of LongInt;
   end;
   TRegionStatistics = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-    CategoryRows: array[0..2] of TRegionStatisticsRow;
-    CategoryValues: array[3..9] of LongInt;
+    case Boolean of
+      False: (Total: LongInt; Bands: array[0..9] of LongInt;
+        CategoryRows: array[0..2] of TRegionStatisticsRow; CategoryValues: array[3..9] of LongInt);
+      True: (Groups: array[-1..2] of TRegionStatisticsRow; Details: array[3..9] of LongInt);
   end;
   PRegionStatistics = ^TRegionStatistics;
   PWordValue = ^Word;""",

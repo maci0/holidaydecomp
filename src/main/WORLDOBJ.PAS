@@ -84,11 +84,7 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TStatisticsGroupView = DATEN.TRegionStatisticsRow;
-  TRegionStatisticsView = packed record
-    Groups: array[-1..2] of TStatisticsGroupView;
-    Details: array[3..9] of LongInt;
-  end;
+  TRegionStatisticsView = DATEN.TRegionStatistics;
   TRegionContributionView = packed record
     UnreadRegionId: SmallInt;
     ClassNineOrTenTileCount: Byte;
