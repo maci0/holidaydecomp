@@ -215,11 +215,7 @@ end;
 procedure TMenuLocateButton.Activate;
 { shortcut: legacy Word pair reloads the receiver; revisit main-window pointer typing. }
 type
-  PMenuEntryLocationView = ^TMenuEntryLocationView;
-  TMenuEntryLocationView = packed record
-    PadBeforeTileX: array[0..2]of Byte;
-    TileX, TileY: Integer;
-  end;
+  PMenuEntryLocationView = SCHLUSS.PRegionChildCoordinatesView;
   TMenuLocationTable = array[0..0]of PMenuEntryLocationView;
   PMenuLocationTable = ^TMenuLocationTable;
 var
@@ -229,7 +225,7 @@ var
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      RecenterMainMapViewport(TileX, TileY, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
+      RecenterMainMapViewport(Row, Col, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
