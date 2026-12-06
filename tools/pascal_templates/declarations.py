@@ -1888,8 +1888,9 @@ const
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
   TInfoBoxBuildingView = packed record
-    Kind, Age: Byte;
-    Pad2: array[0..15] of Byte;
+    Kind, Age, UnresolvedByte2: Byte;
+    X, Y: Word;
+    UnresolvedBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;

@@ -72,8 +72,9 @@ type
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
   TInfoBoxBuildingView = packed record
-    Kind, Age: Byte;
-    Pad2: array[0..15] of Byte;
+    Kind, Age, UnresolvedByte2: Byte;
+    X, Y: Word;
+    UnresolvedBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
@@ -971,14 +972,7 @@ end;
 { ADDRESS: MAIN 0x000724d6 }
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 type
-  PInfoBoxActionNode = ^TInfoBoxActionNode;
-  TInfoBoxActionNode = packed record
-    Kind: Byte;
-    Pad1: array[0..1] of Byte;
-    X, Y: Word;
-    Pad7: array[0..10] of Byte;
-    Fee, Price: LongInt;
-  end;
+  PInfoBoxActionNode = PInfoBoxBuildingView;
   TInfoBoxNodePointerView = packed record
     case Byte of
       0: (Ptr: PInfoBoxActionNode);

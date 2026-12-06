@@ -10246,14 +10246,7 @@ end;""",
             "procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);",
             r"""procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 type
-  PInfoBoxActionNode = ^TInfoBoxActionNode;
-  TInfoBoxActionNode = packed record
-    Kind: Byte;
-    Pad1: array[0..1] of Byte;
-    X, Y: Word;
-    Pad7: array[0..10] of Byte;
-    Fee, Price: LongInt;
-  end;
+  PInfoBoxActionNode = PInfoBoxBuildingView;
   TInfoBoxNodePointerView = packed record
     case Byte of
       0: (Ptr: PInfoBoxActionNode);
