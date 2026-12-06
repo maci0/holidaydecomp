@@ -74,6 +74,9 @@ type
   TViewportColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
   TViewportRowOffsets = array[0..3, 0..1, 0..26] of Integer;
   TViewportSteps = array[0..3, 0..1] of Integer;
+  TGraphicPositionTable = array[0..132, 0..5] of Word;
+  TRoadPositionTable = array[0..44, 0..5] of Word;
+  TRiverPositionTable = array[0..39, 0..5] of Word;
   TGroundFrameEntries = array[0..63] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;

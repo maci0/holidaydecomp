@@ -1828,7 +1828,7 @@ procedure LoadGraphicPositions;
 {$I-}
 type
   PShortString = ^string;
-  TGraphicPositionRows = array[0..132, 0..5] of Word;
+  TGraphicPositionRows = MAP.TGraphicPositionTable;
   PGraphicPositionRows = ^TGraphicPositionRows;
   TMonitorSlots = packed record
     Pad: array[0..1] of Byte;
@@ -1864,7 +1864,7 @@ procedure LoadRoadPositions;
 {$I-}
 type
   PShortString = ^string;
-  TRoadPositionRows = array[0..44, 0..5] of Word;
+  TRoadPositionRows = MAP.TRoadPositionTable;
   PRoadPositionRows = ^TRoadPositionRows;
 var
   I: Integer;
@@ -1896,7 +1896,7 @@ procedure LoadRiverPositions;
 {$I-}
 type
   PShortString = ^string;
-  TRiverPositionRows = array[0..39, 0..5] of Word;
+  TRiverPositionRows = MAP.TRiverPositionTable;
   PRiverPositionRows = ^TRiverPositionRows;
   TMonitorSlots = packed record
     Pad: array[0..3] of Byte;

@@ -92,9 +92,9 @@ type
   TBuildingCategoryNameTable = array[0..7] of string[255];
   TGroupPositionRows = array[0..140, 0..5] of Word;
   TGroundNumberRows = array[0..94, 0..1] of Word;
-  TGraphicPositionRows = array[0..132, 0..5] of Word;
-  TRoadPositionRows = array[0..44, 0..5] of Word;
-  TRiverPositionRows = array[0..39, 0..5] of Word;
+  TGraphicPositionRows = MAP.TGraphicPositionTable;
+  TRoadPositionRows = MAP.TRoadPositionTable;
+  TRiverPositionRows = MAP.TRiverPositionTable;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TClosedFootprintTable));
@@ -149,9 +149,9 @@ type
   TBuildingCategoryNameTable = array[0..7] of string[255];
   TGroupPositionRows = array[0..140, 0..5] of Word;
   TGroundNumberRows = array[0..94, 0..1] of Word;
-  TGraphicPositionRows = array[0..132, 0..5] of Word;
-  TRoadPositionRows = array[0..44, 0..5] of Word;
-  TRiverPositionRows = array[0..39, 0..5] of Word;
+  TGraphicPositionRows = MAP.TGraphicPositionTable;
+  TRoadPositionRows = MAP.TRoadPositionTable;
+  TRiverPositionRows = MAP.TRiverPositionTable;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TClosedFootprintTable));
