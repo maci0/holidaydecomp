@@ -726,9 +726,9 @@ type
     WeightedMeanPercent:Byte;
     BandScoreInputs:array[0..9]of Byte;
     Pad1A:array[26..33]of Byte;
-    Amount22:LongInt;
-    Amounts26:array[0..9]of LongInt;
-    Rows:array[0..2]of TAccountingBandRow;
+    Board0Total:LongInt;
+    Board0Bands:array[0..9]of LongInt;
+    Board0CategoryRows:array[0..2]of TAccountingBandRow;
     Weight27InputTotal,Weight26InputTotal,Weight28InputTotal,UnusedInputTotal,Weight29InputTotal,
       Weight30InputTotal,Weight31InputTotal:LongInt;
     PadEE:array[238..849]of Byte;
@@ -785,7 +785,7 @@ begin
       for I:=0 to 9 do
         if Denominator.Bands[I]>0 then WeightedMeanPercent:=Numerator.Bands[I] div Denominator.Bands[I]
         else WeightedMeanPercent:=50;
-      if Amount22>0 then
+      if Board0Total>0 then
         CompositePercent:=ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
@@ -794,29 +794,29 @@ ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,TileCountBalancePercent,24),NormalizeScorePercent(
   WeightedMeanPercent,25),25),
- NormalizeScorePercent((Weight26InputTotal*50) div Amount22,26),26),
- NormalizeScorePercent((Weight27InputTotal*50) div Amount22,27),27),
- NormalizeScorePercent((Weight28InputTotal*50) div Amount22,28),28),
- NormalizeScorePercent((Weight29InputTotal*50) div Amount22,29),29),
- NormalizeScorePercent((Weight30InputTotal*50) div Amount22,30),30),
- NormalizeScorePercent((Weight31InputTotal*50) div Amount22,31),31)
+ NormalizeScorePercent((Weight26InputTotal*50) div Board0Total,26),26),
+ NormalizeScorePercent((Weight27InputTotal*50) div Board0Total,27),27),
+ NormalizeScorePercent((Weight28InputTotal*50) div Board0Total,28),28),
+ NormalizeScorePercent((Weight29InputTotal*50) div Board0Total,29),29),
+ NormalizeScorePercent((Weight30InputTotal*50) div Board0Total,30),30),
+ NormalizeScorePercent((Weight31InputTotal*50) div Board0Total,31),31)
       else CompositePercent:=TileCountBalancePercent;
-      if Amount22>0 then
+      if Board0Total>0 then
       begin
         for J:=0 to 2 do
         begin
-          LocalRows[J]:=Rows[J];
+          LocalRows[J]:=Board0CategoryRows[J];
           WORLDOBJ.TransformStatisticsVector(@LocalRows[J]);
         end;
         for I:=0 to 9 do
-          if Amounts26[I]>0 then
+          if Board0Bands[I]>0 then
             BandCompositePercents[I]:=ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(50,NormalizeScorePercent(BandScoreInputs[I],32),32),
- NormalizeScorePercent((Rows[0].Bands[I]*50) div Amounts26[I],33),33),
- NormalizeScorePercent((Rows[1].Bands[I]*50) div Amounts26[I],34),34),
- NormalizeScorePercent((Rows[2].Bands[I]*50) div Amounts26[I],35),35)
+ NormalizeScorePercent((Board0CategoryRows[0].Bands[I]*50) div Board0Bands[I],33),33),
+ NormalizeScorePercent((Board0CategoryRows[1].Bands[I]*50) div Board0Bands[I],34),34),
+ NormalizeScorePercent((Board0CategoryRows[2].Bands[I]*50) div Board0Bands[I],35),35)
           else BandCompositePercents[I]:=50;
       end
       else
