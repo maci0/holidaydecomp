@@ -28,6 +28,9 @@ type
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
   TUpperGroundRotations = array[0..3, 0..39] of Byte;
   TLowerGroundRotations = array[0..3, 0..44] of Byte;
+  TGroundSpritePosition = packed record
+    Height, SourceX, SourceY, Reserved, MaskX, MaskY: Integer;
+  end;
   TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
   PSlopeRotationRows = ^TSlopeRotationRows;
@@ -455,9 +458,7 @@ type
   end;
   TRenderRectsArray=array[0..0]of TRenderRects;
   PRenderRectsArray=^TRenderRectsArray;
-  TRenderGroundRect=packed record
-    Height,SourceX,SourceY,Reserved,MaskX,MaskY:Integer;
-  end;
+  TRenderGroundRect=TGroundSpritePosition;
   TRenderGroundRects=array[0..0]of TRenderGroundRect;
   PRenderGroundRects=^TRenderGroundRects;
   TRenderBase=MAP.TGroundFrameEntry;

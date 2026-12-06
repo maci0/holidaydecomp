@@ -1541,7 +1541,7 @@ type
   PBuildMenuRowOffsets = ^TBuildMenuRowOffsets;
   TBuildMenuStepOffsets = MAP.TViewportSteps;
   PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
-  TBuildMenuFrames = array[0..18, 0..5] of Integer;
+  TBuildMenuFrames = array[0..18] of DARSTELL.TGroundSpritePosition;
   PBuildMenuFrames = ^TBuildMenuFrames;
 var
   Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
@@ -1605,8 +1605,8 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant, 1] + PixelX,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant, 2] + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceX + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceY + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
           - NextParity];
