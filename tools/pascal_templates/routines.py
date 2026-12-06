@@ -18793,12 +18793,12 @@ type
     Kind, CategoryIndex: Byte;
     Next: PPlacement;
   end;
-  TTile = packed record
+  TPlacementCountdownRule = packed record
     InitialCountdown: Word;
     Opaque: array[0..17] of Byte;
   end;
-  TTiles = array[0..0] of TTile;
-  PTiles = ^TTiles;
+  TPlacementCountdownRules = array[0..0] of TPlacementCountdownRule;
+  PPlacementCountdownRules = ^TPlacementCountdownRules;
 var
   Head: PPlacement absolute MAP.PlacementHeadOffset;
   Node: PPlacement;
@@ -18811,7 +18811,7 @@ begin
     if DataVal.EndingFinanceColorState[0] <> 0 then
       TicksRemaining := 1
     else
-      TicksRemaining := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
+      TicksRemaining := PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
     Next := Head;
