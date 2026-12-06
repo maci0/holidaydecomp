@@ -1702,7 +1702,7 @@ procedure LoadBuildingPositions;
 {$I-}
 type
   PShortString = ^string;
-  TBuildingPositionRows = array[0..672, 0..11] of Word;
+  TBuildingPositionRows = MAP.TBuildingPositionWords;
   PBuildingPositionRows = ^TBuildingPositionRows;
 var
   I: Integer;
@@ -1764,7 +1764,7 @@ procedure LoadGroupPositions;
 {$I-}
 type
   PShortString = ^string;
-  TGroupPositionRows = array[0..140, 0..5] of Word;
+  TGroupPositionRows = MAP.TGroupPositionTable;
   PGroupPositionRows = ^TGroupPositionRows;
   TMonitorSlots = packed record
     Pad: array[0..5] of Byte;

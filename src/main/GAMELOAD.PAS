@@ -84,13 +84,13 @@ end;
 {$F-}
 procedure AllocateGameDataTables;
 type
-  TBuildingPositionTable = array[0..672, 0..11] of Word;
+  TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = array[0..126] of string[255];
   TClosedFootprintTable = array[0..126] of TFootprintView;
   TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
   TBuildingCategoryNameTable = array[0..7] of string[255];
-  TGroupPositionRows = array[0..140, 0..5] of Word;
+  TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = array[0..94, 0..1] of Word;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
   TRoadPositionRows = MAP.TRoadPositionTable;
@@ -141,13 +141,13 @@ end;
 {$F-}
 procedure ReleaseGameDataTables;
 type
-  TBuildingPositionTable = array[0..672, 0..11] of Word;
+  TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = array[0..126] of string[255];
   TClosedFootprintTable = array[0..126] of TFootprintView;
   TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
   TBuildingCategoryNameTable = array[0..7] of string[255];
-  TGroupPositionRows = array[0..140, 0..5] of Word;
+  TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = array[0..94, 0..1] of Word;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
   TRoadPositionRows = MAP.TRoadPositionTable;
