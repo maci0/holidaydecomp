@@ -1180,8 +1180,8 @@ type
   TLinkedTilePriceNode = packed record
     UnusedPrefixByte: Byte;
     TileX, TileY: Integer;
-    Pad5: array[0..1] of Byte;
-    Kind, UnusedByteBeforeLink: Byte;
+    TicksRemaining: Word;
+    Kind, CategoryIndex: Byte;
     Next: PLinkedTilePriceNode;
   end;
 var
@@ -2662,7 +2662,7 @@ type
   TTimedPlacementView=packed record
     Pad0:Byte;
     X,Y,TicksRemaining:Integer;
-    Kind,Code:Byte;
+    Kind,CategoryIndex:Byte;
     Next:PTimedPlacementView;
   end;
   TTimedPlacementPointerView=packed record
