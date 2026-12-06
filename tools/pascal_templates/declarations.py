@@ -155,13 +155,19 @@ var
     Prefix: array[0..69] of Byte;
     Modes: array[0..11] of Integer;
   end;
+  TBuildMenuBitmaps = packed record
+    GrassBackground, SandBackground: TObject;
+    FirstLayoutBackground, SecondLayoutBackground: TObject;
+    PressedButton, RotationButton, PressedRotationButton: TObject;
+    PressedScrollUp, PressedScrollDown: TObject;
+  end;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
     Pad000: array[0..379] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: PBuildMenuChoices;
-    MenuBitmaps: array[0..8] of TObject;
+    MenuBitmaps: TBuildMenuBitmaps;
     BuildMode: Byte;
     MainMenuItem: Byte;
     SelectedChoice: TBuildMenuModeWords;

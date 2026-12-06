@@ -3194,24 +3194,24 @@ end;""",
   TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   RedrawMainMap(@MAP.MainScreenFormPtr^);""",
-    ('TBaumenue', 'FormCreate'): r"""  PBuildMenuHit(Self)^.MenuBitmaps[0] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[1] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[2] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[3] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[4] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[5] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[6] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[7] := Graphics.TBitmap.Create;
-  PBuildMenuHit(Self)^.MenuBitmaps[8] := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[0]).LoadFromFile(Path + 'backgras.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[1]).LoadFromFile(Path + 'backsand.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[2]).LoadFromFile(Path + 'bauwin1.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[3]).LoadFromFile(Path + 'bauwin2.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[4]).LoadFromFile(Path + 'bmbutpre.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[7]).LoadFromFile(Path + 'bmuppres.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[8]).LoadFromFile(Path + 'bmdownpr.BMP');""",
+    ('TBaumenue', 'FormCreate'): r"""  PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.SandBackground := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedButton := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.RotationButton := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground).LoadFromFile(Path + 'backgras.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SandBackground).LoadFromFile(Path + 'backsand.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground).LoadFromFile(Path + 'bauwin1.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground).LoadFromFile(Path + 'bauwin2.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedButton).LoadFromFile(Path + 'bmbutpre.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.RotationButton).LoadFromFile(Path + 'bmdrehbu.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton).LoadFromFile(Path + 'bmdrbupr.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp).LoadFromFile(Path + 'bmuppres.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown).LoadFromFile(Path + 'bmdownpr.BMP');""",
     ('TBaumenue', 'BaumenuebildMouseDown'): r"""  if Button = mbLeft then
   begin
     if HitTestBuildMenuControl(X, Y, 1, PBuildMenuHit(Self)^) then
@@ -3459,15 +3459,15 @@ end;""",
   end;
   State.DraggingVerticalThumb := 0;
   StopOverviewVerticalScroll(@POverviewWindowView(Self)^);""",
-    ('TBaumenue', 'FormDestroy'): r"""  PBuildMenuHit(Self)^.MenuBitmaps[0].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[1].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[2].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[3].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[4].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[5].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[6].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[7].Free;
-  PBuildMenuHit(Self)^.MenuBitmaps[8].Free;""",
+    ('TBaumenue', 'FormDestroy'): r"""  PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.SandBackground.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedButton.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.RotationButton.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp.Free;
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown.Free;""",
     ('TBaumenue', 'BaumenuebildMouseMove'): r"""  if PBuildMenuHit(Self)^.PressedControl = 2 then
     if ssLeft in Shift then begin
       WinProcs.GetCursorPos(CursorPos);

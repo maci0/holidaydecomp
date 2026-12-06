@@ -4908,9 +4908,9 @@ var
   Bank: PBuildPreviewBackgroundRules absolute MAP.BuildingAttributesPtr;
 begin
   if Bank^[Selected].TerrainPlacementRule = 0 then
-    Src := Graphics.TBitmap(Obj.MenuBitmaps[1]).Canvas.Handle
+    Src := Graphics.TBitmap(Obj.MenuBitmaps.SandBackground).Canvas.Handle
   else
-    Src := Graphics.TBitmap(Obj.MenuBitmaps[0]).Canvas.Handle;
+    Src := Graphics.TBitmap(Obj.MenuBitmaps.GrassBackground).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Left,
@@ -4928,8 +4928,8 @@ var
   Src, Dest: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Graphics.TBitmap(Obj.MenuBitmaps[2]).Canvas.Handle;
-    2: Src := Graphics.TBitmap(Obj.MenuBitmaps[3]).Canvas.Handle;
+    1: Src := Graphics.TBitmap(Obj.MenuBitmaps.FirstLayoutBackground).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.MenuBitmaps.SecondLayoutBackground).Canvas.Handle;
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
@@ -4948,7 +4948,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[5]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.RotationButton).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
@@ -4966,8 +4966,8 @@ var
   Src, Dest: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Graphics.TBitmap(Obj.MenuBitmaps[2]).Canvas.Handle;
-    2: Src := Graphics.TBitmap(Obj.MenuBitmaps[3]).Canvas.Handle;
+    1: Src := Graphics.TBitmap(Obj.MenuBitmaps.FirstLayoutBackground).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.MenuBitmaps.SecondLayoutBackground).Canvas.Handle;
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
@@ -5183,7 +5183,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[6]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedRotationButton).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
@@ -5200,7 +5200,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[4]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedButton).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
@@ -5218,7 +5218,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[4]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedButton).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
@@ -5236,7 +5236,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[7]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedScrollUp).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
@@ -5261,7 +5261,7 @@ end;""",
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps[8]).Canvas.Handle;
+  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedScrollDown).Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
