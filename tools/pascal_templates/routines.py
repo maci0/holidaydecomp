@@ -21321,7 +21321,7 @@ begin
     for ActorIndex := 1 to 8 do
     begin
       D[ActorIndex] := 50;
-      C[ActorIndex] := 50;
+      Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
       B[ActorIndex] := 50;
       A[ActorIndex] := 50;
@@ -21983,7 +21983,6 @@ type
  TBuildingCapacityView=packed record Pad:array[0..5]of Byte;Capacity:SmallInt;Rest:array[0..11]of Byte;end;
  TBuildingCapacityTable=array[0..0]of TBuildingCapacityView;
  PBuildingCapacityTable=^TBuildingCapacityTable;
- TState=packed record Pad:array[0..47]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..87]of Byte;Values:DataVal.TByteSet;end;
 var
@@ -22003,7 +22002,8 @@ begin
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
   else if Kind in KindFlags.Values then
-   PState(MAP.ActorStatusPtr)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.ActorStatusPtr)^.C[Owner]+30)));
+   PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]:=
+    Byte(GFX.MinInt32(100,LongInt(PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
  end;
  SCHLUSS.RemovePlacementNode(P);
 end;""",

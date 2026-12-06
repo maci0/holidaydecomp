@@ -5306,7 +5306,7 @@ type
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
     A: array[1..8] of LongInt;
-    B, C, D: array[1..8] of Byte;
+    B, Ratings, D: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     ActorDisabled: array[1..8] of Boolean;
   end;
