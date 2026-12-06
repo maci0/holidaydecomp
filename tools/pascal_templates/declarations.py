@@ -1742,7 +1742,7 @@ type
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationFrameRangeSpan = packed record
     Prefix: array[0..31] of Byte;
-    Rows: array[0..15] of TAnimationFrameRange;
+    Ranges: array[0..15] of TAnimationFrameRange;
   end;
 const
   VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);

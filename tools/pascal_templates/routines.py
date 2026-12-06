@@ -23458,7 +23458,7 @@ var
   Maps: TAnimationLookupSpan absolute DataVal.Data3200;
   SpawnLookup: TSpawnLookupView absolute DataVal.Data3A00;
   Vehicles: TSpawnVehicles absolute DataVal.Data3200;
-  Counts: TAnimationFrameRangeSpan absolute DataVal.Data3600;
+  FrameRanges: TAnimationFrameRangeSpan absolute DataVal.Data3600;
   Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
   ControlData: TAnimationControlView absolute DataVal.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
@@ -24784,7 +24784,7 @@ begin
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector := Word(Random(8));
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 20;
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue :=
-            Counts.Rows[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector].InitialFrame;
+            FrameRanges.Ranges[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector].InitialFrame;
           PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 408;
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificTailWord := 0;
           PSignedActorSlots(Slots)^[PairedActorIndex].Kind := Byte(Kind + 1);
@@ -26411,7 +26411,7 @@ var
   EntryIndex: Integer;
   AnimationFile: Text;
   DataLine: string;
-  CoordinateFrameCounts: TAnimationFrameRangeSpan absolute DataVal.Data3600;
+  CoordinateFrameRanges: TAnimationFrameRangeSpan absolute DataVal.Data3600;
   TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
@@ -26464,7 +26464,7 @@ begin
   Assign(AnimationFile, DataDirectory + 'animdat3.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 15 do
-    for EntryIndex := 0 to CoordinateFrameCounts.Rows[RowIndex].LastFrame do
+    for EntryIndex := 0 to CoordinateFrameRanges.Ranges[RowIndex].LastFrame do
     begin
       if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,

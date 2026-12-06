@@ -87,7 +87,7 @@ type
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationFrameRangeSpan = packed record
     Prefix: array[0..31] of Byte;
-    Rows: array[0..15] of TAnimationFrameRange;
+    Ranges: array[0..15] of TAnimationFrameRange;
   end;
 const
   VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);
@@ -258,7 +258,7 @@ var
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
-  Counts: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
+  FrameRanges: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
   Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
@@ -1710,7 +1710,7 @@ SOUND.PlaySoundEffect
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector := Word(Random(8));
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 20;
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue :=
-            Counts.Rows[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector].InitialFrame;
+            FrameRanges.Ranges[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector].InitialFrame;
           PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 408;
           PSignedActorSlots(Slots)^[ActorIndex].KindSpecificTailWord := 0;
           PSignedActorSlots(Slots)^[PairedActorIndex].Kind := Byte(Kind + 1);
@@ -3384,7 +3384,7 @@ var
   EntryIndex: Integer;
   AnimationFile: Text;
   DataLine: string;
-  CoordinateFrameCounts: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
+  CoordinateFrameRanges: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
   TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
@@ -3437,7 +3437,7 @@ begin
   Assign(AnimationFile, DataDirectory + 'animdat3.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 15 do
-    for EntryIndex := 0 to CoordinateFrameCounts.Rows[RowIndex].LastFrame do
+    for EntryIndex := 0 to CoordinateFrameRanges.Ranges[RowIndex].LastFrame do
     begin
       if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,
