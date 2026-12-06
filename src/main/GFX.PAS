@@ -125,7 +125,9 @@ type
   TPlacementCountdownRules = array[0..0] of TPlacementCountdownRule;
   PPlacementCountdownRules = ^TPlacementCountdownRules;
   TPlacementTileRuleView = packed record
-    Pad0: array[0..13] of Byte;
+    Pad0: array[0..7] of Byte;
+    BaseScoreLowByte, BaseScoreHighByte: Byte;
+    PadA: array[0..3] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;
