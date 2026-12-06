@@ -5315,6 +5315,13 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
   PBuildingBasePrices = ^TBuildingBasePrices;
+  TOriginActorAllocationView = packed record
+    Pad0: array[0..2]of Byte;
+    case Byte of
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
+      1: (PackedOrigin: LongInt);
+  end;
+  POriginActorAllocationView = ^TOriginActorAllocationView;
   TAccountingStateHeaderView = packed record
     Pad: array[0..1]of Byte;
     Tick: LongInt;

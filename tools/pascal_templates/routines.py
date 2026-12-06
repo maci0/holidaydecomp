@@ -1512,14 +1512,6 @@ end;
         (
             "procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);",
             r"""procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
-type
-  TOriginActorAllocationView = packed record
-    Pad0: array[0..2]of Byte;
-    case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
-      1: (PackedOrigin: LongInt);
-  end;
-  POriginActorAllocationView = ^TOriginActorAllocationView;
 var
   X, Y, ActiveActorCount: Integer;
   Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
@@ -1545,14 +1537,6 @@ end;""",
         (
             "procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);",
             r"""procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
-type
-  TOriginActorAllocationView = packed record
-    Pad0: array[0..2]of Byte;
-    case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
-      1: (PackedOrigin: LongInt);
-  end;
-  POriginActorAllocationView = ^TOriginActorAllocationView;
 var
   X, Y, ActiveActorCount: Integer;
   Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
