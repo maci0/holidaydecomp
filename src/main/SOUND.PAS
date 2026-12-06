@@ -875,13 +875,13 @@ end;
 { ADDRESS: MAIN 0x00141d5e }
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 type
-  TPlacementAmount = packed record
+  TSabotageCostView = packed record
     Pad0: array[0..545] of Byte;
-    Amount: LongInt;
+    Cost: LongInt;
     Tail: array[0..11] of Byte;
   end;
-  TPlacementAmounts = array[0..0] of TPlacementAmount;
-  PPlacementAmounts = ^TPlacementAmounts;
+  TSabotageCostViews = array[0..0] of TSabotageCostView;
+  PSabotageCostViews = ^TSabotageCostViews;
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
@@ -890,13 +890,13 @@ var
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   Coord: LongInt absolute X;
 begin
-  WORLDOBJ.AdjustActorBalance(-PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount, Actor);
+  WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(106, -PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount,
+    GELDMENU.AddFinanceAccountValue(106, -PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost,
       @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(XY, PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount);
+    ANIM.SpawnFloatingValueIndicator(XY, PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost);
   end;
   if Random(100) < 30 then
   begin
@@ -934,13 +934,13 @@ end;
 { ADDRESS: MAIN 0x00141f65 }
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
-  TPlacementRequestCost = packed record
+  TSabotageActionView = packed record
     Pad0: array[0..545] of Byte;
-    Amount: LongInt;
+    Cost: LongInt;
     Allowed: array[0..5] of Word;
   end;
-  TPlacementRequestCosts = array[0..0] of TPlacementRequestCost;
-  PPlacementRequestCosts = ^TPlacementRequestCosts;
+  TSabotageActionViews = array[0..0] of TSabotageActionView;
+  PSabotageActionViews = ^TSabotageActionViews;
   TBuildingClassRule = packed record
     Pad0: array[0..9] of Byte;
     ClassID: Word;
@@ -957,7 +957,7 @@ begin
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
-    (PPlacementRequestCosts(SabotageActionsPtr)^[Kind].Amount > WORLDOBJ.GetActorBalance(Actor)) then
+    (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(14)
   else
     case Kind of
@@ -967,7 +967,7 @@ begin
           I := 0;
           while I <= 5 do
           begin
-            if StructureTileKindMap^[X, Y] = PPlacementRequestCosts(SabotageActionsPtr)^[Kind].Allowed[I] then
+            if StructureTileKindMap^[X, Y] = PSabotageActionViews(SabotageActionsPtr)^[Kind].Allowed[I] then
             begin
               I := 5;
               GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
