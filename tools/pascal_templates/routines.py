@@ -880,12 +880,12 @@ function HasNineScenario11Objects(Actor: Byte): Boolean;
 type
   PScenario11ObjectNode = ^TScenario11ObjectNode;
   TScenario11ObjectNode = packed record
-    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     X, Y: Integer;
-    UnusedByteBeforeLink: Byte;
+    FallbackMultiplier: Byte;
     Next: PScenario11ObjectNode;
     Pad0C: array[12..20] of Byte;
-    CapacityPercent: Byte;
+    AllocatedPercent: Byte;
   end;
 var
   Count: Integer;
@@ -898,7 +898,7 @@ begin
   begin
     with Cursor^ do
       if (Kind in DataVal.ScenarioKindSets.Scenario11Objects) and
-         (CapacityPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
+         (AllocatedPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
         Inc(Count);
     Cursor := Cursor^.Next;
   end;
@@ -909,12 +909,12 @@ function AllRegionsMeetScenario13Threshold: Boolean;
 type
   PValueNode = ^TValueNode;
   TValueNode = packed record
-    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     X, Y: Integer;
-    UnusedByteBeforeLink: Byte;
+    FallbackMultiplier: Byte;
     Next: PValueNode;
     Pad0C: array[12..15] of Byte;
-    ContributionCount: Integer;
+    ClassZeroCount: Integer;
   end;
   PRegionNode = ^TRegionNode;
   TRegionNode = packed record
@@ -942,7 +942,7 @@ begin
       if TileOwnerIdMap^[X, Y] = 1 then
       begin
         RegionId := GFX.GetRegionIdAtCell(X, Y);
-        Totals[RegionId] := LongInt(ContributionCount) + Totals[RegionId];
+        Totals[RegionId] := LongInt(ClassZeroCount) + Totals[RegionId];
       end;
     ValueCursor := ValueCursor^.Next;
   end;
