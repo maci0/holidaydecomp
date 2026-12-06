@@ -111,11 +111,11 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 type
   PKind109ValueNode = ^TKind109ValueNode;
   TKind109ValueNode = packed record
-    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    UnusedByteBeforeLink: Byte;
+    FallbackMultiplier: Byte;
     Next: PKind109ValueNode;
-    SummedValue: LongInt;
+    AllocatedCount: LongInt;
     UnusedWord: Integer;
     UnusedLongInt: LongInt;
   end;
@@ -130,7 +130,7 @@ begin
   begin
     with Cursor^ do
       if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
-        Total := Total + SummedValue;
+        Total := Total + AllocatedCount;
     Cursor := Cursor^.Next;
   end;
   SumActorKind109Value := Total;
@@ -667,7 +667,7 @@ function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
   PLinkedBuildingValueNode = ^TLinkedBuildingValueNode;
   TLinkedBuildingValueNode = packed record
-    Kind, PositiveDivisorMultiplier, UnusedByteBeforeTileX: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
     FallbackMultiplier: Byte;
     Next: PLinkedBuildingValueNode;
