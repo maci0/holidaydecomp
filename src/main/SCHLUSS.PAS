@@ -904,7 +904,7 @@ begin
     if DATEN.EndingFinanceColorState[0] <> 0 then
       TicksRemaining := 1
     else
-      TicksRemaining := Word(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
+      TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
     Next := Head;

@@ -1330,7 +1330,7 @@ begin
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
       Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(TicksRemaining)) div
-    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
+    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin

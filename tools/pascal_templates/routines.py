@@ -3844,9 +3844,9 @@ begin
   with PConstructionItemView(ConstructionItem)^ do
   begin
   TicksRemaining:=GFX.MinInt32(LongInt(TicksRemaining),GFX.MaxInt32(LongInt(TicksRemaining-10),
-    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind]
+    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
       .InitialCountdown div 4)div 2))+
-    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
   begin
@@ -18804,7 +18804,7 @@ begin
     if DataVal.EndingFinanceColorState[0] <> 0 then
       TicksRemaining := 1
     else
-      TicksRemaining := Word(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
+      TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
     Next := Head;
@@ -21921,7 +21921,7 @@ begin
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
       Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(TicksRemaining)) div
-    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
+    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
@@ -31537,7 +31537,7 @@ begin
                 begin
                   Node := PPlacementCountdownView(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining + Word(GFX.PPlacementCountdownRules(BuildingAttributesPtr)^[Kind]
+                    TicksRemaining := TicksRemaining + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind]
             .InitialCountdown);
                 end
                 else Delay := 0;

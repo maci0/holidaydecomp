@@ -1033,9 +1033,9 @@ begin
   with PConstructionItemView(ConstructionItem)^ do
   begin
   TicksRemaining:=GFX.MinInt32(LongInt(TicksRemaining),GFX.MaxInt32(LongInt(TicksRemaining-10),
-    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind]
+    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
       .InitialCountdown div 4)div 2))+
-    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
   begin
