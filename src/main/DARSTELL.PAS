@@ -475,14 +475,14 @@ type
   PRenderOwnerRects=^TRenderOwnerRects;
   TRenderDamageRects=array[1..3,0..10]of TRenderRects;
   PRenderDamageRects=^TRenderDamageRects;
-  TRenderFixed=packed record
+  TGraphicPositionView=packed record
     Pad0:array[0..649]of Byte;
-    X,Y:Integer;
+    SourceX,SourceY:Integer;
   end;
-  PRenderFixed=^TRenderFixed;
+  PGraphicPositionView=^TGraphicPositionView;
   TRenderResourceRoots=packed record
     Pad0:array[0..1]of Byte;
-    Graphic:PRenderFixed;
+    Graphic:PGraphicPositionView;
     Group:PRenderGroundRects;
   end;
   TTerrainSprites=packed record
@@ -752,7 +752,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
         if R.DestY<=R.LimitY then
         begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),GroundAtlasDC,
-    Integer(R.Parity)*32+Roots.Graphic^.X,Roots.Graphic^.Y,SRCPAINT);
+    Integer(R.Parity)*32+Roots.Graphic^.SourceX,Roots.Graphic^.SourceY,SRCPAINT);
           Painted:=1;
         end;
       end;
