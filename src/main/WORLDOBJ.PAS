@@ -150,8 +150,6 @@ type
       Gap:array[0..8]of Byte;SpawnThreshold:Byte;Rest:array[0..4]of Byte);
    1:(XY:LongInt);
  end;
- TShape=packed record Opaque:array[0..5]of Byte;Capacity:SmallInt;Rest:array[0..11]of Byte;end;
- TShapes=array[0..0]of TShape;PShapes=^TShapes;
 const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
@@ -166,7 +164,7 @@ begin
   with First^ do
    if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod SpawnPhaseCount then
     if Random(ChancePercentRange)<(LongInt(Count)*ChancePercentRange) div
-    LongInt(PShapes(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
+    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
      EREIGN.SpawnActorsForTileKind(XY);
   First:=First^.Next;
  end;
@@ -660,13 +658,6 @@ type
     Opaque: array[0..27] of Byte;
     Players: PPlayers;
   end;
-  TTile = packed record
-    Opaque: array[0..5] of Byte;
-    Capacity: SmallInt;
-    Rest: array[0..11] of Byte;
-  end;
-  TTiles = array[0..0] of TTile;
-  PTiles = ^TTiles;
 var
   Storage: TStorage absolute MAP.EconomyModelStorage;
   Owner: Byte;
@@ -676,7 +667,7 @@ begin
   if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] :=
       Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] +
-      PTiles(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
+      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;
 {$F+}
 
