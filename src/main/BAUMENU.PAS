@@ -657,11 +657,6 @@ end;
 
 { ADDRESS: MAIN 0x000316c8 }
 procedure DrawSelectedBuildingDetails;
-type
-  TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
-  PBuildMenuPriceRows = ^TBuildMenuPriceRows;
-  TBuildMenuAttributes = GFX.TAllocatedPlacementRuleTable;
-  PBuildMenuAttributes = ^TBuildMenuAttributes;
 var
   Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
@@ -679,22 +674,22 @@ begin
       end;
   end;
   DrawBuildMenuControlText(11, 1, 10, MAP.PBuildingNameRows(MAP.BuildingLongNamesPtr)^[Selection], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
     MAP.BuildingPricesPtr)^[Selection]
     .BasePrice), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+  DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     Selection].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  MAP.PBuildingCategoryNameRows(MAP.BuildingCategoryNamesPtr)^[PBuildMenuAttributes(
+  MAP.PBuildingCategoryNameRows(MAP.BuildingCategoryNamesPtr)^[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[Selection]
     .Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
     MAP.BuildingPricesPtr)^[Selection]
     .MaintenanceCost), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
     MAP.BuildingPricesPtr)^[Selection]
     .RevenueRate), Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+  DrawBuildMenuControlText(23, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     Selection].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
@@ -923,14 +918,11 @@ end;
 
 { ADDRESS: MAIN 0x000323f8 }
 procedure AddBuildMenuChoice;
-type
-  TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
-  PBuildMenuKindBank = ^TBuildMenuKindBank;
 var
   Mode: Integer;
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
-  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   if Obj.ChoiceCounts^[Mode] < 20 then
   begin
     Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
@@ -963,16 +955,13 @@ end;
 
 { ADDRESS: MAIN 0x000326b9 }
 procedure RemoveBuildMenuChoice;
-type
-  TBuildMenuKindBank = GFX.TAllocatedPlacementRuleTable;
-  PBuildMenuKindBank = ^TBuildMenuKindBank;
 var
   Mode, Found, I: Integer;
   Obj: TBuildMenuHit absolute MenuState;
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
   Found := 255;
-  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for I := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = Obj.ChoiceVariants^[Mode, I, 0]) or
        (BuildingKind = Obj.ChoiceVariants^[Mode, I, 1]) or
