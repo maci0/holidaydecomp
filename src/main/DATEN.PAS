@@ -1050,9 +1050,6 @@ end;
 
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
-type
- TSessionValue=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
- TSessionValues=array[0..0]of TSessionValue;PSessionValues=^TSessionValues;
 var R:LongInt;
 begin
  if N<640 then R:=N+40
@@ -1062,11 +1059,11 @@ begin
  else if N<163840 then R:=N+10240
  else R:=GFX.MinInt32(1000000,N+40960);
  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-  9,10,11:R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value);
+  9,10,11:R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
  else
   if Kind in BasePriceCappedBuildingKinds then
-   R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value)
-  else R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value*3);
+   R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+  else R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
  end;
  StepPriceUp:=R;
 end;
