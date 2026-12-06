@@ -1363,6 +1363,8 @@ type
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
+  TUpperGroundRotations = array[0..3, 0..39] of Byte;
+  TLowerGroundRotations = array[0..3, 0..44] of Byte;
   PSlopeRotationRows = ^TSlopeRotationRows;""",
     13: r"""type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)

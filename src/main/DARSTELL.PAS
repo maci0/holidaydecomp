@@ -26,6 +26,8 @@ type
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
+  TUpperGroundRotations = array[0..3, 0..39] of Byte;
+  TLowerGroundRotations = array[0..3, 0..44] of Byte;
   PSlopeRotationRows = ^TSlopeRotationRows;
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
@@ -459,11 +461,11 @@ type
   TRenderBase=MAP.TGroundFrameEntry;
   TRenderBases=array[0..0]of TRenderBase;
   PRenderBases=^TRenderBases;
-  TRenderByteRows19=array[0..3,0..18]of Byte;
+  TRenderByteRows19=TSlopeRotationRows;
   PRenderByteRows19=^TRenderByteRows19;
-  TRenderByteRows40=array[0..3,0..39]of Byte;
+  TRenderByteRows40=TUpperGroundRotations;
   PRenderByteRows40=^TRenderByteRows40;
-  TRenderByteRows45=array[0..3,0..44]of Byte;
+  TRenderByteRows45=TLowerGroundRotations;
   PRenderByteRows45=^TRenderByteRows45;
   TRenderCoordinateRows20=MAP.TViewportColumnOffsets;
   PRenderCoordinateRows20=^TRenderCoordinateRows20;
@@ -959,8 +961,8 @@ procedure LoadRenderTablesFromFile;
 const
   LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;PUpperGroundRotationRows=^TUpperGroundRotationRows;
-  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;PLowerGroundRotationRows=^TLowerGroundRotationRows;
+  TUpperGroundRotationRows = TUpperGroundRotations;PUpperGroundRotationRows=^TUpperGroundRotationRows;
+  TLowerGroundRotationRows = TLowerGroundRotations;PLowerGroundRotationRows=^TLowerGroundRotationRows;
   TRowStepPairs = MAP.TViewportSteps;PRowStepPairs=^TRowStepPairs;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;PColumnOffsetRows=^TColumnOffsetRows;
   TRowOffsetRows = MAP.TViewportRowOffsets;PRowOffsetRows=^TRowOffsetRows;
@@ -1079,8 +1081,8 @@ procedure AllocateAndLoadRenderTables;
 const
   LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
-  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TUpperGroundRotationRows = TUpperGroundRotations;
+  TLowerGroundRotationRows = TLowerGroundRotations;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
@@ -1106,8 +1108,8 @@ procedure FreeRenderTables;
 const
   LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
-  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TUpperGroundRotationRows = TUpperGroundRotations;
+  TLowerGroundRotationRows = TLowerGroundRotations;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
@@ -1132,8 +1134,8 @@ procedure WriteRenderState(var StateFile:File);
 const
   LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
-  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TUpperGroundRotationRows = TUpperGroundRotations;
+  TLowerGroundRotationRows = TLowerGroundRotations;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
@@ -1179,8 +1181,8 @@ procedure ReadRenderState(var StateFile:File);
 const
   LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
-  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TUpperGroundRotationRows = TUpperGroundRotations;
+  TLowerGroundRotationRows = TLowerGroundRotations;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
