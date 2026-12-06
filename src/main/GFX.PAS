@@ -144,6 +144,16 @@ type
   TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
+const
+  FootprintRecordSizeCheck = 1 div Ord(SizeOf(TFootprintView) = 16);
+  BuildingPriceRecordSizeCheck = 1 div Ord(SizeOf(TBuildingPriceView) = 16);
+  PlacementRuleRecordSizeCheck = 1 div Ord(SizeOf(TPlacementTileRuleView) = 20);
+  AllocatedFootprintSizeCheck = 1 div Ord(SizeOf(TAllocatedFootprintTable) = 2032);
+  AllocatedBuildingPriceSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingPriceTable) = 2032);
+  AllocatedPlacementRuleSizeCheck = 1 div Ord(SizeOf(TAllocatedPlacementRuleTable) = 2540);
+  ByteIndexedPriceSizeCheck = 1 div Ord(SizeOf(TByteIndexedBuildingPrices) = 4096);
+  ByteIndexedPlacementSizeCheck = 1 div Ord(SizeOf(TByteIndexedPlacementRules) = 5120);
+type
   { The native object has eight data bytes followed by its constructor VMT word. }
   TCalendarState = object
     MonthNames: PMonthNameTable;
