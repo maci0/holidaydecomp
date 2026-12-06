@@ -448,14 +448,7 @@ type
     LandHeight,LandKind,Tile,Kind,Phase:Byte;
     Damage,OwnerMarks:Pointer;
   end;
-  TRenderRects=packed record
-    Height:Integer;
-    Width2,SourceX,SourceY,MaskX,MaskY:Word;
-    Top:Integer;
-    HalfWidth:Word;
-    Overlay:Integer;
-    Roof,Ground,Reserved:Word;
-  end;
+  TRenderRects=GFX.TBuildingSpritePosition;
   TRenderRectsArray=array[0..0]of TRenderRects;
   PRenderRectsArray=^TRenderRectsArray;
   TRenderGroundRect=TGroundSpritePosition;

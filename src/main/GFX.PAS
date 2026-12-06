@@ -145,8 +145,12 @@ type
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record
-    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
-    OverlayIndex, Behind, GroundFlag, Occlusion: Integer;
+    Height: Integer;
+    case Byte of
+      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
+          OverlayIndex, Behind, GroundFlag, Occlusion: Integer);
+      1: (Width2, SourceX, SourceY, MaskX, MaskY: Word;
+          Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
   end;
 const
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
