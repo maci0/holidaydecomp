@@ -283,15 +283,6 @@ end;
 { ADDRESS: ENGLISH 0x000103fc }
 function AllRegionsMeetScenario13Threshold: Boolean;
 type
-  PValueNode = ^TValueNode;
-  TValueNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    X, Y: Integer;
-    Condition: Byte;
-    Next: PValueNode;
-    Pad0C: array[12..15] of Byte;
-    ClassZeroCount: Integer;
-  end;
   PRegionNode = ^TRegionNode;
   TRegionNode = packed record
     RegionId: Word;
@@ -305,8 +296,8 @@ var
   RegionId: Word;
   I: Integer;
   Passed: Boolean;
-  ValueHead: PValueNode absolute FirstRegionChildHeadOffset;
-  ValueCursor: PValueNode absolute FirstChildAccountingCursorOffset;
+  ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   RegionHead: PRegionNode absolute RegionHeadOffset;
   RegionCursor: PRegionNode absolute RegionAccountingCursorOffset;
 begin
@@ -315,9 +306,9 @@ begin
   while ValueCursor <> nil do
   begin
     with ValueCursor^ do
-      if TileOwnerIdMap^[X, Y] = 1 then
+      if TileOwnerIdMap^[TileX, TileY] = 1 then
       begin
-        RegionId := GFX.GetRegionIdAtCell(X, Y);
+        RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
         Totals[RegionId] := LongInt(ClassZeroCount) + Totals[RegionId];
       end;
     ValueCursor := ValueCursor^.Next;
@@ -1156,17 +1147,9 @@ end;
 
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateClassZeroNodeKind36Tiles;
-type
-  PClassZeroKind36WalkNode = ^TClassZeroKind36WalkNode;
-  TClassZeroKind36WalkNode = packed record
-    Pad0: array[0..7]of Byte;
-    Next: PClassZeroKind36WalkNode;
-    PadC: array[12..15]of Byte;
-    ClassZeroCount: Integer;
-  end;
 var
-  Head: PClassZeroKind36WalkNode absolute FirstRegionChildHeadOffset;
-  Cursor: PClassZeroKind36WalkNode absolute FirstChildAccountingCursorOffset;
+  Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
 begin
   Cursor := Head;
   while Cursor <> nil do
