@@ -1025,9 +1025,7 @@ procedure PayForConstructionSpeedup;
 type
  TConstructionItemView=packed record UnresolvedPrefixByte:Byte;Position:LongInt;TicksRemaining:SmallInt;Kind:Byte;end;
  PConstructionItemView=^TConstructionItemView;
- TConstructionCountdownRule=packed record InitialCountdown:SmallInt;Pad:array[0..17]of Byte;end;
- TConstructionCountdownRules=array[0..0]of TConstructionCountdownRule;
- PConstructionCountdownRules=^TConstructionCountdownRules;
+
 const SpeedupPrice = 5000;
 begin
  if WORLDOBJ.GetActorBalance(Actor)>=SpeedupPrice then
@@ -1035,9 +1033,9 @@ begin
   with PConstructionItemView(ConstructionItem)^ do
   begin
   TicksRemaining:=GFX.MinInt32(LongInt(TicksRemaining),GFX.MaxInt32(LongInt(TicksRemaining-10),
-    GFX.ClampNonNegative(LongInt((TicksRemaining-PConstructionCountdownRules(MAP.BuildingAttributesPtr)^[Kind]
+    GFX.ClampNonNegative(LongInt((TicksRemaining-GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind]
       .InitialCountdown div 4)div 2))+
-    LongInt(PConstructionCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
   WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
   if Actor=1 then
   begin

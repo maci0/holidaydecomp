@@ -891,12 +891,7 @@ type
     Kind, CategoryIndex: Byte;
     Next: PPlacement;
   end;
-  TPlacementCountdownRule = packed record
-    InitialCountdown: Word;
-    Opaque: array[0..17] of Byte;
-  end;
-  TPlacementCountdownRules = array[0..0] of TPlacementCountdownRule;
-  PPlacementCountdownRules = ^TPlacementCountdownRules;
+
 var
   Head: PPlacement absolute MAP.PlacementHeadOffset;
   Node: PPlacement;
@@ -909,7 +904,7 @@ begin
     if DATEN.EndingFinanceColorState[0] <> 0 then
       TicksRemaining := 1
     else
-      TicksRemaining := PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
+      TicksRemaining := Word(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
     Next := Head;
