@@ -3034,11 +3034,10 @@ end;""",
             r"""procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
  TAdvertisingCaptions = array[0..7] of String[20];
  TRenovationCaptions = array[0..5] of String[20];
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(TStatisticsMatrix));
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(TAdvertisingCaptions));
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(TRenovationCaptions));
  LoadEconomyModelData;
@@ -3068,11 +3067,10 @@ end;""",
             """procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
-  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
-  TAdvertisingCaptions = array[0..7] of String[20];
+   TAdvertisingCaptions = array[0..7] of String[20];
   TRenovationCaptions = array[0..5] of String[20];
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(TStatisticsMatrix));
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(TAdvertisingCaptions));
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(TRenovationCaptions));
 end;""",
@@ -3165,7 +3163,6 @@ end;""",
             r"""procedure WriteEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix=array[0..9,0..9]of SmallInt;
  TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
 begin
  {$I-}
@@ -3190,7 +3187,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
+ BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
@@ -3206,7 +3203,6 @@ end;""",
             r"""procedure ReadEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix=array[0..9,0..9]of SmallInt;
  TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
 begin
  {$I-}
@@ -3231,7 +3227,7 @@ begin
  BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
+ BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);

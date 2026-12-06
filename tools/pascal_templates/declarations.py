@@ -2840,6 +2840,7 @@ MEASURED_VARS: dict[int, str] = {
     RepairCostFactor, CompanyChargeMultiplier, AILoanStep: LongInt;
     LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
   end;
+  TEconomyStatisticsMatrix = array[0..9, 0..9] of SmallInt;
   TEconomyStatisticsView = packed record
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
     StatisticsMatrix: Pointer;
