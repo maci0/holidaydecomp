@@ -31027,13 +31027,7 @@ type
   end;
   TPlacementRules = array[0..255] of TPlacementRule;
   PPlacementRules = ^TPlacementRules;
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
-  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
-  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
+
 var
   Node: PClassifiedBuildingNodeView;
   I, J: Byte;
@@ -31145,13 +31139,7 @@ type
     Kind: Byte;
   end;
   PPlacementKindView = ^TPlacementKindView;
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
-  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
-  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
+
 var
   I, J: Byte;
   Coord: TPlacementLowHighWordPair absolute Position;

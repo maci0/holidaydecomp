@@ -103,6 +103,13 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
 
 
 type
+  TUnsignedFootprintRow = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Word;
+    PadA: array[0..5] of Byte;
+  end;
+  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
+  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
   TActorRatingView = packed record
     Pad0: array[0..46] of Byte;
     Ratings: array[0..8] of Byte;
@@ -170,13 +177,7 @@ type
   end;
   TPlacementRules = array[0..255] of TPlacementRule;
   PPlacementRules = ^TPlacementRules;
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
-  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
-  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
+
 var
   Node: PClassifiedBuildingNodeView;
   I, J: Byte;
@@ -283,13 +284,7 @@ type
     Kind: Byte;
   end;
   PPlacementKindView = ^TPlacementKindView;
-  TUnsignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Word;
-    PadA: array[0..5] of Byte;
-  end;
-  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
-  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
+
 var
   I, J: Byte;
   Coord: TPlacementLowHighWordPair absolute Position;
