@@ -1290,20 +1290,13 @@ end;""",
         (
             "procedure UpdateRegionCompositeScores(RegionState:Pointer);",
             r"""procedure UpdateRegionCompositeScores(RegionState:Pointer);
-type
-  PRegionScoredChildLink=^TRegionScoredChildLink;
-  TRegionScoredChildLink=packed record
-    Data:PAccountingCategoryNode;
-    Next:PRegionScoredChildLink;
-  end;
-
 var
   Temp:LongInt;
   LocalRows:array[0..2]of TAccountingBandRow;
   J:ShortInt;
   Numerator,Denominator:TAccountingBandRow;
   I:Integer;
-  Cursor:PRegionScoredChildLink absolute RegionScoreLinkCursorOffset;
+  Cursor:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursorOffset;
 begin
   if RegionState<>nil then
     with SCHLUSS.PRegionState(RegionState)^ do
@@ -1322,10 +1315,10 @@ begin
         Numerator.Bands[I]:=0;
         Denominator.Bands[I]:=0;
       end;
-      Cursor:=PRegionScoredChildLink(Second);
+      Cursor:=Second;
       while Cursor<>nil do
       begin
-        with Cursor^.Data^ do
+        with PAccountingCategoryNode(Cursor^.Data)^ do
           case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
                 Numerator.Bands[ValueBand]:=Numerator.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
@@ -1339,7 +1332,7 @@ begin
                 Denominator.Total:=Denominator.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
-        Cursor:=Cursor^.Next;
+        Cursor:=SCHLUSS.PRegionChildReference(Cursor^.Next);
       end;
       if Denominator.Total>0 then WeightedMeanPercent:=Numerator.Total div Denominator.Total
       else WeightedMeanPercent:=50;
