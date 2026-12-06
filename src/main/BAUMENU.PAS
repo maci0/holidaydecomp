@@ -1543,16 +1543,11 @@ type
   PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
-  TBuildMenuHeightOffsets = packed record
-    Prefix: array[0..7] of Byte;
-    Values: array[0..16] of Integer;
-  end;
 var
   Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
   WorldX, WorldY, Height, SlopeVariant, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
-  SlopeHeights: TBuildMenuHeightOffsets absolute DATEN.RenderOptionStorage;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
@@ -1585,7 +1580,7 @@ begin
       Height := 0;
       SlopeVariant := 16;
     end;
-    HeightPixels := 9 * Height + SlopeHeights.Values[SlopeVariant];
+    HeightPixels := 9 * Height + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
     Top := YOffset - HeightPixels;
     if Top > MouseY then
     begin
@@ -1605,7 +1600,7 @@ begin
         Height := 0;
         SlopeVariant := 16;
       end;
-      HeightPixels := 9 * Height + SlopeHeights.Values[SlopeVariant];
+      HeightPixels := 9 * Height + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
       Top := YOffset - HeightPixels;
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
