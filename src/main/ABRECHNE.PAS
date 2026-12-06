@@ -150,7 +150,7 @@ type
     Next: PActorValueNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
   end;
 var
   ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
@@ -180,7 +180,7 @@ type
     Next: PClassZeroCountNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
   end;
 var
   Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
@@ -192,7 +192,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (BuildingPrice > 320) then
+      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
         Total := LongInt(ClassZeroCount) + Total;
     Cursor := Cursor^.Next;
   end;

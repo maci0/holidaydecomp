@@ -25,7 +25,7 @@ procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(R,C:Byte);
 procedure RemoveCellFromRegion(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;var
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;var
   CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
@@ -728,7 +728,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;
  var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
@@ -741,7 +741,7 @@ type
     Next: PFirstRegionChildView;
     Pad: array[0..3] of Byte;
     ClassZeroCount: SmallInt;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
     FeeRatioScore: Byte;
     Rest: array[0..20] of Byte;
   end;
@@ -776,8 +776,8 @@ begin
     if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
      Multiplier:=FirstChild^.FallbackMultiplier;
-     TotalPrice:=FirstChild^.BuildingPrice*LongInt(FirstChild^.ClassZeroCount);
-     BuildingPrice:=FirstChild^.BuildingPrice;
+     TotalValue:=FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
+     UnitValue:=FirstChild^.Fee;
      CountOrPercent:=FirstChild^.ClassZeroCount;
      DistanceValue:=FirstChild^.DistanceLookupValue;
      FeeScore:=FirstChild^.FeeRatioScore;
@@ -793,8 +793,8 @@ begin
     if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
      Multiplier:=SecondChild^.FallbackMultiplier;
-     TotalPrice:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
-     BuildingPrice:=SecondChild^.BuildingPrice;
+     TotalValue:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
+     UnitValue:=SecondChild^.BuildingPrice;
      CountOrPercent:=SecondChild^.AllocatedPercent;
      DistanceValue:=SecondChild^.DistanceLookupValue;
      Found:=True;
@@ -803,7 +803,7 @@ begin
    end;
   end;
  end;
- if not Found then begin Multiplier:=0;TotalPrice:=0;end;
+ if not Found then begin Multiplier:=0;TotalValue:=0;end;
 end;
 
 { ADDRESS: MAIN 0x000f1995 }

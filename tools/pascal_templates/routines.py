@@ -765,7 +765,7 @@ type
     Next: PActorValueNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
   end;
 var
   ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
@@ -794,7 +794,7 @@ type
     Next: PClassZeroCountNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
   end;
 var
   Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
@@ -806,7 +806,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (BuildingPrice > 320) then
+      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
         Total := LongInt(ClassZeroCount) + Total;
     Cursor := Cursor^.Next;
   end;
@@ -10204,7 +10204,7 @@ type
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
     Mode: ShortInt;
     DistanceLookupValue, FallbackMultiplier: Byte;
-    TotalPrice, BuildingPrice: LongInt;
+    TotalValue, UnitValue: LongInt;
     CountOrPercent: Integer;
     FeeRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
@@ -10242,7 +10242,7 @@ begin
         if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.FallbackMultiplier,
-            View.TotalPrice, View.BuildingPrice, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
+            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else
@@ -21204,8 +21204,8 @@ end;""",
             "candidate: normalize coordinates, select the native dispatch class and find the matching coordinate node; retain uninitialized result on no match",
         ),
         (
-            "procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;var\n  CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);",
-            r"""procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;
+            "procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;var\n  CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);",
+            r"""procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;
  var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
@@ -21218,7 +21218,7 @@ type
     Next: PFirstRegionChildView;
     Pad: array[0..3] of Byte;
     ClassZeroCount: SmallInt;
-    BuildingPrice: LongInt;
+    Fee: LongInt;
     FeeRatioScore: Byte;
     Rest: array[0..20] of Byte;
   end;
@@ -21253,8 +21253,8 @@ begin
     if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
      Multiplier:=FirstChild^.FallbackMultiplier;
-     TotalPrice:=FirstChild^.BuildingPrice*LongInt(FirstChild^.ClassZeroCount);
-     BuildingPrice:=FirstChild^.BuildingPrice;
+     TotalValue:=FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
+     UnitValue:=FirstChild^.Fee;
      CountOrPercent:=FirstChild^.ClassZeroCount;
      DistanceValue:=FirstChild^.DistanceLookupValue;
      FeeScore:=FirstChild^.FeeRatioScore;
@@ -21270,8 +21270,8 @@ begin
     if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
      Multiplier:=SecondChild^.FallbackMultiplier;
-     TotalPrice:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
-     BuildingPrice:=SecondChild^.BuildingPrice;
+     TotalValue:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
+     UnitValue:=SecondChild^.BuildingPrice;
      CountOrPercent:=SecondChild^.AllocatedPercent;
      DistanceValue:=SecondChild^.DistanceLookupValue;
      Found:=True;
@@ -21280,7 +21280,7 @@ begin
    end;
   end;
  end;
- if not Found then begin Multiplier:=0;TotalPrice:=0;end;
+ if not Found then begin Multiplier:=0;TotalValue:=0;end;
 end;""",
             "candidate: normalize the tile origin, select the native 44/27-byte list, return signed totals and byte state through verified far-reference outputs; preserve untouched outputs when absent",
         ),

@@ -692,7 +692,7 @@ type
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
     Mode: ShortInt;
     DistanceLookupValue, FallbackMultiplier: Byte;
-    TotalPrice, BuildingPrice: LongInt;
+    TotalValue, UnitValue: LongInt;
     CountOrPercent: Integer;
     FeeRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
@@ -730,7 +730,7 @@ begin
         if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.FallbackMultiplier,
-            View.TotalPrice, View.BuildingPrice, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
+            View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.FeeRatioScore);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else
