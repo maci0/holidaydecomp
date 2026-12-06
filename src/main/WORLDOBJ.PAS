@@ -1239,8 +1239,6 @@ type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  TWords=packed record Lo,Hi:Word;end;
- TMeta=packed record Count:SmallInt;Rest:array[0..17]of Byte;end;
- TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TNode=packed record
   UnreadPrefixByte:Byte;
   case Byte of
@@ -1332,7 +1330,7 @@ begin
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
       Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(TicksRemaining)) div
-    LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].Count);
+    LongInt(GFX.PPlacementCountdownRules(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
