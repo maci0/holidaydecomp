@@ -21467,10 +21467,7 @@ end;""",
             "procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);",
             r"""procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
-  TTileVariantCountView = packed record
-    Count: Word;
-    Opaque: array[0..13] of Byte;
-  end;
+  TTileVariantCountView = GFX.TFootprintView;
   TTileVariantCounts = array[0..126] of TTileVariantCountView;
   PTileVariantCounts = ^TTileVariantCounts;
 var
@@ -21489,7 +21486,7 @@ begin
       MAP.StructureTileKindMap^[R, C] := 31;
       GFX.ApplyTileCoarseMapEffect(R, C, 31, 0);
       MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
-        31].Count);
+        31].VariantCount);
       MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
   DARSTELL.RedrawMapRect(Y, X,
