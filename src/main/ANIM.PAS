@@ -31,12 +31,13 @@ type
   PAnimationMapWindowView = ^TAnimationMapWindowView;
   TSignedActorSlotView = packed record
     TileX, TileY: SmallInt;
-    PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificState: Word;
-    KindSpecificValue: LongInt;
-    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
+    PixelOffsetX, PixelOffsetY, KindSpecificSelector: Word;
+    case Boolean of
+      False: (SpriteIndex: Word; ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
+        UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+        KindSpecificState: Word; KindSpecificValue: LongInt;
+        KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
+      True: (SignedSpriteIndex: Integer);
   end;
   TSignedActorSlots = array[0..0] of TSignedActorSlotView;
   PSignedActorSlots = ^TSignedActorSlots;  { Non-owning signed-coordinate view of MAP.Slots. }

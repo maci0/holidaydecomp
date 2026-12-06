@@ -591,19 +591,6 @@ end;
 
 { ADDRESS: MAIN 0x0012155b }
 procedure RenderConstructionPreview;
-type
-  TPreviewActorView = packed record
-    TileX, TileY: Integer;
-    PixelOffsetX, PixelOffsetY, KindSpecificSelector: Word;
-    SpriteIndex: Integer;
-    Pad: array[0..7] of Byte;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificState: Word;
-    KindSpecificValue: LongInt;
-    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
-  end;
-  TPreviewActorViews = array[0..0] of TPreviewActorView;
-  PPreviewActorViews = ^TPreviewActorViews;
 var
   ActorIndex: Integer;
 label AfterLoop;
@@ -612,16 +599,16 @@ begin
     6, 7:
     begin
       case ActiveMapToolMode of
-        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
-        7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
+        6: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 16;
+        7: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 8;
       end;
-      ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
-        (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-      ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
-        (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
-      ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
-      ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
-      PPreviewActorViews(Slots)^[0].Visible := 1;
+      ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+        (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+      ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+        (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
+      ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
+      ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
+      ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
       DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
     8..21:
@@ -630,38 +617,38 @@ begin
         goto AfterLoop;
       for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
       begin
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[ActorIndex].TileX;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[ActorIndex].TileY;
-        PPreviewActorViews(Slots)^[ActorIndex].Visible := 1;
+        ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
+          (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) +
+          (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX;
+        ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY;
+        ANIM.PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
         DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
       end;
     AfterLoop:
       if ActiveMapToolMode = 8 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
-        PPreviewActorViews(Slots)^[0].Visible := 1;
+        ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 60;
+        ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+          (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+          (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
+        ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
+        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = 21 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 68;
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
-        PPreviewActorViews(Slots)^[0].Visible := 1;
+        ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 68;
+        ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+          (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+          (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
+        ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
+        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
     end;
