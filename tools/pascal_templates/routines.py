@@ -27672,7 +27672,7 @@ type
   TMapToolPreviewSlot = packed record
     TileX, TileY: Integer;
     PixelOffsetX, PixelOffsetY: Word;
-    PAB: array[0..1] of Byte;
+    KindSpecificSelector: Word;
     SpriteIndex: Word;
     OpaqueBeforeFlags: array[0..7] of Byte;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
