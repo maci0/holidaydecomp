@@ -2313,6 +2313,9 @@ type
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
   PByteValue = ^Byte;
+  TViewportColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
+  TViewportRowOffsets = array[0..3, 0..1, 0..26] of Integer;
+  TViewportSteps = array[0..3, 0..1] of Integer;
   TGroundFrameEntries = array[0..63] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;

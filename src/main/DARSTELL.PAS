@@ -465,11 +465,11 @@ type
   PRenderByteRows40=^TRenderByteRows40;
   TRenderByteRows45=array[0..3,0..44]of Byte;
   PRenderByteRows45=^TRenderByteRows45;
-  TRenderCoordinateRows20=array[0..3,0..1,0..19]of Integer;
+  TRenderCoordinateRows20=MAP.TViewportColumnOffsets;
   PRenderCoordinateRows20=^TRenderCoordinateRows20;
-  TRenderCoordinateRows27=array[0..3,0..1,0..26]of Integer;
+  TRenderCoordinateRows27=MAP.TViewportRowOffsets;
   PRenderCoordinateRows27=^TRenderCoordinateRows27;
-  TRenderSteps=array[0..3,0..1]of Integer;
+  TRenderSteps=MAP.TViewportSteps;
   PRenderSteps=^TRenderSteps;
   TRenderOwnerRects=array[1..3,1..8]of TRenderRects;
   PRenderOwnerRects=^TRenderOwnerRects;
