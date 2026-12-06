@@ -1291,7 +1291,12 @@ type
   TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
+  TBuildingSpritePosition = packed record
+    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
+    Opaque10, Behind, Opaque14, Occlusion: Integer;
+  end;
 const
+  BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
   FootprintRecordSizeCheck = 1 div Ord(SizeOf(TFootprintView) = 16);
   BuildingPriceRecordSizeCheck = 1 div Ord(SizeOf(TBuildingPriceView) = 16);
   PlacementRuleRecordSizeCheck = 1 div Ord(SizeOf(TPlacementTileRuleView) = 20);

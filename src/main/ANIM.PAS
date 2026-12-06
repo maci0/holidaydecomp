@@ -2107,10 +2107,7 @@ type
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
   TTerrainSpriteTables = packed record Road, River: PRenderSprites; end;
-  TRenderPattern = packed record
-    Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;
-    Opaque10, Behind, Opaque14, Occlusion: Integer;
-  end;
+  TRenderPattern = GFX.TBuildingSpritePosition;
   TRenderPatterns = array[0..0] of TRenderPattern;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
@@ -2381,12 +2378,12 @@ begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
                 Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
-                Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
-                Draw.SourceY := Patterns^[Draw.Pattern].SourceY;
-                Draw.MaskX := Patterns^[Draw.Pattern].MaskX;
-                Draw.MaskY := Patterns^[Draw.Pattern].MaskY;
+                Draw.SourceX := Patterns^[Draw.Pattern].AndX;
+                Draw.SourceY := Patterns^[Draw.Pattern].AndY;
+                Draw.MaskX := Patterns^[Draw.Pattern].XorX;
+                Draw.MaskY := Patterns^[Draw.Pattern].XorY;
                 Draw.Width := Patterns^[Draw.Pattern].Width;
-                Draw.OffsetX := Patterns^[Draw.Pattern].OffsetX;
+                Draw.OffsetX := Patterns^[Draw.Pattern].ShiftX;
                 case DATEN.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
@@ -2415,7 +2412,7 @@ begin
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
                 end;
-                Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].HeightBias;
+                Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].Lift;
                 Draw.Top := Draw.BaseY - Draw.Elevation - 25;
                 if (Draw.ClipHeight + Draw.ClipY > Draw.Top)
                     and (Draw.ClipX + Draw.ClipWidth > Draw.Left)

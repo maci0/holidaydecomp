@@ -474,10 +474,7 @@ end;
 { ADDRESS: MAIN 0x00030e4d }
 procedure DrawBuildingPreview;
 type
-  TBuildPreviewFrameView = packed record
-    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
-    Pad10: array[0..7] of Byte;
-  end;
+  TBuildPreviewFrameView = GFX.TBuildingSpritePosition;
   TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
   PBuildPreviewFrames = ^TBuildPreviewFrames;
   TBuildPreviewDefinitionView = packed record
