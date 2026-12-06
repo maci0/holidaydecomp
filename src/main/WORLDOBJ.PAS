@@ -871,10 +871,10 @@ function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 type
   PPlacementView = ^TPlacementView;
   TPlacementView = packed record
-    Unknown00: Byte;
+    UnreadPrefixByte: Byte;
     X, Y: SmallInt;
-    Unknown05: Word;
-    Kind, Unknown08: Byte;
+    TicksRemaining: Word;
+    Kind, PlacementDataByte: Byte;
     Next: PPlacementView;
   end;
 var

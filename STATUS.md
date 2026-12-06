@@ -22,18 +22,7 @@ Historical probes carry no verified function verdicts.
 
 ## Current build measurement
 
-Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
-
-**672,992/672,992 bytes (100.00%)** overlap in exact 16-byte windows.
-Same-offset bytes: 672,992/672,992. Rebuild size: 672,992 bytes. Complete-file equality: **yes**.
-
-Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
-
-## English packaged image
-
-Same-offset bytes: 689,392/689,392. Complete-file equality: **yes**.
-
-SHA-256: `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
+No build measurement for these sources. Build locally, then run `make status-measure`.
 
 Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.
 
