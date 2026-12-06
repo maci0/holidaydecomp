@@ -4748,8 +4748,6 @@ end;""",
             r"""procedure LoadBuildMenuCaptionsAndBounds;
 type
   TBuildMenuGameDirectoryPath = string[144];
-  TBuildMenuHitWords = array[1..2, 0..31, 0..3] of Integer;
-  PBuildMenuHitWords = ^TBuildMenuHitWords;
 var
   Mode: Byte;
   I, J: Integer;
@@ -4797,7 +4795,7 @@ begin
       if not Eof(F) then ReadLn(F, Line) else Halt(0);
       for Field := 0 to 3 do
       begin
-        PBuildMenuHitWords(Obj.ControlBounds)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));
+        Obj.ControlBounds^[I, Hit].Coordinates[Field] := StrToInt(Copy(Line, 1, 5));
         Delete(Line, 1, 5);
       end;
     end;

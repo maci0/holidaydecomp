@@ -135,7 +135,9 @@ var
     3: r"""type
   { Native building modes use indices 9 through 20. }
   TBuildMenuHitCell = packed record
-    Left, Top, Right, Bottom: Integer;
+    case Byte of
+      0: (Left, Top, Right, Bottom: Integer);
+      1: (Coordinates: array[0..3] of Integer);
   end;
   TBuildMenuHitTable = array[1..2, 0..31] of TBuildMenuHitCell;
   PBuildMenuHitTable = ^TBuildMenuHitTable;
