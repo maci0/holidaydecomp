@@ -55,7 +55,7 @@ type
     Averages: array[1..8] of LongInt;
     Smoothed, Ratings, D: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
+    BankruptcyEventIssued: array[1..8] of Boolean;
   end;
 
 { ADDRESS: MAIN 0x000f0002 }
@@ -445,7 +445,8 @@ begin
       Averages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
-      ActorDisabled[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
+      { Inactive actor slots start with the bankruptcy event marked as issued. }
+      BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
     Kinds[1] := 0;
   end;

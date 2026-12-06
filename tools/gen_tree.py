@@ -5308,7 +5308,7 @@ type
     Averages: array[1..8] of LongInt;
     Smoothed, Ratings, D: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    ActorDisabled: array[1..8] of Boolean;
+    BankruptcyEventIssued: array[1..8] of Boolean;
   end;
 """
     if name == "SOUND":

@@ -1959,7 +1959,7 @@ type
     Counts:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
     Pad38:array[0..7]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
-    Issued:array[1..8]of Byte;
+    BankruptcyEventIssued:array[1..8]of Byte;
   end;
   PAccountingPlayerStats=^TAccountingPlayerStats;
   TGlobalAccountingView = packed record
@@ -2744,11 +2744,11 @@ begin
     end;
     100:begin
       for G.I:=2 to Init.Owners do
-        if IsActorBankrupt(Byte(G.I)) and (PAccountingPlayerStats(ActorStatusPtr)^.Issued[G.I]=0) then
+        if IsActorBankrupt(Byte(G.I)) and (PAccountingPlayerStats(ActorStatusPtr)^.BankruptcyEventIssued[G.I]=0) then
         begin
           DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          PAccountingPlayerStats(ActorStatusPtr)^.Issued[G.I]:=1;
+          PAccountingPlayerStats(ActorStatusPtr)^.BankruptcyEventIssued[G.I]:=1;
         end;
       if (DataVal.ScenarioStateFlags[1]=0) and (DataVal.EndingFinanceColorState[0]=0) then
       begin
@@ -21333,7 +21333,8 @@ begin
       Averages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
-      ActorDisabled[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
+      { Inactive actor slots start with the bankruptcy event marked as issued. }
+      BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
     Kinds[1] := 0;
   end;
