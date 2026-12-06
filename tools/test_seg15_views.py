@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class Seg15ViewTest(unittest.TestCase):
     def test_player_eight_fits_the_existing_storage(self):
         text = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
+        implementation = text.split("\nimplementation\n", 1)[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
         backing = int(re.search(r"ActorLedgerAndWaveStorage: array\[0\.\.(\d+)\]", owner)[1]) + 1
         for name, address, view, field in (
@@ -19,8 +20,11 @@ class Seg15ViewTest(unittest.TestCase):
                 ("05A0", 0x6F6C, "TActorLoanChargeView", "Charges")):
             with self.subTest(name=name):
                 symbol = load_metadata(ROOT)["MAIN", 0xF0000 + int(name, 16)]["symbol"]
-                pattern = (rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;\ntype\s+"
-                           rf"{re.escape(view)} = packed record\s+"
+                routine = re.search(rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;(.*?)\nbegin\b",
+                                    implementation, re.DOTALL)
+                self.assertIsNotNone(routine)
+                self.assertRegex(routine[1], rf"\b{re.escape(view)} absolute MAP\.ActorLedgerAndWaveStorage")
+                pattern = (rf"{re.escape(view)} = packed record\s+"
                            r"Opaque: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
                            rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")
                 match = re.search(pattern, text)

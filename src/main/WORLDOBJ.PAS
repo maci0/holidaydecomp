@@ -49,6 +49,18 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
 {$ENDIF}
 
 type
+  TActorLoanBalanceView = packed record
+    Opaque: array[0..27] of Byte;
+    Balances: array[0..8] of LongInt;
+  end;
+  TActorLoanChargeView = packed record
+    Opaque: array[0..59] of Byte;
+    Charges: array[0..8] of LongInt;
+  end;
+  TLoanChargeParametersView = packed record
+    Opaque: array[0..15] of Byte;
+    LoanChargeFactor: LongInt;
+  end;
   PActorStatusTableView = ^TActorStatusTableView;
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
@@ -243,19 +255,6 @@ end;
 
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
@@ -268,19 +267,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
@@ -295,11 +281,6 @@ end;
 
 { ADDRESS: MAIN 0x000f057a }
 function GetActorLoanBalance(Actor: Byte): LongInt;
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -308,11 +289,6 @@ end;
 
 { ADDRESS: MAIN 0x000f05a0 }
 function GetActorLoanInterestCharge(Actor: Byte): LongInt;
-type
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
 var
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin

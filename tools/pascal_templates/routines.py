@@ -20927,19 +20927,6 @@ end;""",
         (
             "procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);",
             """procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
@@ -20953,19 +20940,6 @@ end;""",
         (
             "procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);",
             """procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
@@ -20981,11 +20955,6 @@ end;""",
         (
             "function GetActorLoanBalance(Actor: Byte): LongInt;",
             """function GetActorLoanBalance(Actor: Byte): LongInt;
-type
-  TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -20996,11 +20965,6 @@ end;""",
         (
             "function GetActorLoanInterestCharge(Actor: Byte): LongInt;",
             """function GetActorLoanInterestCharge(Actor: Byte): LongInt;
-type
-  TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
 var
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
