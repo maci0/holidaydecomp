@@ -647,10 +647,6 @@ type
   end;
   TActorStateDispatchSlots = array[0..1600] of TActorStateDispatchSlot;
   PActorStateDispatchSlots = ^TActorStateDispatchSlots;
-  TCompactActorMotionTable = array[0..7, 0..15, 0..2] of Integer;
-  PCompactActorMotionTable = ^TCompactActorMotionTable;
-  TWideActorMotionTable = array[0..7, 0..30, 0..2] of Integer;
-  PWideActorMotionTable = ^TWideActorMotionTable;
   TActorSpriteCycleView = packed record
     Prefix: array[0..433] of Byte;
     SpriteOffsets: array[0..61] of Word;
@@ -947,10 +943,10 @@ SOUND.PlaySoundEffect
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
       end;
-      if (PCompactActorMotionTable(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 0] = 31) and
-         (PCompactActorMotionTable(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 1] = 15) then
+      if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
+         (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
       begin
       Routing := 0;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
@@ -1021,10 +1017,10 @@ SOUND.PlaySoundEffect
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
         end;
-        if (PCompactActorMotionTable(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 0] = 31) and
-         (PCompactActorMotionTable(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 1] = 15) then
+        if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
+         (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
         begin
           if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord = 0 then
           begin
@@ -1177,10 +1173,10 @@ SOUND.PlaySoundEffect
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX;
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY;
         end;
-        if (PWideActorMotionTable(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 0] = 31) and
-           (PWideActorMotionTable(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 1] = 15) then
+        if (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
+           (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
         begin
           Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord);
           if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord =
