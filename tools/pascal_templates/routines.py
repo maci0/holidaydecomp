@@ -25192,7 +25192,7 @@ type
   TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;
   TRenderSprites = array[0..0] of TRenderSprite;
   PRenderSprites = ^TRenderSprites;
-  TGroundFrameRange = packed record FrameCount, FirstSprite: Integer; end;
+  TGroundFrameRange = MAP.TGroundFrameEntry;
   TGroundFrameRanges = array[0..0] of TGroundFrameRange;
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
@@ -25273,16 +25273,19 @@ begin
     case SpriteSourceMode of
       0: begin
         if SpriteOrActorIndex = 9 then
-          SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].FirstSprite
+          SpriteOrActorIndex :=
+            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+            GetRotatedTileVariant(TileX, TileY)].FirstSprite)
         else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
-          SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].FirstSprite
+          SpriteOrActorIndex :=
+            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+            GetRotatedTileVariant(TileX, TileY)].FirstSprite)
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
   DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(
     TileX, TileY)].FramePeriod
-        else SpriteOrActorIndex := PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-          GetRotatedTileVariant(TileX, TileY)].FirstSprite
+        else SpriteOrActorIndex :=
+            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+          GetRotatedTileVariant(TileX, TileY)].FirstSprite)
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
