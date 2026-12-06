@@ -32198,9 +32198,6 @@ end;""",
 type
   TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TFootprintRouteQueueRows = array[2..8] of GFX.TCoordinateQueuePointers;
-  PFootprintRouteQueueRows = ^TFootprintRouteQueueRows;
-  PPFootprintRouteQueueRows = ^PFootprintRouteQueueRows;
   TConstructionTileSets = packed record
     Pad: array[0..77] of Byte;
     Occupied: DataVal.TByteSet;
@@ -32209,7 +32206,7 @@ var
   MaxY, MaxX, TileY, TileX: Integer;
   TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;
 begin
-  GFX.ClearCoordinateQueue(@PPFootprintRouteQueueRows(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
+  GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
   MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
   MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Y - 1;
   for TileX := Coord.X - 2 to MaxX + 2 do
@@ -32217,16 +32214,16 @@ begin
       if (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in TileSets.Occupied) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
     TileY, TileX, 0);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
     TileY, TileX, 1);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
     TileY, TileX, 2);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
     TileY, TileX, 3);
       end;
@@ -33093,9 +33090,6 @@ type
   PPConstructionActorBytes = ^PConstructionActorBytes;
   PConstructionActorValues = ^TConstructionActorValues;
   PPConstructionActorValues = ^PConstructionActorValues;
-  TConstructionQueues = array[2..8] of GFX.TCoordinateQueuePointers;
-  PConstructionQueues = ^TConstructionQueues;
-  PPConstructionQueues = ^PConstructionQueues;
   PConstructionActorCells = ^TConstructionActorCells;
   PLongIntValue = ^LongInt;
 var
@@ -33127,8 +33121,8 @@ begin
       PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
-    GFX.ClearCoordinateQueue(@PPConstructionQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
-    GFX.ClearCoordinateQueue(@PPConstructionQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
+    GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
+    GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] := PPConstructionCoords(
     @MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorBytes(@MAP.AIConstruction.RouteStartDirections)^^[Actor] := 0;

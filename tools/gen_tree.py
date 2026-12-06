@@ -5308,6 +5308,9 @@ type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
+  TPlayerCoordinateQueuePointers = array[2..8] of GFX.TCoordinateQueuePointers;
+  PPlayerCoordinateQueuePointers = ^TPlayerCoordinateQueuePointers;
+  PPPlayerCoordinateQueuePointers = ^PPlayerCoordinateQueuePointers;
   TConstructionChoices = array[0..12, 0..40] of Byte;
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
