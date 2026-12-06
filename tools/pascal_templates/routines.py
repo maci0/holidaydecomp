@@ -1150,11 +1150,6 @@ end;""",
         (
             "function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;",
             r"""function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
-type
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
-  end;
 const
   PercentDivisor = 100;
 var
@@ -1190,13 +1185,6 @@ end;""",
         (
             "function InterpolateBaseTargetValue(Percent: Byte): LongInt;",
             r"""function InterpolateBaseTargetValue(Percent: Byte): LongInt;
-type
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
 const
   PercentDivisor = 100;
 var
@@ -1231,11 +1219,6 @@ end;""",
         (
             "function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;",
             r"""function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
-type
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
-  end;
 var
   TargetBounds: TCategoryTargetBounds absolute ProgramAndAccountingStorage;
 begin
@@ -1248,13 +1231,6 @@ end;""",
         (
             "function QuantizeBaseValueBand(Value: LongInt): Byte;",
             r"""function QuantizeBaseValueBand(Value: LongInt): Byte;
-type
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
 var
   TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
 begin

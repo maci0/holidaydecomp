@@ -53,6 +53,16 @@ type
   end;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
+  TCategoryTargetBounds = packed record
+    Pad: array[0..19] of Byte;
+    Lower, Upper: array[0..10] of LongInt;
+  end;
+  TBaseTargetParameters = packed record
+    Pad: array[0..7] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    TargetRange: LongInt;
+  end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -511,11 +521,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
-type
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
-  end;
 const
   PercentDivisor = 100;
 var
@@ -551,13 +556,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
-type
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
 const
   PercentDivisor = 100;
 var
@@ -592,11 +590,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
-type
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
-  end;
 var
   TargetBounds: TCategoryTargetBounds absolute ProgramAndAccountingStorage;
 begin
@@ -609,13 +602,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
-type
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
 var
   TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
 begin

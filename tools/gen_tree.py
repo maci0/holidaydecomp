@@ -5313,6 +5313,16 @@ type
   end;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
+  TCategoryTargetBounds = packed record
+    Pad: array[0..19] of Byte;
+    Lower, Upper: array[0..10] of LongInt;
+  end;
+  TBaseTargetParameters = packed record
+    Pad: array[0..7] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    TargetRange: LongInt;
+  end;
 """
     if name == "WORLDOBJ":
         impl_uses += r"""
