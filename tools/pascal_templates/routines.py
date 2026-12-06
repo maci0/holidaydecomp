@@ -29053,12 +29053,12 @@ end;""",
             r"""function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
   X, Y: Integer;
-  Directions: TActorOctantStepView absolute DataVal.Data3600;
+  Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
-    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
+    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
        (ReadBoundedStructureTileKind(Y, X) = 255) and (ReadBoundedActorTileState(0, X, Y) = 255) then
       IsActorDirectionBlocked := 0
@@ -29078,12 +29078,12 @@ end;""",
             r"""function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
   X, Y: Integer;
-  Directions: TActorOctantStepView absolute DataVal.Data3600;
+  Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
-    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
+    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
        (ReadBoundedStructureTileKind(Y, X) = 255) then
       IsActorDirectionTerrainBlocked := 0
@@ -29103,10 +29103,10 @@ end;""",
             r"""function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
   X, Y: Integer;
-  Directions: TActorOctantStepView absolute DataVal.Data3600;
+  Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
-  Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
-  X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
+  Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+  X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
   if IsActorNavigationTileClear(X, Y, ActorIndex) then
     CanActorStepToClearTile := 1
   else
@@ -29184,7 +29184,7 @@ var
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
-  Directions: TActorOctantStepView absolute DataVal.Data3600;
+  Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
   Permutations: TActorDetourDirectionOrderView absolute DataVal.Data3C00;
 begin
   Found := False;
@@ -29196,8 +29196,8 @@ begin
       Permutations.Rows[RandomRow, J]);
     for I := 0 to 9 do
     begin
-      Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.Steps[Direction, 0]) * I);
-      Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.Steps[Direction, 1]) * I);
+      Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * I);
+      Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * I);
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
@@ -29626,7 +29626,7 @@ var
   Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute DataVal.Data3A00;
-  Directions: TActorOctantStepView absolute DataVal.Data3600;
+  Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
   Rotations: TActorProbeRotationView absolute DataVal.Data3C00;
   Routes: TActorRouteDirectionView absolute DataVal.Data3600;
   Timings: TActorMotionTimings absolute DataVal.Data3C00;
@@ -29880,9 +29880,9 @@ begin
       PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0];
+        Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X;
       PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1];
+        Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y;
       PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
@@ -29954,9 +29954,9 @@ begin
       PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0];
+        Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X;
       PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1];
+        Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y;
       PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
@@ -30016,20 +30016,20 @@ begin
             else
             begin
               if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0] > 0) and
+    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
                  (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0] < 250) and
+    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X < 250) and
                  (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1] > 0) and
+    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
                  (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1] < 250) then
+    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y < 250) then
               begin
                 PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
                 PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                  Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0],
+                  Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X,
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1]] :=
+    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y] :=
                     PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
                 Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord);
               end
@@ -30099,9 +30099,9 @@ begin
         begin
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := 0;
           PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-            Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 0];
+            Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X;
           PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-            Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, 1];
+            Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y;
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX;
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY;
         end;

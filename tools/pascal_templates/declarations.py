@@ -2799,12 +2799,7 @@ type
 
 MEASURED_VARS: dict[int, str] = {
     4: "",
-    19: r"""type
-  TActorOctantStepView = packed record
-    Prefix: array[0..95] of Byte;
-    Steps: array[0..7, 0..1] of Integer;
-  end;
-var
+    19: r"""var
   TerrainPathPointBounds: array[0..12, 0..3] of Integer absolute DataVal.TerrainPathPointBoundsBytes;
 """,
     23: "",
