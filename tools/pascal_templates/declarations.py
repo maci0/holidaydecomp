@@ -1036,18 +1036,7 @@ type
   end;
   PMainCloseControlView = ^TMainCloseControlView;
 """,
-    1: r"""type
-  TAccountingBandRow = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-  end;
-  TAccountingBoard = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-    CategoryRows: array[0..2] of TAccountingBandRow;
-    CategoryValues: array[3..9] of LongInt;
-  end;
-  PAccountingBoard = ^TAccountingBoard;""",
+    1: "",
     2: r"""const
 {$IFDEF ENGLISH}
   CommonMenuCaptionCount = 25;

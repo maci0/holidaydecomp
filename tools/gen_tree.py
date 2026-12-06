@@ -5346,6 +5346,9 @@ type
     if name == "ABRECHNE":
         impl_uses += r"""
 type
+  TAccountingBandRow = DATEN.TRegionStatisticsRow;
+  TAccountingBoard = DATEN.TRegionStatistics;
+  PAccountingBoard = ^TAccountingBoard;
   TAccountingKind = GFX.TPlacementTileRuleView;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;

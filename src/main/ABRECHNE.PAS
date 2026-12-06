@@ -8,18 +8,6 @@ interface
 
 uses SysUtils;
 
-type
-  TAccountingBandRow = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-  end;
-  TAccountingBoard = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-    CategoryRows: array[0..2] of TAccountingBandRow;
-    CategoryValues: array[3..9] of LongInt;
-  end;
-  PAccountingBoard = ^TAccountingBoard;
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 function ComputeSelectedPropertyValueCharge: LongInt;
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
@@ -45,6 +33,9 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 {$ENDIF}
 
 type
+  TAccountingBandRow = DATEN.TRegionStatisticsRow;
+  TAccountingBoard = DATEN.TRegionStatistics;
+  PAccountingBoard = ^TAccountingBoard;
   TAccountingKind = GFX.TPlacementTileRuleView;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
