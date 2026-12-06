@@ -20573,10 +20573,7 @@ end;""",
             "procedure TransformStatisticsVector(Vector: Pointer);",
             """procedure TransformStatisticsVector;
 type
-  TStatisticsVector = packed record
-    Total: LongInt;
-    Values: array[0..9] of LongInt;
-  end;
+  TStatisticsVector = DATEN.TRegionStatisticsRow;
   PStatisticsVector = ^TStatisticsVector;
 var
   Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
@@ -20586,20 +20583,20 @@ begin
  TransformedVector.Total:=0;
  for OutputIndex:=0 to 9 do
  begin
-  TransformedVector.Values[OutputIndex]:=0;
+  TransformedVector.Bands[OutputIndex]:=0;
   for InputIndex:=0 to 9 do
   begin
-   Product:=PStatisticsVector(Vector)^.Values[InputIndex]*LongInt(
+   Product:=PStatisticsVector(Vector)^.Bands[InputIndex]*LongInt(
      MAP.PEconomyStatisticsMatrix(Transform.StatisticsMatrix)^[OutputIndex,InputIndex]);
-   TransformedVector.Values[OutputIndex]:=TransformedVector.Values[OutputIndex]+Product div Transform.StatisticsDivisor;
+   TransformedVector.Bands[OutputIndex]:=TransformedVector.Bands[OutputIndex]+Product div Transform.StatisticsDivisor;
    RemainderCarry:=RemainderCarry+Product mod Transform.StatisticsDivisor;
    if RemainderCarry>=Transform.StatisticsDivisor then
    begin
-    Inc(TransformedVector.Values[OutputIndex]);
+    Inc(TransformedVector.Bands[OutputIndex]);
     RemainderCarry:=RemainderCarry-Transform.StatisticsDivisor;
    end;
   end;
-  TransformedVector.Total:=TransformedVector.Total+TransformedVector.Values[OutputIndex];
+  TransformedVector.Total:=TransformedVector.Total+TransformedVector.Bands[OutputIndex];
  end;
  PStatisticsVector(Vector)^:=TransformedVector;
 end;""",
