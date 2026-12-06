@@ -3281,14 +3281,12 @@ end;""",
             "procedure SetTileKind12(X, Y: Word);",
             r"""procedure SetTileKind12;
 type
- TRegionCounterView=packed record Pad:array[0..851]of Byte;Count:Word;end;
- PRegionCounterView=^TRegionCounterView;
  TTileScaleView=packed record Pad:array[0..203]of Byte;Scale:Word;end;
  PTileScaleView=^TTileScaleView;
 var Region:Pointer;
 begin
  Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
- Inc(PRegionCounterView(Region)^.Count);
+ Inc(SCHLUSS.PRegionState(Region)^.Kind12AndFootprintCount);
  MAP.StructureTileKindMap^[Y,X]:=12;
  GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
  MAP.TileVisualVariantMap^[Y,X]:=
