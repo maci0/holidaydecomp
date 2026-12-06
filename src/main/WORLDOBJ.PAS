@@ -690,13 +690,6 @@ type
     Kind: Byte;
     Next: PClassNodeView;
   end;
-  TKindRuleView = packed record
-    Opaque: array[0..9] of Byte;
-    ClassID: Word;
-    Rest: array[0..7] of Byte;
-  end;
-  TKindRules = array[0..0] of TKindRuleView;
-  PKindRules = ^TKindRules;
 var
   ClassZeroHead: PClassNodeView absolute MAP.FirstRegionChildHeadOffset;
   ClassOneOrTwoHead: PClassNodeView absolute MAP.SecondRegionChildHeadOffset;
@@ -707,7 +700,8 @@ begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLongIntValue(@XCoord)^, Point);
-  case DATEN.ClassCategories[PKindRules(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
+    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -768,8 +762,6 @@ type
  end;
 
  TPoint=GFX.TMapPoint;
- TTile=packed record Pad:array[0..9]of Byte;ClassID:Word;Rest:array[0..7]of Byte;end;
- TTiles=array[0..0]of TTile;PTiles=^TTiles;
  TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
 var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Boolean;Point:TPoint;
  First:PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
@@ -778,7 +770,8 @@ begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLongIntValue(@Y)^,Point);
  Count:=0;
- case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
+ case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
+    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
    FirstChild:=First;
    while (FirstChild<>nil) and not Found do
@@ -864,13 +857,6 @@ type
     UnreadByteBeforeLink: Byte;
     Next: PItem;
   end;
-  TTile = packed record
-    Opaque: array[0..9] of Byte;
-    ClassID: Word;
-    Rest: array[0..7] of Byte;
-  end;
-  TTiles = array[0..0] of TTile;
-  PTiles = ^TTiles;
 var
   Head1: PItem absolute MAP.FirstRegionChildHeadOffset;
   Head2: PItem absolute MAP.SecondRegionChildHeadOffset;
@@ -880,7 +866,8 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
-  case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
+    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         First := Head1;
@@ -1177,19 +1164,13 @@ type
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;
-  TTile = packed record
-    Opaque: array[0..9] of Byte;
-    ClassID: Word;
-    Rest: array[0..7] of Byte;
-  end;
-  TTiles = array[0..0] of TTile;
-  PTiles = ^TTiles;
 var
   Head: PItem absolute MAP.FirstRegionChildHeadOffset;
   Current: PItem;
   I: Byte;
 begin
-  case PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
+  case GFX.PPlacementTileRuleTable(
+    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
     0, 1:
       begin
         Current := Head;
