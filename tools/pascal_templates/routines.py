@@ -25184,10 +25184,10 @@ type
   end;
   TRenderSlots = array[0..1600] of TRenderSlot;
   PRenderSlots = ^TRenderSlots;
-  TRenderRow = packed record X, Y, OffsetX, OffsetY: Integer; end;
-  TRenderRows = packed record
+  TOcclusionTileOffset = packed record X, Y, OffsetX, OffsetY: Integer; end;
+  TOcclusionTileView = packed record
     Prefix: array[0..417] of Byte;
-    Rows: array[0..3, 0..29] of TRenderRow;
+    Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
   TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;
   TRenderSprites = array[0..0] of TRenderSprite;
@@ -25218,7 +25218,7 @@ var
   OriginX: Integer absolute MAP.ProjectedTileColumn;
   OriginY: Integer absolute MAP.ProjectedTileRow;
   Frame: Byte;
-  Rows: TRenderRows absolute DataVal.Data3600;
+  Tiles: TOcclusionTileView absolute DataVal.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
   Root0: TRenderRoot absolute MAP.GraphicResourceStorage;
   Roots: TRenderRoots absolute MAP.TerrainPositionPointerStorage;
@@ -25358,8 +25358,8 @@ begin
       if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
         for I := 0 to 2 do
         begin
-          X := Rows.Rows[DataVal.MapFacing, I].X + TileX;
-          Y := Rows.Rows[DataVal.MapFacing, I].Y + TileY;
+          X := Tiles.Offsets[DataVal.MapFacing, I].X + TileX;
+          Y := Tiles.Offsets[DataVal.MapFacing, I].Y + TileY;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
             Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
@@ -25383,27 +25383,27 @@ begin
                 case DataVal.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
@@ -25450,8 +25450,8 @@ begin
         end;
       for I := FirstOcclusionIndex to 29 do
         begin
-          X := Rows.Rows[DataVal.MapFacing, I].X + TileX;
-          Y := Rows.Rows[DataVal.MapFacing, I].Y + TileY;
+          X := Tiles.Offsets[DataVal.MapFacing, I].X + TileX;
+          Y := Tiles.Offsets[DataVal.MapFacing, I].Y + TileY;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
             Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
@@ -25477,27 +25477,27 @@ begin
                 case DataVal.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DataVal.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Rows.Rows[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
+                      + (Tiles.Offsets[DataVal.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DataVal.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
