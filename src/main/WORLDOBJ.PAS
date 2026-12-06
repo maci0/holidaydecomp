@@ -735,9 +735,10 @@ function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 type
   PClassNodeView = ^TClassNodeView;
   TClassNodeView = packed record
-    Unknown00, Unknown01, Unknown02: Byte;
+    UnreadChildPrefix: Word;
+    NodeState: Byte;
     X, Y: Word;
-    Unknown07: Byte;
+    Kind: Byte;
     Next: PClassNodeView;
   end;
   TKindRuleView = packed record
