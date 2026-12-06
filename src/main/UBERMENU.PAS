@@ -295,15 +295,15 @@ type
 var
   Colors:TMenuRowColorView absolute SCHLUSS.Data3200;
   Unused:Integer;
-  A,B:PMenuEntryView;
+  FirstChild,SecondChild:PMenuEntryView;
   Count,Index:Integer;
   Menu:PMenuWindowState absolute MenuWindowOffset;
   Mode:Word absolute MenuMode;
   Selected:Integer absolute MenuSelectedIndex;
   Entries:PMenuEntryTable absolute MenuEntriesOffset;
   Last:Integer absolute MenuLastEntryIndex;
-  RootA:PMenuEntryView absolute FirstRegionChildHeadOffset;
-  RootB:PMenuEntryView absolute SecondRegionChildHeadOffset;
+  FirstChildHead:PMenuEntryView absolute FirstRegionChildHeadOffset;
+  SecondChildHead:PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
@@ -312,33 +312,33 @@ begin
     Menu^.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
-      A:=RootA;
+      FirstChild:=FirstChildHead;
       Count:=0;
-      while A<>nil do
+      while FirstChild<>nil do
       begin
-        with A^ do
+        with FirstChild^ do
           if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
             (PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
           begin
-            Entries^[Count]:=A;
+            Entries^[Count]:=FirstChild;
             Inc(Count);
           end;
-        A:=A^.Next;
+        FirstChild:=FirstChild^.Next;
       end;
     end;
   else
-    B:=RootB;
+    SecondChild:=SecondChildHead;
     Count:=0;
-    while B<>nil do
+    while SecondChild<>nil do
     begin
-      with B^ do
+      with SecondChild^ do
         if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
           (PUpperMenuKinds(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
         begin
-          Entries^[Count]:=B;
+          Entries^[Count]:=SecondChild;
           Inc(Count);
         end;
-      B:=B^.Next;
+      SecondChild:=SecondChild^.Next;
     end;
   end;
   Last:=Count-1;
