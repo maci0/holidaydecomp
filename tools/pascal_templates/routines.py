@@ -3032,12 +3032,10 @@ end;""",
             r"""procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
- TAdvertisingCaptions = array[0..7] of String[20];
- TRenovationCaptions = array[0..5] of String[20];
 begin
  GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
- GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(TAdvertisingCaptions));
- GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(TRenovationCaptions));
+ GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
+ GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(MAP.TRenovationCaptions));
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
@@ -3065,12 +3063,10 @@ end;""",
             """procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
-  TAdvertisingCaptions = array[0..7] of String[20];
-  TRenovationCaptions = array[0..5] of String[20];
 begin
   FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
-  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(TAdvertisingCaptions));
-  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(TRenovationCaptions));
+  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));
+  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
 end;""",
             "historical shape analysis: 16 instructions, 3 call(s)",
         ),

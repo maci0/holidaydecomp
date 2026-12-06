@@ -2441,6 +2441,8 @@ type
     Prefix: array[0..145] of Byte;
     Directory: TGameDirectoryPath;
   end;
+  TAdvertisingCaptions = array[0..7] of String[20];
+  TRenovationCaptions = array[0..5] of String[20];
   TWindowUiStateView = packed record
     EnabledStates: array[0..16] of Byte;
     UnresolvedAfterEnabledStates: Byte;
