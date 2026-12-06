@@ -21890,8 +21890,8 @@ end;""",
             "candidate: normalize coordinates and update the matching node flag in the native dispatch-selected list, preserving the unconditional Next load, near",
         ),
         (
-            "procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);",
-            r"""procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
+            "procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);",
+            r"""procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
   TTileVariantCountView = packed record
     Count: Word;
@@ -21925,12 +21925,12 @@ begin
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
-  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
+  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, CategoryIndex);
 end;""",
             "candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype 31 variants, set actor, redraw and insert placement, near",
         ),
         (
-            "procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);",
+            "procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);",
             r"""procedure PlaceConstruction;
 type
   PByte = ^Byte;
@@ -21945,7 +21945,7 @@ type
 var CoordinateWords:TPositionWords absolute Position;
 begin
  if Kind=12 then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
- else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
+ else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,CategoryIndex);
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin

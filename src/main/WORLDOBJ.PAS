@@ -28,7 +28,7 @@ function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var
   Count:SmallInt;var State,Extra:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);
+procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
 function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
@@ -964,7 +964,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1b5e }
-procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
+procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
   TTileVariantCountView = packed record
     Count: Word;
@@ -998,7 +998,7 @@ begin
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
-  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
+  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, CategoryIndex);
 end;
 {$F+}
 
@@ -1017,7 +1017,7 @@ type
 var CoordinateWords:TPositionWords absolute Position;
 begin
  if Kind=12 then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
- else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
+ else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,CategoryIndex);
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
