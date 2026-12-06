@@ -675,7 +675,6 @@ type
   PBuildMenuLongNames = ^TBuildMenuLongNames;
   TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
-  TBuildMenuPriceView = GFX.TBuildingPriceView;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributeView = packed record

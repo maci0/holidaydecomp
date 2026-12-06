@@ -5296,7 +5296,6 @@ type
   PBuildMenuLongNames = ^TBuildMenuLongNames;
   TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
-  TBuildMenuPriceView = GFX.TBuildingPriceView;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributeView = packed record
@@ -9386,9 +9385,6 @@ end;""",
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = TAllocatedFootprintTable;
-  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
-  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
@@ -9397,14 +9393,14 @@ type
   TRiverPositionRows = MAP.TRiverPositionTable;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
-  GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TClosedFootprintTable));
+  GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(TGroupPositionRows));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(TGroundNumberRows));
   GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(TGraphicPositionRows));
   GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(TRoadPositionRows));
   GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(TRiverPositionRows));
-  GetMem(MAP.BuildingPricesPtr, SizeOf(TClosedBuildingPriceTable));
-  GetMem(MAP.BuildingAttributesPtr, SizeOf(TClosedPlacementAttributeTable));
+  GetMem(MAP.BuildingPricesPtr, SizeOf(TAllocatedBuildingPriceTable));
+  GetMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   GetMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
   GetMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
   GetMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
@@ -9446,9 +9442,6 @@ end;""",
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = TAllocatedFootprintTable;
-  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
-  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
@@ -9457,7 +9450,7 @@ type
   TRiverPositionRows = MAP.TRiverPositionTable;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
-  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TClosedFootprintTable));
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(TGroupPositionRows));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(TGroundNumberRows));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(TGraphicPositionRows));
@@ -9466,8 +9459,8 @@ begin
   FreeMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
   FreeMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
   FreeMem(MAP.BuildingCategoryNamesPtr, SizeOf(TBuildingCategoryNameTable));
-  FreeMem(MAP.BuildingPricesPtr, SizeOf(TClosedBuildingPriceTable));
-  FreeMem(MAP.BuildingAttributesPtr, SizeOf(TClosedPlacementAttributeTable));
+  FreeMem(MAP.BuildingPricesPtr, SizeOf(TAllocatedBuildingPriceTable));
+  FreeMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;""",
             "Native table release with thirteen stock System.FreeMem calls and preserved pointer values and sizes, near",
