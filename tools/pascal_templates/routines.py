@@ -21208,33 +21208,38 @@ end;""",
             r"""procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
  var Count:SmallInt;var State,Extra:Byte);
 type
- PFirstRegionChildView=^TFirstRegionChildView;PSecondRegionChildView=^TSecondRegionChildView;
- TFirstRegionChildView=packed record UnreadChildPrefix:Word;
- NodeState:Byte;
- X,Y:Word;
- Kind:Byte;
- Next:PFirstRegionChildView;
- Pad:array[0..3]of Byte;
- Count:SmallInt;
- Value:LongInt;
- Extra:Byte;
- Rest:array[0..20]of Byte;
- end;
-
- TSecondRegionChildView=packed record UnreadChildPrefix:Word;
- NodeState:Byte;
- X,Y:Word;
- Kind:Byte;
- Next:PSecondRegionChildView;
- Pad:array[0..8]of Byte;
- Count:Byte;
- Value:LongInt;
- Last:Byte;
- end;
-
-var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Boolean;Point:GFX.TMapPoint;
- First:PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
- Second:PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
+  PFirstRegionChildView = ^TFirstRegionChildView;
+  PSecondRegionChildView = ^TSecondRegionChildView;
+  TFirstRegionChildView = packed record
+    UnreadChildPrefix: Word;
+    NodeState: Byte;
+    X, Y: Word;
+    Kind: Byte;
+    Next: PFirstRegionChildView;
+    Pad: array[0..3] of Byte;
+    Count: SmallInt;
+    Value: LongInt;
+    Extra: Byte;
+    Rest: array[0..20] of Byte;
+  end;
+  TSecondRegionChildView = packed record
+    UnreadChildPrefix: Word;
+    NodeState: Byte;
+    X, Y: Word;
+    Kind: Byte;
+    Next: PSecondRegionChildView;
+    Pad: array[0..8] of Byte;
+    Count: Byte;
+    Value: LongInt;
+    Last: Byte;
+  end;
+var
+  FirstChild: PFirstRegionChildView;
+  SecondChild: PSecondRegionChildView;
+  Found: Boolean;
+  Point: GFX.TMapPoint;
+  First: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
+  Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLongIntValue(@Y)^,Point);
@@ -21677,7 +21682,6 @@ end;""",
 type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
- TWords=packed record Lo,Hi:Word;end;
  TNode=packed record
   UnreadPrefixByte:Byte;
   case Byte of
