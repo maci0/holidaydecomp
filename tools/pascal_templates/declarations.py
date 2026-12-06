@@ -1633,6 +1633,8 @@ const
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
+  TMenuTextLines = array[0..10] of String[255];
+  PMenuTextLines = ^TMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;

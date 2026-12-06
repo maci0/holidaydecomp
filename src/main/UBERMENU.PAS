@@ -23,6 +23,8 @@ type
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
+  TMenuTextLines = array[0..10] of String[255];
+  PMenuTextLines = ^TMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
@@ -422,8 +424,6 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TMenuTextLines = array[0..10]of String[255];
-  PMenuTextLines = ^TMenuTextLines;
   TUpperMenuCurrencyView = packed record
     Pad: array[0..3]of Byte;
     Text: PString;
@@ -486,8 +486,6 @@ end;
 { ADDRESS: MAIN 0x00100ea8 }
 procedure ShowMenu(var State:TMenuWindowState);
 type
-  TMenuTextLines=array[0..10]of String[255];
-  PMenuTextLines=^TMenuTextLines;
   TUpperMenuCurrencyView=packed record
     Pad:array[0..3]of Byte;
     Text:^String;
@@ -522,9 +520,6 @@ end;
 
 { ADDRESS: MAIN 0x00101141 }
 procedure LoadMenuText(UnusedReceiver:Pointer);
-type
-  TMenuTextLines=array[0..10]of String[255];
-  PMenuTextLines=^TMenuTextLines;
 var
   F:Text;
   S:String[255];
@@ -562,9 +557,6 @@ end;
 
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State:TMenuWindowState);
-type
-  TMenuTextLines=array[0..10]of String[255];
-  PMenuTextLines=^TMenuTextLines;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
   Entries:Pointer absolute MenuEntriesOffset;
@@ -637,7 +629,6 @@ end;
 { ADDRESS: MAIN 0x00101b24 }
 procedure ReleaseMenuResources(Window: Pointer);
 type
-  TMenuTextLines = array[0..10] of String[255];
   TMenuResourceView = packed record
     Pad0: array[0..383] of Byte;
     ButtonBitmaps: array[0..14] of TObject;
