@@ -5449,13 +5449,7 @@ type
   end;
   TTileFootprintContributionTable = array[0..0] of TTileFootprintContributionView;
   PTileFootprintContributionTable = ^TTileFootprintContributionTable;
-  TTileStatisticsRuleView = packed record
-    Pad: array[0..5] of Byte;
-    StatisticsValue: SmallInt;
-    Pad8: Word;
-    ClassId: SmallInt;
-    Rest: array[0..7] of Byte;
-  end;
+  TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
   TTileStatisticsRuleTable = array[0..0] of TTileStatisticsRuleView;
   PTileStatisticsRuleTable = ^TTileStatisticsRuleTable;
   TGlobalStatisticsSlot = packed record
