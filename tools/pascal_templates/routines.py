@@ -27675,8 +27675,8 @@ const
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
   I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
-  Pairs: TSpawnOffsetPairView absolute DataVal.Data3C00;
-  Fours: TSpawnOffsetQuadView absolute DataVal.Data3200;
+  PairOffsets: TSpawnOffsetPairView absolute DataVal.Data3C00;
+  QuadOffsets: TSpawnOffsetQuadView absolute DataVal.Data3200;
 begin
   if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
   begin
@@ -27727,8 +27727,8 @@ begin
             124, 123:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                X2 := Pairs.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                Y2 := Pairs.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                X2 := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                Y2 := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 65);
               end;
@@ -27907,8 +27907,8 @@ begin
                 104..107:
                   if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
                   begin
-                    X2 := Fours.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                    Y2 := Fours.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                    X2 := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                    Y2 := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
                       if not ANIM.HasActorSpawnConflict(Y2, X2, 51, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 51);
