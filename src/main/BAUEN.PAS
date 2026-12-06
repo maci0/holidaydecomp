@@ -6,7 +6,7 @@ unit BAUEN;
 {$F+}
 interface
 
-uses Classes;
+uses GFX;
 
 type
   TBuildCoordinate = packed record
@@ -17,9 +17,7 @@ type
   PActorByteTable = ^TActorByteTable;
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
-  TBuildingEventPriceView = packed record
-    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
-  end;
+  TBuildingEventPriceView = GFX.TBuildingPriceView;
   TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record
@@ -65,9 +63,9 @@ procedure ReleaseBuildState;
 implementation
 
 {$IFDEF ENGLISH}
-uses DATEN, TIMEEVNT, GFX, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
+uses DATEN, TIMEEVNT, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 {$ELSE}
-uses DATEN, GFX, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
+uses DATEN, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 {$ENDIF}
 
 {$IFDEF ENGLISH}

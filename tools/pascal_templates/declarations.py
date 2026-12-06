@@ -1273,8 +1273,7 @@ type
   TPlacementTileRuleTable = array[0..0] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
   { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads and writes
-    the LongInt at +0 through its var parameter, shl ax,4 stride.
-    BAUEN uses a separate view of the same 16-byte record. }
+    the LongInt at +0 through its var parameter, shl ax,4 stride. }
   TBuildingPriceView = packed record
     BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
@@ -2216,9 +2215,7 @@ type
   PActorByteTable = ^TActorByteTable;
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
-  TBuildingEventPriceView = packed record
-    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
-  end;
+  TBuildingEventPriceView = GFX.TBuildingPriceView;
   TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record

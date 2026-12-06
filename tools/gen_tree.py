@@ -5109,6 +5109,9 @@ def unit_source(
     iface = list(library_uses)
     if name == "CREDIT":
         iface.append("GFX")
+    if name == "BAUEN":
+        iface.append("GFX")
+        sibling_uses = [unit for unit in sibling_uses if unit.upper() != "GFX"]
     if index == 5 and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
     if index == 9:
