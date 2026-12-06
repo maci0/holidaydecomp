@@ -829,11 +829,6 @@ end;
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TActorFootprintLevelingState = packed record
-    Pad0: array[0..1] of Byte;
-    WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
-    TargetHeights, SampledTileOwners: array[1..8] of Byte;
-  end;
   TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
@@ -854,7 +849,7 @@ var
   Spare: Byte;
   Code: Word;
   RowCount, ColCount, Cols, Rows: Integer;
-  LevelingState: TActorFootprintLevelingState absolute MAP.AIWaitTicks;
+  LevelingState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
   begin
