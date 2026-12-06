@@ -31509,34 +31509,34 @@ end;""",
             "Native 695-byte ownership update: LongInt coordinate and Byte actor, direct pointer getter and four redraw callees. Native recovery checks complete instructions, global bindings, all five direct callees and the auction argument bytes; raw layout equality is not claimed.",
         ),
         (
-            "procedure DispatchBuildingChoiceForActor(Code, Actor: Byte);",
-            r"""procedure DispatchBuildingChoiceForActor(Code, Actor: Byte);
+            "procedure DispatchBuildingChoiceForActor(BuildingKind, Actor: Byte);",
+            r"""procedure DispatchBuildingChoiceForActor(BuildingKind, Actor: Byte);
 begin
   case Actor of
     0:
       begin
-        AddBuildMenuChoice(Code, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
-        case Code of
+        AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
+        case BuildingKind of
           96, 100, 104:
             begin
-              AddBuildingToMatchingChoices(Code);
-              AddBuildingToMatchingChoices(Code + 1);
-              AddBuildingToMatchingChoices(Code + 2);
-              AddBuildingToMatchingChoices(Code + 3);
+              AddBuildingToMatchingChoices(BuildingKind);
+              AddBuildingToMatchingChoices(BuildingKind + 1);
+              AddBuildingToMatchingChoices(BuildingKind + 2);
+              AddBuildingToMatchingChoices(BuildingKind + 3);
             end;
           44, 46, 48, 50:
             begin
-              AddBuildingToMatchingChoices(Code);
-              AddBuildingToMatchingChoices(Code + 1);
+              AddBuildingToMatchingChoices(BuildingKind);
+              AddBuildingToMatchingChoices(BuildingKind + 1);
             end;
         else
-          AddBuildingToMatchingChoices(Code);
+          AddBuildingToMatchingChoices(BuildingKind);
         end;
       end;
     1:
-      AddBuildMenuChoice(Code, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
+      AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
     2, 3, 4, 5, 6, 7:
-      AssignActorBuildingChoice(Code, Actor);
+      AssignActorBuildingChoice(BuildingKind, Actor);
   end;
 end;""",
             "shape only: 78 instructions, 10 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
@@ -31709,26 +31709,26 @@ end;""",
             r"""procedure ApplyRandomTileDamageBatch;
 var
   I: Word;
-  V2: Word;
-  V1: Word;
+  TileY: Word;
+  TileX: Word;
   CompensationAmount: LongInt absolute EventCompensationLowWord;
-  P: Pointer absolute V1;
+  P: Pointer absolute TileX;
 begin
   for I := 1 to 100 do
   begin
-    V1 := Random(250);
-    V2 := Random(250);
-    if not (StructureTileKindMap^[V1, V2] in TerrainLikeStructureKinds) then
+    TileX := Random(250);
+    TileY := Random(250);
+    if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
-      if TileOwnerIdMap^[V1, V2] = 1 then
+      if TileOwnerIdMap^[TileX, TileY] = 1 then
         CompensationAmount := CompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
-          ^[StructureTileKindMap^[V1, V2]].BasePrice div 2;
-      ClearTileActorsAndSpawnKind37(V2, V1);
+          ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+      ClearTileActorsAndSpawnKind37(TileY, TileX);
       DemolishTileOrBuilding(P, 0);
     end;
   end;
 end;""",
-            "hand-written: probe0d1c2 Pointer absolute alias over V1/V2 frame6; non-address diffs zero, native 15:280B formal (Pointer; Byte) kept, its BAUEN caller V.Ptr same Pointer, 0D1C pushes V2/V1/0 as Pointer+Byte, set test via DataVal.TerrainLikeStructureKinds existing typed set, PRecE16 from GFX, grids from MAP (StructureTileKindMap/TileOwnerIdMap/BuildingPricesPtr/EventCompensationLowWord)",
+            "hand-written: probe0d1c2 Pointer absolute alias over TileX/TileY frame6; non-address diffs zero, native 15:280B formal (Pointer; Byte) kept, its BAUEN caller V.Ptr same Pointer, 0D1C pushes TileY/TileX/0 as Pointer+Byte, set test via DataVal.TerrainLikeStructureKinds existing typed set, PRecE16 from GFX, grids from MAP (StructureTileKindMap/TileOwnerIdMap/BuildingPricesPtr/EventCompensationLowWord)",
         ),
         (
             "procedure CreditRandomTileDamageCompensation;",
