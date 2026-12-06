@@ -2099,7 +2099,7 @@ type
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
-  TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;
+  TRenderSprite = DARSTELL.TGroundSpritePosition;
   TRenderSprites = array[0..0] of TRenderSprite;
   PRenderSprites = ^TRenderSprites;
   TGroundFrameRange = MAP.TGroundFrameEntry;
@@ -2197,20 +2197,20 @@ begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
-        Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceX;
+        Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
+        Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
       end;
       1: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
-        Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceX;
+        Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
+        Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
       end;
       2: begin
@@ -2235,10 +2235,10 @@ begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
-        Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].SourceX;
+        Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
+        Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
       end;
       4: begin
