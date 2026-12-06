@@ -69,11 +69,16 @@ type
   end;
   TActorStates = array[0..0] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
+  TTimedEventWordPair = packed record Lo, Hi: Word; end;
   TTimedEventRow = packed record
     case Boolean of
       False: (Values: array[0..12] of LongInt);
-      True: (StartThreshold: LongInt; Pad04: array[0..15] of Byte; Data: LongInt;
-        Pad18: array[0..19] of Byte; NameWordPair, PackedPosition: LongInt);
+      True: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
+        Data: LongInt; StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
+        Sound: Byte; Pad25: array[0..2] of Byte; Kind, Unknown2A: Word;
+        case Boolean of
+          False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
+          True: (NameWordPair, PackedPosition: LongInt));
   end;
   TTimedEventRows = array[0..40] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;

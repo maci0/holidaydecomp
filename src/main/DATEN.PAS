@@ -1896,23 +1896,10 @@ end;
 procedure AdvanceTimedEvents;
 type
   PLongValue = ^LongInt;
-  TEventWordPair = packed record
-    Lo, Hi: Word;
-  end;
-  TTimedEventRecord = packed record
-    StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
-    Data, StartMessage, EndMessage, Unknown20: TEventWordPair;
-    Sound: Byte;
-    Pad25: array[0..2] of Byte;
-    Kind, Unknown2A, FirstNameIndex, Unknown2E: Word;
-    Position: TEventWordPair;
-  end;
-  TTimedEventTable = array[0..40] of TTimedEventRecord;
-  PTimedEventTable = ^TTimedEventTable;
 var
   Index: ShortInt;
-  Position: TEventWordPair;
-  Events: PTimedEventTable absolute MAP.TimedEventTableStorage;
+  Position: MAP.TTimedEventWordPair;
+  Events: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
   CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
  Inc(CurrentTick);
