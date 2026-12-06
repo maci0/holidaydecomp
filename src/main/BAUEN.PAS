@@ -650,11 +650,7 @@ end;
 { ADDRESS: MAIN 0x001511f7 }
 function MeetsActorBuildSiteRules: Boolean;
 type
-  TConstructionRule = packed record
-    Pad0: array[0..9] of Byte;
-    Tag: Integer;
-    PadC: array[0..7] of Byte;
-  end;
+  TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = array[0..255] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;
 
@@ -674,8 +670,8 @@ begin
     begin
       if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[I, J] = Actor) and
-        ((PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 0) or
-         (PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 1)) then
+        ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].ClassID) = 0) or
+         (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].ClassID) = 1)) then
       begin
         HasNearbyActorTag01Tile := True;
         Found := True;
@@ -693,7 +689,7 @@ begin
       if GetCoarseMapValue(X, Y) < 180 then
         MeetsActorBuildSiteRules := False;
   end;
-  case PConstructionRules(BuildingAttributesPtr)^[Kind].Tag of
+  case SmallInt(PConstructionRules(BuildingAttributesPtr)^[Kind].ClassID) of
     11, 9:
       begin
         if HasNearbyActorTag01Tile then
@@ -870,11 +866,7 @@ type
   PPConstructionCoords = ^PConstructionCoords;
   TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TBuildingLevelModeView = packed record
-    Pad0: array[0..13] of Byte;
-    LevelMode: Word;
-    Tail: array[0..3] of Byte;
-  end;
+  TBuildingLevelModeView = GFX.TPlacementTileRuleView;
   TBuildingLevelModes = array[0..255] of TBuildingLevelModeView;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
@@ -907,9 +899,9 @@ begin
       end;
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
-      (((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (TargetHeight <= 2)) or
-       ((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (TargetHeight >= 3)) or
-       (PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 2)) then
+      (((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
+       ((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
+       (PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 2)) then
     begin
       LevelingState.TargetHeights[Actor] := TargetHeight;
       LevelingState.LevelingPhases[Actor] := LevelFootprint;
