@@ -1176,14 +1176,7 @@ end;""",
             "function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;",
             r"""function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
-  PLinkedTilePriceNode = ^TLinkedTilePriceNode;
-  TLinkedTilePriceNode = packed record
-    UnusedPrefixByte: Byte;
-    TileX, TileY: Integer;
-    TicksRemaining: Word;
-    Kind, CategoryIndex: Byte;
-    Next: PLinkedTilePriceNode;
-  end;
+  PLinkedTilePriceNode = SCHLUSS.PPlacementNode;
 var
   HeadA: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   HeadB: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
@@ -1214,7 +1207,7 @@ begin
   while CursorC <> nil do
   begin
     with CursorC^ do
-      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+      if TileOwnerIdMap^[CellX, CellY] = ActorIndex then
         Total := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + Total;
     CursorC := CursorC^.Next;
   end;
@@ -2658,13 +2651,7 @@ var
 {$F-}
 procedure AdvancePlacementCountdowns;
 type
-  PTimedPlacementView=^TTimedPlacementView;
-  TTimedPlacementView=packed record
-    Pad0:Byte;
-    X,Y,TicksRemaining:Integer;
-    Kind,CategoryIndex:Byte;
-    Next:PTimedPlacementView;
-  end;
+  PTimedPlacementView=SCHLUSS.PPlacementNode;
   TTimedPlacementPointerView=packed record
     case Boolean of
       False:(Value:PTimedPlacementView);
@@ -2685,15 +2672,15 @@ begin
   while Current.Value<>nil do
   begin
     Following.Value:=Current.Value^.Next;
-    Current.Value^.TicksRemaining:=Current.Value^.TicksRemaining-1;
-    if Current.Value^.TicksRemaining<=0 then
+    Current.Value^.SignedTicksRemaining:=Current.Value^.SignedTicksRemaining-1;
+    if Current.Value^.SignedTicksRemaining<=0 then
     begin
       if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active<>0) and
-        (Current.Value^.X<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
-        (Current.Value^.Y<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.X
+        (Current.Value^.CellX<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
+        (Current.Value^.CellY<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.CellX
   >PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.Y
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.CellY
   >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       WORLDOBJ.CompleteTimedPlacement(Current.Value);
@@ -18419,14 +18406,8 @@ end;""",
             "procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);",
             r"""procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 type
-  PPlacement = ^TPlacement;
-  TPlacement = packed record
-    UnreadPrefixByte: Byte;
-    CellX, CellY: SmallInt;
-    TicksRemaining: Word;
-    Kind, CategoryIndex: Byte;
-    Next: PPlacement;
-  end;
+  PPlacement = PPlacementNode;
+  TPlacement = TPlacementNode;
 
 var
   Head: PPlacement absolute MAP.PlacementHeadOffset;

@@ -1420,6 +1420,14 @@ type
       False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
       True: (Row, Col: SmallInt);
   end;
+  PPlacementNode = ^TPlacementNode;
+  TPlacementNode = packed record
+    UnreadPrefixByte: Byte;
+    CellX, CellY: SmallInt;
+    case Boolean of
+      False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
+      True: (SignedTicksRemaining: SmallInt);
+  end;
   PPlacementLinkView = ^TPlacementLinkView;
   TPlacementLinkView = packed record
     Opaque: array[0..8] of Byte;
