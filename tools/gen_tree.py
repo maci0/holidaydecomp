@@ -5442,10 +5442,7 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TStatisticsGroupView = packed record
-    Value: LongInt;
-    Entries: array[0..9] of LongInt;
-  end;
+  TStatisticsGroupView = DATEN.TRegionStatisticsRow;
   TRegionStatisticsView = packed record
     Groups: array[-1..2] of TStatisticsGroupView;
     Details: array[3..9] of LongInt;

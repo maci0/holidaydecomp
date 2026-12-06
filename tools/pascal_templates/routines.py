@@ -20876,19 +20876,19 @@ begin
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.AddFirstRegionChild(Row,Column,Kind);
-    with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
-      .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-    with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
-      .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with Region^ do Stats.Groups[-1].Total:=Stats.Groups[-1]
+      .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
+      .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
-    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+        .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
@@ -20937,19 +20937,19 @@ begin
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.RemoveFirstRegionChildAtTile(Row,Column);
-    with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
-      .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-    with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
-      .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with Region^ do Stats.Groups[-1].Total:=Stats.Groups[-1]
+      .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
+      .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
-    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+        .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
