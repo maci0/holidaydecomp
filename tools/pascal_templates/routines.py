@@ -20578,13 +20578,8 @@ type
     Values: array[0..9] of LongInt;
   end;
   PStatisticsVector = ^TStatisticsVector;
-  TStatisticsTransformView = packed record
-    Opaque: array[0..7] of Byte;
-    Divisor: LongInt;
-    Matrix: MAP.PEconomyStatisticsMatrix;
-  end;
 var
-  Transform: TStatisticsTransformView absolute MAP.EconomyModelStorage;
+  Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
   TransformedVector:TStatisticsVector;OutputIndex,InputIndex:Word;RemainderCarry,Product:LongInt;
 begin
  RemainderCarry:=0;
@@ -20594,13 +20589,14 @@ begin
   TransformedVector.Values[OutputIndex]:=0;
   for InputIndex:=0 to 9 do
   begin
-   Product:=PStatisticsVector(Vector)^.Values[InputIndex]*LongInt(Transform.Matrix^[OutputIndex,InputIndex]);
-   TransformedVector.Values[OutputIndex]:=TransformedVector.Values[OutputIndex]+Product div Transform.Divisor;
-   RemainderCarry:=RemainderCarry+Product mod Transform.Divisor;
-   if RemainderCarry>=Transform.Divisor then
+   Product:=PStatisticsVector(Vector)^.Values[InputIndex]*LongInt(
+     MAP.PEconomyStatisticsMatrix(Transform.StatisticsMatrix)^[OutputIndex,InputIndex]);
+   TransformedVector.Values[OutputIndex]:=TransformedVector.Values[OutputIndex]+Product div Transform.StatisticsDivisor;
+   RemainderCarry:=RemainderCarry+Product mod Transform.StatisticsDivisor;
+   if RemainderCarry>=Transform.StatisticsDivisor then
    begin
     Inc(TransformedVector.Values[OutputIndex]);
-    RemainderCarry:=RemainderCarry-Transform.Divisor;
+    RemainderCarry:=RemainderCarry-Transform.StatisticsDivisor;
    end;
   end;
   TransformedVector.Total:=TransformedVector.Total+TransformedVector.Values[OutputIndex];
