@@ -1427,7 +1427,7 @@ type
       False: (CellX, CellY: SmallInt;
         case Boolean of
           False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
-          True: (SignedTicksRemaining: SmallInt));
+          True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
       True: (PackedPosition: LongInt);
   end;
   PPlacementLinkView = PPlacementNode;

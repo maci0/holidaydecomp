@@ -21129,8 +21129,7 @@ end;""",
             "procedure ApplyCompletedPlacementTiles(P: Pointer);",
             r"""procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
- TNode=packed record UnreadPrefixByte:Byte;X,Y:SmallInt;TicksRemaining:Word;Kind:Byte;CategoryIndex:ShortInt;
-   Next:Pointer;end;PNode=^TNode;
+ PNode=SCHLUSS.PPlacementNode;
  TCompletedPlacementFootprint=GFX.TFootprintView;
  TCompletedPlacementFootprints=array[0..0]of TCompletedPlacementFootprint;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
@@ -21145,26 +21144,26 @@ begin
     12,0,21:Variant:=
       Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
         LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
-    59:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
+    59:if MAP.TerrainBaseKindMap^[CellX,CellY]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
-  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-    .Height+Y-1) do
-   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-     .Width+X-1) do
+  for J:=Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+    .Height+CellY-1) do
+   for I:=Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+     .Width+CellX-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,31,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
-    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
-      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(J-Y));
+    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-CellX)+
+      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(J-CellY));
    end;
-  AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
-  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+  AddTileToRegionStatistics(Byte(CellX),Byte(CellY),Kind);
+  DARSTELL.RedrawMapRect(CellX,CellY,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
     .Width,
     PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+    CellX,CellY,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
     PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height,
     @PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
@@ -21176,11 +21175,7 @@ end;""",
             "procedure CompleteTimedPlacement(P: Pointer);",
             r"""procedure CompleteTimedPlacement;
 type
- TNode=packed record UnreadPrefixByte:Byte;
-  case Byte of
-   0:(Location:LongInt;TicksRemaining:Word;Kind:Byte;CategoryIndex:ShortInt;Next:Pointer);
-   1:(X,Y:SmallInt);
- end;PNode=^TNode;
+ PNode=SCHLUSS.PPlacementNode;
  TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TBuildingCapacityView=GFX.TPlacementTileRuleView;
@@ -21196,14 +21191,14 @@ begin
  ApplyCompletedPlacementTiles(P);
  with PNode(P)^ do
  begin
-  Owner:=MAP.TileOwnerIdMap^[X,Y];
+  Owner:=MAP.TileOwnerIdMap^[CellX,CellY];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-   PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]:=
-      PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]-
+   PlayerStorage.Data^[Owner].CategoryPlacementTotals[SignedCategoryIndex]:=
+      PlayerStorage.Data^[Owner].CategoryPlacementTotals[SignedCategoryIndex]-
       LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-  ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
+  ANIM.RemoveKind38ActorsInFootprint(CellY,CellX,Kind);
   if Kind in[111..124] then
-   SOUND.QueueBuildingSpecialEvent(Location,Kind)
+   SOUND.QueueBuildingSpecialEvent(PackedPosition,Kind)
   else if Kind in KindFlags.Values then
    PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]:=
     Byte(GFX.MinInt32(100,LongInt(PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
