@@ -1318,9 +1318,7 @@ type
   TAccountingKind=packed record Pad0:array[0..5]of Byte;V6,V8:Integer;Category:Word;
     PadC:array[0..7]of Byte;end;
   TAccountingKinds=array[0..0]of TAccountingKind;PAccountingKinds=^TAccountingKinds;
-  TAccountingFootprintView=packed record Pad0:array[0..5]of Byte;Width,Height:Integer;
-    PadA:array[0..5]of Byte;end;
-  TAccountingFootprintViews=array[0..0]of TAccountingFootprintView;PAccountingFootprintViews=^TAccountingFootprintViews;
+  PAccountingFootprintViews=GFX.PFootprintViews;
   TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
   TAccountingNotice=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
   TAccountingNotices=array[0..18]of TAccountingNotice;PAccountingNotices=^TAccountingNotices;

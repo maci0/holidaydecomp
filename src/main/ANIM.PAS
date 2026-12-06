@@ -2977,14 +2977,7 @@ type
   end;
   PVisibleActorSlots = ^TVisibleActorSlots;
   TVisibleActorSlots = array[0..0] of TVisibleActorSlotView;
-  TSignedFootprintView = packed record
-    Pad: array[0..5] of Byte;
-    Width: Integer;
-    Height: Integer;
-    Rest: array[0..5] of Byte;
-  end;
-  TSignedFootprintViews = array[0..0] of TSignedFootprintView;
-  PSignedFootprintViews = ^TSignedFootprintViews;
+  PSignedFootprintViews = GFX.PFootprintViews;
 var
   I: Word;
 begin
