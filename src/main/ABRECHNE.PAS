@@ -50,6 +50,16 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
+  PAccountingClassZeroNode = ^TAccountingClassZeroNode;
+  TAccountingClassZeroNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    TileX, TileY: Integer;
+    Condition: Byte;
+    Next: PAccountingClassZeroNode;
+    RequestedCount: LongInt;
+    ClassZeroCount: Integer;
+    Fee: LongInt;
+  end;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
@@ -141,20 +151,9 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
 function SumActorKind0Value(Actor: Byte): LongInt;
-type
-  PActorValueNode = ^TActorValueNode;
-  TActorValueNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PActorValueNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
-  end;
 var
-  ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
-  ActorValueCursor: PActorValueNode absolute FirstChildAccountingCursorOffset;
+  ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   ActorValueTotal: LongInt absolute AccountingTotalLowWord;
 begin
   ActorValueTotal := 0;
@@ -171,20 +170,9 @@ end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
-type
-  PClassZeroCountNode = ^TClassZeroCountNode;
-  TClassZeroCountNode = packed record
-    StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PClassZeroCountNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
-  end;
 var
-  Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
-  Cursor: PClassZeroCountNode absolute FirstChildAccountingCursorOffset;
+  Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   Total: LongInt absolute AccountingTotalLowWord;
 begin
   Total := 0;

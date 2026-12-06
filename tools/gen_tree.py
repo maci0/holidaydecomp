@@ -5351,6 +5351,16 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
+  PAccountingClassZeroNode = ^TAccountingClassZeroNode;
+  TAccountingClassZeroNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    TileX, TileY: Integer;
+    Condition: Byte;
+    Next: PAccountingClassZeroNode;
+    RequestedCount: LongInt;
+    ClassZeroCount: Integer;
+    Fee: LongInt;
+  end;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of

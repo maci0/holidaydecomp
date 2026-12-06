@@ -756,20 +756,9 @@ end;""",
             "function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;",
             r"""{$IFDEF ENGLISH}
 function SumActorKind0Value(Actor: Byte): LongInt;
-type
-  PActorValueNode = ^TActorValueNode;
-  TActorValueNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PActorValueNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
-  end;
 var
-  ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
-  ActorValueCursor: PActorValueNode absolute FirstChildAccountingCursorOffset;
+  ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   ActorValueTotal: LongInt absolute AccountingTotalLowWord;
 begin
   ActorValueTotal := 0;
@@ -785,20 +774,9 @@ begin
 end;
 {$ENDIF}
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
-type
-  PClassZeroCountNode = ^TClassZeroCountNode;
-  TClassZeroCountNode = packed record
-    StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PClassZeroCountNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
-  end;
 var
-  Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
-  Cursor: PClassZeroCountNode absolute FirstChildAccountingCursorOffset;
+  Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   Total: LongInt absolute AccountingTotalLowWord;
 begin
   Total := 0;
