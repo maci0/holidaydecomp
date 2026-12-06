@@ -719,20 +719,6 @@ type
     Data:PRegionScoredChildView;
     Next:PRegionScoredChildLink;
   end;
-  TRegionCompositeScoreView=packed record
-    Pad0:array[0..2]of Byte;
-    TileCountBalancePercent,CompositePercent:Byte;
-    BandCompositePercents:array[0..9]of Byte;
-    WeightedMeanPercent:Byte;
-    BandScoreInputs:array[0..9]of Byte;
-    Pad1A:array[26..33]of Byte;
-    Board0:TAccountingBoard;
-    PadEE:array[238..849]of Byte;
-    LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
-    Pad358:array[856..859]of Byte;
-    List:PRegionScoredChildLink;
-  end;
-  PRegionCompositeScoreView=^TRegionCompositeScoreView;
 
 var
   Temp:LongInt;
@@ -743,7 +729,7 @@ var
   Cursor:PRegionScoredChildLink absolute RegionScoreLinkCursorOffset;
 begin
   if RegionState<>nil then
-    with PRegionCompositeScoreView(RegionState)^ do
+    with SCHLUSS.PRegionState(RegionState)^ do
     begin
       if LandTileCount>0 then
       begin
@@ -759,7 +745,7 @@ begin
         Numerator.Bands[I]:=0;
         Denominator.Bands[I]:=0;
       end;
-      Cursor:=List;
+      Cursor:=PRegionScoredChildLink(Second);
       while Cursor<>nil do
       begin
         with Cursor^.Data^ do
