@@ -1704,12 +1704,13 @@ type
     FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
     FacingFrameRows: array[0..3, 0..39] of Integer;
   end;
-  TAnimationSpriteDimensions = packed record
-    Height, Width: Integer;
-    Rest: array[0..17] of Byte;
+  TAnimationSpriteMetrics = packed record
+    Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
+    UnresolvedBytes: array[0..7] of Byte;
+    SheetIndex: Integer;
   end;
-  TAnimationSpriteDimensionTable = array[0..682] of TAnimationSpriteDimensions;
-  PAnimationSpriteDimensionTable = ^TAnimationSpriteDimensionTable;
+  TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
+  PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
   TAnimationByteFrameGrid = packed array[0..39, 0..46, 0..3] of Byte;
   PAnimationByteFrameGrid = ^TAnimationByteFrameGrid;
   TAnimationFrame = packed record X, Y, Direction: Integer; end;
