@@ -29663,10 +29663,7 @@ type
     Prefix: array[0..31] of Byte;
     Values: array[0..15, 0..1] of Integer;
   end;
-  TActorFacingSpriteBaseView = packed record
-    Prefix: array[0..447] of Byte;
-    BaseByFacingAndKind: array[0..3, 53..58] of Integer;
-  end;
+  TActorFacingSpriteBaseView = ANIM.TAnimationLookupSpan;
 var
   Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.ActorRouteMask;
@@ -30266,7 +30263,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 53] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 53] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     54:
@@ -30286,7 +30283,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 54] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 54] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     55:
@@ -30306,7 +30303,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 55] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 55] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     56:
@@ -30326,7 +30323,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 56] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 56] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     57:
@@ -30340,7 +30337,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 57] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 57] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     58:
@@ -30354,7 +30351,7 @@ begin
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
         PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 1;
       end;
-      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.BaseByFacingAndKind[DataVal.MapFacing, 58] +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DataVal.MapFacing, 58] +
     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter;
     end;
     59:
