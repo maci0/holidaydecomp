@@ -1098,8 +1098,9 @@ type
  end;PNode=^TNode;
  TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
- TMeta=packed record Pad:array[0..5]of Byte;CategoryDebitAmount:SmallInt;Rest:array[0..11]of Byte;end;
- TMetas=array[0..0]of TMeta;PMetas=^TMetas;
+ TBuildingCapacityView=packed record Pad:array[0..5]of Byte;Capacity:SmallInt;Rest:array[0..11]of Byte;end;
+ TBuildingCapacityTable=array[0..0]of TBuildingCapacityView;
+ PBuildingCapacityTable=^TBuildingCapacityTable;
  TState=packed record Pad:array[0..47]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..87]of Byte;Values:UIBASE.TByteSet;end;
@@ -1115,7 +1116,7 @@ begin
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
    PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]:=
       PlayerStorage.Data^[Owner].CategoryPlacementTotals[CategoryIndex]-
-      LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].CategoryDebitAmount);
+      LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
