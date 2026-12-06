@@ -2914,8 +2914,6 @@ end;""",
             r"""procedure LoadEconomyModelData;
 type
  PByteValue=^Byte;
- TGrid=array[0..9,0..9]of Integer;
- PGrid=^TGrid;
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
  {$I-}
@@ -2968,7 +2966,7 @@ begin
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,PGrid(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
+  for J:=0 to 9 do Read(F,MAP.PEconomyStatisticsMatrix(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);
@@ -3067,7 +3065,7 @@ end;""",
             """procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
-   TAdvertisingCaptions = array[0..7] of String[20];
+  TAdvertisingCaptions = array[0..7] of String[20];
   TRenovationCaptions = array[0..5] of String[20];
 begin
   FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
@@ -20579,8 +20577,6 @@ end;""",
             "procedure TransformStatisticsVector(Vector: Pointer);",
             """procedure TransformStatisticsVector;
 type
-  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
-  PStatisticsMatrix = ^TStatisticsMatrix;
   TStatisticsVector = packed record
     Total: LongInt;
     Values: array[0..9] of LongInt;
@@ -20589,7 +20585,7 @@ type
   TStatisticsTransformView = packed record
     Opaque: array[0..7] of Byte;
     Divisor: LongInt;
-    Matrix: PStatisticsMatrix;
+    Matrix: MAP.PEconomyStatisticsMatrix;
   end;
 var
   Transform: TStatisticsTransformView absolute MAP.EconomyModelStorage;

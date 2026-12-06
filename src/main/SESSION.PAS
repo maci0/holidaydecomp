@@ -37,8 +37,6 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
 procedure LoadEconomyModelData;
 type
  PByteValue=^Byte;
- TGrid=array[0..9,0..9]of Integer;
- PGrid=^TGrid;
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
  {$I-}
@@ -91,7 +89,7 @@ begin
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,PGrid(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
+  for J:=0 to 9 do Read(F,MAP.PEconomyStatisticsMatrix(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);
@@ -152,11 +150,10 @@ end;
 procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
  TAdvertisingCaptions = array[0..7] of String[20];
  TRenovationCaptions = array[0..5] of String[20];
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(TStatisticsMatrix));
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(TAdvertisingCaptions));
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(TRenovationCaptions));
  LoadEconomyModelData;
@@ -183,11 +180,10 @@ end;
 procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
-  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
   TAdvertisingCaptions = array[0..7] of String[20];
   TRenovationCaptions = array[0..5] of String[20];
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(TStatisticsMatrix));
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(TAdvertisingCaptions));
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(TRenovationCaptions));
 end;
@@ -275,8 +271,7 @@ end;
 procedure WriteEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix=array[0..9,0..9]of SmallInt;
- TConstructionActorValues=array[2..8,0..12]of LongInt;
+ TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
 begin
  {$I-}
  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
@@ -300,11 +295,11 @@ begin
  BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
+ BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
+ BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionCategoryCosts));
  BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  WriteWindowStates(StateFile);
@@ -313,8 +308,7 @@ end;
 procedure ReadEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TStatisticsMatrix=array[0..9,0..9]of SmallInt;
- TConstructionActorValues=array[2..8,0..12]of LongInt;
+ TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
 begin
  {$I-}
  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
@@ -338,11 +332,11 @@ begin
  BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
+ BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
+ BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionCategoryCosts));
  BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  RestoreWindowStates(StateFile);

@@ -202,6 +202,7 @@ type
     LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
   end;
   TEconomyStatisticsMatrix = array[0..9, 0..9] of SmallInt;
+  PEconomyStatisticsMatrix = ^TEconomyStatisticsMatrix;
   TEconomyStatisticsView = packed record
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
     StatisticsMatrix: Pointer;

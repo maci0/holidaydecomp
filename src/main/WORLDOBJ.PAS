@@ -323,8 +323,6 @@ end;
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector;
 type
-  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
-  PStatisticsMatrix = ^TStatisticsMatrix;
   TStatisticsVector = packed record
     Total: LongInt;
     Values: array[0..9] of LongInt;
@@ -333,7 +331,7 @@ type
   TStatisticsTransformView = packed record
     Opaque: array[0..7] of Byte;
     Divisor: LongInt;
-    Matrix: PStatisticsMatrix;
+    Matrix: MAP.PEconomyStatisticsMatrix;
   end;
 var
   Transform: TStatisticsTransformView absolute MAP.EconomyModelStorage;
