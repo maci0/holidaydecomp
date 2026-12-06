@@ -6,7 +6,7 @@ unit ANIM;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils, UBERMENU;
+uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils;
 
 const
   UnassignedActorOffset = $FFFF;
@@ -39,7 +39,7 @@ type
     KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
   end;
   TSignedActorSlots = array[0..0] of TSignedActorSlotView;
-  PSignedActorSlots = ^TSignedActorSlots;  { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
+  PSignedActorSlots = ^TSignedActorSlots;  { Non-owning signed-coordinate view of MAP.Slots. }
   TAnimationDirectionDelta = packed record X, Y: Integer; end;
   { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TAnimationControlView = packed record
@@ -141,9 +141,11 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
+uses WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT,
+  SOUND, MAP;
 {$ELSE}
-uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
+uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
+  MAP;
 {$ENDIF}
 
 
