@@ -1757,7 +1757,11 @@ type
   PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
   TAnimationByteFrameGrid = packed array[0..39, 0..46, 0..3] of Byte;
   PAnimationByteFrameGrid = ^TAnimationByteFrameGrid;
-  TAnimationFrame = packed record X, Y, Direction: Integer; end;
+  TAnimationFrame = packed record
+    case Boolean of
+      False: (X, Y, Direction: Integer);
+      True: (OffsetX, OffsetY, UnsignedDirection: Word);
+  end;
   TAnimationFrames = array[0..7, 0..15] of TAnimationFrame;
   PAnimationFrames = ^TAnimationFrames;
   TCoordinateFrameBanks = array[0..15, 0..30] of TAnimationFrame;
