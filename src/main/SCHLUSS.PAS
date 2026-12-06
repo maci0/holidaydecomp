@@ -49,11 +49,10 @@ type
       False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
       True: (SignedTicksRemaining: SmallInt);
   end;
-  PPlacementLinkView = ^TPlacementLinkView;
-  TPlacementLinkView = packed record
-    Opaque: array[0..8] of Byte;
-    Next: PPlacementLinkView;
-  end;
+  PPlacementLinkView = PPlacementNode;
+const
+  PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
+type
   PRegionState = ^TRegionState;
   TRegionState = packed record
     RegionId: Integer;
