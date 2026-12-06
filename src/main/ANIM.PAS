@@ -53,9 +53,11 @@ type
     StructureOffsets: array[0..3, 104..107] of TAnimationDirectionDelta;
     FacingSpriteBases: array[0..3, 53..58] of Integer;
     SpriteOffsets: array[0..3, 0..7] of Integer;
-    MotionRows: array[0..3, 0..15] of Integer;
-    FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
-    FacingFrameRows: array[0..3, 0..39] of Integer;
+    case Boolean of
+      False: (MotionRows: array[0..3, 0..15] of Integer;
+        FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
+        FacingFrameRows: array[0..3, 0..39] of Integer);
+      True: (UnsignedMotionRows: array[0..3, 0..15] of Word);
   end;
   TAnimationSpriteMetrics = packed record
     Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
