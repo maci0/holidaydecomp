@@ -1248,20 +1248,15 @@ type
     FallbackMultiplier: Byte;
   end;
   PBuildingValueNodeView = ^TBuildingValueNodeView;
-  TBuildingValueDivisorView = packed record
-    Pad: array[0..7] of Byte;
-    Value: Integer;
-    Rest: array[10..19] of Byte;
-  end;
-  TBuildingValueDivisors = array[0..255] of TBuildingValueDivisorView;
+  TBuildingValueDivisors = array[0..255] of TAccountingKind;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
 const
   FallbackDivisor = 127;
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
-    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value > 0 then
+    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore > 0 then
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
-    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value
+    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore
     else
       ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
         div FallbackDivisor;
