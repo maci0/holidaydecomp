@@ -1034,12 +1034,7 @@ end;
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
-  TFootprintDimensions = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    PadA: array[0..5] of Byte;
-  end;
-  TFootprintDimensionTable = array[0..255] of TFootprintDimensions;
+  TFootprintDimensionTable = array[0..255] of GFX.TFootprintView;
   PFootprintDimensionTable = ^TFootprintDimensionTable;
   TPackedSearchPosition = packed record
     TileX, TileY: Integer;
