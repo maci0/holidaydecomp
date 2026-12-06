@@ -477,13 +477,7 @@ type
   TBuildPreviewFrameView = GFX.TBuildingSpritePosition;
   TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
   PBuildPreviewFrames = ^TBuildPreviewFrames;
-  TBuildPreviewDefinitionView = packed record
-    Pad00: array[0..3] of Byte;
-    FirstTile, Cols, Rows, Other: Word;
-    Pad0C: Word;
-    Bank: Word;
-  end;
-  TBuildPreviewDefinitions = array[0..126] of TBuildPreviewDefinitionView;
+  TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
   { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
   TBuildMenuSourceDCs = array[0..15] of Word;
@@ -542,14 +536,14 @@ begin
   Dest := Obj.MenuImage.Canvas.Handle;
   Kind := Selection;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
-  FirstTile := Defs^[Kind].FirstTile;
-  Other := Defs^[Kind].Other;
+  FirstTile := Word(Defs^[Kind].FirstObjectIndex);
+  Other := Word(Defs^[Kind].VariantSpan);
   ClipWidth := Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1;
   ClipHeight := Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1;
   CenterX := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + ClipWidth div 2;
   CenterY := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + ClipHeight div 2;
-  Cols := Defs^[Kind].Cols;
-  Rows := Defs^[Kind].Rows;
+  Cols := Word(Defs^[Kind].Width);
+  Rows := Word(Defs^[Kind].Height);
   Sum := Cols + Rows;
   WholeWidth := Sum * 31;
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
@@ -559,7 +553,7 @@ begin
     for J := 0 to Rows - 1 do
     begin
       Tile := FirstTile + Word(I) + Word(J) * Cols;
-      BlitBuildPreviewTile(Tile, Defs^[Kind].Bank,
+      BlitBuildPreviewTile(Tile, Defs^[Kind].ObjectSheetIndex,
         (Integer(Rows) - 1 - J + I) * 31 + XBase + Frames^[Tile].ShiftX,
         YBase - Frames^[Tile].Lift + (I + J) * 16);
     end;
