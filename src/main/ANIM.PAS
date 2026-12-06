@@ -1504,10 +1504,12 @@ SOUND.PlaySoundEffect
             PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 8;
             PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 219;
             PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 31 -
-              PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex, 1]
+              PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
+                Slots)^[ActorIndex].SpriteIndex].Width
                 div 2;
             PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := 16 -
-              PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex, 0]
+              PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
+                Slots)^[ActorIndex].SpriteIndex].Height
                 div 2;
             if IsPackedPositionVisible(PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
               case Word(Random(2)) of
@@ -1538,10 +1540,12 @@ SOUND.PlaySoundEffect
             PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 8;
             PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 331;
             PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 31 -
-              PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex, 1]
+              PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
+                Slots)^[ActorIndex].SpriteIndex].Width
                 div 2;
             PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := 16 -
-              PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex, 0]
+              PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
+                Slots)^[ActorIndex].SpriteIndex].Height
                 div 2;
             if IsPackedPositionVisible(PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
               case Word(Random(2)) of
@@ -2215,10 +2219,10 @@ begin
       end;
       2: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-          Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
-        Draw.ClipWidth := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-          Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+        Draw.ClipHeight := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+          Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
+        Draw.ClipWidth := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+          Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
         Draw.ClipMaskX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
           Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
         Draw.ClipMaskY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
@@ -2243,10 +2247,10 @@ begin
       end;
       4: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-          Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
-        Draw.ClipWidth := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-          Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+        Draw.ClipHeight := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+          Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
+        Draw.ClipWidth := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+          Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
         Draw.ClipMaskX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
           Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
         Draw.ClipMaskY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
