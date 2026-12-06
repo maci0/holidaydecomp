@@ -33067,12 +33067,7 @@ const
   SearchSpan = 17;
   SearchRadius = 8;
 type
-  TBuildFootprintView = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    PadA: array[0..5] of Byte;
-  end;
-  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   SeedRegionId: Word;
@@ -33246,12 +33241,7 @@ end;""",
             "procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);",
             r"""procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
-  TBuildFootprintView = packed record
-    Pad: array[0..5] of Byte;
-    Width, Height: Integer;
-    Tail: array[0..5] of Byte;
-  end;
-  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TFootprintRouteQueueRows = array[2..8] of GFX.TCoordinateQueuePointers;
   PFootprintRouteQueueRows = ^TFootprintRouteQueueRows;
@@ -33329,12 +33319,7 @@ type
   TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
-  TBuildFootprintView = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    Tail: array[0..5] of Byte;
-  end;
-  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = packed record
     Pad0: array[0..13] of Byte;
