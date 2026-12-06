@@ -5299,6 +5299,15 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
+    if name == "SOUND":
+        impl_uses += r"""
+type
+  TActorRatingView = packed record
+    Pad0: array[0..46] of Byte;
+    Ratings: array[0..8] of Byte;
+  end;
+  PActorRatingView = ^TActorRatingView;
+"""
     if name == "INFOBOXU":
         impl_uses += r"""
 const

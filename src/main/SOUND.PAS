@@ -102,6 +102,13 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
 {$ENDIF}
 
 
+type
+  TActorRatingView = packed record
+    Pad0: array[0..46] of Byte;
+    Ratings: array[0..8] of Byte;
+  end;
+  PActorRatingView = ^TActorRatingView;
+
 {$IFNDEF ENGLISH}
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -700,11 +707,6 @@ type
   end;
   TPlacementEventRules = array[0..255] of TPlacementEventRule;
   PPlacementEventRules = ^TPlacementEventRules;
-  TActorRatingView = packed record
-    Pad0: array[0..46] of Byte;
-    Ratings: array[0..8] of Byte;
-  end;
-  PActorRatingView = ^TActorRatingView;
 var
   I: Integer;
   Node: PPlacementCountdownView;
@@ -845,12 +847,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00141b31 }
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
-type
-  TActorRatingView = packed record
-    Pad0: array[0..46] of Byte;
-    Ratings: array[0..8] of Byte;
-  end;
-  PActorRatingView = ^TActorRatingView;
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
