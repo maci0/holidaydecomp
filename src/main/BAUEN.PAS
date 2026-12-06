@@ -1465,13 +1465,7 @@ type
   TConstructionCost = GFX.TBuildingPriceView;
   TConstructionCosts = array[0..255] of TConstructionCost;
   PConstructionCosts = ^TConstructionCosts;
-  TConstructionRule = packed record
-    Pad0: array[0..5] of Byte;
-    Capacity: Integer;
-    Pad8: array[0..3] of Byte;
-    Mode: Word;
-    PadE: array[0..5] of Byte;
-  end;
+  TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = array[0..255] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;
   PPConstructionFirst = ^PConstructionFirst;
@@ -1502,7 +1496,7 @@ begin
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > Percent * Value div 100 then
           if Percent < Best then
-            if PConstructionRules(BuildingAttributesPtr)^[Kind].Mode <> 1 then
+            if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
               X := Coord;
               Best := Percent;
@@ -1800,8 +1794,7 @@ procedure InitializeBuildState;
 type
   PConstructionChoices = ^TConstructionChoices;
   PPConstructionChoices = ^PConstructionChoices;
-  TConstructionRule = packed record Pad: array[0..11] of Byte; BuildChoiceExclusionCode: Word; Tail: array[0..5]
-    of Byte; end;
+  TConstructionRule = GFX.TPlacementTileRuleView;
   TConstructionRules = array[0..126] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;
 var

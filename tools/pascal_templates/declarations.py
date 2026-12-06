@@ -1276,7 +1276,7 @@ type
     Capacity: SmallInt;
     BaseScore: TPlacementBaseScore;
     ClassID: Word;
-    PadC: array[0..1] of Byte;
+    BuildChoiceExclusionCode: Word;
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;
