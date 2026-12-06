@@ -608,11 +608,13 @@ procedure RenderConstructionPreview;
 type
   TPreviewActorView = packed record
     TileX, TileY: Integer;
-    Unknown04: array[0..5] of Byte;
+    PixelOffsetX, PixelOffsetY, KindSpecificSelector: Word;
     SpriteIndex: Integer;
-    Unknown0C: array[0..9] of Byte;
-    Visible: Byte;
-    Unknown17: array[0..16] of Byte;
+    Pad: array[0..7] of Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    KindSpecificState: Word;
+    KindSpecificValue: LongInt;
+    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
   end;
   TPreviewActorViews = array[0..0] of TPreviewActorView;
   PPreviewActorViews = ^TPreviewActorViews;
