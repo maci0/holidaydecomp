@@ -961,9 +961,9 @@ const
 type
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;PUpperGroundRotationRows=^TUpperGroundRotationRows;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;PLowerGroundRotationRows=^TLowerGroundRotationRows;
-  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;PRowStepPairs=^TRowStepPairs;
-  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;PColumnOffsetRows=^TColumnOffsetRows;
-  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;PRowOffsetRows=^TRowOffsetRows;
+  TRowStepPairs = MAP.TViewportSteps;PRowStepPairs=^TRowStepPairs;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;PColumnOffsetRows=^TColumnOffsetRows;
+  TRowOffsetRows = MAP.TViewportRowOffsets;PRowOffsetRows=^TRowOffsetRows;
   TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;PDamageRectangleWords=^TDamageRectangleWords;
   TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
 var
@@ -1081,9 +1081,9 @@ const
 type
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
-  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
-  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
-  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TRowStepPairs = MAP.TViewportSteps;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;
+  TRowOffsetRows = MAP.TViewportRowOffsets;
   TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
   TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
@@ -1108,9 +1108,9 @@ const
 type
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
-  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
-  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
-  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TRowStepPairs = MAP.TViewportSteps;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;
+  TRowOffsetRows = MAP.TViewportRowOffsets;
   TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
   TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
@@ -1134,9 +1134,9 @@ const
 type
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
-  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
-  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
-  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TRowStepPairs = MAP.TViewportSteps;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;
+  TRowOffsetRows = MAP.TViewportRowOffsets;
   TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
   TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
@@ -1181,9 +1181,9 @@ const
 type
   TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
   TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
-  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
-  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
-  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TRowStepPairs = MAP.TViewportSteps;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;
+  TRowOffsetRows = MAP.TViewportRowOffsets;
   TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
   TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
