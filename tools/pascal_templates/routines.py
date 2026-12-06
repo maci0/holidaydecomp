@@ -29618,10 +29618,8 @@ type
   end;
   TActorMotionTimings = packed record
     Prefix: array[0..99] of Byte;
-    Values: array[0..7] of Integer;
+    LimitsByDirection: array[0..7] of Integer;
   end;
-  TActorMotionCounts = ANIM.TAnimationMovementData;
-  TActorFacingSpriteBaseView = ANIM.TAnimationLookupSpan;
 var
   Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.ActorRouteMask;
@@ -29630,8 +29628,8 @@ var
   Rotations: TActorProbeRotationView absolute DataVal.Data3C00;
   Routes: TActorRouteDirectionView absolute DataVal.Data3600;
   Timings: TActorMotionTimings absolute DataVal.Data3C00;
-  FrameRanges: TActorMotionCounts absolute DataVal.Data3600;
-  Sprites: TActorFacingSpriteBaseView absolute DataVal.Data3200;
+  FrameRanges: ANIM.TAnimationMovementData absolute DataVal.Data3600;
+  Sprites: ANIM.TAnimationLookupSpan absolute DataVal.Data3200;
 begin
   if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
@@ -29910,7 +29908,7 @@ begin
       else
       begin
       PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
-      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.Values[PActorStateDispatchSlots(
+      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.LimitsByDirection[PActorStateDispatchSlots(
         Slots)^[ActorIndex].Direction];
       end;
         if CanActorStepToClearTile(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 0 then
@@ -29934,7 +29932,7 @@ begin
       else
       begin
       PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
-      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.Values[PActorStateDispatchSlots(
+      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.LimitsByDirection[PActorStateDispatchSlots(
         Slots)^[ActorIndex].Direction];
       end;
           if CanActorStepToClearTile(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 0 then
@@ -30003,7 +30001,7 @@ begin
             else
             begin
       PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
-      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.Values[PActorStateDispatchSlots(
+      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Timings.LimitsByDirection[PActorStateDispatchSlots(
         Slots)^[ActorIndex].Direction];
             end;
             if IsActorDirectionBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 1 then
