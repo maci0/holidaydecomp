@@ -2066,14 +2066,7 @@ type
     Data:GELDMENU.TFinanceInteractionView;
   end;
   PAccountingAccount=^TAccountingAccount;
-  PAccountingExpiry=^TAccountingExpiry;
-  TAccountingExpiry=packed record
-    Kind:Byte;
-    Pad1:array[0..1]of Byte;
-    X,Y:Integer;
-    State:Byte;
-    Next:PAccountingExpiry;
-  end;
+  PAccountingExpiry=SCHLUSS.PRegionChildCoordinatesView;
   TAccountingPeriods=packed record
     Pad0:array[0..104]of Byte;
     Values:array[0..0]of Byte;
@@ -2100,16 +2093,16 @@ begin
   while CursorA<>nil do
   begin
     with CursorA^ do
-      if (Periods.Values[TileOwnerIdMap^[X,Y]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[X,Y]]=0) then
+      if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
       begin
-        if TileOwnerIdMap^[X,Y]=1 then
+        if TileOwnerIdMap^[Row,Col]=1 then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind,Condition),TileOwnerIdMap^[Row,Col]);
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(StructureKind,Condition),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
-        State:=127;
+        Condition:=127;
       end;
     CursorA:=CursorA^.Next;
   end;
@@ -2117,16 +2110,16 @@ begin
   while CursorB<>nil do
   begin
     with CursorB^ do
-      if (Periods.Values[TileOwnerIdMap^[X,Y]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[X,Y]]=0) then
+      if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
       begin
-        if TileOwnerIdMap^[X,Y]=1 then
+        if TileOwnerIdMap^[Row,Col]=1 then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(Kind,State),
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind,Condition),TileOwnerIdMap^[Row,Col]);
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ComputeBuildingRepairCost(StructureKind,Condition),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
-        State:=127;
+        Condition:=127;
       end;
     CursorB:=CursorB^.Next;
   end;
