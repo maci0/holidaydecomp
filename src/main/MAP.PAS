@@ -94,6 +94,7 @@ type
   TBuildingNameRows = array[0..126] of string[255];
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
+  PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
   TBuildingPositionWords = array[0..672, 0..11] of Word;
   TGroupPositionTable = array[0..140, 0..5] of Word;
   TGraphicPositionTable = array[0..132, 0..5] of Word;

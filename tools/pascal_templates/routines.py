@@ -5012,8 +5012,6 @@ end;""",
 type
   TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
-  TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
-  PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributes = GFX.TAllocatedPlacementRuleTable;
@@ -5041,7 +5039,7 @@ begin
   DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
     Selection].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuAttributes(
+  MAP.PBuildingCategoryNameRows(MAP.BuildingCategoryNamesPtr)^[PBuildMenuAttributes(
     MAP.BuildingAttributesPtr)^[Selection]
     .Category], Obj);
   DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
@@ -14027,13 +14025,11 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = MAP.TBuildingCategoryNameRows;
-  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PMonitorLines absolute MAP.BuildingCategoryNamesPtr;
+  Lines: MAP.PBuildingCategoryNameRows absolute MAP.BuildingCategoryNamesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(F);

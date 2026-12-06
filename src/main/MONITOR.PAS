@@ -2032,13 +2032,11 @@ procedure LoadBuildingCategoryNames;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = MAP.TBuildingCategoryNameRows;
-  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PMonitorLines absolute MAP.BuildingCategoryNamesPtr;
+  Lines: MAP.PBuildingCategoryNameRows absolute MAP.BuildingCategoryNamesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(F);
