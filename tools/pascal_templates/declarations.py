@@ -1619,6 +1619,14 @@ const
 """,
     15: "type\n  TConstructionPoint = packed record X,Y:SmallInt;end;",
     16: r"""type
+  TMenuEntryPricingView = packed record
+    BuildingKind: Byte;
+    PadBeforeFee: array[1..17] of Byte;
+    Fee, Price: LongInt;
+  end;
+  PMenuEntryPricingView = ^TMenuEntryPricingView;
+  TMenuPricingTable = array[0..0] of PMenuEntryPricingView;
+  PMenuPricingTable = ^TMenuPricingTable;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;

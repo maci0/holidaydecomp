@@ -9,6 +9,14 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
+  TMenuEntryPricingView = packed record
+    BuildingKind: Byte;
+    PadBeforeFee: array[1..17] of Byte;
+    Fee, Price: LongInt;
+  end;
+  PMenuEntryPricingView = ^TMenuEntryPricingView;
+  TMenuPricingTable = array[0..0] of PMenuEntryPricingView;
+  PMenuPricingTable = ^TMenuPricingTable;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
@@ -226,18 +234,10 @@ end;
 
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
-type
-  TMenuEntryPriceView = packed record
-    PadBeforeFee: array[0..17] of Byte;
-    Fee, Price: LongInt;
-  end;
-  PMenuEntryPriceView = ^TMenuEntryPriceView;
-  TMenuPriceTable = array[0..0] of PMenuEntryPriceView;
-  PMenuPriceTable = ^TMenuPriceTable;
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuPriceTable absolute MenuEntriesOffset;
+  Entries: PMenuPricingTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
@@ -255,15 +255,6 @@ end;
 
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
-type
-  TMenuEntryPricingView = packed record
-    BuildingKind: Byte;
-    PadBeforeFee: array[1..17]of Byte;
-    Fee, Price: LongInt;
-  end;
-  PMenuEntryPricingView = ^TMenuEntryPricingView;
-  TMenuPricingTable = array[0..0]of PMenuEntryPricingView;
-  PMenuPricingTable = ^TMenuPricingTable;
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
