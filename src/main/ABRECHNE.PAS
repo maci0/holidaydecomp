@@ -505,14 +505,10 @@ end;
 
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
-type
-  TRepairPriceView = GFX.TBuildingPriceView;
-  TRepairPrices = array[0..255] of TRepairPriceView;
-  PRepairPrices = ^TRepairPrices;
 var
   RepairRate: LongInt absolute FinanceParametersStorage;
 begin
-  ComputeBuildingRepairCost := (PRepairPrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
+  ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
     RepairRate)) div 1000;
 end;
 

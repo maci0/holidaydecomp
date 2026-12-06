@@ -1119,14 +1119,10 @@ end;""",
         (
             "function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;",
             r"""function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
-type
-  TRepairPriceView = GFX.TBuildingPriceView;
-  TRepairPrices = array[0..255] of TRepairPriceView;
-  PRepairPrices = ^TRepairPrices;
 var
   RepairRate: LongInt absolute FinanceParametersStorage;
 begin
-  ComputeBuildingRepairCost := (PRepairPrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
+  ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
     RepairRate)) div 1000;
 end;""",
             "native 1:0660: Byte factor index and Byte subtractand; signed Integer 127-A1 times LongInt DS64c2 times stride16 factor G736e[A0], divided by1000; full 86-byte probe agrees outside three DS operands and three runtime calls, global deltas checked against G736e; far ret4",
