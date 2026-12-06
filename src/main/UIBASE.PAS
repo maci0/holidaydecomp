@@ -697,18 +697,8 @@ end;
 { ADDRESS: ENGLISH 0x001905d6 }
 { ADDRESS: MAIN 0x001805d6 }
 procedure TBitmapToggle.Draw(C:Pointer);
-type
-  POwnedBitmapReference = ^TBitmap;
-  TTogglePaintView = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    VmtOffset: Word;
-    TextLabelFields: array[0..259] of Byte;
-    Selected: Byte;
-    NormalBitmap, SelectedBitmap: POwnedBitmapReference;
-  end;
 var Dest, Src: Word;
-  R: TTogglePaintView absolute Self;
+  R: TBitmapToggle absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
   if R.Selected <> 0 then
@@ -815,17 +805,8 @@ end;
 { ADDRESS: ENGLISH 0x001908cb }
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C:Pointer);
-type
-  POwnedBitmapReference = ^TBitmap;
-  TButtonPaintView = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    VmtOffset: Word;
-    Pressed: Byte;
-    NormalBitmap, PressedBitmap: POwnedBitmapReference;
-  end;
 var Dest, Src: Word;
-  R: TButtonPaintView absolute Self;
+  R: TBitmapButton absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
   if R.Pressed <> 0 then

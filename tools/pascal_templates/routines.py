@@ -37437,17 +37437,8 @@ end;""",
         (
             "procedure TBitmapButton.Draw(C:Pointer);",
             r"""procedure TBitmapButton.Draw(C:Pointer);
-type
-  POwnedBitmapReference = ^TBitmap;
-  TButtonPaintView = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    VmtOffset: Word;
-    Pressed: Byte;
-    NormalBitmap, PressedBitmap: POwnedBitmapReference;
-  end;
 var Dest, Src: Word;
-  R: TButtonPaintView absolute Self;
+  R: TBitmapButton absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
   if R.Pressed <> 0 then
@@ -37534,18 +37525,8 @@ end;""",
         (
             "procedure TBitmapToggle.Draw(C:Pointer);",
             r"""procedure TBitmapToggle.Draw(C:Pointer);
-type
-  POwnedBitmapReference = ^TBitmap;
-  TTogglePaintView = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    VmtOffset: Word;
-    TextLabelFields: array[0..259] of Byte;
-    Selected: Byte;
-    NormalBitmap, SelectedBitmap: POwnedBitmapReference;
-  end;
 var Dest, Src: Word;
-  R: TTogglePaintView absolute Self;
+  R: TBitmapToggle absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
   if R.Selected <> 0 then
