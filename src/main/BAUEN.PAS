@@ -1428,24 +1428,24 @@ type
   PConstructionFirst = ^TConstructionFirst;
   TConstructionFirst = packed record
     Kind: Byte;
-    Pad1: array[0..1] of Byte;
+    WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
-    Pad7: Byte;
+    Condition: Byte;
     Next: PConstructionFirst;
-    PadC: array[0..3] of Byte;
-    Weight: Integer;
-    Value: LongInt;
+    RequestedQuantity: LongInt;
+    ClassZeroCount: Integer;
+    Fee: LongInt;
   end;
   PConstructionSecond = ^TConstructionSecond;
   TConstructionSecond = packed record
     Kind: Byte;
-    Pad1: array[0..1] of Byte;
+    WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
-    Pad7: Byte;
+    Condition: Byte;
     Next: PConstructionSecond;
-    PadC: array[0..8] of Byte;
-    Percent: Byte;
-    Value: LongInt;
+    AllocatedQuantity, RequestedQuantity: LongInt;
+    ValueBand, AllocatedPercent: Byte;
+    BuildingPrice: LongInt;
   end;
   TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
@@ -1464,11 +1464,11 @@ begin
   begin
     with First^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > Weight * Value then
-          if Weight * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < Best then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
+          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < Best then
           begin
             X := Coord;
-            Best := Weight * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
+            Best := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
           end;
     First := First^.Next;
   end;
@@ -1477,12 +1477,12 @@ begin
   begin
     with Second^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > Percent * Value div 100 then
-          if Percent < Best then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > AllocatedPercent * BuildingPrice div 100 then
+          if AllocatedPercent < Best then
             if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
               X := Coord;
-              Best := Percent;
+              Best := AllocatedPercent;
             end;
     Second := Second^.Next;
   end;
