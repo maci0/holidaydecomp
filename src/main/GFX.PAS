@@ -885,14 +885,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000615d2 }
 function IsRegionTileEligible(RegionId, Row, Column: Word): Boolean;
-type
-  TMapTileKindView = packed record
-    Pad0: array[0..9] of Byte;
-    ClassID: Word;
-    Tail: array[0..7] of Byte;
-  end;
-  TMapTileKindViews = array[0..0] of TMapTileKindView;
-  PMapTileKindViews = ^TMapTileKindViews;
 var Eligible: Boolean;
 begin
   Eligible := False;
@@ -901,8 +893,8 @@ begin
     if (MAP.TerrainBaseKindMap^[Row, Column] >= 10) and (MAP.TerrainBaseKindMap^[Row, Column] <= 58) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[Row, Column] <= 127) and
-      ((PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
-       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
+      ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
+       (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;

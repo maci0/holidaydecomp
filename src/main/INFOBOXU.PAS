@@ -711,13 +711,6 @@ type
     Pad1BE: array[0..35] of Byte;
     X, Y: Integer;
   end;
-  TInfoBoxKindRule = packed record
-    Pad0: array[0..9] of Byte;
-    ClassId: Word;
-    PadC: array[0..7] of Byte;
-  end;
-  TInfoBoxKindRules = array[0..0] of TInfoBoxKindRule;
-  PInfoBoxKindRules = ^TInfoBoxKindRules;
 var
   View: TInfoBoxDescriptor absolute State;
 begin
@@ -745,7 +738,7 @@ begin
       begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
-          PInfoBoxKindRules(BuildingAttributesPtr)^[View.StructureKind].ClassId];
+          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
         if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.DetailKind,
