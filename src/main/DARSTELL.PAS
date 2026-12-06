@@ -482,8 +482,8 @@ type
   PRenderFixed=^TRenderFixed;
   TRenderResourceRoots=packed record
     Pad0:array[0..1]of Byte;
-    Fixed:PRenderFixed;
-    Base:PRenderGroundRects;
+    Graphic:PRenderFixed;
+    Group:PRenderGroundRects;
   end;
   TTerrainSprites=packed record
     Road,River:PRenderGroundRects;
@@ -656,13 +656,13 @@ if R.BaseMask then
 if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Base^[TileIndex].MaskX+
-    Integer(R.Parity)*32,Roots.Base^[TileIndex].MaskY,SRCAND);
+    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].MaskX+
+    Integer(R.Parity)*32,Roots.Group^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Base^[TileIndex].SourceX+
-    Integer(R.Parity)*32,Roots.Base^[TileIndex].SourceY,SRCPAINT);
+    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].SourceX+
+    Integer(R.Parity)*32,Roots.Group^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
             end;
           end;
@@ -752,7 +752,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
         if R.DestY<=R.LimitY then
         begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),GroundAtlasDC,
-    Integer(R.Parity)*32+Roots.Fixed^.X,Roots.Fixed^.Y,SRCPAINT);
+    Integer(R.Parity)*32+Roots.Graphic^.X,Roots.Graphic^.Y,SRCPAINT);
           Painted:=1;
         end;
       end;
