@@ -759,13 +759,13 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 type
   PActorValueNode = ^TActorValueNode;
   TActorValueNode = packed record
-    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    UnusedByteBeforeLink: Byte;
+    FallbackMultiplier: Byte;
     Next: PActorValueNode;
-    UnusedValueBeforeCount: LongInt;
-    Count: Integer;
-    Fee: LongInt;
+    RequestedCount: LongInt;
+    ClassZeroCount: Integer;
+    BuildingPrice: LongInt;
   end;
 var
   ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
@@ -778,7 +778,7 @@ begin
   begin
     with ActorValueCursor^ do
       if (Kind = 0) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
-        ActorValueTotal := LongInt(Count) + ActorValueTotal;
+        ActorValueTotal := LongInt(ClassZeroCount) + ActorValueTotal;
     ActorValueCursor := ActorValueCursor^.Next;
   end;
   SumActorKind0Value := ActorValueTotal;
@@ -788,13 +788,13 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 type
   PClassZeroCountNode = ^TClassZeroCountNode;
   TClassZeroCountNode = packed record
-    UnusedKindByte, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
+    StructureKind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    UnusedByteBeforeLink: Byte;
+    FallbackMultiplier: Byte;
     Next: PClassZeroCountNode;
-    UnusedValueBeforeCount: LongInt;
-    Count: Integer;
-    Fee: LongInt;
+    RequestedCount: LongInt;
+    ClassZeroCount: Integer;
+    BuildingPrice: LongInt;
   end;
 var
   Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
@@ -806,8 +806,8 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
-        Total := LongInt(Count) + Total;
+      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (BuildingPrice > 320) then
+        Total := LongInt(ClassZeroCount) + Total;
     Cursor := Cursor^.Next;
   end;
   SumActorClassZeroCountsAboveFee320 := Total;
