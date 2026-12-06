@@ -29,7 +29,7 @@ type
   TUpperGroundRotations = array[0..3, 0..39] of Byte;
   TLowerGroundRotations = array[0..3, 0..44] of Byte;
   TGroundSpritePosition = packed record
-    Height, SourceX, SourceY, Width, MaskX, MaskY: Integer;
+    Height, ImageX, ImageY, Width, MaskX, MaskY: Integer;
   end;
   TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
@@ -611,8 +611,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Terrain.Road^[TileIndex].SourceY,SRCPAINT);
+    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
               end;
             end
@@ -630,8 +630,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Terrain.River^[TileIndex].SourceY,SRCPAINT);
+    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
               end;
             end;
@@ -654,8 +654,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].SourceX+
-    Integer(R.Parity)*32,Roots.Group^[TileIndex].SourceY,SRCPAINT);
+    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].ImageX+
+    Integer(R.Parity)*32,Roots.Group^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
             end;
           end;

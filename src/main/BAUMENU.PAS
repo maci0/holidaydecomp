@@ -1572,8 +1572,8 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceX + PixelX,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceY + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
           - NextParity];

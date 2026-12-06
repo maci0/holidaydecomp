@@ -6156,8 +6156,8 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceX + PixelX,
-        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].SourceY + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DataVal.MapFacing, 1
           - NextParity];
@@ -14961,8 +14961,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Terrain.Road^[TileIndex].SourceY,SRCPAINT);
+    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
               end;
             end
@@ -14980,8 +14980,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Terrain.River^[TileIndex].SourceY,SRCPAINT);
+    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
               end;
             end;
@@ -15004,8 +15004,8 @@ if R.BaseMask then
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].SourceX+
-    Integer(R.Parity)*32,Roots.Group^[TileIndex].SourceY,SRCPAINT);
+    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].ImageX+
+    Integer(R.Parity)*32,Roots.Group^[TileIndex].ImageY,SRCPAINT);
           Painted:=1;
             end;
           end;
@@ -25183,8 +25183,8 @@ begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
+        Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
         Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
         Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
@@ -25193,8 +25193,8 @@ begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
+        Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
         Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
         Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
@@ -25221,8 +25221,8 @@ begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].SourceX;
-        Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].SourceY;
+        Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
+        Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
         Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
         Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
         Source := MAP.GroundAtlasDC;
