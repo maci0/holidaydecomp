@@ -627,12 +627,7 @@ end;
 { ADDRESS: MAIN 0x00141000 }
 procedure ClearSabotageTargetAtTile(Y, X: Integer);
 type
-  TSignedFootprintRow = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    PadA: array[0..5] of Byte;
-  end;
-  TSignedFootprintTable = array[0..255] of TSignedFootprintRow;
+  TSignedFootprintTable = array[0..255] of GFX.TFootprintView;
   PSignedFootprintTable = ^TSignedFootprintTable;
 var
   I, J: Integer;
