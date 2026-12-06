@@ -111,9 +111,9 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 type
   PKind109ValueNode = ^TKind109ValueNode;
   TKind109ValueNode = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PKind109ValueNode;
     AllocatedCount: LongInt;
     UnusedWord: Integer;
@@ -144,9 +144,9 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 type
   PActorValueNode = ^TActorValueNode;
   TActorValueNode = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PActorValueNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
@@ -174,9 +174,9 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 type
   PClassZeroCountNode = ^TClassZeroCountNode;
   TClassZeroCountNode = packed record
-    StructureKind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PClassZeroCountNode;
     RequestedCount: LongInt;
     ClassZeroCount: Integer;
@@ -267,9 +267,9 @@ function HasNineScenario11Objects(Actor: Byte): Boolean;
 type
   PScenario11ObjectNode = ^TScenario11ObjectNode;
   TScenario11ObjectNode = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     X, Y: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PScenario11ObjectNode;
     Pad0C: array[12..20] of Byte;
     AllocatedPercent: Byte;
@@ -297,9 +297,9 @@ function AllRegionsMeetScenario13Threshold: Boolean;
 type
   PValueNode = ^TValueNode;
   TValueNode = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     X, Y: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PValueNode;
     Pad0C: array[12..15] of Byte;
     ClassZeroCount: Integer;
@@ -667,9 +667,9 @@ function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
   PLinkedBuildingValueNode = ^TLinkedBuildingValueNode;
   TLinkedBuildingValueNode = packed record
-    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     TileX, TileY: Integer;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PLinkedBuildingValueNode;
   end;
   PLinkedTilePriceNode = ^TLinkedTilePriceNode;

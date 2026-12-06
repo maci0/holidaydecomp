@@ -25,7 +25,7 @@ procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(R,C:Byte);
 procedure RemoveCellFromRegion(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;var
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var
   CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
@@ -130,7 +130,7 @@ procedure TriggerPhaseScheduledNodeEvents;
 type
  PClassZeroEventNodeView=^TClassZeroEventNodeView;
  TClassZeroEventNodeView=packed record
-  Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+  Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
   case Byte of
    0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PClassZeroEventNodeView;
       Gap:array[0..3]of Byte;ClassZeroCount:SmallInt;Rest:array[0..25]of Byte);
@@ -138,7 +138,7 @@ type
  end;
  PSecondListEventNodeView=^TSecondListEventNodeView;
  TSecondListEventNodeView=packed record
-  Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
+  Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
   case Byte of
    0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PSecondListEventNodeView;
       Gap:array[0..8]of Byte;AllocatedPercent:Byte;Rest:array[0..4]of Byte);
@@ -678,10 +678,10 @@ function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 type
   PClassNodeView = ^TClassNodeView;
   TClassNodeView = packed record
-    StructureKind, PositiveDivisorMultiplier: Byte;
+    StructureKind, WeightedTargetPercent: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PClassNodeView;
   end;
 var
@@ -728,16 +728,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalValue,UnitValue:LongInt;
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;
  var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
   PSecondRegionChildView = ^TSecondRegionChildView;
   TFirstRegionChildView = packed record
-    StructureKind, PositiveDivisorMultiplier: Byte;
+    StructureKind, WeightedTargetPercent: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PFirstRegionChildView;
     Pad: array[0..3] of Byte;
     ClassZeroCount: SmallInt;
@@ -746,10 +746,10 @@ type
     Rest: array[0..20] of Byte;
   end;
   TSecondRegionChildView = packed record
-    StructureKind, PositiveDivisorMultiplier: Byte;
+    StructureKind, WeightedTargetPercent: Byte;
     DistanceLookupValue: Byte;
     X, Y: Word;
-    FallbackMultiplier: Byte;
+    Condition: Byte;
     Next: PSecondRegionChildView;
     Pad: array[0..8] of Byte;
     AllocatedPercent: Byte;
@@ -775,7 +775,7 @@ begin
    begin
     if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
-     Multiplier:=FirstChild^.FallbackMultiplier;
+     ConditionValue:=FirstChild^.Condition;
      TotalValue:=FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
      UnitValue:=FirstChild^.Fee;
      CountOrPercent:=FirstChild^.ClassZeroCount;
@@ -792,7 +792,7 @@ begin
    begin
     if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
-     Multiplier:=SecondChild^.FallbackMultiplier;
+     ConditionValue:=SecondChild^.Condition;
      TotalValue:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
      UnitValue:=SecondChild^.BuildingPrice;
      CountOrPercent:=SecondChild^.AllocatedPercent;
@@ -803,7 +803,7 @@ begin
    end;
   end;
  end;
- if not Found then begin Multiplier:=0;TotalValue:=0;end;
+ if not Found then begin ConditionValue:=0;TotalValue:=0;end;
 end;
 
 { ADDRESS: MAIN 0x000f1995 }
