@@ -5362,6 +5362,17 @@ type
       False: (ClassZeroCount: Integer; Fee: LongInt; ValueRatioScore: Byte);
       True: (AllocatedQuantity: Integer);
   end;
+  PAccountingCategoryNode = ^TAccountingCategoryNode;
+  TAccountingCategoryNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    TileX, TileY: Integer;
+    Condition: Byte;
+    Next: PAccountingCategoryNode;
+    AllocatedQuantity, RequestedQuantity: LongInt;
+    ValueBand, CapacityPercent: Byte;
+    Price: LongInt;
+    ValueRatioScore: Byte;
+  end;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of

@@ -723,20 +723,9 @@ end;""",
         (
             "function SumActorKind109Value(ActorIndex: Byte): LongInt;",
             r"""function SumActorKind109Value(ActorIndex: Byte): LongInt;
-type
-  PKind109ValueNode = ^TKind109ValueNode;
-  TKind109ValueNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PKind109ValueNode;
-    AllocatedCount: LongInt;
-    UnusedWord: Integer;
-    UnusedLongInt: LongInt;
-  end;
 var
-  Head: PKind109ValueNode absolute SecondRegionChildHeadOffset;
-  Cursor: PKind109ValueNode absolute SecondChildAccountingCursorOffset;
+  Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
   Total: LongInt absolute AccountingTotalLowWord;
 begin
   Total := 0;
@@ -745,7 +734,7 @@ begin
   begin
     with Cursor^ do
       if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
-        Total := Total + AllocatedCount;
+        Total := Total + AllocatedQuantity;
     Cursor := Cursor^.Next;
   end;
   SumActorKind109Value := Total;
@@ -855,20 +844,10 @@ begin
 end;
 
 function HasNineScenario11Objects(Actor: Byte): Boolean;
-type
-  PScenario11ObjectNode = ^TScenario11ObjectNode;
-  TScenario11ObjectNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    X, Y: Integer;
-    Condition: Byte;
-    Next: PScenario11ObjectNode;
-    Pad0C: array[12..20] of Byte;
-    AllocatedPercent: Byte;
-  end;
 var
   Count: Integer;
-  Head: PScenario11ObjectNode absolute SecondRegionChildHeadOffset;
-  Cursor: PScenario11ObjectNode absolute SecondChildAccountingCursorOffset;
+  Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
 begin
   Count := 0;
   Cursor := Head;
@@ -876,7 +855,7 @@ begin
   begin
     with Cursor^ do
       if (Kind in DataVal.ScenarioKindSets.Scenario11Objects) and
-         (AllocatedPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
+         (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
         Inc(Count);
     Cursor := Cursor^.Next;
   end;
@@ -1772,7 +1751,8 @@ end;""",
             "procedure RunAccountingPhase(Phase: Word);",
             r"""procedure RunAccountingPhase(Phase:Word);
 type
-  PRegionAccountingState=^TRegionAccountingState;PAccountingNodeA=PAccountingClassZeroNode;PAccountingNodeB=^TAccountingNodeB;
+  PRegionAccountingState=^TRegionAccountingState;
+  PAccountingNodeA=PAccountingClassZeroNode;PAccountingNodeB=PAccountingCategoryNode;
   PAccountingRefA=^TAccountingRefA;PAccountingRefB=^TAccountingRefB;
   TAccountingBoardView=packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
@@ -1783,10 +1763,6 @@ type
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     FirstChildReferences:PAccountingRefA;SecondChildReferences:PAccountingRefB;Next:PRegionAccountingState;
-  end;
-  TAccountingNodeB=packed record
-    Kind,WeightedTargetPercent,DistanceLookupValue:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeB;
-    AllocatedQuantity,RequestedQuantity:LongInt;ValueBand,CapacityPercent:Byte;Price:LongInt;ValueRatioScore:Byte;
   end;
   TAccountingRefA=packed record Data:PAccountingNodeA;Next:PAccountingRefA;end;
   TAccountingRefB=packed record Data:PAccountingNodeB;Next:PAccountingRefB;end;
