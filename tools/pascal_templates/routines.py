@@ -31391,24 +31391,24 @@ end;""",
             "shape only: 219 instructions, 12 call(s), absolute address means it is not expressible, pops 3 word(s), near",
         ),
         (
-            "procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);",
-            r"""procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
+            "procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);",
+            r"""procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
   I: Integer;
-  Flag: Byte;
+  Queued: Byte;
   BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
   I := 1;
-  Flag := 0;
-  while (I <= BuildingEventSlotCount) and (Flag = 0) do
+  Queued := 0;
+  while (I <= BuildingEventSlotCount) and (Queued = 0) do
   begin
     with BuildingEvents^[I] do
       if Used = 0 then
       begin
-        Flag := 1;
+        Queued := 1;
         Location := Position;
         Used := 1;
-        case Code of
+        case BuildingKind of
           111:
             begin
               Kind := 0;

@@ -55,7 +55,7 @@ type
     StereoVolume: LongInt;
   end;
   PWaveMixerPlaybackView = ^TWaveMixerPlaybackView;
-procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
+procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 procedure DispatchBuildingChoiceForActor(Code, Actor: Byte);
@@ -217,23 +217,23 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001402ad }
-procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
+procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
   I: Integer;
-  Flag: Byte;
+  Queued: Byte;
   BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
   I := 1;
-  Flag := 0;
-  while (I <= BuildingEventSlotCount) and (Flag = 0) do
+  Queued := 0;
+  while (I <= BuildingEventSlotCount) and (Queued = 0) do
   begin
     with BuildingEvents^[I] do
       if Used = 0 then
       begin
-        Flag := 1;
+        Queued := 1;
         Location := Position;
         Used := 1;
-        case Code of
+        case BuildingKind of
           111:
             begin
               Kind := 0;
