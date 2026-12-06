@@ -9738,24 +9738,14 @@ end;""",
             "procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);",
             r"""procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoBoxDisplayRule = packed record
-    Pad0: array[0..5] of Byte;
-    Capacity: Integer;
-    Pad8: Word;
-    Group: Integer;
-    Tail: array[0..7] of Byte;
-  end;
+  TInfoBoxDisplayRule = GFX.TPlacementTileRuleView;
   TInfoBoxDisplayRules = array[0..255] of TInfoBoxDisplayRule;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxStringRows = array[0..126] of string[255];
   PInfoBoxStringRows = ^TInfoBoxStringRows;
   TTileOwnerNameRows = array[0..8] of string[255];
   PTileOwnerNameRows = ^TTileOwnerNameRows;
-  TInfoBoxPriceView = packed record
-    Pad0: LongInt;
-    Price: LongInt;
-    Pad8: array[0..7] of Byte;
-  end;
+  TInfoBoxPriceView = GFX.TBuildingPriceView;
   TInfoBoxPriceTable = array[0..255] of TInfoBoxPriceView;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];
@@ -9772,7 +9762,7 @@ begin
   Text := '';
   case RowIndex of
     0:
-      case PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Group of
+      case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
         0, 1, 2: Text := PInfoBoxStringRows(BuildingLongNamesPtr)^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) +
           '_*';
       else Text := PInfoBoxStringRows(BuildingLongNamesPtr)^[Info.Kind];
@@ -9797,7 +9787,7 @@ begin
     @Info.PackedMapPoint)^.TileX,
       PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
-    5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].Price);
+    5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
     6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     7: Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div
       100) +
