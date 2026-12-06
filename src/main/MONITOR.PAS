@@ -1989,15 +1989,13 @@ procedure LoadBuildingNames;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = MAP.TBuildingNameRows;
-  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
   Done: Boolean;
-  First: PMonitorLines absolute MAP.BuildingShortNamesPtr;
-  Second: PMonitorLines absolute MAP.BuildingLongNamesPtr;
+  First: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
+  Second: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(F);

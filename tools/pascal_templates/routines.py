@@ -5012,8 +5012,6 @@ end;""",
 type
   TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
-  TBuildMenuLongNames = MAP.TBuildingNameRows;
-  PBuildMenuLongNames = ^TBuildMenuLongNames;
   TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
@@ -5036,7 +5034,7 @@ begin
           Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, PBuildMenuLongNames(MAP.BuildingLongNamesPtr)^[Selection], Obj);
+  DrawBuildMenuControlText(11, 1, 10, MAP.PBuildingNameRows(MAP.BuildingLongNamesPtr)^[Selection], Obj);
   DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
     MAP.BuildingPricesPtr)^[Selection]
     .BasePrice), Obj);
@@ -5086,8 +5084,6 @@ type
   TChoiceVariants = array[0..3] of Integer;
   TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
   PBuildMenuChoices = ^TBuildMenuChoices;
-  TBuildMenuNames = MAP.TBuildingNameRows;
-  PBuildMenuNames = ^TBuildMenuNames;
 var
   Index, Row: Integer;
 begin
@@ -5101,11 +5097,11 @@ begin
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
-              PBuildMenuNames(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
             Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
-              PBuildMenuNames(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
             Index][0]], Obj);
           Inc(Row);
           Inc(Index);
@@ -13986,15 +13982,13 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = MAP.TBuildingNameRows;
-  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
   Done: Boolean;
-  First: PMonitorLines absolute MAP.BuildingShortNamesPtr;
-  Second: PMonitorLines absolute MAP.BuildingLongNamesPtr;
+  First: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
+  Second: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(F);
