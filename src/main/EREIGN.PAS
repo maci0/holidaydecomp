@@ -1272,7 +1272,7 @@ type
   TEventData = packed record
     Pad: array[0..31] of Byte;
     FrameRanges: array[0..15] of ANIM.TAnimationFrameRange;
-    Delta: array[0..15] of TEventPoint;
+    MotionDeltas: array[0..15] of ANIM.TAnimationDirectionDelta;
     SiteGap: array[0..215] of Byte;
     StateMotion: array[0..24] of Byte; Alignment: Byte;
     Directions: array[0..15] of Byte; Tail: array[0..93] of Byte;
@@ -1319,9 +1319,9 @@ begin
               begin
                 PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X +
-                  Data.Delta[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].X;
+                  Data.MotionDeltas[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].X;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y +
-                  Data.Delta[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].Y;
+                  Data.MotionDeltas[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].Y;
                 PActorEventSlots(MAP.Slots)^[ActorIndex + 100].Pos.X := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X;
                 PActorEventSlots(MAP.Slots)^[ActorIndex + 100].Pos.Y := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y;
               end;
