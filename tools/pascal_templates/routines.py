@@ -5292,9 +5292,9 @@ end;""",
 type
   TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
-  TBuildMenuLongNames = array[0..126] of string[255];
+  TBuildMenuLongNames = MAP.TBuildingNameRows;
   PBuildMenuLongNames = ^TBuildMenuLongNames;
-  TBuildMenuCategories = array[0..7] of string[255];
+  TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceView = GFX.TBuildingPriceView;
   TBuildMenuPriceRows = array[0..126] of TBuildMenuPriceView;
@@ -5374,7 +5374,7 @@ type
   TChoiceVariants = array[0..3] of Integer;
   TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
   PBuildMenuChoices = ^TBuildMenuChoices;
-  TBuildMenuNames = array[0..126] of string[255];
+  TBuildMenuNames = MAP.TBuildingNameRows;
   PBuildMenuNames = ^TBuildMenuNames;
 var
   Index, Row: Integer;
@@ -9385,11 +9385,11 @@ end;""",
             """procedure AllocateGameDataTables;
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
-  TBuildingNameTable = array[0..126] of string[255];
+  TBuildingNameTable = MAP.TBuildingNameRows;
   TClosedFootprintTable = array[0..126] of TFootprintView;
   TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
-  TBuildingCategoryNameTable = array[0..7] of string[255];
+  TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
@@ -9445,11 +9445,11 @@ end;""",
             r"""procedure ReleaseGameDataTables;
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
-  TBuildingNameTable = array[0..126] of string[255];
+  TBuildingNameTable = MAP.TBuildingNameRows;
   TClosedFootprintTable = array[0..126] of TFootprintView;
   TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
   TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
-  TBuildingCategoryNameTable = array[0..7] of string[255];
+  TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
@@ -14330,7 +14330,7 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = array[0..126] of string;
+  TMonitorLines = MAP.TBuildingNameRows;
   PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
@@ -14377,7 +14377,7 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = array[0..7] of string;
+  TMonitorLines = MAP.TBuildingCategoryNameRows;
   PMonitorLines = ^TMonitorLines;
 var
   I: Integer;

@@ -1989,7 +1989,7 @@ procedure LoadBuildingNames;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = array[0..126] of string;
+  TMonitorLines = MAP.TBuildingNameRows;
   PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
@@ -2034,7 +2034,7 @@ procedure LoadBuildingCategoryNames;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorLines = array[0..7] of string;
+  TMonitorLines = MAP.TBuildingCategoryNameRows;
   PMonitorLines = ^TMonitorLines;
 var
   I: Integer;

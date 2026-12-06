@@ -2323,6 +2323,8 @@ type
   TViewportColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
   TViewportRowOffsets = array[0..3, 0..1, 0..26] of Integer;
   TViewportSteps = array[0..3, 0..1] of Integer;
+  TBuildingNameRows = array[0..126] of string[255];
+  TBuildingCategoryNameRows = array[0..7] of string[255];
   TBuildingPositionWords = array[0..672, 0..11] of Word;
   TGroupPositionTable = array[0..140, 0..5] of Word;
   TGraphicPositionTable = array[0..132, 0..5] of Word;
