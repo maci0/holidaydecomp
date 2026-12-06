@@ -418,8 +418,6 @@ type
   TBuildMenuGameDirectoryPath = string[144];
   TBuildMenuModeCaptions = array[9..20] of string[255];
   PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
-  TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
   TBuildMenuHitWords = array[1..2, 0..31, 0..3] of Integer;
   PBuildMenuHitWords = ^TBuildMenuHitWords;
 var
@@ -456,8 +454,8 @@ begin
     for I := 0 to 19 do
     begin
       for J := 0 to 3 do
-        Read(F, PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Mode, I, J]);
-      if PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Mode, I, 0] <> -1 then
+        Read(F, PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, J]);
+      if PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0] <> -1 then
         Inc(Obj.ChoiceCounts^[Mode]);
       ReadLn(F);
     end;
@@ -660,8 +658,6 @@ end;
 { ADDRESS: MAIN 0x000316c8 }
 procedure DrawSelectedBuildingDetails;
 type
-  TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
-  PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributes = GFX.TAllocatedPlacementRuleTable;
@@ -673,13 +669,13 @@ begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
-        if PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
+        if PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
           Obj.CanRotateChoice := 1;
         if Obj.CanRotateChoice <> 0 then
-          Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
+          Selection := PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
             Obj.ChoiceRotation[Obj.BuildMode]]
         else
-          Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
+          Selection := PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
   DrawBuildMenuControlText(11, 1, 10, MAP.PBuildingNameRows(MAP.BuildingLongNamesPtr)^[Selection], Obj);
@@ -724,10 +720,6 @@ end;
 
 { ADDRESS: MAIN 0x00031a43 }
 procedure DrawBuildMenuChoiceList;
-type
-  TChoiceVariants = array[0..3] of Integer;
-  TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
-  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Index, Row: Integer;
 begin
