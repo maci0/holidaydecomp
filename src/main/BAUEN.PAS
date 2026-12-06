@@ -711,18 +711,14 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001513f6 }
 function PrepareActorBuildSearchSeed(ActorIndex: Byte): Boolean;
-type
-  TActorBuildCoordinates = array[2..8] of TBuildCoordinate;
-  PActorBuildCoordinates = ^TActorBuildCoordinates;
-  PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
   SearchSeed: TBuildCoordinate;
   Found: Boolean;
 begin
-  SearchSeed := PPActorBuildCoordinates(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex];
+  SearchSeed := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex];
   Found := FindActorBuildSeedInRegion(ActorIndex, SearchSeed);
   if Found then
-    PPActorBuildCoordinates(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex] := SearchSeed;
+    PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex] := SearchSeed;
   PrepareActorBuildSearchSeed := Found;
 end;
 {$F+}
@@ -730,18 +726,14 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00151454 }
 function FindActorBuildingPlacement(ActorIndex: Byte): Boolean;
-type
-  TActorBuildCoordinates = array[2..8] of TBuildCoordinate;
-  PActorBuildCoordinates = ^TActorBuildCoordinates;
-  PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
   BuildSite: TBuildCoordinate;
   Found: Boolean;
 begin
-  BuildSite := PPActorBuildCoordinates(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex];
+  BuildSite := PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex];
   Found := FindActorBuildSiteNearSeed(ActorIndex, BuildSite);
   if Found then
-    PPActorBuildCoordinates(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex] := BuildSite;
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex] := BuildSite;
   FindActorBuildingPlacement := Found;
 end;
 {$F+}
