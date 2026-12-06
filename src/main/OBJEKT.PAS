@@ -668,10 +668,7 @@ type
     Prefix: array[0..99] of Byte;
     Values: array[0..7] of Integer;
   end;
-  TActorMotionCounts = packed record
-    Prefix: array[0..31] of Byte;
-    Values: array[0..15, 0..1] of Integer;
-  end;
+  TActorMotionCounts = ANIM.TAnimationFrameRangeSpan;
   TActorFacingSpriteBaseView = ANIM.TAnimationLookupSpan;
 var
   Frame: TActorStepProbeFrame;
@@ -681,7 +678,7 @@ var
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
-  Counts: TActorMotionCounts absolute UBERMENU.Data3600;
+  FrameRanges: TActorMotionCounts absolute UBERMENU.Data3600;
   Sprites: TActorFacingSpriteBaseView absolute SCHLUSS.Data3200;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1169,9 +1166,8 @@ SOUND.PlaySoundEffect
       end;
       2: begin
         Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit);
-        if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit > Counts.Values[PActorStateDispatchSlots(
-          Slots)^[ActorIndex].Direction,
-    0] then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit > FrameRanges.Ranges[PActorStateDispatchSlots(
+          Slots)^[ActorIndex].Direction].LastFrame then
         begin
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := 0;
           PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
@@ -1197,9 +1193,8 @@ SOUND.PlaySoundEffect
             if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord = 0 then
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 1;
           end;
-          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := Counts.Values[PActorStateDispatchSlots(
-            Slots)^[ActorIndex].Direction,
-    1];
+          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := FrameRanges.Ranges[PActorStateDispatchSlots(
+            Slots)^[ActorIndex].Direction].InitialFrame;
         end;
       end;
       end;
