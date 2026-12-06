@@ -1347,7 +1347,7 @@ type
   PTileKindView = ^TTileKindView;
   TTileRenderDefinitionView = packed record
     VariantCount: Word;
-    QuarterTurnKind, UnresolvedKindByte3: Byte;
+    QuarterTurnKind, QuarterTurnKindHighByte: Byte;
     FirstObjectIndex: Integer;
     FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte;
     VariantSpan: Integer;
