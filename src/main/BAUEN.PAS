@@ -1462,11 +1462,7 @@ type
     Percent: Byte;
     Value: LongInt;
   end;
-  TConstructionCost = packed record
-    Pad0: array[0..3] of Byte;
-    Limit: LongInt;
-    Pad8: array[0..7] of Byte;
-  end;
+  TConstructionCost = GFX.TBuildingPriceView;
   TConstructionCosts = array[0..255] of TConstructionCost;
   PConstructionCosts = ^TConstructionCosts;
   TConstructionRule = packed record
@@ -1491,7 +1487,7 @@ begin
   begin
     with First^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].Limit > Weight * Value then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > Weight * Value then
           if Weight * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < Best then
           begin
             X := Coord;
@@ -1504,7 +1500,7 @@ begin
   begin
     with Second^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].Limit > Percent * Value div 100 then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > Percent * Value div 100 then
           if Percent < Best then
             if PConstructionRules(BuildingAttributesPtr)^[Kind].Mode <> 1 then
             begin
