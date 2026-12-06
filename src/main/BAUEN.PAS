@@ -76,6 +76,7 @@ type
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorValues = array[2..8, 0..12] of LongInt;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildSaveView = packed record
@@ -1731,22 +1732,18 @@ type
     WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
     TargetHeights, SampledTileOwners: array[1..8] of Byte;
   end;
-  TConstructionActorWords = array[2..8] of Word;
   PConstructionActorWords = ^TConstructionActorWords;
   PPConstructionActorWords = ^PConstructionActorWords;
   TConstructionActorCoords = array[2..8] of TBuildCoordinate;
   PConstructionActorCoords = ^TConstructionActorCoords;
   PPConstructionActorCoords = ^PConstructionActorCoords;
-  TConstructionActorBytes = array[2..8] of Byte;
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
-  TConstructionActorValues = array[2..8, 0..12] of LongInt;
   PConstructionActorValues = ^TConstructionActorValues;
   PPConstructionActorValues = ^PConstructionActorValues;
   TConstructionQueues = array[2..8] of GFX.TCoordinateQueuePointers;
   PConstructionQueues = ^TConstructionQueues;
   PPConstructionQueues = ^PConstructionQueues;
-  TConstructionActorCells = array[2..8, 0..11] of Byte;
   PConstructionActorCells = ^TConstructionActorCells;
   PLongIntValue = ^LongInt;
 var
@@ -1795,7 +1792,6 @@ end;
 procedure LoadActorBuildingRules;
 type
   TRuleDirectory = string[145];
-  TBuildingRuleRows = array[0..12, 0..6] of Byte;
   PBuildingRuleRows = ^TBuildingRuleRows;
 var
   CategoryIndex, RuleEntryIndex: ShortInt;
@@ -1821,23 +1817,12 @@ end;
 { ADDRESS: MAIN 0x0015388b }
 procedure InitializeBuildState;
 type
-  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
-  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointerSlot = ^Pointer;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
   PConstructionChoices = ^TConstructionChoices;
   PPConstructionChoices = ^PConstructionChoices;
   TConstructionRule = packed record Pad: array[0..11] of Byte; BuildChoiceExclusionCode: Word; Tail: array[0..5]
     of Byte; end;
   TConstructionRules = array[0..126] of TConstructionRule;
   PConstructionRules = ^TConstructionRules;
-  TConstructionActorBytes = array[2..8] of Byte;
-  TConstructionActorWords = array[2..8] of Word;
-  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
-  TConstructionActorValues = array[2..8, 0..12] of LongInt;
-  TConstructionActorCells = array[2..8, 0..11] of Byte;
-  TBuildingRuleRows = array[0..12, 0..6] of Byte;
 var
   Actor, Count, Building: Byte;
   Mode: ShortInt;
@@ -1885,17 +1870,6 @@ end;
 
 { ADDRESS: MAIN 0x00153a6c }
 procedure ReleaseBuildState;
-type
-  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
-  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointerSlot = ^Pointer;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  TConstructionActorBytes = array[2..8] of Byte;
-  TConstructionActorWords = array[2..8] of Word;
-  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
-  TConstructionActorValues = array[2..8, 0..12] of LongInt;
-  TConstructionActorCells = array[2..8, 0..11] of Byte;
 var
   Actor: Byte;
 begin
