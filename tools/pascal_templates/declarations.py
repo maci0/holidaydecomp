@@ -2336,7 +2336,7 @@ type
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
   TActorRuntimeStateView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    Pad: array[0..7] of Byte;
+    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificState: Word;
     KindSpecificValue: LongInt;

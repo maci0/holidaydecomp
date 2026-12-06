@@ -1947,12 +1947,7 @@ end;
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
-  TActorBackgroundSlot = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex,
-      ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    Tail: array[0..15] of Byte;
-  end;
+  TActorBackgroundSlot = MAP.TActorRuntimeStateView;
   TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
   PActorBackgroundSlots = ^TActorBackgroundSlots;
   PWordValue = ^Word;
