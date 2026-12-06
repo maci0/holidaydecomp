@@ -1621,7 +1621,9 @@ const
     16: r"""type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[1..17] of Byte;
+    PadBeforeCoordinates: array[1..2] of Byte;
+    TileX, TileY: SmallInt;
+    PadBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;

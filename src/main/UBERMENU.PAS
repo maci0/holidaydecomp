@@ -11,7 +11,9 @@ uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[1..17] of Byte;
+    PadBeforeCoordinates: array[1..2] of Byte;
+    TileX, TileY: SmallInt;
+    PadBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;
@@ -214,18 +216,14 @@ end;
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 { shortcut: legacy Word pair reloads the receiver; revisit main-window pointer typing. }
-type
-  PMenuEntryLocationView = SCHLUSS.PRegionChildCoordinatesView;
-  TMenuLocationTable = array[0..0]of PMenuEntryLocationView;
-  PMenuLocationTable = ^TMenuLocationTable;
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuLocationTable absolute MenuEntriesOffset;
+  Entries: PMenuPricingTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      RecenterMainMapViewport(Row, Col, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
+      RecenterMainMapViewport(TileX, TileY, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
