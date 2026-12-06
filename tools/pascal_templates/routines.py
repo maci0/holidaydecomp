@@ -33262,19 +33262,6 @@ end;""",
 const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 100;
-type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
-  PIslandRegionView = ^TIslandRegionView;
-  { Read-only minimum layout from the getter's key and next pointer. }
-  TIslandRegionView = packed record
-    RegionKey: Integer;
-    Pad2: array[0..847] of Byte;
-    TileCount: Word;
-    Pad354: array[0..11] of Byte;
-    Next: Pointer;
-  end;
 var
   Coord: TBuildCoordinate;
   Attempts: Word;
@@ -33313,19 +33300,6 @@ end;""",
 const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 50;
-type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
-  PIslandRegionView = ^TIslandRegionView;
-  { Read-only minimum layout from the getter's key and next pointer. }
-  TIslandRegionView = packed record
-    RegionKey: Integer;
-    Pad2: array[0..847] of Byte;
-    TileCount: Word;
-    Pad354: array[0..11] of Byte;
-    Next: Pointer;
-  end;
 var
   Coord: TBuildCoordinate;
   Region: Word;

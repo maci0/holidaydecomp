@@ -5312,6 +5312,17 @@ type
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  PConstructionCoords = ^TConstructionActorPoints;
+  PPConstructionCoords = ^PConstructionCoords;
+  PIslandRegionView = ^TIslandRegionView;
+  { Read-only minimum layout from the getter's key and next pointer. }
+  TIslandRegionView = packed record
+    RegionKey: Integer;
+    Pad2: array[0..847] of Byte;
+    TileCount: Word;
+    Pad354: array[0..11] of Byte;
+    Next: Pointer;
+  end;
   TConstructionActorValues = array[2..8, 0..12] of LongInt;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
