@@ -67,10 +67,8 @@ type
     Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
   end;
   TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
-  TFootprintDimensions = GFX.TFootprintView;
-  TFootprintTable = array[0..126] of TFootprintDimensions; PFootprintTable = ^TFootprintTable;
-  TBuildingKindView = GFX.TPlacementTileRuleView;
-  TBuildingKinds = array[0..126] of TBuildingKindView; PBuildingKinds = ^TBuildingKinds;
+  TFootprintTable = GFX.TAllocatedFootprintTable; PFootprintTable = ^TFootprintTable;
+  TBuildingKinds = GFX.TAllocatedPlacementRuleTable; PBuildingKinds = ^TBuildingKinds;
 const
   PreviewActorSlotsSize = 1 div Ord(SizeOf(TPreviewActorSlots) = $FA28);
   SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
