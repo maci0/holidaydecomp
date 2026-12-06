@@ -5298,14 +5298,7 @@ type
   PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
-  TBuildMenuAttributeView = packed record
-    Pad00: Word;
-    BuildTime: Integer;
-    Category: Word;
-    Capacity: Integer;
-    Pad08: array[0..11] of Byte;
-  end;
-  TBuildMenuAttributes = array[0..126] of TBuildMenuAttributeView;
+  TBuildMenuAttributes = GFX.TAllocatedPlacementRuleTable;
   PBuildMenuAttributes = ^TBuildMenuAttributes;
 var
   Selection: Word absolute MAP.SelectedConstructionKindStorage;

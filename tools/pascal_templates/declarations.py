@@ -1268,7 +1268,8 @@ type
   end;
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
-    Pad2: array[0..3] of Byte;
+    BuildTime: Integer;
+    Category: Word;
     Capacity: SmallInt;
     BaseScore: TPlacementBaseScore;
     ClassID: Word;
