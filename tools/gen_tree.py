@@ -5472,6 +5472,11 @@ type
     if name == "ENDE":
         impl_uses += r"""
 type
+  TEndMenuImageView = packed record
+    SkippedBeforeImage: array[0..379] of Byte;
+    Image: TImage;
+  end;
+  PEndMenuImageView = ^TEndMenuImageView;
   TEndMenuBounds = packed record
     Left, Top, Right, Bottom: Integer;
   end;

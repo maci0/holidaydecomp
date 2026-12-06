@@ -7038,11 +7038,6 @@ end;""",
             "procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);",
             r"""procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: TImage;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
   PEndMenuBitmapSlot = ^Pointer;
 var Src, Dest: Word;
 begin
@@ -7064,12 +7059,6 @@ end;""",
         (
             "procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);",
             r"""procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
-type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: Pointer;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
 begin
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 3,
@@ -7083,12 +7072,6 @@ end;""",
         (
             "procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);",
             r"""procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
-type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: Pointer;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
 begin
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 2,
@@ -7120,11 +7103,6 @@ end;""",
             "procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);",
             r"""procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: TImage;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
   PEndMenuPointerSlot = ^Pointer;
@@ -7155,11 +7133,6 @@ end;""",
             "procedure DrawEndMenuCaptions(Window: Pointer);",
             r"""procedure DrawEndMenuCaptions(Window: Pointer);
 type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: Pointer;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
