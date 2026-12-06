@@ -22189,36 +22189,28 @@ end;""",
         (
             "procedure ReleaseMenuResources(Window: Pointer);",
             r"""procedure ReleaseMenuResources(Window: Pointer);
-type
-  TMenuResourceView = packed record
-    Pad0: array[0..383] of Byte;
-    ButtonBitmaps: array[0..14] of TObject;
-    Pad1BC: array[444..1845] of Byte;
-    BackgroundBitmap: TObject;
-  end;
-  PMenuResourceView = ^TMenuResourceView;
 var
   TextLines: Pointer absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
 begin
   FreeMem(TextLines, SizeOf(TMenuTextLines));
   FreeMem(Entries, SizeOf(TMenuEntryTable));
-  PMenuResourceView(Window)^.ButtonBitmaps[0].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[1].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[2].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[3].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[4].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[5].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[6].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[7].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[8].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[9].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[10].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[11].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[12].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[13].Free;
-  PMenuResourceView(Window)^.ButtonBitmaps[14].Free;
-  PMenuResourceView(Window)^.BackgroundBitmap.Free;
+  PMenuWindowState(Window)^.ScrollUpBitmap.Free;
+  PMenuWindowState(Window)^.ScrollUpPressedBitmap.Free;
+  PMenuWindowState(Window)^.ScrollDownBitmap.Free;
+  PMenuWindowState(Window)^.ScrollDownPressedBitmap.Free;
+  PMenuWindowState(Window)^.DecreaseBitmap.Free;
+  PMenuWindowState(Window)^.DecreasePressedBitmap.Free;
+  PMenuWindowState(Window)^.IncreaseBitmap.Free;
+  PMenuWindowState(Window)^.IncreasePressedBitmap.Free;
+  PMenuWindowState(Window)^.ScrollLeftBitmap.Free;
+  PMenuWindowState(Window)^.ScrollRightBitmap.Free;
+  PMenuWindowState(Window)^.MenuButtonBitmap.Free;
+  PMenuWindowState(Window)^.MenuButtonPressedBitmap.Free;
+  PMenuWindowState(Window)^.CloseBitmap.Free;
+  PMenuWindowState(Window)^.ClosePressedBitmap.Free;
+  PMenuWindowState(Window)^.MenuOffBitmap.Free;
+  PMenuWindowState(Window)^.BackgroundBitmap.Free;
 end;""",
             "native 16:1b24: two FreeMem blocks b00/7d4 followed by fifteen TObject.Free component fields180..1b8 and field736, explicit unrolled order, pointer receiver and far ret4; complete279-byte applied-source probe agrees outside four DS operands and eighteen direct far calls; four global words checked relative to G6FBA; native27-byte TObject.Free literally present in probes; generated far binding checked",
         ),
