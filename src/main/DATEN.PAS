@@ -879,16 +879,7 @@ end;
 
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw;
-type
- TCaptionControlView=packed record
-  Top,Left,Width,Height:Integer;
-  Pad:array[0..2]of Byte;
-  InactiveFontIndex,ActiveFontIndex:Word;
-  Focused,UnknownStateByte:Byte;
-  Text:string;
-  Cursor:Byte;
- end;
-var R:TCaptionControlView absolute Self;S:string;
+var R:UIBASE.TTextInputCallView absolute Self;S:string;
 begin
  inherited Draw(C);
  if R.Focused<>0 then
