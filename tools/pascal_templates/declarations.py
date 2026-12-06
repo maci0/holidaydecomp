@@ -1730,9 +1730,9 @@ type
   TActorPositionSlots = array[0..1600] of TActorPositionSlot;
   PActorPositionSlots = ^TActorPositionSlots;
   { DS read span for signed orientation and every byte-valued terrain result. }
-  TAnimationCoordinateSpan = packed record
+  TKind65OffsetSpan = packed record
     Prefix: array[0..87] of Byte;
-    Cells: array[-128..127, 0..1] of TAnimationDirectionDelta;
+    Offsets: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
   TAnimationSpriteWords = array[0..682, 0..10] of Integer;

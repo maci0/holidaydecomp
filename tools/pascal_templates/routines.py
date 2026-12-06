@@ -23459,7 +23459,7 @@ var
   SpawnLookup: TSpawnLookupView absolute DataVal.Data3A00;
   Vehicles: TSpawnVehicles absolute DataVal.Data3200;
   Counts: TAnimationFrameRangeSpan absolute DataVal.Data3600;
-  Coordinates65: TAnimationCoordinateSpan absolute DataVal.Data3600;
+  Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
   ControlData: TAnimationControlView absolute DataVal.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
@@ -24239,9 +24239,9 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                Coordinates65.Cells[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                Kind65Offsets.Offsets[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
   Integer(Origin.X),
-                Coordinates65.Cells[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                Kind65Offsets.Offsets[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
   Integer(Origin.Y),
                 18,
                 12,
@@ -26240,7 +26240,7 @@ var
   Origin: GFX.TMapPoint;
   Y, X: Integer;
   Maps: TAnimationLookupSpan absolute DataVal.Data3200;
-  Coordinates65: TAnimationCoordinateSpan absolute DataVal.Data3600;
+  Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
 begin
   for I := 0 to 1600 do
     case PSignedActorSlots(Slots)^[I].Kind of
@@ -26319,10 +26319,10 @@ begin
       65:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          X := Coordinates65.Cells[DataVal.MapFacing,
+          X := Kind65Offsets.Offsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].X +
               Integer(Origin.X);
-          Y := Coordinates65.Cells[DataVal.MapFacing,
+          Y := Kind65Offsets.Offsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].Y +
               Integer(Origin.Y);
           PSignedActorSlots(Slots)^[I].TileX := X;

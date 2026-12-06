@@ -75,9 +75,9 @@ type
   TActorPositionSlots = array[0..1600] of TActorPositionSlot;
   PActorPositionSlots = ^TActorPositionSlots;
   { DS read span for signed orientation and every byte-valued terrain result. }
-  TAnimationCoordinateSpan = packed record
+  TKind65OffsetSpan = packed record
     Prefix: array[0..87] of Byte;
-    Cells: array[-128..127, 0..1] of TAnimationDirectionDelta;
+    Offsets: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
   TAnimationSpriteWords = array[0..682, 0..10] of Integer;
@@ -259,7 +259,7 @@ var
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
   Counts: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
-  Coordinates65: TAnimationCoordinateSpan absolute UBERMENU.Data3600;
+  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
   SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
@@ -1105,9 +1105,9 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                Coordinates65.Cells[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                Kind65Offsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
   Integer(Origin.X),
-                Coordinates65.Cells[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                Kind65Offsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
   Integer(Origin.Y),
                 18,
                 12,
@@ -3219,7 +3219,7 @@ var
   Origin: GFX.TMapPoint;
   Y, X: Integer;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  Coordinates65: TAnimationCoordinateSpan absolute UBERMENU.Data3600;
+  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
 begin
   for I := 0 to 1600 do
     case PSignedActorSlots(Slots)^[I].Kind of
@@ -3298,10 +3298,10 @@ begin
       65:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          X := Coordinates65.Cells[DATEN.MapFacing,
+          X := Kind65Offsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].X +
               Integer(Origin.X);
-          Y := Coordinates65.Cells[DATEN.MapFacing,
+          Y := Kind65Offsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].Y +
               Integer(Origin.Y);
           PSignedActorSlots(Slots)^[I].TileX := X;
