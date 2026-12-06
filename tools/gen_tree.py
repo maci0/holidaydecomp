@@ -5315,7 +5315,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TAccountingSaveHeaderView = packed record
+  TAccountingStateHeaderView = packed record
     Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
@@ -5328,10 +5328,6 @@ type
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
-  end;
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
   end;
   TBaseTargetParameters = packed record
     Pad: array[0..7] of Byte;

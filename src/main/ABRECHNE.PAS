@@ -55,7 +55,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TAccountingSaveHeaderView = packed record
+  TAccountingStateHeaderView = packed record
     Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
@@ -68,10 +68,6 @@ type
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
-  end;
-  TCategoryTargetBounds = packed record
-    Pad: array[0..19] of Byte;
-    Lower, Upper: array[0..10] of LongInt;
   end;
   TBaseTargetParameters = packed record
     Pad: array[0..7] of Byte;
@@ -540,7 +536,7 @@ function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt):
 const
   PercentDivisor = 100;
 var
-  TargetBounds: TCategoryTargetBounds absolute ProgramAndAccountingStorage;
+  TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   InterpolateCategoryTargetValue := (LongInt(Percent) * (TargetBounds.Upper[CategoryIndex] -
     TargetBounds.Lower[CategoryIndex]))
@@ -607,7 +603,7 @@ end;
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 var
-  TargetBounds: TCategoryTargetBounds absolute ProgramAndAccountingStorage;
+  TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
     ((Value - TargetBounds.Lower[CategoryIndex]) * 10) div TargetBounds.Upper[CategoryIndex] -
@@ -2223,14 +2219,8 @@ end;
 
 { ADDRESS: MAIN 0x00015307 }
 procedure DispatchAccountingTick;
-type
-  TAccountingTickState=packed record
-    Pad:array[0..1]of Byte;
-    Tick:LongInt;
-    DayMark:Word;
-  end;
 var
-  AccountingClock:TAccountingTickState absolute ProgramAndAccountingStorage;
+  AccountingClock:TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 {$F-}
 { ADDRESS: MAIN 0x00015212 }
 procedure AdvancePlacementCountdowns;
@@ -2301,7 +2291,7 @@ end;
 { ADDRESS: MAIN 0x0001539f }
 procedure ReadAccountingStateFromFile(var StateFile: File);
 var
-  Stream: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
+  Stream: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 {$I-}
@@ -2325,7 +2315,7 @@ end;
 { ADDRESS: MAIN 0x000154c0 }
 procedure WriteAccountingStateToFile(var StateFile: File);
 var
-  Stream: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
+  Stream: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 {$I-}
@@ -2352,7 +2342,7 @@ var
   F: Text;
   I: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Arithmetic: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
+  Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   CategoryIndex: ShortInt absolute AccountingCategoryIndexStorage;
   FilePath: String[144] absolute GameDataPathHead;
 {$I-}
@@ -2387,7 +2377,7 @@ end;
 procedure InitializeAccountingTables;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Init: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
+  Init: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
