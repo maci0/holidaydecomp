@@ -2071,15 +2071,7 @@ end;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 type
-  TRenderSlot = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    ScreenLeft, ScreenTop: Integer;
-    Tail10: array[0..6] of Byte;
-    Kind: Byte;
-    OpaqueWord18: Word;
-    KindSpecificValue: LongInt;
-    Tail1E: array[0..9] of Byte;
-  end;
+  TRenderSlot = MAP.TActorRuntimeStateView;
   TRenderSlots = array[0..1600] of TRenderSlot;
   PRenderSlots = ^TRenderSlots;
   TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: Integer; end;
@@ -2161,8 +2153,8 @@ begin
       DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
-  Draw.ClipX := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft;
-  Draw.ClipY := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenTop;
+  Draw.ClipX := Integer(PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft);
+  Draw.ClipY := Integer(PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenTop);
   if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
