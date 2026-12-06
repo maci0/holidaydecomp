@@ -1433,10 +1433,10 @@ type
     WeightedMeanPercent: Byte;
     BandScoreInputs: array[0..9] of Byte;
     RequestedTotal, AllowedTotal: LongInt;
-    Board22: DATEN.TRegionStatistics;
-    BoardEE: DATEN.TRegionStatistics;
-    Board1BA: DATEN.TRegionStatistics;
-    Board286: DATEN.TRegionStatistics;
+    Board0: DATEN.TRegionStatistics;
+    Board1: DATEN.TRegionStatistics;
+    Board2: DATEN.TRegionStatistics;
+    Board3: DATEN.TRegionStatistics;
     LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
     First: PRegionChildReference;
     Second: PRegionChildReference;

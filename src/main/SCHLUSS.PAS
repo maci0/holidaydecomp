@@ -54,10 +54,10 @@ type
     WeightedMeanPercent: Byte;
     BandScoreInputs: array[0..9] of Byte;
     RequestedTotal, AllowedTotal: LongInt;
-    Board22: DATEN.TRegionStatistics;
-    BoardEE: DATEN.TRegionStatistics;
-    Board1BA: DATEN.TRegionStatistics;
-    Board286: DATEN.TRegionStatistics;
+    Board0: DATEN.TRegionStatistics;
+    Board1: DATEN.TRegionStatistics;
+    Board2: DATEN.TRegionStatistics;
+    Board3: DATEN.TRegionStatistics;
     LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
     First: PRegionChildReference;
     Second: PRegionChildReference;
@@ -1317,10 +1317,10 @@ begin
     ClassNineOrTenTileCount := 0;
     RequestedTotal := 0;
     AllowedTotal := 0;
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board0));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board2));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board3));
     SecondaryRegionCount := 0;
     Kind12AndFootprintCount := 0;
     LandTileCount := 1;
@@ -1351,10 +1351,10 @@ begin
   begin
    ClassNineOrTenTileCount:=ClassNineOrTenTileCount+SourceRegion^.ClassNineOrTenTileCount;
    RequestedTotal:=RequestedTotal+SourceRegion^.RequestedTotal;AllowedTotal:=AllowedTotal+SourceRegion^.AllowedTotal;
-   BoardEE:=DATEN.AddRegionStatistics(BoardEE,SourceRegion^.BoardEE);
-   Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);
-   Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);
-   Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);
+   Board1:=DATEN.AddRegionStatistics(Board1,SourceRegion^.Board1);
+   Board0:=DATEN.AddRegionStatistics(Board0,SourceRegion^.Board0);
+   Board2:=DATEN.AddRegionStatistics(Board2,SourceRegion^.Board2);
+   Board3:=DATEN.AddRegionStatistics(Board3,SourceRegion^.Board3);
    SecondaryRegionCount:=SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;Kind12AndFootprintCount:=
      Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
     LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
@@ -1430,10 +1430,10 @@ begin
       ClassNineOrTenTileCount := 0;
       RequestedTotal := 0;
       AllowedTotal := 0;
-      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
-      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
-      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
-      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board0));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board2));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board3));
       SecondaryRegionCount := 0;
       Kind12AndFootprintCount := 0;
       LandTileCount := 0;

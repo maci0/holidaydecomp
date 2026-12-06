@@ -273,7 +273,7 @@ begin
   while (RegionCursor <> nil) and Passed do
   begin
     with RegionCursor^ do
-      Passed := Totals[Word(RegionId)] > BoardEE.Total div 2;
+      Passed := Totals[Word(RegionId)] > Board1.Total div 2;
     RegionCursor := RegionCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := Passed;
