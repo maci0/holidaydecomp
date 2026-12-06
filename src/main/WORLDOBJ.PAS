@@ -49,6 +49,15 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
 {$ENDIF}
 
 type
+  TActorClassZeroCountView = packed record
+    Opaque: array[0..91] of Byte;
+    Counts: array[0..8] of LongInt;
+  end;
+  TSineDivisorView = packed record
+    Opaque: array[0..127] of Byte;
+    PrimaryDivisor: Integer;
+    SecondaryDivisor: Integer;
+  end;
   TActorLoanBalanceView = packed record
     Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
@@ -173,11 +182,6 @@ end;
 
 { ADDRESS: MAIN 0x000f014c }
 function GetActorClassZeroCount(Actor: Byte): LongInt;
-type
-  TActorClassZeroCountView = packed record
-    Opaque: array[0..91] of Byte;
-    Counts: array[0..8] of LongInt;
-  end;
 var
   ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -186,11 +190,6 @@ end;
 
 { ADDRESS: MAIN 0x000f0172 }
 procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
-type
-  TActorClassZeroCountView = packed record
-    Opaque: array[0..91] of Byte;
-    Counts: array[0..8] of LongInt;
-  end;
 var
   ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -330,12 +329,6 @@ end;
 
 { ADDRESS: MAIN 0x000f0692 }
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
-type
-  TSineDivisorView = packed record
-    Opaque: array[0..127] of Byte;
-    PrimaryDivisor: Integer;
-    SecondaryDivisor: Integer;
-  end;
 var
   WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   PrimaryDivisor, SecondaryDivisor, InputValue: Real;
@@ -351,12 +344,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f075f }
 procedure RandomizeSineWaveDivisors;
-type
-  TSineDivisorView = packed record
-    Opaque: array[0..127] of Byte;
-    PrimaryDivisor: Integer;
-    SecondaryDivisor: Integer;
-  end;
 var
   WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin

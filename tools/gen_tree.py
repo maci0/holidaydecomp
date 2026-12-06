@@ -5339,6 +5339,15 @@ type
     if name == "WORLDOBJ":
         impl_uses += r"""
 type
+  TActorClassZeroCountView = packed record
+    Opaque: array[0..91] of Byte;
+    Counts: array[0..8] of LongInt;
+  end;
+  TSineDivisorView = packed record
+    Opaque: array[0..127] of Byte;
+    PrimaryDivisor: Integer;
+    SecondaryDivisor: Integer;
+  end;
   TActorLoanBalanceView = packed record
     Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;

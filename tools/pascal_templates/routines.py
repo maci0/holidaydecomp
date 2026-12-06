@@ -20837,11 +20837,6 @@ end;""",
         (
             "function GetActorClassZeroCount(Actor: Byte): LongInt;",
             """function GetActorClassZeroCount(Actor: Byte): LongInt;
-type
-  TActorClassZeroCountView = packed record
-    Opaque: array[0..91] of Byte;
-    Counts: array[0..8] of LongInt;
-  end;
 var
   ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -20852,11 +20847,6 @@ end;""",
         (
             "procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);",
             """procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
-type
-  TActorClassZeroCountView = packed record
-    Opaque: array[0..91] of Byte;
-    Counts: array[0..8] of LongInt;
-  end;
 var
   ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -21012,12 +21002,6 @@ end;""",
         (
             "function ComputeCompositeSineWave(WaveInput: LongInt): Byte;",
             """function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
-type
-  TSineDivisorView = packed record
-    Opaque: array[0..127] of Byte;
-    PrimaryDivisor: Integer;
-    SecondaryDivisor: Integer;
-  end;
 var
   WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   PrimaryDivisor, SecondaryDivisor, InputValue: Real;
@@ -21034,12 +21018,6 @@ end;""",
         (
             "procedure RandomizeSineWaveDivisors;",
             """procedure RandomizeSineWaveDivisors;
-type
-  TSineDivisorView = packed record
-    Opaque: array[0..127] of Byte;
-    PrimaryDivisor: Integer;
-    SecondaryDivisor: Integer;
-  end;
 var
   WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin
