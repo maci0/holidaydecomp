@@ -1293,7 +1293,7 @@ type
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record
     Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
-    Opaque10, Behind, Opaque14, Occlusion: Integer;
+    OverlayIndex, Behind, GroundFlag, Occlusion: Integer;
   end;
 const
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
