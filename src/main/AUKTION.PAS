@@ -88,7 +88,7 @@ type
     ImageName:string[12];
     Description,Description2:string;
     Cost:LongInt;
-    Values:array[0..5] of Integer;
+    AllowedBuildingKinds:array[0..5] of Integer;
   end;
   TSabotageListEntries = array[0..8] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;

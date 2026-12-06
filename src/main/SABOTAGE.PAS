@@ -430,7 +430,7 @@ for I := 0 to 8 do begin
   ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);
   ReadLn(F,Temp);
   for K := 0 to 5 do begin
-   Items^[I].Values[K] := Integer(StrToInt(Copy(Temp,1,5)));
+   Items^[I].AllowedBuildingKinds[K] := Integer(StrToInt(Copy(Temp,1,5)));
    Delete(Temp,1,5);
   end;
  end else Halt(0);
