@@ -34144,14 +34144,6 @@ end;""",
         (
             "function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;",
             r"""function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
-const
-  RaisedCellQueueCapacity = 80;
-type
-  TRaisedCellQueue = packed record
-    Count: Word;
-    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-  end;
-  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   PosY: Word;
@@ -34341,14 +34333,6 @@ end;""",
         (
             "function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;",
             r"""function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
-const
-  RaisedCellQueueCapacity = 80;
-type
-  TRaisedCellQueue = packed record
-    Count: Word;
-    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-  end;
-  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   RaisedCells: PWordValue;

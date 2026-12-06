@@ -797,6 +797,15 @@ uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, WASNUN, PAUSE, HELP, ANI
 {$ENDIF}
 
 
+const
+  RaisedCellQueueCapacity = 80;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
+
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
 function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
@@ -829,14 +838,6 @@ end;
 
 { ADDRESS: MAIN 0x0016069f }
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
-const
-  RaisedCellQueueCapacity = 80;
-type
-  TRaisedCellQueue = packed record
-    Count: Word;
-    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-  end;
-  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   PosY: Word;
@@ -1029,14 +1030,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00160e0c }
 function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
-const
-  RaisedCellQueueCapacity = 80;
-type
-  TRaisedCellQueue = packed record
-    Count: Word;
-    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-  end;
-  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   RaisedCells: PWordValue;

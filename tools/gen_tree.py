@@ -5302,6 +5302,17 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
+    if name == "MAP":
+        impl_uses += r"""
+const
+  RaisedCellQueueCapacity = 80;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
+"""
     if name == "ABRECHNE":
         impl_uses += r"""
 type
