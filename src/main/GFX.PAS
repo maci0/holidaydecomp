@@ -109,9 +109,11 @@ type
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = packed record
-    UnknownPrefix: array[0..5] of Byte;
+    VariantCount, QuarterTurnKind: Word;
+    FirstObjectIndex: Integer;
     Width, Height: Integer;
-    UnknownTail: array[0..5] of Byte;
+    VariantSpan, FramePeriod: Integer;
+    ObjectSheetIndex: Word;
   end;
   TFootprintViews = array[0..0] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
