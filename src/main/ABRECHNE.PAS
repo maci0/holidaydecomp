@@ -1303,7 +1303,7 @@ type
   TAccountingPlayerStats=packed record
     Counts:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
-    Pad38:array[0..7]of Byte;CountA,CountB:array[1..8]of LongInt;
+    Pad38:array[0..7]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
     Issued:array[1..8]of Byte;
   end;
   PAccountingPlayerStats=^TAccountingPlayerStats;
@@ -2035,18 +2035,22 @@ begin
     88:begin
       with PAccountingPlayerStats(ActorStatusPtr)^ do
       begin
-        for G.I:=1 to Init.Owners do begin CountA[G.I]:=0;CountB[G.I]:=0;end;
+        for G.I:=1 to Init.Owners do begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
         G.FirstChildCursor:=RootA;
         while G.FirstChildCursor<>nil do
         begin
-          with G.FirstChildCursor^ do CountA[TileOwnerIdMap^[TileX,TileY]]:=CountA[TileOwnerIdMap^[TileX,
+          with G.FirstChildCursor^ do
+            ClassZeroValueTotals[TileOwnerIdMap^[TileX,TileY]]:=
+              ClassZeroValueTotals[TileOwnerIdMap^[TileX,
     TileY]]+PAccountingKinds(BuildingAttributesPtr)^[Kind].V6;
           G.FirstChildCursor:=G.FirstChildCursor^.Next;
         end;
         G.SecondChildCursor:=RootB;
         while G.SecondChildCursor<>nil do
         begin
-          with G.SecondChildCursor^ do CountB[TileOwnerIdMap^[TileX,TileY]]:=CountB[TileOwnerIdMap^[TileX,
+          with G.SecondChildCursor^ do
+            ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX,TileY]]:=
+              ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX,
     TileY]]+PAccountingKinds(BuildingAttributesPtr)^[Kind].V6;
           G.SecondChildCursor:=G.SecondChildCursor^.Next;
         end;
@@ -2065,16 +2069,18 @@ begin
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
       for G.I:=1 to Init.Owners do
-        if PAccountingPlayerStats(ActorStatusPtr)^.CountB[G.I]>0 then
+        if PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]>0 then
           PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I] div
-        PAccountingPlayerStats(ActorStatusPtr)^.CountB[G.I]
+        PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]
         else PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=50;
     end;
     92:begin
       with PAccountingPlayerStats(ActorStatusPtr)^ do
         for G.I:=1 to Init.Owners do
         begin
-          if CountA[G.I]>0 then Smoothed[G.I]:=MaxInt32(0,MinInt32(100,(CountB[G.I]*5) div CountA[G.I]))
+          if ClassZeroValueTotals[G.I]>0 then
+            Smoothed[G.I]:=MaxInt32(0,MinInt32(100,
+              (ClassOneOrTwoValueTotals[G.I]*5) div ClassZeroValueTotals[G.I]))
           else Smoothed[G.I]:=50;
           Ratings[G.I]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.I]),
             NormalizeScorePercent(Averages[G.I],36),36),
