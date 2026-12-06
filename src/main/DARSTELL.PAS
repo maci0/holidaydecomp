@@ -16,9 +16,10 @@ type
   PTileKindView = ^TTileKindView;
   TTileRenderDefinitionView = packed record
     VariantCount: Word;
-    QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4, UnresolvedKindByte5: Byte;
+    QuarterTurnKind, UnresolvedKindByte3: Byte;
+    FirstObjectIndex: Integer;
     FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte;
-    UnresolvedBeforeFramePeriod: array[0..1] of Byte;
+    VariantSpan: Integer;
     FramePeriod: Integer;
     Rest: array[0..1] of Byte;
   end;
