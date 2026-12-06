@@ -198,20 +198,14 @@ end;
 
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuPurchaseButton.Activate;
-type
-  TMenuEntryPointerWords = packed record
-    LowWord, HighWord: Word;
-  end;
-  TMenuEntryPointerTable = array[0..0] of TMenuEntryPointerWords;
-  PMenuEntryPointerTable = ^TMenuEntryPointerTable;
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuEntryPointerTable absolute MenuEntriesOffset;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
-    PurchaseItem(Pointer(Entries^[Index]), 1);
+    PurchaseItem(Entries^[Index], 1);
     DrawMenuRows(MenuMode);
   end;
 end;
