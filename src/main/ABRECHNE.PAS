@@ -2348,17 +2348,11 @@ end;
 
 { ADDRESS: MAIN 0x000155ee }
 procedure LoadAccountingTablesFromFile;
-type
-  TAccountingCalibrationView = packed record
-    Pad: array[0..7]of Byte;
-    BaseLower, BaseUpper, Rate: LongInt;
-    Lower, Upper: array[0..10]of LongInt;
-  end;
 var
   F: Text;
   I: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Arithmetic: TAccountingCalibrationView absolute ProgramAndAccountingStorage;
+  Arithmetic: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
   CategoryIndex: ShortInt absolute AccountingCategoryIndexStorage;
   FilePath: String[144] absolute GameDataPathHead;
 {$I-}
@@ -2391,15 +2385,9 @@ end;
 
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
-type
-  TAccountingClockInitView = packed record
-    Pad: array[0..1]of Byte;
-    Tick: LongInt;
-    DayMark: Word;
-  end;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Init: TAccountingClockInitView absolute ProgramAndAccountingStorage;
+  Init: TAccountingSaveHeaderView absolute ProgramAndAccountingStorage;
 begin
   GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
