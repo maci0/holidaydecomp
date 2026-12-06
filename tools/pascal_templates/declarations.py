@@ -156,10 +156,10 @@ var
     Modes: array[0..11] of Integer;
   end;
   TBuildMenuBitmaps = packed record
-    GrassBackground, SandBackground: TObject;
-    FirstLayoutBackground, SecondLayoutBackground: TObject;
-    PressedButton, RotationButton, PressedRotationButton: TObject;
-    PressedScrollUp, PressedScrollDown: TObject;
+    GrassBackground, SandBackground: Graphics.TBitmap;
+    FirstLayoutBackground, SecondLayoutBackground: Graphics.TBitmap;
+    PressedButton, RotationButton, PressedRotationButton: Graphics.TBitmap;
+    PressedScrollUp, PressedScrollDown: Graphics.TBitmap;
   end;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record

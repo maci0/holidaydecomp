@@ -3203,15 +3203,15 @@ end;""",
   PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton := Graphics.TBitmap.Create;
   PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp := Graphics.TBitmap.Create;
   PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground).LoadFromFile(Path + 'backgras.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SandBackground).LoadFromFile(Path + 'backsand.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground).LoadFromFile(Path + 'bauwin1.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground).LoadFromFile(Path + 'bauwin2.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedButton).LoadFromFile(Path + 'bmbutpre.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.RotationButton).LoadFromFile(Path + 'bmdrehbu.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton).LoadFromFile(Path + 'bmdrbupr.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp).LoadFromFile(Path + 'bmuppres.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown).LoadFromFile(Path + 'bmdownpr.BMP');""",
+  PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground.LoadFromFile(Path + 'backgras.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.SandBackground.LoadFromFile(Path + 'backsand.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground.LoadFromFile(Path + 'bauwin1.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground.LoadFromFile(Path + 'bauwin2.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedButton.LoadFromFile(Path + 'bmbutpre.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.RotationButton.LoadFromFile(Path + 'bmdrehbu.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton.LoadFromFile(Path + 'bmdrbupr.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp.LoadFromFile(Path + 'bmuppres.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown.LoadFromFile(Path + 'bmdownpr.BMP');""",
     ('TBaumenue', 'BaumenuebildMouseDown'): r"""  if Button = mbLeft then
   begin
     if HitTestBuildMenuControl(X, Y, 1, PBuildMenuHit(Self)^) then

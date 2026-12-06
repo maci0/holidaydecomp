@@ -32,10 +32,10 @@ type
     Modes: array[0..11] of Integer;
   end;
   TBuildMenuBitmaps = packed record
-    GrassBackground, SandBackground: TObject;
-    FirstLayoutBackground, SecondLayoutBackground: TObject;
-    PressedButton, RotationButton, PressedRotationButton: TObject;
-    PressedScrollUp, PressedScrollDown: TObject;
+    GrassBackground, SandBackground: Graphics.TBitmap;
+    FirstLayoutBackground, SecondLayoutBackground: Graphics.TBitmap;
+    PressedButton, RotationButton, PressedRotationButton: Graphics.TBitmap;
+    PressedScrollUp, PressedScrollDown: Graphics.TBitmap;
   end;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
@@ -580,9 +580,9 @@ var
   Bank: PBuildPreviewBackgroundRules absolute MAP.BuildingAttributesPtr;
 begin
   if Bank^[Selected].TerrainPlacementRule = 0 then
-    Src := Graphics.TBitmap(Obj.MenuBitmaps.SandBackground).Canvas.Handle
+    Src := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
-    Src := Graphics.TBitmap(Obj.MenuBitmaps.GrassBackground).Canvas.Handle;
+    Src := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Left,
@@ -598,8 +598,8 @@ var
   Src, Dest: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Graphics.TBitmap(Obj.MenuBitmaps.FirstLayoutBackground).Canvas.Handle;
-    2: Src := Graphics.TBitmap(Obj.MenuBitmaps.SecondLayoutBackground).Canvas.Handle;
+    1: Src := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
+    2: Src := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
@@ -616,7 +616,7 @@ procedure RestoreBuildRotationButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.RotationButton).Canvas.Handle;
+  Src := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
@@ -632,8 +632,8 @@ var
   Src, Dest: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Graphics.TBitmap(Obj.MenuBitmaps.FirstLayoutBackground).Canvas.Handle;
-    2: Src := Graphics.TBitmap(Obj.MenuBitmaps.SecondLayoutBackground).Canvas.Handle;
+    1: Src := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
+    2: Src := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
@@ -825,7 +825,7 @@ procedure DrawPressedBuildRotationButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedRotationButton).Canvas.Handle;
+  Src := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
@@ -840,7 +840,7 @@ procedure DrawPressedBuildMenuKeepToolButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedButton).Canvas.Handle;
+  Src := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
@@ -856,7 +856,7 @@ procedure DrawPressedBuildMenuCancelButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedButton).Canvas.Handle;
+  Src := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
@@ -872,7 +872,7 @@ procedure DrawPressedBuildScrollUpButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedScrollUp).Canvas.Handle;
+  Src := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
@@ -893,7 +893,7 @@ procedure DrawPressedBuildScrollDownButton;
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(Obj.MenuBitmaps.PressedScrollDown).Canvas.Handle;
+  Src := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
@@ -1088,15 +1088,15 @@ begin
   PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton := Graphics.TBitmap.Create;
   PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp := Graphics.TBitmap.Create;
   PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground).LoadFromFile(Path + 'backgras.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SandBackground).LoadFromFile(Path + 'backsand.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground).LoadFromFile(Path + 'bauwin1.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground).LoadFromFile(Path + 'bauwin2.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedButton).LoadFromFile(Path + 'bmbutpre.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.RotationButton).LoadFromFile(Path + 'bmdrehbu.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton).LoadFromFile(Path + 'bmdrbupr.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp).LoadFromFile(Path + 'bmuppres.BMP');
-  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown).LoadFromFile(Path + 'bmdownpr.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground.LoadFromFile(Path + 'backgras.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.SandBackground.LoadFromFile(Path + 'backsand.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.FirstLayoutBackground.LoadFromFile(Path + 'bauwin1.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.SecondLayoutBackground.LoadFromFile(Path + 'bauwin2.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedButton.LoadFromFile(Path + 'bmbutpre.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.RotationButton.LoadFromFile(Path + 'bmdrehbu.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedRotationButton.LoadFromFile(Path + 'bmdrbupr.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollUp.LoadFromFile(Path + 'bmuppres.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps.PressedScrollDown.LoadFromFile(Path + 'bmdownpr.BMP');
 end;
 
 { ADDRESS: MAIN 0x00032fa2 }
