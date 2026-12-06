@@ -6369,8 +6369,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TEventGrid) = $F619);', source)
-        self.assertIn('PEventGrid(MAP.PrimaryActorTileStateMap)', source)
+        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TActorStateGrid) = $F619);', source)
+        self.assertIn('PActorStateGrid(MAP.PrimaryActorTileStateMap)', source)
 
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
