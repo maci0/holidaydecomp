@@ -418,55 +418,45 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00100bfb }
 procedure DrawMenuModeHeader(SelectedMode: Integer);
-type
-  TMenuHeaderView = packed record
-    Pad0: array[0..379]of Byte;
-    Image: TImage;
-    Pad180: array[0..1461]of Byte;
-    Bitmap: Graphics.TBitmap;
-    Pad73A: array[0..43]of Byte;
-    ScrollValue: LongInt;
-  end;
-  PMenuHeaderView = ^TMenuHeaderView;
 var
   I: Integer;
   SourceDC: Word;
-  Menu: PMenuHeaderView absolute MenuWindowOffset;
+  Menu: PMenuWindowState absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Currency: TMenuCurrencyView absolute SharedTextPointerStorage;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
     if I < 7 then
-      BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
+      BitBlt(TImage(Menu^.Image).Canvas.Handle,I*25+8,286,25,25,
         SourceDC,I*25+264,0,SRCCOPY)
     else
-      BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
+      BitBlt(TImage(Menu^.Image).Canvas.Handle,I*25+8,286,25,25,
         SourceDC,(I+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
-    Menu^.Bitmap.Canvas.Handle,184,249,SRCCOPY);
+  BitBlt(TImage(Menu^.Image).Canvas.Handle,184,249,99,16,
+    Menu^.BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
-           DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
+           DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
              Texts^[6]+'_'+Texts^[7]);
          end;
   else
-    DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
+    DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Currency.Text^);
   end;
   if SelectedMode < 7 then
   begin
-    BitBlt(Menu^.Image.Canvas.Handle,SelectedMode*25+8,286,25,25,
+    BitBlt(TImage(Menu^.Image).Canvas.Handle,SelectedMode*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Menu^.ScrollValue := 0;
+    Menu^.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
-    BitBlt(Menu^.Image.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
+    BitBlt(TImage(Menu^.Image).Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Menu^.ScrollValue := 0;
+    Menu^.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end;
 end;
