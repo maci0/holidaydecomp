@@ -56,9 +56,10 @@ type
     TileX, TileY: Integer;
     Condition: Byte;
     Next: PAccountingClassZeroNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
+    RequestedQuantity: LongInt;
+    case Boolean of
+      False: (ClassZeroCount: Integer; Fee: LongInt; ValueRatioScore: Byte);
+      True: (AllocatedQuantity: Integer);
   end;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
@@ -1161,7 +1162,7 @@ end;
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase:Word);
 type
-  PRegionAccountingState=^TRegionAccountingState;PAccountingNodeA=^TAccountingNodeA;PAccountingNodeB=^TAccountingNodeB;
+  PRegionAccountingState=^TRegionAccountingState;PAccountingNodeA=PAccountingClassZeroNode;PAccountingNodeB=^TAccountingNodeB;
   PAccountingRefA=^TAccountingRefA;PAccountingRefB=^TAccountingRefB;
   TAccountingBoardView=packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
@@ -1172,10 +1173,6 @@ type
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     FirstChildReferences:PAccountingRefA;SecondChildReferences:PAccountingRefB;Next:PRegionAccountingState;
-  end;
-  TAccountingNodeA=packed record
-    Kind,WeightedTargetPercent,DistanceLookupValue:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeA;
-    RequestedQuantity:LongInt;AllocatedQuantity:Integer;Fee:LongInt;ValueRatioScore:Byte;
   end;
   TAccountingNodeB=packed record
     Kind,WeightedTargetPercent,DistanceLookupValue:Byte;TileX,TileY:Integer;Condition:Byte;Next:PAccountingNodeB;

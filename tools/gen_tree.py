@@ -5357,9 +5357,10 @@ type
     TileX, TileY: Integer;
     Condition: Byte;
     Next: PAccountingClassZeroNode;
-    RequestedCount: LongInt;
-    ClassZeroCount: Integer;
-    Fee: LongInt;
+    RequestedQuantity: LongInt;
+    case Boolean of
+      False: (ClassZeroCount: Integer; Fee: LongInt; ValueRatioScore: Byte);
+      True: (AllocatedQuantity: Integer);
   end;
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
