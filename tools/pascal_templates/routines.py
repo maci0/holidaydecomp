@@ -21773,7 +21773,7 @@ end;
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuPricingTable absolute MenuEntriesOffset;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
@@ -21787,7 +21787,7 @@ end;""",
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuPricingTable absolute MenuEntriesOffset;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
@@ -21810,7 +21810,7 @@ end;""",
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
-  Entries: PMenuPricingTable absolute MenuEntriesOffset;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin

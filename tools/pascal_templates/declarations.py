@@ -1619,16 +1619,17 @@ const
 """,
     15: "type\n  TConstructionPoint = packed record X,Y:SmallInt;end;",
     16: r"""type
-  TMenuEntryPricingView = packed record
-    BuildingKind: Byte;
-    PadBeforeCoordinates: array[1..2] of Byte;
+  TMenuEntryView = packed record
+    BuildingKind, WeightedTargetPercent, DistanceLookupValue: Byte;
     TileX, TileY: SmallInt;
-    PadBeforeFee: array[0..10] of Byte;
+    Condition: Byte;
+    Next: Pointer;
+    PadBeforeFee: array[0..5] of Byte;
     Fee, Price: LongInt;
   end;
-  PMenuEntryPricingView = ^TMenuEntryPricingView;
-  TMenuPricingTable = array[0..0] of PMenuEntryPricingView;
-  PMenuPricingTable = ^TMenuPricingTable;
+  PMenuEntryView = ^TMenuEntryView;
+  TMenuEntryTable = array[0..0] of PMenuEntryView;
+  PMenuEntryTable = ^TMenuEntryTable;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
