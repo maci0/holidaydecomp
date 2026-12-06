@@ -845,15 +845,6 @@ begin
 end;
 
 function AllRegionsMeetScenario13Threshold: Boolean;
-type
-  PRegionNode = ^TRegionNode;
-  TRegionNode = packed record
-    RegionId: Word;
-    Pad02: array[2..237] of Byte;
-    ThresholdBase: LongInt;
-    PadF2: array[242..863] of Byte;
-    Next: PRegionNode;
-  end;
 var
   Totals: array[0..3000] of LongInt;
   RegionId: Word;
@@ -861,8 +852,8 @@ var
   Passed: Boolean;
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  RegionHead: PRegionNode absolute RegionHeadOffset;
-  RegionCursor: PRegionNode absolute RegionAccountingCursorOffset;
+  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
   for I := 0 to 3000 do Totals[I] := 0;
   ValueCursor := ValueHead;
@@ -881,7 +872,7 @@ begin
   while (RegionCursor <> nil) and Passed do
   begin
     with RegionCursor^ do
-      Passed := Totals[RegionId] > ThresholdBase div 2;
+      Passed := Totals[Word(RegionId)] > BoardEE.Head div 2;
     RegionCursor := RegionCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := Passed;
