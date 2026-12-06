@@ -31895,11 +31895,11 @@ type
   end;
   TPlacementEventRules = array[0..255] of TPlacementEventRule;
   PPlacementEventRules = ^TPlacementEventRules;
-  TPlacementActorRates = packed record
+  TActorRatingView = packed record
     Pad0: array[0..46] of Byte;
-    Rates: array[0..8] of Byte;
+    Ratings: array[0..8] of Byte;
   end;
-  PPlacementActorRates = ^TPlacementActorRates;
+  PActorRatingView = ^TActorRatingView;
 var
   I: Integer;
   Node: PPlacementCountdownView;
@@ -31955,8 +31955,8 @@ begin
             end;
           7:
             case Delay of
-              10: PPlacementActorRates(ActorStatusPtr)^.Rates[Owner] :=
-                GFX.MaxInt32(0, PPlacementActorRates(ActorStatusPtr)^.Rates[Owner] - 50);
+              10: PActorRatingView(ActorStatusPtr)^.Ratings[Owner] :=
+                GFX.MaxInt32(0, PActorRatingView(ActorStatusPtr)^.Ratings[Owner] - 50);
             end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -31971,8 +31971,8 @@ begin
               111, 112: case Delay of
                 55: ReplaceBuildingFootprintKind(Y, X, 112);
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                53: PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
@@ -31989,8 +31989,8 @@ begin
                 51: SpawnOriginLinkedKind32To33Actors(Y, X);
                 50: SpawnOriginLinkedKind32To33Actors(Y, X);
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
-                43: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                43: PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -32005,8 +32005,8 @@ begin
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
+                23: PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRatingView(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
                 20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -32042,17 +32042,17 @@ end;""",
             "procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);",
             """procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
-  TPlacementActorValues = packed record
+  TActorRatingView = packed record
     Pad0: array[0..46] of Byte;
-    Rates: array[0..8] of Byte;
+    Ratings: array[0..8] of Byte;
   end;
-  PPlacementActorValues = ^TPlacementActorValues;
+  PActorRatingView = ^TActorRatingView;
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] :=
-    GFX.MaxInt32(0, PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] - 50);
+  PActorRatingView(ActorStatusPtr)^.Ratings[Actor] :=
+    GFX.MaxInt32(0, PActorRatingView(ActorStatusPtr)^.Ratings[Actor] - 50);
   case Kind of
     0: MONITOR.QueueNewsMessage(27, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: MONITOR.QueueNewsMessage(32, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
