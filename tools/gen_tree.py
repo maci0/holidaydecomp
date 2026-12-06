@@ -5325,6 +5325,12 @@ type
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     BankruptcyEventIssued: array[1..8] of Boolean;
   end;
+  PGlobalStatisticsView = ^TGlobalStatisticsView;
+  TGlobalStatisticsView = packed record
+    ClassNineOrTenRegionCount: Word;
+    First, Second: array[0..203] of Byte;
+    WaveValue: Byte;
+  end;
 """
     if name == "SOUND":
         impl_uses += r"""

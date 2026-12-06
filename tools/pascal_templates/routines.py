@@ -21257,12 +21257,6 @@ end;""",
             "procedure AllocateGlobalStatisticsState;",
             r"""procedure AllocateGlobalStatisticsState;
 type
-  PGlobalStatisticsView = ^TGlobalStatisticsView;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     State: PGlobalStatisticsView;
@@ -21286,11 +21280,6 @@ end;""",
             "procedure FreeGlobalStatisticsState;",
             """procedure FreeGlobalStatisticsState;
 type
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     Statistics: Pointer;
@@ -22439,11 +22428,6 @@ end;""",
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -22471,11 +22455,6 @@ end;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;

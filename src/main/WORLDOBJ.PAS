@@ -57,6 +57,12 @@ type
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     BankruptcyEventIssued: array[1..8] of Boolean;
   end;
+  PGlobalStatisticsView = ^TGlobalStatisticsView;
+  TGlobalStatisticsView = packed record
+    ClassNineOrTenRegionCount: Word;
+    First, Second: array[0..203] of Byte;
+    WaveValue: Byte;
+  end;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
@@ -381,12 +387,6 @@ end;
 { ADDRESS: MAIN 0x000f08b2 }
 procedure AllocateGlobalStatisticsState;
 type
-  PGlobalStatisticsView = ^TGlobalStatisticsView;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     State: PGlobalStatisticsView;
@@ -410,11 +410,6 @@ end;
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 type
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     Statistics: Pointer;
@@ -1545,11 +1540,6 @@ procedure WriteFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -1575,11 +1565,6 @@ procedure ReadFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
-    WaveValue: Byte;
-  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
