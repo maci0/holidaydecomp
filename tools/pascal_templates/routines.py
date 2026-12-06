@@ -21323,8 +21323,8 @@ begin
       D[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
-      B[ActorIndex] := 50;
-      A[ActorIndex] := 50;
+      Smoothed[ActorIndex] := 50;
+      Averages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
       ActorDisabled[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;

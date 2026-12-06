@@ -52,8 +52,8 @@ type
   PActorStatusTableView = ^TActorStatusTableView;
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
-    A: array[1..8] of LongInt;
-    B, Ratings, D: array[1..8] of Byte;
+    Averages: array[1..8] of LongInt;
+    Smoothed, Ratings, D: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     ActorDisabled: array[1..8] of Boolean;
   end;
@@ -441,8 +441,8 @@ begin
       D[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
-      B[ActorIndex] := 50;
-      A[ActorIndex] := 50;
+      Smoothed[ActorIndex] := 50;
+      Averages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
       ActorDisabled[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
