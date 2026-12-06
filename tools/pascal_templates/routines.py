@@ -20577,18 +20577,18 @@ end;""",
 type
  PClassZeroEventNodeView=^TClassZeroEventNodeView;
  TClassZeroEventNodeView=packed record
-  Kind:Byte;Flags:array[0..1]of Byte;
+  Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
   case Byte of
    0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PClassZeroEventNodeView;
-      Gap:array[0..3]of Byte;Count:SmallInt;Rest:array[0..25]of Byte);
+      Gap:array[0..3]of Byte;ClassZeroCount:SmallInt;Rest:array[0..25]of Byte);
    1:(XY:LongInt);
  end;
  PSecondListEventNodeView=^TSecondListEventNodeView;
  TSecondListEventNodeView=packed record
-  Kind:Byte;Flags:array[0..1]of Byte;
+  Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
   case Byte of
    0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PSecondListEventNodeView;
-      Gap:array[0..8]of Byte;SpawnThreshold:Byte;Rest:array[0..4]of Byte);
+      Gap:array[0..8]of Byte;AllocatedPercent:Byte;Rest:array[0..4]of Byte);
    1:(XY:LongInt);
  end;
 const
@@ -20604,7 +20604,7 @@ begin
  begin
   with First^ do
    if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod SpawnPhaseCount then
-    if Random(ChancePercentRange)<(LongInt(Count)*ChancePercentRange) div
+    if Random(ChancePercentRange)<(LongInt(ClassZeroCount)*ChancePercentRange) div
     LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
      EREIGN.SpawnActorsForTileKind(XY);
   First:=First^.Next;
@@ -20614,7 +20614,7 @@ begin
  begin
   with Second^ do
    if LongInt(FramePhase)=(LongInt(X)*LongInt(Y)) mod SpawnPhaseCount then
-    if SpawnThreshold>Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(XY);
+    if AllocatedPercent>Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(XY);
   Second:=Second^.Next;
  end;
 end;""",
@@ -21154,9 +21154,9 @@ type
   PClassNodeView = ^TClassNodeView;
   TClassNodeView = packed record
     UnreadChildPrefix: Word;
-    NodeState: Byte;
+    DistanceLookupValue: Byte;
     X, Y: Word;
-    Kind: Byte;
+    FallbackMultiplier: Byte;
     Next: PClassNodeView;
   end;
 var
