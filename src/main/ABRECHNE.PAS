@@ -620,23 +620,18 @@ end;
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
-  TBuildingValueNodeView = packed record
-    Kind, WeightedTargetPercent: Byte;
-    Pad: array[2..6] of Byte;
-    Condition: Byte;
-  end;
-  PBuildingValueNodeView = ^TBuildingValueNodeView;
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
 const
   FallbackDivisor = 127;
 begin
-  with PBuildingValueNodeView(BuildingNode)^ do
-    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * WeightedTargetPercent) div
-    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].BaseScore.Value
+  with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
+    if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice *
+        WeightedTargetPercent) div
+    PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * Condition)
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition)
         div FallbackDivisor;
 end;
 {$F+}
@@ -644,13 +639,6 @@ end;
 { ADDRESS: MAIN 0x00010b0b }
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
-  PLinkedBuildingValueNode = ^TLinkedBuildingValueNode;
-  TLinkedBuildingValueNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
-    Condition: Byte;
-    Next: PLinkedBuildingValueNode;
-  end;
   PLinkedTilePriceNode = ^TLinkedTilePriceNode;
   TLinkedTilePriceNode = packed record
     UnusedPrefixByte: Byte;
@@ -660,11 +648,11 @@ type
     Next: PLinkedTilePriceNode;
   end;
 var
-  HeadA: PLinkedBuildingValueNode absolute FirstRegionChildHeadOffset;
-  HeadB: PLinkedBuildingValueNode absolute SecondRegionChildHeadOffset;
+  HeadA: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
+  HeadB: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
   HeadC: PLinkedTilePriceNode absolute PlacementHeadOffset;
-  CursorA: PLinkedBuildingValueNode absolute FirstChildAccountingCursorOffset;
-  CursorB: PLinkedBuildingValueNode absolute SecondChildAccountingCursorOffset;
+  CursorA: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
+  CursorB: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   CursorC: PLinkedTilePriceNode absolute PlacementValueCursorStorage;
   Total: LongInt absolute AccountingTotalLowWord;
 begin
@@ -673,7 +661,7 @@ begin
   while CursorA <> nil do
   begin
     with CursorA^ do
-      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+      if TileOwnerIdMap^[Row, Col] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorA) + Total;
     CursorA := CursorA^.Next;
   end;
@@ -681,7 +669,7 @@ begin
   while CursorB <> nil do
   begin
     with CursorB^ do
-      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+      if TileOwnerIdMap^[Row, Col] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorB) + Total;
     CursorB := CursorB^.Next;
   end;
