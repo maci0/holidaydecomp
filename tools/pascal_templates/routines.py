@@ -14919,10 +14919,6 @@ type
   TTerrainSprites=packed record
     Road,River:PRenderGroundRects;
   end;
-  TRenderHeights=packed record
-    Pad0:array[0..7]of Byte;
-    Values:array[0..16]of Integer;
-  end;
   TRenderBackground=packed record
     Pad0:array[0..1]of Byte;
     First:array[0..9]of Byte;
@@ -14955,7 +14951,6 @@ var
   Roots:TRenderResourceRoots absolute GraphicResourceStorage;
   Terrain:TTerrainSprites absolute TerrainPositionPointerStorage;
   Objects:PRenderRectsArray absolute BuildingPositionPointerStorage;
-  Heights:TRenderHeights absolute DataVal.RenderOptionStorage;
   Size:TRenderSize absolute DataVal.SlopeAndDisplayStorage;
   Background:TRenderBackground absolute DataVal.PadData1200_0000;
   HalfWidths:TRenderHalfWidths absolute DataVal.Data1A00_0000;
@@ -15038,7 +15033,7 @@ begin
             if R.Tile<55 then
             begin
               TileIndex:=PRenderByteRows45(R.Tables[2])^[MapFacing,R.Tile-10+0];
-              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
+              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
               if R.DestY<=R.LimitY then
               begin
 if R.BaseMask then
@@ -15057,7 +15052,7 @@ if R.BaseMask then
             else if R.Tile<=94 then
             begin
               TileIndex:=PRenderByteRows40(R.Tables[1])^[MapFacing,R.Tile-55];
-              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
+              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
               if R.DestY<=R.LimitY then
               begin
 if R.BaseMask then
@@ -15080,7 +15075,7 @@ if R.BaseMask then
             if R.Kind=255 then TileIndex:=Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+R.Phase
             else TileIndex:=Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+
               Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-            ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
+            ImageTop:=Integer(R.LandHeight)*9+DATEN.TerrainSlopeHeights.Values[R.LandKind];
             R.DestY:=R.ScreenY-ImageTop;
             if R.DestY<=R.LimitY then
             begin
