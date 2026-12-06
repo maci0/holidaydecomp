@@ -934,11 +934,7 @@ procedure PlaceConstruction;
 type
   PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
-  TConstructionMenuRule = packed record
-    Opaque: array[0..11] of Byte;
-    RemoveAfterPlacement: Word;
-    Rest: array[0..5] of Byte;
-  end;
+  TConstructionMenuRule = GFX.TPlacementTileRuleView;
   TConstructionMenuRules = array[0..0] of TConstructionMenuRule;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var CoordinateWords:TPositionWords absolute Position;
@@ -953,7 +949,8 @@ begin
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);
  end;
- if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].RemoveAfterPlacement=1) and (Actor=1) then
+ { Exclusion code 1 also removes the choice after placement. }
+ if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.MainMenuItemIndex:=22;
@@ -1024,7 +1021,7 @@ type
  end;PNode=^TNode;
  TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
- TBuildingCapacityView=packed record Pad:array[0..5]of Byte;Capacity:SmallInt;Rest:array[0..11]of Byte;end;
+ TBuildingCapacityView=GFX.TPlacementTileRuleView;
  TBuildingCapacityTable=array[0..0]of TBuildingCapacityView;
  PBuildingCapacityTable=^TBuildingCapacityTable;
  TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
