@@ -5118,8 +5118,7 @@ end;""",
             "procedure DrawBuildingPreview(var Obj: TBuildMenuHit);",
             r"""procedure DrawBuildingPreview;
 type
-  TBuildPreviewFrameView = GFX.TBuildingSpritePosition;
-  TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
+  TBuildPreviewFrames = GFX.TAllocatedBuildingSpritePositions;
   PBuildPreviewFrames = ^TBuildPreviewFrames;
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
@@ -9352,7 +9351,7 @@ end;""",
             "procedure AllocateGameDataTables;",
             """procedure AllocateGameDataTables;
 begin
-  GetMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
@@ -9400,7 +9399,7 @@ end;""",
             "procedure ReleaseGameDataTables;",
             r"""procedure ReleaseGameDataTables;
 begin
-  FreeMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));

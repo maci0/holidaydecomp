@@ -152,8 +152,10 @@ type
       1: (Width2, SourceX, SourceY, MaskX, MaskY: Word;
           Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
   end;
+  TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
 const
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
+  BuildingSpriteTableSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingSpritePositions) = 16152);
   FootprintRecordSizeCheck = 1 div Ord(SizeOf(TFootprintView) = 16);
   BuildingPriceRecordSizeCheck = 1 div Ord(SizeOf(TBuildingPriceView) = 16);
   PlacementRuleRecordSizeCheck = 1 div Ord(SizeOf(TPlacementTileRuleView) = 20);
@@ -1528,7 +1530,7 @@ end;
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
-  GetMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
@@ -1576,7 +1578,7 @@ end;
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
-  FreeMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));

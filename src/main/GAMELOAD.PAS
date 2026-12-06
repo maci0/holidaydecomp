@@ -84,7 +84,7 @@ end;
 {$F-}
 procedure AllocateGameDataTables;
 begin
-  GetMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
@@ -129,7 +129,7 @@ end;
 {$F-}
 procedure ReleaseGameDataTables;
 begin
-  FreeMem(MAP.BuildingPositionsPtr, SizeOf(MAP.TBuildingPositionWords));
+  FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));

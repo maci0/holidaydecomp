@@ -474,8 +474,7 @@ end;
 { ADDRESS: MAIN 0x00030e4d }
 procedure DrawBuildingPreview;
 type
-  TBuildPreviewFrameView = GFX.TBuildingSpritePosition;
-  TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
+  TBuildPreviewFrames = GFX.TAllocatedBuildingSpritePositions;
   PBuildPreviewFrames = ^TBuildPreviewFrames;
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;

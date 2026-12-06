@@ -1299,8 +1299,10 @@ type
       1: (Width2, SourceX, SourceY, MaskX, MaskY: Word;
           Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
   end;
+  TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
 const
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
+  BuildingSpriteTableSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingSpritePositions) = 16152);
   FootprintRecordSizeCheck = 1 div Ord(SizeOf(TFootprintView) = 16);
   BuildingPriceRecordSizeCheck = 1 div Ord(SizeOf(TBuildingPriceView) = 16);
   PlacementRuleRecordSizeCheck = 1 div Ord(SizeOf(TPlacementTileRuleView) = 20);
