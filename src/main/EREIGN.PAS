@@ -1262,7 +1262,7 @@ type
     Pad: array[0..7] of Byte; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
-    KindSpecificValue: LongInt; Target: TEventPoint;
+    KindSpecificValue: LongInt; TargetPosition: TEventPoint;
     OriginTileX, OriginTileY, ElevationPixels: Integer;
   end;
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
@@ -1377,7 +1377,7 @@ begin
                   end
                   else
                   begin
-                    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value :=
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
     OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
                       ^[ActorIndex].Pos.Value);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
@@ -1435,7 +1435,7 @@ begin
                   end
                   else
                   begin
-                    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value :=
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
     OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
                       ^[ActorIndex].Pos.Value);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
@@ -1463,13 +1463,13 @@ begin
               begin
                 Direction := 0;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X >
-    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.X then Direction := Direction + 1;
+    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then Direction := Direction + 1;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X <
-    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.X then Direction := Direction + 2;
+    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then Direction := Direction + 2;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y >
-    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Y then Direction := Direction + 4;
+    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then Direction := Direction + 4;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y <
-    PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Y then Direction := Direction + 8;
+    PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then Direction := Direction + 8;
                 if Data.DirectionToMotion[Direction] = 255 then
                   case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                     25:
@@ -1509,7 +1509,7 @@ begin
                       end
                       else
                       begin
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value :=
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
                           OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value);
                         PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
@@ -1561,7 +1561,7 @@ begin
                       end
                       else
                       begin
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value :=
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
                           OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value);
                         PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
@@ -1880,7 +1880,8 @@ SOUND.PlaySoundEffect
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 10;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                   Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value := OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
+                PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
+                  OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].Pos.Value);
                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
@@ -1894,7 +1895,8 @@ SOUND.PlaySoundEffect
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 13;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                   Data.FrameRanges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Value := OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
+                PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
+                  OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].Pos.Value);
                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
