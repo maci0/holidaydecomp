@@ -2347,6 +2347,9 @@ type
   end;
   TActorStates = array[0..0] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
+  TTimedEventTextRow = packed record Values: array[0..12] of LongInt; end;
+  TTimedEventTextRows = array[0..40] of TTimedEventTextRow;
+  PTimedEventTextRows = ^TTimedEventTextRows;
   PLongIntValue = ^LongInt;
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
