@@ -156,7 +156,7 @@ var
     Pad000: array[0..379] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
-    ChoiceVariants: Pointer;
+    ChoiceVariants: PBuildMenuChoices;
     MenuBitmaps: array[0..8] of TObject;
     BuildMode: Byte;
     MainMenuItem: Byte;

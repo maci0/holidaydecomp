@@ -4786,8 +4786,8 @@ begin
     for I := 0 to 19 do
     begin
       for J := 0 to 3 do
-        Read(F, PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, J]);
-      if PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0] <> -1 then
+        Read(F, Obj.ChoiceVariants^[Mode, I, J]);
+      if Obj.ChoiceVariants^[Mode, I, 0] <> -1 then
         Inc(Obj.ChoiceCounts^[Mode]);
       ReadLn(F);
     end;
@@ -5019,13 +5019,13 @@ begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
-        if PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
+        if Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
           Obj.CanRotateChoice := 1;
         if Obj.CanRotateChoice <> 0 then
-          Selection := PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
+          Selection := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
             Obj.ChoiceRotation[Obj.BuildMode]]
         else
-          Selection := PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
+          Selection := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
   DrawBuildMenuControlText(11, 1, 10, MAP.PBuildingNameRows(MAP.BuildingLongNamesPtr)^[Selection], Obj);
@@ -5087,11 +5087,11 @@ begin
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
-              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Obj.ChoiceVariants^[Obj.BuildMode,
             Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
-              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+              MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Obj.ChoiceVariants^[Obj.BuildMode,
             Index][0]], Obj);
           Inc(Row);
           Inc(Index);
@@ -5325,27 +5325,27 @@ begin
   Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   if Obj.ChoiceCounts^[Mode] < 20 then
   begin
-    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
+    Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
     case BuildingKind of
     113, 117, 88, 92, 96, 100, 104:
     begin
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
     end;
     else if PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate <> BuildingKind then
     begin
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
         PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
         PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
     end
     else
     begin
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
+      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
     end;
     end;
     Inc(Obj.ChoiceCounts^[Mode]);
@@ -5368,10 +5368,10 @@ begin
   Found := 255;
   Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for I := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
-    if (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0]) or
-       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 1]) or
-       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 2]) or
-       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 3]) then
+    if (BuildingKind = Obj.ChoiceVariants^[Mode, I, 0]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 1]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 2]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 3]) then
     begin
       Found := I;
       I := Integer(Obj.ChoiceCounts^[Mode]) - 1;
@@ -5380,15 +5380,15 @@ begin
   begin
     for I := Found to Integer(Obj.ChoiceCounts^[Mode]) - 2 do
     begin
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 0];
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 1] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 1];
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 2] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 2];
-      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 3] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 3];
+      Obj.ChoiceVariants^[Mode, I, 0] := Obj.ChoiceVariants^[Mode, I + 1, 0];
+      Obj.ChoiceVariants^[Mode, I, 1] := Obj.ChoiceVariants^[Mode, I + 1, 1];
+      Obj.ChoiceVariants^[Mode, I, 2] := Obj.ChoiceVariants^[Mode, I + 1, 2];
+      Obj.ChoiceVariants^[Mode, I, 3] := Obj.ChoiceVariants^[Mode, I + 1, 3];
     end;
-    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 0] := -1;
-    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 1] := -1;
-    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 2] := -1;
-    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 3] := -1;
+    Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 0] := -1;
+    Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 1] := -1;
+    Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 2] := -1;
+    Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 3] := -1;
     Dec(Obj.ChoiceCounts^[Mode]);
     Dec(Obj.SelectableCount[Mode]);
     Obj.SelectedChoice[Mode] := 0;
