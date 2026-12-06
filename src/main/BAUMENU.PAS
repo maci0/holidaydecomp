@@ -17,6 +17,8 @@ type
   PBuildMenuHitTable = ^TBuildMenuHitTable;
   TBuildMenuStrings = array[0..9] of string[255];
   PBuildMenuStrings = ^TBuildMenuStrings;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
+  PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuModeBytes = array[9..20] of Byte;
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
@@ -44,7 +46,7 @@ type
     LayoutIndex: Byte;
     FirstVisibleChoice: PBuildMenuModeWords;
     ControlCaptions: PBuildMenuStrings;
-    ModeCaptions: Pointer;
+    ModeCaptions: PBuildMenuModeCaptions;
     TitleDoubleClick: Byte;
     ControlBounds: PBuildMenuHitTable;
     ActiveToolLayoutShown: Byte;
@@ -416,8 +418,6 @@ end;
 procedure LoadBuildMenuCaptionsAndBounds;
 type
   TBuildMenuGameDirectoryPath = string[144];
-  TBuildMenuModeCaptions = array[9..20] of string[255];
-  PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuHitWords = array[1..2, 0..31, 0..3] of Integer;
   PBuildMenuHitWords = ^TBuildMenuHitWords;
 var
@@ -436,7 +436,7 @@ begin
   for I := 9 to 20 do
   begin
     if not Eof(F) then ReadLn(F, Line) else Halt(0);
-    PBuildMenuModeCaptions(Obj.ModeCaptions)^[I] := Line;
+    Obj.ModeCaptions^[I] := Line;
   end;
   if not Eof(F) then ReadLn(F, Line) else Halt(0);
   for Caption := 0 to 9 do
@@ -751,8 +751,6 @@ procedure DrawBuildMenuModeLabels;
 type
   TBuildMenuText = string[255];
   PBuildMenuText = ^TBuildMenuText;
-  TBuildMenuModeTexts = array[9..20] of TBuildMenuText;
-  PBuildMenuModeTexts = ^TBuildMenuModeTexts;
   TBuildMenuCurrencyView = packed record
     Pad00: array[0..3] of Byte;
     Text: PBuildMenuText;
@@ -761,7 +759,7 @@ type
 var
   Currency: TBuildMenuCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
-  DrawBuildMenuControlText(3, 1, 1, PBuildMenuModeTexts(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
+  DrawBuildMenuControlText(3, 1, 1, Obj.ModeCaptions^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
   DrawBuildMenuControlText(15, 0, 9, Currency.Text^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
@@ -1114,8 +1112,6 @@ end;
 
 { ADDRESS: MAIN 0x00032fa2 }
 procedure InitializeBuildMenu;
-type
-  TBuildMenuModeCaptions = array[9..20] of string[255];
 var
   Index: Byte;
 begin
@@ -1163,8 +1159,6 @@ end;
 
 { ADDRESS: MAIN 0x00033203 }
 procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
-type
-  TBuildMenuModeCaptions = array[9..20] of string[255];
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
   FreeMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));

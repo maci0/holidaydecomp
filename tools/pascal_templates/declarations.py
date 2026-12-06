@@ -141,6 +141,8 @@ var
   PBuildMenuHitTable = ^TBuildMenuHitTable;
   TBuildMenuStrings = array[0..9] of string[255];
   PBuildMenuStrings = ^TBuildMenuStrings;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
+  PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuModeBytes = array[9..20] of Byte;
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
   TBuildMenuModeWords = array[9..20] of Integer;
@@ -168,7 +170,7 @@ var
     LayoutIndex: Byte;
     FirstVisibleChoice: PBuildMenuModeWords;
     ControlCaptions: PBuildMenuStrings;
-    ModeCaptions: Pointer;
+    ModeCaptions: PBuildMenuModeCaptions;
     TitleDoubleClick: Byte;
     ControlBounds: PBuildMenuHitTable;
     ActiveToolLayoutShown: Byte;
