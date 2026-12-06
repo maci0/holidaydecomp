@@ -696,12 +696,6 @@ type
     Kind: Byte;
   end;
   PPlacementCountdownView = ^TPlacementCountdownView;
-  TPlacementEventRule = packed record
-    CountdownIncrement: Word;
-    Tail: array[0..17] of Byte;
-  end;
-  TPlacementEventRules = array[0..255] of TPlacementEventRule;
-  PPlacementEventRules = ^TPlacementEventRules;
 var
   I: Integer;
   Node: PPlacementCountdownView;
@@ -750,8 +744,8 @@ begin
                 begin
                   Node := PPlacementCountdownView(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining + PPlacementEventRules(BuildingAttributesPtr)^[Kind]
-            .CountdownIncrement;
+                    TicksRemaining := TicksRemaining + Word(GFX.PPlacementCountdownRules(BuildingAttributesPtr)^[Kind]
+            .InitialCountdown);
                 end
                 else Delay := 0;
             end;
