@@ -5297,7 +5297,7 @@ type
   TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceView = GFX.TBuildingPriceView;
-  TBuildMenuPriceRows = array[0..126] of TBuildMenuPriceView;
+  TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributeView = packed record
     Pad00: Word;
@@ -9386,9 +9386,9 @@ end;""",
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = array[0..126] of TFootprintView;
-  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TClosedFootprintTable = TAllocatedFootprintTable;
+  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
+  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
@@ -9446,9 +9446,9 @@ end;""",
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = array[0..126] of TFootprintView;
-  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TClosedFootprintTable = TAllocatedFootprintTable;
+  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
+  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;

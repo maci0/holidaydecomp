@@ -138,6 +138,9 @@ type
   end;
   TBuildingPriceTable = array[0..0] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
+  TAllocatedFootprintTable = array[0..126] of TFootprintView;
+  TAllocatedBuildingPriceTable = array[0..126] of TBuildingPriceView;
+  TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
   { The native object has eight data bytes followed by its constructor VMT word. }
   TCalendarState = object
     MonthNames: PMonthNameTable;
@@ -1505,9 +1508,9 @@ procedure AllocateGameDataTables;
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = array[0..126] of TFootprintView;
-  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TClosedFootprintTable = TAllocatedFootprintTable;
+  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
+  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;
@@ -1565,9 +1568,9 @@ procedure ReleaseGameDataTables;
 type
   TBuildingPositionTable = MAP.TBuildingPositionWords;
   TBuildingNameTable = MAP.TBuildingNameRows;
-  TClosedFootprintTable = array[0..126] of TFootprintView;
-  TClosedBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  TClosedPlacementAttributeTable = array[0..126] of TPlacementTileRuleView;
+  TClosedFootprintTable = TAllocatedFootprintTable;
+  TClosedBuildingPriceTable = TAllocatedBuildingPriceTable;
+  TClosedPlacementAttributeTable = TAllocatedPlacementRuleTable;
   TBuildingCategoryNameTable = MAP.TBuildingCategoryNameRows;
   TGroupPositionRows = MAP.TGroupPositionTable;
   TGroundNumberRows = MAP.TGroundNumberWords;

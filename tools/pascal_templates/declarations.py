@@ -1285,6 +1285,9 @@ type
   end;
   TBuildingPriceTable = array[0..0] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
+  TAllocatedFootprintTable = array[0..126] of TFootprintView;
+  TAllocatedBuildingPriceTable = array[0..126] of TBuildingPriceView;
+  TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
   { The native object has eight data bytes followed by its constructor VMT word. }
   TCalendarState = object
     MonthNames: PMonthNameTable;

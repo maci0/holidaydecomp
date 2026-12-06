@@ -676,7 +676,7 @@ type
   TBuildMenuCategories = MAP.TBuildingCategoryNameRows;
   PBuildMenuCategories = ^TBuildMenuCategories;
   TBuildMenuPriceView = GFX.TBuildingPriceView;
-  TBuildMenuPriceRows = array[0..126] of TBuildMenuPriceView;
+  TBuildMenuPriceRows = GFX.TAllocatedBuildingPriceTable;
   PBuildMenuPriceRows = ^TBuildMenuPriceRows;
   TBuildMenuAttributeView = packed record
     Pad00: Word;
