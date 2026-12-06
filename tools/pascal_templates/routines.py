@@ -33048,7 +33048,7 @@ end;""",
 {$I-}
 var
   Actor: Byte;
-  Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   BlockWrite(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
   BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
@@ -33089,7 +33089,7 @@ end;
 {$I-}
 var
   Actor: Byte;
-  Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   BlockRead(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
   BlockRead(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
@@ -33128,11 +33128,6 @@ end;
             "procedure ResetActorBuildStates;",
             r"""procedure ResetActorBuildStates;
 type
-  TActorBuildResetView = packed record
-    Pad0: array[0..1] of Byte;
-    WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
-    TargetHeights, SampledTileOwners: array[1..8] of Byte;
-  end;
   PConstructionActorWords = ^TConstructionActorWords;
   PPConstructionActorWords = ^PConstructionActorWords;
   TConstructionActorCoords = array[2..8] of TBuildCoordinate;
@@ -33150,7 +33145,7 @@ type
 var
   Actor: Byte;
   I, J: ShortInt;
-  Fixed: TActorBuildResetView absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin

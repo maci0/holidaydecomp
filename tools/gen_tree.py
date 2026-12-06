@@ -5318,10 +5318,13 @@ type
   TConstructionActorValues = array[2..8, 0..12] of LongInt;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
-  TActorBuildSaveView = packed record
+  TActorBuildFixedState = packed record
     Pad0: array[0..1] of Byte;
-    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
-    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
+    case Boolean of
+      False: (WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
+        TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte);
+      True: (WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
+        TargetHeights, SampledTileOwners: array[1..8] of Byte);
   end;
 """
     if name == "MAP":
