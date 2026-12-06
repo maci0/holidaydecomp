@@ -82,6 +82,8 @@ type
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionActorValues = array[2..8, 0..12] of LongInt;
+  PConstructionActorValues = ^TConstructionActorValues;
+  PPConstructionActorValues = ^PConstructionActorValues;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildFixedState = packed record
@@ -425,14 +427,9 @@ var
   Info: SCHLUSS.PRegionState;
 { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
-  type
-    TConstructionChoiceCosts = array[0..12] of LongInt;
-    TConstructionPlayerCosts = array[2..8] of TConstructionChoiceCosts;
-    PConstructionPlayerCosts = ^TConstructionPlayerCosts;
-    PPConstructionPlayerCosts = ^PConstructionPlayerCosts;
   begin
     TrySelectActorBuildCategory := False;
-    if PPConstructionPlayerCosts(@MAP.AICategoryCosts.Table)^^[Actor][Choice] + Extra <= Limit then
+    if PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -1628,8 +1625,6 @@ type
   PPConstructionActorWords = ^PConstructionActorWords;
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
-  PConstructionActorValues = ^TConstructionActorValues;
-  PPConstructionActorValues = ^PConstructionActorValues;
   PConstructionActorCells = ^TConstructionActorCells;
   PLongIntValue = ^LongInt;
 var

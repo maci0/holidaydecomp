@@ -31876,14 +31876,9 @@ var
   Region: Word;
   Info: SCHLUSS.PRegionState;
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
-  type
-    TConstructionChoiceCosts = array[0..12] of LongInt;
-    TConstructionPlayerCosts = array[2..8] of TConstructionChoiceCosts;
-    PConstructionPlayerCosts = ^TConstructionPlayerCosts;
-    PPConstructionPlayerCosts = ^PConstructionPlayerCosts;
   begin
     TrySelectActorBuildCategory := False;
-    if PPConstructionPlayerCosts(@MAP.AICategoryCosts.Table)^^[Actor][Choice] + Extra <= Limit then
+    if PPConstructionActorValues(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -33088,8 +33083,6 @@ type
   PPConstructionActorWords = ^PConstructionActorWords;
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
-  PConstructionActorValues = ^TConstructionActorValues;
-  PPConstructionActorValues = ^PConstructionActorValues;
   PConstructionActorCells = ^TConstructionActorCells;
   PLongIntValue = ^LongInt;
 var

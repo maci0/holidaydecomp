@@ -5319,6 +5319,8 @@ type
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionActorValues = array[2..8, 0..12] of LongInt;
+  PConstructionActorValues = ^TConstructionActorValues;
+  PPConstructionActorValues = ^PConstructionActorValues;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildFixedState = packed record
