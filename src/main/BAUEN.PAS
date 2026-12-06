@@ -105,8 +105,6 @@ end;
 procedure InitializeActorBuildSeeds;
 type
   PPointerSlot = ^Pointer;
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
   TConstructionStreams = array[2..8] of GFX.TCoordinateQueue;
   PConstructionStreams = ^TConstructionStreams;
 var
@@ -420,11 +418,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00150987 }
 function ChooseActorBuildCategory(Actor: Byte): Boolean;
-type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
-
 var
   Coord: TBuildCoordinate;
   Region: Word;
@@ -799,10 +792,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
-type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
 var
   Cost: LongInt;
   Code: Word;
@@ -829,9 +818,6 @@ end;
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
   TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = GFX.TPlacementTileRuleView;
@@ -933,9 +919,6 @@ end;
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
   TConstructionQueues = array[2..8] of GFX.TCoordinateQueue;
   PConstructionQueues = ^TConstructionQueues;
   PPConstructionQueues = ^PConstructionQueues;
@@ -1052,9 +1035,6 @@ end;
 { ADDRESS: MAIN 0x00151f44 }
 function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..8] of TBuildCoordinate;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
   PActorByteTableSlot = ^PActorByteTable;
 var
   Found, Empty: Boolean;
@@ -1662,9 +1642,6 @@ procedure ResetActorBuildStates;
 type
   PConstructionActorWords = ^TConstructionActorWords;
   PPConstructionActorWords = ^PConstructionActorWords;
-  TConstructionActorCoords = array[2..8] of TBuildCoordinate;
-  PConstructionActorCoords = ^TConstructionActorCoords;
-  PPConstructionActorCoords = ^PConstructionActorCoords;
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
   PConstructionActorValues = ^TConstructionActorValues;
@@ -1686,9 +1663,9 @@ begin
     Fixed.LevelingPhases[Actor] := 0;
     Fixed.TargetHeights[Actor] := 0;
     Fixed.SampledTileOwners[Actor] := 0;
-    PPConstructionActorCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X := Random(200) + 25;
-    PPConstructionActorCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
-    PPConstructionActorCoords(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] := PPConstructionActorCoords(
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X := Random(200) + 25;
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
+    PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] := PPConstructionCoords(
     @MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor] := Random(7);
     PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^[Actor] := 1;
@@ -1705,7 +1682,7 @@ begin
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPConstructionQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
     GFX.ClearCoordinateQueue(@PPConstructionQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-    PPConstructionActorCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] := PPConstructionActorCoords(
+    PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] := PPConstructionCoords(
     @MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorBytes(@MAP.AIConstruction.RouteStartDirections)^^[Actor] := 0;
     for I := 4 to 11 do
