@@ -25,8 +25,8 @@ procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(R,C:Byte);
 procedure RemoveCellFromRegion(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var
-  Count:SmallInt;var State,Extra:Byte);
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;var
+  CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
@@ -728,8 +728,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
- var Count:SmallInt;var State,Extra:Byte);
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Multiplier:Byte;var TotalPrice,BuildingPrice:LongInt;
+ var CountOrPercent:SmallInt;var DistanceValue,FeeScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
   PSecondRegionChildView = ^TSecondRegionChildView;
@@ -766,7 +766,7 @@ var
 begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLongIntValue(@Y)^,Point);
- Count:=0;
+ CountOrPercent:=0;
  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
@@ -775,12 +775,12 @@ begin
    begin
     if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
-     Kind:=FirstChild^.FallbackMultiplier;
-     Total:=FirstChild^.BuildingPrice*LongInt(FirstChild^.ClassZeroCount);
-     Value:=FirstChild^.BuildingPrice;
-     Count:=FirstChild^.ClassZeroCount;
-     State:=FirstChild^.DistanceLookupValue;
-     Extra:=FirstChild^.FeeRatioScore;
+     Multiplier:=FirstChild^.FallbackMultiplier;
+     TotalPrice:=FirstChild^.BuildingPrice*LongInt(FirstChild^.ClassZeroCount);
+     BuildingPrice:=FirstChild^.BuildingPrice;
+     CountOrPercent:=FirstChild^.ClassZeroCount;
+     DistanceValue:=FirstChild^.DistanceLookupValue;
+     FeeScore:=FirstChild^.FeeRatioScore;
      Found:=True;
     end;
     FirstChild:=FirstChild^.Next;
@@ -792,18 +792,18 @@ begin
    begin
     if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
-     Kind:=SecondChild^.FallbackMultiplier;
-     Total:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
-     Value:=SecondChild^.BuildingPrice;
-     Count:=SecondChild^.AllocatedPercent;
-     State:=SecondChild^.DistanceLookupValue;
+     Multiplier:=SecondChild^.FallbackMultiplier;
+     TotalPrice:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
+     BuildingPrice:=SecondChild^.BuildingPrice;
+     CountOrPercent:=SecondChild^.AllocatedPercent;
+     DistanceValue:=SecondChild^.DistanceLookupValue;
      Found:=True;
     end;
     SecondChild:=SecondChild^.Next;
    end;
   end;
  end;
- if not Found then begin Kind:=0;Total:=0;end;
+ if not Found then begin Multiplier:=0;TotalPrice:=0;end;
 end;
 
 { ADDRESS: MAIN 0x000f1995 }
