@@ -69,7 +69,7 @@ type
   TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
   TFootprintDimensions = packed record Pad: array[0..5] of Byte; Width, Height: Word; Tail: array[0..5] of Byte; end;
   TFootprintTable = array[0..126] of TFootprintDimensions; PFootprintTable = ^TFootprintTable;
-  TBuildingKindView = packed record Pad: array[0..9] of Byte; Kind: Word; Tail: array[0..7] of Byte; end;
+  TBuildingKindView = GFX.TPlacementTileRuleView;
   TBuildingKinds = array[0..126] of TBuildingKindView; PBuildingKinds = ^TBuildingKinds;
 const
   PreviewActorSlotsSize = 1 div Ord(SizeOf(TPreviewActorSlots) = $FA28);
@@ -398,7 +398,7 @@ begin
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
             5:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) and
-                 (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].Kind = 9) then
+                 (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                    Invalid := False;
             6:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then Invalid := False;
