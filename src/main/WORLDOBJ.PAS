@@ -60,7 +60,7 @@ type
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
+    First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
 
@@ -398,8 +398,8 @@ begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
   begin
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));
+    DATEN.ClearRegionStatistics(@First);
+    DATEN.ClearRegionStatistics(@Second);
     ClassNineOrTenRegionCount := 0;
     WaveValue := ComputeCompositeSineWave(0);
   end;

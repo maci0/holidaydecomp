@@ -5328,7 +5328,7 @@ type
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;
-    First, Second: array[0..203] of Byte;
+    First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
 """

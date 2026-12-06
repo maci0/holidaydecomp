@@ -21268,8 +21268,8 @@ begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
   begin
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
-    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));
+    DATEN.ClearRegionStatistics(@First);
+    DATEN.ClearRegionStatistics(@Second);
     ClassNineOrTenRegionCount := 0;
     WaveValue := ComputeCompositeSineWave(0);
   end;
