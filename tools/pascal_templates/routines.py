@@ -1248,12 +1248,6 @@ type
     FallbackMultiplier: Byte;
   end;
   PBuildingValueNodeView = ^TBuildingValueNodeView;
-  TBuildingBasePriceView = packed record
-    Value: LongInt;
-    Pad: array[4..15] of Byte;
-  end;
-  TBuildingBasePrices = array[0..255] of TBuildingBasePriceView;
-  PBuildingBasePrices = ^TBuildingBasePrices;
   TBuildingValueDivisorView = packed record
     Pad: array[0..7] of Byte;
     Value: Integer;
@@ -1266,10 +1260,10 @@ const
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * PositiveDivisorMultiplier) div
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * PositiveDivisorMultiplier) div
     PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * FallbackMultiplier)
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice * FallbackMultiplier)
         div FallbackDivisor;
 end;""",
             "native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4, near",
@@ -1293,12 +1287,6 @@ type
     Kind, UnusedByteBeforeLink: Byte;
     Next: PLinkedTilePriceNode;
   end;
-  TBuildingBasePriceView = packed record
-    Value: LongInt;
-    Pad: array[4..15] of Byte;
-  end;
-  TBuildingBasePrices = array[0..255] of TBuildingBasePriceView;
-  PBuildingBasePrices = ^TBuildingBasePrices;
 var
   HeadA: PLinkedBuildingValueNode absolute FirstRegionChildHeadOffset;
   HeadB: PLinkedBuildingValueNode absolute SecondRegionChildHeadOffset;
@@ -1330,7 +1318,7 @@ begin
   begin
     with CursorC^ do
       if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
-        Total := PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value + Total;
+        Total := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + Total;
     CursorC := CursorC^.Next;
   end;
   ComputeActorPropertyValue := Total;

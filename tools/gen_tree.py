@@ -5313,6 +5313,8 @@ type
   end;
   TAccountingKinds = array[0..0] of TAccountingKind;
   PAccountingKinds = ^TAccountingKinds;
+  TBuildingBasePrices = array[0..255] of GFX.TBuildingPriceView;
+  PBuildingBasePrices = ^TBuildingBasePrices;
   TCategoryTargetBounds = packed record
     Pad: array[0..19] of Byte;
     Lower, Upper: array[0..10] of LongInt;
