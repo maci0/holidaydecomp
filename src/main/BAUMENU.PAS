@@ -492,7 +492,7 @@ var
   Dest: Word;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
   FirstTile, VariantSpan, Pad10: Word;
-  I, J: Integer;
+  Column, Row: Integer;
   Cols, Rows: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
   Tile: Word;
@@ -555,13 +555,13 @@ begin
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
   XBase := (ClipWidth - WholeWidth) div 2;
   YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
-  for I := 0 to Cols - 1 do
-    for J := 0 to Rows - 1 do
+  for Column := 0 to Cols - 1 do
+    for Row := 0 to Rows - 1 do
     begin
-      Tile := FirstTile + Word(I) + Word(J) * Cols;
+      Tile := FirstTile + Word(Column) + Word(Row) * Cols;
       BlitBuildPreviewTile(Tile, Defs^[Kind].ObjectSheetIndex,
-        (Integer(Rows) - 1 - J + I) * 31 + XBase + Frames^[Tile].ShiftX,
-        YBase - Frames^[Tile].Lift + (I + J) * 16);
+        (Integer(Rows) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
+        YBase - Frames^[Tile].Lift + (Column + Row) * 16);
     end;
 end;
 
