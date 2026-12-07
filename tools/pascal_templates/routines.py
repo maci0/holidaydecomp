@@ -3183,9 +3183,6 @@ end;""",
         (
             "procedure SetTileKind12(X, Y: Word);",
             r"""procedure SetTileKind12;
-type
- TTileScaleView=packed record Pad:array[0..203]of Byte;Scale:Word;end;
- PTileScaleView=^TTileScaleView;
 var Region:Pointer;
 begin
  Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
@@ -3193,7 +3190,7 @@ begin
  MAP.StructureTileKindMap^[Y,X]:=12;
  GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
  MAP.TileVisualVariantMap^[Y,X]:=
-  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.TileRenderDefinitionsPtr)^.Scale+8;
+  MAP.TileVisualVariantMap^[Y,X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod)+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;""",
@@ -3235,8 +3232,6 @@ end;""",
             "procedure UpdateRandomType12Tiles;",
             r"""procedure UpdateRandomType12Tiles;
 type
- TSessionScale=packed record Pad:array[0..203]of Byte;Scale:Integer;end;
- PSessionScale=^TSessionScale;
  TSignedMapPoint=packed record X,Y:Integer;end;
 var Row,Col,I:Integer;P:TSignedMapPoint;
 begin
@@ -3246,15 +3241,14 @@ begin
   Col:=Random(250);
   if MAP.StructureTileKindMap^[Row,Col]=12 then
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.TileRenderDefinitionsPtr)
-     ^.Scale of
+   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod of
     8:Inc(MAP.TileVisualVariantMap^[Row,Col]);
     9:MAP.TileVisualVariantMap^[Row,Col]:=MAP.TileVisualVariantMap^[Row,Col]-9+Random(8);
    else
     if Random(100)<60 then
     begin
-     MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
-       MAP.TileRenderDefinitionsPtr)^.Scale;
+     MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod;
      MAP.StructureTileKindMap^[Row,Col]:=255;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,12,1);
     end;
