@@ -120,7 +120,7 @@ procedure PlaceConstructionGroundTile(TileX, TileY: Word);
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
-function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
+function TryPlaceOwnedTileLine(Owner,StartX,StartY,EndX,EndY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 procedure WriteConstructionDragState(var Stream: File);
 procedure ReadConstructionDragState(var Stream: File);
 
@@ -1144,7 +1144,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00103216 }
-function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte;
+function TryPlaceOwnedTileLine(Owner,StartX,StartY,EndX,EndY:Byte;
   var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 var
   X,Y:Byte;
@@ -1154,20 +1154,20 @@ begin
   NewCount:=0;
   DATEN.ActorFrameEnabled:=0;
   Changed:=False;
-  DragPreviewStartX:=SX;
-  DragPreviewStartY:=SY;
+  DragPreviewStartX:=StartX;
+  DragPreviewStartY:=StartY;
   if (PointerInput.DragStartTerrainKind<>2) and (PointerInput.DragStartTerrainKind<>3) then
   begin
-    if CanExtendConstructionDragLine(SX,SY) then
+    if CanExtendConstructionDragLine(StartX,StartY) then
     begin
-      X:=SX;
-      Y:=SY;
-      if Abs(EX-SX)>Abs(EY-SY) then
+      X:=StartX;
+      Y:=StartY;
+      if Abs(EndX-StartX)>Abs(EndY-StartY) then
       begin
-        LastY:=SY;
-        if SX<EX then
+        LastY:=StartY;
+        if StartX<EndX then
         begin
-          while CanExtendConstructionDragLine(X,Y) and (X<=EX) do
+          while CanExtendConstructionDragLine(X,Y) and (X<=EndX) do
           begin
             if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
               ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1183,7 +1183,7 @@ begin
         end
         else
         begin
-          while CanExtendConstructionDragLine(X,Y) and (X>=EX) do
+          while CanExtendConstructionDragLine(X,Y) and (X>=EndX) do
           begin
             if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
               ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1200,10 +1200,10 @@ begin
       end
       else
       begin
-        LastX:=SX;
-        if SY<EY then
+        LastX:=StartX;
+        if StartY<EndY then
         begin
-          while CanExtendConstructionDragLine(X,Y) and (Y<=EY) do
+          while CanExtendConstructionDragLine(X,Y) and (Y<=EndY) do
           begin
             if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
               ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1219,7 +1219,7 @@ begin
         end
         else
         begin
-          while CanExtendConstructionDragLine(X,Y) and (Y>=EY) do
+          while CanExtendConstructionDragLine(X,Y) and (Y>=EndY) do
           begin
             if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
               ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1238,51 +1238,51 @@ begin
   end
   else
   begin
-    X:=SX;
-    Y:=SY;
-    if Abs(EX-SX)>Abs(EY-SY) then
+    X:=StartX;
+    Y:=StartY;
+    if Abs(EndX-StartX)>Abs(EndY-StartY) then
     begin
-      if SX<EX then
+      if StartX<EndX then
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (X<=EX) do Inc(X);
+        while CanPlaceConstructionCrossingTile(X,Y) and (X<=EndX) do Inc(X);
         Dec(X);
       end
       else
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (X>=EX) do Dec(X);
+        while CanPlaceConstructionCrossingTile(X,Y) and (X>=EndX) do Dec(X);
         Inc(X);
       end;
     end
     else
     begin
-      if SY<EY then
+      if StartY<EndY then
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EY) do Inc(Y);
+        while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EndY) do Inc(Y);
         Dec(Y);
       end
       else
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EY) do Dec(Y);
+        while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EndY) do Dec(Y);
         Inc(Y);
       end;
     end;
-    StartDirection:=ReadBoundedTerrainSlopeKind(SX,SY);
+    StartDirection:=ReadBoundedTerrainSlopeKind(StartX,StartY);
     EndDirection:=ReadBoundedTerrainSlopeKind(X,Y);
     Changed:=False;
     if ((StartDirection=0) and (EndDirection=2)) or
       ((StartDirection=2) and (EndDirection=0)) or
       ((StartDirection=1) and (EndDirection=3)) or
       ((StartDirection=3) and (EndDirection=1)) then
-      if CanPlaceConstructionCrossingTile(SX,SY) then
+      if CanPlaceConstructionCrossingTile(StartX,StartY) then
       begin
-        X:=SX;
-        Y:=SY;
-        if Abs(EX-SX)>Abs(EY-SY) then
+        X:=StartX;
+        Y:=StartY;
+        if Abs(EndX-StartX)>Abs(EndY-StartY) then
         begin
-          LastY:=SY;
-          if SX<EX then
+          LastY:=StartY;
+          if StartX<EndX then
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (X<=EX) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (X<=EndX) do
             begin
               if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
                 ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1298,7 +1298,7 @@ begin
           end
           else
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (X>=EX) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (X>=EndX) do
             begin
               if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
                 ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1315,10 +1315,10 @@ begin
         end
         else
         begin
-          LastX:=SX;
-          if SY<EY then
+          LastX:=StartX;
+          if StartY<EndY then
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EY) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EndY) do
             begin
               if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
                 ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
@@ -1334,7 +1334,7 @@ begin
           end
           else
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EY) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EndY) do
             begin
               if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
                 ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
