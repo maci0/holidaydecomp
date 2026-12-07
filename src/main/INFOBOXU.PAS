@@ -243,13 +243,13 @@ begin
   case RowIndex of
     0:
       case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
-        0, 1, 2: Text := MAP.PBuildingNameRows(BuildingLongNamesPtr)^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) +
+        0, 1, 2: Text := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) +
           '_*';
-      else Text := MAP.PBuildingNameRows(BuildingLongNamesPtr)^[Info.Kind];
+      else Text := BuildingLongNamesPtr^[Info.Kind];
       end;
     1:
       if Info.Kind = 31 then
-        Text := MAP.PBuildingNameRows(BuildingLongNamesPtr)^[Info.Special^.Kind]
+        Text := BuildingLongNamesPtr^[Info.Special^.Kind]
       else
         case Info.TerrainGroup of
           2: if Info.Terrain = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
