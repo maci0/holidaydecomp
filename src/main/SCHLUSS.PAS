@@ -51,7 +51,6 @@ type
           True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
       True: (PackedPosition: LongInt);
   end;
-  PPlacementLinkView = PPlacementNode;
 const
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
 type
@@ -1057,8 +1056,8 @@ end;
 { ADDRESS: MAIN 0x000d2153 }
 procedure RemovePlacementNode(Placement: Pointer);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
-  Current, Prev: PPlacementLinkView;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
+  Current, Prev: PPlacementNode;
   Found: Boolean;
 begin
   if Head <> nil then
@@ -1066,7 +1065,7 @@ begin
     Current := Head;
     Prev := Head;
     Found := False;
-    if Head = PPlacementLinkView(Placement) then
+    if Head = PPlacementNode(Placement) then
     begin
       Head := Head^.Next;
       FreeMem(Current, PlacementNodeBytes);
@@ -1078,7 +1077,7 @@ begin
       Current := Head^.Next;
       while (Current <> nil) and not Found do
       begin
-        if Current = PPlacementLinkView(Placement) then
+        if Current = PPlacementNode(Placement) then
           Found := True
         else
         begin
@@ -1209,8 +1208,8 @@ end;
 { ADDRESS: MAIN 0x000d24bd }
 procedure FreePlacementList;
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
-  Next: PPlacementLinkView;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
+  Next: PPlacementNode;
 begin
   while Head <> nil do
   begin
@@ -1583,9 +1582,9 @@ end;
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var F: File);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   I: Word;
-  Node: PPlacementLinkView;
+  Node: PPlacementNode;
 {$I-}
 begin
   FreePlacementList;
@@ -1605,9 +1604,9 @@ end;
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var F: File);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   I: Word;
-  Current: PPlacementLinkView;
+  Current: PPlacementNode;
 {$I-}
 begin
   Current := Head;

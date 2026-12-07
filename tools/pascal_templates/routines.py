@@ -18500,8 +18500,8 @@ end;""",
             "procedure RemovePlacementNode(Placement: Pointer);",
             r"""procedure RemovePlacementNode(Placement: Pointer);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
-  Current, Prev: PPlacementLinkView;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
+  Current, Prev: PPlacementNode;
   Found: Boolean;
 begin
   if Head <> nil then
@@ -18509,7 +18509,7 @@ begin
     Current := Head;
     Prev := Head;
     Found := False;
-    if Head = PPlacementLinkView(Placement) then
+    if Head = PPlacementNode(Placement) then
     begin
       Head := Head^.Next;
       FreeMem(Current, PlacementNodeBytes);
@@ -18521,7 +18521,7 @@ begin
       Current := Head^.Next;
       while (Current <> nil) and not Found do
       begin
-        if Current = PPlacementLinkView(Placement) then
+        if Current = PPlacementNode(Placement) then
           Found := True
         else
         begin
@@ -18662,8 +18662,8 @@ end;""",
             "procedure FreePlacementList;",
             r"""procedure FreePlacementList;
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
-  Next: PPlacementLinkView;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
+  Next: PPlacementNode;
 begin
   while Head <> nil do
   begin
@@ -19053,9 +19053,9 @@ end;
             "procedure ReadPlacementNodes(var F: File);",
             r"""procedure ReadPlacementNodes(var F: File);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   I: Word;
-  Node: PPlacementLinkView;
+  Node: PPlacementNode;
 {$I-}
 begin
   FreePlacementList;
@@ -19075,9 +19075,9 @@ end;
             "procedure WritePlacementNodes(var F: File);",
             r"""procedure WritePlacementNodes(var F: File);
 var
-  Head: PPlacementLinkView absolute MAP.PlacementHeadOffset;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   I: Word;
-  Current: PPlacementLinkView;
+  Current: PPlacementNode;
 {$I-}
 begin
   Current := Head;

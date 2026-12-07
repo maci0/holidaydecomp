@@ -1446,7 +1446,6 @@ type
           True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
       True: (PackedPosition: LongInt);
   end;
-  PPlacementLinkView = PPlacementNode;
 const
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
 type
