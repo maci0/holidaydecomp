@@ -133,6 +133,9 @@ class BaumenuHitTest(unittest.TestCase):
         text_start = map_source.index("  TSharedTextPointerView = packed record")
         text_end = map_source.index("\n  end;", text_start) + len("\n  end;")
         state += "\n" + map_source[text_start:text_end]
+        name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;", map_source)
+        self.assertIsNotNone(name_types)
+        state += "\n" + name_types[0]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype PByteValue=^Byte;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
@@ -164,8 +167,11 @@ class BaumenuHitTest(unittest.TestCase):
         form = background[start:background.index("\n  private", start)] + "\n  end;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
+        gfx_source = (ROOT / "src/main/GFX.PAS").read_text()
+        rule_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PPlacementTileRuleTable = \^TPlacementTileRuleTable;", gfx_source)
+        self.assertIsNotNone(rule_types)
         (work / "GFX.PAS").write_text(
-            "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0] + "\n" + draw_decl
+            "unit GFX;\n{$F+}\ninterface\ntype\n" + rule_types[0] + "\n" + predicate.splitlines()[0] + "\n" + draw_decl
             + "\n" + "\n".join(body.splitlines()[0] for body in math)
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")
