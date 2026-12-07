@@ -808,7 +808,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1b5e }
-procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
+procedure InitializeConstructionFootprint(Kind: Byte; Y, X: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
   TTileVariantCounts = GFX.TAllocatedFootprintTable;
   PTileVariantCounts = ^TTileVariantCounts;
@@ -816,9 +816,9 @@ var
   Parent: SCHLUSS.PRegionState;
   R, C: Byte;
 begin
-  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1) do
-    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1) do
+  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y));
+  for R := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
+    for C := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
     begin
       if MAP.StructureTileKindMap^[R, C] = 12 then
       begin
@@ -831,14 +831,14 @@ begin
         31].VariantCount);
       MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
-  DARSTELL.RedrawMapRect(Y, X,
+  DARSTELL.RedrawMapRect(X, Y,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-  UEMAP2.RefreshOverviewChangedArea(Y, X,
-    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1,
-    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1,
+  UEMAP2.RefreshOverviewChangedArea(X, Y,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
-  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, CategoryIndex);
+  RegisterPendingPlacement(Byte(X), Byte(Y), Kind, CategoryIndex);
 end;
 {$F+}
 
