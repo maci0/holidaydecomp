@@ -20203,11 +20203,6 @@ end;""",
         (
             "procedure AllocateGlobalStatisticsState;",
             r"""procedure AllocateGlobalStatisticsState;
-type
-  TGlobalStatisticsSlot = packed record
-    Opaque: Word;
-    State: PGlobalStatisticsView;
-  end;
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   UnusedWord: Word;

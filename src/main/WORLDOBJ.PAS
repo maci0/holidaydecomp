@@ -325,11 +325,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f08b2 }
 procedure AllocateGlobalStatisticsState;
-type
-  TGlobalStatisticsSlot = packed record
-    Opaque: Word;
-    State: PGlobalStatisticsView;
-  end;
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   UnusedWord: Word;
