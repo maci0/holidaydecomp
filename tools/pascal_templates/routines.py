@@ -1705,8 +1705,8 @@ type
     Pad0:array[0..23]of Byte;Blocked1,Blocked2:set of Byte;
     Pad1458:array[0..32]of Byte;Owners:Byte;
   end;
-  TAccountingFinancial=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
-    Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
+  TAccountingFinancial=packed record Pad0:array[0..3]of Byte;FixedCharge:LongInt;
+    Pad64FE:array[0..15]of Byte;DecayProbabilities:array[0..3]of Byte;end;
   TAccountingPlayerStats=packed record
     Kinds:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
@@ -1758,7 +1758,7 @@ begin
       G.OwnerLedgerRows[9,1]:=-ComputeSelectedPropertyValueCharge;
       G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
       for G.I:=2 to Init.Owners do G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
-      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-Financial.Fixed;
+      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-Financial.FixedCharge;
       for G.I:=1 to Init.Owners do
       begin
         G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];
@@ -2419,7 +2419,7 @@ begin
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          if (Condition>0) and (Financial.Wear[0]>Word(Random(100))) then Dec(Condition);
+          if (Condition>0) and (Financial.DecayProbabilities[0]>Word(Random(100))) then Dec(Condition);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
     end;
@@ -2429,7 +2429,8 @@ begin
       begin
         with G.SecondChildCursor^ do
           if (Condition>0) and
-            (Financial.Wear[ShortInt(DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID])
+            (Financial.DecayProbabilities[ShortInt(DataVal.ClassCategories[
+              PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID])
               ]>Word(Random(100)))
         then Dec(Condition);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
