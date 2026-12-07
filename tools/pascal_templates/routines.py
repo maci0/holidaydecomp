@@ -18931,24 +18931,24 @@ end;""",
             "procedure RebuildRegionChildLists;",
             r"""procedure RebuildRegionChildLists;
 var
-  Head1: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  Head2: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
-  First, Second: PRegionChildCoordinatesView;
+  FirstHead: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  FirstChild, SecondChild: PRegionChildCoordinatesView;
   Parent: PRegionState;
 begin
-  First := Head1;
-  while First <> nil do
+  FirstChild := FirstHead;
+  while FirstChild <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(First^.Row, First^.Col));
-    PrependFirstRegionChildReference(Parent^.First, First);
-    First := First^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.Row, FirstChild^.Col));
+    PrependFirstRegionChildReference(Parent^.First, FirstChild);
+    FirstChild := FirstChild^.Next;
   end;
-  Second := Head2;
-  while Second <> nil do
+  SecondChild := SecondHead;
+  while SecondChild <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Second^.Row, Second^.Col));
-    PrependSecondRegionChildReference(Parent^.Second, Second);
-    Second := Second^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.Row, SecondChild^.Col));
+    PrependSecondRegionChildReference(Parent^.Second, SecondChild);
+    SecondChild := SecondChild^.Next;
   end;
 end;""",
             "Native RebuildRegionChildLists: 188 bytes and 61 instructions; complete body, 6 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
