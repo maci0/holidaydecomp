@@ -6720,9 +6720,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(TemplateCharIndex)'), 8)
         self.assertEqual(body.count("FormattedMessage := FormattedMessage + ' ';"), 3)
-        self.assertIn('until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('array[0..8] of string;', body)
-        self.assertIn('array[0..89, 0..255] of Char;', body)
+        self.assertIn('until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('TileOwnerDisplayNames: array[0..8] of string[255]', (ROOT / 'src/data/DATEN.INC').read_text())
+        self.assertIn('TSharedMonitorPlane = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('Texts: array[0..2] of PSharedMonitorPlane', body)
         self.assertIn('FormatNewsMessage := FormattedMessage;', body)
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
@@ -8023,7 +8024,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for I := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
-                         ['TMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TMonitorHeader'])
+                         ['TSharedMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)

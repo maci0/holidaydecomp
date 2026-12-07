@@ -1311,6 +1311,7 @@ type
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
   TSharedMonitorHeader = string[30];
   TSharedMonitorPlane = array[0..89] of string;
+  PSharedMonitorPlane = ^TSharedMonitorPlane;
   TNewsQueueEntry = packed record
     Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
     TemplateCode: Integer; Kind: Word; DateText: string;

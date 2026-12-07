@@ -12429,8 +12429,6 @@ end;""",
             "function FormatNewsMessage(Index: Word): string;",
             r"""function FormatNewsMessage(Index: Word): string;
 type
-  TMonitorText = array[0..89, 0..255] of Char;
-  PMonitorText = ^TMonitorText;
   PShortString = ^string;
   TMonitorCurrencyView = packed record Pad: array[0..3] of Byte; Text: PShortString; end;
   TMonitorUnused = packed record
@@ -12447,7 +12445,7 @@ var
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
+  Texts: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
   Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
@@ -12456,11 +12454,11 @@ begin
   Unused.UnusedSecondWord := 0;
   Unused.UnusedFirstWord := 0;
   repeat
-    case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
+    case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
       '&':
         begin
           Inc(TemplateCharIndex);
-          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
+          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
             '1': begin
               FormattedMessage := FormattedMessage + DataVal.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
               Inc(TemplateCharIndex);
@@ -12475,7 +12473,7 @@ begin
       '}':
         begin
           Inc(TemplateCharIndex);
-          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
+          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
             '1': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
               Inc(TemplateCharIndex); end;
             '2': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].SecondAmount);
@@ -12490,11 +12488,11 @@ begin
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
-      FormattedMessage := FormattedMessage + Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3,
+      FormattedMessage := FormattedMessage + Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][
         TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
-  until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] = '*';
+  until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] = '*';
   FormatNewsMessage := FormattedMessage;
 end;""",
             "native 9:03C5: direct GFX11A0 at both numeric token sites; complete949-byte instructions, native unused slots, global queue/text pointers and three space-literal references checked; game providers resolved from fresh map, stock call-address bytes excluded, near",
@@ -13138,8 +13136,6 @@ type
   PLongIntValue = ^LongInt;
   TMonitorHeader = TSharedMonitorHeader;
   PMonitorHeader = ^TMonitorHeader;
-  TMonitorPlane = TSharedMonitorPlane;
-  PMonitorPlane = ^TMonitorPlane;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
@@ -13147,13 +13143,13 @@ var
   F: Text;
   ScreenHeight: Integer absolute MAP.DisplayHeight;
   ScreenWidth: Integer absolute MAP.DisplayWidth;
-  Templates: array[0..2] of PMonitorPlane absolute MAP.NewsTemplateTablePtrs;
+  Templates: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
   MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
-  for I := 0 to 2 do GetMem(Templates[I], SizeOf(TMonitorPlane));
+  for I := 0 to 2 do GetMem(Templates[I], SizeOf(TSharedMonitorPlane));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
@@ -13227,12 +13223,11 @@ end;
             """procedure FreeNewsMonitorResources;
 type
   TMonitorHeader = TSharedMonitorHeader;
-  TMonitorPlane = TSharedMonitorPlane;
 var
   I: Word;
 begin
   for I := 0 to 2 do
-    FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TMonitorPlane));
+    FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TSharedMonitorPlane));
   FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   FreeMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
