@@ -6946,7 +6946,7 @@ end;""",
         (
             "procedure ScheduleAuction(Selector,Amount:LongInt);",
             r"""procedure ScheduleAuction(Selector,Amount:LongInt);
-var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
+var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
  Unused:Word;
 begin
  Auction.Amounts[0]:=Amount;
@@ -7275,7 +7275,7 @@ end;
         (
             "procedure FreeAuctionTextResources;",
             r"""procedure FreeAuctionTextResources;
-var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
+var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
  FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;""",

@@ -4,18 +4,6 @@ MEASURED_TYPES: dict[int, str] = {
     5: r"""type
   TAuctionCaptions = array[0..11] of string[30];
   PAuctionCaptions = ^TAuctionCaptions;
-  TAuctionSchedulingView = packed record
-    Prefix: array[0..5] of Byte;
-    Form: Pointer;
-    Gap6548: Word;
-    Amounts: array[0..0] of LongInt;
-    Gap654E: array[0..31] of Byte;
-    Selector: Integer;
-    Gap6570: array[0..43] of Byte;
-    Snapshot: LongInt;
-    Gap65A0: array[0..15] of Byte;
-    Texts: PAuctionCaptions;
-  end;
   TSabotageCleanupView = packed record
     Form: Pointer;
     BackgroundBitmap: TBitmap;

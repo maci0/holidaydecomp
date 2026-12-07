@@ -532,8 +532,8 @@ R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
     ('TAuktionsform', 'leisteMouseDown'): r"""var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 """,
-    ('TAuktionsform', 'Timer2Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;\n',
-    ('TAuktionsform', 'Timer1Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;\n',
+    ('TAuktionsform', 'Timer2Timer'): 'var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;\n',
+    ('TAuktionsform', 'Timer1Timer'): 'var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;\n',
     ('TSabowin', 'FormKeyDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
