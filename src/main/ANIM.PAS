@@ -2935,17 +2935,17 @@ type
   TVisibleActorSlots = array[0..1600] of TVisibleActorSlotView;
   PSignedFootprintViews = GFX.PFootprintViews;
 var
-  I: Word;
+  SlotIndex: Word;
 begin
-  for I := 47 to 1400 do
-    if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+  for SlotIndex := 47 to 1400 do
+    if (PVisibleActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[I].Kind = 38) then
-      RemoveActorSlot(I);
+       (PVisibleActorSlots(Slots)^[SlotIndex].Kind = 38) then
+      RemoveActorSlot(SlotIndex);
 end;
 
 { ADDRESS: MAIN 0x00116c5a }
@@ -2963,11 +2963,11 @@ end;
 { ADDRESS: MAIN 0x00116c8b }
 procedure ClearInitialActorSlotKinds;
 var
-  I: Word;
+  SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := 0 to 35 do
-    PSignedActorSlots(Slots)^[I].Kind := 0;
+  for SlotIndex := 0 to 35 do
+    PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
 end;

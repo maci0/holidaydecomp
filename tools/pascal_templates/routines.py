@@ -25000,17 +25000,17 @@ type
   TVisibleActorSlots = array[0..1600] of TVisibleActorSlotView;
   PSignedFootprintViews = GFX.PFootprintViews;
 var
-  I: Word;
+  SlotIndex: Word;
 begin
-  for I := 47 to 1400 do
-    if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+  for SlotIndex := 47 to 1400 do
+    if (PVisibleActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
+       (PVisibleActorSlots(Slots)^[SlotIndex].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[I].Kind = 38) then
-      RemoveActorSlot(I);
+       (PVisibleActorSlots(Slots)^[SlotIndex].Kind = 38) then
+      RemoveActorSlot(SlotIndex);
 end;""",
             "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := 47 to 1400 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = 38) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
         ),
@@ -25032,11 +25032,11 @@ end;""",
             "procedure ClearInitialActorSlotKinds;",
             r"""procedure ClearInitialActorSlotKinds;
 var
-  I: Word;
+  SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := 0 to 35 do
-    PSignedActorSlots(Slots)^[I].Kind := 0;
+  for SlotIndex := 0 to 35 do
+    PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
 end;""",
