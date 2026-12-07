@@ -632,7 +632,7 @@ var
   MainScreenFormPtr: Pointer;
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
-  EventClockStorage: Pointer;
+  EventClockStorage: LongInt;
   EventClockWords: TEventClockWordPair absolute EventClockStorage;
   AuctionStateStorage: array[0..125] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;

@@ -4628,7 +4628,7 @@ const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRow
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
- MAP.EventClockStorage:=nil;
+ MAP.EventClockStorage:=0;
  GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
  AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
  Reset(EventFile);
