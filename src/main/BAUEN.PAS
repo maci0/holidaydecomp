@@ -1047,25 +1047,25 @@ const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 100;
 var
-  Coord: TBuildCoordinate;
+  CandidateCoord: TBuildCoordinate;
   Attempts: Word;
   RegionInfo: PIslandRegionView;
   RegionId: Word;
 begin
-  Coord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
+  CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   Attempts := 0;
-  RegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+  RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
   while ((RegionId = 0) or (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.X := GFX.MinInt32(250, Coord.X + Random(20));
-      1: Coord.X := GFX.MaxInt32(0, Coord.X - Random(20));
-      2: Coord.Y := GFX.MinInt32(250, Coord.Y + Random(20));
-      3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(20));
+      0: CandidateCoord.X := GFX.MinInt32(250, CandidateCoord.X + Random(20));
+      1: CandidateCoord.X := GFX.MaxInt32(0, CandidateCoord.X - Random(20));
+      2: CandidateCoord.Y := GFX.MinInt32(250, CandidateCoord.Y + Random(20));
+      3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(20));
     end;
-    RegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+    RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
     RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
   end;
   if Attempts >= IslandSearchLimit then
@@ -1073,7 +1073,7 @@ begin
   else
   begin
     FindActorStartingIsland := True;
-    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := Coord;
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := CandidateCoord;
   end;
 end;
 {$F+}
@@ -1085,25 +1085,25 @@ const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 50;
 var
-  Coord: TBuildCoordinate;
+  CandidateCoord: TBuildCoordinate;
   InitialRegionId: Word;
   Attempts: Word;
   RegionInfo: PIslandRegionView;
 begin
-  Coord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-  InitialRegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+  CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
+  InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(InitialRegionId));
   Attempts := 0;
-  while ((GFX.GetRegionIdAtCell(Coord.X, Coord.Y) = 0) or
-    (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
+  while ((GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y) = 0) or
+    (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y))) or
     (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.X := GFX.MinInt32(250, Coord.X + Random(15));
-      1: Coord.X := GFX.MaxInt32(0, Coord.X - Random(15));
-      2: Coord.Y := GFX.MinInt32(250, Coord.Y + Random(15));
-      3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(15));
+      0: CandidateCoord.X := GFX.MinInt32(250, CandidateCoord.X + Random(15));
+      1: CandidateCoord.X := GFX.MaxInt32(0, CandidateCoord.X - Random(15));
+      2: CandidateCoord.Y := GFX.MinInt32(250, CandidateCoord.Y + Random(15));
+      3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(15));
     end;
   end;
   if Attempts >= IslandSearchLimit then
@@ -1111,7 +1111,7 @@ begin
   else
   begin
     FindDifferentIslandForActor := True;
-    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := Coord;
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := CandidateCoord;
   end;
 end;
 {$F+}
