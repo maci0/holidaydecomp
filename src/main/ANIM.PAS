@@ -2453,7 +2453,7 @@ var
 begin
   HasAnyActorAtTile := False;
   for ActorIndex := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
+    if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
        (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;
