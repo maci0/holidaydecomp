@@ -224,8 +224,6 @@ type
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxStringRows = array[0..126] of string[255];
   PInfoBoxStringRows = ^TInfoBoxStringRows;
-  TTileOwnerNameRows = array[0..8] of string[255];
-  PTileOwnerNameRows = ^TTileOwnerNameRows;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];
@@ -263,7 +261,7 @@ begin
           59..94: Text := Info.Labels^[9];
         end;
     2: ;
-    3: Text := PTileOwnerNameRows(@DATEN.TileOwnerNamesFirstBytes)^ [TileOwnerIdMap^[PInfoBoxMapPoint(
+    3: Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(
     @Info.PackedMapPoint)^.TileX,
       PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
