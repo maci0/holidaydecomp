@@ -791,7 +791,7 @@ const
 var
   Cost: LongInt;
   FootprintOrigin: TBuildCoordinate;
-  Kind, LowestHeight, HighestHeight, TargetHeight: Byte;
+  BuildingKind, LowestHeight, HighestHeight, TargetHeight: Byte;
   TileX, TileY: Integer;
   Done: Boolean;
   Spare: Byte;
@@ -802,12 +802,12 @@ begin
   if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
   begin
     FootprintOrigin := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
+    BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind]
       .Width + FootprintOrigin.X - 1 do
-      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind]
         .Height + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -815,9 +815,9 @@ begin
       end;
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
-      (((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
-       ((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
-       (PBuildingLevelModes(BuildingAttributesPtr)^[Kind].TerrainPlacementRule = 2)) then
+      (((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
+       ((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
+       (PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
       LevelingState.TargetHeights[Actor] := TargetHeight;
       LevelingState.LevelingPhases[Actor] := LevelFootprint;
@@ -833,16 +833,16 @@ begin
   begin
     Cost := 0;
     FootprintOrigin := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
+    BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
     LevelingResult := 0;
     ColumnAttempt := 1;
-    ColumnCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
+    ColumnCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1;
     TileX := Random(ColumnCount);
     while (ColumnAttempt <= ColumnCount) and (not Done) do
     begin
       RowAttempt := 1;
-      RowCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + 1;
+      RowCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1;
       TileY := Random(RowCount);
       while (RowAttempt <= RowCount) and (not Done) do
       begin
