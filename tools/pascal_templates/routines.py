@@ -5461,11 +5461,9 @@ end;""",
         (
             "procedure UpdateMidiPlayback;",
             r"""procedure UpdateMidiPlayback;
-type
-  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
   PreviousTrackIndex: Integer;
-  Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute DataVal.Data3000;
 begin
   if DataVal.MusicOptionsView.Enabled <> 0 then
   begin
@@ -5525,10 +5523,8 @@ end;""",
         (
             "procedure StartMusicPlayback;",
             r"""procedure StartMusicPlayback;
-type
-  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
-  Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute DataVal.Data3000;
 begin
   if DataVal.MusicOptionsView.Enabled = 0 then
   begin

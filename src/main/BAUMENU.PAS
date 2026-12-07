@@ -1254,11 +1254,9 @@ end;
 
 { ADDRESS: MAIN 0x0003367e }
 procedure UpdateMidiPlayback;
-type
-  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
   PreviousTrackIndex: Integer;
-  Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if DATEN.MusicOptionsView.Enabled <> 0 then
   begin
@@ -1312,10 +1310,8 @@ end;
 
 { ADDRESS: MAIN 0x00033850 }
 procedure StartMusicPlayback;
-type
-  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
-  Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if DATEN.MusicOptionsView.Enabled = 0 then
   begin
