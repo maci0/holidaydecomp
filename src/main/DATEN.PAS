@@ -855,7 +855,7 @@ end;
 procedure TListCallbacks.Draw;
 type
   { One element suffices to scale by the 256-byte record-string size.
-    A lower bound of 1 gives base + (Idx-1)*256 via native shl 8 then
+    A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
@@ -869,25 +869,25 @@ type
     ItemCount, FirstVisibleIndex: Integer;
   end;
 var
-  R:TListItemsView absolute Self;
-  Idx: Integer;
-  G: Word;
+  ListState:TListItemsView absolute Self;
+  ItemIndex: Integer;
+  VisibleRow: Word;
 begin
   inherited Draw(C);
-  G := 0;
-  for Idx := R.FirstVisibleIndex to
-            Integer(MinInt32(LongInt(R.FirstVisibleIndex + R.VisibleCapacity - 1),
-                               LongInt(R.ItemCount))) do
+  VisibleRow := 0;
+  for ItemIndex := ListState.FirstVisibleIndex to
+            Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
+                               LongInt(ListState.ItemCount))) do
   begin
-    if Idx = R.SelectedIndex then
-      DrawBitmapText(C, R.SelectedFontIndex, R.Left,
-                 G * R.RowHeight + R.Top,
-                 R.Width, 0, 1, PStrVec(R.Items)^[Idx])
+    if ItemIndex = ListState.SelectedIndex then
+      DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
+                 VisibleRow * ListState.RowHeight + ListState.Top,
+                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex])
     else
-      DrawBitmapText(C, R.NormalFontIndex, R.Left,
-                 G * R.RowHeight + R.Top,
-                 R.Width, 0, 1, PStrVec(R.Items)^[Idx]);
-    Inc(G);
+      DrawBitmapText(C, ListState.NormalFontIndex, ListState.Left,
+                 VisibleRow * ListState.RowHeight + ListState.Top,
+                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex]);
+    Inc(VisibleRow);
   end;
 end;
 

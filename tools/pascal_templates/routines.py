@@ -3453,7 +3453,7 @@ end;""",
             r"""procedure TListCallbacks.Draw;
 type
   { One element suffices to scale by the 256-byte record-string size.
-    A lower bound of 1 gives base + (Idx-1)*256 via native shl 8 then
+    A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
@@ -3467,25 +3467,25 @@ type
     ItemCount, FirstVisibleIndex: Integer;
   end;
 var
-  R:TListItemsView absolute Self;
-  Idx: Integer;
-  G: Word;
+  ListState:TListItemsView absolute Self;
+  ItemIndex: Integer;
+  VisibleRow: Word;
 begin
   inherited Draw(C);
-  G := 0;
-  for Idx := R.FirstVisibleIndex to
-            Integer(MinInt32(LongInt(R.FirstVisibleIndex + R.VisibleCapacity - 1),
-                               LongInt(R.ItemCount))) do
+  VisibleRow := 0;
+  for ItemIndex := ListState.FirstVisibleIndex to
+            Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
+                               LongInt(ListState.ItemCount))) do
   begin
-    if Idx = R.SelectedIndex then
-      DrawBitmapText(C, R.SelectedFontIndex, R.Left,
-                 G * R.RowHeight + R.Top,
-                 R.Width, 0, 1, PStrVec(R.Items)^[Idx])
+    if ItemIndex = ListState.SelectedIndex then
+      DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
+                 VisibleRow * ListState.RowHeight + ListState.Top,
+                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex])
     else
-      DrawBitmapText(C, R.NormalFontIndex, R.Left,
-                 G * R.RowHeight + R.Top,
-                 R.Width, 0, 1, PStrVec(R.Items)^[Idx]);
-    Inc(G);
+      DrawBitmapText(C, ListState.NormalFontIndex, ListState.Left,
+                 VisibleRow * ListState.RowHeight + ListState.Top,
+                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex]);
+    Inc(VisibleRow);
   end;
 end;""",
             "recovered: 81 instructions, 4 call(s), pops 4 word(s), far, verified instruction by instruction against 2:0x1838 with .scratch/seg23dat-dump_probe.py, which compiles this body with -$S- and prints it beside the original: same 225 bytes, same 81 instructions, every byte offset from enter 6,0 to retf 8 aligned, and the only differences are the four lcall operands and seven jump targets, which are relocations in a probe built elsewhere. Frame and forward proven by seg0-24-sup on DrawBitmapListBase and by tools/verify_push_order.py on this caller, which pushes word [bp+12] then word [bp+10] then les di,[bp+6] / push es / push di in every occurrence. Four things that dump settled: F17 is a four-byte Pointer, not a string, because a string field is 256 bytes in D1 and put F1F at +283 instead of +31; F1B is Integer, because a Word there made D1 widen the Idx compare into the long form with xor dx,dx and cmp dx,bx where the original compares word for word; the Min bound is inline in the for header, so D1 keeps it in the mov word [bp-6],ax slot it needs anyway instead of copying a named local into an extra slot that pushed the frame to enter 8; and the last argument is PStrVec(F17)^[Idx] over an array starting at 1, which is what produces shl 8 then add $FF00 rather than a dec before the shift. F15, F1D and F1F stay Integer because both Min operands reach it through cdq, F13 and F00 stay Word because the index uses mul and keeps only ax, and G counts iterations apart from the loop counter, feeding G * F13 + F00. Both branches of Idx = F1B call DrawBitmapText with the same ten arguments but F11 against F0F, which is why the push sequence appears twice. The types are local and never reach the interface",
