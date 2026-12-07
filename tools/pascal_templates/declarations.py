@@ -1312,6 +1312,10 @@ type
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   TSharedMonitorHeader = string[30];
+  TSharedMonitorLabelBounds = packed record
+    Pad: array[0..129] of Byte;
+    Left, Top, Right, Bottom: Integer;
+  end;
   TSharedMonitorPlane = array[0..89] of string;
   TSharedNewsDisplayEntry = packed record
     Pad0: array[0..17] of Byte;

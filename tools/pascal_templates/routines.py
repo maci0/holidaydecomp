@@ -12855,8 +12855,8 @@ type
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = packed record Pad: array[0..129] of Byte; Left, Top, Right, Bottom: Integer; end;
-  TMonitorLabelText = string[30];
+  TMonitorLabelBounds = TSharedMonitorLabelBounds;
+  TMonitorLabelText = TSharedMonitorHeader;
   PMonitorLabelText = ^TMonitorLabelText;
 var
   Base, Pos: TMapPoint;
@@ -13121,11 +13121,8 @@ end;""",
             """procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = packed record
-    Pad: array[0..129] of Byte;
-    Left, Top, Right, Bottom: Integer;
-  end;
-  TMonitorLabelText = string[30];
+  TMonitorLabelBounds = TSharedMonitorLabelBounds;
+  TMonitorLabelText = TSharedMonitorHeader;
   PMonitorLabelText = ^TMonitorLabelText;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
