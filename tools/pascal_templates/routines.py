@@ -31410,7 +31410,7 @@ var
   Kind: Byte;
   Attempts: Word;
   Found: Boolean;
-  SeedX, SeedY, X, Y: Integer;
+  SeedX, SeedY, CandidateX, CandidateY: Integer;
 
 function IsValidActorBuildSite(X, Y: Integer): Boolean;
 
@@ -31514,15 +31514,15 @@ begin
   if SeedRegionId <> 0 then
     while not Found and (Attempts <= 50) do
     begin
-      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
+      CandidateX := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
         TileRenderDefinitionsPtr)^[Kind].Width + 1);
-      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
+      CandidateY := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
         TileRenderDefinitionsPtr)^[Kind].Height + 1);
-      if IsValidActorBuildSite(X, Y) then
+      if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         Found := True;
-        Coord.X := X;
-        Coord.Y := Y;
+        Coord.X := CandidateX;
+        Coord.Y := CandidateY;
       end;
       Inc(Attempts);
     end;
