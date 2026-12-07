@@ -26930,14 +26930,13 @@ type
   end;
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
   TActorActionFrameTable = ANIM.TCoordinateFrameBanks;
-  TActorStateGrid = array[0..250, 0..250] of Byte; PActorStateGrid = ^TActorStateGrid;
   TEventData = ANIM.TAnimationMovementData;
   TEventFrameData = ANIM.TAnimationLookupSpan;
 const
   ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
   ActionsSize18 = 1 div Ord(SizeOf(TActorActionFrameTable) = 2976);
   SpritesSize18 = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = $3AB2);
-  GridSize18 = 1 div Ord(SizeOf(TActorStateGrid) = $F619);
+  GridSize18 = 1 div Ord(SizeOf(MAP.TTileByteGrid) = $F619);
   EventDataSize18 = 1 div Ord(SizeOf(TEventData) = 512);
   FrameDataSize18 = 1 div Ord(SizeOf(TEventFrameData) = $420);
   HeightDataSize18 = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
@@ -26998,10 +26997,10 @@ begin
                 begin
                   if MatchesActorEventSite(ActorIndex) then
                   begin
-                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                    if MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].State := 26;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 0;
@@ -27056,10 +27055,10 @@ begin
                 begin
                   if MatchesActorEventSite(ActorIndex) then
                   begin
-                    if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                    if MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].State := 32;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 2;
@@ -27124,11 +27123,11 @@ begin
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
-                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                        if MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[
                           PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                           PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                         begin
-                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                          MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[
                             PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                             PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].State := 26;
@@ -27176,11 +27175,11 @@ begin
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
-                        if PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                        if MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[
                           PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                           PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                         begin
-                          PActorStateGrid(MAP.PrimaryActorTileStateMap)^[
+                          MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[
                             PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                             PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                           PActorEventSlots(MAP.Slots)^[ActorIndex].State := 32;
@@ -27288,9 +27287,9 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) -
                       40].AlternateAscentVariant)) then
                     begin
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                      MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
-                      PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                      MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y] := 255;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
                       PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
@@ -27478,9 +27477,9 @@ begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) -
                     40].AlternateAscentVariant)) then
                   begin
-                    PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                    MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y] := 255;
-                    PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                    MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
@@ -27589,7 +27588,7 @@ begin
               61:
               begin
                 SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
-                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X);
@@ -27600,7 +27599,7 @@ begin
               62:
               begin
                 SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
-                PActorStateGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                MAP.PTileByteGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y);
