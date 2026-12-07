@@ -21435,45 +21435,40 @@ end;""",
             "procedure InitializeFinanceAndRegionState;",
             r"""procedure InitializeFinanceAndRegionState;
 type
-  TInitialFinanceView = packed record
-    Opaque: array[0..11] of Byte;
-    LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
-  end;
   TBalances = array[1..8] of LongInt;
   TLoanRequestFlagArray = array[1..8] of Byte;
 var
-  FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
   ActorIndex:Word;
 begin
  for ActorIndex:=2 to 8 do
  begin
-  Balances[ActorIndex]:=FinanceParameters.InitialFunds;
-  SetActorLoanBalance(FinanceParameters.InitialFunds,Byte(ActorIndex));
+  Balances[ActorIndex]:=MAP.FinanceTerms.InitialFunds;
+  SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,Byte(ActorIndex));
  end;
  case DataVal.EconomyDifficulty of
   0:begin
-   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
-   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
+   MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
+   MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=0;
    DataVal.PlayerRatingPenaltyFlag:=1;
   end;
   1:begin
-   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit;
-   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
+   MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
+   MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=1;
    DataVal.PlayerRatingPenaltyFlag:=0;
   end;
   2:begin
-   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit div 2;
-   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
+   MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
+   MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=1;
    DataVal.PlayerRatingPenaltyFlag:=0;
   end;
  end;
- Balances[1]:=FinanceParameters.InitialFunds;
- SetActorLoanBalance(FinanceParameters.InitialFunds,1);
+ Balances[1]:=MAP.FinanceTerms.InitialFunds;
+ SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
  for ActorIndex:=1 to 8 do
  begin
   SetActorClassZeroCount(0,Byte(ActorIndex));
