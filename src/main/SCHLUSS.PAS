@@ -883,15 +883,11 @@ end;
 
 { ADDRESS: MAIN 0x000d1c7d }
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
-type
-  PPlacement = PPlacementNode;
-  TPlacement = TPlacementNode;
-
 var
-  Head: PPlacement absolute MAP.PlacementHeadOffset;
-  Node: PPlacement;
+  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
+  Node: PPlacementNode;
 begin
-  GetMem(Node, SizeOf(TPlacement));
+  GetMem(Node, SizeOf(TPlacementNode));
   with Node^ do
   begin
     CellX := TileX;
