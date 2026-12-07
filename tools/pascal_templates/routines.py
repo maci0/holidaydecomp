@@ -31726,56 +31726,56 @@ end;""",
             r"""function ExtendActorBuildRoute(Actor: Byte): Boolean;
 var
   RouteExtended: Boolean;
-  OldCoord, Trial, OutputCoord: TBuildCoordinate;
+  StartCoord, EndCoord, PlacedEndCoord: TBuildCoordinate;
   Direction: Byte;
 begin
-  OldCoord := PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
+  StartCoord := PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
   Direction := PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor];
-  Trial := OldCoord;
-  if not TryOffsetBuildCoordinate(Trial, 5, Direction) then
+  EndCoord := StartCoord;
+  if not TryOffsetBuildCoordinate(EndCoord, 5, Direction) then
     RouteExtended := False
   else
   begin
-    RouteExtended := WORLDOBJ.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
-      WORLDOBJ.TConstructionPoint(OutputCoord),Actor);
+    RouteExtended := WORLDOBJ.TryPlaceConstructionLine(StartCoord.Y,StartCoord.X,EndCoord.Y,EndCoord.X,
+      WORLDOBJ.TConstructionPoint(PlacedEndCoord),Actor);
     if RouteExtended then
     begin
-      Trial.X := OutputCoord.X;
-      Trial.Y := OutputCoord.Y;
-      PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := Trial;
+      EndCoord.X := PlacedEndCoord.X;
+      EndCoord.Y := PlacedEndCoord.Y;
+      PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := EndCoord;
       if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
       begin
         GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-          OldCoord.Y, OldCoord.X, (Integer(Direction) + 2) mod 4);
-        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Trial.Y,
-          Trial.X,Direction);
-        if GFX.GetMaxCellHeight(Trial.X, Trial.Y) = GFX.GetMinCellHeight(Trial.X, Trial.Y) then
+          StartCoord.Y, StartCoord.X, (Integer(Direction) + 2) mod 4);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],EndCoord.Y,
+          EndCoord.X,Direction);
+        if GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            Trial.Y, Trial.X, (Integer(Direction) + 1) mod 4);
+            EndCoord.Y, EndCoord.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            Trial.Y, Trial.X, (Integer(Direction) + 3) mod 4);
+            EndCoord.Y, EndCoord.X, (Integer(Direction) + 3) mod 4);
         end;
-        if GFX.GetMaxCellHeight(OldCoord.X, OldCoord.Y) = GFX.GetMinCellHeight(OldCoord.X, OldCoord.Y) then
+        if GFX.GetMaxCellHeight(StartCoord.X, StartCoord.Y) = GFX.GetMinCellHeight(StartCoord.X, StartCoord.Y) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            OldCoord.Y, OldCoord.X, (Integer(Direction) + 1) mod 4);
+            StartCoord.Y, StartCoord.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            OldCoord.Y, OldCoord.X, (Integer(Direction) + 3) mod 4);
+            StartCoord.Y, StartCoord.X, (Integer(Direction) + 3) mod 4);
         end;
       end
       else
       begin
-        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Trial.Y,
-          Trial.X,Direction);
-        if ((GFX.AbsDifference32(Trial.X, OldCoord.X) >= 2) or
-          (GFX.AbsDifference32(Trial.Y, OldCoord.Y) >= 2)) and
-          (GFX.GetMaxCellHeight(Trial.X, Trial.Y) = GFX.GetMinCellHeight(Trial.X, Trial.Y)) then
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],EndCoord.Y,
+          EndCoord.X,Direction);
+        if ((GFX.AbsDifference32(EndCoord.X, StartCoord.X) >= 2) or
+          (GFX.AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2)) and
+          (GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y)) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            Trial.Y, Trial.X, (Integer(Direction) + 1) mod 4);
+            EndCoord.Y, EndCoord.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
-            Trial.Y, Trial.X, (Integer(Direction) + 3) mod 4);
+            EndCoord.Y, EndCoord.X, (Integer(Direction) + 3) mod 4);
         end;
       end;
     end;
