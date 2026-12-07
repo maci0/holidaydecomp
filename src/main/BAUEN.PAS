@@ -1323,7 +1323,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152ade }
-function FindLowestEligibleBuildingPercent(var X: TBuildCoordinate; Actor: Byte): Boolean;
+function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 type
   PConstructionFirst = ^TConstructionFirst;
   TConstructionFirst = packed record
@@ -1367,7 +1367,7 @@ begin
         if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
           if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < BestPercent then
           begin
-            X := Coord;
+            SelectedCoord := Coord;
             BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
           end;
     First := First^.Next;
@@ -1381,7 +1381,7 @@ begin
           if AllocatedPercent < BestPercent then
             if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
-              X := Coord;
+              SelectedCoord := Coord;
               BestPercent := AllocatedPercent;
             end;
     Second := Second^.Next;
