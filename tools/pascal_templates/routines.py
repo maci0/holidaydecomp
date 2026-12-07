@@ -13289,10 +13289,7 @@ type
   PMonitorHeader = ^TMonitorHeader;
   TMonitorPlane = array[0..89] of string;
   PMonitorPlane = ^TMonitorPlane;
-  TMonitorNameRow = packed record
-    FileName, FilmName, SoundName: string[12];
-  end;
-  TMonitorNameRows = array[0..89] of TMonitorNameRow;
+  TMonitorNameRows = TSharedMonitorMediaNames;
   PMonitorNameRows = ^TMonitorNameRows;
 var
   Unused128: array[0..127] of Byte;
@@ -13327,7 +13324,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].FileName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Image := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'filmname.dat');
@@ -13335,7 +13332,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].FilmName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Video := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'sounname.dat');
@@ -13343,7 +13340,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].SoundName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Sound := Line;
   end;
   Close(F);
   for I := 0 to 25 do
@@ -13382,10 +13379,7 @@ end;
 type
   TMonitorHeader = string[30];
   TMonitorPlane = array[0..89] of string;
-  TMonitorNameRow = packed record
-    FileName, FilmName, SoundName: string[12];
-  end;
-  TMonitorNameRows = array[0..89] of TMonitorNameRow;
+  TMonitorNameRows = TSharedMonitorMediaNames;
 var
   I: Word;
 begin
