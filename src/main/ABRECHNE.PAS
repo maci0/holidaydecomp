@@ -1973,7 +1973,7 @@ type
   TRenovationPeriodOwnerView=packed record
     Pad0:array[0..104]of Byte;
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
-    ByOwnerId:array[0..0]of Byte;
+    ByOwnerId:array[0..8]of Byte;
   end;
 var
   Reserved:Word;
