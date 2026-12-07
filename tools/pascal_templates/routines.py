@@ -30339,13 +30339,13 @@ type
   PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
   PPlacementCountdownView = SCHLUSS.PPlacementNode;
 var
-  I: Integer;
+  EventIndex: Integer;
   Node: PPlacementCountdownView;
   Events: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
   Phases: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
 begin
-  for I := 1 to 5 do
-    with Events^[I] do
+  for EventIndex := 1 to 5 do
+    with Events^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
@@ -30399,8 +30399,8 @@ begin
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
       end;
-  for I := 1 to 3 do
-    with Phases^[I] do
+  for EventIndex := 1 to 3 do
+    with Phases^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
