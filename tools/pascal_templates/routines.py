@@ -4682,8 +4682,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
-  BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
+  BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord));
+  BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
   {$I+}
 end;""",
             "historical shape analysis: 48 instructions, 4 call(s), pops 2 word(s)",
@@ -4696,8 +4696,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
-  BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
+  BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord));
+  BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
   {$I+}
 end;""",
             "historical shape analysis: 48 instructions, 4 call(s), pops 2 word(s)",
