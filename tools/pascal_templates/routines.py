@@ -18370,16 +18370,16 @@ end;""",
             "procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);",
             r"""procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
-  Current: PRegionChildReference;
+  Tail: PRegionChildReference;
 begin
   if Head = nil then
     Head := SourceHead
   else
   begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := SourceHead;
+    Tail := Head;
+    while Tail^.Next <> nil do
+      Tail := Tail^.Next;
+    Tail^.Next := SourceHead;
   end;
 end;""",
             "hand-written: intrusive far-pointer list append: empty slot takes the item, otherwise walk to the last node (Next at +4) and store; round 558",
@@ -18388,16 +18388,16 @@ end;""",
             "procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);",
             r"""procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
-  Current: PRegionChildReference;
+  Tail: PRegionChildReference;
 begin
   if Head = nil then
     Head := SourceHead
   else
   begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := SourceHead;
+    Tail := Head;
+    while Tail^.Next <> nil do
+      Tail := Tail^.Next;
+    Tail^.Next := SourceHead;
   end;
 end;""",
             "hand-written: identical twin of AppendFirstRegionChildReferences -- the original compiles both to the same 32 instructions at 0x1da5 and 0x1e09; round 561",

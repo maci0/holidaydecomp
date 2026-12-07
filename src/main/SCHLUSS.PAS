@@ -934,32 +934,32 @@ end;
 { ADDRESS: MAIN 0x000d1da5 }
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
-  Current: PRegionChildReference;
+  Tail: PRegionChildReference;
 begin
   if Head = nil then
     Head := SourceHead
   else
   begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := SourceHead;
+    Tail := Head;
+    while Tail^.Next <> nil do
+      Tail := Tail^.Next;
+    Tail^.Next := SourceHead;
   end;
 end;
 
 { ADDRESS: MAIN 0x000d1e09 }
 procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
-  Current: PRegionChildReference;
+  Tail: PRegionChildReference;
 begin
   if Head = nil then
     Head := SourceHead
   else
   begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := SourceHead;
+    Tail := Head;
+    while Tail^.Next <> nil do
+      Tail := Tail^.Next;
+    Tail^.Next := SourceHead;
   end;
 end;
 
