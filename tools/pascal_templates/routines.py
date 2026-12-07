@@ -1568,19 +1568,13 @@ type
     TileCount: Byte;
   end;
   PKind36TileVariantView = ^TKind36TileVariantView;
-  TKind36VariantRangeView = packed record
-    Pad: array[0..575]of Byte;
-    RandomVariantRange: Word;
-  end;
-  PKind36VariantRangeView = ^TKind36VariantRangeView;
 var
   Node: PKind36TileVariantView absolute FirstChildAccountingCursorOffset;
 begin
   with Node^ do
     with TilePositions[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(
-        TileRenderDefinitionsPtr)^.RandomVariantRange);
+      TileVisualVariantMap^[TileX, TileY] := Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[36].VariantCount);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;""",
@@ -3199,16 +3193,9 @@ end;""",
         (
             "procedure SetTileKind36(X, Y: Word; UnusedOwner: Byte);",
             r"""procedure SetTileKind36;
-type
-  TKind36VariantsView = packed record
-    Pad: array[0..575] of Byte;
-    VariantCount: Word;
-  end;
-  PKind36VariantsView = ^TKind36VariantsView;
 begin
   MAP.StructureTileKindMap^[Y, X] := 36;
-  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
-    ^.VariantCount);
+  MAP.TileVisualVariantMap^[Y, X] := Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[36].VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;""",

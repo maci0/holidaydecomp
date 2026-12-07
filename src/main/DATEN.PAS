@@ -581,16 +581,9 @@ end;
 
 { ADDRESS: MAIN 0x000211cd }
 procedure SetTileKind36;
-type
-  TKind36VariantsView = packed record
-    Pad: array[0..575] of Byte;
-    VariantCount: Word;
-  end;
-  PKind36VariantsView = ^TKind36VariantsView;
 begin
   MAP.StructureTileKindMap^[Y, X] := 36;
-  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
-    ^.VariantCount);
+  MAP.TileVisualVariantMap^[Y, X] := Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[36].VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;

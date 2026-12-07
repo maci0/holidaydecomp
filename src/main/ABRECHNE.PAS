@@ -981,19 +981,13 @@ type
     TileCount: Byte;
   end;
   PKind36TileVariantView = ^TKind36TileVariantView;
-  TKind36VariantRangeView = packed record
-    Pad: array[0..575]of Byte;
-    RandomVariantRange: Word;
-  end;
-  PKind36VariantRangeView = ^TKind36VariantRangeView;
 var
   Node: PKind36TileVariantView absolute FirstChildAccountingCursorOffset;
 begin
   with Node^ do
     with TilePositions[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(
-        TileRenderDefinitionsPtr)^.RandomVariantRange);
+      TileVisualVariantMap^[TileX, TileY] := Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[36].VariantCount);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
