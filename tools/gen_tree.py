@@ -610,7 +610,7 @@ A:TAuctionStateView absolute MAP.AuctionStateStorage;
  PSessionStartOptions=^TSessionStartOptions;
  TSessionPlayerFlags=MAP.TActorStatusTable;
  PSessionPlayerFlags=^TSessionPlayerFlags;
-var I:Integer;
+var ActorIndex:Integer;
 """,
     ("TDummyForm", "FormKeyDown"): "",
     ("THauptschirm", "AnimationsTimerTimer"): r"""type
@@ -1640,10 +1640,10 @@ end;""",
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.BankruptcyEventIssuedBytes[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.BankruptcyEventIssuedBytes[I]:=1;
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
     DataVal.MusicOptionsView.Enabled:=1;
@@ -1969,10 +1969,10 @@ end;""",
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.BankruptcyEventIssuedBytes[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.BankruptcyEventIssuedBytes[I]:=1;
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
     DataVal.MusicOptionsView.Enabled:=1;
