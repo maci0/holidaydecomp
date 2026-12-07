@@ -25756,8 +25756,6 @@ end;""",
             r"""procedure UpdateConstructionPreview;
 label CheckFootprint;
 type
-  TPreviewActorSlot = MAP.TActorRuntimeStateView;
-  TPreviewActorSlots = array[0..1600] of TPreviewActorSlot; PPreviewActorSlots = ^TPreviewActorSlots;
   TConstructionPreviewPoint = packed record X, Y: Integer; end;
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
@@ -25769,7 +25767,7 @@ type
   TFootprintTable = GFX.TAllocatedFootprintTable; PFootprintTable = ^TFootprintTable;
   TBuildingKinds = GFX.TAllocatedPlacementRuleTable; PBuildingKinds = ^TBuildingKinds;
 const
-  PreviewActorSlotsSize = 1 div Ord(SizeOf(TPreviewActorSlots) = $FA28);
+  PreviewActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
   SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
   FootprintTableSize = 1 div Ord(SizeOf(TFootprintTable) = 2032);
   BuildingKindsSize = 1 div Ord(SizeOf(TBuildingKinds) = 2540);
@@ -25805,18 +25803,18 @@ begin
   12) then
             begin
               SlotIndex := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := ScanX;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := ScanX;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := StartY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(ScanX, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
@@ -25833,18 +25831,18 @@ begin
   12) then
             begin
               SlotIndex := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := ScanX;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := ScanX;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := StartY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(ScanX, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
@@ -25864,18 +25862,18 @@ begin
   12) then
             begin
               SlotIndex := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := ScanY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := StartX;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := ScanY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, ScanY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
@@ -25892,18 +25890,18 @@ begin
   12) then
             begin
               SlotIndex := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := ScanY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := StartX;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := ScanY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, ScanY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+              MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
@@ -25922,18 +25920,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
           begin
             SlotIndex := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := ScanX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := ScanX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := StartY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(ScanX, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Inc(ScanX);
@@ -25945,18 +25943,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
           begin
             SlotIndex := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := ScanX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := ScanX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := StartY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(ScanX, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Dec(ScanX);
@@ -25971,18 +25969,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
           begin
             SlotIndex := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := ScanY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := StartX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := ScanY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, ScanY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Inc(ScanY);
@@ -25994,18 +25992,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
           begin
             SlotIndex := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := ScanY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := StartX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := ScanY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, ScanY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Dec(ScanY);
@@ -26124,35 +26122,35 @@ begin
             begin
               if not PreviewInvalid then
               begin
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
                   ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+                Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+                Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.Count);
               end
               else
               begin
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX,
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX,
     Origin.Y + ScanY);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+                Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+                Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+                MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.Count);
               end;
@@ -26165,35 +26163,35 @@ begin
         else
           if not PreviewInvalid then
           begin
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
           end
           else
           begin
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := 380 +
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX := Origin.X + ScanX;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].SpriteIndex := 380 +
               ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            Preview.X := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := MAP.PActorStates(MAP.Slots)^[SlotIndex].TileY;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Visible := 1;
+            MAP.PActorStates(MAP.Slots)^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
           end;
