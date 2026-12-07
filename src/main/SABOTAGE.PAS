@@ -690,10 +690,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
-var A: TAuctionStateView absolute MAP.AuctionStateStorage;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BAUMENU.UpdateHoveredMapTile;
-SOUND.RequestSabotageAtTile(1,A.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);
+SOUND.RequestSabotageAtTile(1,Auction.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);
 end;
 {$F+}
 
