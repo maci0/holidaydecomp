@@ -166,24 +166,24 @@ type
 
 var
   Node: PClassifiedBuildingNodeView;
-  I, J: Byte;
+  TileX, TileY: Byte;
   Region: PPlacementRegion;
-  K: Integer;
+  ActorIndex: Integer;
 begin
   case Kind of
     111:
-      for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[K].Kind in [77..80] then
-          ANIM.RemoveActorSlot(K);
+      for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [77..80] then
+          ANIM.RemoveActorSlot(ActorIndex);
     122, 121:
-      for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[K].Kind in [65] then
-          ANIM.RemoveActorSlot(K);
+      for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [65] then
+          ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
-  for I := Byte(X) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1) do
-    for J := Byte(Y) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1) do
-      StructureTileKindMap^[I, J] := Kind;
+  for TileX := Byte(X) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1) do
+    for TileY := Byte(Y) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1) do
+      StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
   begin
@@ -252,12 +252,12 @@ end;
 { ADDRESS: MAIN 0x00140346 }
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 var
-  I, J: Byte;
+  TileX, TileY: Byte;
 begin
-  for I := 0 to 250 do
-    for J := 0 to 250 do
-      if MAP.TileOwnerIdMap^[I, J] = OldOwner then
-        MAP.TileOwnerIdMap^[I, J] := NewOwner;
+  for TileX := 0 to 250 do
+    for TileY := 0 to 250 do
+      if MAP.TileOwnerIdMap^[TileX, TileY] = OldOwner then
+        MAP.TileOwnerIdMap^[TileX, TileY] := NewOwner;
   SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
   UEMAP2.RefreshOverviewChangedArea(1, 1, 249, 249, @PChar(MAP.OverviewMapFormPtr)^);
 end;
