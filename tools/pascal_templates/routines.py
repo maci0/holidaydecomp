@@ -6771,7 +6771,7 @@ begin
   end;
   ReadLn(TextFile);
   for HintIndex := 0 to 34 do
-    ReadLn(TextFile, DATMENU.PContextHintRows(ContextHints)^[HintIndex]);
+    ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
   Close(TextFile);
 end;
 {$I+}""",
@@ -6790,7 +6790,7 @@ begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
-  GetMem(ContextHints, SizeOf(DATMENU.TContextHintRows));
+  GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -6806,7 +6806,7 @@ begin
   FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
-  FreeMem(ContextHints, SizeOf(DATMENU.TContextHintRows));
+  FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;""",
             "shape only: 20 instructions, 4 call(s), absolute address means it is not expressible",
         ),
@@ -12399,7 +12399,7 @@ begin
  if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
  P.Flag:=Kind;
  P.Image.Canvas.Draw(0,0,P.Bitmap);
- GFX.DrawBitmapText(PMenuImageView(@P)^.Image,9,0,1,150,1,1,PContextHintRows(MAP.ContextHints)^[Kind]);
+ GFX.DrawBitmapText(PMenuImageView(@P)^.Image,9,0,1,150,1,1,DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
  TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.DisplayHeight)-16)));
  TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.DisplayWidth)-TForm(@P).Width)));
  TForm(@P).Enabled:=False;
@@ -19834,11 +19834,9 @@ type
   PFinanceMenuLabels = ^TFinanceMenuLabels;
   TFinanceGlobalLabels = array[0..5] of String;
   PFinanceGlobalLabels = ^TFinanceGlobalLabels;
-  TFinanceShortLabels = array[0..34] of String[30];
-  PFinanceShortLabels = ^TFinanceShortLabels;
 const
   MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceMenuLabels) = $1900);
-  ShortLabelsSize14 = 1 div Ord(SizeOf(TFinanceShortLabels) = 1085);
+  ShortLabelsSize14 = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
 begin
@@ -19874,7 +19872,7 @@ begin
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
-      DrawFinanceText(112, 1, PFinanceShortLabels(MAP.ContextHints)^[DataVal.FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
+      DrawFinanceText(112, 1, DATEN.PContextHintRows(MAP.ContextHints)^[DataVal.FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
         PFinanceItemTableView(@Window)^);
   end;
 end;""",

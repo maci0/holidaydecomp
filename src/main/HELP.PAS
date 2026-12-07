@@ -66,7 +66,7 @@ begin
  if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
  P.Flag:=Kind;
  P.Image.Canvas.Draw(0,0,P.Bitmap);
- GFX.DrawBitmapText(PMenuImageView(@P)^.Image,9,0,1,150,1,1,PContextHintRows(MAP.ContextHints)^[Kind]);
+ GFX.DrawBitmapText(PMenuImageView(@P)^.Image,9,0,1,150,1,1,DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
  TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.DisplayHeight)-16)));
  TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.DisplayWidth)-TForm(@P).Width)));
  TForm(@P).Enabled:=False;

@@ -109,8 +109,6 @@ type
   end;
   PFileNameListHead = ^PFileNameNode;
   PShortString = ^string;
-  TContextHintRows = array[0..34] of string[30];
-  PContextHintRows = ^TContextHintRows;
   { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;

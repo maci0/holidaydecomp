@@ -1209,11 +1209,9 @@ type
   PFinanceMenuLabels = ^TFinanceMenuLabels;
   TFinanceGlobalLabels = array[0..5] of String;
   PFinanceGlobalLabels = ^TFinanceGlobalLabels;
-  TFinanceShortLabels = array[0..34] of String[30];
-  PFinanceShortLabels = ^TFinanceShortLabels;
 const
   MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceMenuLabels) = $1900);
-  ShortLabelsSize14 = 1 div Ord(SizeOf(TFinanceShortLabels) = 1085);
+  ShortLabelsSize14 = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
 begin
@@ -1249,7 +1247,7 @@ begin
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
-      DrawFinanceText(112, 1, PFinanceShortLabels(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
+      DrawFinanceText(112, 1, DATEN.PContextHintRows(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
         PFinanceItemTableView(@Window)^);
   end;
 end;

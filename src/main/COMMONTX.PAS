@@ -49,7 +49,7 @@ begin
   end;
   ReadLn(TextFile);
   for HintIndex := 0 to 34 do
-    ReadLn(TextFile, DATMENU.PContextHintRows(ContextHints)^[HintIndex]);
+    ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
   Close(TextFile);
 end;
 {$I+}
@@ -67,7 +67,7 @@ begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
-  GetMem(ContextHints, SizeOf(DATMENU.TContextHintRows));
+  GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -81,7 +81,7 @@ begin
   FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
-  FreeMem(ContextHints, SizeOf(DATMENU.TContextHintRows));
+  FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 
 procedure WriteStateHook;

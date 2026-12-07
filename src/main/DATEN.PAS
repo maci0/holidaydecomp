@@ -21,6 +21,8 @@ const
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TContextHintRows = array[0..34] of string[30];
+  PContextHintRows = ^TContextHintRows;
   TFacingRotationTables = packed record
     NextFacing, PreviousFacing: array[0..3] of Byte;
   end;

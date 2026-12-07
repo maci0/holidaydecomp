@@ -1066,6 +1066,8 @@ type
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TContextHintRows = array[0..34] of string[30];
+  PContextHintRows = ^TContextHintRows;
   TFacingRotationTables = packed record
     NextFacing, PreviousFacing: array[0..3] of Byte;
   end;
@@ -2142,8 +2144,6 @@ type
   end;
   PFileNameListHead = ^PFileNameNode;
   PShortString = ^string;
-  TContextHintRows = array[0..34] of string[30];
-  PContextHintRows = ^TContextHintRows;
   { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;

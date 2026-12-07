@@ -97,10 +97,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ReleaseCommonTextResources;")
         calls = ["FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
-                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(DATMENU.TContextHintRows));"]
+                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         self.assertIn("TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", body)
-        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[2])
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
         self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
         self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
@@ -109,7 +109,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure InitializeCommonTextResources;")
         self.assertIn("GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", body)
-        self.assertIn("GetMem(ContextHints, SizeOf(DATMENU.TContextHintRows));", body)
+        self.assertIn("GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));", body)
         self.assertIn("TCommonCaptionTable = DATEN.TCommonMenuCaptions;", body)
         self.assertIn("PCommonCaptionTable = DATEN.PCommonMenuCaptions;", body)
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
@@ -120,14 +120,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure LoadCommonTextResources;")
-        self.assertIn("PContextHintRows = ^TContextHintRows;", gen_tree._MEASURED_TYPES[8])
-        self.assertIn("ReadLn(TextFile, DATMENU.PContextHintRows(ContextHints)^[HintIndex]);", body)
+        self.assertIn("PContextHintRows = ^TContextHintRows;", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
         self.assertIn("{$IFDEF ENGLISH}\n"
                       "  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
                       "{$ELSE}\n"
                       "  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)
-        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[2])
         self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)
         self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
         self.assertIn("for HintIndex := 0 to 34 do", body)
