@@ -6,9 +6,9 @@ RECOVERED_FREE_BODIES: dict[int, list[tuple[str, str, str]]] = {
             "procedure WriteTerrainSnapshot(var StateFile: file);",
             """procedure WriteTerrainSnapshot;
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
  BlockWrite(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
@@ -29,9 +29,9 @@ end;""",
             "procedure WriteCoreGameState(var StateFile: file);",
             r"""procedure WriteCoreGameState(var StateFile: file);
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -153,9 +153,9 @@ end;""",
             "procedure ReadCoreGameState(var StateFile:file);",
             r"""procedure ReadCoreGameState(var StateFile:file);
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
  BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[1],1);

@@ -23,9 +23,9 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot;
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
  BlockWrite(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
@@ -43,9 +43,9 @@ end;
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -164,9 +164,9 @@ end;
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile:file);
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[1],1);
