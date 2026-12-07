@@ -36950,8 +36950,8 @@ end;""",
         (
             "procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);",
             r"""procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
-var R:TControlBoundsView absolute Self;
-begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(R) end;""",
+var Bounds:TControlBoundsView absolute Self;
+begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(Bounds) end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
         (
@@ -36965,8 +36965,8 @@ end;""",
         (
             "procedure TBitmapControl.Enable(C:Pointer);",
             r"""procedure TBitmapControl.Enable(C:Pointer);
-var R:TControlBoundsView absolute Self;
-begin if Enabled=0 then Draw(C);MarkControlEnabled(R) end;""",
+var Bounds:TControlBoundsView absolute Self;
+begin if Enabled=0 then Draw(C);MarkControlEnabled(Bounds) end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
         (

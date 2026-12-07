@@ -541,14 +541,14 @@ begin end;
 { ADDRESS: ENGLISH 0x001900ba }
 { ADDRESS: MAIN 0x001800ba }
 procedure TBitmapControl.Enable(C:Pointer);
-var R:TControlBoundsView absolute Self;
-begin if Enabled=0 then Draw(C);MarkControlEnabled(R) end;
+var Bounds:TControlBoundsView absolute Self;
+begin if Enabled=0 then Draw(C);MarkControlEnabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
-var R:TControlBoundsView absolute Self;
-begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(R) end;
+var Bounds:TControlBoundsView absolute Self;
+begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }
