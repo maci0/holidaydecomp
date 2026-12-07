@@ -3899,8 +3899,7 @@ type
  PSessionMapState=^TSessionMapState;
  TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
- TSessionImage=packed record Pad:array[0..395]of Byte;Image:TControl;end;
- PSessionImage=^TSessionImage;
+ PSessionImage=SCHIRM.POverviewRefreshTargetView;
 begin
   ANIM.ClearInitialActorSlotKinds;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -3911,7 +3910,7 @@ begin
   SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  PSessionImage(MAP.OverviewMapFormPtr)^.Image.Refresh;
+  TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;""",
