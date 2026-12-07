@@ -18335,15 +18335,15 @@ end;""",
             "candidate: allocate a packed 13-byte placement, preserve the uninitialized leading byte, select mode-dependent Word field, prepend and increment count",
         ),
         (
-            "procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);",
-            r"""procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+            "procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
+            r"""procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := Item;
+    Child := ChildNode;
     Next := Head;
   end;
   Head := Node;
@@ -18351,15 +18351,15 @@ end;""",
             "candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering",
         ),
         (
-            "procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);",
-            r"""procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+            "procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
+            r"""procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := Item;
+    Child := ChildNode;
     Next := Head;
   end;
   Head := Node;
@@ -18541,8 +18541,8 @@ end;""",
             "candidate: unlink the matching packed placement, preserving native head/non-head branches and Byte found slot, free 13 bytes and decrement count once",
         ),
         (
-            "procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);",
-            r"""procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+            "procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
+            r"""procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -18553,7 +18553,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = Key then
+    if Head^.Child = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -18564,7 +18564,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Child = Key then
+        if Node^.Child = ChildNode then
           Found := True
         else
         begin
@@ -18583,8 +18583,8 @@ end;""",
             "candidate: remove the nested node by its Data key using verified System.FreeMem at both native call sites; preserve head and non-head branch structure",
         ),
         (
-            "procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);",
-            r"""procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+            "procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
+            r"""procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -18595,7 +18595,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = Key then
+    if Head^.Child = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -18606,7 +18606,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Child = Key then
+        if Node^.Child = ChildNode then
           Found := True
         else
         begin

@@ -123,15 +123,15 @@ procedure ResetSecondRegionChildReferences(P: PPointerSlot);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
 procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
 procedure RemovePlacementNode(Placement: Pointer);
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 procedure FreeFirstRegionChildList;
 procedure FreeSecondRegionChildList;
 procedure FreePlacementList;
@@ -904,28 +904,28 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := Item;
+    Child := ChildNode;
     Next := Head;
   end;
   Head := Node;
 end;
 
 { ADDRESS: MAIN 0x000d1d55 }
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := Item;
+    Child := ChildNode;
     Next := Head;
   end;
   Head := Node;
@@ -1096,7 +1096,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2243 }
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1107,7 +1107,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = Key then
+    if Head^.Child = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1118,7 +1118,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Child = Key then
+        if Node^.Child = ChildNode then
           Found := True
         else
         begin
@@ -1136,7 +1136,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d233c }
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1147,7 +1147,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = Key then
+    if Head^.Child = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1158,7 +1158,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Child = Key then
+        if Node^.Child = ChildNode then
           Found := True
         else
         begin
