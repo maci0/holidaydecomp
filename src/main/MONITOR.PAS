@@ -360,7 +360,7 @@ type
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
-  TMonitorMarkerPos = packed record Pad: array[0..89] of Byte; X, Y: Integer; end;
+  TMonitorMarkerPos = TSharedMonitorControlBounds;
   PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -386,7 +386,8 @@ begin
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, 32, 32, MarkerHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.Rows[1].AMin, MarkerPos.Rows[1].BMin,
+      32, 32, MarkerHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, 214, 305, 0, 1, FormatNewsMessage(Index));
