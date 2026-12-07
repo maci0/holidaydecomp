@@ -90,7 +90,7 @@ type
   TTileFootprintContributionTable = array[0..0] of TTileFootprintContributionView;
   PTileFootprintContributionTable = ^TTileFootprintContributionTable;
   TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
-  TTileStatisticsRuleTable = array[0..0] of TTileStatisticsRuleView;
+  TTileStatisticsRuleTable = GFX.TAllocatedPlacementRuleTable;
   PTileStatisticsRuleTable = ^TTileStatisticsRuleTable;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
