@@ -12638,8 +12638,8 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
-  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  TMonitorMediaName = TSharedMonitorMediaName;
+  TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
   TMonitorMarkerPos = packed record Pad: array[0..89] of Byte; X, Y: Integer; end;
@@ -12687,8 +12687,8 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
-  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  TMonitorMediaName = TSharedMonitorMediaName;
+  TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorCoord = packed record X, Y: Word; end;
   TMonitorCategories = packed record
@@ -13178,8 +13178,8 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
-  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  TMonitorMediaName = TSharedMonitorMediaName;
+  TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
   TNewsPlaybackView = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
