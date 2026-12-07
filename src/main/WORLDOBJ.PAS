@@ -839,8 +839,7 @@ end;
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
-  TTileVariantCountView = GFX.TFootprintView;
-  TTileVariantCounts = array[0..126] of TTileVariantCountView;
+  TTileVariantCounts = GFX.TAllocatedFootprintTable;
   PTileVariantCounts = ^TTileVariantCounts;
 var
   Parent: SCHLUSS.PRegionState;
@@ -991,10 +990,7 @@ end;
 { ADDRESS: MAIN 0x000f2178 }
 procedure RefreshRegionNodeStatesAroundLine(R1,C1,R2,C2:SmallInt);
 type
- TLineRefreshFootprint=packed record
-  Pad:array[0..5]of Byte;FootprintWidth,FootprintHeight:SmallInt;Rest:array[0..5]of Byte;
- end;
- TLineRefreshFootprints=array[0..126]of TLineRefreshFootprint;PLineRefreshFootprints=^TLineRefreshFootprints;
+ TLineRefreshFootprints=GFX.TAllocatedFootprintTable;PLineRefreshFootprints=^TLineRefreshFootprints;
  TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
 var
  C,R:SmallInt;P:SCHLUSS.PRegionState;
@@ -1010,9 +1006,9 @@ begin
    if (MAP.StructureTileKindMap^[R,C]<127) and (MAP.TileVisualVariantMap^[R,C]=0) then
     SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
      PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
-       .FootprintWidth+R-1,
+       .Width+R-1,
      PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
-       .FootprintHeight+C-1)]);
+       .Height+C-1)]);
 end;
 {$F+}
 
