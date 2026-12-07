@@ -1093,7 +1093,8 @@ const
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.Rate) div PercentDivisor + TargetParameters.BaseLower;
+  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.BaseTargetRange) div PercentDivisor +
+    TargetParameters.BaseLower;
 end;""",
             "native 1:0829: Byte multiplied by signed LongInt at DS4a92, divided by 100, then added to DS4a8a; packed view over MAP.ProgramAndAccountingStorage, native base 4a82 and offset 8; complete 58-byte probe agrees excluding four DS words and two runtime calls; near ret 2; test_g10 preserves arithmetic, near",
         ),
@@ -1137,7 +1138,8 @@ end;""",
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.Rate));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div
+    TargetParameters.BaseTargetRange));
 end;""",
             "native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against AccountingSaveBlockHead; relocation chains resolve all callees; near ret 4, near",
         ),
@@ -2701,7 +2703,7 @@ begin
   BlockRead(StateFile, Stream.Tick, 4);
   BlockRead(StateFile, Stream.BaseLower, 4);
   BlockRead(StateFile, Stream.BaseUpper, 4);
-  BlockRead(StateFile, Stream.Rate, 4);
+  BlockRead(StateFile, Stream.BaseTargetRange, 4);
   BlockRead(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockRead(StateFile, Stream.Upper, SizeOf(Stream.Upper));
   BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
@@ -2727,7 +2729,7 @@ begin
   BlockWrite(StateFile, Stream.Tick, 4);
   BlockWrite(StateFile, Stream.BaseLower, 4);
   BlockWrite(StateFile, Stream.BaseUpper, 4);
-  BlockWrite(StateFile, Stream.Rate, 4);
+  BlockWrite(StateFile, Stream.BaseTargetRange, 4);
   BlockWrite(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockWrite(StateFile, Stream.Upper, SizeOf(Stream.Upper));
   BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
@@ -2765,7 +2767,7 @@ begin
   ReadLn(F, Arithmetic.BaseLower);
   ReadLn(F);
   ReadLn(F, Arithmetic.BaseUpper);
-  Arithmetic.Rate := Arithmetic.BaseUpper - Arithmetic.BaseLower;
+  Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
   ReadLn(F);
   for CategoryIndex := 0 to 9 do
     Read(F, Arithmetic.Lower[CategoryIndex]);

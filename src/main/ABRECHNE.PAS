@@ -74,7 +74,7 @@ type
     Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
-    BaseLower,BaseUpper,Rate: LongInt;
+    BaseLower,BaseUpper,BaseTargetRange: LongInt;
     Lower,Upper: array[0..10]of LongInt;
   end;
   TAccountingSaveBlock = array[0..383]of Byte;
@@ -486,7 +486,8 @@ const
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.Rate) div PercentDivisor + TargetParameters.BaseLower;
+  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.BaseTargetRange) div PercentDivisor +
+    TargetParameters.BaseLower;
 end;
 {$F+}
 
@@ -530,7 +531,8 @@ function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.Rate));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div
+    TargetParameters.BaseTargetRange));
 end;
 {$F+}
 
@@ -2110,7 +2112,7 @@ begin
   BlockRead(StateFile, Stream.Tick, 4);
   BlockRead(StateFile, Stream.BaseLower, 4);
   BlockRead(StateFile, Stream.BaseUpper, 4);
-  BlockRead(StateFile, Stream.Rate, 4);
+  BlockRead(StateFile, Stream.BaseTargetRange, 4);
   BlockRead(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockRead(StateFile, Stream.Upper, SizeOf(Stream.Upper));
   BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
@@ -2134,7 +2136,7 @@ begin
   BlockWrite(StateFile, Stream.Tick, 4);
   BlockWrite(StateFile, Stream.BaseLower, 4);
   BlockWrite(StateFile, Stream.BaseUpper, 4);
-  BlockWrite(StateFile, Stream.Rate, 4);
+  BlockWrite(StateFile, Stream.BaseTargetRange, 4);
   BlockWrite(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockWrite(StateFile, Stream.Upper, SizeOf(Stream.Upper));
   BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
@@ -2170,7 +2172,7 @@ begin
   ReadLn(F, Arithmetic.BaseLower);
   ReadLn(F);
   ReadLn(F, Arithmetic.BaseUpper);
-  Arithmetic.Rate := Arithmetic.BaseUpper - Arithmetic.BaseLower;
+  Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
   ReadLn(F);
   for CategoryIndex := 0 to 9 do
     Read(F, Arithmetic.Lower[CategoryIndex]);
