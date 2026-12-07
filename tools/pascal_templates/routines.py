@@ -20699,8 +20699,8 @@ end;""",
             "candidate: normalize coordinates and update the matching node flag in the native dispatch-selected list, preserving the unconditional Next load, near",
         ),
         (
-            "procedure InitializeConstructionFootprint(Kind: Byte; Y, X: SmallInt; Actor: Byte; CategoryIndex: ShortInt);",
-            r"""procedure InitializeConstructionFootprint(Kind: Byte; Y, X: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
+            "procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);",
+            r"""procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
   TTileVariantCounts = GFX.TAllocatedFootprintTable;
   PTileVariantCounts = ^TTileVariantCounts;
@@ -20708,9 +20708,9 @@ var
   Parent: SCHLUSS.PRegionState;
   TileX, TileY: Byte;
 begin
-  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y));
-  for TileX := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
-    for TileY := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
+  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
+  for TileX := Byte(OriginX) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1) do
     begin
       if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
       begin
@@ -20723,14 +20723,14 @@ begin
         31].VariantCount);
       MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
     end;
-  DARSTELL.RedrawMapRect(X, Y,
+  DARSTELL.RedrawMapRect(OriginX, OriginY,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-  UEMAP2.RefreshOverviewChangedArea(X, Y,
-    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1,
-    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1,
+  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
-  RegisterPendingPlacement(Byte(X), Byte(Y), Kind, CategoryIndex);
+  RegisterPendingPlacement(Byte(OriginX), Byte(OriginY), Kind, CategoryIndex);
 end;""",
             "candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype 31 variants, set actor, redraw and insert placement, near",
         ),
