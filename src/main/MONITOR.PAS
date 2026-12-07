@@ -1061,7 +1061,7 @@ var
   Unused128: array[0..127] of Byte;
   EntryIndex, TemplateIndex: Word;
   Line: string;
-  F: Text;
+  DataFile: Text;
   ScreenHeight: Integer absolute MAP.DisplayHeight;
   ScreenWidth: Integer absolute MAP.DisplayWidth;
   Templates: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
@@ -1072,43 +1072,43 @@ var
 begin
   for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorPlane));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
-  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
-  Reset(F);
-  ReadLn(F, Line);
+  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
+  Reset(DataFile);
+  ReadLn(DataFile, Line);
   PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
   for EntryIndex := 0 to 89 do
     for TemplateIndex := 0 to 2 do
     begin
-      ReadLn(F, Line);
+      ReadLn(DataFile, Line);
       Templates[TemplateIndex]^[EntryIndex] := Line;
     end;
-  Close(F);
+  Close(DataFile);
   GetMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
-  Assign(F, MAP.GameDataDirectory + 'filename.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'filename.dat');
+  Reset(DataFile);
   for EntryIndex := 0 to 89 do
   begin
-    ReadLn(F, Line);
+    ReadLn(DataFile, Line);
     PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Image := Line;
   end;
-  Close(F);
-  Assign(F, MAP.GameDataDirectory + 'filmname.dat');
-  Reset(F);
+  Close(DataFile);
+  Assign(DataFile, MAP.GameDataDirectory + 'filmname.dat');
+  Reset(DataFile);
   for EntryIndex := 0 to 89 do
   begin
-    ReadLn(F, Line);
+    ReadLn(DataFile, Line);
     PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Video := Line;
   end;
-  Close(F);
-  Assign(F, MAP.GameDataDirectory + 'sounname.dat');
-  Reset(F);
+  Close(DataFile);
+  Assign(DataFile, MAP.GameDataDirectory + 'sounname.dat');
+  Reset(DataFile);
   for EntryIndex := 0 to 89 do
   begin
-    ReadLn(F, Line);
+    ReadLn(DataFile, Line);
     PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Sound := Line;
   end;
-  Close(F);
+  Close(DataFile);
   for EntryIndex := 0 to 25 do
   begin
     PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].Stamp := -1;
