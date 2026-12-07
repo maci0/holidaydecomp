@@ -1595,15 +1595,11 @@ end;
 { ADDRESS: MAIN 0x00092dff }
 procedure LoadBuildingPositions;
 {$I-}
-type
-  TBuildingPositionRows = MAP.TBuildingPositionWords;
-  PBuildingPositionRows = ^TBuildingPositionRows;
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   DataLine: string;
-  Rows: PBuildingPositionRows absolute MAP.BuildingPositionPointerStorage;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(DataFile);
@@ -1613,7 +1609,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 11 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.BuildingPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
