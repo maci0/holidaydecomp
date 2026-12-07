@@ -1721,7 +1721,6 @@ type
 
   { The address-of dereference preserves the native pointer argument code. }
   PAccountingViewportByte=^Byte;
-  TAccountingTimedEvents=array[0..18]of MAP.TTimedEventRow;PAccountingTimedEvents=^TAccountingTimedEvents;
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
@@ -1734,7 +1733,7 @@ var
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
-  TimedEvents:PAccountingTimedEvents absolute TimedEventTableStorage;
+  TimedEvents:MAP.PTimedEventRows absolute TimedEventTableStorage;
 begin
   case Phase of
     2:begin
