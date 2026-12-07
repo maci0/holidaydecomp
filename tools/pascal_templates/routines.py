@@ -1000,10 +1000,7 @@ end;
             "function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;",
             r"""function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 type
-  TCompanyChargeActorStats = packed record
-    Kinds: array[1..60] of Byte;
-    ClassZeroValueTotals: array[0..255] of LongInt;
-  end;
+  TCompanyChargeActorStats = MAP.TActorStatusTable;
   PCompanyChargeActorStats = ^TCompanyChargeActorStats;
 var
   ActorStats: PCompanyChargeActorStats absolute ActorStatusPtr;

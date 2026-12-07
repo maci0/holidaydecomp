@@ -2028,10 +2028,17 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         declaration = 'function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
+        actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
+                                 (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
+        body = body.replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
+            'MAP.FinanceTerms', 'FinanceTerms')
         source = ROOT / '.scratch/g10-indexed-product-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar FinanceParametersStorage: array[0..23] of Byte;\n'
+                          '\nimplementation\ntype\n' + actor_status + '\n'
+                          '  TFinanceTerms = packed record RepairCostFactor, CompanyChargeMultiplier: LongInt; end;\n'
+                          'var FinanceParametersStorage: array[0..23] of Byte;\n'
+                          'FinanceTerms: TFinanceTerms absolute FinanceParametersStorage;\n'
                           'Gap64DA: array[0..$A49] of Byte; ActorStatusPtr: Pointer; Anchor: Word;\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := ComputeActorCompanyCharge(1); Anchor := Ofs(ActorStatusPtr); end;\nend.\n')
