@@ -1108,7 +1108,8 @@ type
   PGlobalAccountingView=^TGlobalAccountingView;
 
   PAccountingFootprintViews=GFX.PFootprintViews;
-  TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
+  { The address-of dereference preserves the native pointer argument code. }
+  PAccountingViewportByte=^Byte;
   TAccountingTimedEvents=array[0..18]of MAP.TTimedEventRow;PAccountingTimedEvents=^TAccountingTimedEvents;
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
 var
@@ -1363,7 +1364,7 @@ begin
             UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
             TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
               PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
-            @PAccountingViewport(OverviewMapFormPtr)^);
+            @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
             TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
@@ -1743,7 +1744,7 @@ begin
             UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
             TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
               PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
-            @PAccountingViewport(OverviewMapFormPtr)^);
+            @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
             TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
