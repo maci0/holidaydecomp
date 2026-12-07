@@ -601,15 +601,17 @@ type
 function HasNearbyActorTag01Tile: Boolean;
 var
   ScanX, ScanY: Integer;
-  Found: Boolean;
+  MatchingTileFound: Boolean;
 begin
   HasNearbyActorTag01Tile := False;
-  Found := False;
+  MatchingTileFound := False;
   ScanX := X - 1 - 1;
-  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 + 2 >= ScanX) and not Found do
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 + 2 >= ScanX) and
+    not MatchingTileFound do
   begin
     ScanY := Y - 1 - 1;
-    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 + 2 >= ScanY) and not Found do
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 + 2 >= ScanY) and
+      not MatchingTileFound do
     begin
       if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
@@ -617,7 +619,7 @@ begin
          (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
       begin
         HasNearbyActorTag01Tile := True;
-        Found := True;
+        MatchingTileFound := True;
       end;
       Inc(ScanY);
     end;
