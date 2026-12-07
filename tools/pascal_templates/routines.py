@@ -31599,15 +31599,15 @@ end;""",
             r"""function TryActorConstruction(Actor: Byte): Word;
 var
   Cost: LongInt;
-  Code: Word;
+  PlacementResult: Word;
 begin
-  Code := GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
+  PlacementResult := GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)
       ^[Actor], Actor,
       Cost);
-  if Code = 14 then
-    Code := 0;
-  if Code = 0 then
+  if PlacementResult = 14 then
+    PlacementResult := 0;
+  if PlacementResult = 0 then
   begin
     WORLDOBJ.PlaceConstruction(LongInt(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor]),
       PActorByteTable(AIChosenBuildingTablePtr)^[Actor],Actor,PActorByteTable(AIChosenCategoryTablePtr)^[Actor],Cost);
@@ -31615,7 +31615,7 @@ begin
       QueueBuildRouteStartsAroundFootprint(PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
         PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor], Actor);
   end;
-  TryActorConstruction := Code;
+  TryActorConstruction := PlacementResult;
 end;""",
             "shape only: 90 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s), near",
         ),
