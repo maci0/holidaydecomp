@@ -71,7 +71,11 @@ type
   end;
   TActorStates = array[0..0] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
-  TTimedEventWordPair = packed record Lo, Hi: Word; end;
+  TTimedEventWordPair = packed record
+    case Boolean of
+      False: (Lo, Hi: Word);
+      True: (Value: LongInt);
+  end;
   TTimedEventRow = packed record
     case Boolean of
       False: (Values: array[0..12] of LongInt);
