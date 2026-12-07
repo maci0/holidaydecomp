@@ -20335,17 +20335,17 @@ end;""",
             "candidate: remove an isolated parent or decrement its tile count, then clear the shared half-map identifier only when its paired tile is absent; four neighbor bounds and native signed parity preserved",
         ),
         (
-            "procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);",
-            r"""procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);
+            "procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);",
+            r"""procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:SCHLUSS.PRegionState;Owner:Byte;RegionId:Word;
 begin
- Owner:=MAP.TileOwnerIdMap^[Row,Column];
- RegionId:=GFX.GetRegionIdAtCell(Row,Column);
+ Owner:=MAP.TileOwnerIdMap^[TileX,TileY];
+ RegionId:=GFX.GetRegionIdAtCell(TileX,TileY);
  if RegionId<>0 then
  begin
-  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
+  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX,TileY)));
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
@@ -20355,14 +20355,14 @@ begin
   end;
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
-    SCHLUSS.AddFirstRegionChild(Row,Column,Kind);
+    SCHLUSS.AddFirstRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
       .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
       .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
-    SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
+    SCHLUSS.AddSecondRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
@@ -20371,7 +20371,7 @@ begin
         .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
-    SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
+    SCHLUSS.AddSecondRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
@@ -20390,23 +20390,23 @@ begin
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(ClassNineOrTenRegionCount);
    end;
   end;
-  GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,0);
+  GFX.ApplyTileCoarseMapEffect(TileX,TileY,Kind,0);
  end;
 end;""",
             "candidate: register placement nodes and parent/global statistics, near, with complete 204-byte statistic views and a verified far Byte/ShortInt classifier call view; four-byte local callback frame gap remains until DATEN signature unification",
         ),
         (
-            "procedure SubtractTileFromRegionStatistics(Row,Column,Kind:Byte);",
-            r"""procedure SubtractTileFromRegionStatistics(Row, Column, Kind: Byte);
+            "procedure SubtractTileFromRegionStatistics(TileX,TileY,Kind:Byte);",
+            r"""procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
  GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:SCHLUSS.PRegionState;Owner:Byte;RegionId:Word;
 begin
- Owner:=MAP.TileOwnerIdMap^[Row,Column];
- RegionId:=GFX.GetRegionIdAtCell(Row,Column);
+ Owner:=MAP.TileOwnerIdMap^[TileX,TileY];
+ RegionId:=GFX.GetRegionIdAtCell(TileX,TileY);
  if RegionId<>0 then
  begin
-  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
+  Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX,TileY)));
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
@@ -20416,14 +20416,14 @@ begin
   end;
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
-    SCHLUSS.RemoveFirstRegionChildAtTile(Row,Column);
+    SCHLUSS.RemoveFirstRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
       .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
       .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
-    SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
+    SCHLUSS.RemoveSecondRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
@@ -20432,7 +20432,7 @@ begin
         .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
-    SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
+    SCHLUSS.RemoveSecondRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
@@ -20451,7 +20451,7 @@ begin
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(ClassNineOrTenRegionCount);
    end;
   end;
-  GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,1);
+  GFX.ApplyTileCoarseMapEffect(TileX,TileY,Kind,1);
  end;
 end;""",
             "candidate: remove the native placement list entry, subtract signed statistics and capacity contributions, update parent counts and redraw; verified Byte/ShortInt classifier call view, near",
