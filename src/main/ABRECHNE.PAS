@@ -196,39 +196,39 @@ end;
 { ADDRESS: ENGLISH 0x00010317 }
 function HasSingleRegionAtThreshold42: Boolean;
 var
-  Count: Integer;
+  QualifyingRegions: Integer;
   Head: SCHLUSS.PRegionState absolute RegionHeadOffset;
   Cursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
-  Count := 0;
+  QualifyingRegions := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if LandTileCount >= 42 then Inc(Count);
+      if LandTileCount >= 42 then Inc(QualifyingRegions);
     Cursor := Cursor^.Next;
   end;
-  HasSingleRegionAtThreshold42 := Count = 1;
+  HasSingleRegionAtThreshold42 := QualifyingRegions = 1;
 end;
 
 { ADDRESS: ENGLISH 0x0001036e }
 function HasNineScenario11Objects(Actor: Byte): Boolean;
 var
-  Count: Integer;
+  QualifyingObjects: Integer;
   Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
 begin
-  Count := 0;
+  QualifyingObjects := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
       if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
          (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
-        Inc(Count);
+        Inc(QualifyingObjects);
     Cursor := Cursor^.Next;
   end;
-  HasNineScenario11Objects := Count >= 9;
+  HasNineScenario11Objects := QualifyingObjects >= 9;
 end;
 
 { ADDRESS: ENGLISH 0x000103fc }
