@@ -22,6 +22,10 @@ uses SOUND, MAP, SysUtils, MMSystem, CREDIT, WinProcs, BACKGROU, DUMMY, ABRECHNE
 {$ENDIF}
 
 { Native WAVEMIX imports; function names are descriptive. }
+const
+  WaveMixFile = 1;
+  WaveMixOpenAll = 1;
+  WaveMixAll = 1;
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
 function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;
@@ -75,7 +79,7 @@ procedure DeactivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[2] <> 0) and PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active then
   begin
-    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active :=
       WaveMixActivate(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
   end;
@@ -97,7 +101,7 @@ begin
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+      WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
       for I := 1 to 42 do
         if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I] <> 0 then
           WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
@@ -209,11 +213,11 @@ begin
     for I := 1 to 42 do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
-      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
+      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, WaveMixFile);
       LoadedEffects[I] := Wave.Waves[I] <> 0;
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[I] := 0;
     end;
-    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
+    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, WaveMixOpenAll);
     if Error <> 0 then
     begin
       MessageBeep(DefaultMessageBeep);

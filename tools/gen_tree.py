@@ -5264,6 +5264,10 @@ var
                        + free_bodies)
     if index == 20:
         free_bodies = ("\n{ Native WAVEMIX imports; function names are descriptive. }\n"
+                       "const\n"
+                       "  WaveMixFile = 1;\n"
+                       "  WaveMixOpenAll = 1;\n"
+                       "  WaveMixAll = 1;\n"
                        "function WaveMixActivate(Session, Active: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 4;\n"
                        "function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;\n"
