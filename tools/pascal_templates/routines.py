@@ -31054,8 +31054,8 @@ end;""",
             "shape only: 17 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),
         (
-            "function MatchesBuildingChoiceRule(Building: Byte; Kind: ShortInt): Boolean;",
-            r"""function MatchesBuildingChoiceRule(Building: Byte; Kind: ShortInt): Boolean;
+            "function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;",
+            r"""function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
 type
   TBuildingChoiceRuleView = packed record
     RequiredFirstAttribute, SecondAttributeOption1, SecondAttributeOption2, AllowedBuilding1, AllowedBuilding2,
@@ -31067,23 +31067,23 @@ type
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute =
-       Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].BaseScore.Value))) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].ClassID) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].ClassID)) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = 255) or (
-      PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = Building) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = Building));
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredFirstAttribute = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredFirstAttribute =
+       Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].BaseScore.Value))) and
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption1 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption1 =
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption2 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption2 =
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = 255) or (
+      PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = 255) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = 255) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = 255) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = BuildingKind));
 end;""",
             "shape only: 138 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s), near",
         ),
