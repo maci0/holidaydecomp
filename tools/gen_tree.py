@@ -5414,8 +5414,6 @@ type
     Charges: array[0..8] of LongInt;
   end;
 
-  TActorStatusTableView = MAP.TActorStatusTable;
-  PActorStatusTableView = ^TActorStatusTableView;
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;

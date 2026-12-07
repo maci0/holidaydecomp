@@ -66,8 +66,6 @@ type
     Charges: array[0..8] of LongInt;
   end;
 
-  TActorStatusTableView = MAP.TActorStatusTable;
-  PActorStatusTableView = ^TActorStatusTableView;
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;
@@ -349,10 +347,10 @@ end;
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
 var
-  ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
+  ActorStatus: MAP.PActorStatusTable absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
 begin
-  GetMem(ActorStatus, SizeOf(TActorStatusTableView));
+  GetMem(ActorStatus, SizeOf(MAP.TActorStatusTable));
   with ActorStatus^ do
   begin
     for ActorIndex := 1 to 8 do
@@ -376,7 +374,7 @@ end;
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
 begin
-  FreeMem(MAP.ActorStatusPtr, SizeOf(TActorStatusTableView));
+  FreeMem(MAP.ActorStatusPtr, SizeOf(MAP.TActorStatusTable));
 end;
 {$F+}
 
@@ -927,8 +925,8 @@ begin
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(PackedPosition,Kind)
   else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
-   PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]:=
-    Byte(GFX.MinInt32(100,LongInt(PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
+   MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[Owner]:=
+    Byte(GFX.MinInt32(100,LongInt(MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
  end;
  SCHLUSS.RemovePlacementNode(PlacementPtr);
 end;
@@ -1338,7 +1336,7 @@ var
 {$I-}
 begin
  BlockWrite(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
- BlockWrite(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(MAP.TActorStatusTable));
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
@@ -1359,7 +1357,7 @@ var
 {$I-}
 begin
  BlockRead(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
- BlockRead(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockRead(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(MAP.TActorStatusTable));
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);

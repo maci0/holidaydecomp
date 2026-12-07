@@ -2372,6 +2372,7 @@ type
       False: (BankruptcyEventIssued: array[1..8] of Boolean);
       True: (BankruptcyEventIssuedBytes: array[1..8] of Byte);
   end;
+  PActorStatusTable = ^TActorStatusTable;
   TTimedEventWordPair = packed record
     case Boolean of
       False: (Lo, Hi: Word);
