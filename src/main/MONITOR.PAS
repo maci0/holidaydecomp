@@ -61,13 +61,11 @@ type
   TNewsQueueStorageEntry = packed record
     Timestamp: TNewsTimestamp;
     FirstNameIndex, SecondNameIndex: Integer;
-    FirstAmountBits: Pointer;
-    SecondAmountBits: Pointer;
+    FirstAmount, SecondAmount: LongInt;
     TemplateCode, MessageKind: Integer;
     DateTextBytes: array[0..254] of Byte;
     Pad113: Byte;
-    EventPositionBits: Pointer;
-    ReturnViewportOriginBits: Pointer;
+    EventPosition, ReturnViewportOrigin: LongInt;
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
@@ -1185,8 +1183,8 @@ begin
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Timestamp.Value := -1;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmountBits := nil;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmountBits := nil;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmount := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
     PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';

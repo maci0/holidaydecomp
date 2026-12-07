@@ -13283,8 +13283,8 @@ begin
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Timestamp.Value := -1;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmountBits := nil;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmountBits := nil;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmount := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
     PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';

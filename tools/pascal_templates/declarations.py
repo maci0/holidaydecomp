@@ -1355,13 +1355,11 @@ type
   TNewsQueueStorageEntry = packed record
     Timestamp: TNewsTimestamp;
     FirstNameIndex, SecondNameIndex: Integer;
-    FirstAmountBits: Pointer;
-    SecondAmountBits: Pointer;
+    FirstAmount, SecondAmount: LongInt;
     TemplateCode, MessageKind: Integer;
     DateTextBytes: array[0..254] of Byte;
     Pad113: Byte;
-    EventPositionBits: Pointer;
-    ReturnViewportOriginBits: Pointer;
+    EventPosition, ReturnViewportOrigin: LongInt;
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
