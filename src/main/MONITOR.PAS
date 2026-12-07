@@ -1684,7 +1684,6 @@ end;
 procedure LoadBuildingPositions;
 {$I-}
 type
-  PShortString = ^string;
   TBuildingPositionRows = MAP.TBuildingPositionWords;
   PBuildingPositionRows = ^TBuildingPositionRows;
 var
@@ -1714,7 +1713,6 @@ end;
 procedure LoadBuildingNumbers;
 {$I-}
 type
-  PShortString = ^string;
   TBuildingNumberRows = array[0..126, 0..7] of Word;
   PBuildingNumberRows = ^TBuildingNumberRows;
 var
@@ -1746,7 +1744,6 @@ end;
 procedure LoadGroupPositions;
 {$I-}
 type
-  PShortString = ^string;
   TGroupPositionRows = MAP.TGroupPositionTable;
   PGroupPositionRows = ^TGroupPositionRows;
   TMonitorSlots = packed record
@@ -1780,7 +1777,6 @@ end;
 procedure LoadGroundNumbers;
 {$I-}
 type
-  PShortString = ^string;
   TGroundNumberRows = MAP.TGroundNumberWords;
   PGroundNumberRows = ^TGroundNumberRows;
 var
@@ -1810,7 +1806,6 @@ end;
 procedure LoadGraphicPositions;
 {$I-}
 type
-  PShortString = ^string;
   TGraphicPositionRows = MAP.TGraphicPositionTable;
   PGraphicPositionRows = ^TGraphicPositionRows;
   TMonitorSlots = packed record
@@ -1846,7 +1841,6 @@ end;
 procedure LoadRoadPositions;
 {$I-}
 type
-  PShortString = ^string;
   TRoadPositionRows = MAP.TRoadPositionTable;
   PRoadPositionRows = ^TRoadPositionRows;
 var
@@ -1878,7 +1872,6 @@ end;
 procedure LoadRiverPositions;
 {$I-}
 type
-  PShortString = ^string;
   TRiverPositionRows = MAP.TRiverPositionTable;
   PRiverPositionRows = ^TRiverPositionRows;
   TMonitorSlots = packed record
@@ -1914,7 +1907,6 @@ end;
 procedure LoadBuildingPrices;
 {$I-}
 type
-  PShortString = ^string;
   TBuildingPriceRows = array[0..126, 0..3] of LongInt;
   PBuildingPriceRows = ^TBuildingPriceRows;
 var
@@ -1945,7 +1937,6 @@ end;
 procedure LoadBuildingData;
 {$I-}
 type
-  PShortString = ^string;
   TBuildingAttributeRows = array[0..126, 0..9] of Word;
   PBuildingAttributeRows = ^TBuildingAttributeRows;
 var
