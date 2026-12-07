@@ -72,7 +72,6 @@ type
     Prefix:array[0..2] of Byte;
     Values:array[0..8] of Byte;
   end;
-  TAuctionBidderNames = array[0..8] of string;
   TAuctionSabotageTablesView = packed record
     Prefix:array[0..83] of Byte;
     AuctionRegions:array[0..6] of TAuctionRegionBounds;

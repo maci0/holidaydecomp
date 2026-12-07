@@ -592,7 +592,6 @@ CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 """,
     ('TAuktionsform', 'Timer3Timer'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-Names:TAuctionBidderNames absolute DATAVAL.TileOwnerNamesFirstBytes;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
   N, Unused: LongInt;
 """,
@@ -1291,7 +1290,7 @@ end;""",
               Tables.AuctionRegions[2].Top,
               340, 65, A.PanelBitmapDC, 0, 0, SRCCOPY);
             GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, 128, 1, 1,
-              Names[A.Bidder]
+              DataVal.TileOwnerDisplayNames[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
           end;

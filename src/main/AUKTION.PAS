@@ -79,7 +79,6 @@ type
     Prefix:array[0..2] of Byte;
     Values:array[0..8] of Byte;
   end;
-  TAuctionBidderNames = array[0..8] of string;
   TAuctionSabotageTablesView = packed record
     Prefix:array[0..83] of Byte;
     AuctionRegions:array[0..6] of TAuctionRegionBounds;
@@ -226,7 +225,6 @@ end;
 { ADDRESS: MAIN 0x000505a3 }
 procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
 Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
@@ -249,7 +247,8 @@ GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1,
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 20, 128, 0, 1,
   GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
   R.Currency^);
-GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 32, 128, 0, 1, Auction.Texts^[4] + ' ' + Names[Bidder]);
+GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 32, 128, 0, 1,
+  Auction.Texts^[4] + ' ' + DATEN.TileOwnerDisplayNames[Bidder]);
 case Auction.Phase of
 1: GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 44, 128, 0, 1, Auction.Texts^[5]);
 2: GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 44, 128, 0, 1, Auction.Texts^[6]);
@@ -584,7 +583,6 @@ end;
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
   N, Unused: LongInt;
 begin
@@ -630,7 +628,7 @@ SOUND.PlaySoundEffect
               Tables.AuctionRegions[2].Top,
               340, 65, A.PanelBitmapDC, 0, 0, SRCCOPY);
             GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, 128, 1, 1,
-              Names[A.Bidder]
+              DATEN.TileOwnerDisplayNames[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
           end;
