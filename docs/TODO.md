@@ -26,11 +26,10 @@ a role, preserve published RTTI names, and verify that each batch preserves the
 matched bytes. The [naming rules](source-layout.md#rename-or-move) describe the
 first state and sound batch; unknown roles must stay explicit.
 
-The coordinate convention for `GFX.GetRegionIdAtCell` needs further tracing:
-`WORLDOBJ` has callers passing Y then X, while `SOUND` and `INFOBOXU` have
-callers passing values named X then Y. Trace the backing map and each caller's
-coordinate source before renaming its row and column parameters or treating
-these call sites as equivalent.
+The first and second arguments of `GFX.GetRegionIdAtCell` follow tile X and Y:
+the region map initializer writes `TileRegionIdHalfMap[TileX div 2, TileY]`,
+and the lookup reads the same indices. Continue tracing individual callers
+before renaming their coordinates or treating their inputs as equivalent.
 
 In `SOUND.ReplaceBuildingFootprintKind`, the region lookup is inside
 `with Node^`, so its `X` and `Y` refer to the classified node fields, not the
@@ -40,8 +39,9 @@ which normalizes the point and searches the classified lists. In
 `Y`, also used together to index the structure and terrain maps. MAP passes
 `X, Y` from its terrain-lowering operation to WORLDOBJ's
 `RemoveCellFromRegion`, which indexes the height map in that same order; its
-parameter names follow the caller. Other WORLDOBJ coordinate names and calls
-still need review before the convention can be treated as settled.
+parameter names follow the caller. The construction footprint helper receives
+the packed point's Y word before its X word, then indexes the maps as X, Y.
+Other WORLDOBJ coordinate names and calls still need review.
 
 ## Definitions of completion
 
