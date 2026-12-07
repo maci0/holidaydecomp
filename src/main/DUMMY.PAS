@@ -93,7 +93,7 @@ function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Wor
 const
   MapEdgeIndex = 250;
 type
-  TActorTileStateLayers = array[0..0] of MAP.PTileByteGrid;
+  TActorTileStateLayers = array[0..1] of MAP.PTileByteGrid;
   PActorTileStateLayers = ^TActorTileStateLayers;
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
