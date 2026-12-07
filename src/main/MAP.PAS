@@ -53,7 +53,11 @@ type
   end;
   PActorFrames = ^TActorFrames;
   TActorFrames = array[0..1600] of TActorFrameStateView;
-  TByteAnimationFrame = packed record PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte; end;
+  TByteAnimationFrame = packed record
+    case Boolean of
+      False: (PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte);
+      True: (Values: array[0..3] of Byte);
+  end;
   TByteAnimationFrameRow = array[0..46] of TByteAnimationFrame;
   TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;

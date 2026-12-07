@@ -25351,7 +25351,7 @@ begin
   for RowIndex := 0 to 39 do
     for EntryIndex := 0 to 46 do
       for FrameByteIndex := 0 to 3 do
-        PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex, FrameByteIndex] := 0;
+        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := 0;
   Assign(AnimationFile, DataDirectory + 'animdat2.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 39 do
@@ -25361,7 +25361,7 @@ begin
       if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
       for FrameByteIndex := 0 to 3 do
       begin
-        PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex, FrameByteIndex] := StrToInt(Copy(DataLine, 1,
+        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := StrToInt(Copy(DataLine, 1,
           AnimationFieldWidth));
         Delete(DataLine, 1, AnimationFieldWidth);
       end;
