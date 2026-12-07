@@ -3556,22 +3556,22 @@ end;""",
         (
             "function StepPriceUp(N: LongInt;Kind: Byte): LongInt;",
             """function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
-var R:LongInt;
+var SteppedPrice:LongInt;
 begin
- if N<640 then R:=N+40
- else if N<2560 then R:=N+160
- else if N<10240 then R:=N+640
- else if N<40960 then R:=N+2560
- else if N<163840 then R:=N+10240
- else R:=GFX.MinInt32(1000000,N+40960);
+ if N<640 then SteppedPrice:=N+40
+ else if N<2560 then SteppedPrice:=N+160
+ else if N<10240 then SteppedPrice:=N+640
+ else if N<40960 then SteppedPrice:=N+2560
+ else if N<163840 then SteppedPrice:=N+10240
+ else SteppedPrice:=GFX.MinInt32(1000000,N+40960);
  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-  9,10,11:R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
+  9,10,11:SteppedPrice:=GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
  else
   if Kind in DataVal.BasePriceCappedBuildingKinds then
-   R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
-  else R:=GFX.MinInt32(R,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
+   SteppedPrice:=GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+  else SteppedPrice:=GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
  end;
- StepPriceUp:=R;
+ StepPriceUp:=SteppedPrice;
 end;""",
             "historical shape analysis: 142 instructions, 6 call(s), pops 3 word(s)",
         ),
