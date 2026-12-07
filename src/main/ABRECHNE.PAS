@@ -197,16 +197,16 @@ end;
 function HasSingleRegionAtThreshold42: Boolean;
 var
   QualifyingRegions: Integer;
-  Head: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  Cursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
   QualifyingRegions := 0;
-  Cursor := Head;
-  while Cursor <> nil do
+  RegionCursor := RegionHead;
+  while RegionCursor <> nil do
   begin
-    with Cursor^ do
+    with RegionCursor^ do
       if LandTileCount >= 42 then Inc(QualifyingRegions);
-    Cursor := Cursor^.Next;
+    RegionCursor := RegionCursor^.Next;
   end;
   HasSingleRegionAtThreshold42 := QualifyingRegions = 1;
 end;
@@ -215,18 +215,18 @@ end;
 function HasNineScenario11Objects(Actor: Byte): Boolean;
 var
   QualifyingObjects: Integer;
-  Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
+  CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
 begin
   QualifyingObjects := 0;
-  Cursor := Head;
-  while Cursor <> nil do
+  CategoryCursor := CategoryHead;
+  while CategoryCursor <> nil do
   begin
-    with Cursor^ do
+    with CategoryCursor^ do
       if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
          (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
         Inc(QualifyingObjects);
-    Cursor := Cursor^.Next;
+    CategoryCursor := CategoryCursor^.Next;
   end;
   HasNineScenario11Objects := QualifyingObjects >= 9;
 end;
