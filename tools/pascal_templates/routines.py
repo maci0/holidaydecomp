@@ -12486,7 +12486,6 @@ end;""",
             "function FormatNewsMessage(Index: Word): string;",
             r"""function FormatNewsMessage(Index: Word): string;
 type
-  TNewsEntryView = TSharedNewsMessageEntry;
   TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
@@ -12603,10 +12602,8 @@ end;""",
             "procedure DrawNewsEntry(Index: Word);",
             r"""procedure DrawNewsEntry(Index: Word);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -12649,10 +12646,8 @@ end;""",
             r"""procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsEntryView = TSharedNewsMessageEntry;
   TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorCoord = packed record X, Y: Word; end;
@@ -12825,7 +12820,6 @@ end;
             "procedure ShowNewsEntry(Index: Word);",
             r"""procedure ShowNewsEntry(Index: Word);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
@@ -12976,7 +12970,6 @@ end;""",
             "procedure HandleMonitorImageMouseUp(X, Y: Integer);",
             r"""procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
@@ -13119,10 +13112,8 @@ end;""",
             "procedure UpdateNewsMonitorPlayback;",
             r"""procedure UpdateNewsMonitorPlayback;
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;

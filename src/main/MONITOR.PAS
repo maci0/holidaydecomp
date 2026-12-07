@@ -231,7 +231,6 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  TNewsEntryView = TSharedNewsMessageEntry;
   TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
@@ -382,10 +381,8 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -427,10 +424,8 @@ end;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsEntryView = TSharedNewsMessageEntry;
   TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorCoord = packed record X, Y: Word; end;
@@ -631,7 +626,6 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
@@ -832,7 +826,6 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
@@ -1011,10 +1004,8 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -1279,7 +1270,6 @@ end;
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
