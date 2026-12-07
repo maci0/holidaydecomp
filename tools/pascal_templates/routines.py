@@ -24105,11 +24105,11 @@ var
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
-      if PActorStates(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].Visible <> 0 then
-        DrawSceneSprite(PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex,
-          PActorStates(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].TileX,
-          PActorStates(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].TileY,
-          Byte(PActorStates(Slots)^[PSortedActorEntries(VisibleActorsPtr)
+      if PActorStates(Slots)^[VisibleActorsPtr^[SortedIndex].ActorIndex].Visible <> 0 then
+        DrawSceneSprite(VisibleActorsPtr^[SortedIndex].ActorIndex,
+          PActorStates(Slots)^[VisibleActorsPtr^[SortedIndex].ActorIndex].TileX,
+          PActorStates(Slots)^[VisibleActorsPtr^[SortedIndex].ActorIndex].TileY,
+          Byte(PActorStates(Slots)^[VisibleActorsPtr
     ^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1);
 end;""",
             "shape only: 81 instructions, 1 call(s), absolute address means it is not expressible",
