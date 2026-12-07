@@ -139,9 +139,9 @@ type
   end;
   TBuildingPriceTable = array[0..126] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
-  TAllocatedFootprintTable = array[0..126] of TFootprintView;
-  TAllocatedBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  TAllocatedPlacementRuleTable = array[0..126] of TPlacementTileRuleView;
+  TAllocatedFootprintTable = TFootprintViews;
+  TAllocatedBuildingPriceTable = TBuildingPriceTable;
+  TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record
