@@ -18367,37 +18367,37 @@ end;""",
             "candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering",
         ),
         (
-            "procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);",
-            r"""procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
+            "procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);",
+            r"""procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin
   if Head = nil then
-    Head := Item
+    Head := SourceHead
   else
   begin
     Current := Head;
     while Current^.Next <> nil do
       Current := Current^.Next;
-    Current^.Next := Item;
+    Current^.Next := SourceHead;
   end;
 end;""",
             "hand-written: intrusive far-pointer list append: empty slot takes the item, otherwise walk to the last node (Next at +4) and store; round 558",
         ),
         (
-            "procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);",
-            r"""procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
+            "procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);",
+            r"""procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin
   if Head = nil then
-    Head := Item
+    Head := SourceHead
   else
   begin
     Current := Head;
     while Current^.Next <> nil do
       Current := Current^.Next;
-    Current^.Next := Item;
+    Current^.Next := SourceHead;
   end;
 end;""",
             "hand-written: identical twin of AppendFirstRegionChildReferences -- the original compiles both to the same 32 instructions at 0x1da5 and 0x1e09; round 561",
