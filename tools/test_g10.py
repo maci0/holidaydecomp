@@ -2081,10 +2081,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\ntype\n' + actor_status + '\n'
+                          '  PActorStatusTable = ^TActorStatusTable;\n'
                           '  TFinanceTerms = packed record RepairCostFactor, CompanyChargeMultiplier: LongInt; end;\n'
                           'var FinanceParametersStorage: array[0..23] of Byte;\n'
                           'FinanceTerms: TFinanceTerms absolute FinanceParametersStorage;\n'
-                          'Gap64DA: array[0..$A49] of Byte; ActorStatusPtr: Pointer; Anchor: Word;\n' + body +
+                          'Gap64DA: array[0..$A49] of Byte; ActorStatusPtr: PActorStatusTable; Anchor: Word;\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := ComputeActorCompanyCharge(1); Anchor := Ofs(ActorStatusPtr); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-indexed-product-test', 'Run;', '-$S-')
