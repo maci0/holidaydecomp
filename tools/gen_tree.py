@@ -722,7 +722,6 @@ var Src, Dest: Word;
   PEndMenuBitmapObjectSlot = ^TObject;
 """,
     ("TGeldmenuform", "BildimageMouseUp"): r"""type
-  TFinanceGlobalLabels = array[0..5] of String; PFinanceGlobalLabels = ^TFinanceGlobalLabels;
   TRenovationCycles = packed record
     Pad: array[0..147] of Byte; Previous, Next: array[0..5] of Byte;
     Tail: array[0..351] of Byte;
@@ -2727,7 +2726,7 @@ end;""",
             DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
+              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
@@ -2741,7 +2740,7 @@ end;""",
             DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
+              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
@@ -5263,6 +5262,8 @@ const
 type
   TFinanceWindowLabels = array[28..52] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
+  TFinanceCaptionPrefix = array[0..5] of String;
+  PFinanceCaptionPrefix = ^TFinanceCaptionPrefix;
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
