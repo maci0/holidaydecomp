@@ -4968,17 +4968,17 @@ end;""",
             r"""procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuHit);
 const ChoiceRowHeight = 15;
 var
-  Y: Integer;
+  RowTop: Integer;
 begin
-  Y := Obj.ControlBounds^[Obj.LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
-  FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, Y + 1,
-    Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, Y + ChoiceRowHeight, Obj);
+  RowTop := Obj.ControlBounds^[Obj.LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
+  FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
     GFX.DrawBitmapText(Pointer(Obj.MenuImage), 10,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, Y, 200, 0, 0, Text)
+      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
   else
     GFX.DrawBitmapText(Pointer(Obj.MenuImage), 9,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, Y, 200, 0, 0, Text);
+      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
 end;""",
             "native 3:1917: signed row times15, byte nonzero selection, by-value short string and var receiver; restore hit-cell8 row rectangle then font10/9 at x+2, y, width200; complete276-byte extent with258-byte frame",
         ),

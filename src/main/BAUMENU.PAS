@@ -700,17 +700,17 @@ end;
 procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuHit);
 const ChoiceRowHeight = 15;
 var
-  Y: Integer;
+  RowTop: Integer;
 begin
-  Y := Obj.ControlBounds^[Obj.LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
-  FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, Y + 1,
-    Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, Y + ChoiceRowHeight, Obj);
+  RowTop := Obj.ControlBounds^[Obj.LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
+  FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
     GFX.DrawBitmapText(Pointer(Obj.MenuImage), 10,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, Y, 200, 0, 0, Text)
+      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
   else
     GFX.DrawBitmapText(Pointer(Obj.MenuImage), 9,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, Y, 200, 0, 0, Text);
+      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
