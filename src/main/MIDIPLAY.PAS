@@ -39,10 +39,7 @@ end;
 { ADDRESS: ENGLISH 0x00023baf }
 procedure UpdateMidiPlayback;
 type
-  TMidiPlaylistNamesView = packed record
-    Prefix: array[0..469] of Byte;
-    TrackFileNames: array[0..6] of string[12];
-  end;
+  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
@@ -100,10 +97,7 @@ end;
 { ADDRESS: ENGLISH 0x00023d81 }
 procedure StartMusicPlayback;
 type
-  TMidiPlaylistNamesView = packed record
-    Prefix: array[0..469] of Byte;
-    TrackFileNames: array[0..6] of string[12];
-  end;
+  TMidiPlaylistNamesView = SCHLUSS.TMidiPlaylistNamesView;
 var
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin

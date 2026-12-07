@@ -24,6 +24,10 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
+  TMidiPlaylistNamesView = packed record
+    Prefix: array[0..469] of Byte;
+    TrackFileNames: array[0..6] of string[12];
+  end;
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
