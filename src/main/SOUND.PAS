@@ -533,7 +533,7 @@ end;
 { ADDRESS: MAIN 0x00140e17 }
 procedure ShortenKind5SabotageCountdown(Location: LongInt);
 var
-  I: Integer;
+  EventIndex: Integer;
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
@@ -544,22 +544,22 @@ begin
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
-  I := 1;
+  EventIndex := 1;
   Found := False;
-  while (I <= SabotageEventSlotCount) and not Found do
-    if PackedMapPositionsEqual(SabotageEvents^[I].Location, CoordValue) and
-      (SabotageEvents^[I].Kind = 5) then
+  while (EventIndex <= SabotageEventSlotCount) and not Found do
+    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, CoordValue) and
+      (SabotageEvents^[EventIndex].Kind = 5) then
       Found := True
     else
-      Inc(I);
+      Inc(EventIndex);
   if Found then
-    SabotageEvents^[I].Delay := 1;
+    SabotageEvents^[EventIndex].Delay := 1;
 end;
 
 { ADDRESS: MAIN 0x00140ec8 }
 function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 var
-  I: Integer;
+  EventIndex: Integer;
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
@@ -570,14 +570,14 @@ begin
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
-  I := 1;
+  EventIndex := 1;
   Found := False;
-  while (I <= SabotageEventSlotCount) and not Found do
+  while (EventIndex <= SabotageEventSlotCount) and not Found do
   begin
-    if PackedMapPositionsEqual(SabotageEvents^[I].Location, CoordValue) and
-      (SabotageEvents^[I].Kind = Kind) then
+    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, CoordValue) and
+      (SabotageEvents^[EventIndex].Kind = Kind) then
       Found := True;
-    Inc(I);
+    Inc(EventIndex);
   end;
   HasSabotageKindAtPosition := Found;
 end;
@@ -585,7 +585,7 @@ end;
 { ADDRESS: MAIN 0x00140f6c }
 procedure AllocateSabotageAndBuildingEventBuffers;
 var
-  I: Integer;
+  EventIndex: Integer;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
@@ -593,10 +593,10 @@ begin
   GetMem(BuildingEvents, SizeOf(TBuildingEventSlots));
   FillChar(SabotageEvents^, SizeOf(TSabotageEventSlots), 0);
   FillChar(BuildingEvents^, SizeOf(TBuildingEventSlots), 0);
-  for I := 1 to SabotageEventSlotCount do
-    PSabotageEventSlots(SabotageEvents)^[I].Used := 0;
-  for I := 1 to BuildingEventSlotCount do
-    PBuildingEventSlots(BuildingEvents)^[I].Used := 0;
+  for EventIndex := 1 to SabotageEventSlotCount do
+    PSabotageEventSlots(SabotageEvents)^[EventIndex].Used := 0;
+  for EventIndex := 1 to BuildingEventSlotCount do
+    PBuildingEventSlots(BuildingEvents)^[EventIndex].Used := 0;
 end;
 
 { ADDRESS: MAIN 0x00140fec }
