@@ -20928,7 +20928,7 @@ type
   PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
   TConstructionMenuRule = GFX.TPlacementTileRuleView;
-  TConstructionMenuRules = array[0..0] of TConstructionMenuRule;
+  TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var CoordinateWords:TPositionWords absolute Position;
 begin
@@ -20958,7 +20958,7 @@ end;""",
 type
  PNode=SCHLUSS.PPlacementNode;
  TCompletedPlacementFootprint=GFX.TFootprintView;
- TCompletedPlacementFootprints=array[0..0]of TCompletedPlacementFootprint;
+ TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
 
@@ -21006,7 +21006,7 @@ type
  TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TBuildingCapacityView=GFX.TPlacementTileRuleView;
- TBuildingCapacityTable=array[0..0]of TBuildingCapacityView;
+ TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
  TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..87]of Byte;Values:DataVal.TByteSet;end;
