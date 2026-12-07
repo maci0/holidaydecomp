@@ -488,37 +488,37 @@ end;
 { ADDRESS: MAIN 0x00101141 }
 procedure LoadMenuText(UnusedReceiver:Pointer);
 var
-  F:Text;
-  S:String[255];
+  DataFile:Text;
+  DataLine:String[255];
   FilePath:String[22] absolute TextFilesDirectory;
   Texts:PMenuTextLines absolute MenuTextTablePointer;
 {$I-}
 begin
-  Assign(F,FilePath+'umenu.txt');
-  Reset(F);
-  ReadLn(F,S);
-  Texts^[0]:=S;
-  ReadLn(F,S);
-  Texts^[1]:=S;
-  ReadLn(F,S);
-  Texts^[2]:=S;
-  ReadLn(F,S);
-  Texts^[3]:=S;
-  ReadLn(F,S);
-  Texts^[4]:=S;
-  ReadLn(F,S);
-  Texts^[5]:=S;
-  ReadLn(F,S);
-  Texts^[6]:=S;
-  ReadLn(F,S);
-  Texts^[7]:=S;
-  ReadLn(F,S);
-  Texts^[8]:=S;
-  ReadLn(F,S);
-  Texts^[9]:=S;
-  ReadLn(F,S);
-  Texts^[10]:=S;
-  Close(F);
+  Assign(DataFile,FilePath+'umenu.txt');
+  Reset(DataFile);
+  ReadLn(DataFile,DataLine);
+  Texts^[0]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[1]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[2]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[3]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[4]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[5]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[6]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[7]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[8]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[9]:=DataLine;
+  ReadLn(DataFile,DataLine);
+  Texts^[10]:=DataLine;
+  Close(DataFile);
 end;
 {$I+}
 
