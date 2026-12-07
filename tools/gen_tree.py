@@ -557,8 +557,8 @@ WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
-Row:Integer;
-Src,Dest:Word;
+DisplayRow:Integer;
+SourceDC,DestinationDC:Word;
 """,
     ('TSabowin', 'Malbuttonpressed'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
@@ -1116,19 +1116,19 @@ Schreibaufunpressedbutton(6,PShortString(MAP.SharedTextPointers.SabotageApplyPtr
 GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[1].Left, Tables.SabotageControlBounds[1].Top,
   Tables.SabotageControlBounds[1].Right -
   Tables.SabotageControlBounds[1].Left, 0, 1, PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^);
-Row := 0;
+DisplayRow := 0;
 for ItemIndex := 0 to 8 do begin
  if ItemIndex = SelectionState.SelectedSabotageItem then
- GFX.DrawBitmapText(Saboimage, 11, Tables.SabotageControlBounds[12].Left, Row * SabotageListRowHeight +
+ GFX.DrawBitmapText(Saboimage, 11, Tables.SabotageControlBounds[12].Left, DisplayRow * SabotageListRowHeight +
    Tables.SabotageControlBounds[12].Top, Tables.SabotageControlBounds[12].Right -
   Tables.SabotageControlBounds[12].Left, 0,
   0, Items^[ItemIndex].Name)
  else
- GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[12].Left, Row * SabotageListRowHeight +
+ GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[12].Left, DisplayRow * SabotageListRowHeight +
    Tables.SabotageControlBounds[12].Top, Tables.SabotageControlBounds[12].Right -
   Tables.SabotageControlBounds[12].Left, 0,
   0, Items^[ItemIndex].Name);
- Inc(Row);
+ Inc(DisplayRow);
 end;
 ErneuerFenster(13);
 GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[13].Left, Tables.SabotageControlBounds[13].Top,
@@ -1159,12 +1159,12 @@ GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
   PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 WindowState.PreviewBitmap := Graphics.TBitmap.Create;
 WindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory + Items^[SelectionState.SelectedSabotageItem].ImageName);
-Src := WindowState.PreviewBitmap.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
+SourceDC := WindowState.PreviewBitmap.Canvas.Handle;
+DestinationDC := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
   Tables.SabotageControlBounds[3].Right - Tables.SabotageControlBounds[3].Left,
   Tables.SabotageControlBounds[3].Bottom -
-  Tables.SabotageControlBounds[3].Top, Src, 0, 0, SRCCOPY);
+  Tables.SabotageControlBounds[3].Top, SourceDC, 0, 0, SRCCOPY);
 WindowState.PreviewBitmap.Free;
 TSabowin(WindowState.Form).Saboimage.Refresh;""",
     ('TSabowin', 'Malbuttonpressed'): r"""DestinationDC := Saboimage.Canvas.Handle;
