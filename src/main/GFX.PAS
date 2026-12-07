@@ -1199,7 +1199,7 @@ begin
     if Kind <> 12 then
     begin
       DATEN.StatusMessageTicks := 20;
-      DrawStatusText(MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
+      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
 
 {$IFDEF ENGLISH}

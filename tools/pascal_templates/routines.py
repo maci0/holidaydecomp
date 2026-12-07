@@ -8548,7 +8548,7 @@ begin
     if Kind <> 12 then
     begin
       DataVal.StatusMessageTicks := 20;
-      DrawStatusText(MAP.PBuildingNameRows(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
+      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
       SOUND.PlaySoundEffect(12);
     end;
