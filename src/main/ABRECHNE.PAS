@@ -1068,7 +1068,6 @@ end;
 procedure RunAccountingPhase(Phase:Word);
 type
   PRegionAccountingState=^TRegionAccountingState;
-  PAccountingNodeA=PAccountingClassZeroNode;PAccountingNodeB=PAccountingCategoryNode;
   PFirstAccountingChildRef=^TFirstAccountingChildRef;PSecondAccountingChildRef=^TSecondAccountingChildRef;
   TAccountingBoardView=packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
@@ -1080,13 +1079,13 @@ type
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     FirstChildReferences:PFirstAccountingChildRef;SecondChildReferences:PSecondAccountingChildRef;Next:PRegionAccountingState;
   end;
-  TFirstAccountingChildRef=packed record Child:PAccountingNodeA;Next:PFirstAccountingChildRef;end;
-  TSecondAccountingChildRef=packed record Child:PAccountingNodeB;Next:PSecondAccountingChildRef;end;
+  TFirstAccountingChildRef=packed record Child:PAccountingClassZeroNode;Next:PFirstAccountingChildRef;end;
+  TSecondAccountingChildRef=packed record Child:PAccountingCategoryNode;Next:PSecondAccountingChildRef;end;
   TAccountingPhaseStorageView=packed record
     Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
     Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
     FirstChildReferenceCursor:PFirstAccountingChildRef;SecondChildReferenceCursor:PSecondAccountingChildRef;
-      FirstChildCursor:PAccountingNodeA;SecondChildCursor:PAccountingNodeB;
+      FirstChildCursor:PAccountingClassZeroNode;SecondChildCursor:PAccountingCategoryNode;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
     I,J,K:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
@@ -1123,7 +1122,8 @@ var
   Init:TAccountingInit absolute DATEN.Data1400;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
   RootState:PRegionAccountingState absolute RegionHeadOffset;
-  RootA:PAccountingNodeA absolute FirstRegionChildHeadOffset;RootB:PAccountingNodeB absolute SecondRegionChildHeadOffset;
+  FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
   Notices:Pointer absolute TimedEventTableStorage;
 begin
@@ -1203,7 +1203,7 @@ begin
       end;
     end;
     12:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1215,7 +1215,7 @@ begin
       end;
     end;
     14:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do ValueRatioScore:=ComputeBaseValueRatioScore(Fee,WeightedTargetPercent);
@@ -1314,7 +1314,7 @@ begin
       end;
     end;
     24:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do if TileOwnerIdMap^[TileX,TileY]=1 then;
@@ -1322,7 +1322,7 @@ begin
       end;
     end;
     26:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1335,7 +1335,7 @@ begin
       end;
     end;
     28:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1353,7 +1353,7 @@ begin
       UBERMENU.RefreshMenu;
     end;
     30:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1453,7 +1453,7 @@ begin
     end;
     40:begin
       for G.I:=1 to 8 do WORLDOBJ.SetActorClassZeroCount(0,Byte(G.I));
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1479,7 +1479,7 @@ begin
       end;
     end;
     54:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1491,7 +1491,7 @@ begin
       end;
     end;
     56:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1721,7 +1721,7 @@ begin
       end;
     end;
     70:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1733,7 +1733,7 @@ begin
       UBERMENU.RefreshMenu;
     end;
     72:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1761,7 +1761,7 @@ begin
 
     end;
     74:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1774,7 +1774,7 @@ begin
       end;
     end;
     76:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1807,7 +1807,7 @@ begin
 
     end;
     80:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1816,7 +1816,7 @@ begin
       end;
     end;
     82:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1832,7 +1832,7 @@ begin
       with PAccountingPlayerStats(ActorStatusPtr)^ do
       begin
         for G.I:=1 to Init.Owners do begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
-        G.FirstChildCursor:=RootA;
+        G.FirstChildCursor:=FirstChildHead;
         while G.FirstChildCursor<>nil do
         begin
           with G.FirstChildCursor^ do
@@ -1841,7 +1841,7 @@ begin
     TileY]]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
           G.FirstChildCursor:=G.FirstChildCursor^.Next;
         end;
-        G.SecondChildCursor:=RootB;
+        G.SecondChildCursor:=SecondChildHead;
         while G.SecondChildCursor<>nil do
         begin
           with G.SecondChildCursor^ do
@@ -1854,7 +1854,7 @@ begin
     end;
     90:begin
       for G.I:=1 to Init.Owners do PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=0;
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
@@ -1929,7 +1929,7 @@ DATEN.ArmTimedEvent
       end;
     end;
     120:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         case G.SecondChildCursor^.Kind of
@@ -1942,7 +1942,7 @@ DATEN.ArmTimedEvent
       end;
     end;
     130:begin
-      G.FirstChildCursor:=RootA;
+      G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
@@ -1953,7 +1953,7 @@ DATEN.ArmTimedEvent
       end;
     end;
     132:begin
-      G.SecondChildCursor:=RootB;
+      G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
