@@ -218,11 +218,6 @@ type
   end;
   PStartWindowTextView = ^TStartWindowTextView;
   PShortString = ^string;
-  TUnusedSelectionInputView = packed record
-    SkippedBeforeUnresolvedByte: array[0..43] of Byte;
-    UnresolvedSelectionByte: Byte;
-  end;
-  TUnusedStartWindowBytes=array[0..13697]of Byte;
   TStartImageView = packed record
     Pad: array[0..0] of Byte;
   end;

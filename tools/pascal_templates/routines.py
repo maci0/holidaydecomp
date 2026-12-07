@@ -6339,7 +6339,6 @@ type
     InfoStripControl, StatusStripControl: TControl;
   end;
   PMainImageStripView = ^TMainImageStripView;
-  TUnusedImageStripString = string;
 begin
   GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.InfoStripControl.Width);
   GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.StatusStripControl.Width);
