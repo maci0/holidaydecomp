@@ -2149,9 +2149,6 @@ type
   { Target-specific bounds view; existing data owns the rectangles. }
   TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;
   PFileMenuBoundsRows = ^TFileMenuBoundsRows;
-  { Common caption bank is allocated and loaded by ENDE. }
-  TFileMenuText = DATEN.TCommonMenuCaptions;
-  PFileMenuText = DATEN.PCommonMenuCaptions;
   TFileMenuControlView = packed record
     SkippedBeforeNameInput: array[0..383] of Byte;
     NameInput: UIBASE.TTextInput;

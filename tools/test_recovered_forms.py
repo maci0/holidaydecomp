@@ -145,8 +145,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("EndMenuBoundsOffset = FileMenuBoundsCount * 8;", types)
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
-        self.assertIn("TFileMenuText = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
-        self.assertIn("PFileMenuText = DATEN.PCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
+        file_menu = (Path(__file__).resolve().parent.parent / "src/main/DATMENU.PAS").read_text()
+        self.assertIn("DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[24]", file_menu)
+        self.assertNotIn("PFileMenuText", file_menu)
         self.assertIn("TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;",
                       gen_tree._MEASURED_TYPES[8])
 
@@ -187,13 +188,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[8]
                         if decl.startswith("procedure " + symbol + "("))
             english, main = variants(body)
-            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,.*?\^\[(\d+)\]", english)
+            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[(\d+)\]", english)
             self.assertEqual([(int(a), int(b)) for a, b in cases], expected)
             self.assertNotIn("^[24]", main)
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[8]
                     if decl.startswith("procedure DrawFileMenuCaptions("))
         english, main = variants(body)
-        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),.*?\^\[(\d+)\]", english)
+        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[(\d+)\]", english)
         self.assertEqual([(int(a), int(b)) for a, b in calls], expected)
         self.assertNotIn("^[24]", main)
 
