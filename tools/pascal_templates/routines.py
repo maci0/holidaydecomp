@@ -31410,7 +31410,7 @@ var
   SeedRegionId: Word;
   BuildingKind: Byte;
   Attempts: Word;
-  Found: Boolean;
+  SiteFound: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
 
 function IsValidActorBuildSite(X, Y: Integer): Boolean;
@@ -31510,12 +31510,12 @@ end;
 begin
   BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
-  Found := False;
+  SiteFound := False;
   SeedX := Coord.X;
   SeedY := Coord.Y;
   SeedRegionId := GetRegionIdAtCell(SeedX, SeedY);
   if SeedRegionId <> 0 then
-    while not Found and (Attempts <= 50) do
+    while not SiteFound and (Attempts <= 50) do
     begin
       CandidateX := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
         TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
@@ -31523,13 +31523,13 @@ begin
         TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
-        Found := True;
+        SiteFound := True;
         Coord.X := CandidateX;
         Coord.Y := CandidateY;
       end;
       Inc(Attempts);
     end;
-  FindActorBuildSiteNearSeed := Found;
+  FindActorBuildSiteNearSeed := SiteFound;
 end;""",
             "shape only: 85 instructions, 4 call(s), absolute address means it is not expressible, pops 3 word(s), near",
         ),

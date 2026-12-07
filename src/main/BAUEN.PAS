@@ -562,7 +562,7 @@ var
   SeedRegionId: Word;
   BuildingKind: Byte;
   Attempts: Word;
-  Found: Boolean;
+  SiteFound: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
 
 { ADDRESS: MAIN 0x00151269 }
@@ -666,12 +666,12 @@ end;
 begin
   BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
-  Found := False;
+  SiteFound := False;
   SeedX := Coord.X;
   SeedY := Coord.Y;
   SeedRegionId := GetRegionIdAtCell(SeedX, SeedY);
   if SeedRegionId <> 0 then
-    while not Found and (Attempts <= 50) do
+    while not SiteFound and (Attempts <= 50) do
     begin
       CandidateX := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
         TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
@@ -679,13 +679,13 @@ begin
         TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
-        Found := True;
+        SiteFound := True;
         Coord.X := CandidateX;
         Coord.Y := CandidateY;
       end;
       Inc(Attempts);
     end;
-  FindActorBuildSiteNearSeed := Found;
+  FindActorBuildSiteNearSeed := SiteFound;
 end;
 {$F+}
 
