@@ -411,9 +411,11 @@ type
     ClassZeroValueTotals: array[0..255] of LongInt;
   end;
   PCompanyChargeActorStats = ^TCompanyChargeActorStats;
+var
+  ActorStats: PCompanyChargeActorStats absolute ActorStatusPtr;
 begin
-  ComputeActorCompanyCharge := PCompanyChargeActorStats(ActorStatusPtr)^.ClassZeroValueTotals[ActorIndex] *
-    PCompanyChargeActorStats(ActorStatusPtr)^.Kinds[ActorIndex]
+  ComputeActorCompanyCharge := ActorStats^.ClassZeroValueTotals[ActorIndex] *
+    ActorStats^.Kinds[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
