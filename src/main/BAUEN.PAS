@@ -1332,7 +1332,7 @@ type
     Coord: TBuildCoordinate;
     Condition: Byte;
     Next: PFirstRegionChildView;
-    RequestedQuantity: LongInt;
+    RequestedCount: LongInt;
     ClassZeroCount: Integer;
     Fee: LongInt;
   end;
@@ -1343,7 +1343,7 @@ type
     Coord: TBuildCoordinate;
     Condition: Byte;
     Next: PSecondRegionChildView;
-    AllocatedQuantity, RequestedQuantity: LongInt;
+    AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
     BuildingPrice: LongInt;
   end;
