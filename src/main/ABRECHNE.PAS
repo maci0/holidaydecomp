@@ -699,7 +699,7 @@ end;
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState:Pointer);
 var
-  Temp:LongInt;
+  TileBalance:LongInt;
   LocalRows:array[0..2]of TAccountingBandRow;
   J:ShortInt;
   Numerator,Denominator:TAccountingBandRow;
@@ -711,9 +711,9 @@ begin
     begin
       if LandTileCount>0 then
       begin
-        Temp:=LongInt(Kind12AndFootprintCount)-LongInt(SecondaryRegionCount);
-        Temp:=50+(Temp*50) div LandTileCount;
-        TileCountBalancePercent:=MaxInt32(MinInt32(Temp,100),0);
+        TileBalance:=LongInt(Kind12AndFootprintCount)-LongInt(SecondaryRegionCount);
+        TileBalance:=50+(TileBalance*50) div LandTileCount;
+        TileCountBalancePercent:=MaxInt32(MinInt32(TileBalance,100),0);
       end
       else TileCountBalancePercent:=50;
       Numerator.Total:=0;
