@@ -1089,11 +1089,9 @@ type
     Image: Pointer;
   end;
   PMainHeadingImageView = ^TMainHeadingImageView;
-  TMainHeadingText = string;
-  PMainHeadingText = ^TMainHeadingText;
 begin
   GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
-    MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(MAP.SharedTextPointers.CommonCaptionsPtr)^);
+    MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 end;
 
 { ADDRESS: MAIN 0x00041e9b }

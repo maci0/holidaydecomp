@@ -6368,11 +6368,9 @@ type
     Image: Pointer;
   end;
   PMainHeadingImageView = ^TMainHeadingImageView;
-  TMainHeadingText = string;
-  PMainHeadingText = ^TMainHeadingText;
 begin
   GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
-    MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(MAP.SharedTextPointers.CommonCaptionsPtr)^);
+    MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 end;""",
             "shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),

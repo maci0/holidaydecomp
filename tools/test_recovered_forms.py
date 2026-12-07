@@ -239,7 +239,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
         self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(MAP.SharedTextPointers.CommonCaptionsPtr)^);", body)
+        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
         self.assertNotIn("PMainHeadingImageView(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
