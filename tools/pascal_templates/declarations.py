@@ -1310,6 +1310,7 @@ type
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
   TSharedMonitorHeader = string[30];
+  PSharedMonitorHeader = ^TSharedMonitorHeader;
   TSharedMonitorPlane = array[0..89] of string;
   PSharedMonitorPlane = ^TSharedMonitorPlane;
   TNewsQueueEntry = packed record

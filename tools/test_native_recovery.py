@@ -6678,8 +6678,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := 335;', body)
         self.assertIn('Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,', body)
-        self.assertIn('TMonitorLabelText = TSharedMonitorHeader;', body)
-        self.assertIn('PMonitorLabelText(MAP.NewsTitleTextPtr)^', body)
+        self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 1;\nend;'))
 
@@ -8024,7 +8024,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for I := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
-                         ['TSharedMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TMonitorHeader'])
+                         ['TSharedMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TSharedMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)

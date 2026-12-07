@@ -16,6 +16,7 @@ type
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
   TSharedMonitorHeader = string[30];
+  PSharedMonitorHeader = ^TSharedMonitorHeader;
   TSharedMonitorPlane = array[0..89] of string;
   PSharedMonitorPlane = ^TSharedMonitorPlane;
   TNewsQueueEntry = packed record
@@ -583,8 +584,6 @@ type
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;
-  TMonitorLabelText = TSharedMonitorHeader;
-  PMonitorLabelText = ^TMonitorLabelText;
 var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
@@ -641,7 +640,7 @@ DATEN.ActivateModeButton
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
-      0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
+      0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
@@ -923,8 +922,6 @@ procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;
-  TMonitorLabelText = TSharedMonitorHeader;
-  PMonitorLabelText = ^TMonitorLabelText;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
@@ -942,7 +939,7 @@ begin
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
-    0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
+    0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
@@ -1065,8 +1062,6 @@ procedure LoadNewsMonitorResources;
 type
   PShortString = ^string;
   PLongIntValue = ^LongInt;
-  TMonitorHeader = TSharedMonitorHeader;
-  PMonitorHeader = ^TMonitorHeader;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
@@ -1081,11 +1076,11 @@ var
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
   for I := 0 to 2 do GetMem(Templates[I], SizeOf(TSharedMonitorPlane));
-  GetMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
+  GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
-  PMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
+  PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
   for I := 0 to 89 do
     for J := 0 to 2 do
     begin
@@ -1150,8 +1145,6 @@ end;
 
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
-type
-  TMonitorHeader = TSharedMonitorHeader;
 var
   I: Word;
 begin
@@ -1159,7 +1152,7 @@ begin
     FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TSharedMonitorPlane));
   FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
-  FreeMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
+  FreeMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
   TObject(MAP.NewsTitleBackgroundBitmap).Free;
   TObject(MAP.NewsButtonStripBitmap).Free;
