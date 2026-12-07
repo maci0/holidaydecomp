@@ -24173,7 +24173,7 @@ begin
       OriginY := 19 - OriginY;
     end;
   end;
-  case MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind of
+  case Slots^[SpriteOrActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
@@ -24187,9 +24187,9 @@ begin
       DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
-  Draw.ClipX := Integer(MAP.PActorStates(Slots)^[SpriteOrActorIndex].ScreenLeft);
-  Draw.ClipY := Integer(MAP.PActorStates(Slots)^[SpriteOrActorIndex].ScreenTop);
-  if MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <> 1 then
+  Draw.ClipX := Integer(Slots^[SpriteOrActorIndex].ScreenLeft);
+  Draw.ClipY := Integer(Slots^[SpriteOrActorIndex].ScreenTop);
+  if Slots^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
       0: begin
@@ -24279,7 +24279,7 @@ begin
       Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
-      if MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <> 59 then
+      if Slots^[SpriteOrActorIndex].Kind <> 59 then
         for OcclusionIndex := 0 to 2 do
         begin
           SampleX := Tiles.Offsets[DataVal.MapFacing, OcclusionIndex].TileX + TileX;
@@ -24386,8 +24386,8 @@ begin
               Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
-              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind >= 17)
-                  and (MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <= 22)
+              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((Slots^[SpriteOrActorIndex].Kind >= 17)
+                  and (Slots^[SpriteOrActorIndex].Kind <= 22)
                   and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
