@@ -2414,6 +2414,7 @@ type
   TRiverPositionTable = array[0..39, 0..5] of Word;
   PRiverPositionTable = ^TRiverPositionTable;
   TGroundNumberWords = array[0..94, 0..1] of Word;
+  PGroundNumberWords = ^TGroundNumberWords;
   TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;
@@ -3152,7 +3153,7 @@ var
   ShutdownObjects: array[0..8] of TObject;
   GraphicResourceStorage: array[0..9] of Byte;
   GraphicResources: TGraphicResourceStateView absolute GraphicResourceStorage;
-  GroundNumberTablePtr: Pointer;
+  GroundNumberTablePtr: PGroundNumberWords;
   TerrainPositionPointerStorage: array[0..7] of Byte;
   TerrainPositionTables: TTerrainPositionPointers absolute TerrainPositionPointerStorage;
   TileRenderDefinitionsPtr: Pointer;
