@@ -5496,7 +5496,7 @@ const
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);
   InfoBoxRowVisibilityBytes = SizeOf(TInfoBoxRowMaskTable);
   InfoBoxTextRowBytes = SizeOf(TInfoBoxTextRowLayouts);
-  InfoBoxDimensionBytes = 2;
+  InfoBoxDimensionBytes = SizeOf(Integer);
   InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);
   InfoBoxTextAlignmentBytes = SizeOf(TInfoBoxTextAlignments);
   InfoBoxTerrainLabelBytes = SizeOf(TInfoBoxTerrainLabels);
