@@ -31176,51 +31176,51 @@ end;""",
             r"""function SelectActorBuildingChoice(Actor: Byte): Boolean;
 var
   CategoryIndex: ShortInt;
-  Done, Found: Boolean;
+  ChoiceSelected, CandidateFound: Boolean;
   Attempts: Integer;
 begin
   CategoryIndex := PActorByteTable(AIChosenCategoryTablePtr)^[Actor];
-  Done := False;
+  ChoiceSelected := False;
   case CategoryIndex of
     0:
       begin
-        Found := False;
+        CandidateFound := False;
         Attempts := 1;
-        while (not Found) and (Attempts <= 100) do
+        while (not CandidateFound) and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
             @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
-          Found := True;
-          Done := True;
+          CandidateFound := True;
+          ChoiceSelected := True;
           Inc(Attempts);
         end;
       end;
     10:
       begin
-        Found := False;
+        CandidateFound := False;
         Attempts := 1;
-        while (not Found) and (Attempts <= 100) do
+        while (not CandidateFound) and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
             @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
-          Found := True;
-          Done := True;
+          CandidateFound := True;
+          ChoiceSelected := True;
           Inc(Attempts);
         end;
       end;
     4, 5, 6, 7, 8, 9:
       begin
-        Found := False;
+        CandidateFound := False;
         Attempts := 1;
-        while (not Found) and (Attempts <= 100) do
+        while (not CandidateFound) and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
             @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
-          Found := True;
-          Done := True;
+          CandidateFound := True;
+          ChoiceSelected := True;
           Inc(Attempts);
         end;
       end;
@@ -31229,10 +31229,10 @@ begin
         PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
           @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
           Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
-        Done := True;
+        ChoiceSelected := True;
       end;
   end;
-  SelectActorBuildingChoice := Done;
+  SelectActorBuildingChoice := ChoiceSelected;
 end;""",
             "shape only: 147 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s), near",
         ),
