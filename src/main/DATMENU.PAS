@@ -912,7 +912,7 @@ end;
 { ADDRESS: MAIN 0x00080d0f }
 function IsValidSaveFileBaseName(Src: string): Boolean;
 var
-  I: Integer;
+  CharacterIndex: Integer;
 begin
   IsValidSaveFileBaseName := True;
   if Length(Src) < 1 then
@@ -923,11 +923,11 @@ begin
                 ((Src[1] >= 'A') and (Src[1] <= 'Z')))) then
     IsValidSaveFileBaseName := False
   else
-    for I := 2 to Length(Src) do
-      if not ((((Src[I] >= 'a') and (Src[I] <= 'z')) or
-               ((Src[I] >= 'A') and (Src[I] <= 'Z')) or
-               ((Src[I] >= '0') and (Src[I] <= '9')) or
-               (Src[I] = '_'))) then
+    for CharacterIndex := 2 to Length(Src) do
+      if not ((((Src[CharacterIndex] >= 'a') and (Src[CharacterIndex] <= 'z')) or
+               ((Src[CharacterIndex] >= 'A') and (Src[CharacterIndex] <= 'Z')) or
+               ((Src[CharacterIndex] >= '0') and (Src[CharacterIndex] <= '9')) or
+               (Src[CharacterIndex] = '_'))) then
         IsValidSaveFileBaseName := False;
 end;
 {$F+}
