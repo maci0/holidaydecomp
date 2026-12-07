@@ -1002,12 +1002,10 @@ end;
 
 { ADDRESS: MAIN 0x000e1f3f }
 procedure DrawFinanceHeading;
-type
-  TFinanceMessageSlots = array[0..14] of String;
-  PFinanceMessageSlots = ^TFinanceMessageSlots;
 begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
-  DrawFinanceText(7, 3, PFinanceMessageSlots(MAP.SharedTextPointers.CommonCaptionsPtr)^[14], PFinanceItemTableView(@Window)^);
+  DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
+    PFinanceItemTableView(@Window)^);
   TImage(PFinanceImageView(@Window)^.Image).Refresh;
 end;
 
