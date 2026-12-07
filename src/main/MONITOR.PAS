@@ -1393,87 +1393,87 @@ procedure LoadSavedGame(FileName: string);
 type
   PMonitorStateFile = ^TMainWindowStateView;
 var
-  F: file;
+  StateFile: file;
   Header: array[0..255] of Byte;
 begin
-  Assign(F, FileName);
-  Reset(F, 1);
-  BlockRead(F, Header, 6);
-  STATEIO.ReadCoreGameState(F);
-  SCHLUSS.ReadRegionState(F);
+  Assign(StateFile, FileName);
+  Reset(StateFile, 1);
+  BlockRead(StateFile, Header, 6);
+  STATEIO.ReadCoreGameState(StateFile);
+  SCHLUSS.ReadRegionState(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.ReadEconomyAndWindowStates
 {$ELSE}
 DATEN.ReadEconomyAndWindowStates
 {$ENDIF}
-(F);
-  ABRECHNE.ReadAccountingStateFromFile(F);
-  ANIM.ReadAnimationState(F);
-  AUKTION.ReadAuctionState(F);
-  BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+(StateFile);
+  ABRECHNE.ReadAccountingStateFromFile(StateFile);
+  ANIM.ReadAnimationState(StateFile);
+  AUKTION.ReadAuctionState(StateFile);
+  BAUMENU.ReadBuildMenuState(StateFile, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 
 {$IFDEF ENGLISH}
 MAPTOOLS.ReadStateHook
 {$ELSE}
 SABOTAGE.ReadStateHook
 {$ENDIF}
-(F);
+(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.ReadModeButtonStates
 {$ELSE}
 DATEN.ReadModeButtonStates
 {$ENDIF}
-(F);
-  BAUEN.ReadBuildState(F);
-  DARSTELL.ReadRenderState(F);
-  DATMENU.ReadStateHook(F);
+(StateFile);
+  BAUEN.ReadBuildState(StateFile);
+  DARSTELL.ReadRenderState(StateFile);
+  DATMENU.ReadStateHook(StateFile);
 
 {$IFDEF ENGLISH}
 TIMEEVNT.ReadTimedEventsState
 {$ELSE}
 DATEN.ReadTimedEventsState
 {$ENDIF}
-(F);
-  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-  GFX.ReadGameCalendar(F);
-  BAUMENU.ReadCursorState(F);
+(StateFile);
+  GELDMENU.ReadFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GFX.ReadGameCalendar(StateFile);
+  BAUMENU.ReadCursorState(StateFile);
 
 {$IFDEF ENGLISH}
 MIDIPLAY.ReadStateHook
 {$ELSE}
 BAUMENU.ReadStateHook
 {$ENDIF}
-(F);
-  MONITOR.ReadNewsMonitorState(F);
+(StateFile);
+  MONITOR.ReadNewsMonitorState(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.ReadStateHook
 {$ELSE}
 BACKGROU.ReadStateHook
 {$ENDIF}
-(F);
-  SCHIRM.ReadMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+(StateFile);
+  SCHIRM.ReadMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.ReadStateHook
 {$ELSE}
 SOUND.ReadStateHook
 {$ENDIF}
-(F);
-  WORLDOBJ.ReadFinanceAndStatisticsState(@F);
-  UBERMENU.ReadConstructionDragState(F);
+(StateFile);
+  WORLDOBJ.ReadFinanceAndStatisticsState(@StateFile);
+  UBERMENU.ReadConstructionDragState(StateFile);
 
 {$IFDEF ENGLISH}
 COMMONTX.ReadStateHook
 {$ELSE}
 ENDE.ReadStateHook
 {$ENDIF}
-(F);
-  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
-  SOUND.ReadSoundEventState(F);
-  Close(F);
+(StateFile);
+  UEMAP2.ReadOverviewWindowState(StateFile, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
+  SOUND.ReadSoundEventState(StateFile);
+  Close(StateFile);
 end;
 {$I+}
 
@@ -1483,89 +1483,89 @@ procedure SaveGameToFile(FileName: string);
 type
   PMonitorStateFile = ^TMainWindowStateView;
 var
-  F: file;
+  StateFile: file;
 begin
-  Assign(F, FileName);
-  Rewrite(F, 1);
-  BlockWrite(F, DATEN.GameSaveVersionBytes, 6);
-  STATEIO.WriteCoreGameState(F);
-  SCHLUSS.WriteRegionState(F);
+  Assign(StateFile, FileName);
+  Rewrite(StateFile, 1);
+  BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
+  STATEIO.WriteCoreGameState(StateFile);
+  SCHLUSS.WriteRegionState(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.WriteEconomyAndWindowStates
 {$ELSE}
 DATEN.WriteEconomyAndWindowStates
 {$ENDIF}
-(F);
-  ABRECHNE.WriteAccountingStateToFile(F);
-  ANIM.WriteAnimationState(F);
-  AUKTION.WriteAuctionState(F);
-  BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+(StateFile);
+  ABRECHNE.WriteAccountingStateToFile(StateFile);
+  ANIM.WriteAnimationState(StateFile);
+  AUKTION.WriteAuctionState(StateFile);
+  BAUMENU.WriteBuildMenuState(StateFile, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 
 {$IFDEF ENGLISH}
 MAPTOOLS.WriteStateHook
 {$ELSE}
 SABOTAGE.WriteStateHook
 {$ENDIF}
-(F);
+(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.WriteModeButtonStates
 {$ELSE}
 DATEN.WriteModeButtonStates
 {$ENDIF}
-(F);
-  BAUEN.WriteBuildState(F);
-  DARSTELL.WriteRenderState(F);
-  DATMENU.WriteStateHook(F);
-  Close(F);
-  Reset(F, 1);
-  Seek(F, FileSize(F));
+(StateFile);
+  BAUEN.WriteBuildState(StateFile);
+  DARSTELL.WriteRenderState(StateFile);
+  DATMENU.WriteStateHook(StateFile);
+  Close(StateFile);
+  Reset(StateFile, 1);
+  Seek(StateFile, FileSize(StateFile));
 
 {$IFDEF ENGLISH}
 TIMEEVNT.WriteTimedEventsState
 {$ELSE}
 DATEN.WriteTimedEventsState
 {$ENDIF}
-(F);
-  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-  GFX.WriteGameCalendar(F);
-  BAUMENU.WriteCursorState(F);
+(StateFile);
+  GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GFX.WriteGameCalendar(StateFile);
+  BAUMENU.WriteCursorState(StateFile);
 
 {$IFDEF ENGLISH}
 MIDIPLAY.WriteStateHook
 {$ELSE}
 BAUMENU.WriteStateHook
 {$ENDIF}
-(F);
-  MONITOR.WriteNewsMonitorState(F);
+(StateFile);
+  MONITOR.WriteNewsMonitorState(StateFile);
 
 {$IFDEF ENGLISH}
 SESSION.WriteStateHook
 {$ELSE}
 BACKGROU.WriteStateHook
 {$ENDIF}
-(F);
-  SCHIRM.WriteMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+(StateFile);
+  SCHIRM.WriteMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.WriteStateHook
 {$ELSE}
 SOUND.WriteStateHook
 {$ENDIF}
-(F);
-  WORLDOBJ.WriteFinanceAndStatisticsState(@F);
-  UBERMENU.WriteConstructionDragState(F);
+(StateFile);
+  WORLDOBJ.WriteFinanceAndStatisticsState(@StateFile);
+  UBERMENU.WriteConstructionDragState(StateFile);
 
 {$IFDEF ENGLISH}
 COMMONTX.WriteStateHook
 {$ELSE}
 ENDE.WriteStateHook
 {$ENDIF}
-(F);
-  UEMAP2.WriteOverviewWindowState(F, POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  SOUND.WriteSoundEventState(F);
-  Close(F);
+(StateFile);
+  UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  SOUND.WriteSoundEventState(StateFile);
+  Close(StateFile);
 end;
 {$I+}
 
@@ -1579,16 +1579,16 @@ type
     BeforeMap, AfterMap: TMonitorMapHeader;
   end;
 var
-  F: file;
+  StateFile: file;
   { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
   Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;
 begin
-  Assign(F, FileName);
-  Rewrite(F, 1);
-  BlockWrite(F, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
-  STATEIO.WriteTerrainSnapshot(F);
-  BlockWrite(F, Headers.AfterMap, SizeOf(TMonitorMapHeader));
-  Close(F);
+  Assign(StateFile, FileName);
+  Rewrite(StateFile, 1);
+  BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
+  STATEIO.WriteTerrainSnapshot(StateFile);
+  BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));
+  Close(StateFile);
 end;
 {$I+}
 

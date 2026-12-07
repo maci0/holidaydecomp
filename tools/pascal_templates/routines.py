@@ -13284,39 +13284,39 @@ end;""",
 type
   PMonitorStateFile = ^TMainWindowStateView;
 var
-  F: file;
+  StateFile: file;
   Header: array[0..255] of Byte;
 begin
-  Assign(F, FileName);
-  Reset(F, 1);
-  BlockRead(F, Header, 6);
-  STATEIO.ReadCoreGameState(F);
-  SCHLUSS.ReadRegionState(F);
-  DATEN.ReadEconomyAndWindowStates(F);
-  ABRECHNE.ReadAccountingStateFromFile(F);
-  ANIM.ReadAnimationState(F);
-  AUKTION.ReadAuctionState(F);
-  BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
-  SABOTAGE.ReadStateHook(F);
-  DATEN.ReadModeButtonStates(F);
-  BAUEN.ReadBuildState(F);
-  DARSTELL.ReadRenderState(F);
-  DATMENU.ReadStateHook(F);
-  DATEN.ReadTimedEventsState(F);
-  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-  GFX.ReadGameCalendar(F);
-  BAUMENU.ReadCursorState(F);
-  BAUMENU.ReadStateHook(F);
-  MONITOR.ReadNewsMonitorState(F);
-  BACKGROU.ReadStateHook(F);
-  SCHIRM.ReadMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
-  SOUND.ReadStateHook(F);
-  WORLDOBJ.ReadFinanceAndStatisticsState(@F);
-  UBERMENU.ReadConstructionDragState(F);
-  ENDE.ReadStateHook(F);
-  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
-  SOUND.ReadSoundEventState(F);
-  Close(F);
+  Assign(StateFile, FileName);
+  Reset(StateFile, 1);
+  BlockRead(StateFile, Header, 6);
+  STATEIO.ReadCoreGameState(StateFile);
+  SCHLUSS.ReadRegionState(StateFile);
+  DATEN.ReadEconomyAndWindowStates(StateFile);
+  ABRECHNE.ReadAccountingStateFromFile(StateFile);
+  ANIM.ReadAnimationState(StateFile);
+  AUKTION.ReadAuctionState(StateFile);
+  BAUMENU.ReadBuildMenuState(StateFile, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  SABOTAGE.ReadStateHook(StateFile);
+  DATEN.ReadModeButtonStates(StateFile);
+  BAUEN.ReadBuildState(StateFile);
+  DARSTELL.ReadRenderState(StateFile);
+  DATMENU.ReadStateHook(StateFile);
+  DATEN.ReadTimedEventsState(StateFile);
+  GELDMENU.ReadFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GFX.ReadGameCalendar(StateFile);
+  BAUMENU.ReadCursorState(StateFile);
+  BAUMENU.ReadStateHook(StateFile);
+  MONITOR.ReadNewsMonitorState(StateFile);
+  BACKGROU.ReadStateHook(StateFile);
+  SCHIRM.ReadMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SOUND.ReadStateHook(StateFile);
+  WORLDOBJ.ReadFinanceAndStatisticsState(@StateFile);
+  UBERMENU.ReadConstructionDragState(StateFile);
+  ENDE.ReadStateHook(StateFile);
+  UEMAP2.ReadOverviewWindowState(StateFile, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
+  SOUND.ReadSoundEventState(StateFile);
+  Close(StateFile);
 end;
 {$I+}""",
             "shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -13328,41 +13328,41 @@ end;
 type
   PMonitorStateFile = ^TMainWindowStateView;
 var
-  F: file;
+  StateFile: file;
 begin
-  Assign(F, FileName);
-  Rewrite(F, 1);
-  BlockWrite(F, DataVal.GameSaveVersionBytes, 6);
-  STATEIO.WriteCoreGameState(F);
-  SCHLUSS.WriteRegionState(F);
-  DATEN.WriteEconomyAndWindowStates(F);
-  ABRECHNE.WriteAccountingStateToFile(F);
-  ANIM.WriteAnimationState(F);
-  AUKTION.WriteAuctionState(F);
-  BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
-  SABOTAGE.WriteStateHook(F);
-  DATEN.WriteModeButtonStates(F);
-  BAUEN.WriteBuildState(F);
-  DARSTELL.WriteRenderState(F);
-  DATMENU.WriteStateHook(F);
-  Close(F);
-  Reset(F, 1);
-  Seek(F, FileSize(F));
-  DATEN.WriteTimedEventsState(F);
-  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-  GFX.WriteGameCalendar(F);
-  BAUMENU.WriteCursorState(F);
-  BAUMENU.WriteStateHook(F);
-  MONITOR.WriteNewsMonitorState(F);
-  BACKGROU.WriteStateHook(F);
-  SCHIRM.WriteMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
-  SOUND.WriteStateHook(F);
-  WORLDOBJ.WriteFinanceAndStatisticsState(@F);
-  UBERMENU.WriteConstructionDragState(F);
-  ENDE.WriteStateHook(F);
-  UEMAP2.WriteOverviewWindowState(F, POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  SOUND.WriteSoundEventState(F);
-  Close(F);
+  Assign(StateFile, FileName);
+  Rewrite(StateFile, 1);
+  BlockWrite(StateFile, DataVal.GameSaveVersionBytes, 6);
+  STATEIO.WriteCoreGameState(StateFile);
+  SCHLUSS.WriteRegionState(StateFile);
+  DATEN.WriteEconomyAndWindowStates(StateFile);
+  ABRECHNE.WriteAccountingStateToFile(StateFile);
+  ANIM.WriteAnimationState(StateFile);
+  AUKTION.WriteAuctionState(StateFile);
+  BAUMENU.WriteBuildMenuState(StateFile, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  SABOTAGE.WriteStateHook(StateFile);
+  DATEN.WriteModeButtonStates(StateFile);
+  BAUEN.WriteBuildState(StateFile);
+  DARSTELL.WriteRenderState(StateFile);
+  DATMENU.WriteStateHook(StateFile);
+  Close(StateFile);
+  Reset(StateFile, 1);
+  Seek(StateFile, FileSize(StateFile));
+  DATEN.WriteTimedEventsState(StateFile);
+  GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GFX.WriteGameCalendar(StateFile);
+  BAUMENU.WriteCursorState(StateFile);
+  BAUMENU.WriteStateHook(StateFile);
+  MONITOR.WriteNewsMonitorState(StateFile);
+  BACKGROU.WriteStateHook(StateFile);
+  SCHIRM.WriteMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SOUND.WriteStateHook(StateFile);
+  WORLDOBJ.WriteFinanceAndStatisticsState(@StateFile);
+  UBERMENU.WriteConstructionDragState(StateFile);
+  ENDE.WriteStateHook(StateFile);
+  UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  SOUND.WriteSoundEventState(StateFile);
+  Close(StateFile);
 end;
 {$I+}""",
             "shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -13378,16 +13378,16 @@ type
     BeforeMap, AfterMap: TMonitorMapHeader;
   end;
 var
-  F: file;
+  StateFile: file;
   { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
   Headers: TMonitorMapHeaders absolute DataVal.Data2E00;
 begin
-  Assign(F, FileName);
-  Rewrite(F, 1);
-  BlockWrite(F, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
-  STATEIO.WriteTerrainSnapshot(F);
-  BlockWrite(F, Headers.AfterMap, SizeOf(TMonitorMapHeader));
-  Close(F);
+  Assign(StateFile, FileName);
+  Rewrite(StateFile, 1);
+  BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
+  STATEIO.WriteTerrainSnapshot(StateFile);
+  BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));
+  Close(StateFile);
 end;
 {$I+}""",
             "shape only: 57 instructions, 6 call(s), pops 2 word(s)",
