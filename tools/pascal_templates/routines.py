@@ -22351,16 +22351,16 @@ end;""",
   KindSpecificState: Word; KindSpecificValue: LongInt;
   KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
 begin
-  PActorStates(Slots)^[ActorIndex].TileX := TileX;
-  PActorStates(Slots)^[ActorIndex].TileY := TileY;
-  PActorStates(Slots)^[ActorIndex].PixelOffsetX := PixelOffsetX;
-  PActorStates(Slots)^[ActorIndex].PixelOffsetY := PixelOffsetY;
-  PActorStates(Slots)^[ActorIndex].KindSpecificSelector := KindSpecificSelector;
-  PActorStates(Slots)^[ActorIndex].SpriteIndex := SpriteIndex;
-  PActorStates(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := UnresolvedByteBeforeOcclusion;
-  PActorStates(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := SkipOcclusionAndTileCleanup;
-  PActorStates(Slots)^[ActorIndex].Visible := Visible;
-  PActorStates(Slots)^[ActorIndex].Kind := ActorKind;
+  Slots^[ActorIndex].TileX := TileX;
+  Slots^[ActorIndex].TileY := TileY;
+  Slots^[ActorIndex].PixelOffsetX := PixelOffsetX;
+  Slots^[ActorIndex].PixelOffsetY := PixelOffsetY;
+  Slots^[ActorIndex].KindSpecificSelector := KindSpecificSelector;
+  Slots^[ActorIndex].SpriteIndex := SpriteIndex;
+  Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := UnresolvedByteBeforeOcclusion;
+  Slots^[ActorIndex].SkipOcclusionAndTileCleanup := SkipOcclusionAndTileCleanup;
+  Slots^[ActorIndex].Visible := Visible;
+  Slots^[ActorIndex].Kind := ActorKind;
   PActorStates(Slots)^[ActorIndex].KindSpecificState := KindSpecificState;
   PActorStates(Slots)^[ActorIndex].KindSpecificValue := KindSpecificValue;
   PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord := KindSpecificFirstWord;
@@ -25448,10 +25448,10 @@ begin
   begin
     Slots^[Index].TileX := 0;
     Slots^[Index].TileY := 0;
-    MAP.PActorStates(Slots)^[Index].PixelOffsetX := 0;
-    MAP.PActorStates(Slots)^[Index].PixelOffsetY := 0;
-    MAP.PActorStates(Slots)^[Index].KindSpecificSelector := 0;
-    MAP.PActorStates(Slots)^[Index].SpriteIndex := 0;
+    Slots^[Index].PixelOffsetX := 0;
+    Slots^[Index].PixelOffsetY := 0;
+    Slots^[Index].KindSpecificSelector := 0;
+    Slots^[Index].SpriteIndex := 0;
     Slots^[Index].ScreenLeft := 0;
     Slots^[Index].ScreenTop := 0;
     Slots^[Index].ScreenWidth := 0;

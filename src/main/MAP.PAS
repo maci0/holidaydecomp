@@ -34,8 +34,7 @@ type
   TActorTiles = array[0..1600] of TActorTileStateView;
   PActorTiles = ^TActorTiles;
   TObjectSlotView = packed record
-    TileX, TileY: Word;
-    Prefix04: array[0..7] of Byte;
+    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
     ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible: Byte;
     Kind, LayerValue: Byte;
