@@ -832,9 +832,9 @@ var
   StatusMessagesPtr: Pointer;
   SharedTextPointerStorage: array[0..19] of Byte;
   SharedTextPointers: TSharedTextPointerView absolute SharedTextPointerStorage;
-  BuildingCategoryNamesPtr: Pointer;
-  BuildingShortNamesPtr: Pointer;
-  BuildingLongNamesPtr: Pointer;
+  BuildingCategoryNamesPtr: PBuildingCategoryNameRows;
+  BuildingShortNamesPtr: PBuildingNameRows;
+  BuildingLongNamesPtr: PBuildingNameRows;
   BuildingPricesPtr: Pointer;
   BuildingAttributesPtr: Pointer;
   { ADDRESS: MAIN 0x00227376 }
