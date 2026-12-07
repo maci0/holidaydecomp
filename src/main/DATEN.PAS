@@ -1490,11 +1490,12 @@ type
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
 var
-  I: ShortInt;
+  WindowIndex: ShortInt;
 begin
-  for I := 0 to 16 do
-    if (I <> 11) and (I <> 10) then
-      PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
+  for WindowIndex := 0 to 16 do
+    if (WindowIndex <> 11) and (WindowIndex <> 10) then
+      PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled :=
+        Boolean(MAP.WindowUiState.EnabledStates[WindowIndex]);
 end;
 
 { ADDRESS: MAIN 0x00022a0c }
@@ -1505,13 +1506,13 @@ type
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
 var
-  I: ShortInt;
+  WindowIndex: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(MAP.EndingFormPtr).Visible then
-    for I := 0 to 16 do
-      if (I <> 11) and (I <> 10) then
-        PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
+    for WindowIndex := 0 to 16 do
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x00022a5a }
@@ -1522,16 +1523,16 @@ type
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
 var
-  I: ShortInt;
+  WindowIndex: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;
-    for I := 0 to 16 do
-      if (I <> 11) and (I <> 10) then
-        PSessionControlTable(@MAP.WindowUiState.References)^[I].BringToFront;
+    for WindowIndex := 0 to 16 do
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
   end;
 end;
