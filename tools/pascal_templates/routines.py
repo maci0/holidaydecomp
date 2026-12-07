@@ -1717,8 +1717,7 @@ type
 
   PAccountingFootprintViews=GFX.PFootprintViews;
   TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
-  TAccountingTimedEventView=packed record StartThreshold:LongInt;Pad4:array[0..47]of Byte;end;
-  TAccountingTimedEvents=array[0..18]of TAccountingTimedEventView;PAccountingTimedEvents=^TAccountingTimedEvents;
+  TAccountingTimedEvents=array[0..18]of MAP.TTimedEventRow;PAccountingTimedEvents=^TAccountingTimedEvents;
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
