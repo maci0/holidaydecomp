@@ -570,15 +570,12 @@ end;
 
 { ADDRESS: MAIN 0x000310a9 }
 procedure DrawBuildingPreviewBackground;
-type
-  { The terrain placement rule also selects the preview background. }
-  TBuildPreviewBackgroundRules = GFX.TAllocatedPlacementRuleTable;
-  PBuildPreviewBackgroundRules = ^TBuildPreviewBackgroundRules;
 var
   Src, Dest: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
-  Bank: PBuildPreviewBackgroundRules absolute MAP.BuildingAttributesPtr;
+  Bank: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
+  { The terrain placement rule also selects the preview background. }
   if Bank^[Selected].TerrainPlacementRule = 0 then
     Src := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
