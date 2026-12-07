@@ -4671,7 +4671,7 @@ type
   TBuildMenuGameDirectoryPath = string[144];
 var
   Mode: Byte;
-  I, J: Integer;
+  EntryIndex, VariantIndex: Integer;
   Caption, Hit, Field: ShortInt;
   F: Text;
   Line: string;
@@ -4682,10 +4682,10 @@ begin
   Assign(F, TextPath + 'Baumenu.txt');
   Reset(F);
   if not Eof(F) then ReadLn(F, Line) else Halt(0);
-  for I := 9 to 20 do
+  for EntryIndex := 9 to 20 do
   begin
     if not Eof(F) then ReadLn(F, Line) else Halt(0);
-    Obj.ModeCaptions^[I] := Line;
+    Obj.ModeCaptions^[EntryIndex] := Line;
   end;
   if not Eof(F) then ReadLn(F, Line) else Halt(0);
   for Caption := 0 to 9 do
@@ -4700,23 +4700,23 @@ begin
   begin
     if not Eof(F) then ReadLn(F, Line) else Halt(0);
     Obj.ChoiceCounts^[Mode] := 0;
-    for I := 0 to 19 do
+    for EntryIndex := 0 to 19 do
     begin
-      for J := 0 to 3 do
-        Read(F, Obj.ChoiceVariants^[Mode, I, J]);
-      if Obj.ChoiceVariants^[Mode, I, 0] <> -1 then
+      for VariantIndex := 0 to 3 do
+        Read(F, Obj.ChoiceVariants^[Mode, EntryIndex, VariantIndex]);
+      if Obj.ChoiceVariants^[Mode, EntryIndex, 0] <> -1 then
         Inc(Obj.ChoiceCounts^[Mode]);
       ReadLn(F);
     end;
   end;
   if not Eof(F) then ReadLn(F, Line) else Halt(0);
-  for I := 1 to 2 do
+  for EntryIndex := 1 to 2 do
     for Hit := 0 to 31 do
     begin
       if not Eof(F) then ReadLn(F, Line) else Halt(0);
       for Field := 0 to 3 do
       begin
-        Obj.ControlBounds^[I, Hit].Coordinates[Field] := StrToInt(Copy(Line, 1, 5));
+        Obj.ControlBounds^[EntryIndex, Hit].Coordinates[Field] := StrToInt(Copy(Line, 1, 5));
         Delete(Line, 1, 5);
       end;
     end;
