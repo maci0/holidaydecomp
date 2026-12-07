@@ -793,7 +793,7 @@ var
   TileX, TileY: Integer;
   Done: Boolean;
   Spare: Byte;
-  Code: Word;
+  LevelingResult: Word;
   RowCount, ColCount, Cols, Rows: Integer;
   LevelingState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
@@ -833,7 +833,7 @@ begin
     FootprintOrigin := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
     Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
-    Code := 0;
+    LevelingResult := 0;
     ColCount := 1;
     Cols := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
     TileX := Random(Cols);
@@ -850,12 +850,12 @@ begin
           LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY +
             FootprintOrigin.Y - 1];
           Done := True;
-          Code := 1;
+          LevelingResult := 1;
         end
         else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
           GFX.MinInt32(10, LevelingState.TargetHeights[Actor]) then
         begin
-          Code := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
+          LevelingResult := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
             GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
           Done := True;
         end;
@@ -865,7 +865,7 @@ begin
       Inc(ColCount);
       TileX := (TileX + 17) mod Cols;
     end;
-    if (not Done) or (Code <> 0) then
+    if (not Done) or (LevelingResult <> 0) then
     begin
       StepActorFootprintLeveling := True;
       LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
