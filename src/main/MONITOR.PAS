@@ -1665,21 +1665,21 @@ type
     Rows: PGroupPositionRows;
   end;
 var
-  I: Integer;
-  J: Integer;
+  RowIndex: Integer;
+  FieldIndex: Integer;
   F: Text;
   S: string;
   Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(F);
-  for I := 0 to 140 do
+  for RowIndex := 0 to 140 do
   begin
     if not Eof(F) then
       ReadLn(F, S);
-    for J := 0 to 5 do
+    for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
@@ -1694,21 +1694,21 @@ type
   TGroundNumberRows = MAP.TGroundNumberWords;
   PGroundNumberRows = ^TGroundNumberRows;
 var
-  I: Integer;
-  J: ShortInt;
+  RowIndex: Integer;
+  FieldIndex: ShortInt;
   F: Text;
   S: string;
   Rows: PGroundNumberRows absolute MAP.GroundNumberTablePtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(F);
-  for I := 0 to 94 do
+  for RowIndex := 0 to 94 do
   begin
     if not Eof(F) then
       ReadLn(F, S);
-    for J := 0 to 1 do
+    for FieldIndex := 0 to 1 do
     begin
-      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
@@ -1727,23 +1727,23 @@ type
     Rows: PGraphicPositionRows;
   end;
 var
-  I: Integer;
-  J: Integer;
+  RowIndex: Integer;
+  FieldIndex: Integer;
   F: Text;
   S: string;
   Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(F);
-  for I := 0 to 132 do
+  for RowIndex := 0 to 132 do
   begin
     if not Eof(F) then
       ReadLn(F, S)
     else
       Halt(0);
-    for J := 0 to 5 do
+    for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
@@ -1758,23 +1758,23 @@ type
   TRoadPositionRows = MAP.TRoadPositionTable;
   PRoadPositionRows = ^TRoadPositionRows;
 var
-  I: Integer;
-  J: Integer;
+  RowIndex: Integer;
+  FieldIndex: Integer;
   F: Text;
   S: string;
   Rows: PRoadPositionRows absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'straspos.dat');
   Reset(F);
-  for I := 0 to 44 do
+  for RowIndex := 0 to 44 do
   begin
     if not Eof(F) then
       ReadLn(F, S)
     else
       Halt(0);
-    for J := 0 to 5 do
+    for FieldIndex := 0 to 5 do
     begin
-      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
@@ -1793,23 +1793,23 @@ type
     Rows: PRiverPositionRows;
   end;
 var
-  I: Integer;
-  J: Integer;
+  RowIndex: Integer;
+  FieldIndex: Integer;
   F: Text;
   S: string;
   Slots: TMonitorSlots absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(F);
-  for I := 0 to 39 do
+  for RowIndex := 0 to 39 do
   begin
     if not Eof(F) then
       ReadLn(F, S)
     else
       Halt(0);
-    for J := 0 to 5 do
+    for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
