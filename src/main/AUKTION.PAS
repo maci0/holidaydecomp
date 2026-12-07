@@ -786,16 +786,16 @@ end;
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-I: ShortInt;
-Temp: string;
+CaptionIndex: ShortInt;
+Line: string;
 F: Text;
 begin
 GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
 Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
-for I := 0 to AuctionCaptionCount - 1 do begin
- ReadLn(F, Temp);
- Auction.Texts^[I] := Temp;
+for CaptionIndex := 0 to AuctionCaptionCount - 1 do begin
+ ReadLn(F, Line);
+ Auction.Texts^[CaptionIndex] := Line;
 end;
 Close(F);
 Auction.StageSpriteAnimating := False;
