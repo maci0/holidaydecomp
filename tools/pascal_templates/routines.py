@@ -22469,8 +22469,6 @@ end;""",
             "procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);",
             r"""procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
-  TSpawnActorStates = array[0..1600] of MAP.TActorRuntimeStateView;
-  PSpawnActorStates = ^TSpawnActorStates;
   TSpawnLookupView = packed record
     Prefix: array[0..1] of Byte;
     case Byte of
@@ -22541,7 +22539,7 @@ begin
                 PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
                   Byte(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
-                PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+                MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
@@ -22714,7 +22712,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 291;
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                 LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) -
                 2;
@@ -22724,7 +22722,7 @@ begin
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             33:
@@ -22739,8 +22737,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 299;
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                 LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) -
                 2;
@@ -22750,7 +22748,7 @@ begin
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             34, 35, 36:
@@ -22761,7 +22759,7 @@ begin
                 SpawnLookup.StructureOffsets[StructureKind].X;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord := Integer(Point.Y) +
                 SpawnLookup.StructureOffsets[StructureKind].Y;
-              PSpawnActorStates(Slots)^[ActorIndex].SpawnOriginPosition :=
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition :=
                 PActorPositionSlots(Slots)^[ActorIndex].Position;
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -23782,7 +23780,7 @@ begin
           PairedActorIndex := ActorIndex + 100;
           PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
           PActorPositionSlots(Slots)^[ActorIndex].Position :=
-            OBJEKT.GetNearestMapCorner(PSpawnActorStates(Slots)^[ActorIndex].SpawnTargetPosition);
+            OBJEKT.GetNearestMapCorner(MAP.PActorStates(Slots)^[ActorIndex].SpawnTargetPosition);
           PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 0;
           PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-5);
           PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
