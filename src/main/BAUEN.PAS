@@ -551,7 +551,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
-function FindActorBuildSiteNearSeed(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+function FindActorBuildSiteNearSeed(Actor: Byte; var SearchCoord: TBuildCoordinate): Boolean;
 const
   SearchSpan = 17;
   SearchRadius = 8;
@@ -667,8 +667,8 @@ begin
   BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
   SiteFound := False;
-  SeedX := Coord.X;
-  SeedY := Coord.Y;
+  SeedX := SearchCoord.X;
+  SeedY := SearchCoord.Y;
   SeedRegionId := GetRegionIdAtCell(SeedX, SeedY);
   if SeedRegionId <> 0 then
     while not SiteFound and (Attempts <= 50) do
@@ -680,8 +680,8 @@ begin
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         SiteFound := True;
-        Coord.X := CandidateX;
-        Coord.Y := CandidateY;
+        SearchCoord.X := CandidateX;
+        SearchCoord.Y := CandidateY;
       end;
       Inc(Attempts);
     end;
