@@ -72,7 +72,7 @@ const
   FootprintTableSize = 1 div Ord(SizeOf(TFootprintTable) = 2032);
   BuildingKindsSize = 1 div Ord(SizeOf(TBuildingKinds) = 2540);
 var
-  I, J, N: Integer;
+  I, J, SlotIndex: Integer;
   ConstructionCost: LongInt;
   Invalid: Boolean;
   K: Integer;
@@ -101,20 +101,20 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = 255) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
   12) then
             begin
-              N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
-              PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+              SlotIndex := Preview.Count + 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := I;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-              ANIM.SaveActorBackgroundForDrawing(N);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
             Inc(I);
@@ -128,20 +128,20 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = 255) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
   12) then
             begin
-              N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
-              PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+              SlotIndex := Preview.Count + 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := I;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-              ANIM.SaveActorBackgroundForDrawing(N);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
             Dec(I);
@@ -158,20 +158,20 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = 255) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
   12) then
             begin
-              N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
-              PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+              SlotIndex := Preview.Count + 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := J;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-              ANIM.SaveActorBackgroundForDrawing(N);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
             Inc(J);
@@ -185,20 +185,20 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = 255) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
   12) then
             begin
-              N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
-              PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+              SlotIndex := Preview.Count + 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := J;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-              ANIM.SaveActorBackgroundForDrawing(N);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+              ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.Count);
             end;
             Dec(J);
@@ -215,20 +215,20 @@ begin
           I := StartX;
           while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I <= Endpoint.X) do
           begin
-            N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+            SlotIndex := Preview.Count + 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := I;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Inc(I);
           end;
@@ -238,20 +238,20 @@ begin
           I := StartX;
           while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I >= Endpoint.X) do
           begin
-            N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+            SlotIndex := Preview.Count + 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := I;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := StartY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Dec(I);
           end;
@@ -264,20 +264,20 @@ begin
           J := StartY;
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
-            N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+            SlotIndex := Preview.Count + 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := J;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Inc(J);
           end;
@@ -287,20 +287,20 @@ begin
           J := StartY;
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
-            N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+            SlotIndex := Preview.Count + 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := StartX;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := J;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
             Dec(J);
           end;
@@ -406,43 +406,43 @@ begin
     for I := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
       for J := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
       begin
-        N := J + 1 + Integer(Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(I));
+        SlotIndex := J + 1 + Integer(Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(I));
         case MAP.ActiveMapToolMode of
           8, 21:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
             begin
               if not Invalid then
               begin
-                PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
-                PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
-                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                   ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-                PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-                ANIM.SaveActorBackgroundForDrawing(N);
+                Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+                Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+                ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.Count);
               end
               else
               begin
-                PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
-                PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
-                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + I,
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + I,
     Origin.Y + J);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-                PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-                ANIM.SaveActorBackgroundForDrawing(N);
+                Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+                Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+                PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+                ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.Count);
               end;
             end
@@ -454,35 +454,36 @@ begin
         else
           if not Invalid then
           begin
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
           end
           else
           begin
-            PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
-            PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
-            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
-            ANIM.SaveActorBackgroundForDrawing(N);
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].SpriteIndex := 380 +
+              ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.Count);
           end;
         end;
