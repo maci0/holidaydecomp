@@ -91,8 +91,8 @@ procedure CloseAuctionWindow;
 procedure ScheduleAuction(Selector,Amount:LongInt);
 procedure LoadAuctionTextResources;
 procedure FreeAuctionTextResources;
-procedure ReadAuctionState(var F: file);
-procedure WriteAuctionState(var F: file);
+procedure ReadAuctionState(var StateFile: file);
+procedure WriteAuctionState(var StateFile: file);
 var
   Pad3D9E: array[0..17] of Byte;
   UnresolvedAuctionWord: Word;
@@ -816,39 +816,39 @@ end;
 
 {$I-}
 { ADDRESS: MAIN 0x00052506 }
-procedure ReadAuctionState(var F: file);
+procedure ReadAuctionState(var StateFile: file);
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockRead(F, Auction.Bidder, 2);
-BlockRead(F, Auction.Amounts[0], 4);
-BlockRead(F, Auction.BidderSeat, 2);
-BlockRead(F, Auction.Selector, 2);
-BlockRead(F, Auction.UnresolvedSavedByte, 1);
-BlockRead(F, Auction.PressedRegion, 1);
-BlockRead(F, Auction.DoubleClickFlag, 1);
-BlockRead(F, Auction.Snapshot, 4);
-BlockRead(F, Auction.Phase, 2);
-BlockRead(F, Auction.Ticks, 4);
-BlockRead(F, Auction.Limit, 4);
+BlockRead(StateFile, Auction.Bidder, 2);
+BlockRead(StateFile, Auction.Amounts[0], 4);
+BlockRead(StateFile, Auction.BidderSeat, 2);
+BlockRead(StateFile, Auction.Selector, 2);
+BlockRead(StateFile, Auction.UnresolvedSavedByte, 1);
+BlockRead(StateFile, Auction.PressedRegion, 1);
+BlockRead(StateFile, Auction.DoubleClickFlag, 1);
+BlockRead(StateFile, Auction.Snapshot, 4);
+BlockRead(StateFile, Auction.Phase, 2);
+BlockRead(StateFile, Auction.Ticks, 4);
+BlockRead(StateFile, Auction.Limit, 4);
 end;
 {$I+}
 
 {$I-}
 { ADDRESS: MAIN 0x000525f4 }
-procedure WriteAuctionState(var F: file);
+procedure WriteAuctionState(var StateFile: file);
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockWrite(F, Auction.Bidder, 2);
-BlockWrite(F, Auction.Amounts[0], 4);
-BlockWrite(F, Auction.BidderSeat, 2);
-BlockWrite(F, Auction.Selector, 2);
-BlockWrite(F, Auction.UnresolvedSavedByte, 1);
-BlockWrite(F, Auction.PressedRegion, 1);
-BlockWrite(F, Auction.DoubleClickFlag, 1);
-BlockWrite(F, Auction.Snapshot, 4);
-BlockWrite(F, Auction.Phase, 2);
-BlockWrite(F, Auction.Ticks, 4);
-BlockWrite(F, Auction.Limit, 4);
+BlockWrite(StateFile, Auction.Bidder, 2);
+BlockWrite(StateFile, Auction.Amounts[0], 4);
+BlockWrite(StateFile, Auction.BidderSeat, 2);
+BlockWrite(StateFile, Auction.Selector, 2);
+BlockWrite(StateFile, Auction.UnresolvedSavedByte, 1);
+BlockWrite(StateFile, Auction.PressedRegion, 1);
+BlockWrite(StateFile, Auction.DoubleClickFlag, 1);
+BlockWrite(StateFile, Auction.Snapshot, 4);
+BlockWrite(StateFile, Auction.Phase, 2);
+BlockWrite(StateFile, Auction.Ticks, 4);
+BlockWrite(StateFile, Auction.Limit, 4);
 end;
 {$I+}
 

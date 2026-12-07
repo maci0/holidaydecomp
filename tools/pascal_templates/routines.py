@@ -7197,43 +7197,43 @@ end;""",
             "hand-written: native 5:0x24f1; isolated DCC probe .scratch/auction-24f1.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
         ),
         (
-            "procedure ReadAuctionState(var F: file);",
+            "procedure ReadAuctionState(var StateFile: file);",
             r"""{$I-}
-procedure ReadAuctionState(var F: file);
+procedure ReadAuctionState(var StateFile: file);
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockRead(F, Auction.Bidder, 2);
-BlockRead(F, Auction.Amounts[0], 4);
-BlockRead(F, Auction.BidderSeat, 2);
-BlockRead(F, Auction.Selector, 2);
-BlockRead(F, Auction.UnresolvedSavedByte, 1);
-BlockRead(F, Auction.PressedRegion, 1);
-BlockRead(F, Auction.DoubleClickFlag, 1);
-BlockRead(F, Auction.Snapshot, 4);
-BlockRead(F, Auction.Phase, 2);
-BlockRead(F, Auction.Ticks, 4);
-BlockRead(F, Auction.Limit, 4);
+BlockRead(StateFile, Auction.Bidder, 2);
+BlockRead(StateFile, Auction.Amounts[0], 4);
+BlockRead(StateFile, Auction.BidderSeat, 2);
+BlockRead(StateFile, Auction.Selector, 2);
+BlockRead(StateFile, Auction.UnresolvedSavedByte, 1);
+BlockRead(StateFile, Auction.PressedRegion, 1);
+BlockRead(StateFile, Auction.DoubleClickFlag, 1);
+BlockRead(StateFile, Auction.Snapshot, 4);
+BlockRead(StateFile, Auction.Phase, 2);
+BlockRead(StateFile, Auction.Ticks, 4);
+BlockRead(StateFile, Auction.Limit, 4);
 end;
 {$I+}""",
             "hand-written: native 5:2506; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json",
         ),
         (
-            "procedure WriteAuctionState(var F: file);",
+            "procedure WriteAuctionState(var StateFile: file);",
             r"""{$I-}
-procedure WriteAuctionState(var F: file);
+procedure WriteAuctionState(var StateFile: file);
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockWrite(F, Auction.Bidder, 2);
-BlockWrite(F, Auction.Amounts[0], 4);
-BlockWrite(F, Auction.BidderSeat, 2);
-BlockWrite(F, Auction.Selector, 2);
-BlockWrite(F, Auction.UnresolvedSavedByte, 1);
-BlockWrite(F, Auction.PressedRegion, 1);
-BlockWrite(F, Auction.DoubleClickFlag, 1);
-BlockWrite(F, Auction.Snapshot, 4);
-BlockWrite(F, Auction.Phase, 2);
-BlockWrite(F, Auction.Ticks, 4);
-BlockWrite(F, Auction.Limit, 4);
+BlockWrite(StateFile, Auction.Bidder, 2);
+BlockWrite(StateFile, Auction.Amounts[0], 4);
+BlockWrite(StateFile, Auction.BidderSeat, 2);
+BlockWrite(StateFile, Auction.Selector, 2);
+BlockWrite(StateFile, Auction.UnresolvedSavedByte, 1);
+BlockWrite(StateFile, Auction.PressedRegion, 1);
+BlockWrite(StateFile, Auction.DoubleClickFlag, 1);
+BlockWrite(StateFile, Auction.Snapshot, 4);
+BlockWrite(StateFile, Auction.Phase, 2);
+BlockWrite(StateFile, Auction.Ticks, 4);
+BlockWrite(StateFile, Auction.Limit, 4);
 end;
 {$I+}""",
             "hand-written: native 5:25F4; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json",
