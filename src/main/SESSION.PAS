@@ -385,12 +385,12 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 type
- TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.BuildMenuOpenedFlag<>0 then
+   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);

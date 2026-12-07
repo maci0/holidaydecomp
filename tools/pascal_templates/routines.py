@@ -3897,7 +3897,7 @@ end;""",
 type
  TSessionMapState=SCHIRM.TMainWindowStateView;
  PSessionMapState=^TSessionMapState;
- TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
  TSessionImage=packed record Pad:array[0..395]of Byte;Image:TControl;end;
  PSessionImage=^TSessionImage;
@@ -3912,7 +3912,7 @@ begin
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   PSessionImage(MAP.OverviewMapFormPtr)^.Image.Refresh;
-  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.BuildMenuOpenedFlag <> 0 then
+  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;""",
             "candidate: complete 122-byte map-mode switch preserves receiver loads, nine reviewed direct providers, state bytes and retf 2; relocated operands remain distinct from raw equality",
@@ -3998,14 +3998,14 @@ type
   Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=packed record Pad:array[0..509]of Byte;Active:Byte;end;
+ TSessionBuild=BAUMENU.TBuildMenuHit;
  PSessionBuild=^TSessionBuild;
 begin
  if DataVal.MusicOptionsView.Enabled=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PSessionBuild(MAP.BuildMenuFormPtr)^.Active<>0 then
+ if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
@@ -4046,7 +4046,7 @@ type
   Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=packed record Pad:array[0..509]of Byte;Active:Byte;end;
+ TSessionBuild=BAUMENU.TBuildMenuHit;
  PSessionBuild=^TSessionBuild;
 begin
  BAUMENU.SetMidiOutputVolume(LongInt(MAP.MidiVolumeBits));
@@ -4057,7 +4057,7 @@ begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
  end;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PSessionBuild(MAP.BuildMenuFormPtr)^.Active<>0 then
+ if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
@@ -4210,12 +4210,12 @@ end;""",
             "procedure RestoreBuildOrDefaultMode;",
             r"""procedure RestoreBuildOrDefaultMode;
 type
- TBuildMenuStatusByteView=packed record Pad:array[0..509]of Byte;BuildMenuOpenedFlag:Byte;end;
+ TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.BuildMenuOpenedFlag<>0 then
+   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
