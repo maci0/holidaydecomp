@@ -12416,7 +12416,6 @@ end;""",
             r"""function FormatNewsMessage(Index: Word): string;
 type
   PShortString = ^string;
-  TMonitorCurrencyView = packed record Pad: array[0..3] of Byte; Text: PShortString; end;
   TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
     UnusedFirstWord: Word;
@@ -12432,7 +12431,6 @@ var
   Unused: TMonitorUnused;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
-  Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -12470,7 +12468,7 @@ begin
       '$':
         begin
           Inc(TemplateCharIndex);
-          FormattedMessage := FormattedMessage + Currency.Text^;
+          FormattedMessage := FormattedMessage + PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^;
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
