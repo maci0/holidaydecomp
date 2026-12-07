@@ -20615,11 +20615,9 @@ end;""",
         (
             "function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;",
             r"""function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
-type
-  PPlacementView = SCHLUSS.PPlacementNode;
 var
-  Head: PPlacementView absolute MAP.PlacementHeadOffset;
-  Current: PPlacementView;
+  Head: SCHLUSS.PPlacementNode absolute MAP.PlacementHeadOffset;
+  Current: SCHLUSS.PPlacementNode;
   UnusedFirstWord, UnusedSecondWord: Word;
   Found: Boolean;
 begin

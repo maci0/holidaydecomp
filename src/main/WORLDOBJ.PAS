@@ -728,11 +728,9 @@ end;
 
 { ADDRESS: MAIN 0x000f1995 }
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
-type
-  PPlacementView = SCHLUSS.PPlacementNode;
 var
-  Head: PPlacementView absolute MAP.PlacementHeadOffset;
-  Current: PPlacementView;
+  Head: SCHLUSS.PPlacementNode absolute MAP.PlacementHeadOffset;
+  Current: SCHLUSS.PPlacementNode;
   UnusedFirstWord, UnusedSecondWord: Word;
   Found: Boolean;
 begin
