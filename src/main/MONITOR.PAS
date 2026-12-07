@@ -24,6 +24,7 @@ type
   end;
   TSharedNewsDisplayQueue = array[0..25] of TSharedNewsDisplayEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
+  TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
     Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
     unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.
@@ -376,7 +377,7 @@ type
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = packed record Pad: array[0..89] of Byte; X, Y: Integer; end;
   PShortString = ^string;
 var
@@ -627,7 +628,7 @@ type
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = packed record Pad: array[0..129] of Byte; Left, Top, Right, Bottom: Integer; end;
   TMonitorLabelText = string[30];
   PMonitorLabelText = ^TMonitorLabelText;
@@ -740,7 +741,7 @@ type
     Pad: array[0..81] of Byte;
     Rows: array[0..6] of TMonitorBoundsEntry;
   end;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -981,7 +982,7 @@ end;
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = packed record
     Pad: array[0..129] of Byte;
     Left, Top, Right, Bottom: Integer;
@@ -1021,7 +1022,7 @@ type
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var

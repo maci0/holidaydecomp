@@ -1321,6 +1321,7 @@ type
   end;
   TSharedNewsDisplayQueue = array[0..25] of TSharedNewsDisplayEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
+  TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
     Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
     unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.

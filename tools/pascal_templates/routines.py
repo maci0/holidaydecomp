@@ -12630,7 +12630,7 @@ type
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = packed record Pad: array[0..89] of Byte; X, Y: Integer; end;
   PShortString = ^string;
 var
@@ -12854,7 +12854,7 @@ type
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = packed record Pad: array[0..129] of Byte; Left, Top, Right, Bottom: Integer; end;
   TMonitorLabelText = string[30];
   PMonitorLabelText = ^TMonitorLabelText;
@@ -12951,7 +12951,7 @@ type
     Pad: array[0..81] of Byte;
     Rows: array[0..6] of TMonitorBoundsEntry;
   end;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -13120,7 +13120,7 @@ end;""",
             "procedure HandleMonitorTitleMouseUp(X, Y: Integer);",
             """procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = packed record
     Pad: array[0..129] of Byte;
     Left, Top, Right, Bottom: Integer;
@@ -13162,7 +13162,7 @@ type
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
-  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = TSharedMonitorHandles;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
