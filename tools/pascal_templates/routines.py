@@ -1700,8 +1700,7 @@ type
     CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
-  TAccountingFinancial=packed record Pad0:array[0..3]of Byte;FixedCharge:LongInt;
-    Pad64FE:array[0..15]of Byte;DecayProbabilities:array[0..3]of Byte;end;
+  TAccountingFinancial=packed record Pad0:array[0..23]of Byte;DecayProbabilities:array[0..3]of Byte;end;
   TAccountingPlayerStats=packed record
     Kinds:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
@@ -1754,7 +1753,7 @@ begin
       G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
       for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
-      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-Financial.FixedCharge;
+      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-MAP.EconomyStatistics.FixedCharge;
       for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];
