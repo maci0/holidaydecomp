@@ -44,7 +44,7 @@ procedure InitializeActorBuildSeeds;
 procedure SetScenario10BuildingChoiceCount;
 {$ENDIF}
 procedure InitializeAuctionBidLimits(Amount: LongInt);
-procedure AddBuildingToMatchingChoices(Building: Byte);
+procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 procedure StepNextActorTask;
 procedure WriteBuildState(var StateFile: File);
@@ -246,7 +246,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00150523 }
-procedure AddBuildingToMatchingChoices(Building: Byte);
+procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
 type
   TBuildingChoiceBucket = packed record
     Count: Byte;
@@ -259,11 +259,11 @@ var
   RuleIndex: ShortInt;
 begin
   for RuleIndex := 0 to 10 do
-    if MatchesBuildingChoiceRule(Building, RuleIndex) then
+    if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) then
     begin
       Inc(PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count);
       PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Items[
-        PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count] := Building;
+        PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count] := BuildingKind;
     end;
 end;
 

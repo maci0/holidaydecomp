@@ -31088,8 +31088,8 @@ end;""",
             "shape only: 138 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s), near",
         ),
         (
-            "procedure AddBuildingToMatchingChoices(Building: Byte);",
-            r"""procedure AddBuildingToMatchingChoices(Building: Byte);
+            "procedure AddBuildingToMatchingChoices(BuildingKind: Byte);",
+            r"""procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
 type
   TBuildingChoiceBucket = packed record
     Count: Byte;
@@ -31102,11 +31102,11 @@ var
   RuleIndex: ShortInt;
 begin
   for RuleIndex := 0 to 10 do
-    if MatchesBuildingChoiceRule(Building, RuleIndex) then
+    if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) then
     begin
       Inc(PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count);
       PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Items[
-        PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count] := Building;
+        PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count] := BuildingKind;
     end;
 end;""",
             "shape only: 37 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s)",
