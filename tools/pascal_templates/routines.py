@@ -31343,31 +31343,32 @@ end;""",
             r"""function FindActorBuildSeedInRegion(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
 var
   Found: Boolean;
-  Attempts, Region: Word;
-  X, Y: Integer;
+  Attempts, SeedRegionId: Word;
+  CandidateX, CandidateY: Integer;
 begin
   Found := False;
   Attempts := 0;
-  X := Coord.X;
-  Y := Coord.Y;
-  Region := GetRegionIdAtCell(X, Y);
+  CandidateX := Coord.X;
+  CandidateY := Coord.Y;
+  SeedRegionId := GetRegionIdAtCell(CandidateX, CandidateY);
   while not Found and (Attempts < 100) do
   begin
-    X := MinInt32(250, MaxInt32(0, Random(5) + (X - 1 - 1)));
-    Y := MinInt32(250, MaxInt32(0, Random(5) + (Y - 1 - 1)));
-    if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(Region) then
+    CandidateX := MinInt32(250, MaxInt32(0, Random(5) + (CandidateX - 1 - 1)));
+    CandidateY := MinInt32(250, MaxInt32(0, Random(5) + (CandidateY - 1 - 1)));
+    if LongInt(SmallInt(GetRegionIdAtCell(CandidateX, CandidateY))) = LongInt(SeedRegionId) then
     begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
       begin
         Found := True;
-        Coord.X := X;
-        Coord.Y := Y;
+        Coord.X := CandidateX;
+        Coord.Y := CandidateY;
       end
-      else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
+      else if (TerrainBaseKindMap^[CandidateX, CandidateY] >= 10) and
+        (TerrainBaseKindMap^[CandidateX, CandidateY] <= 58) then
       begin
         Found := True;
-        Coord.X := X;
-        Coord.Y := Y;
+        Coord.X := CandidateX;
+        Coord.Y := CandidateY;
       end;
     end;
     Inc(Attempts);
