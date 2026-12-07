@@ -759,7 +759,7 @@ var
   TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
+  TNewsPlaybackView = TSharedNewsPlayback;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;

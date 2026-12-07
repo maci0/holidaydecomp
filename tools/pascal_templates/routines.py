@@ -12434,7 +12434,7 @@ end;
             "procedure PlayMonitorVideo(FileName: string);",
             r"""procedure PlayMonitorVideo(FileName: string);
 type
-  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
+  TNewsPlaybackView = TSharedNewsPlayback;
   PShortString = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
@@ -12476,10 +12476,7 @@ end;""",
             "procedure StopMonitorVideo;",
             r"""procedure StopMonitorVideo;
 type
-  TNewsPlaybackView = packed record
-    Pad: Word;
-    Phase: LongInt;
-  end;
+  TNewsPlaybackView = TSharedNewsPlayback;
 var
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -12856,7 +12853,7 @@ type
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
-  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
+  TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
   TMonitorLabelBounds = packed record Pad: array[0..129] of Byte; Left, Top, Right, Bottom: Integer; end;
   TMonitorLabelText = string[30];
@@ -13016,7 +13013,7 @@ type
   TNewsEntryView = TSharedNewsDisplayEntry;
   TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
-  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
+  TNewsPlaybackView = TSharedNewsPlayback;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -13166,7 +13163,7 @@ type
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = packed record Source, Dest, Back: Word; end;
-  TNewsPlaybackView = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
+  TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
