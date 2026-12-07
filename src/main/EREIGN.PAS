@@ -75,7 +75,7 @@ var
   I, J, SlotIndex: Integer;
   ConstructionCost: LongInt;
   Invalid: Boolean;
-  K: Integer;
+  AllowedKindIndex: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
   Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
@@ -366,17 +366,17 @@ begin
             0:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
               begin
-                K := 0;
-                while K <= 5 do
+                AllowedKindIndex := 0;
+                while AllowedKindIndex <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
                      PSabotageActions(MAP.SabotageActionsPtr)^[
-             MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[K] then
+             MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                   begin
-                    K := 5;
+                    AllowedKindIndex := 5;
                     Invalid := False;
                   end;
-                  Inc(K);
+                  Inc(AllowedKindIndex);
                 end;
               end;
             3:
