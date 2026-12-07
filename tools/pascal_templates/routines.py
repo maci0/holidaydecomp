@@ -2920,7 +2920,10 @@ end;""",
             """procedure LoadEconomyLabelsAndPlayerNames;
 type
  TSessionPath=string[144];PSessionPath=^TSessionPath;
- TSessionNames=array[0..0]of string[20];PSessionNames=^TSessionNames;
+ TAdvertisingCaptions=MAP.TAdvertisingCaptions;
+ PAdvertisingCaptions=^TAdvertisingCaptions;
+ TRenovationCaptions=MAP.TRenovationCaptions;
+ PRenovationCaptions=^TRenovationCaptions;
  PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
@@ -2929,10 +2932,10 @@ begin
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
-  ReadLn(F,PSessionNames(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
+  ReadLn(F,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
  ReadLn(F);
  for I:=0 to 5 do
-  ReadLn(F,PSessionNames(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
+  ReadLn(F,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
  AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
  Reset(F);
