@@ -439,8 +439,6 @@ end;
 procedure ToggleSelectedModeButton;
 type
  PPointerSlot=^Pointer;
- TSessionBytes=array[0..0]of Byte;
- PSessionBytes=^TSessionBytes;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
