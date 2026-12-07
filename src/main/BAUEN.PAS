@@ -448,45 +448,45 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150cb6 }
-function HasActorRoadCoverage(Value: Byte; RowOrigin, ColOrigin: Integer; RowSpan, ColSpan: Byte): Boolean;
+function HasActorRoadCoverage(Actor: Byte; TileX, TileY: Integer; Width, Height: Byte): Boolean;
 var
-  I, J: Integer;
+  ScanX, ScanY: Integer;
   Ok: Boolean;
 begin
   HasActorRoadCoverage := False;
   Ok := True;
-  I := RowOrigin - 1;
-  while (RowSpan + RowOrigin >= I) and Ok do
+  ScanX := TileX - 1;
+  while (Width + TileX >= ScanX) and Ok do
   begin
     Ok := False;
-    J := ColOrigin - 3;
-    while (ColSpan + ColOrigin - 1 + 3 >= J) and not Ok do
+    ScanY := TileY - 3;
+    while (Height + TileY - 1 + 3 >= ScanY) and not Ok do
     begin
-      if IsValidMapPoint(I, J) and (TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58)
-        and (TileOwnerIdMap^[I, J] = Value) then
+      if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
+        (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
         Ok := True;
-      Inc(J);
+      Inc(ScanY);
     end;
-    Inc(I);
+    Inc(ScanX);
   end;
   if Ok then
     HasActorRoadCoverage := True
   else
   begin
     Ok := True;
-    J := ColOrigin - 1;
-    while (ColSpan + ColOrigin >= J) and Ok do
+    ScanY := TileY - 1;
+    while (Height + TileY >= ScanY) and Ok do
     begin
       Ok := False;
-      I := RowOrigin - 3;
-      while (RowSpan + RowOrigin - 1 + 3 >= I) and not Ok do
+      ScanX := TileX - 3;
+      while (Width + TileX - 1 + 3 >= ScanX) and not Ok do
       begin
-        if IsValidMapPoint(I, J) and (TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58)
-          and (TileOwnerIdMap^[I, J] = Value) then
+        if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
+          (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
           Ok := True;
-        Inc(I);
+        Inc(ScanX);
       end;
-      Inc(J);
+      Inc(ScanY);
     end;
     if Ok then
       HasActorRoadCoverage := True;
