@@ -2935,28 +2935,17 @@ end;
 
 { ADDRESS: MAIN 0x00116bac }
 procedure RemoveKind38ActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
-type
-  TVisibleActorSlotView = packed record
-    TileX, TileY: SmallInt;
-    Pad1: array[0..17] of Byte;
-    Visible: Byte;
-    Kind: Byte;
-    Rest: array[0..15] of Byte;
-  end;
-  PVisibleActorSlots = ^TVisibleActorSlots;
-  TVisibleActorSlots = array[0..1600] of TVisibleActorSlotView;
-  PSignedFootprintViews = GFX.PFootprintViews;
 var
   SlotIndex: Word;
 begin
   for SlotIndex := 47 to 1400 do
-    if (PVisibleActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+    if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
+       (PSignedActorSlots(Slots)^[SlotIndex].TileX < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+       (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
+       (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].Kind = 38) then
+       (PSignedActorSlots(Slots)^[SlotIndex].Kind = 38) then
       RemoveActorSlot(SlotIndex);
 end;
 

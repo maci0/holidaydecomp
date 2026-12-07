@@ -24971,31 +24971,20 @@ end;""",
         (
             "procedure RemoveKind38ActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);",
             r"""procedure RemoveKind38ActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
-type
-  TVisibleActorSlotView = packed record
-    TileX, TileY: SmallInt;
-    Pad1: array[0..17] of Byte;
-    Visible: Byte;
-    Kind: Byte;
-    Rest: array[0..15] of Byte;
-  end;
-  PVisibleActorSlots = ^TVisibleActorSlots;
-  TVisibleActorSlots = array[0..1600] of TVisibleActorSlotView;
-  PSignedFootprintViews = GFX.PFootprintViews;
 var
   SlotIndex: Word;
 begin
   for SlotIndex := 47 to 1400 do
-    if (PVisibleActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+    if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
+       (PSignedActorSlots(Slots)^[SlotIndex].TileX < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+       (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
+       (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[SlotIndex].Kind = 38) then
+       (PSignedActorSlots(Slots)^[SlotIndex].Kind = 38) then
       RemoveActorSlot(SlotIndex);
 end;""",
-            "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := 47 to 1400 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = 38) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
+            "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := 47 to 1400 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = 38) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the shared slot and cell views preserve signed coordinates: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
         ),
         (
             "procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);",
