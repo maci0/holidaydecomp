@@ -1696,23 +1696,23 @@ type
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Rows: PGroundNumberRows absolute MAP.GroundNumberTablePtr;
 begin
-  Assign(F, MAP.GameDataDirectory + 'groundNr.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'groundNr.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 94 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 1 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1729,25 +1729,25 @@ type
 var
   RowIndex: Integer;
   FieldIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
-  Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'gfxpos.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 132 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S)
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine)
     else
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1760,25 +1760,25 @@ type
 var
   RowIndex: Integer;
   FieldIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Rows: PRoadPositionRows absolute MAP.TerrainPositionPointerStorage;
 begin
-  Assign(F, MAP.GameDataDirectory + 'straspos.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'straspos.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 44 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S)
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine)
     else
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1795,25 +1795,25 @@ type
 var
   RowIndex: Integer;
   FieldIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Slots: TMonitorSlots absolute MAP.TerrainPositionPointerStorage;
 begin
-  Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'Flusspos.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 39 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S)
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine)
     else
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
