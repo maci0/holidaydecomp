@@ -1059,7 +1059,7 @@ type
   PShortString = ^string;
 var
   Unused128: array[0..127] of Byte;
-  I, J: Word;
+  EntryIndex, TemplateIndex: Word;
   Line: string;
   F: Text;
   ScreenHeight: Integer absolute MAP.DisplayHeight;
@@ -1070,55 +1070,55 @@ var
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
-  for I := 0 to 2 do GetMem(Templates[I], SizeOf(TSharedMonitorPlane));
+  for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorPlane));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
   PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
-  for I := 0 to 89 do
-    for J := 0 to 2 do
+  for EntryIndex := 0 to 89 do
+    for TemplateIndex := 0 to 2 do
     begin
       ReadLn(F, Line);
-      Templates[J]^[I] := Line;
+      Templates[TemplateIndex]^[EntryIndex] := Line;
     end;
   Close(F);
   GetMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
-  for I := 0 to 89 do
+  for EntryIndex := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Image := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Image := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'filmname.dat');
   Reset(F);
-  for I := 0 to 89 do
+  for EntryIndex := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Video := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Video := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'sounname.dat');
   Reset(F);
-  for I := 0 to 89 do
+  for EntryIndex := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Sound := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Sound := Line;
   end;
   Close(F);
-  for I := 0 to 25 do
+  for EntryIndex := 0 to 25 do
   begin
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Stamp := -1;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmount := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmount := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Kind := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateText := 'kein Datum';
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].Stamp := -1;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].FirstNameIndex := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].SecondNameIndex := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].FirstAmount := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].SecondAmount := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].TemplateCode := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].Kind := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;
@@ -1141,10 +1141,10 @@ end;
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
 var
-  I: Word;
+  TemplateIndex: Word;
 begin
-  for I := 0 to 2 do
-    FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TSharedMonitorPlane));
+  for TemplateIndex := 0 to 2 do
+    FreeMem(MAP.NewsTemplateTablePtrs[TemplateIndex], SizeOf(TSharedMonitorPlane));
   FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   FreeMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
