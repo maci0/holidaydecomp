@@ -902,11 +902,11 @@ end;
 { ADDRESS: MAIN 0x0010261a }
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
-  N: Word;
-  M: Word;
+  UnusedWord: Word;
+  TileKind: Word;
 begin
-  N := 0;
-  M := ReadBoundedTerrainBaseKind(TileX, TileY);
+  UnusedWord := 0;
+  TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     16:
       if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
@@ -918,42 +918,42 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
       begin
-        M := 99;
+        TileKind := 99;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
-        M := 100;
+        TileKind := 100;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
     begin
-      M := 95;
+      TileKind := 95;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 0;
     end;
     1:
     begin
-      M := 96;
+      TileKind := 96;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 1;
     end;
     2:
     begin
-      M := 97;
+      TileKind := 97;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 2;
     end;
     3:
     begin
-      M := 98;
+      TileKind := 98;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 3;
     end;
   end;
-  SelectConstructionCrossingTile := M;
+  SelectConstructionCrossingTile := TileKind;
 end;
 {$F+}
 

@@ -21915,11 +21915,11 @@ end;""",
             "function SelectConstructionCrossingTile(TileX, TileY: Word): Word;",
             r"""function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
-  N: Word;
-  M: Word;
+  UnusedWord: Word;
+  TileKind: Word;
 begin
-  N := 0;
-  M := ReadBoundedTerrainBaseKind(TileX, TileY);
+  UnusedWord := 0;
+  TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     16:
       if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
@@ -21931,44 +21931,44 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
       begin
-        M := 99;
+        TileKind := 99;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
-        M := 100;
+        TileKind := 100;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
     begin
-      M := 95;
+      TileKind := 95;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 0;
     end;
     1:
     begin
-      M := 96;
+      TileKind := 96;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 1;
     end;
     2:
     begin
-      M := 97;
+      TileKind := 97;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 2;
     end;
     3:
     begin
-      M := 98;
+      TileKind := 98;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 3;
     end;
   end;
-  SelectConstructionCrossingTile := M;
+  SelectConstructionCrossingTile := TileKind;
 end;""",
-            "hand-written: near ret 4, enter 6 with the result at bp-2, a dead local N at bp-4 and M at bp-6; one Tile read of (A0,A1) into M, then a case over the single Chip read (the original keeps that value in AX for the whole dispatch, so the case is one call): the 16 arm is written first and holds the whole neighbour probe - (Fine(A0+1)=4 or 0 or 2) and Tile(A0+1) in 95..100, else the same test on A0-1, one shared armA (M:=99, kind:=52, fine:=4) and one armB (M:=100, fine:=5); arms 0..3 write M:=95/96/97/98 with fine:=0..3 and always kind:=52, each grid write is A0*251+A1 over the pointer at 0x5508 then 0x5510, near",
+            "hand-written: near ret 4, enter 6 with the result at bp-2, a dead local UnusedWord at bp-4 and TileKind at bp-6; one Tile read of (A0,A1) into TileKind, then a case over the single Chip read (the original keeps that value in AX for the whole dispatch, so the case is one call): the 16 arm is written first and holds the whole neighbour probe - (Fine(A0+1)=4 or 0 or 2) and Tile(A0+1) in 95..100, else the same test on A0-1, one shared armA (TileKind:=99, kind:=52, fine:=4) and one armB (TileKind:=100, fine:=5); arms 0..3 write TileKind:=95/96/97/98 with fine:=0..3 and always kind:=52, each grid write is A0*251+A1 over the pointer at 0x5508 then 0x5510, near",
         ),
         (
             "function CanExtendConstructionDragLine(TileX,TileY:Word):Boolean;",
