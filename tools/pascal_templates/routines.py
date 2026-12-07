@@ -18740,8 +18740,8 @@ end;""",
             "Native RebuildRegionChildLists: 188 bytes and 61 instructions; complete body, 6 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure ReadFirstRegionChildren(var F: File);",
-            r"""procedure ReadFirstRegionChildren(var F: File);
+            "procedure ReadFirstRegionChildren(var StateFile: File);",
+            r"""procedure ReadFirstRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -18749,17 +18749,17 @@ var
 {$I-}
 begin
   FreeFirstRegionChildList;
-  BlockRead(F, MAP.FirstRegionChildCount, 2);
+  BlockRead(StateFile, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
     GetMem(Head, FirstRegionChildNodeBytes);
-    BlockRead(F, Head^, FirstRegionChildNodeBytes);
+    BlockRead(StateFile, Head^, FirstRegionChildNodeBytes);
   end;
   Current := Head;
   for NodeIndex := 2 to MAP.FirstRegionChildCount do
   begin
     GetMem(Node, FirstRegionChildNodeBytes);
-    BlockRead(F, Node^, FirstRegionChildNodeBytes);
+    BlockRead(StateFile, Node^, FirstRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -18768,8 +18768,8 @@ end;
             "Native ReadFirstRegionChildren: 183 bytes and 71 instructions; complete body, 6 far providers and 8 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure ReadSecondRegionChildren(var F: File);",
-            r"""procedure ReadSecondRegionChildren(var F: File);
+            "procedure ReadSecondRegionChildren(var StateFile: File);",
+            r"""procedure ReadSecondRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -18777,17 +18777,17 @@ var
 {$I-}
 begin
   FreeSecondRegionChildList;
-  BlockRead(F, MAP.SecondRegionChildCount, 2);
+  BlockRead(StateFile, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
     GetMem(Head, SecondRegionChildNodeBytes);
-    BlockRead(F, Head^, SecondRegionChildNodeBytes);
+    BlockRead(StateFile, Head^, SecondRegionChildNodeBytes);
   end;
   Current := Head;
   for NodeIndex := 2 to MAP.SecondRegionChildCount do
   begin
     GetMem(Node, SecondRegionChildNodeBytes);
-    BlockRead(F, Node^, SecondRegionChildNodeBytes);
+    BlockRead(StateFile, Node^, SecondRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -18796,8 +18796,8 @@ end;
             "Native ReadSecondRegionChildren: 183 bytes and 71 instructions; complete body, 6 far providers and 8 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure WriteFirstRegionChildren(var F: File);",
-            r"""procedure WriteFirstRegionChildren(var F: File);
+            "procedure WriteFirstRegionChildren(var StateFile: File);",
+            r"""procedure WriteFirstRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -18805,10 +18805,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.FirstRegionChildCount, 2);
+  BlockWrite(StateFile, MAP.FirstRegionChildCount, 2);
   for NodeIndex := 1 to MAP.FirstRegionChildCount do
   begin
-    BlockWrite(F, Current^, FirstRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, FirstRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -18816,8 +18816,8 @@ end;
             "Native WriteFirstRegionChildren: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure WriteSecondRegionChildren(var F: File);",
-            r"""procedure WriteSecondRegionChildren(var F: File);
+            "procedure WriteSecondRegionChildren(var StateFile: File);",
+            r"""procedure WriteSecondRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -18825,10 +18825,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.SecondRegionChildCount, 2);
+  BlockWrite(StateFile, MAP.SecondRegionChildCount, 2);
   for NodeIndex := 1 to MAP.SecondRegionChildCount do
   begin
-    BlockWrite(F, Current^, SecondRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, SecondRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -18836,8 +18836,8 @@ end;
             "Native WriteSecondRegionChildren: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure ReadPlacementNodes(var F: File);",
-            r"""procedure ReadPlacementNodes(var F: File);
+            "procedure ReadPlacementNodes(var StateFile: File);",
+            r"""procedure ReadPlacementNodes(var StateFile: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -18845,11 +18845,11 @@ var
 {$I-}
 begin
   FreePlacementList;
-  BlockRead(F, MAP.PlacementNodeCount, 2);
+  BlockRead(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
     GetMem(Node, PlacementNodeBytes);
-    BlockRead(F, Node^, PlacementNodeBytes);
+    BlockRead(StateFile, Node^, PlacementNodeBytes);
     Node^.Next := Head;
     Head := Node;
   end;
@@ -18858,8 +18858,8 @@ end;
             "Native ReadPlacementNodes: 129 bytes and 50 instructions; complete body, 4 far providers and 6 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure WritePlacementNodes(var F: File);",
-            r"""procedure WritePlacementNodes(var F: File);
+            "procedure WritePlacementNodes(var StateFile: File);",
+            r"""procedure WritePlacementNodes(var StateFile: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -18867,10 +18867,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.PlacementNodeCount, 2);
+  BlockWrite(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
-    BlockWrite(F, Current^, PlacementNodeBytes);
+    BlockWrite(StateFile, Current^, PlacementNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -18878,8 +18878,8 @@ end;
             "Native WritePlacementNodes: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure ReadRegionNodes(var F: File);",
-            r"""procedure ReadRegionNodes(var F: File);
+            "procedure ReadRegionNodes(var StateFile: File);",
+            r"""procedure ReadRegionNodes(var StateFile: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
@@ -18887,11 +18887,11 @@ var
 {$I-}
 begin
   FreeRegionList;
-  BlockRead(F, MAP.HighestRegionId, 2);
+  BlockRead(StateFile, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
     GetMem(Head, SizeOf(TRegionState));
-    BlockRead(F, Head^, SizeOf(TRegionState));
+    BlockRead(StateFile, Head^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(Head^.FirstChildReferences);
     ResetSecondRegionChildReferences(Head^.SecondChildReferences);
   end;
@@ -18899,7 +18899,7 @@ begin
   for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
-    BlockRead(F, Node^, SizeOf(TRegionState));
+    BlockRead(StateFile, Node^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(Node^.FirstChildReferences);
     ResetSecondRegionChildReferences(Node^.SecondChildReferences);
     Current^.Next := Node;
@@ -18911,19 +18911,19 @@ end;
             "Native ReadRegionNodes: 262 bytes and 95 instructions; complete body, 10 far providers and 10 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure WriteRegionNodes(var F: File);",
-            r"""procedure WriteRegionNodes(var F: File);
+            "procedure WriteRegionNodes(var StateFile: File);",
+            r"""procedure WriteRegionNodes(var StateFile: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Current: PRegionState;
 {$I-}
 begin
-  BlockWrite(F, MAP.HighestRegionId, 2);
+  BlockWrite(StateFile, MAP.HighestRegionId, 2);
   Current := Head;
   for NodeIndex := 1 to MAP.HighestRegionId do
   begin
-    BlockWrite(F, Current^, SizeOf(TRegionState));
+    BlockWrite(StateFile, Current^, SizeOf(TRegionState));
     Current := Current^.Next;
   end;
 end;
@@ -18931,25 +18931,25 @@ end;
             "Native WriteRegionNodes: 113 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near",
         ),
         (
-            "procedure ReadRegionState(var F: File);",
-            r"""procedure ReadRegionState(var F: File);
+            "procedure ReadRegionState(var StateFile: File);",
+            r"""procedure ReadRegionState(var StateFile: File);
 begin
-  ReadRegionNodes(F);
-  ReadFirstRegionChildren(F);
-  ReadSecondRegionChildren(F);
-  ReadPlacementNodes(F);
+  ReadRegionNodes(StateFile);
+  ReadFirstRegionChildren(StateFile);
+  ReadSecondRegionChildren(StateFile);
+  ReadPlacementNodes(StateFile);
   RebuildRegionChildLists;
 end;""",
             "Native aggregate region reader: 42 bytes and 21 instructions; typed file reference is reloaded before four near reads, followed by child-list reconstruction and far retf 4; complete argument packets and private targets checked",
         ),
         (
-            "procedure WriteRegionState(var F: File);",
-            r"""procedure WriteRegionState(var F: File);
+            "procedure WriteRegionState(var StateFile: File);",
+            r"""procedure WriteRegionState(var StateFile: File);
 begin
-  WriteRegionNodes(F);
-  WriteFirstRegionChildren(F);
-  WriteSecondRegionChildren(F);
-  WritePlacementNodes(F);
+  WriteRegionNodes(StateFile);
+  WriteFirstRegionChildren(StateFile);
+  WriteSecondRegionChildren(StateFile);
+  WritePlacementNodes(StateFile);
 end;""",
             "Native aggregate region writer: 39 mapped bytes, 38 file-backed bytes and 20 instructions; typed file reference is reloaded before four near calls, with far retf 4 completed by the mapped zero at the code-segment tail; physical catalog extent remains 38",
         ),

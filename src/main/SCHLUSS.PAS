@@ -147,8 +147,8 @@ function MergeRegions(TargetId, SourceId: Word): Word;
 procedure RemoveRegionAndCompactIds(RegionId: Word);
 procedure InitializeRegionList;
 procedure FreeRegionList;
-procedure ReadRegionState(var F: File);
-procedure WriteRegionState(var F: File);
+procedure ReadRegionState(var StateFile: File);
+procedure WriteRegionState(var StateFile: File);
 
 
 type
@@ -1488,7 +1488,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2e05 }
-procedure ReadFirstRegionChildren(var F: File);
+procedure ReadFirstRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1496,17 +1496,17 @@ var
 {$I-}
 begin
   FreeFirstRegionChildList;
-  BlockRead(F, MAP.FirstRegionChildCount, 2);
+  BlockRead(StateFile, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
     GetMem(Head, FirstRegionChildNodeBytes);
-    BlockRead(F, Head^, FirstRegionChildNodeBytes);
+    BlockRead(StateFile, Head^, FirstRegionChildNodeBytes);
   end;
   Current := Head;
   for NodeIndex := 2 to MAP.FirstRegionChildCount do
   begin
     GetMem(Node, FirstRegionChildNodeBytes);
-    BlockRead(F, Node^, FirstRegionChildNodeBytes);
+    BlockRead(StateFile, Node^, FirstRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1516,7 +1516,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2ebc }
-procedure ReadSecondRegionChildren(var F: File);
+procedure ReadSecondRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1524,17 +1524,17 @@ var
 {$I-}
 begin
   FreeSecondRegionChildList;
-  BlockRead(F, MAP.SecondRegionChildCount, 2);
+  BlockRead(StateFile, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
     GetMem(Head, SecondRegionChildNodeBytes);
-    BlockRead(F, Head^, SecondRegionChildNodeBytes);
+    BlockRead(StateFile, Head^, SecondRegionChildNodeBytes);
   end;
   Current := Head;
   for NodeIndex := 2 to MAP.SecondRegionChildCount do
   begin
     GetMem(Node, SecondRegionChildNodeBytes);
-    BlockRead(F, Node^, SecondRegionChildNodeBytes);
+    BlockRead(StateFile, Node^, SecondRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1544,7 +1544,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2f73 }
-procedure WriteFirstRegionChildren(var F: File);
+procedure WriteFirstRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1552,10 +1552,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.FirstRegionChildCount, 2);
+  BlockWrite(StateFile, MAP.FirstRegionChildCount, 2);
   for NodeIndex := 1 to MAP.FirstRegionChildCount do
   begin
-    BlockWrite(F, Current^, FirstRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, FirstRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1564,7 +1564,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2fe1 }
-procedure WriteSecondRegionChildren(var F: File);
+procedure WriteSecondRegionChildren(var StateFile: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1572,10 +1572,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.SecondRegionChildCount, 2);
+  BlockWrite(StateFile, MAP.SecondRegionChildCount, 2);
   for NodeIndex := 1 to MAP.SecondRegionChildCount do
   begin
-    BlockWrite(F, Current^, SecondRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, SecondRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1584,7 +1584,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d304f }
-procedure ReadPlacementNodes(var F: File);
+procedure ReadPlacementNodes(var StateFile: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -1592,11 +1592,11 @@ var
 {$I-}
 begin
   FreePlacementList;
-  BlockRead(F, MAP.PlacementNodeCount, 2);
+  BlockRead(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
     GetMem(Node, PlacementNodeBytes);
-    BlockRead(F, Node^, PlacementNodeBytes);
+    BlockRead(StateFile, Node^, PlacementNodeBytes);
     Node^.Next := Head;
     Head := Node;
   end;
@@ -1606,7 +1606,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d30d0 }
-procedure WritePlacementNodes(var F: File);
+procedure WritePlacementNodes(var StateFile: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -1614,10 +1614,10 @@ var
 {$I-}
 begin
   Current := Head;
-  BlockWrite(F, MAP.PlacementNodeCount, 2);
+  BlockWrite(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
-    BlockWrite(F, Current^, PlacementNodeBytes);
+    BlockWrite(StateFile, Current^, PlacementNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1626,7 +1626,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d313e }
-procedure ReadRegionNodes(var F: File);
+procedure ReadRegionNodes(var StateFile: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
@@ -1634,11 +1634,11 @@ var
 {$I-}
 begin
   FreeRegionList;
-  BlockRead(F, MAP.HighestRegionId, 2);
+  BlockRead(StateFile, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
     GetMem(Head, SizeOf(TRegionState));
-    BlockRead(F, Head^, SizeOf(TRegionState));
+    BlockRead(StateFile, Head^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(Head^.FirstChildReferences);
     ResetSecondRegionChildReferences(Head^.SecondChildReferences);
   end;
@@ -1646,7 +1646,7 @@ begin
   for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
-    BlockRead(F, Node^, SizeOf(TRegionState));
+    BlockRead(StateFile, Node^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(Node^.FirstChildReferences);
     ResetSecondRegionChildReferences(Node^.SecondChildReferences);
     Current^.Next := Node;
@@ -1659,18 +1659,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d3244 }
-procedure WriteRegionNodes(var F: File);
+procedure WriteRegionNodes(var StateFile: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Current: PRegionState;
 {$I-}
 begin
-  BlockWrite(F, MAP.HighestRegionId, 2);
+  BlockWrite(StateFile, MAP.HighestRegionId, 2);
   Current := Head;
   for NodeIndex := 1 to MAP.HighestRegionId do
   begin
-    BlockWrite(F, Current^, SizeOf(TRegionState));
+    BlockWrite(StateFile, Current^, SizeOf(TRegionState));
     Current := Current^.Next;
   end;
 end;
@@ -1678,21 +1678,21 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }
-procedure ReadRegionState(var F: File);
+procedure ReadRegionState(var StateFile: File);
 begin
-  ReadRegionNodes(F);
-  ReadFirstRegionChildren(F);
-  ReadSecondRegionChildren(F);
-  ReadPlacementNodes(F);
+  ReadRegionNodes(StateFile);
+  ReadFirstRegionChildren(StateFile);
+  ReadSecondRegionChildren(StateFile);
+  ReadPlacementNodes(StateFile);
   RebuildRegionChildLists;
 end;
 
 { ADDRESS: MAIN 0x000d32df }
-procedure WriteRegionState(var F: File);
+procedure WriteRegionState(var StateFile: File);
 begin
-  WriteRegionNodes(F);
-  WriteFirstRegionChildren(F);
-  WriteSecondRegionChildren(F);
-  WritePlacementNodes(F);
+  WriteRegionNodes(StateFile);
+  WriteFirstRegionChildren(StateFile);
+  WriteSecondRegionChildren(StateFile);
+  WritePlacementNodes(StateFile);
 end;
 end.
