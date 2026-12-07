@@ -1881,7 +1881,7 @@ const
     HasFooter: Byte;
     FooterLeft, FooterWidth: Integer;
   end;
-  TInfoGroupLayouts = array[0..0] of TInfoGroupLayout;
+  TInfoGroupLayouts = array[0..7] of TInfoGroupLayout;
   PInfoGroupLayouts = ^TInfoGroupLayouts;
   PPointerSlot = ^Pointer;
   PIntegerValue = ^Integer;
