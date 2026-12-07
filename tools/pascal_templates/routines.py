@@ -4749,20 +4749,20 @@ begin
   BlitHeight := BlitHeight - TopClip - BottomClip;
   if BlitWidth = 62 then
   begin
-    WinProcs.BitBlt(Dest, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end
   else if (BlitWidth > 0) and (BlitHeight > 0) then
   begin
-    WinProcs.BitBlt(Dest, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end;
 end;""",
@@ -4777,11 +4777,11 @@ type
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
 var
-  Dest: Word;
+  DestinationDC: Word;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
   FirstTile, VariantSpan, Pad10: Word;
   Column, Row: Integer;
-  Cols, Rows: Word;
+  ColumnCount, RowCount: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
   Tile: Word;
   Kind: Byte;
@@ -4791,7 +4791,7 @@ var
 { PREVIEW DRAW HELPER }
 begin
   GFX.CacheBitmapCanvasHandles;
-  Dest := Obj.MenuImage.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
   Kind := Selection;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
@@ -4800,19 +4800,19 @@ begin
   ClipHeight := Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1;
   CenterX := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + ClipWidth div 2;
   CenterY := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + ClipHeight div 2;
-  Cols := Word(Defs^[Kind].Width);
-  Rows := Word(Defs^[Kind].Height);
-  Sum := Cols + Rows;
+  ColumnCount := Word(Defs^[Kind].Width);
+  RowCount := Word(Defs^[Kind].Height);
+  Sum := ColumnCount + RowCount;
   WholeWidth := Sum * 31;
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
   XBase := (ClipWidth - WholeWidth) div 2;
   YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
-  for Column := 0 to Cols - 1 do
-    for Row := 0 to Rows - 1 do
+  for Column := 0 to ColumnCount - 1 do
+    for Row := 0 to RowCount - 1 do
     begin
-      Tile := FirstTile + Word(Column) + Word(Row) * Cols;
+      Tile := FirstTile + Word(Column) + Word(Row) * ColumnCount;
       BlitBuildPreviewTile(Tile, Defs^[Kind].ObjectSheetIndex,
-        (Integer(Rows) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
+        (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
         YBase - Frames^[Tile].Lift + (Column + Row) * 16);
     end;
 end;""",
