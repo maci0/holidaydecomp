@@ -25751,13 +25751,11 @@ type
     Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
   end;
   TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
-  TFootprintTable = GFX.TAllocatedFootprintTable; PFootprintTable = ^TFootprintTable;
-  TBuildingKinds = GFX.TAllocatedPlacementRuleTable; PBuildingKinds = ^TBuildingKinds;
 const
   PreviewActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
   SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
-  FootprintTableSize = 1 div Ord(SizeOf(TFootprintTable) = 2032);
-  BuildingKindsSize = 1 div Ord(SizeOf(TBuildingKinds) = 2540);
+  FootprintTableSize = 1 div Ord(SizeOf(GFX.TAllocatedFootprintTable) = 2032);
+  BuildingKindsSize = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
 var
   ScanX, ScanY, SlotIndex: Integer;
   ConstructionCost: LongInt;
@@ -26084,7 +26082,8 @@ begin
                 PreviewInvalid := False;
             5:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) and
-                 (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
+                 (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+                   MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                    PreviewInvalid := False;
             6:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then PreviewInvalid := False;
@@ -26098,11 +26097,11 @@ begin
         end;
     end;
   CheckFootprint:
-    for ScanX := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
-      for ScanY := 0 to Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
+    for ScanX := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
+      for ScanY := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
       begin
         SlotIndex := ScanY + 1 +
-          Integer(Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(ScanX));
+          Integer(Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
           8, 21:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
@@ -26144,8 +26143,8 @@ begin
             end
             else
             begin
-              ScanX := Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
-              ScanY := Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
+              ScanX := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
+              ScanY := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
             end;
         else
           if not PreviewInvalid then
