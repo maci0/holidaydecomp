@@ -1410,7 +1410,7 @@ const
   SellBuildingText = 'WLTGebaeudeverkaufen';
 var
   BuildingOrigin: TMapPoint;
-  Hold: LongInt;
+  UnusedFrameValue: LongInt;
   LoanRequestFlags: TActorFlags absolute MAP.ActorLoanRequestFlags;
   DemolitionTarget: TDemolitionCoordinateView;
   BuildingKind: Byte;
