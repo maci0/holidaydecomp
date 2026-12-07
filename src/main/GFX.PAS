@@ -280,16 +280,16 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 type PShortString = ^String;
-var I: Byte; F: Text; S: String;
+var MonthIndex: Byte; F: Text; S: String;
 begin
   GetMem(MonthNames, SizeOf(TMonthNameTable));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(F);
-  for I := 1 to 12 do
+  for MonthIndex := 1 to 12 do
     if not Eof(F) then
     begin
       ReadLn(F, S);
-      MonthNames^[I] := S;
+      MonthNames^[MonthIndex] := S;
     end
     else
       Halt(0);
