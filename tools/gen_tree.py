@@ -5490,7 +5490,7 @@ type
         impl_uses += r"""
 const
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
-  InfoBoxButtonBytes = 387;
+  InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
   InfoBoxGroupButtonMaskBytes = 72;
   InfoBoxModeGroupMaskBytes = 120;
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);

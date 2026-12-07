@@ -45,7 +45,7 @@ type
     Visible, Pressed: Byte;
     Top: Integer;
   end;
-  TInfoBoxButtonTable = array[0..127] of TInfoBoxButton;
+  TInfoBoxButtonTable = array[0..8] of TInfoBoxButton;
   PInfoBoxButtonTable = ^TInfoBoxButtonTable;
   TInfoGroupLayout = packed record
     MinimumWindowWidth, HeightAdvance: Integer;
@@ -204,7 +204,7 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ,
 
 const
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
-  InfoBoxButtonBytes = 387;
+  InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
   InfoBoxGroupButtonMaskBytes = 72;
   InfoBoxModeGroupMaskBytes = 120;
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);

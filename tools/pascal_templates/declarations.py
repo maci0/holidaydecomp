@@ -1871,7 +1871,7 @@ const
     Visible, Pressed: Byte;
     Top: Integer;
   end;
-  TInfoBoxButtonTable = array[0..127] of TInfoBoxButton;
+  TInfoBoxButtonTable = array[0..8] of TInfoBoxButton;
   PInfoBoxButtonTable = ^TInfoBoxButtonTable;
   TInfoGroupLayout = packed record
     MinimumWindowWidth, HeightAdvance: Integer;
