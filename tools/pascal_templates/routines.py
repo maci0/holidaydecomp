@@ -14356,9 +14356,9 @@ type
   TRenderRects=GFX.TBuildingSpritePosition;
   TRenderRectsArray=GFX.TAllocatedBuildingSpritePositions;
   PRenderRectsArray=^TRenderRectsArray;
-  TRenderGroundRect=TGroundSpritePosition;
-  TRenderGroundRects=array[0..0]of TRenderGroundRect;
-  PRenderGroundRects=^TRenderGroundRects;
+  PRenderGroupSprites=PGroupSpritePositions;
+  PRenderRoadSprites=PRoadSpritePositions;
+  PRenderRiverSprites=PRiverSpritePositions;
   TRenderBase=MAP.TGroundFrameEntry;
   TRenderBases=array[0..94]of TRenderBase;
   PRenderBases=^TRenderBases;
@@ -14386,10 +14386,11 @@ type
   TRenderResourceRoots=packed record
     Pad0:array[0..1]of Byte;
     Graphic:PGraphicPositionView;
-    Group:PRenderGroundRects;
+    Group:PRenderGroupSprites;
   end;
   TTerrainSprites=packed record
-    Road,River:PRenderGroundRects;
+    Road:PRenderRoadSprites;
+    River:PRenderRiverSprites;
   end;
   TRenderBackground=packed record
     Pad0:array[0..1]of Byte;
@@ -24368,14 +24369,14 @@ type
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
-  TRenderSprite = DARSTELL.TGroundSpritePosition;
-  TRenderSprites = array[0..0] of TRenderSprite;
-  PRenderSprites = ^TRenderSprites;
+  PRenderGroupSprites = DARSTELL.PGroupSpritePositions;
+  PRenderRoadSprites = DARSTELL.PRoadSpritePositions;
+  PRenderRiverSprites = DARSTELL.PRiverSpritePositions;
   TGroundFrameRange = MAP.TGroundFrameEntry;
   TGroundFrameRanges = array[0..94] of TGroundFrameRange;
   PGroundFrameRanges = ^TGroundFrameRanges;
-  TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
-  TTerrainSpriteTables = packed record Road, River: PRenderSprites; end;
+  TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderGroupSprites; end;
+  TTerrainSpriteTables = packed record Road: PRenderRoadSprites; River: PRenderRiverSprites; end;
   TRenderPattern = GFX.TBuildingSpritePosition;
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;

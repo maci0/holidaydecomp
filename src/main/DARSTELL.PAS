@@ -31,6 +31,12 @@ type
   TGroundSpritePosition = packed record
     Height, ImageX, ImageY, Width, MaskX, MaskY: Integer;
   end;
+  TGroupSpritePositions = array[0..140] of TGroundSpritePosition;
+  PGroupSpritePositions = ^TGroupSpritePositions;
+  TRoadSpritePositions = array[0..44] of TGroundSpritePosition;
+  PRoadSpritePositions = ^TRoadSpritePositions;
+  TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
+  PRiverSpritePositions = ^TRiverSpritePositions;
   TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
   PSlopeRotationRows = ^TSlopeRotationRows;
@@ -451,9 +457,9 @@ type
   TRenderRects=GFX.TBuildingSpritePosition;
   TRenderRectsArray=GFX.TAllocatedBuildingSpritePositions;
   PRenderRectsArray=^TRenderRectsArray;
-  TRenderGroundRect=TGroundSpritePosition;
-  TRenderGroundRects=array[0..0]of TRenderGroundRect;
-  PRenderGroundRects=^TRenderGroundRects;
+  PRenderGroupSprites=PGroupSpritePositions;
+  PRenderRoadSprites=PRoadSpritePositions;
+  PRenderRiverSprites=PRiverSpritePositions;
   TRenderBase=MAP.TGroundFrameEntry;
   TRenderBases=array[0..94]of TRenderBase;
   PRenderBases=^TRenderBases;
@@ -481,10 +487,11 @@ type
   TRenderResourceRoots=packed record
     Pad0:array[0..1]of Byte;
     Graphic:PGraphicPositionView;
-    Group:PRenderGroundRects;
+    Group:PRenderGroupSprites;
   end;
   TTerrainSprites=packed record
-    Road,River:PRenderGroundRects;
+    Road:PRenderRoadSprites;
+    River:PRenderRiverSprites;
   end;
   TRenderBackground=packed record
     Pad0:array[0..1]of Byte;

@@ -1397,6 +1397,12 @@ type
   TGroundSpritePosition = packed record
     Height, ImageX, ImageY, Width, MaskX, MaskY: Integer;
   end;
+  TGroupSpritePositions = array[0..140] of TGroundSpritePosition;
+  PGroupSpritePositions = ^TGroupSpritePositions;
+  TRoadSpritePositions = array[0..44] of TGroundSpritePosition;
+  PRoadSpritePositions = ^TRoadSpritePositions;
+  TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
+  PRiverSpritePositions = ^TRiverSpritePositions;
   TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
   PSlopeRotationRows = ^TSlopeRotationRows;""",
