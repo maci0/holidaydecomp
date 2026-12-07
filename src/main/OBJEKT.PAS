@@ -309,92 +309,92 @@ begin
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 16;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 5;
+            Slots^[ActorIndex].PixelOffsetX := 16;
+            Slots^[ActorIndex].PixelOffsetY := 5;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 24;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 24;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 0;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 0;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
       end;
     2:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 16;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 5;
+            Slots^[ActorIndex].PixelOffsetX := 16;
+            Slots^[ActorIndex].PixelOffsetY := 5;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 0;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 0;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 24;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 24;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
       end;
     1:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 20;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 20;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 12;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 4;
+            Slots^[ActorIndex].PixelOffsetX := 12;
+            Slots^[ActorIndex].PixelOffsetY := 4;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 4;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 4;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 28;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 28;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
       end;
     3:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 12;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 4;
+            Slots^[ActorIndex].PixelOffsetX := 12;
+            Slots^[ActorIndex].PixelOffsetY := 4;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 20;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 20;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 28;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 28;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 4;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 4;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
       end;
   end;
@@ -408,92 +408,92 @@ begin
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 16;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 5;
+            Slots^[ActorIndex].PixelOffsetX := 16;
+            Slots^[ActorIndex].PixelOffsetY := 5;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 24;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 24;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 0;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 0;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
       end;
     1:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 16;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 5;
+            Slots^[ActorIndex].PixelOffsetX := 16;
+            Slots^[ActorIndex].PixelOffsetY := 5;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 0;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 0;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 24;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 24;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
       end;
     0:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 20;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 20;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 12;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 4;
+            Slots^[ActorIndex].PixelOffsetX := 12;
+            Slots^[ActorIndex].PixelOffsetY := 4;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 4;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 4;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 28;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 28;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
       end;
     2:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         3:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 12;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 4;
+            Slots^[ActorIndex].PixelOffsetX := 12;
+            Slots^[ActorIndex].PixelOffsetY := 4;
           end;
         2:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 20;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 9;
+            Slots^[ActorIndex].PixelOffsetX := 20;
+            Slots^[ActorIndex].PixelOffsetY := 9;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 28;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 14;
+            Slots^[ActorIndex].PixelOffsetX := 28;
+            Slots^[ActorIndex].PixelOffsetY := 14;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 4;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 1;
+            Slots^[ActorIndex].PixelOffsetX := 4;
+            Slots^[ActorIndex].PixelOffsetY := 1;
           end;
       end;
   end;
@@ -507,52 +507,52 @@ begin
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 10;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 2;
+            Slots^[ActorIndex].PixelOffsetX := 10;
+            Slots^[ActorIndex].PixelOffsetY := 2;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 25;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 11;
+            Slots^[ActorIndex].PixelOffsetX := 25;
+            Slots^[ActorIndex].PixelOffsetY := 11;
           end;
       end;
     1:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 10;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 2;
+            Slots^[ActorIndex].PixelOffsetX := 10;
+            Slots^[ActorIndex].PixelOffsetY := 2;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 25;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 11;
+            Slots^[ActorIndex].PixelOffsetX := 25;
+            Slots^[ActorIndex].PixelOffsetY := 11;
           end;
       end;
     0:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 22;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 2;
+            Slots^[ActorIndex].PixelOffsetX := 22;
+            Slots^[ActorIndex].PixelOffsetY := 2;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 7;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 11;
+            Slots^[ActorIndex].PixelOffsetX := 7;
+            Slots^[ActorIndex].PixelOffsetY := 11;
           end;
       end;
     2:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 22;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 2;
+            Slots^[ActorIndex].PixelOffsetX := 22;
+            Slots^[ActorIndex].PixelOffsetY := 2;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 7;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 11;
+            Slots^[ActorIndex].PixelOffsetX := 7;
+            Slots^[ActorIndex].PixelOffsetY := 11;
           end;
       end;
   end;
@@ -566,52 +566,52 @@ begin
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 23;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 3;
+            Slots^[ActorIndex].PixelOffsetX := 23;
+            Slots^[ActorIndex].PixelOffsetY := 3;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 12;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 12;
           end;
       end;
     1:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 23;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 3;
+            Slots^[ActorIndex].PixelOffsetX := 23;
+            Slots^[ActorIndex].PixelOffsetY := 3;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 8;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 12;
+            Slots^[ActorIndex].PixelOffsetX := 8;
+            Slots^[ActorIndex].PixelOffsetY := 12;
           end;
       end;
     0:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 11;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 3;
+            Slots^[ActorIndex].PixelOffsetX := 11;
+            Slots^[ActorIndex].PixelOffsetY := 3;
           end;
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 26;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 12;
+            Slots^[ActorIndex].PixelOffsetX := 26;
+            Slots^[ActorIndex].PixelOffsetY := 12;
           end;
       end;
     2:
       case PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord of
         0:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 11;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 3;
+            Slots^[ActorIndex].PixelOffsetX := 11;
+            Slots^[ActorIndex].PixelOffsetY := 3;
           end;
         1:
           begin
-            PActorStates(Slots)^[ActorIndex].PixelOffsetX := 26;
-            PActorStates(Slots)^[ActorIndex].PixelOffsetY := 12;
+            Slots^[ActorIndex].PixelOffsetX := 26;
+            Slots^[ActorIndex].PixelOffsetY := 12;
           end;
       end;
   end;
