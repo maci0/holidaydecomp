@@ -84,12 +84,7 @@ type
     Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
+
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -489,9 +484,9 @@ function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 const
   PercentDivisor = 100;
 var
-  TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
+  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.TargetRange) div PercentDivisor + TargetParameters.Base;
+  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.Rate) div PercentDivisor + TargetParameters.BaseLower;
 end;
 {$F+}
 
@@ -533,9 +528,9 @@ end;
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
-  TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
+  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.Base) * 10) div TargetParameters.TargetRange));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.Rate));
 end;
 {$F+}
 

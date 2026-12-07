@@ -5395,12 +5395,7 @@ type
     Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
-  TBaseTargetParameters = packed record
-    Pad: array[0..7] of Byte;
-    Base: LongInt;
-    Gap: array[0..3] of Byte;
-    TargetRange: LongInt;
-  end;
+
 """
     if name == "WORLDOBJ":
         impl_uses += r"""

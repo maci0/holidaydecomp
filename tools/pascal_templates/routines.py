@@ -1091,9 +1091,9 @@ end;""",
 const
   PercentDivisor = 100;
 var
-  TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
+  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.TargetRange) div PercentDivisor + TargetParameters.Base;
+  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.Rate) div PercentDivisor + TargetParameters.BaseLower;
 end;""",
             "native 1:0829: Byte multiplied by signed LongInt at DS4a92, divided by 100, then added to DS4a8a; packed view over MAP.ProgramAndAccountingStorage, native base 4a82 and offset 8; complete 58-byte probe agrees excluding four DS words and two runtime calls; near ret 2; test_g10 preserves arithmetic, near",
         ),
@@ -1135,9 +1135,9 @@ end;""",
             "function QuantizeBaseValueBand(Value: LongInt): Byte;",
             r"""function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
-  TargetParameters: TBaseTargetParameters absolute ProgramAndAccountingStorage;
+  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.Base) * 10) div TargetParameters.TargetRange));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.Rate));
 end;""",
             "native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against AccountingSaveBlockHead; relocation chains resolve all callees; near ret 4, near",
         ),
