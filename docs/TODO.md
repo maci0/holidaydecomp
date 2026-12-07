@@ -32,6 +32,14 @@ callers passing values named X then Y. Trace the backing map and each caller's
 coordinate source before renaming its row and column parameters or treating
 these call sites as equivalent.
 
+In `SOUND.ReplaceBuildingFootprintKind`, the region lookup is inside
+`with Node^`, so its `X` and `Y` refer to the classified node fields, not the
+procedure's parameters. The node comes from `FindClassifiedNodeAtPoint(Y, X)`,
+which normalizes the point and searches the classified lists. In
+`INFOBOXU.UpdateInfoBoxDescriptor`, the lookup uses the descriptor's `X` and
+`Y`, also used together to index the structure and terrain maps. These sources
+do not by themselves resolve the apparent ordering difference with WORLDOBJ.
+
 ## Definitions of completion
 
 A source body existing, a form decoding, the compiler succeeding, matching windows, per-function byte equality and whole-game behavior are different milestones. [Evidence rules](evidence.md) and [measurement](measurement.md) define them. No percentage from one milestone substitutes for another.
