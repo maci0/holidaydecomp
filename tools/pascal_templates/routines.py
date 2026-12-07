@@ -1709,8 +1709,8 @@ type
   end;
   PAccountingPlayerStats=^TAccountingPlayerStats;
   TGlobalAccountingView = packed record
-    Prefix: array[0..205] of Byte;
-    SecondBoard: TAccountingBoardView;
+    ClassNineOrTenRegionCount: Word;
+    FirstBoard, SecondBoard: TAccountingBoardView;
     WaveValue: Byte;
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
