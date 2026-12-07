@@ -993,8 +993,8 @@ type
 var
   PositionFound, QueueEmpty: Boolean;
   Attempts: LongInt;
-  Coord: TBuildCoordinate;
-  Direction, TileClass: Byte;
+  RouteCoord: TBuildCoordinate;
+  RouteDirection, TileClass: Byte;
 begin
   PositionFound := False;
   QueueEmpty := False;
@@ -1003,18 +1003,18 @@ begin
   begin
     if SelectQueuedBuildCandidate(Actor) then
     begin
-      Coord := PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
-      Direction := PActorByteTableSlot(@MAP.AIConstruction.RouteStartDirections)^^[Actor];
+      RouteCoord := PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
+      RouteDirection := PActorByteTableSlot(@MAP.AIConstruction.RouteStartDirections)^^[Actor];
       if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
-        MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor);
-      if TryOffsetBuildCoordinate(Coord, 1, Direction) then
+        MAP.TryLevelTerrainEdge(RouteCoord.Y, RouteCoord.X, RouteDirection, Actor);
+      if TryOffsetBuildCoordinate(RouteCoord, 1, RouteDirection) then
       begin
-        TileClass := ClassifyBuildRouteTile(Coord.Y, Coord.X);
+        TileClass := ClassifyBuildRouteTile(RouteCoord.Y, RouteCoord.X);
         if TileClass = 0 then
           PositionFound := True
         else if TileClass <> 5 then
           Inc(Attempts)
-        else if MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor) <> 0 then
+        else if MAP.TryLevelTerrainEdge(RouteCoord.Y, RouteCoord.X, RouteDirection, Actor) <> 0 then
           PositionFound := True
         else
           Inc(Attempts);
