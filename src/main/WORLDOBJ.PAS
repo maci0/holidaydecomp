@@ -34,8 +34,8 @@ function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TCo
 procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
 procedure InitializeFinanceAndRegionState;
 procedure ReleaseRegionAndActorState;
-procedure WriteFinanceAndStatisticsState(P: Pointer);
-procedure ReadFinanceAndStatisticsState(P: Pointer);
+procedure WriteFinanceAndStatisticsState(StateFilePtr: Pointer);
+procedure ReadFinanceAndStatisticsState(StateFilePtr: Pointer);
 
 
 implementation
@@ -1356,15 +1356,15 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
- BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
- BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(StateFilePtr)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}
 
@@ -1381,15 +1381,15 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
- BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
- BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockRead(PBinaryFile(StateFilePtr)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockRead(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}
 end.

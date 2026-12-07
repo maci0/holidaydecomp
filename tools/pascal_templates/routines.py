@@ -21239,7 +21239,7 @@ end;""",
             "hand-written: the 31-byte six-call forwarder (10 instructions, push bp frame, retf with no parameters, round-770 decode): two argument-less near calls into this unit, then four argument-less far calls into SCHLUSS, whose rows are 2CE9, 24BD, 2435 and 2479; WORLDOBJ already lists SCHLUSS in its implementation uses, so no uses edge is added, and every callee keeps its own empty body",
         ),
         (
-            "procedure WriteFinanceAndStatisticsState(P: Pointer);",
+            "procedure WriteFinanceAndStatisticsState(StateFilePtr: Pointer);",
             """procedure WriteFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
@@ -21252,21 +21252,21 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
- BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
- BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(StateFilePtr)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             "candidate: nine native BlockWrite transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native",
         ),
         (
-            "procedure ReadFinanceAndStatisticsState(P: Pointer);",
+            "procedure ReadFinanceAndStatisticsState(StateFilePtr: Pointer);",
             """procedure ReadFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
@@ -21279,15 +21279,15 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
- BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
- BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockRead(PBinaryFile(StateFilePtr)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockRead(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             "candidate: nine native BlockRead transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native",
