@@ -31892,13 +31892,13 @@ var
   Coord: TBuildCoordinate;
   Attempts: Word;
   RegionInfo: PIslandRegionView;
-  Region: Word;
+  RegionId: Word;
 begin
   Coord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   Attempts := 0;
-  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
-  while ((Region = 0) or (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
+  RegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
+  while ((RegionId = 0) or (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
@@ -31907,8 +31907,8 @@ begin
       2: Coord.Y := GFX.MinInt32(250, Coord.Y + Random(20));
       3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(20));
     end;
-    Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-    RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
+    RegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+    RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
   end;
   if Attempts >= IslandSearchLimit then
     FindActorStartingIsland := False
@@ -31928,16 +31928,16 @@ const
   IslandSearchLimit = 50;
 var
   Coord: TBuildCoordinate;
-  Region: Word;
+  InitialRegionId: Word;
   Attempts: Word;
   RegionInfo: PIslandRegionView;
 begin
   Coord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
+  InitialRegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(InitialRegionId));
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(Coord.X, Coord.Y) = 0) or
-    (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
+    (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
     (RegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
