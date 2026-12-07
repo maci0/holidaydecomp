@@ -416,16 +416,10 @@ type
     Amounts: array[0..255] of LongInt;
   end;
   PAccountingStats = ^TAccountingStats;
-  TAccountingMultiplier = packed record
-    Pad: array[0..3] of Byte;
-    Value: LongInt;
-  end;
-var
-  Multiplier: TAccountingMultiplier absolute FinanceParametersStorage;
 begin
   ComputeActorCompanyCharge := PAccountingStats(ActorStatusPtr)^.Amounts[ActorIndex] * PAccountingStats(
     ActorStatusPtr)^.Counts[ActorIndex]
-    * Multiplier.Value;
+    * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
 { ADDRESS: MAIN 0x0001062c }

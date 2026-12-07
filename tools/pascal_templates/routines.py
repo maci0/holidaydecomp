@@ -1013,16 +1013,10 @@ type
     Amounts: array[0..255] of LongInt;
   end;
   PAccountingStats = ^TAccountingStats;
-  TAccountingMultiplier = packed record
-    Pad: array[0..3] of Byte;
-    Value: LongInt;
-  end;
-var
-  Multiplier: TAccountingMultiplier absolute FinanceParametersStorage;
 begin
   ComputeActorCompanyCharge := PAccountingStats(ActorStatusPtr)^.Amounts[ActorIndex] * PAccountingStats(
     ActorStatusPtr)^.Counts[ActorIndex]
-    * Multiplier.Value;
+    * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;""",
             "native 1:05d9: Byte argument, pointer ActorStatusPtr with byte at index-1 and LongInt at 3c+index*4, multiplied by LongInt DS64c6; complete 83-byte probe agrees outside four DS operands and two runtime calls; global deltas verified relative to ActorStatusPtr; far ret2",
         ),
