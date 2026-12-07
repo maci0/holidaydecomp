@@ -1961,12 +1961,12 @@ begin
     OBJEKT.AdvanceActorSlotState(Index);
     AdvanceActorEventState(Index);
     if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
-      case MAP.PActorStates(MAP.Slots)^[Index].Kind of
+      case MAP.Slots^[Index].Kind of
         17, 18, 19, 20, 21, 22:
         begin
           Inc(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-          Kind := DUMMY.ReadBoundedTerrainBaseKind(MAP.PActorStates(MAP.Slots)^[Index].TileX,
-            MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10;
+          Kind := DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,
+            MAP.Slots^[Index].TileY) - 10;
           case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
             Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
@@ -2093,7 +2093,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -2103,7 +2103,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -2113,7 +2113,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -2123,7 +2123,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -2207,13 +2207,13 @@ begin
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        MAP.PActorStates(MAP.Slots)^[Index].TileX + 1,
-                          MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathPositiveX;
-                    MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX + 1;
+                        MAP.Slots^[Index].TileX + 1,
+                          MAP.Slots^[Index].TileY) - 10)].NextPathPositiveX;
+                    MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2224,13 +2224,13 @@ begin
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        MAP.PActorStates(MAP.Slots)^[Index].TileX - 1,
-                          MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathNegativeX;
-                    MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX - 1;
+                        MAP.Slots^[Index].TileX - 1,
+                          MAP.Slots^[Index].TileY) - 10)].NextPathNegativeX;
+                    MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2241,13 +2241,13 @@ begin
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        MAP.PActorStates(MAP.Slots)^[Index].TileX,
-                          MAP.PActorStates(MAP.Slots)^[Index].TileY - 1) - 10)].NextPathNegativeY;
-                    MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY - 1;
+                        MAP.Slots^[Index].TileX,
+                          MAP.Slots^[Index].TileY - 1) - 10)].NextPathNegativeY;
+                    MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2258,13 +2258,13 @@ begin
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        MAP.PActorStates(MAP.Slots)^[Index].TileX,
-                          MAP.PActorStates(MAP.Slots)^[Index].TileY + 1) - 10)].NextPathPositiveY;
-                    MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY + 1;
+                        MAP.Slots^[Index].TileX,
+                          MAP.Slots^[Index].TileY + 1) - 10)].NextPathPositiveY;
+                    MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
