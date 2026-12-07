@@ -147,15 +147,15 @@ var
 { ADDRESS: MAIN 0x00150167 }
 function ComputeRandomizedBidBudget: LongInt;
 var
-  Available: LongInt;
+  AvailableFunds: LongInt;
 begin
-  Available := GetActorBalance(Player) - WORLDOBJ.GetActorLoanBalance(Player) +
+  AvailableFunds := GetActorBalance(Player) - WORLDOBJ.GetActorLoanBalance(Player) +
     MAP.FinanceTerms.LoanLimit;
-  if Budget > Available then
+  if Budget > AvailableFunds then
     ComputeRandomizedBidBudget := 0
   else
     ComputeRandomizedBidBudget := Budget +
-      Random(1000) * (MinInt32(Available, Budget * 3) - Budget) div 999;
+      Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
 end;
 
 begin
