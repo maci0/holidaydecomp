@@ -1754,15 +1754,11 @@ end;
 { ADDRESS: MAIN 0x00093256 }
 procedure LoadRoadPositions;
 {$I-}
-type
-  TRoadPositionRows = MAP.TRoadPositionTable;
-  PRoadPositionRows = ^TRoadPositionRows;
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Rows: PRoadPositionRows absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'straspos.dat');
   Reset(DataFile);
@@ -1774,7 +1770,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.TerrainPositionTables.RoadPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1785,19 +1781,11 @@ end;
 { ADDRESS: MAIN 0x00093339 }
 procedure LoadRiverPositions;
 {$I-}
-type
-  TRiverPositionRows = MAP.TRiverPositionTable;
-  PRiverPositionRows = ^TRiverPositionRows;
-  TMonitorSlots = packed record
-    Pad: array[0..3] of Byte;
-    Rows: PRiverPositionRows;
-  end;
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Slots: TMonitorSlots absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(DataFile);
@@ -1809,7 +1797,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.TerrainPositionTables.RiverPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
