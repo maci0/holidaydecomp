@@ -1924,9 +1924,6 @@ end;
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
-  TActorBackgroundSlot = MAP.TActorRuntimeStateView;
-  TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
-  PActorBackgroundSlots = ^TActorBackgroundSlots;
   PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..387] of Byte;
@@ -1940,21 +1937,21 @@ begin
   MAP.SharedBitmapSlots.BackgroundCanvasDC :=
     Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.SharedBitmapSlots.SceneBackgroundBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
-  TileX := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
-  TileY := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
+  TileX := MAP.PActorStates(MAP.Slots)^[ActorIndex].TileX;
+  TileY := MAP.PActorStates(MAP.Slots)^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
     MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedHeight;
   MAP.SpriteBackgroundScratch.ClipWidth :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
     MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedWidth;
   MAP.SpriteBackgroundScratch.ClipMaskX :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
     MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskX;
   MAP.SpriteBackgroundScratch.ClipMaskY :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
     MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskY;
-  case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
+  case MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind of
   26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
     61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
     begin
@@ -1972,23 +1969,23 @@ begin
     end;
   end;
   ProjectActorToScreenCoords(MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, ActorIndex);
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 0;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
+  MAP.PActorStates(MAP.Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 0;
+  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
+  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
+  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
+  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
   WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
         MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
         MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
-  if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 46) then
+  if (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 7) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 8) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 9) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 46) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
-  if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 47) then
+  if (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 10) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 11) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 12) or
+     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 47) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
   if Integer(ActorIndex) > 35 then
     RecordActorSortEntry(ActorIndex);
@@ -2059,9 +2056,6 @@ end;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 type
-  TRenderSlot = MAP.TActorRuntimeStateView;
-  TRenderSlots = array[0..1600] of TRenderSlot;
-  PRenderSlots = ^TRenderSlots;
   TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: Integer; end;
   TOcclusionTileView = packed record
     Prefix: array[0..417] of Byte;
@@ -2123,7 +2117,7 @@ begin
       OriginY := 19 - OriginY;
     end;
   end;
-  case PRenderSlots(Slots)^[SpriteOrActorIndex].Kind of
+  case MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
@@ -2137,9 +2131,9 @@ begin
       DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
-  Draw.ClipX := Integer(PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft);
-  Draw.ClipY := Integer(PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenTop);
-  if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 1 then
+  Draw.ClipX := Integer(MAP.PActorStates(Slots)^[SpriteOrActorIndex].ScreenLeft);
+  Draw.ClipY := Integer(MAP.PActorStates(Slots)^[SpriteOrActorIndex].ScreenTop);
+  if MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
       0: begin
@@ -2179,20 +2173,20 @@ begin
       end;
       2: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SourceY;
         PSignedActorSlots(Slots)^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
       3: begin
@@ -2207,19 +2201,19 @@ begin
       end;
       4: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PRenderSlots(
+        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
           Slots)^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
     end;
@@ -2229,7 +2223,7 @@ begin
       Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
-      if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
+      if MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <> 59 then
         for OcclusionIndex := 0 to 2 do
         begin
           SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + TileX;
@@ -2336,8 +2330,9 @@ begin
               Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
-              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[SpriteOrActorIndex].Kind >= 17)
-                  and (PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
+              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind >= 17)
+                  and (MAP.PActorStates(Slots)^[SpriteOrActorIndex].Kind <= 22)
+                  and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
@@ -2432,7 +2427,7 @@ begin
     end;
   end
   else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
-    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
+    100, 0, 0, GFX.FormatScaledInteger(MAP.PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
     ' ' + PRenderString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 end;
 
