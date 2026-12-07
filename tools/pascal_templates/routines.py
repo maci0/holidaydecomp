@@ -22378,17 +22378,17 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 36 to 46 do
-    if PActorStates(Slots)^[ActorIndex].Kind = 0 then
+    if Slots^[ActorIndex].Kind = 0 then
     begin
-      PActorStates(Slots)^[ActorIndex].Kind := 1;
+      Slots^[ActorIndex].Kind := 1;
       PActorStates(Slots)^[ActorIndex].Position := Position;
-      PActorStates(Slots)^[ActorIndex].PixelOffsetY := 15;
-      PActorStates(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
-      PActorStates(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
-      PActorStates(Slots)^[ActorIndex].Visible := 1;
+      Slots^[ActorIndex].PixelOffsetY := 15;
+      Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
+      Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
+      Slots^[ActorIndex].Visible := 1;
       PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
       PActorStates(Slots)^[ActorIndex].KindSpecificValue := Value;
-      PActorStates(Slots)^[ActorIndex].SpriteIndex := 0;
+      Slots^[ActorIndex].SpriteIndex := 0;
       ActorIndex := 46;
     end;
 end;""",
