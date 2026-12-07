@@ -13638,8 +13638,8 @@ type
 const
   BuildingPriceRowsSizeCheck = 1 div Ord(SizeOf(TBuildingPriceRows) = SizeOf(GFX.TAllocatedBuildingPriceTable));
 var
-  I: Integer;
-  J: ShortInt;
+  RowIndex: Integer;
+  FieldIndex: ShortInt;
   F: Text;
   UnusedLine: string;
   Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
@@ -13650,11 +13650,11 @@ begin
   Assign(F, MAP.GameDataDirectory + 'Hausprei.dat');
 {$ENDIF}
   Reset(F);
-  for I := 0 to 126 do
+  for RowIndex := 0 to 126 do
   begin
-    for J := 0 to 2 do
-      Read(F, Rows^[I, J]);
-    Rows^[I, 3] := Rows^[I, 2];
+    for FieldIndex := 0 to 2 do
+      Read(F, Rows^[RowIndex, FieldIndex]);
+    Rows^[RowIndex, 3] := Rows^[RowIndex, 2];
     ReadLn(F);
   end;
   Close(F);
@@ -13672,18 +13672,18 @@ type
 const
   BuildingAttributeRowsSizeCheck = 1 div Ord(SizeOf(TBuildingAttributeRows) = SizeOf(GFX.TAllocatedPlacementRuleTable));
 var
-  I: Integer;
-  J: ShortInt;
+  RowIndex: Integer;
+  FieldIndex: ShortInt;
   F: Text;
   UnusedLine: string;
   Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hausdata.dat');
   Reset(F);
-  for I := 0 to 126 do
+  for RowIndex := 0 to 126 do
   begin
-    for J := 0 to 9 do
-      Read(F, Rows^[I, J]);
+    for FieldIndex := 0 to 9 do
+      Read(F, Rows^[RowIndex, FieldIndex]);
     ReadLn(F);
   end;
   Close(F);
