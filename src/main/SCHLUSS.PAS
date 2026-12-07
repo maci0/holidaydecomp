@@ -808,13 +808,8 @@ type
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;
-  TFlags = packed record
-    Opaque: array[0..18] of Byte;
-    Values: array[0..8] of Byte;
-  end;
 var
   Head: PFirstRegionChild absolute MAP.FirstRegionChildHeadOffset;
-  Flags: TFlags absolute MAP.EconomyModelStorage;
   Node: PFirstRegionChild;
   Parent: PRegionState;
 begin
@@ -831,7 +826,7 @@ begin
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
-    DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Next := Head;
@@ -856,13 +851,8 @@ type
     BuildingPrice: LongInt;
     ValueRatioScore: Byte;
   end;
-  TFlags = packed record
-    Opaque: array[0..18] of Byte;
-    Values: array[0..8] of Byte;
-  end;
 var
   Head: PSecondRegionChild absolute MAP.SecondRegionChildHeadOffset;
-  Flags: TFlags absolute MAP.EconomyModelStorage;
   Node: PSecondRegionChild;
   Parent: PRegionState;
 begin
@@ -872,7 +862,7 @@ begin
     Kind := StructureKind;
     CellX := TileX;
     CellY := TileY;
-    DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Condition := 127;
