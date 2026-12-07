@@ -592,25 +592,14 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f15d9 }
 procedure RegisterPendingPlacement(TileX, TileY, TileKind: Byte; CategoryIndex: ShortInt);
-type
-  TPlayer = packed record
-    CategoryPlacementTotals: array[0..12] of LongInt;
-  end;
-  TPlayers = array[2..8] of TPlayer;
-  PPlayers = ^TPlayers;
-  TStorage = packed record
-    Opaque: array[0..27] of Byte;
-    Players: PPlayers;
-  end;
 var
-  Storage: TStorage absolute MAP.EconomyModelStorage;
   Owner: Byte;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-    Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] :=
-      Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] +
+    MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner, CategoryIndex] :=
+      MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;
 {$F+}
@@ -950,15 +939,11 @@ end;
 procedure CompleteTimedPlacement;
 type
  PNode=SCHLUSS.PPlacementNode;
- TPlayer=packed record CategoryPlacementTotals:array[0..12]of LongInt;end;
- TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TBuildingCapacityView=GFX.TPlacementTileRuleView;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
- TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..87]of Byte;Values:UIBASE.TByteSet;end;
 var
- PlayerStorage:TPlayerStorage absolute MAP.EconomyModelStorage;
  KindFlags:TKindFlags absolute DATEN.Data1400;
  Owner:Byte;
 begin
@@ -967,8 +952,8 @@ begin
  begin
   Owner:=MAP.TileOwnerIdMap^[CellX,CellY];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-   PlayerStorage.Data^[Owner].CategoryPlacementTotals[SignedCategoryIndex]:=
-      PlayerStorage.Data^[Owner].CategoryPlacementTotals[SignedCategoryIndex]-
+   MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner,SignedCategoryIndex]:=
+      MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner,SignedCategoryIndex]-
       LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
   ANIM.RemoveKind38ActorsInFootprint(CellY,CellX,Kind);
   if Kind in[111..124] then

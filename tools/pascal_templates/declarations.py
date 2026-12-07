@@ -2885,6 +2885,8 @@ MEASURED_VARS: dict[int, str] = {
     UnresolvedBeforeCategoryCosts: Byte;
     CategoryCosts: Pointer;
   end;
+  TAICategoryCostTable = array[2..8, 0..12] of LongInt;
+  PAICategoryCostTable = ^TAICategoryCostTable;
   TAICategoryCostView = packed record
     Prefix: array[0..27] of Byte;
     Table: Pointer;
