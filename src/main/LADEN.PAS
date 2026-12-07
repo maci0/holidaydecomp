@@ -259,7 +259,6 @@ procedure TLadenForm.InitializeMapLoader;
 type
   TAssetDirectoryPath = string[247];
   PAssetDirectoryPath = ^TAssetDirectoryPath;
-  TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
   Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
@@ -269,7 +268,7 @@ begin
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
-    PLoaderCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
   PNativeLoaderMapList(@Selector)^.Initialize(
     @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
