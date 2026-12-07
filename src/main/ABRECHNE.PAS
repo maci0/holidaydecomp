@@ -1069,7 +1069,7 @@ type
       FirstChildCursor:PAccountingClassZeroNode;SecondChildCursor:PAccountingCategoryNode;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
-    I,FootprintX,FootprintY:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
+    LoopIndex,FootprintX,FootprintY:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
     CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
@@ -1101,34 +1101,34 @@ var
 begin
   case Phase of
     2:begin
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.OwnerLedgerRows[0,G.I]:=0;
-        G.OwnerLedgerRows[1,G.I]:=0;
-        G.OwnerLedgerRows[2,G.I]:=0;
-        G.OwnerLedgerRows[3,G.I]:=0;
-        G.OwnerLedgerRows[4,G.I]:=0;
-        G.OwnerLedgerRows[5,G.I]:=0;
-        G.OwnerLedgerRows[6,G.I]:=0;
-        G.OwnerLedgerRows[7,G.I]:=0;
-        G.OwnerLedgerRows[8,G.I]:=0;
-        G.OwnerLedgerRows[9,G.I]:=0;
-        G.OwnerLedgerRows[10,G.I]:=0;
-        G.OwnerLedgerRows[11,G.I]:=0;
+        G.OwnerLedgerRows[0,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[1,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[2,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[3,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[4,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[5,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[6,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[7,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[8,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[9,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[10,G.LoopIndex]:=0;
+        G.OwnerLedgerRows[11,G.LoopIndex]:=0;
       end;
     end;
     4:begin
       G.OwnerLedgerRows[8,1]:=ComputeActorCompanyCharge(1);
       G.OwnerLedgerRows[9,1]:=-ComputeSelectedPropertyValueCharge;
       G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
-      for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
+      for G.LoopIndex:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        G.OwnerLedgerRows[10,G.LoopIndex]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.LoopIndex)) div 6;
       G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-MAP.EconomyModelState.Statistics.FixedCharge;
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];
-        G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
+        G.Temp:=-G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8,-G.OwnerLedgerRows[8,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1145,7 +1145,7 @@ begin
         with G.RegionCursor^ do
         begin
           Boards[0].Full.Total:=0;
-          for G.I:=0 to 9 do Boards[0].Full.Bands[G.I]:=0;
+          for G.LoopIndex:=0 to 9 do Boards[0].Full.Bands[G.LoopIndex]:=0;
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
@@ -1154,7 +1154,7 @@ begin
                 +BuildingRules^[Kind].Capacity;
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
-          for G.I:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.I];
+          for G.LoopIndex:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.LoopIndex];
         end;
         G.RegionCursor:=G.RegionCursor^.Next;
       end;
@@ -1349,11 +1349,12 @@ begin
       end;
     end;
     32:begin
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=G.OwnerLedgerRows[0,G.I]-G.OwnerLedgerRows[4,G.I]+G.OwnerLedgerRows[1,G.I]-G.OwnerLedgerRows[5,G.I];
-        G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
+        G.Temp:=G.OwnerLedgerRows[0,G.LoopIndex]-G.OwnerLedgerRows[4,G.LoopIndex]
+          +G.OwnerLedgerRows[1,G.LoopIndex]-G.OwnerLedgerRows[5,G.LoopIndex];
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0,G.OwnerLedgerRows[0,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1371,7 +1372,7 @@ begin
       begin
         with G.RegionCursor^ do
         begin
-          for G.I:=0 to 9 do Boards[1].Full.Bands[G.I]:=0;
+          for G.LoopIndex:=0 to 9 do Boards[1].Full.Bands[G.LoopIndex]:=0;
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
@@ -1394,7 +1395,7 @@ begin
         with G.RegionCursor^.Boards[1].FirstBandRow do
         begin
           Total:=0;
-          for G.I:=0 to 9 do Total:=Total+Bands[G.I];
+          for G.LoopIndex:=0 to 9 do Total:=Total+Bands[G.LoopIndex];
         end;
         G.RegionCursor:=G.RegionCursor^.Next;
       end;
@@ -1403,7 +1404,7 @@ begin
       with GlobalAccountingSlot.State^.SecondBoard.FirstBandRow do
       begin
         Total:=0;
-        for G.I:=0 to 9 do Bands[G.I]:=0;
+        for G.LoopIndex:=0 to 9 do Bands[G.LoopIndex]:=0;
       end;
       G.RegionCursor:=RegionHead;
       while G.RegionCursor<>nil do
@@ -1413,15 +1414,15 @@ begin
           GlobalAccountingSlot.State^.SecondBoard.Full.Total :=
             GlobalAccountingSlot.State^.SecondBoard.Full.Total+
         Boards[1].Full.Total;
-          for G.I:=0 to 9 do
-            GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.I] :=
-              GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.I]+Boards[1].Full.Bands[G.I];
+          for G.LoopIndex:=0 to 9 do
+            GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex] :=
+              GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex]+Boards[1].Full.Bands[G.LoopIndex];
         end;
         G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     40:begin
-      for G.I:=1 to 8 do WORLDOBJ.SetActorClassZeroCount(0,Byte(G.I));
+      for G.LoopIndex:=1 to 8 do WORLDOBJ.SetActorClassZeroCount(0,Byte(G.LoopIndex));
       G.FirstChildCursor:=FirstChildHead;
       while G.FirstChildCursor<>nil do
       begin
@@ -1496,9 +1497,9 @@ begin
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
           for G.CategoryIndex:=0 to 2 do
-            for G.I:=0 to 9 do
+            for G.LoopIndex:=0 to 9 do
               Boards[0].Full.CategoryRows[G.CategoryIndex].Total:=Boards[0].Full.CategoryRows[G.CategoryIndex].Total+
-                Boards[0].Full.CategoryRows[G.CategoryIndex].Bands[G.I];
+                Boards[0].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex];
         end;
         G.RegionCursor:=G.RegionCursor^.Next;
       end;
@@ -1596,11 +1597,12 @@ begin
           for G.CategoryIndex:=0 to 2 do
           begin
             G.Remainder:=0;
-            for G.I:=9 downto 0 do
+            for G.LoopIndex:=9 downto 0 do
             begin
-              Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.I]:=MinInt32(
-                Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[G.I],Boards[2].Full.Bands[G.I]+G.Remainder);
-              G.Remainder:=Boards[2].Full.Bands[G.I]+G.Remainder-Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.I];
+              Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex]:=MinInt32(
+                Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex],Boards[2].Full.Bands[G.LoopIndex]+G.Remainder);
+              G.Remainder:=Boards[2].Full.Bands[G.LoopIndex]+G.Remainder
+                -Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex];
             end;
           end;
         end;
@@ -1630,7 +1632,7 @@ begin
         with G.RegionCursor^ do
         begin
           for G.CategoryIndex:=0 to 2 do
-            for G.I:=0 to 9 do G.CategoryBandRemainders[G.CategoryIndex,G.I]:=0;
+            for G.LoopIndex:=0 to 9 do G.CategoryBandRemainders[G.CategoryIndex,G.LoopIndex]:=0;
           for G.CategoryIndex:=3 to 9 do G.CategoryRemainders[G.CategoryIndex]:=0;
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
@@ -1753,11 +1755,12 @@ begin
       end;
     end;
     78:begin
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=G.OwnerLedgerRows[2,G.I]-G.OwnerLedgerRows[6,G.I]+G.OwnerLedgerRows[3,G.I]-G.OwnerLedgerRows[7,G.I];
-        G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
+        G.Temp:=G.OwnerLedgerRows[2,G.LoopIndex]-G.OwnerLedgerRows[6,G.LoopIndex]
+          +G.OwnerLedgerRows[3,G.LoopIndex]-G.OwnerLedgerRows[7,G.LoopIndex];
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2,G.OwnerLedgerRows[2,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1795,8 +1798,8 @@ begin
     88:begin
       with ActorStats^ do
       begin
-        for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
+        for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          begin ClassZeroValueTotals[G.LoopIndex]:=0;ClassOneOrTwoValueTotals[G.LoopIndex]:=0;end;
         G.FirstChildCursor:=FirstChildHead;
         while G.FirstChildCursor<>nil do
         begin
@@ -1818,8 +1821,8 @@ begin
       end;
     end;
     90:begin
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        ActorStats^.Averages[G.I]:=0;
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        ActorStats^.Averages[G.LoopIndex]:=0;
       G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
@@ -1828,28 +1831,28 @@ begin
         LongInt(ValueRatioScore)*BuildingRules^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
-      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if ActorStats^.ClassOneOrTwoValueTotals[G.I]>0 then
-          ActorStats^.Averages[G.I]:=ActorStats^.Averages[G.I] div
-        ActorStats^.ClassOneOrTwoValueTotals[G.I]
-        else ActorStats^.Averages[G.I]:=50;
+      for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        if ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]>0 then
+          ActorStats^.Averages[G.LoopIndex]:=ActorStats^.Averages[G.LoopIndex] div
+        ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]
+        else ActorStats^.Averages[G.LoopIndex]:=50;
     end;
     92:begin
       with ActorStats^ do
-        for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          if ClassZeroValueTotals[G.I]>0 then
-            Smoothed[G.I]:=MaxInt32(0,MinInt32(100,
-              (ClassOneOrTwoValueTotals[G.I]*5) div ClassZeroValueTotals[G.I]))
-          else Smoothed[G.I]:=50;
-          Ratings[G.I]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.I]),
-            NormalizeScorePercent(Averages[G.I],36),36),
-        LongInt(Smoothed[G.I]),37);
+          if ClassZeroValueTotals[G.LoopIndex]>0 then
+            Smoothed[G.LoopIndex]:=MaxInt32(0,MinInt32(100,
+              (ClassOneOrTwoValueTotals[G.LoopIndex]*5) div ClassZeroValueTotals[G.LoopIndex]))
+          else Smoothed[G.LoopIndex]:=50;
+          Ratings[G.LoopIndex]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.LoopIndex]),
+            NormalizeScorePercent(Averages[G.LoopIndex],36),36),
+        LongInt(Smoothed[G.LoopIndex]),37);
         end;
     end;
     100:begin
-      for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if IsActorBankrupt(Byte(G.I)) and (ActorStats^.BankruptcyEventIssuedBytes[G.I]=0) then
+      for G.LoopIndex:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStats^.BankruptcyEventIssuedBytes[G.LoopIndex]=0) then
         begin
 
 {$IFDEF ENGLISH}
@@ -1857,9 +1860,10 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(MAP.ActorLiquidationEventIndex,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
+(MAP.ActorLiquidationEventIndex,G.LoopIndex,0,
+            (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          ActorStats^.BankruptcyEventIssuedBytes[G.I]:=1;
+          ActorStats^.BankruptcyEventIssuedBytes[G.LoopIndex]:=1;
         end;
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
