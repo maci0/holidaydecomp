@@ -21,9 +21,9 @@ type
   PMapTilePoint = ^TMapTilePoint;
   TMapByteValues = array[0..0] of Byte;
   PMapByteValues = ^TMapByteValues;
-  TTileByteGrid = array[0..0, 0..250] of Byte;
+  TTileByteGrid = array[0..250, 0..250] of Byte;
   PTileByteGrid = ^TTileByteGrid;
-  TTileWordGrid = array[0..0, 0..250] of Word;
+  TTileWordGrid = array[0..125, 0..250] of Word;
   PTileWordGrid = ^TTileWordGrid;
   TActorTileStateView = packed record
     TileX, TileY: Word;
@@ -43,7 +43,7 @@ type
   end;
   TObjectSlotViews = array[0..0] of TObjectSlotView;
   PObjectSlotViews = ^TObjectSlotViews;
-  TCoarseMapValues = array[0..0, 0..125] of Byte;
+  TCoarseMapValues = array[0..125, 0..125] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
   TActorFrameStateView = packed record
     TileX, TileY: Word;
@@ -55,7 +55,7 @@ type
   TActorFrames = array[0..0] of TActorFrameStateView;
   TByteAnimationFrame = packed record PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte; end;
   TByteAnimationFrameRow = array[0..46] of TByteAnimationFrame;
-  TByteAnimationFrameTable = array[0..0] of TByteAnimationFrameRow;
+  TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
   TActorRuntimeStateView = packed record
     case Byte of
