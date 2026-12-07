@@ -20991,12 +20991,13 @@ var
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute ScanX;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
-procedure ClearDemolitionSegmentTile(C,R:Word);
+procedure ClearDemolitionSegmentTile(SegmentY,SegmentX:Word);
 begin
- ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+MAP.ConstructionCosts.DemolitionPerTile;
- MAP.StructureTileKindMap^[R,C]:=255;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
-   :=2;MAP.TileOwnerIdMap^[R,C]:=0;MAP.TileRatingMap^[R,C]:=0;
- ANIM.ClearInitialObjectKinds(C,R);
+ ANIM.ClearTileActorsAndSpawnKind37(SegmentY,SegmentX);Accum:=Accum+MAP.ConstructionCosts.DemolitionPerTile;
+ MAP.StructureTileKindMap^[SegmentX,SegmentY]:=255;MAP.TileVisualVariantMap^[SegmentX,SegmentY]:=0;
+ MAP.TerrainBaseKindMap^[SegmentX,SegmentY]
+   :=2;MAP.TileOwnerIdMap^[SegmentX,SegmentY]:=0;MAP.TileRatingMap^[SegmentX,SegmentY]:=0;
+ ANIM.ClearInitialObjectKinds(SegmentY,SegmentX);
 end;
 {$F+}
 begin
