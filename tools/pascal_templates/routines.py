@@ -12486,15 +12486,8 @@ end;""",
             "function FormatNewsMessage(Index: Word): string;",
             r"""function FormatNewsMessage(Index: Word): string;
 type
-  TNewsEntryView = packed record
-    Stamp: LongInt;
-    FirstNameIndex, SecondNameIndex: Word;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer;
-    Kind: Word;
-    Tail: array[0..263] of Byte;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsMessageEntry;
+  TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
@@ -12656,11 +12649,8 @@ end;""",
             r"""procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsEntryView = packed record
-    Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer; Kind: Word; DateText: string; EventPoint, PreviousViewportOrigin: LongInt;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsMessageEntry;
+  TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;

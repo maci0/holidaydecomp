@@ -1321,6 +1321,11 @@ type
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TSharedNewsDisplayQueue = array[0..25] of TSharedNewsDisplayEntry;
+  TSharedNewsMessageEntry = packed record
+    Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
+    TemplateCode: Integer; Kind: Word; DateText: string; EventPoint, PreviousViewportOrigin: LongInt;
+  end;
+  TSharedNewsMessageQueue = array[0..25] of TSharedNewsMessageEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
@@ -1360,6 +1365,10 @@ type
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
+const
+  NewsMessageStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsMessageQueue) = SizeOf(TNewsQueueStorage));
+  NewsDisplayStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsDisplayQueue) = SizeOf(TNewsQueueStorage));
+type
   TTVDragStateView = packed record
     UnknownPrefix: array[0..29] of Byte;
     WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;

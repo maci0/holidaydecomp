@@ -27,6 +27,11 @@ type
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TSharedNewsDisplayQueue = array[0..25] of TSharedNewsDisplayEntry;
+  TSharedNewsMessageEntry = packed record
+    Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
+    TemplateCode: Integer; Kind: Word; DateText: string; EventPoint, PreviousViewportOrigin: LongInt;
+  end;
+  TSharedNewsMessageQueue = array[0..25] of TSharedNewsMessageEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
@@ -66,6 +71,10 @@ type
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
+const
+  NewsMessageStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsMessageQueue) = SizeOf(TNewsQueueStorage));
+  NewsDisplayStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsDisplayQueue) = SizeOf(TNewsQueueStorage));
+type
   TTVDragStateView = packed record
     UnknownPrefix: array[0..29] of Byte;
     WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
@@ -222,15 +231,8 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  TNewsEntryView = packed record
-    Stamp: LongInt;
-    FirstNameIndex, SecondNameIndex: Word;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer;
-    Kind: Word;
-    Tail: array[0..263] of Byte;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsMessageEntry;
+  TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
@@ -425,11 +427,8 @@ end;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsEntryView = packed record
-    Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer; Kind: Word; DateText: string; EventPoint, PreviousViewportOrigin: LongInt;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsMessageEntry;
+  TNewsQueueView = TSharedNewsMessageQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
