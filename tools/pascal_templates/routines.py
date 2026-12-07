@@ -837,14 +837,14 @@ function AllRegionsMeetScenario13Threshold: Boolean;
 var
   Totals: array[0..3000] of LongInt;
   RegionId: Word;
-  I: Integer;
+  RegionIndex: Integer;
   Passed: Boolean;
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
-  for I := 0 to 3000 do Totals[I] := 0;
+  for RegionIndex := 0 to 3000 do Totals[RegionIndex] := 0;
   ValueCursor := ValueHead;
   while ValueCursor <> nil do
   begin
