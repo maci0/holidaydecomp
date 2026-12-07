@@ -547,9 +547,9 @@ end;
 
 procedure ResetModeButtonStates;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 begin
-  for I := 0 to 23 do MAP.ModeButtonStates[I] := 0;
+  for ButtonIndex := 0 to 23 do MAP.ModeButtonStates[ButtonIndex] := 0;
   MAP.ModeButtonStates[22] := 1;
 end;
 

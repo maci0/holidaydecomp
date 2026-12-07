@@ -3881,14 +3881,14 @@ type
  TSessionControlTable=array[0..16]of TForm;
  PSessionControlTable=^TSessionControlTable;
 {$IFDEF ENGLISH}
-var I:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
+var WindowIndex:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
 {$ELSE}
-var I:ShortInt;
+var WindowIndex:ShortInt;
 {$ENDIF}
 begin
  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
- for I:=0 to 16 do
-  if(I<>11)and(I<>10)then PSessionControlTable(@MAP.WindowUiState.References)^[I].Hide;
+ for WindowIndex:=0 to 16 do
+  if(WindowIndex<>11)and(WindowIndex<>10)then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
  GFX.ReleaseGameSession;
  TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
@@ -4343,9 +4343,9 @@ end;""",
             "procedure ResetModeButtonStates;",
             """procedure ResetModeButtonStates;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 begin
-  for I := 0 to 23 do MAP.ModeButtonStates[I] := 0;
+  for ButtonIndex := 0 to 23 do MAP.ModeButtonStates[ButtonIndex] := 0;
   MAP.ModeButtonStates[22] := 1;
 end;""",
             "native 2:2fa9 clears ModeButtonStates[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict",
