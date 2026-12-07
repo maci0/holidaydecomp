@@ -491,7 +491,7 @@ type
 var
   Dest: Word;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
-  FirstTile, Other, Pad10: Word;
+  FirstTile, VariantSpan, Pad10: Word;
   I, J: Integer;
   Cols, Rows: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
@@ -543,7 +543,7 @@ begin
   Kind := Selection;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
-  Other := Word(Defs^[Kind].VariantSpan);
+  VariantSpan := Word(Defs^[Kind].VariantSpan);
   ClipWidth := Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1;
   ClipHeight := Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1;
   CenterX := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + ClipWidth div 2;
