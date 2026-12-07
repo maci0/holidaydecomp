@@ -1003,14 +1003,14 @@ end;
             "function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;",
             r"""function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 type
-  TAccountingStats = packed record
-    Counts: array[1..60] of Byte;
-    Amounts: array[0..255] of LongInt;
+  TCompanyChargeActorStats = packed record
+    Kinds: array[1..60] of Byte;
+    ClassZeroValueTotals: array[0..255] of LongInt;
   end;
-  PAccountingStats = ^TAccountingStats;
+  PCompanyChargeActorStats = ^TCompanyChargeActorStats;
 begin
-  ComputeActorCompanyCharge := PAccountingStats(ActorStatusPtr)^.Amounts[ActorIndex] * PAccountingStats(
-    ActorStatusPtr)^.Counts[ActorIndex]
+  ComputeActorCompanyCharge := PCompanyChargeActorStats(ActorStatusPtr)^.ClassZeroValueTotals[ActorIndex] *
+    PCompanyChargeActorStats(ActorStatusPtr)^.Kinds[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;""",
             "native 1:05d9: Byte argument, pointer ActorStatusPtr with byte at index-1 and LongInt at 3c+index*4, multiplied by LongInt DS64c6; complete 83-byte probe agrees outside four DS operands and two runtime calls; global deltas verified relative to ActorStatusPtr; far ret2",

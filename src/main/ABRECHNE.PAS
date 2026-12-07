@@ -406,14 +406,14 @@ end;
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 type
-  TAccountingStats = packed record
-    Counts: array[1..60] of Byte;
-    Amounts: array[0..255] of LongInt;
+  TCompanyChargeActorStats = packed record
+    Kinds: array[1..60] of Byte;
+    ClassZeroValueTotals: array[0..255] of LongInt;
   end;
-  PAccountingStats = ^TAccountingStats;
+  PCompanyChargeActorStats = ^TCompanyChargeActorStats;
 begin
-  ComputeActorCompanyCharge := PAccountingStats(ActorStatusPtr)^.Amounts[ActorIndex] * PAccountingStats(
-    ActorStatusPtr)^.Counts[ActorIndex]
+  ComputeActorCompanyCharge := PCompanyChargeActorStats(ActorStatusPtr)^.ClassZeroValueTotals[ActorIndex] *
+    PCompanyChargeActorStats(ActorStatusPtr)^.Kinds[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
