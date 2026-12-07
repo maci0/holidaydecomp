@@ -1236,7 +1236,7 @@ type
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;
-  TFootprintViews = array[0..0] of TFootprintView;
+  TFootprintViews = array[0..126] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
   { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
     127 records, terrain rule at +$E and slope rule at +$10 for the two
@@ -1257,14 +1257,14 @@ type
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;
-  TPlacementTileRuleTable = array[0..0] of TPlacementTileRuleView;
+  TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
   { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads and writes
     the LongInt at +0 through its var parameter, shl ax,4 stride. }
   TBuildingPriceView = packed record
     BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
-  TBuildingPriceTable = array[0..0] of TBuildingPriceView;
+  TBuildingPriceTable = array[0..126] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
   TAllocatedFootprintTable = array[0..126] of TFootprintView;
   TAllocatedBuildingPriceTable = array[0..126] of TBuildingPriceView;
