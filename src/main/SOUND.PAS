@@ -847,7 +847,7 @@ type
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
-  I: Integer;
+  EventIndex: Integer;
   Done: Boolean;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   Coord: LongInt absolute X;
@@ -869,21 +869,21 @@ begin
   end
   else
   begin
-    I := 1;
+    EventIndex := 1;
     Done := False;
-    while (I <= SabotageEventSlotCount) and (not Done) do
+    while (EventIndex <= SabotageEventSlotCount) and (not Done) do
     begin
-      if SabotageEvents^[I].Used = 0 then
+      if SabotageEvents^[EventIndex].Used = 0 then
       begin
         Done := True;
-        SabotageEvents^[I].InitiatingActor := Actor;
-        SabotageEvents^[I].TargetOwner := TileOwnerIdMap^[X, Y];
-        SabotageEvents^[I].Kind := Kind;
-        SabotageEvents^[I].Location := Coord;
-        SabotageEvents^[I].Delay := Delay;
-        SabotageEvents^[I].Used := 1;
+        SabotageEvents^[EventIndex].InitiatingActor := Actor;
+        SabotageEvents^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
+        SabotageEvents^[EventIndex].Kind := Kind;
+        SabotageEvents^[EventIndex].Location := Coord;
+        SabotageEvents^[EventIndex].Delay := Delay;
+        SabotageEvents^[EventIndex].Used := 1;
       end;
-      Inc(I);
+      Inc(EventIndex);
     end;
     if not Done then
       MONITOR.QueueNewsMessage(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
@@ -904,7 +904,7 @@ type
   TSabotageActionViews = array[0..8] of TSabotageActionView;
   PSabotageActionViews = ^TSabotageActionViews;
 var
-  I: Integer;
+  AllowedKindIndex: Integer;
   Coord: GFX.TMapPoint;
 begin
   if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
@@ -919,18 +919,19 @@ begin
       0:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          I := 0;
-          while I <= 5 do
+          AllowedKindIndex := 0;
+          while AllowedKindIndex <= 5 do
           begin
-            if StructureTileKindMap^[X, Y] = PSabotageActionViews(SabotageActionsPtr)^[Kind].AllowedBuildingKinds[I] then
+            if StructureTileKindMap^[X, Y] =
+              PSabotageActionViews(SabotageActionsPtr)^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
             begin
-              I := 5;
+              AllowedKindIndex := 5;
               GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
               ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
-            Inc(I);
+            Inc(AllowedKindIndex);
           end;
-          if I = 5 then GFX.ShowStatusMessage(26);
+          if AllowedKindIndex = 5 then GFX.ShowStatusMessage(26);
         end
         else GFX.ShowStatusMessage(26);
       3:
