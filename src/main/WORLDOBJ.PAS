@@ -816,22 +816,22 @@ type
   PTileVariantCounts = ^TTileVariantCounts;
 var
   Parent: SCHLUSS.PRegionState;
-  R, C: Byte;
+  TileX, TileY: Byte;
 begin
   Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y));
-  for R := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
-    for C := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
+  for TileX := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
+    for TileY := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
     begin
-      if MAP.StructureTileKindMap^[R, C] = 12 then
+      if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
       begin
         Dec(Parent^.Kind12AndFootprintCount);
-        GFX.ApplyTileCoarseMapEffect(R, C, 12, 1);
+        GFX.ApplyTileCoarseMapEffect(TileX, TileY, 12, 1);
       end;
-      MAP.StructureTileKindMap^[R, C] := 31;
-      GFX.ApplyTileCoarseMapEffect(R, C, 31, 0);
-      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
+      MAP.StructureTileKindMap^[TileX, TileY] := 31;
+      GFX.ApplyTileCoarseMapEffect(TileX, TileY, 31, 0);
+      MAP.TileVisualVariantMap^[TileX, TileY] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
         31].VariantCount);
-      MAP.TileOwnerIdMap^[R, C] := Actor;
+      MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
     end;
   DARSTELL.RedrawMapRect(X, Y,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
