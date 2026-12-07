@@ -1941,11 +1941,9 @@ end;
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type
-  TActorPathStep = packed record OffsetX, OffsetY, Direction, StepAction: Byte; end;
   TTerrainTransition = packed record
     NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
   end;
-  TActorPaths = array[0..39, 0..46] of TActorPathStep; PActorPaths = ^TActorPaths;
   TTerrainTransitions = array[0..100] of TTerrainTransition; PTerrainTransitions = ^TTerrainTransitions;
   TSoundReplayCountdownView = packed record TicksRemaining: array[1..42] of Integer; end;
 const
@@ -1954,7 +1952,7 @@ const
   SoundEffectCount = 42;
   SoundCountdownViewSize = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
   EventActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
-  ActorPathsSize = 1 div Ord(SizeOf(TActorPaths) = $1D60);
+  ActorPathsSize = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = $1D60);
   TerrainTransitionsSize = 1 div Ord(SizeOf(TTerrainTransitions) = 404);
 var
   Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
@@ -1974,7 +1972,7 @@ begin
           Inc(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
           Kind := DUMMY.ReadBoundedTerrainBaseKind(MAP.PActorStates(MAP.Slots)^[Index].TileX,
             MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10;
-          case PActorPaths(MAP.ActorFrameTable)^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
+          case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
             Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
@@ -2206,7 +2204,7 @@ begin
             13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             255:
             begin
-              case PActorPaths(MAP.ActorFrameTable)^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
+              case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
                 Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].Direction of
                 0:
                 begin
