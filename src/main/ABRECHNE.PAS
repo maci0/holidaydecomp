@@ -1146,7 +1146,7 @@ begin
       G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
       for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
-      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-MAP.EconomyStatistics.FixedCharge;
+      G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-MAP.EconomyModelState.Statistics.FixedCharge;
       for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];

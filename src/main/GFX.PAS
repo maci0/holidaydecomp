@@ -470,7 +470,7 @@ ScanColumns:
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
       BuildingKind <> 12) then
     begin
-      Cost := Cost + MAP.EconomyStatistics.UnevenGroundCost;
+      Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
           ResultCode := 14;

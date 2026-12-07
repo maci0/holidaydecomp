@@ -617,7 +617,6 @@ var
   TerrainEditKind12RemovalCost: LongInt;
   EconomyModelStorage: array[0..31] of Byte;
   EconomyModelState: TEconomyModelStateView absolute EconomyModelStorage;
-  EconomyStatistics: TEconomyStatisticsView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
   ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;

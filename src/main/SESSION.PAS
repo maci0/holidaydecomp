@@ -81,15 +81,15 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.TerrainEditKind12RemovalCost);
  ReadLn(F);
- ReadLn(F,MAP.EconomyStatistics.UnevenGroundCost);
+ ReadLn(F,MAP.EconomyModelState.Statistics.UnevenGroundCost);
  ReadLn(F);
- ReadLn(F,MAP.EconomyStatistics.FixedCharge);
+ ReadLn(F,MAP.EconomyModelState.Statistics.FixedCharge);
  ReadLn(F);
- ReadLn(F,MAP.EconomyStatistics.StatisticsDivisor);
+ ReadLn(F,MAP.EconomyModelState.Statistics.StatisticsDivisor);
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,MAP.EconomyStatistics.StatisticsMatrix^[I,J]);
+  for J:=0 to 9 do Read(F,MAP.EconomyModelState.Statistics.StatisticsMatrix^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);
@@ -154,7 +154,7 @@ procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
+ GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(MAP.TRenovationCaptions));
  LoadEconomyModelData;
@@ -182,7 +182,7 @@ procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
+  FreeMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
 end;
@@ -288,10 +288,10 @@ begin
  BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
  BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
+ BlockWrite(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
+ BlockWrite(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
+ BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
+ BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
@@ -322,10 +322,10 @@ begin
  BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
  BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
  BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
- BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
- BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
- BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
+ BlockRead(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
+ BlockRead(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
+ BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
+ BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
