@@ -1154,8 +1154,8 @@ type
   end;
   TWaveMixConfigBuffer = packed record
     Size: Word;
-    UnresolvedConfigLong: LongInt;
-    UnresolvedConfigWord, UnwrittenConfigWord: Word;
+    Flags: LongInt;
+    Channels, SamplingRate: Word;
   end;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
 var
@@ -1182,8 +1182,8 @@ begin
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := 10;
-    Config.UnresolvedConfigLong := 1;
-    Config.UnresolvedConfigWord := 1;
+    Config.Flags := 1;
+    Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
     begin
