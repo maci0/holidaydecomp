@@ -216,7 +216,7 @@ end;
 function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
 type
   TBuildingChoiceRuleView = packed record
-    RequiredFirstAttribute, SecondAttributeOption1, SecondAttributeOption2, AllowedBuilding1, AllowedBuilding2,
+    RequiredBaseScore, AllowedClass1, AllowedClass2, AllowedBuilding1, AllowedBuilding2,
       AllowedBuilding3, AllowedBuilding4: Byte;
   end;
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
@@ -225,14 +225,14 @@ type
   PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredFirstAttribute = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredFirstAttribute =
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredBaseScore = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredBaseScore =
        Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].BaseScore.Value))) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption1 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption1 =
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass1 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass1 =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption2 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].SecondAttributeOption2 =
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = 255) or (
       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
