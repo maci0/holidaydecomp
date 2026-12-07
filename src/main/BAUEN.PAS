@@ -401,8 +401,8 @@ end;
 function ChooseActorBuildCategory(Actor: Byte): Boolean;
 var
   Coord: TBuildCoordinate;
-  Region: Word;
-  Info: SCHLUSS.PRegionState;
+  RegionId: Word;
+  RegionState: SCHLUSS.PRegionState;
 { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   begin
@@ -415,8 +415,8 @@ var
   end;
 begin
   Coord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-  if Region = 0 then
+  RegionId := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
+  if RegionId = 0 then
     ChooseActorBuildCategory := False
   else if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
   begin
@@ -426,8 +426,8 @@ begin
   else
   begin
     ChooseActorBuildCategory := True;
-    Info := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(Region));
-    with Info^ do
+    RegionState := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
+    with RegionState^ do
     begin
       if TrySelectActorBuildCategory(Board0.CategoryValues[6], Board0.Total, 0) then Exit;
       if TrySelectActorBuildCategory(Board0.CategoryValues[7] + Random(50), Board0.Total * 3 div 5, 1) then Exit;
