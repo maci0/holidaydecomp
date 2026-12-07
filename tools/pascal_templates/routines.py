@@ -3554,16 +3554,16 @@ end;""",
             "historical shape analysis: 95 instructions, 8 call(s), pops 3 word(s)",
         ),
         (
-            "function StepPriceUp(N: LongInt;Kind: Byte): LongInt;",
-            """function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
+            "function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;",
+            """function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
 var SteppedPrice:LongInt;
 begin
- if N<640 then SteppedPrice:=N+40
- else if N<2560 then SteppedPrice:=N+160
- else if N<10240 then SteppedPrice:=N+640
- else if N<40960 then SteppedPrice:=N+2560
- else if N<163840 then SteppedPrice:=N+10240
- else SteppedPrice:=GFX.MinInt32(1000000,N+40960);
+ if Price<640 then SteppedPrice:=Price+40
+ else if Price<2560 then SteppedPrice:=Price+160
+ else if Price<10240 then SteppedPrice:=Price+640
+ else if Price<40960 then SteppedPrice:=Price+2560
+ else if Price<163840 then SteppedPrice:=Price+10240
+ else SteppedPrice:=GFX.MinInt32(1000000,Price+40960);
  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
   9,10,11:SteppedPrice:=GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
  else
