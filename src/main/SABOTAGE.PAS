@@ -518,21 +518,21 @@ end;
 procedure TryLowerTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
-P:TPoint;
+CursorCell:TPoint;
 begin
-BAUMENU.ReadCursorMapCellAbovePointer(P);
+BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
 case Byte(DATEN.MapFacing) of
- 0: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y - 1,Actor,Cost);
+ 0: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
+ 1: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
+ 2: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
+ 3: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
- ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
+ ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
 
 SOUND.PlaySoundEffect
 (31);
@@ -546,21 +546,21 @@ end;
 procedure TryRaiseTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
-P:TPoint;
+CursorCell:TPoint;
 begin
-BAUMENU.ReadCursorMapCellAbovePointer(P);
+BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
 case Byte(DATEN.MapFacing) of
- 0: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y - 1,Actor,Cost);
+ 0: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
+ 1: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
+ 2: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
+ 3: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
- ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
+ ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
 
 SOUND.PlaySoundEffect
 (31);
@@ -572,28 +572,28 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor:Byte);
-var P:TPackedMapPointArgument;
+var CursorCell:TPackedMapPointArgument;
 begin
-BAUMENU.ReadCursorMapCell(P);
-WORLDOBJ.DemolishTileOrBuilding(P.Value,Actor);
+BAUMENU.ReadCursorMapCell(CursorCell);
+WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value,Actor);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor:Byte);
-var P:TPoint;
+var CursorCell:TPoint;
 PlacementResult:Word;
 Cost:LongInt;
 SelectedConstructionKind:Byte absolute MAP.SelectedConstructionKindStorage;
 begin
-BAUMENU.ReadCursorMapCell(P);
-PlacementResult := GFX.ValidateTilePlacement(P.X,P.Y,SelectedConstructionKind,Actor,Cost);
+BAUMENU.ReadCursorMapCell(CursorCell);
+PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,SelectedConstructionKind,Actor,Cost);
 if PlacementResult = 0 then begin
 
 SOUND.PlaySoundEffect
 (31);
- WORLDOBJ.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
+ WORLDOBJ.PlaceConstruction(LongInt(CursorCell),SelectedConstructionKind,Actor,11,Cost);
 end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(PlacementResult);
 end;
