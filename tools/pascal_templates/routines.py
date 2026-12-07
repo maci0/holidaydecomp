@@ -31962,28 +31962,28 @@ end;""",
             "procedure AdvanceActorBuildingState(Actor: Byte);",
             r"""procedure AdvanceActorBuildingState(Actor: Byte);
 const
-  M11 = 'WLBNichtstun';
-  M9 = 'WLBStartInselsuchen';
-  M8 = 'WLBInselwechseln';
-  M0 = 'WLBGebaeudeartauswaehlen';
-  M1 = 'WLBGebaeudewaehlen';
-  M2 = 'WLBGebaeudeBauPunktsuchen';
-  M3 = 'WLBGebaeudeBauPunktsuchen2';
-  M4 = 'WLBGebaeudebauen';
-  M5 = 'WLBBauplatzebenmachen';
-  M6 = 'WLBBauplatzhoeheausgleichen';
-  M7 = 'WLBStrassebauen';
-  M10 = 'WLBStrassenBauPunktsuchen';
+  IdleText = 'WLBNichtstun';
+  FindStartingIslandText = 'WLBStartInselsuchen';
+  ChangeIslandText = 'WLBInselwechseln';
+  ChooseCategoryText = 'WLBGebaeudeartauswaehlen';
+  ChooseBuildingText = 'WLBGebaeudewaehlen';
+  FindBuildSeedText = 'WLBGebaeudeBauPunktsuchen';
+  FindBuildSiteText = 'WLBGebaeudeBauPunktsuchen2';
+  BuildText = 'WLBGebaeudebauen';
+  LevelBuildSiteText = 'WLBBauplatzebenmachen';
+  EqualizeBuildHeightText = 'WLBBauplatzhoeheausgleichen';
+  BuildRoadText = 'WLBStrassebauen';
+  FindRoadStartText = 'WLBStrassenBauPunktsuchen';
 var
   ConstructionResult: Integer;
 begin
   if PConstructionGuard(ActorStatusPtr)^[Actor] <> 0 then Exit;
   case ShortInt(PActorByteTable(AIBuildStateTablePtr)^[Actor]) of
     11:
-      AIBuildStateText := M11;
+      AIBuildStateText := IdleText;
     9:
       begin
-        AIBuildStateText := M9;
+        AIBuildStateText := FindStartingIslandText;
         if FindActorStartingIsland(Actor) then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
@@ -31994,7 +31994,7 @@ begin
       end;
     8:
       begin
-        AIBuildStateText := M8;
+        AIBuildStateText := ChangeIslandText;
         if FindDifferentIslandForActor(Actor) then
         begin
           PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
@@ -32018,13 +32018,13 @@ begin
       end;
     0:
       begin
-        AIBuildStateText := M0;
+        AIBuildStateText := ChooseCategoryText;
         ChooseActorBuildCategory(Actor);
         PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
       end;
     1:
       begin
-        AIBuildStateText := M1;
+        AIBuildStateText := ChooseBuildingText;
         if SelectActorBuildingChoice(Actor) then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
@@ -32038,7 +32038,7 @@ begin
       end;
     2:
       begin
-        AIBuildStateText := M2;
+        AIBuildStateText := FindBuildSeedText;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
           MinInt32(8,
@@ -32055,7 +32055,7 @@ begin
       end;
     3:
       begin
-        AIBuildStateText := M3;
+        AIBuildStateText := FindBuildSiteText;
         if FindActorBuildingPlacement(Actor) then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
@@ -32066,7 +32066,7 @@ begin
       end;
     4:
       begin
-        AIBuildStateText := M4;
+        AIBuildStateText := BuildText;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts);
         ConstructionResult := TryActorConstruction(Actor);
         if ConstructionResult = 0 then
@@ -32095,19 +32095,19 @@ begin
       end;
     5:
       begin
-        AIBuildStateText := M5;
+        AIBuildStateText := LevelBuildSiteText;
         if StepActorFootprintLeveling(Actor) then
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     6:
       begin
-        AIBuildStateText := M6;
+        AIBuildStateText := EqualizeBuildHeightText;
         if StepActorFootprintLeveling(Actor) then
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     7:
       begin
-        AIBuildStateText := M7;
+        AIBuildStateText := BuildRoadText;
         if DragPreviewActiveFlag = 0 then
         begin
           if ExtendActorBuildRoute(Actor) then
@@ -32132,7 +32132,7 @@ begin
       end;
     10:
       begin
-        AIBuildStateText := M10;
+        AIBuildStateText := FindRoadStartText;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= 20 then
         begin
