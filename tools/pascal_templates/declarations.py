@@ -1462,8 +1462,8 @@ type
     Board2: DATEN.TRegionStatistics;
     Board3: DATEN.TRegionStatistics;
     LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
-    First: PRegionChildReference;
-    Second: PRegionChildReference;
+    FirstChildReferences: PRegionChildReference;
+    SecondChildReferences: PRegionChildReference;
     Next: PRegionState;
   end;
   PPointerSlot = ^Pointer;

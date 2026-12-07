@@ -723,7 +723,7 @@ begin
         WeightedScoreSums.Bands[BandIndex]:=0;
         CapacitySums.Bands[BandIndex]:=0;
       end;
-      CategoryLink:=Second;
+      CategoryLink:=SecondChildReferences;
       while CategoryLink<>nil do
       begin
         with PAccountingCategoryNode(CategoryLink^.Child)^ do

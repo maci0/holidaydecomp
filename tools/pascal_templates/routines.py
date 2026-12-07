@@ -1308,7 +1308,7 @@ begin
         WeightedScoreSums.Bands[BandIndex]:=0;
         CapacitySums.Bands[BandIndex]:=0;
       end;
-      CategoryLink:=Second;
+      CategoryLink:=SecondChildReferences;
       while CategoryLink<>nil do
       begin
         with PAccountingCategoryNode(CategoryLink^.Child)^ do
@@ -18259,7 +18259,7 @@ begin
   Head := Node;
   Inc(MAP.FirstRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependFirstRegionChildReference(Parent^.First, PRegionChildCoordinatesView(Head));
+  PrependFirstRegionChildReference(Parent^.FirstChildReferences, PRegionChildCoordinatesView(Head));
 end;""",
             "candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent",
         ),
@@ -18305,7 +18305,7 @@ begin
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependSecondRegionChildReference(Parent^.Second, PRegionChildCoordinatesView(Head));
+  PrependSecondRegionChildReference(Parent^.SecondChildReferences, PRegionChildCoordinatesView(Head));
 end;""",
             "candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent",
         ),
@@ -18418,7 +18418,7 @@ begin
   if (TileX = Head^.X) and (TileY = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    RemoveFirstRegionChildReference(Parent^.First, Head);
+    RemoveFirstRegionChildReference(Parent^.FirstChildReferences, Head);
     Head := Head^.Next;
     FreeMem(Current, FirstRegionChildNodeBytes);
     Found := True;
@@ -18440,7 +18440,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveFirstRegionChildReference(Parent^.First, Current);
+      RemoveFirstRegionChildReference(Parent^.FirstChildReferences, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, FirstRegionChildNodeBytes);
       Dec(MAP.FirstRegionChildCount);
@@ -18465,7 +18465,7 @@ begin
   if (TileX = Head^.X) and (TileY = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    RemoveSecondRegionChildReference(Parent^.Second, Head);
+    RemoveSecondRegionChildReference(Parent^.SecondChildReferences, Head);
     Head := Head^.Next;
     FreeMem(Current, SecondRegionChildNodeBytes);
     Found := True;
@@ -18487,7 +18487,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveSecondRegionChildReference(Parent^.Second, Current);
+      RemoveSecondRegionChildReference(Parent^.SecondChildReferences, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, SecondRegionChildNodeBytes);
       Dec(MAP.SecondRegionChildCount);
@@ -18774,8 +18774,8 @@ begin
     SecondaryRegionCount := 0;
     Kind12AndFootprintCount := 0;
     LandTileCount := 1;
-    ResetFirstRegionChildReferences(First);
-    ResetSecondRegionChildReferences(Second);
+    ResetFirstRegionChildReferences(FirstChildReferences);
+    ResetSecondRegionChildReferences(SecondChildReferences);
     TileCountBalancePercent := 50;
     CompositePercent := 50;
     WeightedMeanPercent := 50;
@@ -18810,8 +18810,8 @@ begin
    SecondaryRegionCount:=SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;Kind12AndFootprintCount:=
      Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
     LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
-   AppendFirstRegionChildReferences(First,SourceRegion^.First);
-   AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
+   AppendFirstRegionChildReferences(FirstChildReferences,SourceRegion^.FirstChildReferences);
+   AppendSecondRegionChildReferences(SecondChildReferences,SourceRegion^.SecondChildReferences);
    TileCountBalancePercent:=50;CompositePercent:=50;WeightedMeanPercent:=50;
    for Index:=0 to 9 do begin BandCompositePercents[Index]:=50;BandScoreInputs[Index]:=50;end;
   end;
@@ -18893,8 +18893,8 @@ begin
       SecondaryRegionCount := 0;
       Kind12AndFootprintCount := 0;
       LandTileCount := 0;
-      ResetFirstRegionChildReferences(First);
-      ResetSecondRegionChildReferences(Second);
+      ResetFirstRegionChildReferences(FirstChildReferences);
+      ResetSecondRegionChildReferences(SecondChildReferences);
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
@@ -18919,8 +18919,8 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeFirstRegionChildReferences(Head^.First);
-    FreeSecondRegionChildReferences(Head^.Second);
+    FreeFirstRegionChildReferences(Head^.FirstChildReferences);
+    FreeSecondRegionChildReferences(Head^.SecondChildReferences);
     FreeMem(Head, SizeOf(TRegionState));
     Head := Next;
   end;
@@ -18940,14 +18940,14 @@ begin
   while FirstChild <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.Row, FirstChild^.Col));
-    PrependFirstRegionChildReference(Parent^.First, FirstChild);
+    PrependFirstRegionChildReference(Parent^.FirstChildReferences, FirstChild);
     FirstChild := FirstChild^.Next;
   end;
   SecondChild := SecondHead;
   while SecondChild <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.Row, SecondChild^.Col));
-    PrependSecondRegionChildReference(Parent^.Second, SecondChild);
+    PrependSecondRegionChildReference(Parent^.SecondChildReferences, SecondChild);
     SecondChild := SecondChild^.Next;
   end;
 end;""",
@@ -19106,16 +19106,16 @@ begin
   begin
     GetMem(Head, SizeOf(TRegionState));
     BlockRead(F, Head^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(Head^.First);
-    ResetSecondRegionChildReferences(Head^.Second);
+    ResetFirstRegionChildReferences(Head^.FirstChildReferences);
+    ResetSecondRegionChildReferences(Head^.SecondChildReferences);
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     BlockRead(F, Node^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(Node^.First);
-    ResetSecondRegionChildReferences(Node^.Second);
+    ResetFirstRegionChildReferences(Node^.FirstChildReferences);
+    ResetSecondRegionChildReferences(Node^.SecondChildReferences);
     Current^.Next := Node;
     Current := Node;
   end;
