@@ -2953,7 +2953,7 @@ var
   PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to 35 do
-    PObjectSlotViews(Slots)^[SlotIndex].Kind := 0;
+    Slots^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
 end;
