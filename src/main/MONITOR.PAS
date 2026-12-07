@@ -15,10 +15,6 @@ type
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   TSharedMonitorHeader = string[30];
-  TSharedMonitorLabelBounds = packed record
-    Pad: array[0..129] of Byte;
-    Left, Top, Right, Bottom: Integer;
-  end;
   TSharedMonitorPlane = array[0..89] of string;
   TNewsQueueEntry = packed record
     Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
@@ -606,7 +602,7 @@ type
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = TSharedMonitorLabelBounds;
+  TMonitorLabelBounds = TSharedMonitorControlBounds;
   TMonitorLabelText = TSharedMonitorHeader;
   PMonitorLabelText = ^TMonitorLabelText;
 var
@@ -665,7 +661,7 @@ DATEN.ActivateModeButton
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
+    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
@@ -949,7 +945,7 @@ end;
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = TSharedMonitorLabelBounds;
+  TMonitorLabelBounds = TSharedMonitorControlBounds;
   TMonitorLabelText = TSharedMonitorHeader;
   PMonitorLabelText = ^TMonitorLabelText;
 var
@@ -968,7 +964,7 @@ begin
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
+  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
