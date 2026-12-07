@@ -504,35 +504,35 @@ var
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
-  LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
+  LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
   TopClip := GFX.ClampNonNegative(-Y);
-  W := Frames^[Tile].Width;
-  H := Frames^[Tile].Height;
-  RightClip := GFX.ClampNonNegative(X + W - ClipWidth);
-  BottomClip := GFX.ClampNonNegative(Y + H - ClipHeight);
+  BlitWidth := Frames^[Tile].Width;
+  BlitHeight := Frames^[Tile].Height;
+  RightClip := GFX.ClampNonNegative(X + BlitWidth - ClipWidth);
+  BottomClip := GFX.ClampNonNegative(Y + BlitHeight - ClipHeight);
   X := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + X + LeftClip;
   Y := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + Y + TopClip;
-  W := W - LeftClip - RightClip;
-  H := H - TopClip - BottomClip;
-  if W = 62 then
+  BlitWidth := BlitWidth - LeftClip - RightClip;
+  BlitHeight := BlitHeight - TopClip - BottomClip;
+  if BlitWidth = 62 then
   begin
-    WinProcs.BitBlt(Dest, X, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end
-  else if (W > 0) and (H > 0) then
+  else if (BlitWidth > 0) and (BlitHeight > 0) then
   begin
-    WinProcs.BitBlt(Dest, X, Y, W, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, W, H, MAP.BitmapCanvases.Values[Bank],
+    WinProcs.BitBlt(Dest, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end;
 end;
