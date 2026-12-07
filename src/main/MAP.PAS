@@ -116,7 +116,9 @@ type
   PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
   TBuildingPositionWords = array[0..672, 0..11] of Word;
   TGroupPositionTable = array[0..140, 0..5] of Word;
+  PGroupPositionTable = ^TGroupPositionTable;
   TGraphicPositionTable = array[0..132, 0..5] of Word;
+  PGraphicPositionTable = ^TGraphicPositionTable;
   TRoadPositionTable = array[0..44, 0..5] of Word;
   PRoadPositionTable = ^TRoadPositionTable;
   TRiverPositionTable = array[0..39, 0..5] of Word;
@@ -323,7 +325,8 @@ type
   end;
   TGraphicResourceStateView = packed record
     LowQualitySound, UnresolvedAfterSoundQuality: Byte;
-    GraphicPositionsPtr, GroupPositionsPtr: Pointer;
+    GraphicPositionsPtr: PGraphicPositionTable;
+    GroupPositionsPtr: PGroupPositionTable;
   end;
   TTerrainPositionPointers = packed record
     RoadPositionsPtr: PRoadPositionTable;
