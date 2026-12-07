@@ -31790,19 +31790,19 @@ type
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
 var
-  Count, Choice: Byte;
+  QueueCount, QueueIndex: Byte;
 begin
   if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
   begin
-    Count := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
+    QueueCount := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
     @MAP.AIQueues.FootprintRouteQueues)^^[Actor]));
-    if Count > 0 then
+    if QueueCount > 0 then
     begin
-      Choice := Random(Count) + 1;
+      QueueIndex := Random(QueueCount) + 1;
       PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
-        GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],Choice,
+        GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],QueueIndex,
           PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
-      GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],Choice);
+      GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],QueueIndex);
       SelectQueuedBuildCandidate := True;
     end
     else
@@ -31810,15 +31810,15 @@ begin
   end
   else
   begin
-    Count := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
+    QueueCount := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
     @MAP.AIQueues.RouteCandidateQueues)^^[Actor]));
-    if Count > 0 then
+    if QueueCount > 0 then
     begin
-      Choice := Random(Count) + 1;
+      QueueIndex := Random(QueueCount) + 1;
       PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
-        GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Choice,
+        GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],QueueIndex,
           PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
-      GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Choice);
+      GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],QueueIndex);
       SelectQueuedBuildCandidate := True;
     end
     else
