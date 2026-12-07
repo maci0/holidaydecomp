@@ -109,18 +109,18 @@ end;
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorKind109Value(ActorIndex: Byte): LongInt;
 var
-  Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
+  CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
   AllocatedTotal: LongInt absolute AccountingTotalLowWord;
 begin
   AllocatedTotal := 0;
-  Cursor := Head;
-  while Cursor <> nil do
+  CategoryCursor := CategoryHead;
+  while CategoryCursor <> nil do
   begin
-    with Cursor^ do
+    with CategoryCursor^ do
       if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AllocatedTotal := AllocatedTotal + AllocatedQuantity;
-    Cursor := Cursor^.Next;
+    CategoryCursor := CategoryCursor^.Next;
   end;
   SumActorKind109Value := AllocatedTotal;
 end;
@@ -150,18 +150,18 @@ end;
 { ADDRESS: MAIN 0x00010134 }
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
-  Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
+  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   ClassZeroTotal: LongInt absolute AccountingTotalLowWord;
 begin
   ClassZeroTotal := 0;
-  Cursor := Head;
-  while Cursor <> nil do
+  ClassZeroCursor := ClassZeroHead;
+  while ClassZeroCursor <> nil do
   begin
-    with Cursor^ do
+    with ClassZeroCursor^ do
       if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
         ClassZeroTotal := LongInt(ClassZeroCount) + ClassZeroTotal;
-    Cursor := Cursor^.Next;
+    ClassZeroCursor := ClassZeroCursor^.Next;
   end;
   SumActorClassZeroCountsAboveFee320 := ClassZeroTotal;
 end;
