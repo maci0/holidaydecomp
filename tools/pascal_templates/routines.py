@@ -702,21 +702,16 @@ type
     SkipBankruptcyCheck: array[0..255]of Byte;
   end;
   PBankruptcyGateView = ^TBankruptcyGateView;
-  TBankruptcyThresholdView = packed record
-    Pad: array[0..11]of Byte;
-    Threshold: LongInt;
-  end;
 var
   Gate: PBankruptcyGateView absolute ActorStatusPtr;
-  NetWorthThreshold: TBankruptcyThresholdView absolute FinanceParametersStorage;
 begin
   if Gate^.SkipBankruptcyCheck[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
-    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold)
+    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit)
       and (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
-    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold;
+    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;""",
             "native 1:0002: Byte selector Boolean result, per-selector flag7f gate, signed total comparison to negated LongInt64ce, selector1 additionally checks GELD13f1 item5e; complete160-byte probe F1 1.00; all bytes outside six DS operands and three direct far calls agree, four distinct global cells checked relative ActorStatusPtr; both total calls resolve same entry and full40-byte GELDMENU getter checked at fixup target; generated near exposure checked, near",
         ),

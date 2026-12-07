@@ -100,21 +100,16 @@ type
     SkipBankruptcyCheck: array[0..255]of Byte;
   end;
   PBankruptcyGateView = ^TBankruptcyGateView;
-  TBankruptcyThresholdView = packed record
-    Pad: array[0..11]of Byte;
-    Threshold: LongInt;
-  end;
 var
   Gate: PBankruptcyGateView absolute ActorStatusPtr;
-  NetWorthThreshold: TBankruptcyThresholdView absolute FinanceParametersStorage;
 begin
   if Gate^.SkipBankruptcyCheck[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
-    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold)
+    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit)
       and (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
-    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold;
+    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
 {$F+}
 
