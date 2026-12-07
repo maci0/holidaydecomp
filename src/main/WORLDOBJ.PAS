@@ -1095,7 +1095,7 @@ type
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  PNode=SCHLUSS.PPlacementNode;PByte=^Byte;
 var
- Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
+ Kind,TileX,TileY:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
@@ -1141,11 +1141,12 @@ begin
        ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
          ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
        RemoveTileRegionContributions(Byte(At.X),Byte(At.Y),Kind);
-       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
-        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
+       for TileX:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
+        for TileY:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
         begin
-         MAP.StructureTileKindMap^[I,J]:=255;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
-           ;MAP.TileOwnerIdMap^[I,J]:=0;MAP.TileRatingMap^[I,J]:=0;
+         MAP.StructureTileKindMap^[TileX,TileY]:=255;MAP.TileVisualVariantMap^[TileX,TileY]:=0;
+         MAP.RefreshTerrainTile(TileX,TileY)
+           ;MAP.TileOwnerIdMap^[TileX,TileY]:=0;MAP.TileRatingMap^[TileX,TileY]:=0;
         end;
        DARSTELL.RedrawMapRect(At.X,At.Y,
          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
