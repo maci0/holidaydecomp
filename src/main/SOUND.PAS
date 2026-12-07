@@ -162,12 +162,11 @@ type
     Percent: Byte;
   end;
   PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
-  PPlacementRegion = SCHLUSS.PRegionState;
 
 var
   Node: PClassifiedBuildingNodeView;
   TileX, TileY: Byte;
-  Region: PPlacementRegion;
+  Region: SCHLUSS.PRegionState;
   ActorIndex: Integer;
 begin
   case Kind of
@@ -189,7 +188,7 @@ begin
   begin
     with Node^ do
     begin
-      Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(NodeTileX, NodeTileY)));
+      Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(NodeTileX, NodeTileY)));
       Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Board1.Total);
       Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end;
@@ -669,10 +668,9 @@ type
   end;
   TBuildingEventDispatchTable = array[1..3] of TBuildingEventDispatchView;
   PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
-  PPlacementCountdownView = SCHLUSS.PPlacementNode;
 var
   EventIndex: Integer;
-  Node: PPlacementCountdownView;
+  Node: SCHLUSS.PPlacementNode;
   Events: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
   Phases: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
 begin
@@ -716,7 +714,7 @@ begin
               10:
                 if StructureTileKindMap^[X, Y] = 31 then
                 begin
-                  Node := PPlacementCountdownView(WORLDOBJ.FindPlacementContainingPoint(Y, X));
+                  Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
                     TicksRemaining := TicksRemaining + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind]
             .InitialCountdown);
