@@ -31,8 +31,12 @@ class BaumenuRangesTest(unittest.TestCase):
         # Split into _Lxxxx pieces. The full name aliases the first via var.
         pieces = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = re.findall(r"^  (?:SlopeAndDisplayStorage|PadData1200_00CA): [^\n]* absolute \w+;", data, re.M)
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces)
-                                          + "\nvar\n" + "\n".join(aliases) + "\nimplementation\nend.\n")
+        mode_types = re.search(r'TModeButtonBounds = packed record.*?TModeBarGeometry = packed record.*?end;',
+                               (ROOT / 'src/data/UIBASE.INC').read_text(), re.S).group()
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + mode_types + "\nconst\n" + "\n".join(pieces)
+                                          + "\nvar\n" + "\n".join(aliases)
+                                          + "\n  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;\n"
+                                          + "implementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainMenuItemWord:Word;MainMenuItemIndex:Byte absolute MainMenuItemWord;\n"
                                      "PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure UpdateHoveredMainMenuItem;function GetMainMenuItemUnderCursor:ShortInt;\n"

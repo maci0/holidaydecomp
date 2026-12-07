@@ -1117,10 +1117,6 @@ type
     Mode: ShortInt;
   end;
   PTimerOverview = ^TTimerOverview;
-  TTimerMenuData = packed record
-    Prefix: array[0..21] of Byte;
-    Bounds: array[0..22] of packed record Left, Right: Integer; end;
-  end;
   TTimerHints = packed record
     case Byte of
       0: (Prefix26: array[0..37] of Byte; Overview: array[0..255] of Byte);
@@ -1132,7 +1128,6 @@ var
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
   Cursor: TPoint;
   Found: Boolean;
-  MenuData: TTimerMenuData absolute DATEN.SlopeAndDisplayStorage;
   Hints: TTimerHints absolute Data1600;
   StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
   FrameTick: Integer absolute DATEN.ScheduledEventPhaseBytes;
@@ -1200,7 +1195,7 @@ begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> 23 then
         begin
-          HELP.ShowContextHint(MenuData.Bounds[MainMenuItem].Left + Left, Top + 59,
+          HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
             Hints.Main[MainMenuItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
           SetFocus;
           Found := True;

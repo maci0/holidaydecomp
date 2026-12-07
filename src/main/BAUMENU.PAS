@@ -1360,22 +1360,16 @@ end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
-type
-  TMainMenuBoundsView = packed record
-    Prefix: array[0..21] of Byte;
-    Rows: array[0..22, 0..1] of Integer;
-  end;
 var
   Index: ShortInt;
-  Ranges: TMainMenuBoundsView absolute DATEN.SlopeAndDisplayStorage;
 begin
 {$IFDEF ENGLISH}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
   MAP.MainMenuItemIndex := 23;
   for Index := 0 to 22 do
-    if (Ranges.Rows[Index, 0] <= MAP.PointerInput.MouseX) and
-       (Ranges.Rows[Index, 1] >= MAP.PointerInput.MouseX) then
+    if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
+       (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
     begin
       MAP.MainMenuItemIndex := Index;
       Index := 22;
@@ -1385,17 +1379,11 @@ end;
 
 { ADDRESS: MAIN 0x0003394e }
 function GetMainMenuItemUnderCursor: ShortInt;
-type
-  TMainMenuBoundsView = packed record
-    Prefix: array[0..21] of Byte;
-    Rows: array[0..22, 0..1] of Integer;
-  end;
 var
   Index: ShortInt;
 {$IFDEF ENGLISH}
   MenuItem: ShortInt;
 {$ENDIF}
-  Ranges: TMainMenuBoundsView absolute DATEN.SlopeAndDisplayStorage;
 begin
 {$IFDEF ENGLISH}
   MenuItem := 23;
@@ -1403,8 +1391,8 @@ begin
   GetMainMenuItemUnderCursor := 23;
 {$ENDIF}
   for Index := 0 to 22 do
-    if (Ranges.Rows[Index, 0] <= MAP.PointerInput.MouseX) and
-       (Ranges.Rows[Index, 1] >= MAP.PointerInput.MouseX) then
+    if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
+       (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
     begin
 {$IFDEF ENGLISH}
       MenuItem := Index;
