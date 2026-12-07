@@ -2578,7 +2578,6 @@ type
     Data:GELDMENU.TFinanceInteractionView;
   end;
   PAccountingAccount=^TAccountingAccount;
-  PAccountingExpiry=SCHLUSS.PRegionChildCoordinatesView;
   TAccountingPeriods=packed record
     Pad0:array[0..104]of Byte;
     Values:array[0..0]of Byte;
@@ -2591,10 +2590,10 @@ var
   Reserved:Word;
   Periods:TAccountingPeriods absolute DataVal.PadData1200_00CA;
   Balance:TAccountingBalance absolute FinanceParametersStorage;
-  FirstChildCursor:PAccountingExpiry absolute FirstChildAccountingCursorOffset;
-  SecondChildCursor:PAccountingExpiry absolute SecondChildAccountingCursorOffset;
-  FirstChildHead:PAccountingExpiry absolute FirstRegionChildHeadOffset;
-  SecondChildHead:PAccountingExpiry absolute SecondRegionChildHeadOffset;
+  FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
+  SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
+  FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
+  SecondChildHead:SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
 begin
   with PAccountingAccount(FinanceMenuFormPtr)^ do
   begin
