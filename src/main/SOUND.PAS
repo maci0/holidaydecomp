@@ -122,17 +122,17 @@ function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far;
   external 'WAVEMIX' index 10;
 function WaveMixCloseSession(Session: Word): Word; far;
   external 'WAVEMIX' index 11;
-function WaveMixFlushChannel(A, B, C, D: Word): Word; far;
+function WaveMixFlushChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
   external 'WAVEMIX' index 8;
-function WaveMixCloseChannel(A, B, C, D: Word): Word; far;
+function WaveMixCloseChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
   external 'WAVEMIX' index 9;
 function WaveMixGetInfo(Info: Pointer): Word; far;
   external 'WAVEMIX' index 14;
 function WaveMixConfigureInit(Config: Pointer): Word; far;
   external 'WAVEMIX' index 15;
-function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;
+function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsLow: Word): LongInt; far;
   external 'WAVEMIX' index 5;
-function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
+function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
   external 'WAVEMIX' index 6;
 
 {$ENDIF}
