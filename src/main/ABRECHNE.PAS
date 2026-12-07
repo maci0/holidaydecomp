@@ -2127,7 +2127,7 @@ end;
 procedure LoadAccountingTablesFromFile;
 var
   F: Text;
-  I: ShortInt;
+  BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   CategoryIndex: ShortInt absolute AccountingCategoryIndexStorage;
@@ -2136,13 +2136,13 @@ var
 begin
   Assign(F, FilePath + 'abrechne.dat');
   Reset(F);
-  for I := 0 to 37 do
+  for BoundIndex := 0 to 37 do
   begin
     ReadLn(F);
-    Read(F, Bounds.Lower^[I]);
-    Read(F, Bounds.Upper^[I]);
-    Read(F, Bounds.PercentLower^[I]);
-    ReadLn(F, Bounds.PercentUpper^[I]);
+    Read(F, Bounds.Lower^[BoundIndex]);
+    Read(F, Bounds.Upper^[BoundIndex]);
+    Read(F, Bounds.PercentLower^[BoundIndex]);
+    ReadLn(F, Bounds.PercentUpper^[BoundIndex]);
   end;
   ReadLn(F);
   ReadLn(F, Arithmetic.BaseLower);
