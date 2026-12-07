@@ -42,10 +42,9 @@ implementation
 
 {$IFDEF ENGLISH}
 uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
-  UEMAP2, UIBASE;
+  UEMAP2;
 {$ELSE}
-uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
-  UIBASE;
+uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
 type
@@ -936,9 +935,7 @@ type
  TBuildingCapacityView=GFX.TPlacementTileRuleView;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
- TKindFlags=packed record Opaque:array[0..87]of Byte;Values:UIBASE.TByteSet;end;
 var
- KindFlags:TKindFlags absolute DATEN.Data1400;
  Owner:Byte;
 begin
  ApplyCompletedPlacementTiles(P);
@@ -952,7 +949,7 @@ begin
   ANIM.RemoveKind38ActorsInFootprint(CellY,CellX,Kind);
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(PackedPosition,Kind)
-  else if Kind in KindFlags.Values then
+  else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
    PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]:=
     Byte(GFX.MinInt32(100,LongInt(PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
  end;
