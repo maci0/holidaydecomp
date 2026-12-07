@@ -3427,8 +3427,6 @@ end;
 
 { ADDRESS: MAIN 0x0011868c }
 procedure InitializeAnimationSubsystem;
-type
-  PTransitionStorage = ^Pointer;
 const
   LastMapTileIndex = 250;
   LastActorSlotIndex = 1600;
@@ -3443,7 +3441,7 @@ begin
   GetMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
   GetMem(PrimaryActorTileStateMap, TerrainGridBytes);
   GetMem(SecondaryActorTileStateMap, TerrainGridBytes);
-  GetMem(PTransitionStorage(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
+  GetMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));
   GetMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   GetMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
   for Index := 0 to LastMapTileIndex do
@@ -3484,8 +3482,6 @@ end;
 
 { ADDRESS: MAIN 0x001188bb }
 procedure ReleaseAnimationSubsystem;
-type
-  PTransitionRowsSlot = ^Pointer;
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 begin
@@ -3494,7 +3490,7 @@ begin
   FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
   FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
-  FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
+  FreeMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));
   FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
@@ -3503,13 +3499,12 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00118950 }
 procedure WriteAnimationState(var StateFile: file);
-type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(MAP.TActorStates));
   BlockWrite(StateFile, ActorFrameTable^, SizeOf(MAP.TByteAnimationFrameTable));
-  BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
+  BlockWrite(StateFile, MAP.TerrainTransitionsPtr^, SizeOf(MAP.TTerrainTransitions));
   BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockWrite(StateFile, ActorSlotHighWater, 2);
   BlockWrite(StateFile, SpawnedKind2Count, 2);
@@ -3520,13 +3515,12 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00118a07 }
 procedure ReadAnimationState(var StateFile: file);
-type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(MAP.TActorStates));
   BlockRead(StateFile, ActorFrameTable^, SizeOf(MAP.TByteAnimationFrameTable));
-  BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
+  BlockRead(StateFile, MAP.TerrainTransitionsPtr^, SizeOf(MAP.TTerrainTransitions));
   BlockRead(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockRead(StateFile, ActorSlotHighWater, 2);
   BlockRead(StateFile, SpawnedKind2Count, 2);

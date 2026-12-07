@@ -385,7 +385,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     "FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));",
                     "FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);",
                     "FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);",
-                    "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));",
+                    "FreeMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));",
                     "FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));",
                     "FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));",
                     "FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));"]
