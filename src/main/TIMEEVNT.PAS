@@ -27,10 +27,10 @@ type
   PPackedPosition = ^LongInt;
 const ArmedStartThreshold = $3FFFC;
 begin
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].Data := EventData;
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;
 
 procedure AdvanceTimedEvents;
@@ -178,29 +178,29 @@ begin
  for EventIndex:=0 to MAP.TimedEventCount - 1 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].StartThreshold:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].StartThreshold:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].FirstStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].FirstStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].LastStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].LastStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].ElapsedTicks:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].CompletionTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].CompletionTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Data:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Data:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);
@@ -221,29 +221,29 @@ begin
  for EventIndex:=0 to MAP.TimedEventCount - 1 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].StartThreshold:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].StartThreshold:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].FirstStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].FirstStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].LastStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].LastStartTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].ElapsedTicks:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].CompletionTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].CompletionTick:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Data:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Data:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);

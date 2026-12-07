@@ -3312,7 +3312,7 @@ var
   ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
   TimedEventTableStorage: array[0..3] of Byte;
-  TimedEventTablePtr: Pointer absolute TimedEventTableStorage;
+  TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: Pointer;
   EventClockWords: TEventClockWordPair absolute EventClockStorage;
   AuctionStateStorage: array[0..125] of Byte;
