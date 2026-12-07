@@ -7313,25 +7313,25 @@ end;""",
             "procedure TryLowerTerrainAtCursor(Actor:Byte);",
             r"""procedure TryLowerTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
-Flag:Word;
+EditResult:Word;
 CursorCell:TPoint;
 begin
 BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
 case Byte(DATAVAL.MapFacing) of
- 0: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
- 1: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
- 2: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
- 3: Flag := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
+ 0: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
+ 1: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
+ 2: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
+ 3: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
-if Flag = 0 then begin
+if EditResult = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
  SOUND.PlaySoundEffect(31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
-else GFX.ShowStatusMessage(Flag);
+end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
+else GFX.ShowStatusMessage(EditResult);
 end;""",
             "hand-written: native 5:3A68; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near",
         ),
@@ -7339,25 +7339,25 @@ end;""",
             "procedure TryRaiseTerrainAtCursor(Actor:Byte);",
             r"""procedure TryRaiseTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
-Flag:Word;
+EditResult:Word;
 CursorCell:TPoint;
 begin
 BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
 case Byte(DATAVAL.MapFacing) of
- 0: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
- 1: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
- 2: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
- 3: Flag := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
+ 0: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
+ 1: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
+ 2: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
+ 3: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
-if Flag = 0 then begin
+if EditResult = 0 then begin
  WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
  SOUND.PlaySoundEffect(31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
-else GFX.ShowStatusMessage(Flag);
+end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
+else GFX.ShowStatusMessage(EditResult);
 end;""",
             "hand-written: native 5:3B7C; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near",
         ),
