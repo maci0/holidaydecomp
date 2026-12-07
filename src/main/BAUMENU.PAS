@@ -608,30 +608,30 @@ end;
 { ADDRESS: MAIN 0x00031374 }
 procedure RestoreBuildRotationButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031468 }
 procedure FillBuildMenuRect;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
-    2: Src := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
+    1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
+    2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
-    Src, X0, Y0, SRCCOPY);
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
+    SourceDC, X0, Y0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031502 }
@@ -795,78 +795,78 @@ end;
 { ADDRESS: MAIN 0x00031d7d }
 procedure DrawPressedBuildMenuCloseButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Right - Obj.ControlBounds^[Obj.LayoutIndex, 1].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 1].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031e6d }
 procedure DrawPressedBuildRotationButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031f61 }
 procedure DrawPressedBuildMenuKeepToolButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel(31, Obj.ControlCaptions^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
 procedure DrawPressedBuildMenuCancelButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel(29, Obj.ControlCaptions^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032171 }
 procedure DrawPressedBuildScrollUpButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Right - Obj.ControlBounds^[Obj.LayoutIndex, 4].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 4].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00032265 }
@@ -878,16 +878,16 @@ end;
 { ADDRESS: MAIN 0x00032278 }
 procedure DrawPressedBuildScrollDownButton;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Right - Obj.ControlBounds^[Obj.LayoutIndex, 6].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 6].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x0003236c }
