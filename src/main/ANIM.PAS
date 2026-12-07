@@ -2069,12 +2069,12 @@ type
   TRenderSprites = array[0..0] of TRenderSprite;
   PRenderSprites = ^TRenderSprites;
   TGroundFrameRange = MAP.TGroundFrameEntry;
-  TGroundFrameRanges = array[0..0] of TGroundFrameRange;
+  TGroundFrameRanges = array[0..94] of TGroundFrameRange;
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
   TTerrainSpriteTables = packed record Road, River: PRenderSprites; end;
   TRenderPattern = GFX.TBuildingSpritePosition;
-  TRenderPatterns = array[0..0] of TRenderPattern;
+  TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
     Prefix: array[0..1] of Byte;
