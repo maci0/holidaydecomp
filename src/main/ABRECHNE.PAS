@@ -1092,10 +1092,6 @@ type
     CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
-  TAccountingInit=packed record
-    Pad0:array[0..23]of Byte;BasePriceCappedBuildingKinds,ResetAmountBuildingKinds:set of Byte;
-    Pad1458:array[0..32]of Byte;LastConfiguredActor:Byte;
-  end;
   TAccountingFinancial=packed record Pad0:array[0..3]of Byte;FixedCharge:LongInt;
     Pad64FE:array[0..15]of Byte;DecayProbabilities:array[0..3]of Byte;end;
   TAccountingPlayerStats=packed record
@@ -1119,7 +1115,6 @@ type
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:Pointer;end;
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
-  Init:TAccountingInit absolute DATEN.Data1400;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
   RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
@@ -1129,7 +1124,7 @@ var
 begin
   case Phase of
     2:begin
-      for G.I:=1 to Init.LastConfiguredActor do
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.OwnerLedgerRows[0,G.I]:=0;
         G.OwnerLedgerRows[1,G.I]:=0;
@@ -1149,10 +1144,10 @@ begin
       G.OwnerLedgerRows[8,1]:=ComputeActorCompanyCharge(1);
       G.OwnerLedgerRows[9,1]:=-ComputeSelectedPropertyValueCharge;
       G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
-      for G.I:=2 to Init.LastConfiguredActor do
+      for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
       G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-Financial.FixedCharge;
-      for G.I:=1 to Init.LastConfiguredActor do
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
@@ -1381,7 +1376,7 @@ begin
       end;
     end;
     32:begin
-      for G.I:=1 to Init.LastConfiguredActor do
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.Temp:=G.OwnerLedgerRows[0,G.I]-G.OwnerLedgerRows[4,G.I]+G.OwnerLedgerRows[1,G.I]-G.OwnerLedgerRows[5,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
@@ -1669,7 +1664,7 @@ begin
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Child^ do
-              if not (Kind in Init.ResetAmountBuildingKinds) and not (Kind in Init.BasePriceCappedBuildingKinds) then
+              if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.BasePriceCappedBuildingKinds) then
               begin
                 G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                 case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
@@ -1790,7 +1785,7 @@ begin
       end;
     end;
     78:begin
-      for G.I:=1 to Init.LastConfiguredActor do
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
         G.Temp:=G.OwnerLedgerRows[2,G.I]-G.OwnerLedgerRows[6,G.I]+G.OwnerLedgerRows[3,G.I]-G.OwnerLedgerRows[7,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
@@ -1832,7 +1827,8 @@ begin
     88:begin
       with PAccountingPlayerStats(ActorStatusPtr)^ do
       begin
-        for G.I:=1 to Init.LastConfiguredActor do begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
+        for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
         G.FirstChildCursor:=FirstChildHead;
         while G.FirstChildCursor<>nil do
         begin
@@ -1854,7 +1850,8 @@ begin
       end;
     end;
     90:begin
-      for G.I:=1 to Init.LastConfiguredActor do PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=0;
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=0;
       G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
@@ -1865,7 +1862,7 @@ begin
         LongInt(ValueRatioScore)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
-      for G.I:=1 to Init.LastConfiguredActor do
+      for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         if PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]>0 then
           PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I] div
         PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]
@@ -1873,7 +1870,7 @@ begin
     end;
     92:begin
       with PAccountingPlayerStats(ActorStatusPtr)^ do
-        for G.I:=1 to Init.LastConfiguredActor do
+        for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           if ClassZeroValueTotals[G.I]>0 then
             Smoothed[G.I]:=MaxInt32(0,MinInt32(100,
@@ -1885,7 +1882,7 @@ begin
         end;
     end;
     100:begin
-      for G.I:=2 to Init.LastConfiguredActor do
+      for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         if IsActorBankrupt(Byte(G.I)) and (PAccountingPlayerStats(ActorStatusPtr)^.BankruptcyEventIssued[G.I]=0) then
         begin
 
