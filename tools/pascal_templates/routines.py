@@ -6975,18 +6975,18 @@ end;""",
             r"""procedure ResolveAuctionWithComputerBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
-N: Integer;
+Attempt: Integer;
 Offer,Bidder: LongInt;
 begin
 if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt32(Auction.Amounts[4],
   GFX.MaxInt32(Auction.Amounts[5],
   GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
     begin
- for N := 0 to 100 do begin
+ for Attempt := 0 to 100 do begin
   Offer := Auction.Amounts[0] + (Auction.Amounts[0] div 20) * LongInt(Random(20));
   Bidder := Random(7) + 2;
   if Auction.Amounts[Integer(Bidder)] > Offer then begin
-   N := 100;
+   Attempt := 100;
    Auction.Bidder := Integer(Bidder);
    Auction.Amounts[0] := Offer;
    SettleWinningAuctionBid;
