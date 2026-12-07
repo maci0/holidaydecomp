@@ -709,7 +709,6 @@ end;
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.AuctionStateStorage;
-R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
 if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
@@ -738,7 +737,7 @@ WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[3].Left, Tables.AuctionR
 A.ButtonStripWorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1,
   GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
-  R.Currency^);
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
 TAuktionsform(A.Form).knopfimage.Refresh;
 end else GFX.ShowStatusMessage(14);
@@ -763,7 +762,6 @@ end;
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.AuctionStateStorage;
-R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) and (A.PressedRegion = 3) then begin
@@ -774,10 +772,10 @@ WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionR
   SRCCOPY);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
-  R.Currency^);
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
   GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
-  R.Currency^);
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
@@ -860,7 +858,6 @@ end;
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.AuctionStateStorage;
-R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
@@ -874,10 +871,10 @@ WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionR
   SRCCOPY);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
-  R.Currency^);
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
   GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
-  R.Currency^);
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
