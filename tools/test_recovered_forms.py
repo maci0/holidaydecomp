@@ -286,7 +286,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if VisibleActorCount > 0 then", body)
         self.assertIn("for SortedIndex := 1 to VisibleActorCount do", body)
         self.assertIn(".Visible <> 0 then", body)
-        self.assertIn("Byte(PActorStates(Slots)^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)", "".join(body.splitlines()).replace("    ^", "^"))
+        self.assertIn("Byte(Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)", "".join(body.splitlines()).replace("    ^", "^"))
         self.assertIn("Reserved: Word;", body)
         self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
