@@ -3264,11 +3264,11 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[ActorIndex].Kind of
+    case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[ActorIndex].Visible := 0;
+      Slots^[ActorIndex].Visible := 0;
     end;
 end;
 
@@ -3278,11 +3278,11 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[ActorIndex].Kind of
+    case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[ActorIndex].Visible := 1;
+      Slots^[ActorIndex].Visible := 1;
     end;
 end;
 

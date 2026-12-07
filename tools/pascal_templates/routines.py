@@ -25260,11 +25260,11 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[ActorIndex].Kind of
+    case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[ActorIndex].Visible := 0;
+      Slots^[ActorIndex].Visible := 0;
     end;
 end;""",
             "hand-written: 17:0x7ee3 (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): a case over the 40-byte record's B17 with nine labels and an else that clears B16 to 0, inside for I := 47 to ActorSlotHighWater (Integer gives the observed signed jg guard, the bound cached in the hidden [bp-4] slot, loop test cmp/jne back to the inc); the case lowers to one mov al load plus the cmp al chain, the empty label branch to the single jmp over the else arm; every displacement (7f53/eb03/7420/7502/eb0f/75b2) agrees with the target; round 712",
@@ -25276,11 +25276,11 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[ActorIndex].Kind of
+    case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[ActorIndex].Visible := 1;
+      Slots^[ActorIndex].Visible := 1;
     end;
 end;""",
             "hand-written: 17:0x7f4a (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): the twin of 7ee3 with the else arm storing 1 instead of 0 (mov byte ptr es:[di+0x16], 1); same nine-label case over B17, same for I := 47 to ActorSlotHighWater with the signed jg guard and the [bp-4] bound slot; round 712",

@@ -2311,7 +2311,7 @@ type
     TileX, TileY: Word;
     Prefix04: array[0..7] of Byte;
     ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    Prefix14: array[0..2] of Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible: Byte;
     Kind, LayerValue: Byte;
     Tail: array[0..14] of Byte;
   end;
