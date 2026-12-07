@@ -1213,6 +1213,8 @@ end;
 
 { ADDRESS: MAIN 0x001430b6 }
 procedure PlaySoundEffect;
+const
+  WaveMixUseLruChannel = 2;
 var
   Playback: TWaveMixPlayParams;
 begin
@@ -1225,7 +1227,7 @@ begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
       Playback.MixSession := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession;
       Playback.NotifyWindow := 0;
-      Playback.Flags := 2;
+      Playback.Flags := WaveMixUseLruChannel;
       Playback.Loops := 0;
       Playback.Channel := 0;
       Playback.Wave := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[EffectIndex];
