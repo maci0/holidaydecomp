@@ -3141,12 +3141,10 @@ end;""",
 type
  TSessionMoney=GELDMENU.TFinanceWindowStateView;
  PSessionMoney=^TSessionMoney;
- TRatingStatusView=MAP.TActorStatusTable;
- PRatingStatusView=^TRatingStatusView;
 var Score:LongInt;
 begin
  Score:=GFX.MinInt32(100,GFX.MaxInt32(0,
-   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PRatingStatusView(MAP.ActorStatusPtr)^.Ratings[1])))+
+   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[1])))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
@@ -19452,9 +19450,6 @@ end;""",
         (
             "procedure RecordFinanceHistorySample(Window: Pointer);",
             r"""procedure RecordFinanceHistorySample(Window: Pointer);
-type
-  TFinanceActorStatus = MAP.TActorStatusTable;
-  PFinanceActorStatus = ^TFinanceActorStatus;
 const
   HistorySampleCapacity = 120;
   HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
@@ -19502,7 +19497,7 @@ begin
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := PFinanceActorStatus(
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.PActorStatusTable(
     MAP.ActorStatusPtr)^.Ratings[ActorIndex];
     end;
     if Count < HistorySampleCapacity then Inc(Count)

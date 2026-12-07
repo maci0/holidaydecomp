@@ -1052,9 +1052,6 @@ end;
 
 { ADDRESS: MAIN 0x000e210a }
 procedure RecordFinanceHistorySample(Window: Pointer);
-type
-  TFinanceActorStatus = MAP.TActorStatusTable;
-  PFinanceActorStatus = ^TFinanceActorStatus;
 const
   HistorySampleCapacity = 120;
   HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
@@ -1102,7 +1099,7 @@ begin
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := PFinanceActorStatus(
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.PActorStatusTable(
     MAP.ActorStatusPtr)^.Ratings[ActorIndex];
     end;
     if Count < HistorySampleCapacity then Inc(Count)
