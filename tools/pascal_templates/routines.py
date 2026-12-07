@@ -13129,7 +13129,6 @@ end;""",
 {$I-}
 type
   PShortString = ^string;
-  PLongIntValue = ^LongInt;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
@@ -20816,7 +20815,6 @@ end;""",
             r"""procedure CompleteTimedPlacement;
 type
  PNode=SCHLUSS.PPlacementNode;
- TBuildingCapacityView=GFX.TPlacementTileRuleView;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
 var

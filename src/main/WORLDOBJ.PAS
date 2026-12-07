@@ -932,7 +932,6 @@ end;
 procedure CompleteTimedPlacement;
 type
  PNode=SCHLUSS.PPlacementNode;
- TBuildingCapacityView=GFX.TPlacementTileRuleView;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
 var

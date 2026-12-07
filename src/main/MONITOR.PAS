@@ -1061,7 +1061,6 @@ procedure LoadNewsMonitorResources;
 {$I-}
 type
   PShortString = ^string;
-  PLongIntValue = ^LongInt;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
