@@ -19826,12 +19826,10 @@ end;""",
             "procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);",
             r"""procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);
 type
-  TFinanceMenuLabels = array[28..52] of String;
-  PFinanceMenuLabels = ^TFinanceMenuLabels;
   TFinanceGlobalLabels = array[0..5] of String;
   PFinanceGlobalLabels = ^TFinanceGlobalLabels;
 const
-  MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceMenuLabels) = $1900);
+  MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceWindowLabels) = $1900);
   ShortLabelsSize14 = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
@@ -19840,28 +19838,28 @@ begin
     0:
     begin
       for ItemIndex := 28 to 28 do
-        DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 30 to 30 do
-        DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 29 to 29 do
-        DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 51 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 79 to 81 do
         DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 32 to 33 do
-        DrawFinanceText(ItemIndex, 1, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 1, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
     end;
     1:
     begin
       for ItemIndex := 34 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 53 to 81 do
         DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
@@ -19927,8 +19925,6 @@ end;""",
             r"""procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
 type
   PFinancePathString = ^String;
-  TFinanceMenuTextLines = array[28..52] of String;
-  PFinanceMenuTextLines = ^TFinanceMenuTextLines;
   TFinanceBoundsWords = array[0..117, 0..3] of Word;
   PFinanceBoundsWords = ^TFinanceBoundsWords;
 var
@@ -19943,7 +19939,7 @@ begin
   for ItemIndex := 28 to 52 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-    PFinanceMenuTextLines(Finance.ItemLabels)^[ItemIndex] := LineText;
+    PFinanceWindowLabels(Finance.ItemLabels)^[ItemIndex] := LineText;
   end;
   ReadLn(InputFile, LineText);
   Finance.CloseLabelBank^.CloseLabel := LineText;
@@ -19968,7 +19964,6 @@ end;""",
             r"""procedure InitializeFinanceWindow(var Window);
 type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
-  TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
@@ -20093,7 +20088,6 @@ end;""",
             "procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);",
             r"""procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 type
-  TFinanceWindowLabels = array[28..52] of String;
   TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin

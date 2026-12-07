@@ -5258,6 +5258,9 @@ def unit_source(
         stubs = ""
     if index == 14:
         free_bodies = (r"""
+type
+  TFinanceWindowLabels = array[28..52] of String;
+  PFinanceWindowLabels = ^TFinanceWindowLabels;
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
 """
