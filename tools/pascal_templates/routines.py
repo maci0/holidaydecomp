@@ -12602,7 +12602,7 @@ end;""",
             "procedure DrawNewsEntry(Index: Word);",
             r"""procedure DrawNewsEntry(Index: Word);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
@@ -12820,7 +12820,7 @@ end;
             "procedure ShowNewsEntry(Index: Word);",
             r"""procedure ShowNewsEntry(Index: Word);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
@@ -12970,7 +12970,7 @@ end;""",
             "procedure HandleMonitorImageMouseUp(X, Y: Integer);",
             r"""procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
@@ -13112,7 +13112,7 @@ end;""",
             "procedure UpdateNewsMonitorPlayback;",
             r"""procedure UpdateNewsMonitorPlayback;
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;

@@ -756,7 +756,7 @@ var
     ("TDateimenue", "FormShow"): r"""var SourceDC,DestDC:Word;
 """,
     ("TFernseher", "FormKeyDown"): r"""type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var

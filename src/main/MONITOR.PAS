@@ -28,7 +28,6 @@ type
       True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
   end;
   TSharedNewsMessageQueue = array[0..25] of TSharedNewsMessageEntry;
-  TSharedNewsDisplayQueue = TSharedNewsMessageQueue;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
@@ -36,16 +35,16 @@ type
     Pad: array[0..81] of Byte;
     Rows: array[0..6] of TSharedMonitorBounds;
   end;
-  { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
-    Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
-    unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.
+  { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 256 + 8 = 284 bytes.
+    Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, a short string at
+    0x14..0x113 and position values at 0x114..0x11b. Callers initialize it.
     1FFD clears the header and FillChars the 255-byte field. It never reads
     the array: es:[di + ...] stores and four es:[di] VMT reads through
     0x6650, 0x666c, 0x6666 and 0x6658 bypass 0x663a.
     0A54 tail writes: rel 0x1a0, 0x1a5, 0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304, 0x309.
     Reads: rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344, 0x355, 0x469, 0x47a,
     0x58e, 0x59f, 0x6b3, 0x6c4. Each sees native loader zero or a prior
-    0A54 store. Neither body touches 0x113, so the split is safe.
+    0A54 store. Neither body touches the final string byte at 0x113.
     1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
     rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
     in DATEN, AUKTION and SOUND. }
@@ -357,7 +356,7 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
@@ -602,7 +601,7 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
@@ -802,7 +801,7 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
@@ -980,7 +979,7 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
@@ -1246,7 +1245,7 @@ end;
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TNewsQueueView = TSharedNewsDisplayQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
