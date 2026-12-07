@@ -110,7 +110,7 @@ type
   TRoadPositionTable = array[0..44, 0..5] of Word;
   TRiverPositionTable = array[0..39, 0..5] of Word;
   TGroundNumberWords = array[0..94, 0..1] of Word;
-  TGroundFrameEntries = array[0..63] of TGroundFrameEntry;
+  TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;
   PWordGrid = ^TLocalWordGrid;
@@ -391,6 +391,7 @@ const
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
   GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
+  GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);

@@ -460,8 +460,7 @@ type
   PRenderGroupSprites=PGroupSpritePositions;
   PRenderRoadSprites=PRoadSpritePositions;
   PRenderRiverSprites=PRiverSpritePositions;
-  TRenderBase=MAP.TGroundFrameEntry;
-  TRenderBases=array[0..94]of TRenderBase;
+  TRenderBases=MAP.TGroundFrameEntries;
   PRenderBases=^TRenderBases;
   TRenderByteRows19=TSlopeRotationRows;
   PRenderByteRows19=^TRenderByteRows19;

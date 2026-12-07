@@ -2068,8 +2068,7 @@ type
   PRenderGroupSprites = DARSTELL.PGroupSpritePositions;
   PRenderRoadSprites = DARSTELL.PRoadSpritePositions;
   PRenderRiverSprites = DARSTELL.PRiverSpritePositions;
-  TGroundFrameRange = MAP.TGroundFrameEntry;
-  TGroundFrameRanges = array[0..94] of TGroundFrameRange;
+  TGroundFrameRanges = MAP.TGroundFrameEntries;
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderGroupSprites; end;
   TTerrainSpriteTables = packed record Road: PRenderRoadSprites; River: PRenderRiverSprites; end;
