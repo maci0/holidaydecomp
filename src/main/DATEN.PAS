@@ -135,8 +135,8 @@ procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
 function StepPriceDown(Price: LongInt): LongInt;
-function StepFeeUp(N: LongInt): LongInt;
-function StepFeeDown(N: LongInt): LongInt;
+function StepFeeUp(Fee: LongInt): LongInt;
+function StepFeeDown(Fee: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 function FindClearType2TileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
@@ -992,31 +992,31 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021d62 }
-function StepFeeUp(N: LongInt): LongInt;
+function StepFeeUp(Fee: LongInt): LongInt;
 begin
-  if N < 80 then
-    StepFeeUp := N + 4
-  else if N < 200 then
-    StepFeeUp := N + 8
-  else if N < 400 then
-    StepFeeUp := N + 20
-  else if N <= 1560 then
-    StepFeeUp := N + 40
+  if Fee < 80 then
+    StepFeeUp := Fee + 4
+  else if Fee < 200 then
+    StepFeeUp := Fee + 8
+  else if Fee < 400 then
+    StepFeeUp := Fee + 20
+  else if Fee <= 1560 then
+    StepFeeUp := Fee + 40
   else
     StepFeeUp := 1600;
 end;
 
 { ADDRESS: MAIN 0x00021e05 }
-function StepFeeDown(N: LongInt): LongInt;
+function StepFeeDown(Fee: LongInt): LongInt;
 begin
-  if N > 400 then
-    StepFeeDown := N - 40
-  else if N > 200 then
-    StepFeeDown := N - 20
-  else if N > 80 then
-    StepFeeDown := N - 8
-  else if N >= 4 then
-    StepFeeDown := N - 4
+  if Fee > 400 then
+    StepFeeDown := Fee - 40
+  else if Fee > 200 then
+    StepFeeDown := Fee - 20
+  else if Fee > 80 then
+    StepFeeDown := Fee - 8
+  else if Fee >= 4 then
+    StepFeeDown := Fee - 4
   else
     StepFeeDown := 0;
 end;

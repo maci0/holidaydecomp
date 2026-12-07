@@ -2786,34 +2786,34 @@ end;""",
     ],
     2: [
         (
-            "function StepFeeUp(N: LongInt): LongInt;",
-            """function StepFeeUp(N: LongInt): LongInt;
+            "function StepFeeUp(Fee: LongInt): LongInt;",
+            """function StepFeeUp(Fee: LongInt): LongInt;
 begin
-  if N < 80 then
-    StepFeeUp := N + 4
-  else if N < 200 then
-    StepFeeUp := N + 8
-  else if N < 400 then
-    StepFeeUp := N + 20
-  else if N <= 1560 then
-    StepFeeUp := N + 40
+  if Fee < 80 then
+    StepFeeUp := Fee + 4
+  else if Fee < 200 then
+    StepFeeUp := Fee + 8
+  else if Fee < 400 then
+    StepFeeUp := Fee + 20
+  else if Fee <= 1560 then
+    StepFeeUp := Fee + 40
   else
     StepFeeUp := 1600;
 end;""",
             "hand-written: price ladder on a LongInt: below 80 adds 4, below 200 adds 8, below 400 adds 20, at most 1560 adds 40, else flat 1600; the fourth test is inclusive (ja not jae); round 546",
         ),
         (
-            "function StepFeeDown(N: LongInt): LongInt;",
-            """function StepFeeDown(N: LongInt): LongInt;
+            "function StepFeeDown(Fee: LongInt): LongInt;",
+            """function StepFeeDown(Fee: LongInt): LongInt;
 begin
-  if N > 400 then
-    StepFeeDown := N - 40
-  else if N > 200 then
-    StepFeeDown := N - 20
-  else if N > 80 then
-    StepFeeDown := N - 8
-  else if N >= 4 then
-    StepFeeDown := N - 4
+  if Fee > 400 then
+    StepFeeDown := Fee - 40
+  else if Fee > 200 then
+    StepFeeDown := Fee - 20
+  else if Fee > 80 then
+    StepFeeDown := Fee - 8
+  else if Fee >= 4 then
+    StepFeeDown := Fee - 4
   else
     StepFeeDown := 0;
 end;""",
