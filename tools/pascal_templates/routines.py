@@ -12306,18 +12306,18 @@ end;""",
             "shape only: 9 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),
         (
-            "procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var P: TImageBitmapFormView);",
-            r"""procedure ShowContextHint(X,Y:Integer;Kind:ShortInt;var P:TImageBitmapFormView);
+            "procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);",
+            r"""procedure ShowContextHint(X,Y:Integer;Kind:ShortInt;var HintForm:TImageBitmapFormView);
 begin
- if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
- P.Flag:=Kind;
- P.Image.Canvas.Draw(0,0,P.Bitmap);
- GFX.DrawBitmapText(PMenuImageView(@P)^.Image,9,0,1,150,1,1,DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
- TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.DisplayHeight)-16)));
- TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.DisplayWidth)-TForm(@P).Width)));
- TForm(@P).Enabled:=False;
- TForm(@P).Height:=16;
- TControl(@P).BringToFront;
+ if (TForm(@HintForm).Height=0) or (HintForm.Flag<>Kind) then begin
+ HintForm.Flag:=Kind;
+ HintForm.Image.Canvas.Draw(0,0,HintForm.Bitmap);
+ GFX.DrawBitmapText(PMenuImageView(@HintForm)^.Image,9,0,1,150,1,1,DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
+ TForm(@HintForm).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.DisplayHeight)-16)));
+ TForm(@HintForm).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.DisplayWidth)-TForm(@HintForm).Width)));
+ TForm(@HintForm).Enabled:=False;
+ TForm(@HintForm).Height:=16;
+ TControl(@HintForm).BringToFront;
  end;
  DataVal.UnresolvedHelpSetting:=10;
 end;""",
