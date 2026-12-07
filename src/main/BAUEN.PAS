@@ -794,7 +794,7 @@ var
   Done: Boolean;
   Spare: Byte;
   LevelingResult: Word;
-  RowCount, ColCount, Cols, Rows: Integer;
+  RowAttempt, ColumnAttempt, ColumnCount, RowCount: Integer;
   LevelingState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
@@ -834,15 +834,15 @@ begin
     Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
     LevelingResult := 0;
-    ColCount := 1;
-    Cols := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
-    TileX := Random(Cols);
-    while (ColCount <= Cols) and (not Done) do
+    ColumnAttempt := 1;
+    ColumnCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
+    TileX := Random(ColumnCount);
+    while (ColumnAttempt <= ColumnCount) and (not Done) do
     begin
-      RowCount := 1;
-      Rows := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + 1;
-      TileY := Random(Rows);
-      while (RowCount <= Rows) and (not Done) do
+      RowAttempt := 1;
+      RowCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + 1;
+      TileY := Random(RowCount);
+      while (RowAttempt <= RowCount) and (not Done) do
       begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
@@ -859,11 +859,11 @@ begin
             GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
           Done := True;
         end;
-        Inc(RowCount);
-        TileY := (TileY + 17) mod Rows;
+        Inc(RowAttempt);
+        TileY := (TileY + 17) mod RowCount;
       end;
-      Inc(ColCount);
-      TileX := (TileX + 17) mod Cols;
+      Inc(ColumnAttempt);
+      TileX := (TileX + 17) mod ColumnCount;
     end;
     if (not Done) or (LevelingResult <> 0) then
     begin
