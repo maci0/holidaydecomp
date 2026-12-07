@@ -2007,20 +2007,20 @@ var
   Reserved:Word;
   Periods:TAccountingPeriods absolute DATEN.PadData1200_00CA;
   Balance:TAccountingBalance absolute FinanceParametersStorage;
-  CursorA:PAccountingExpiry absolute FirstChildAccountingCursorOffset;
-  CursorB:PAccountingExpiry absolute SecondChildAccountingCursorOffset;
-  RootA:PAccountingExpiry absolute FirstRegionChildHeadOffset;
-  RootB:PAccountingExpiry absolute SecondRegionChildHeadOffset;
+  FirstChildCursor:PAccountingExpiry absolute FirstChildAccountingCursorOffset;
+  SecondChildCursor:PAccountingExpiry absolute SecondChildAccountingCursorOffset;
+  FirstChildHead:PAccountingExpiry absolute FirstRegionChildHeadOffset;
+  SecondChildHead:PAccountingExpiry absolute SecondRegionChildHeadOffset;
 begin
   with PAccountingAccount(FinanceMenuFormPtr)^ do
   begin
     GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
     if DATEN.GameFeatureFlags[4]<>0 then GELDMENU.OpenFinanceView(1,Data);
   end;
-  CursorA:=RootA;
-  while CursorA<>nil do
+  FirstChildCursor:=FirstChildHead;
+  while FirstChildCursor<>nil do
   begin
-    with CursorA^ do
+    with FirstChildCursor^ do
       if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
       begin
@@ -2032,12 +2032,12 @@ begin
         end;
         Condition:=127;
       end;
-    CursorA:=CursorA^.Next;
+    FirstChildCursor:=FirstChildCursor^.Next;
   end;
-  CursorB:=RootB;
-  while CursorB<>nil do
+  SecondChildCursor:=SecondChildHead;
+  while SecondChildCursor<>nil do
   begin
-    with CursorB^ do
+    with SecondChildCursor^ do
       if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
       begin
@@ -2049,7 +2049,7 @@ begin
         end;
         Condition:=127;
       end;
-    CursorB:=CursorB^.Next;
+    SecondChildCursor:=SecondChildCursor^.Next;
   end;
   case DATEN.EconomyDifficulty of
     0:Balance.Value:=Balance.Value+100000;
