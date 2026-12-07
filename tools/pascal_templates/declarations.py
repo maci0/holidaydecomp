@@ -1717,7 +1717,7 @@ type
   end;
   TSortedActorEntries = array[0..1601] of TSortedActorEntry;
   PSortedActorEntries = ^TSortedActorEntries;
-  TVisibleActorEntries = array[0..1601] of TSortedActorEntry;
+  TVisibleActorEntries = TSortedActorEntries;
   PVisibleActorEntries = ^TVisibleActorEntries;
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
