@@ -13397,21 +13397,21 @@ type
   TBuildingPositionRows = MAP.TBuildingPositionWords;
   PBuildingPositionRows = ^TBuildingPositionRows;
 var
-  I: Integer;
-  J: ShortInt;
+  RowIndex: Integer;
+  FieldIndex: ShortInt;
   F: Text;
   S: string;
   Rows: PBuildingPositionRows absolute MAP.BuildingPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(F);
-  for I := 0 to 672 do
+  for RowIndex := 0 to 672 do
   begin
     if not Eof(F) then
       ReadLn(F, S);
-    for J := 0 to 11 do
+    for FieldIndex := 0 to 11 do
     begin
-      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
@@ -13430,23 +13430,23 @@ type
 const
   BuildingNumberRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNumberRows) = SizeOf(GFX.TAllocatedFootprintTable));
 var
-  I: Integer;
-  J: ShortInt;
+  RowIndex: Integer;
+  FieldIndex: ShortInt;
   F: Text;
   S: string;
   Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(F);
-  for I := 0 to 126 do
+  for RowIndex := 0 to 126 do
   begin
     if not Eof(F) then
       ReadLn(F, S)
     else
       Halt(0);
-    for J := 0 to 7 do
+    for FieldIndex := 0 to 7 do
     begin
-      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
       Delete(S, 1, 5);
     end;
   end;
