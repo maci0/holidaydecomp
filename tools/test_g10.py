@@ -43,6 +43,19 @@ def add_finance_constants(source):
     source.write_text(source.read_text().replace('\nimplementation\n', '\nimplementation\n' + constants + '\n', 1))
 
 
+def add_actor_finance_views(source):
+    actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
+                             (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
+    probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
+        'MAP.FinanceTerms', 'FinanceTerms')
+    probe_source = probe_source.replace('implementation\nvar ',
+        'implementation\ntype\n' + actor_status + '\n'
+        '  TFinanceTerms = packed record Prefix: array[0..7] of Byte; LoanLimit: LongInt; end;\nvar ', 1)
+    probe_source = probe_source.replace('FinanceParametersStorage:array[0..23]of Byte;',
+        'FinanceParametersStorage:array[0..23]of Byte;\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1)
+    source.write_text(probe_source)
+
+
 @unittest.skipUnless((ROOT / 'original/holiday.exe').is_file() and
                      (ROOT / 'bin/main/HOLIDAY.EXE').is_file(),
                      'local reference and rebuilt images required')
@@ -1786,16 +1799,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFinanceWindowStateView=packed record Prefix:array[0..$190]of Byte;AccountValues:array[$52..$6E]of LongInt;\n  Tail:array[0..$5A9]of Byte;end;\n PFinanceWindowStateView=^TFinanceWindowStateView;\n TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetFinanceAccountValue(AccountIndex:ShortInt;Window:PFinanceWindowStateView):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nimplementation\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$6451]of Byte;\n FinanceParametersStorage:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PFinanceWindowStateView;\n Gap6F08:array[0..$1B]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\n' + getter + '\n{$F-}\n' + helper + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerLostScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
-        actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
-                                 (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
-        probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
-            'MAP.FinanceTerms', 'FinanceTerms')
-        probe_source = probe_source.replace('implementation\nvar ',
-            'implementation\ntype\n' + actor_status + '\n'
-            '  TFinanceTerms = packed record Prefix: array[0..7] of Byte; LoanLimit: LongInt; end;\nvar ', 1)
-        probe_source = probe_source.replace('FinanceParametersStorage:array[0..23]of Byte;',
-            'FinanceParametersStorage:array[0..23]of Byte;\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1)
-        source.write_text(probe_source)
+        add_actor_finance_views(source)
         add_finance_constants(source)
         probes = byte_match.compile_probe(source, 'g10-cancellation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2277,6 +2281,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           getter[1] + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=IsActorBankrupt(1);Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
+        add_actor_finance_views(source)
         add_finance_constants(source)
         probes = byte_match.compile_probe(source, 'g10-balance-predicate-test', 'Run;', '-$S-')
         self.assertTrue(probes)

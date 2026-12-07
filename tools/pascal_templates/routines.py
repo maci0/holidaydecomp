@@ -694,15 +694,12 @@ end;""",
             "function IsActorBankrupt(ActorIndex: Byte): Boolean;",
             r"""function IsActorBankrupt(ActorIndex: Byte): Boolean;
 type
-  TBankruptcyGateView = packed record
-    Pad: array[0..126]of Byte;
-    SkipBankruptcyCheck: array[0..255]of Byte;
-  end;
+  TBankruptcyGateView = MAP.TActorStatusTable;
   PBankruptcyGateView = ^TBankruptcyGateView;
 var
   Gate: PBankruptcyGateView absolute ActorStatusPtr;
 begin
-  if Gate^.SkipBankruptcyCheck[ActorIndex] <> 0 then
+  if Gate^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
     IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit)
