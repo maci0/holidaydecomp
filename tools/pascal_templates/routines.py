@@ -13466,15 +13466,11 @@ end;
             "procedure LoadGroundNumbers;",
             """procedure LoadGroundNumbers;
 {$I-}
-type
-  TGroundNumberRows = MAP.TGroundNumberWords;
-  PGroundNumberRows = ^TGroundNumberRows;
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   DataLine: string;
-  Rows: PGroundNumberRows absolute MAP.GroundNumberTablePtr;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(DataFile);
@@ -13484,7 +13480,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 1 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GroundNumberTablePtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
