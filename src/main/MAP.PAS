@@ -146,13 +146,6 @@ type
   end;
   TActorSortEntries = array[0..1601] of TActorSortEntry;
   PActorSortEntries = ^TActorSortEntries;
-  TUnresolvedLongValueTableView = packed record
-    Head: array[0..35] of Byte;
-    UnresolvedWordAfterHeader: SmallInt;
-    Tail: array[0..34] of Byte;
-    Items: array[0..255] of LongInt;
-  end;
-  PUnresolvedLongValueTableView = ^TUnresolvedLongValueTableView;
   TGameDirectoryPath = string[144];
   TMapScenarioSoundPaths = packed record
     Prefix: array[0..43] of Byte;
@@ -745,7 +738,7 @@ var
 {$ELSE}
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
-  FinanceMenuFormPtr: PUnresolvedLongValueTableView;
+  FinanceMenuFormPtr: PByteValue;
   PlacementHeadOffset: Word;
   PlacementHeadSelector: Word;
   RegionHeadOffset: Word;
