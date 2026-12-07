@@ -2559,10 +2559,11 @@ end;
             "procedure RunAnnualAccountingRollover;",
             r"""procedure RunAnnualAccountingRollover;
 type
-  TAccountingAccount=packed record
-    Data:GELDMENU.TFinanceInteractionView;
+  { This view retains the native finance window argument code. }
+  TAccountingFinanceWindowView=packed record
+    Window:GELDMENU.TFinanceInteractionView;
   end;
-  PAccountingAccount=^TAccountingAccount;
+  PAccountingFinanceWindowView=^TAccountingFinanceWindowView;
   TRenovationPeriodOwnerView=packed record
     Pad0:array[0..104]of Byte;
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
@@ -2576,10 +2577,10 @@ var
   FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead:SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
 begin
-  with PAccountingAccount(FinanceMenuFormPtr)^ do
+  with PAccountingFinanceWindowView(FinanceMenuFormPtr)^ do
   begin
-    GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
-    if DataVal.GameFeatureFlags[4]<>0 then GELDMENU.OpenFinanceView(1,Data);
+    GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Window));
+    if DataVal.GameFeatureFlags[4]<>0 then GELDMENU.OpenFinanceView(1,Window);
   end;
   FirstChildCursor:=FirstChildHead;
   while FirstChildCursor<>nil do
