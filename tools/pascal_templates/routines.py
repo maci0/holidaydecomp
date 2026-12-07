@@ -25374,7 +25374,7 @@ begin
         Delete(DataLine, 1, AnimationFieldWidth);
       end;
       Inc(EntryIndex);
-    until PAnimationByteFrameGrid(ActorFrameTable)^[RowIndex, EntryIndex - 1, 3] = EndOfFrameSequence;
+    until ActorFrameTable^[RowIndex, EntryIndex - 1].StepAction = EndOfFrameSequence;
   end;
   Close(AnimationFile);
   Assign(AnimationFile, DataDirectory + 'neintrag.dat');
