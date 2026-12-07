@@ -118,7 +118,9 @@ type
   TGroupPositionTable = array[0..140, 0..5] of Word;
   TGraphicPositionTable = array[0..132, 0..5] of Word;
   TRoadPositionTable = array[0..44, 0..5] of Word;
+  PRoadPositionTable = ^TRoadPositionTable;
   TRiverPositionTable = array[0..39, 0..5] of Word;
+  PRiverPositionTable = ^TRiverPositionTable;
   TGroundNumberWords = array[0..94, 0..1] of Word;
   TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
@@ -324,7 +326,8 @@ type
     GraphicPositionsPtr, GroupPositionsPtr: Pointer;
   end;
   TTerrainPositionPointers = packed record
-    RoadPositionsPtr, RiverPositionsPtr: Pointer;
+    RoadPositionsPtr: PRoadPositionTable;
+    RiverPositionsPtr: PRiverPositionTable;
   end;
   TActorLedgerAndWaveView = packed record
     Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
