@@ -768,7 +768,7 @@ end;
 { ADDRESS: MAIN 0x000115dd }
 procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 var
-  X, Y, ActiveActorCount: Integer;
+  TargetY, TargetX, ActiveActorCount: Integer;
   Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
 begin
   with Root^ do
@@ -779,8 +779,8 @@ begin
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
     if FindClearRegionTileDistance(10, OriginTileX, OriginTileY,
-         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
-      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
+         OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
+      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
   else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
@@ -793,7 +793,7 @@ end;
 { ADDRESS: MAIN 0x000116be }
 procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
 var
-  X, Y, ActiveActorCount: Integer;
+  TargetY, TargetX, ActiveActorCount: Integer;
   Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
 begin
   with Root^ do
@@ -804,8 +804,8 @@ begin
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
     if FindClearType2TileDistance(10, OriginTileX, OriginTileY,
-         OriginTileX + 1, OriginTileY + 1, @Y, @X) <> TileDistanceNotFound then
-      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
+         OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
+      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
   else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
