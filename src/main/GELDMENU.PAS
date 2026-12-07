@@ -357,16 +357,13 @@ type
     Pad: array[0..147] of Byte; Previous, Next: array[0..5] of Byte;
     Tail: array[0..351] of Byte;
   end;
-  TFinanceTransferAmount = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11]
-    of Byte; end;
 const
   RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
-  AmountSize14 = 1 div Ord(SizeOf(TFinanceTransferAmount) = 24);
+  FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
   RenovationMode: TFinanceRenovationModeView absolute DATEN.PadData1200_00CA;
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
-  Amount: TFinanceTransferAmount absolute MAP.FinanceParametersStorage;
 begin
   if Button = mbLeft then
   begin
@@ -377,7 +374,7 @@ begin
           RestoreFinanceReleasedItem(23, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            WORLDOBJ.TryTakeActorLoan(LongInt(Amount.Words), 1);
+            WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
@@ -395,7 +392,7 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem(24, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            WORLDOBJ.TryRepayActorLoan(LongInt(Amount.Words), 1);
+            WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
