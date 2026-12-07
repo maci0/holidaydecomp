@@ -209,11 +209,11 @@ const
   InfoBoxModeGroupMaskBytes = 120;
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);
   InfoBoxRowVisibilityBytes = 255;
-  InfoBoxTextRowBytes = 306;
+  InfoBoxTextRowBytes = SizeOf(TInfoBoxTextRowLayouts);
   InfoBoxDimensionBytes = 2;
-  InfoBoxTextPairBytes = 8704;
-  InfoBoxTextAlignmentBytes = 102;
-  InfoBoxTerrainLabelBytes = 2560;
+  InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);
+  InfoBoxTextAlignmentBytes = SizeOf(TInfoBoxTextAlignments);
+  InfoBoxTerrainLabelBytes = SizeOf(TInfoBoxTerrainLabels);
   InfoBoxBackgroundBitmapIndex = 8;
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
