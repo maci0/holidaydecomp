@@ -2468,7 +2468,7 @@ type
   end;
   TCompassButtonArrayView = packed record
     Pad17C: array[0..379] of Byte;
-    UnresolvedLongAfterHeader: LongInt;
+    Image: Pointer;
     Pad180: array[0..35] of Byte;
     Items: array[0..3] of TCompassOpaqueItem;
   end;
