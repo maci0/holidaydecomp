@@ -1116,6 +1116,7 @@ var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
   ActorStats:PAccountingPlayerStats absolute ActorStatusPtr;
+  BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
   RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
@@ -1174,7 +1175,7 @@ begin
           begin
             with G.FirstChildReferenceCursor^.Child^ do
               Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]:=Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]
-                +PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                +BuildingRules^[Kind].Capacity;
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
           for G.I:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.I];
@@ -1204,7 +1205,7 @@ begin
       begin
         with G.FirstChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
+            BuildingRules^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),0),0),NormalizeScorePercent(LongInt(DistanceLookupValue),1),1),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),2),2);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -1241,8 +1242,8 @@ begin
     DATEN.AccountingScoreInput)),
     G.FirstWeightedScore,9),
                 LongInt(ValueRatioScore),8);
-              RequestedQuantity:=MinInt32(PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity,
-                (PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
+              RequestedQuantity:=MinInt32(BuildingRules^[Kind].Capacity,
+                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
             end;
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
@@ -1298,7 +1299,7 @@ begin
                     Inc(AllocatedQuantity);
                     G.Remainder:=G.Remainder-G.RegionCursor^.RequestedTotal;
                   end;
-                  AllocatedQuantity:=MinInt32(AllocatedQuantity,PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity);
+                  AllocatedQuantity:=MinInt32(AllocatedQuantity,BuildingRules^[Kind].Capacity);
                 end
                 else AllocatedQuantity:=0;
               end
@@ -1322,7 +1323,7 @@ begin
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=0 then
+          if BuildingRules^[Kind].ClassID=0 then
             G.OwnerLedgerRows[0,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[0,TileOwnerIdMap^[TileX,
     TileY]]+LongInt(AllocatedQuantity)*Fee
           else G.OwnerLedgerRows[1,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[1,TileOwnerIdMap^[TileX,
@@ -1335,7 +1336,7 @@ begin
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=0 then
+          if BuildingRules^[Kind].ClassID=0 then
             G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]+
             GFX.PBuildingPriceTable(
               BuildingPricesPtr)^[Kind].MaintenanceCost
@@ -1354,7 +1355,7 @@ begin
       begin
         with G.FirstChildCursor^ do
         begin
-          G.TileRating:=(AllocatedQuantity*100) div PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+          G.TileRating:=(AllocatedQuantity*100) div BuildingRules^[Kind].Capacity;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
           for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
@@ -1480,7 +1481,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           WeightedTargetPercent:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PAccountingKinds(BuildingAttributesPtr)^[Kind].BaseScore.Value,
+            BuildingRules^[Kind].BaseScore.Value,
             NormalizeScorePercent(LongInt(Condition),10),10),NormalizeScorePercent(LongInt(DistanceLookupValue),11),11),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),12),12);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
@@ -1492,10 +1493,10 @@ begin
       begin
         with G.SecondChildCursor^ do
         begin
-          ValueRatioScore:=ComputeCategoryValueRatioScore((Price*100) div (LongInt(PAccountingKinds(BuildingAttributesPtr)
-            ^[Kind].Capacity)*30),WeightedTargetPercent,
+          ValueRatioScore:=ComputeCategoryValueRatioScore((Price*100) div
+            (LongInt(BuildingRules^[Kind].Capacity)*30),WeightedTargetPercent,
             ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
-          ValueBand:=QuantizeCategoryValueBand((Price*100) div (LongInt(PAccountingKinds(BuildingAttributesPtr)^[
+          ValueBand:=QuantizeCategoryValueBand((Price*100) div (LongInt(BuildingRules^[
             Kind].Capacity)*30),
             ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
         end;
@@ -1513,14 +1514,13 @@ begin
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Child^ do
-              if DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
+              if DATEN.ClassCategories[BuildingRules^[Kind].ClassID]=1 then
                 Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]:=
                   Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]+
-                  PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity
-              else if DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=2 then
+                  BuildingRules^[Kind].Capacity
+              else if DATEN.ClassCategories[BuildingRules^[Kind].ClassID]=2 then
                 Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
-                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+PAccountingKinds(
-    BuildingAttributesPtr)^[Kind].Capacity;
+                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+BuildingRules^[Kind].Capacity;
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
           for G.CategoryIndex:=0 to 2 do
@@ -1542,7 +1542,7 @@ begin
           begin
             with G.SecondChildReferenceCursor^.Child^ do
             begin
-              if DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
+              if DATEN.ClassCategories[BuildingRules^[Kind].ClassID]=1 then
     G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -1565,8 +1565,8 @@ begin
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DATEN.AccountingScoreInput)),
                 LongInt(ValueRatioScore),22),G.FirstWeightedScore,23);
-              RequestedQuantity:=MinInt32(PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity,
-                (PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
+              RequestedQuantity:=MinInt32(BuildingRules^[Kind].Capacity,
+                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
             end;
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
@@ -1598,7 +1598,7 @@ begin
             with G.SecondChildReferenceCursor^.Child^ do
             begin
               G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-              case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
+              case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                 1:begin
                   Boards[2].Full.CategoryRows[G.CategoryIndex].Total:=
                     Boards[2].Full.CategoryRows[G.CategoryIndex].Total+RequestedQuantity;
@@ -1667,7 +1667,7 @@ begin
               if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.BasePriceCappedBuildingKinds) then
               begin
                 G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-                case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
+                case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                   1:begin
                     if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]=
                       Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
@@ -1687,7 +1687,7 @@ begin
     ValueBand]-
                           Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
                       end;
-                      AllocatedQuantity:=MinInt32(AllocatedQuantity,PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity);
+                      AllocatedQuantity:=MinInt32(AllocatedQuantity,BuildingRules^[Kind].Capacity);
                     end;
                   end;
                   2:begin
@@ -1705,7 +1705,7 @@ begin
                         G.CategoryRemainders[G.CategoryIndex]:=
     G.CategoryRemainders[G.CategoryIndex]-Boards[2].Full.CategoryValues[G.CategoryIndex];
                       end;
-                      AllocatedQuantity:=MinInt32(AllocatedQuantity,PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity);
+                      AllocatedQuantity:=MinInt32(AllocatedQuantity,BuildingRules^[Kind].Capacity);
                     end;
                   end;
                 end;
@@ -1721,7 +1721,7 @@ begin
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          CapacityPercent:=(AllocatedQuantity*100) div PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+          CapacityPercent:=(AllocatedQuantity*100) div BuildingRules^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
     end;
@@ -1761,7 +1761,7 @@ begin
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=2 then
+          if BuildingRules^[Kind].ClassID=2 then
             G.OwnerLedgerRows[2,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[2,TileOwnerIdMap^[TileX,TileY]]+(
     LongInt(CapacityPercent)*Price+50) div 100
           else G.OwnerLedgerRows[3,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[3,TileOwnerIdMap^[TileX,TileY]]+(
@@ -1774,7 +1774,7 @@ begin
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          if PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID=2 then
+          if BuildingRules^[Kind].ClassID=2 then
             G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]+
             GFX.PBuildingPriceTable(
               BuildingPricesPtr)^[Kind].MaintenanceCost
@@ -1818,7 +1818,7 @@ begin
         with G.SecondChildCursor^ do
           if (Condition>0) and
             (Financial.DecayProbabilities[ShortInt(DATEN.ClassCategories[
-              PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID])
+              BuildingRules^[Kind].ClassID])
               ]>Word(Random(100)))
         then Dec(Condition);
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
@@ -1835,7 +1835,7 @@ begin
           with G.FirstChildCursor^ do
             ClassZeroValueTotals[TileOwnerIdMap^[TileX,TileY]]:=
               ClassZeroValueTotals[TileOwnerIdMap^[TileX,
-    TileY]]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+    TileY]]+BuildingRules^[Kind].Capacity;
           G.FirstChildCursor:=G.FirstChildCursor^.Next;
         end;
         G.SecondChildCursor:=SecondChildHead;
@@ -1844,7 +1844,7 @@ begin
           with G.SecondChildCursor^ do
             ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX,TileY]]:=
               ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX,
-    TileY]]+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+    TileY]]+BuildingRules^[Kind].Capacity;
           G.SecondChildCursor:=G.SecondChildCursor^.Next;
         end;
       end;
@@ -1857,7 +1857,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]:=ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]+
-        LongInt(ValueRatioScore)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+        LongInt(ValueRatioScore)*BuildingRules^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
       for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
@@ -1943,7 +1943,7 @@ DATEN.ArmTimedEvent
       begin
         with G.FirstChildCursor^ do
           if TileOwnerIdMap^[TileX,TileY]<>1 then
-            if PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity=AllocatedQuantity then Fee:=DATEN.StepFeeUp(Fee)
+            if BuildingRules^[Kind].Capacity=AllocatedQuantity then Fee:=DATEN.StepFeeUp(Fee)
             else if ValueRatioScore<100 then Fee:=DATEN.StepFeeDown(Fee);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
