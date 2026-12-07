@@ -566,7 +566,7 @@ end;
 
 { ADDRESS: MAIN 0x000e09f7 }
 procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var I: ShortInt;
+var ItemIndex: ShortInt;
 begin
   if Button = mbLeft then
     if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseDown(X, Y, MenuImage) then
@@ -585,11 +585,11 @@ SOUND.PlaySoundEffect
 (8);
     end
     else
-      for I := 9 to 14 do
-        if HitTestFinanceItem(Word(X), Word(Y), I, PFinanceItemTableView(Self)^) <> 0 then
-          if FinanceModeTables.ModeByItem[I] <> PFinanceInteractionView(Self)^.ViewMode then
+      for ItemIndex := 9 to 14 do
+        if HitTestFinanceItem(Word(X), Word(Y), ItemIndex, PFinanceItemTableView(Self)^) <> 0 then
+          if FinanceModeTables.ModeByItem[ItemIndex] <> PFinanceInteractionView(Self)^.ViewMode then
           begin
-            SetFinanceViewMode(FinanceModeTables.ModeByItem[I], PFinanceInteractionView(Self)^);
+            SetFinanceViewMode(FinanceModeTables.ModeByItem[ItemIndex], PFinanceInteractionView(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect

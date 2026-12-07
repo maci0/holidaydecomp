@@ -722,7 +722,7 @@ var
   RenovationCycles: TRenovationCycles absolute DataVal.Data3200;
 """,
     ("TGeldmenuform", "FormKeyDown"): '',
-    ("TGeldmenuform", "MenuImageMouseDown"): 'var I: ShortInt;\n',
+    ("TGeldmenuform", "MenuImageMouseDown"): 'var ItemIndex: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): r"""type
   TFinanceDrag = packed record
     Pad0: array[0..517] of Byte;
@@ -2771,11 +2771,11 @@ end;""",
       SOUND.PlaySoundEffect(8);
     end
     else
-      for I := 9 to 14 do
-        if HitTestFinanceItem(Word(X), Word(Y), I, PFinanceItemTableView(Self)^) <> 0 then
-          if FinanceModeTables.ModeByItem[I] <> PFinanceInteractionView(Self)^.ViewMode then
+      for ItemIndex := 9 to 14 do
+        if HitTestFinanceItem(Word(X), Word(Y), ItemIndex, PFinanceItemTableView(Self)^) <> 0 then
+          if FinanceModeTables.ModeByItem[ItemIndex] <> PFinanceInteractionView(Self)^.ViewMode then
           begin
-            SetFinanceViewMode(FinanceModeTables.ModeByItem[I], PFinanceInteractionView(Self)^);
+            SetFinanceViewMode(FinanceModeTables.ModeByItem[ItemIndex], PFinanceInteractionView(Self)^);
             SOUND.PlaySoundEffect(9);
           end;""",
     ("TGeldmenuform", "UeberschriftImageMouseDown"): r"""  if (Button = mbLeft) and
