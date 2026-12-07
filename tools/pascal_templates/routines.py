@@ -30941,32 +30941,33 @@ procedure InitializeActorBuildSeeds;
 type
   PPointerSlot = ^Pointer;
 var
-  Player: Byte;
-  Y, X: Integer;
-  Coord: TBuildCoordinate absolute X;
+  Actor: Byte;
+  TileY, TileX: Integer;
+  TileCoord: TBuildCoordinate absolute TileX;
 begin
-  for Player := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    PActorByteTable(AIInitialRouteFlags)^[Player] := 0;
-    PActorByteTable(AIBuildStateTablePtr)^[Player] := 0;
-    PActorByteTable(AIBuildBeforeCoverageFlags)^[Player] := 0;
-    for X := 1 to 250 do
-      for Y := 1 to 250 do
-        if TileOwnerIdMap^[X, Y] = Player then
+    PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
+    PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
+    PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
+    for TileX := 1 to 250 do
+      for TileY := 1 to 250 do
+        if TileOwnerIdMap^[TileX, TileY] = Actor then
         begin
-          PConstructionCoords(MAP.AIConstruction.CandidatePoints)^[Player] := Coord;
+          PConstructionCoords(MAP.AIConstruction.CandidatePoints)^[Actor] := TileCoord;
           { Aliased stores preserve the native early exit from both for loops. }
-          Coord.X := 250;
-          Coord.Y := 250;
+          TileCoord.X := 250;
+          TileCoord.Y := 250;
         end;
   end;
-  for X := 1 to 250 do
-    for Y := 1 to 250 do
+  for TileX := 1 to 250 do
+    for TileY := 1 to 250 do
     begin
-      Player := TileOwnerIdMap^[X, Y];
-      if (Player >= 2) and (Player <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
-        (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) and (Random(3) = 1) then
-        AppendCoordinateQueueEntry(@PPlayerCoordinateQueues(MAP.AIQueues.RouteCandidateQueues)^[Player], Y, X, Random(4));
+      Actor := TileOwnerIdMap^[TileX, TileY];
+      if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
+        (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) and (Random(3) = 1) then
+        AppendCoordinateQueueEntry(@PPlayerCoordinateQueues(MAP.AIQueues.RouteCandidateQueues)^[Actor],
+          TileY, TileX, Random(4));
     end;
 end;""",
             "shape only: 116 instructions, 3 call(s), absolute address means it is not expressible",
