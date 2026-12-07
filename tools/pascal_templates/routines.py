@@ -20572,8 +20572,8 @@ begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-    MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner, CategoryIndex] :=
-      MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner, CategoryIndex] +
+    MAP.AICategoryCosts.Table^[Owner, CategoryIndex] :=
+      MAP.AICategoryCosts.Table^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;""",
             "candidate: preserve old owner before placement insertion, then accumulate the signed tile Word into its 52-byte record using a signed Byte category index, near",
@@ -20929,8 +20929,8 @@ begin
  begin
   Owner:=MAP.TileOwnerIdMap^[CellX,CellY];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-   MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner,SignedCategoryIndex]:=
-      MAP.PAICategoryCostTable(MAP.AICategoryCosts.Table)^[Owner,SignedCategoryIndex]-
+   MAP.AICategoryCosts.Table^[Owner,SignedCategoryIndex]:=
+      MAP.AICategoryCosts.Table^[Owner,SignedCategoryIndex]-
       LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
   ANIM.RemoveKind38ActorsInFootprint(CellY,CellX,Kind);
   if Kind in[111..124] then
@@ -31382,7 +31382,7 @@ var
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
+    if MAP.AICategoryCosts.Table^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -32605,7 +32605,7 @@ begin
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for J := 0 to 12 do
-      PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
+      MAP.AICategoryCosts.Table^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);

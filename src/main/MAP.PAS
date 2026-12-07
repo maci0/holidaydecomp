@@ -223,7 +223,7 @@ type
   PAICategoryCostTable = ^TAICategoryCostTable;
   TAICategoryCostView = packed record
     Prefix: array[0..27] of Byte;
-    Table: Pointer;
+    Table: PAICategoryCostTable;
   end;
   TAIQueueView = packed record
     FootprintRouteQueues, RouteCandidateQueues, BuildingChoiceBuckets: Pointer;

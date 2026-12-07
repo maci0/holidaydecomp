@@ -84,8 +84,6 @@ type
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionCategoryCosts = MAP.TAICategoryCostTable;
-  PConstructionCategoryCosts = ^TConstructionCategoryCosts;
-  PPConstructionCategoryCosts = ^PConstructionCategoryCosts;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TConstructionTileSets = packed record
@@ -419,7 +417,7 @@ var
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, Choice] + Extra <= Limit then
+    if MAP.AICategoryCosts.Table^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -1633,7 +1631,7 @@ begin
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for J := 0 to 12 do
-      PPConstructionCategoryCosts(@MAP.AICategoryCosts.Table)^^[Actor, J] := 0;
+      MAP.AICategoryCosts.Table^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
