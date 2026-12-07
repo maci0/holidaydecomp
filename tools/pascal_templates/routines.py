@@ -2563,13 +2563,14 @@ type
     Data:GELDMENU.TFinanceInteractionView;
   end;
   PAccountingAccount=^TAccountingAccount;
-  TAccountingPeriods=packed record
+  TRenovationPeriodOwnerView=packed record
     Pad0:array[0..104]of Byte;
-    Values:array[0..0]of Byte;
+    { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
+    ByOwnerId:array[0..0]of Byte;
   end;
 var
   Reserved:Word;
-  Periods:TAccountingPeriods absolute DataVal.PadData1200_00CA;
+  RenovationPeriodView:TRenovationPeriodOwnerView absolute DataVal.PadData1200_00CA;
   FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
@@ -2584,8 +2585,9 @@ begin
   while FirstChildCursor<>nil do
   begin
     with FirstChildCursor^ do
-      if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
+      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row,Col]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
+          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row,Col]]=0) then
       begin
         if TileOwnerIdMap^[Row,Col]=1 then
         begin
@@ -2601,8 +2603,9 @@ begin
   while SecondChildCursor<>nil do
   begin
     with SecondChildCursor^ do
-      if (Periods.Values[TileOwnerIdMap^[Row,Col]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[Row,Col]]=0) then
+      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row,Col]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
+          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row,Col]]=0) then
       begin
         if TileOwnerIdMap^[Row,Col]=1 then
         begin
