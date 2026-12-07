@@ -31227,14 +31227,9 @@ end;""",
             r"""function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLongIntValue = ^LongInt;
-  TAuctionBidTileView = packed record
-    Pad: array[0..515] of Byte;
-    TileX, TileY: Word;
-  end;
-  PAuctionBidTileView = ^TAuctionBidTileView;
 var
   Value: LongInt;
-  AuctionTile: PAuctionBidTileView absolute MAP.TimedEventTableStorage;
+  AuctionTile: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 
 function ComputeRandomizedBidBudget: LongInt;
 var
@@ -31256,9 +31251,9 @@ begin
       Value := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
-      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
+      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^[9].Position.Lo)^) then
       begin
-        if TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player then
+        if TileOwnerIdMap^[AuctionTile^[9].Position.Lo, AuctionTile^[9].Position.Hi] = Player then
           Value := 0
         else
           Value := ComputeRandomizedBidBudget;
@@ -31280,8 +31275,8 @@ begin
   begin
     Value := GetActorBalance(1);
     if (MAP.AuctionDecisions.SelectorBits = 21) and
-      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
-      (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
+      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^[9].Position.Lo)^) and
+      (TileOwnerIdMap^[AuctionTile^[9].Position.Lo, AuctionTile^[9].Position.Hi] = Player) then
       Value := 0;
   end
   else
