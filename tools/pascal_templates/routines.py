@@ -7360,7 +7360,7 @@ Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
 ReadLn(F,Temp); C.DetailLabels^[1] := Temp;
-for I := 0 to 8 do begin
+for I := 0 to SabotageActionCount - 1 do begin
  if not EOF(F) then begin
   ReadLn(F,Temp); Items^[I].Name := Temp;
   ReadLn(F,Temp); Items^[I].ImageName := Temp;
@@ -7368,7 +7368,7 @@ for I := 0 to 8 do begin
   ReadLn(F,Temp); Items^[I].Description2 := Temp;
   ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);
   ReadLn(F,Temp);
-  for K := 0 to 5 do begin
+  for K := 0 to SabotageAllowedBuildingCount - 1 do begin
    Items^[I].AllowedBuildingKinds[K] := Integer(StrToInt(Copy(Temp,1,5)));
    Delete(Temp,1,5);
   end;

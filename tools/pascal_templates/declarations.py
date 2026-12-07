@@ -3,6 +3,8 @@
 MEASURED_TYPES: dict[int, str] = {
     5: r"""const
   AuctionCaptionCount = 12;
+  SabotageActionCount = 9;
+  SabotageAllowedBuildingCount = 6;
 type
   TAuctionCaptions = array[0..AuctionCaptionCount - 1] of string[30];
   PAuctionCaptions = ^TAuctionCaptions;
@@ -60,9 +62,9 @@ type
     ImageName:string[12];
     Description,Description2:string;
     Cost:LongInt;
-    AllowedBuildingKinds:array[0..5] of Integer;
+    AllowedBuildingKinds:array[0..SabotageAllowedBuildingCount - 1] of Integer;
   end;
-  TSabotageListEntries = array[0..8] of TSabotageListEntry;
+  TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
   TAuctionItemBitmapNames = array[0..0] of string[38];
   PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
