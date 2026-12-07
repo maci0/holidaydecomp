@@ -429,55 +429,55 @@ type
 var
   Mode: Byte;
   EntryIndex, VariantIndex: Integer;
-  Caption, Hit, Field: ShortInt;
-  F: Text;
+  CaptionIndex, HitIndex, FieldIndex: ShortInt;
+  DataFile: Text;
   Line: string;
   TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
   DataPath: TBuildMenuGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
-  Assign(F, TextPath + 'Baumenu.txt');
-  Reset(F);
-  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  Assign(DataFile, TextPath + 'Baumenu.txt');
+  Reset(DataFile);
+  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
   for EntryIndex := 9 to 20 do
   begin
-    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
     Obj.ModeCaptions^[EntryIndex] := Line;
   end;
-  if not Eof(F) then ReadLn(F, Line) else Halt(0);
-  for Caption := 0 to 9 do
+  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+  for CaptionIndex := 0 to 9 do
   begin
-    if not Eof(F) then ReadLn(F, Line) else Halt(0);
-    Obj.ControlCaptions^[Caption] := Line;
+    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+    Obj.ControlCaptions^[CaptionIndex] := Line;
   end;
-  Close(F);
-  Assign(F, DataPath + 'Baumenu.dat');
-  Reset(F);
+  Close(DataFile);
+  Assign(DataFile, DataPath + 'Baumenu.dat');
+  Reset(DataFile);
   for Mode := 9 to 20 do
   begin
-    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
     Obj.ChoiceCounts^[Mode] := 0;
     for EntryIndex := 0 to 19 do
     begin
       for VariantIndex := 0 to 3 do
-        Read(F, Obj.ChoiceVariants^[Mode, EntryIndex, VariantIndex]);
+        Read(DataFile, Obj.ChoiceVariants^[Mode, EntryIndex, VariantIndex]);
       if Obj.ChoiceVariants^[Mode, EntryIndex, 0] <> -1 then
         Inc(Obj.ChoiceCounts^[Mode]);
-      ReadLn(F);
+      ReadLn(DataFile);
     end;
   end;
-  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
   for EntryIndex := 1 to 2 do
-    for Hit := 0 to 31 do
+    for HitIndex := 0 to 31 do
     begin
-      if not Eof(F) then ReadLn(F, Line) else Halt(0);
-      for Field := 0 to 3 do
+      if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+      for FieldIndex := 0 to 3 do
       begin
-        Obj.ControlBounds^[EntryIndex, Hit].Coordinates[Field] := StrToInt(Copy(Line, 1, 5));
+        Obj.ControlBounds^[EntryIndex, HitIndex].Coordinates[FieldIndex] := StrToInt(Copy(Line, 1, 5));
         Delete(Line, 1, 5);
       end;
     end;
-  Close(F);
+  Close(DataFile);
   {$I+}
 end;
 
