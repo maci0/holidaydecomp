@@ -1285,7 +1285,7 @@ end;""",
             r"""procedure UpdateRegionCompositeScores(RegionState:Pointer);
 var
   TileBalance:LongInt;
-  LocalRows:array[0..2]of TAccountingBandRow;
+  TransformedCategoryRows:array[0..2]of TAccountingBandRow;
   J:ShortInt;
   Numerator,Denominator:TAccountingBandRow;
   I:Integer;
@@ -1353,8 +1353,8 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,TileCountBalancePercent,24)
       begin
         for J:=0 to 2 do
         begin
-          LocalRows[J]:=Board0.CategoryRows[J];
-          WORLDOBJ.TransformStatisticsVector(@LocalRows[J]);
+          TransformedCategoryRows[J]:=Board0.CategoryRows[J];
+          WORLDOBJ.TransformStatisticsVector(@TransformedCategoryRows[J]);
         end;
         for I:=0 to 9 do
           if Board0.Bands[I]>0 then
