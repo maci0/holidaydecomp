@@ -27,7 +27,7 @@ type
   PRegionChildReference = ^TRegionChildReference;
   TRegionChildReference = packed record
     Data: Pointer;
-    Next: Pointer;
+    Next: PRegionChildReference;
   end;
 const
   FirstRegionChildNodeBytes = 44;

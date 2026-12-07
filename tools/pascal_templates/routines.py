@@ -1325,7 +1325,7 @@ begin
                 CapacitySums.Total:=CapacitySums.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
-        CategoryLink:=SCHLUSS.PRegionChildReference(CategoryLink^.Next);
+        CategoryLink:=CategoryLink^.Next;
       end;
       if CapacitySums.Total>0 then WeightedMeanPercent:=WeightedScoreSums.Total div CapacitySums.Total
       else WeightedMeanPercent:=50;
