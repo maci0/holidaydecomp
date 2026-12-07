@@ -1302,7 +1302,7 @@ type
   TSignedMapPoint = packed record
     X, Y: Integer;
   end;
-  TGlyphByteTable = array[0..0] of Byte;
+  TGlyphByteTable = array[0..255] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;""",
     9: r"""type
