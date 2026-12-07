@@ -18220,12 +18220,12 @@ end;""",
             "procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);",
             r"""procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 type
-  PItem = ^TItem;
-  TItem = packed record
+  PFirstRegionChild = ^TFirstRegionChild;
+  TFirstRegionChild = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
     Condition: Byte;
-    Next: PItem;
+    Next: PFirstRegionChild;
     RequestedCount: LongInt;
     ClassZeroCount: Word;
     Fee: LongInt;
@@ -18238,12 +18238,12 @@ type
     Values: array[0..8] of Byte;
   end;
 var
-  Head: PItem absolute MAP.FirstRegionChildHeadOffset;
+  Head: PFirstRegionChild absolute MAP.FirstRegionChildHeadOffset;
   Flags: TFlags absolute MAP.EconomyModelStorage;
-  Node: PItem;
+  Node: PFirstRegionChild;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TItem));
+  GetMem(Node, SizeOf(TFirstRegionChild));
   with Node^ do
   begin
     CellX := TileX;
