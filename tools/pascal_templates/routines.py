@@ -3091,9 +3091,6 @@ end;""",
         (
             "procedure WriteEconomyAndWindowStates(var StateFile:file);",
             r"""procedure WriteEconomyAndWindowStates(var StateFile:file);
-type
- PPointerSlot=^Pointer;
- TConstructionCategoryCosts=MAP.TAICategoryCostTable;
 begin
  {$I-}
  BlockWrite(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
@@ -3121,7 +3118,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionCategoryCosts));
+ BlockWrite(StateFile,MAP.AICategoryCosts.Table^,SizeOf(MAP.TAICategoryCostTable));
  BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  WriteWindowStates(StateFile);
@@ -3131,9 +3128,6 @@ end;""",
         (
             "procedure ReadEconomyAndWindowStates(var StateFile:file);",
             r"""procedure ReadEconomyAndWindowStates(var StateFile:file);
-type
- PPointerSlot=^Pointer;
- TConstructionCategoryCosts=MAP.TAICategoryCostTable;
 begin
  {$I-}
  BlockRead(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
@@ -3161,7 +3155,7 @@ begin
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionCategoryCosts));
+ BlockRead(StateFile,MAP.AICategoryCosts.Table^,SizeOf(MAP.TAICategoryCostTable));
  BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  RestoreWindowStates(StateFile);
