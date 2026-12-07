@@ -1096,7 +1096,7 @@ type
   TAccountingPlayerStats=packed record
     Kinds:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
-    Pad38:array[0..7]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
+    UnresolvedActorValues:array[1..8]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
     BankruptcyEventIssued:array[1..8]of Byte;
   end;
   PAccountingPlayerStats=^TAccountingPlayerStats;
