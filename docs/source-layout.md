@@ -126,6 +126,12 @@ the shared TObjectSlotView used by animation, events, sound and auction code;
 [data ownership](data-ownership.md#object-slot-view-and-background-rectangles)
 records its known fields and the limits of that view.
 
+ANIM and MAP currently declare equivalent views of the visible-actor sort
+table. Moving MAP from ANIM's implementation uses list to its interface and
+reusing the MAP types changed the documented executable hashes in both
+editions. The cause remains unverified, so the duplicate declarations remain
+until the dependency and linker effects can be resolved without a mismatch.
+
 MAP now emits free procedures in native definition order. Its map-data loader
 retains the nested reader's static link and uses stock text I/O. The
 [map recovery finding](findings.md#native-map-order-and-map-data-loading-2026-12-02)
