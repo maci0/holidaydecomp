@@ -8425,20 +8425,20 @@ end;""",
   profile's Word promotes the sum Tiles[A2].W6 div 2 + A0 to long and costs a cdq, a pop pair and an adc against the original's inline add ax, [bp+0xc] (F1 0.75 at the Word decl, tag seg6dc6b, 0.87 at Integer, tag seg6dc6d), and A2 with A3 must be Byte because the body reads [bp+8] and [bp+6] with mov al and passes A3 into a Byte formal; Char hits Error 26 as an array subscript, Byte compiles and byte params keep their word slots in a far frame so the retf stays 8 (tag seg6dc6e). Second the tile table: 0x54f2 is MAP.TileRenderDefinitionsPtr, the pointer codegen-patterns documents as the Tiles table, and its 16-byte records need W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad, because Delphi 1 packs records without word alignment, Pad[0..4] put the fields at +5 and +7 with imul 0x12 stride and Pad[0..5] restores +6, +8 and shl ax, 4 (tags seg6dc6h and seg6dc6j). Third the 20-byte tile records: 0x7372 is MAP.BuildingAttributesPtr, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 already names the 127 records there, W12 sits at +0x12 behind an 18-byte pad, Integer because the tail divides it signed. Fourth the stack: ScaleCoarseMapDiamondAndRedraw takes five arguments, 14 bytes, matching the retf 0xe on its own row whose decl is retyped with this landing, built from X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(CoarseMapEffectExtent shr 1, Abs(W12 - 100) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.""",
         ),
         (
-            "function GetRegionIdAtCell(Row, Col: SmallInt): Word;",
-            """function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+            "function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;",
+            """function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 begin
-  if (Row < 0) or (Row > 250) or (Col < 0) or (Col > 250) then
+  if (TileX < 0) or (TileX > 250) or (TileY < 0) or (TileY > 250) then
     GetRegionIdAtCell := 0
-  else if TileRegionIdHalfMap^[Row div 2, Col] > 0 then
-    GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col]
+  else if TileRegionIdHalfMap^[TileX div 2, TileY] > 0 then
+    GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY]
   else
   begin
-    case TerrainSlopeKindMap^[Row, Col] of
-      0: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row - 1) div 2, Col];
-      1: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col + 1];
-      2: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row + 1) div 2, Col];
-      3: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col - 1];
+    case TerrainSlopeKindMap^[TileX, TileY] of
+      0: GetRegionIdAtCell := TileRegionIdHalfMap^[(TileX - 1) div 2, TileY];
+      1: GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY + 1];
+      2: GetRegionIdAtCell := TileRegionIdHalfMap^[(TileX + 1) div 2, TileY];
+      3: GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY - 1];
     else
       GetRegionIdAtCell := 0;
     end;

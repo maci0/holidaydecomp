@@ -231,7 +231,7 @@ procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Ra
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
-function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 function IsValidMapPoint(X, Y: Integer): Boolean;
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
 function GetMaxCellHeight(Row, Column: SmallInt): Byte;
@@ -1069,19 +1069,19 @@ end;
 
 { ADDRESS: ENGLISH 0x00062fca }
 { ADDRESS: MAIN 0x00061e62 }
-function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 begin
-  if (Row < 0) or (Row > 250) or (Col < 0) or (Col > 250) then
+  if (TileX < 0) or (TileX > 250) or (TileY < 0) or (TileY > 250) then
     GetRegionIdAtCell := 0
-  else if TileRegionIdHalfMap^[Row div 2, Col] > 0 then
-    GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col]
+  else if TileRegionIdHalfMap^[TileX div 2, TileY] > 0 then
+    GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY]
   else
   begin
-    case TerrainSlopeKindMap^[Row, Col] of
-      0: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row - 1) div 2, Col];
-      1: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col + 1];
-      2: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row + 1) div 2, Col];
-      3: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col - 1];
+    case TerrainSlopeKindMap^[TileX, TileY] of
+      0: GetRegionIdAtCell := TileRegionIdHalfMap^[(TileX - 1) div 2, TileY];
+      1: GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY + 1];
+      2: GetRegionIdAtCell := TileRegionIdHalfMap^[(TileX + 1) div 2, TileY];
+      3: GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY - 1];
     else
       GetRegionIdAtCell := 0;
     end;
