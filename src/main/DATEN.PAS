@@ -467,7 +467,7 @@ end;
 procedure WriteEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
+ TConstructionCategoryCosts=MAP.TAICategoryCostTable;
 begin
  {$I-}
  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
@@ -505,7 +505,7 @@ end;
 procedure ReadEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
- TConstructionCategoryCosts=array[2..8,0..12]of LongInt;
+ TConstructionCategoryCosts=MAP.TAICategoryCostTable;
 begin
  {$I-}
  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
