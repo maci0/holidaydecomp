@@ -25446,27 +25446,27 @@ begin
     end;
   for Index := 1 to LastActorSlotIndex do
   begin
-    MAP.PActorStates(Slots)^[Index].TileX := 0;
-    MAP.PActorStates(Slots)^[Index].TileY := 0;
+    Slots^[Index].TileX := 0;
+    Slots^[Index].TileY := 0;
     MAP.PActorStates(Slots)^[Index].PixelOffsetX := 0;
     MAP.PActorStates(Slots)^[Index].PixelOffsetY := 0;
     MAP.PActorStates(Slots)^[Index].KindSpecificSelector := 0;
     MAP.PActorStates(Slots)^[Index].SpriteIndex := 0;
-    MAP.PActorStates(Slots)^[Index].ScreenLeft := 0;
-    MAP.PActorStates(Slots)^[Index].ScreenTop := 0;
-    MAP.PActorStates(Slots)^[Index].ScreenWidth := 0;
-    MAP.PActorStates(Slots)^[Index].ScreenHeight := 0;
-    MAP.PActorStates(Slots)^[Index].Visible := 0;
-    MAP.PActorStates(Slots)^[Index].Kind := 0;
+    Slots^[Index].ScreenLeft := 0;
+    Slots^[Index].ScreenTop := 0;
+    Slots^[Index].ScreenWidth := 0;
+    Slots^[Index].ScreenHeight := 0;
+    Slots^[Index].Visible := 0;
+    Slots^[Index].Kind := 0;
     MAP.PActorStates(Slots)^[Index].KindSpecificState := 0;
     MAP.PActorStates(Slots)^[Index].KindSpecificValue := 100;
   end;
   for Index := 1 to LastReservedActorSlot do
-    MAP.PActorStates(Slots)^[Index].Kind := 6;
+    Slots^[Index].Kind := 6;
   for Index := 0 to LastActorSlotIndex do
   begin
-    MAP.PActorStates(Slots)^[Index].UnresolvedByteBeforeOcclusion := 1;
-    MAP.PActorStates(Slots)^[Index].SkipOcclusionAndTileCleanup := 0;
+    Slots^[Index].UnresolvedByteBeforeOcclusion := 1;
+    Slots^[Index].SkipOcclusionAndTileCleanup := 0;
   end;
   ActorSlotHighWater := 47;
   SpawnedKind3Count := 0;

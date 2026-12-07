@@ -372,7 +372,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("LastActorSlotIndex = 1600;", body)
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
         self.assertIn("LastReservedActorSlot = 35;", body)
-        self.assertIn("for Index := 1 to LastReservedActorSlot do\n    MAP.PActorStates(Slots)^[Index].Kind := 6;", body)
+        self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := 6;", body)
         self.assertIn("for Index := 0 to LastActorSlotIndex do", body)
         self.assertIn("ActorSlotHighWater := 47;", body)
         self.assertLess(body.index("SpawnedKind2Count := 0;"), body.index("LoadAnimationDataTables;"))
