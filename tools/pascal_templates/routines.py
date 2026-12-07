@@ -31836,7 +31836,7 @@ var
   Found, Empty: Boolean;
   Attempts: LongInt;
   Coord: TBuildCoordinate;
-  Direction, Code: Byte;
+  Direction, TileClass: Byte;
 begin
   Found := False;
   Empty := False;
@@ -31851,10 +31851,10 @@ begin
         MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor);
       if TryOffsetBuildCoordinate(Coord, 1, Direction) then
       begin
-        Code := ClassifyBuildRouteTile(Coord.Y, Coord.X);
-        if Code = 0 then
+        TileClass := ClassifyBuildRouteTile(Coord.Y, Coord.X);
+        if TileClass = 0 then
           Found := True
-        else if Code <> 5 then
+        else if TileClass <> 5 then
           Inc(Attempts)
         else if MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor) <> 0 then
           Found := True
