@@ -89,7 +89,7 @@ begin
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,MAP.PEconomyStatisticsMatrix(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
+  for J:=0 to 9 do Read(F,MAP.EconomyStatistics.StatisticsMatrix^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);

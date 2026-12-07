@@ -320,7 +320,7 @@ begin
   for InputIndex:=0 to 9 do
   begin
    Product:=PStatisticsVector(Vector)^.Bands[InputIndex]*LongInt(
-     MAP.PEconomyStatisticsMatrix(Transform.StatisticsMatrix)^[OutputIndex,InputIndex]);
+     Transform.StatisticsMatrix^[OutputIndex,InputIndex]);
    TransformedVector.Bands[OutputIndex]:=TransformedVector.Bands[OutputIndex]+Product div Transform.StatisticsDivisor;
    RemainderCarry:=RemainderCarry+Product mod Transform.StatisticsDivisor;
    if RemainderCarry>=Transform.StatisticsDivisor then

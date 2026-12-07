@@ -2875,7 +2875,7 @@ MEASURED_VARS: dict[int, str] = {
   PEconomyStatisticsMatrix = ^TEconomyStatisticsMatrix;
   TEconomyStatisticsView = packed record
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
-    StatisticsMatrix: Pointer;
+    StatisticsMatrix: PEconomyStatisticsMatrix;
   end;
   TAICategoryCostTable = array[2..8, 0..12] of LongInt;
   PAICategoryCostTable = ^TAICategoryCostTable;

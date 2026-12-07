@@ -2899,7 +2899,7 @@ begin
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,MAP.PEconomyStatisticsMatrix(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
+  for J:=0 to 9 do Read(F,MAP.EconomyStatistics.StatisticsMatrix^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);
@@ -20283,7 +20283,7 @@ begin
   for InputIndex:=0 to 9 do
   begin
    Product:=PStatisticsVector(Vector)^.Bands[InputIndex]*LongInt(
-     MAP.PEconomyStatisticsMatrix(Transform.StatisticsMatrix)^[OutputIndex,InputIndex]);
+     Transform.StatisticsMatrix^[OutputIndex,InputIndex]);
    TransformedVector.Bands[OutputIndex]:=TransformedVector.Bands[OutputIndex]+Product div Transform.StatisticsDivisor;
    RemainderCarry:=RemainderCarry+Product mod Transform.StatisticsDivisor;
    if RemainderCarry>=Transform.StatisticsDivisor then
