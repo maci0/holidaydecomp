@@ -1074,17 +1074,17 @@ end;
 procedure ShutdownWaveMixer;
 label Done;
 var
-  I: Integer;
+  WaveIndex: Integer;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
       WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
-      for I := 1 to 42 do
-        if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I] <> 0 then
+      for WaveIndex := 1 to 42 do
+        if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex] <> 0 then
           WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
-            PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I]);
+            PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex]);
       WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
 Done:
   end;
@@ -1167,7 +1167,7 @@ type
 var
   Info: TWaveMixInfoBuffer;
   Config: TWaveMixConfigBuffer;
-  Error, I: Word;
+  Error, WaveIndex: Word;
   { Native unused frame region; original declaration is unresolved. }
   Reserved: array[0..513] of Byte;
   Result: Word;
@@ -1191,12 +1191,12 @@ begin
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);
-    for I := 1 to 42 do
+    for WaveIndex := 1 to 42 do
     begin
-      StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
-      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, WaveMixFile);
-      LoadedEffects[I] := Wave.Waves[I] <> 0;
-      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[I] := 0;
+      StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
+      Wave.Waves[WaveIndex] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, WaveMixFile);
+      LoadedEffects[WaveIndex] := Wave.Waves[WaveIndex] <> 0;
+      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[WaveIndex] := 0;
     end;
     Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, WaveMixOpenAll);
     if Error <> 0 then
