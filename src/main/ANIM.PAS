@@ -1837,61 +1837,61 @@ begin
   case MapFacing of
   0:
     begin
-      ProjectedTileColumn := Integer((Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) -
-        (Integer(PActorStates(Slots)^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) + (Integer(PActorStates(Slots)
+      ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) + (Integer(Slots
         ^[Index].TileY) -
         ViewportOriginYSigned);
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
-      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
+      ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
     ViewportParityBias) shl 5);
-      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+      ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
         Integer(ElevationPixelOffset);
     end;
   2:
     begin
-      ProjectedTileColumn := Integer((Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) -
-        (Integer(PActorStates(Slots)^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) + (Integer(PActorStates(Slots)
+      ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) + (Integer(Slots
         ^[Index].TileY) -
         ViewportOriginYSigned);
       ProjectedTileColumn := 10 - ProjectedTileColumn;
       ProjectedTileRow := 26 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(
+      ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(
     ViewportParityBias) shl 5);
-      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+      ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
         Integer(ElevationPixelOffset);
     end;
   3:
     begin
-      ProjectedTileColumn := Integer((Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) +
-        (Integer(PActorStates(Slots)^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) - (Integer(PActorStates(Slots)
+      ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) - (Integer(Slots
         ^[Index].TileY) -
         ViewportOriginYSigned);
       ProjectedTileColumn := 13 - ProjectedTileColumn;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+      ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+      ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
         Integer(ElevationPixelOffset) +
         (Integer(ViewportParityBias) shl 4);
     end;
   1:
     begin
-      ProjectedTileColumn := Integer((Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) +
-        (Integer(PActorStates(Slots)^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(PActorStates(Slots)^[Index].TileX) - ViewportOriginXSigned) - (Integer(PActorStates(Slots)
+      ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) - (Integer(Slots
         ^[Index].TileY) -
         ViewportOriginYSigned);
       ProjectedTileRow := 19 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
-      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(
+      ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+      ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(
     ElevationPixelOffset) + ((1 -
         Integer(ViewportParityBias)) shl
         4);
