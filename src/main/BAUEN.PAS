@@ -1327,7 +1327,7 @@ function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; 
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
   TFirstRegionChildView = packed record
-    Kind: Byte;
+    StructureKind: Byte;
     WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
     Condition: Byte;
@@ -1338,7 +1338,7 @@ type
   end;
   PSecondRegionChildView = ^TSecondRegionChildView;
   TSecondRegionChildView = packed record
-    Kind: Byte;
+    StructureKind: Byte;
     WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
     Condition: Byte;
@@ -1364,11 +1364,11 @@ begin
   begin
     with FirstChild^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
-          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < BestPercent then
+        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost > ClassZeroCount * Fee then
+          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[StructureKind].Capacity < BestPercent then
           begin
             SelectedCoord := Coord;
-            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
+            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[StructureKind].Capacity;
           end;
     FirstChild := FirstChild^.Next;
   end;
@@ -1377,9 +1377,10 @@ begin
   begin
     with SecondChild^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > AllocatedPercent * BuildingPrice div 100 then
+        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost >
+          AllocatedPercent * BuildingPrice div 100 then
           if AllocatedPercent < BestPercent then
-            if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
+            if PConstructionRules(BuildingAttributesPtr)^[StructureKind].BuildChoiceExclusionCode <> 1 then
             begin
               SelectedCoord := Coord;
               BestPercent := AllocatedPercent;
