@@ -31564,8 +31564,8 @@ end;""",
             "shape only: 33 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s), near",
         ),
         (
-            "procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);",
-            r"""procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
+            "procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrigin: TBuildCoordinate; Actor: Byte);",
+            r"""procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrigin: TBuildCoordinate; Actor: Byte);
 type
   TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
@@ -31573,10 +31573,10 @@ var
   MaxY, MaxX, TileY, TileX: Integer;
 begin
   GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-  MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
-  MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Y - 1;
-  for TileX := Coord.X - 2 to MaxX + 2 do
-    for TileY := Coord.Y - 2 to MaxY + 2 do
+  MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + FootprintOrigin.X - 1;
+  MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + FootprintOrigin.Y - 1;
+  for TileX := FootprintOrigin.X - 2 to MaxX + 2 do
+    for TileY := FootprintOrigin.Y - 2 to MaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in DataVal.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
