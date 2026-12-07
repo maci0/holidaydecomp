@@ -1601,23 +1601,23 @@ type
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Rows: PBuildingPositionRows absolute MAP.BuildingPositionPointerStorage;
 begin
-  Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'Hauspos.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 672 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 11 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1632,25 +1632,25 @@ const
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
-  Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'HausNr.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 126 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S)
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine)
     else
       Halt(0);
     for FieldIndex := 0 to 7 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1667,23 +1667,23 @@ type
 var
   RowIndex: Integer;
   FieldIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
-  Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'grounpos.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 140 do
   begin
-    if not Eof(F) then
-      ReadLn(F, S);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(S, 1, 5));
-      Delete(S, 1, 5);
+      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      Delete(DataLine, 1, 5);
     end;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
