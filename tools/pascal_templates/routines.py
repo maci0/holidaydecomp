@@ -1724,6 +1724,7 @@ var
   Financial:TAccountingFinancial absolute EconomyModelStorage;
   ActorStats:PAccountingPlayerStats absolute ActorStatusPtr;
   BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
+  BuildingPrices:GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints:GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
   RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
@@ -1946,11 +1947,9 @@ begin
         with G.FirstChildCursor^ do
           if BuildingRules^[Kind].ClassID=0 then
             G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[4,TileOwnerIdMap^[TileX,TileY]]+
-            GFX.PBuildingPriceTable(
-              BuildingPricesPtr)^[Kind].MaintenanceCost
+            BuildingPrices^[Kind].MaintenanceCost
           else G.OwnerLedgerRows[5,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[5,TileOwnerIdMap^[TileX,TileY]]
-            +GFX.PBuildingPriceTable(
-            BuildingPricesPtr)^[Kind].MaintenanceCost;
+            +BuildingPrices^[Kind].MaintenanceCost;
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
     end;
@@ -2380,11 +2379,9 @@ begin
         with G.SecondChildCursor^ do
           if BuildingRules^[Kind].ClassID=2 then
             G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[6,TileOwnerIdMap^[TileX,TileY]]+
-            GFX.PBuildingPriceTable(
-              BuildingPricesPtr)^[Kind].MaintenanceCost
+            BuildingPrices^[Kind].MaintenanceCost
           else G.OwnerLedgerRows[7,TileOwnerIdMap^[TileX,TileY]]:=G.OwnerLedgerRows[7,TileOwnerIdMap^[TileX,TileY]]
-            +GFX.PBuildingPriceTable(
-            BuildingPricesPtr)^[Kind].MaintenanceCost;
+            +BuildingPrices^[Kind].MaintenanceCost;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
     end;
