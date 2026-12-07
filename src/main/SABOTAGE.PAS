@@ -86,12 +86,11 @@ end;
 
 { ADDRESS: MAIN 0x00052c18 }
 procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
-var Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 ErneuerFenster(ControlIndex);
 case ControlIndex of
- 4: Schreibaufunpressedbutton(ControlIndex, Captions.SabotageCancelButtonText^);
- 6: Schreibaufunpressedbutton(ControlIndex, Captions.SabotageApplyButtonText^);
+ 4: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+ 6: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
 end;
 end;
 
@@ -99,7 +98,6 @@ end;
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
-Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SourceDC,DestinationDC: Word;
 begin
 DestinationDC := Saboimage.Canvas.Handle;
@@ -113,8 +111,8 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Bottom -
   Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, SRCCOPY);
 case ControlIndex of
- 4: Schreibaufpressedbutton(ControlIndex,Captions.SabotageCancelButtonText^);
- 6: Schreibaufpressedbutton(ControlIndex,Captions.SabotageApplyButtonText^);
+ 4: Schreibaufpressedbutton(ControlIndex,PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+ 6: Schreibaufpressedbutton(ControlIndex,PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
 end;
 end;
 
@@ -273,17 +271,16 @@ const
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
-Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
 Row:Integer;
 Src,Dest:Word;
 begin
-Schreibaufunpressedbutton(4,Captions.SabotageCancelButtonText^);
-Schreibaufunpressedbutton(6,Captions.SabotageApplyButtonText^);
+Schreibaufunpressedbutton(4,PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+Schreibaufunpressedbutton(6,PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
 GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[1].Left, Tables.SabotageControlBounds[1].Top,
   Tables.SabotageControlBounds[1].Right -
-  Tables.SabotageControlBounds[1].Left, 0, 1, Captions.SabotageHeadingText^);
+  Tables.SabotageControlBounds[1].Left, 0, 1, PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^);
 Row := 0;
 for ItemIndex := 0 to 8 do begin
  if ItemIndex = SelectionState.SelectedSabotageItem then
@@ -323,7 +320,8 @@ GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
 GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
   Tables.SabotageControlBounds[14].Bottom - 14, Tables.SabotageControlBounds[14].Right -
   Tables.SabotageControlBounds[14].Left, 0, 1,
-  GFX.FormatScaledInteger(Items^[SelectionState.SelectedSabotageItem].Cost) + ' ' + Captions.Currency^);
+  GFX.FormatScaledInteger(Items^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
+  PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 WindowState.PreviewBitmap := Graphics.TBitmap.Create;
 WindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory + Items^[SelectionState.SelectedSabotageItem].ImageName);
 Src := WindowState.PreviewBitmap.Canvas.Handle;

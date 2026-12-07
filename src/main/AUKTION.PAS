@@ -60,10 +60,6 @@ type
     PressedControlIndex,Gap65D1:Byte;
     DetailLabels:PSabotageDetailLabels;
   end;
-  TAuctionSabotageCaptionView = packed record
-    Prefix:array[0..3] of Byte;
-    Currency,SabotageHeadingText,SabotageCancelButtonText,SabotageApplyButtonText:PShortString;
-  end;
   TSabotageListEntry = packed record
     Name:string[20];
     ImageName:string[12];
