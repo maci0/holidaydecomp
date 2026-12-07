@@ -32135,7 +32135,7 @@ begin
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
           MinInt32(8,
             PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(
-            AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
+            AIChosenBuildingTablePtr)^[Actor]].VariantSpan) * 4
     then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
