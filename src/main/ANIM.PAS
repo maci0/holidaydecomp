@@ -1916,21 +1916,17 @@ begin
   MAP.SharedBitmapSlots.BackgroundCanvasDC :=
     Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.SharedBitmapSlots.SceneBackgroundBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
-  TileX := MAP.PActorStates(MAP.Slots)^[ActorIndex].TileX;
-  TileY := MAP.PActorStates(MAP.Slots)^[ActorIndex].TileY;
+  TileX := MAP.Slots^[ActorIndex].TileX;
+  TileY := MAP.Slots^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedHeight;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
   MAP.SpriteBackgroundScratch.ClipWidth :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedWidth;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
   MAP.SpriteBackgroundScratch.ClipMaskX :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskX;
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedMaskX;
   MAP.SpriteBackgroundScratch.ClipMaskY :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-    MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedMaskY;
-  case MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind of
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedMaskY;
+  case MAP.Slots^[ActorIndex].Kind of
   26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
     61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
     begin
@@ -1948,23 +1944,23 @@ begin
     end;
   end;
   ProjectActorToScreenCoords(MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, ActorIndex);
-  MAP.PActorStates(MAP.Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 0;
-  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
-  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
-  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
-  MAP.PActorStates(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
+  MAP.Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 0;
+  MAP.Slots^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
+  MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
+  MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
+  MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
   WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
         MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
         MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
-  if (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 7) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 8) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 9) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 46) then
+  if (MAP.Slots^[ActorIndex].Kind = 7) or
+     (MAP.Slots^[ActorIndex].Kind = 8) or
+     (MAP.Slots^[ActorIndex].Kind = 9) or
+     (MAP.Slots^[ActorIndex].Kind = 46) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
-  if (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 10) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 11) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 12) or
-     (MAP.PActorStates(MAP.Slots)^[ActorIndex].Kind = 47) then
+  if (MAP.Slots^[ActorIndex].Kind = 10) or
+     (MAP.Slots^[ActorIndex].Kind = 11) or
+     (MAP.Slots^[ActorIndex].Kind = 12) or
+     (MAP.Slots^[ActorIndex].Kind = 47) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
   if Integer(ActorIndex) > 35 then
     RecordActorSortEntry(ActorIndex);
