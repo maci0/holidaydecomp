@@ -1067,7 +1067,7 @@ type
     Pad4C6A:array[0..19]of Byte;RegionCursor:PRegionAccountingState;
     FirstChildReferenceCursor:PFirstAccountingChildRef;SecondChildReferenceCursor:PSecondAccountingChildRef;
       FirstChildCursor:PAccountingClassZeroNode;SecondChildCursor:PAccountingCategoryNode;
-    Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
+    Pad4C92:array[0..3]of Byte;ScratchValue:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
     LoopIndex,FootprintX,FootprintY:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
     CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
@@ -1126,9 +1126,9 @@ begin
       G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-MAP.EconomyModelState.Statistics.FixedCharge;
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=-G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
-        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
+        G.ScratchValue:=-G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.ScratchValue;
+        WORLDOBJ.AdjustActorBalance(G.ScratchValue,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8,-G.OwnerLedgerRows[8,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1267,9 +1267,9 @@ begin
               begin
                 if RequestedTotal>0 then
                 begin
-                  G.Temp:=RequestedQuantity*G.RegionCursor^.AllowedTotal;
-                  G.Remainder:=G.Remainder+G.Temp mod G.RegionCursor^.RequestedTotal;
-                  AllocatedQuantity:=G.Temp div G.RegionCursor^.RequestedTotal;
+                  G.ScratchValue:=RequestedQuantity*G.RegionCursor^.AllowedTotal;
+                  G.Remainder:=G.Remainder+G.ScratchValue mod G.RegionCursor^.RequestedTotal;
+                  AllocatedQuantity:=G.ScratchValue div G.RegionCursor^.RequestedTotal;
                   if G.Remainder>=G.RegionCursor^.RequestedTotal then
                   begin
                     Inc(AllocatedQuantity);
@@ -1351,10 +1351,10 @@ begin
     32:begin
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=G.OwnerLedgerRows[0,G.LoopIndex]-G.OwnerLedgerRows[4,G.LoopIndex]
+        G.ScratchValue:=G.OwnerLedgerRows[0,G.LoopIndex]-G.OwnerLedgerRows[4,G.LoopIndex]
           +G.OwnerLedgerRows[1,G.LoopIndex]-G.OwnerLedgerRows[5,G.LoopIndex];
-        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.ScratchValue;
+        WORLDOBJ.AdjustActorBalance(G.ScratchValue,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0,G.OwnerLedgerRows[0,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1648,11 +1648,11 @@ begin
                       AllocatedQuantity:=RequestedQuantity
                     else if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]>0 then
                     begin
-                      G.Temp:=Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]*RequestedQuantity;
+                      G.ScratchValue:=Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]*RequestedQuantity;
                       G.CategoryBandRemainders[G.CategoryIndex,ValueBand]:=G.CategoryBandRemainders[G.CategoryIndex,
     ValueBand]+
-                        G.Temp mod Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
-                      AllocatedQuantity:=G.Temp div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
+                        G.ScratchValue mod Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
+                      AllocatedQuantity:=G.ScratchValue div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
                       if G.CategoryBandRemainders[G.CategoryIndex,
     ValueBand]>=Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
                       begin
@@ -1669,10 +1669,10 @@ begin
     then AllocatedQuantity:=RequestedQuantity
                     else if Boards[2].Full.CategoryValues[G.CategoryIndex]>0 then
                     begin
-                      G.Temp:=Boards[3].Full.CategoryValues[G.CategoryIndex]*RequestedQuantity;
-                      G.CategoryRemainders[G.CategoryIndex]:=G.CategoryRemainders[G.CategoryIndex]+G.Temp mod
+                      G.ScratchValue:=Boards[3].Full.CategoryValues[G.CategoryIndex]*RequestedQuantity;
+                      G.CategoryRemainders[G.CategoryIndex]:=G.CategoryRemainders[G.CategoryIndex]+G.ScratchValue mod
     Boards[2].Full.CategoryValues[G.CategoryIndex];
-                      AllocatedQuantity:=G.Temp div Boards[2].Full.CategoryValues[G.CategoryIndex];
+                      AllocatedQuantity:=G.ScratchValue div Boards[2].Full.CategoryValues[G.CategoryIndex];
                       if G.CategoryRemainders[G.CategoryIndex]>=Boards[2].Full.CategoryValues[G.CategoryIndex] then
                       begin
                         Inc(AllocatedQuantity);
@@ -1757,10 +1757,10 @@ begin
     78:begin
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.Temp:=G.OwnerLedgerRows[2,G.LoopIndex]-G.OwnerLedgerRows[6,G.LoopIndex]
+        G.ScratchValue:=G.OwnerLedgerRows[2,G.LoopIndex]-G.OwnerLedgerRows[6,G.LoopIndex]
           +G.OwnerLedgerRows[3,G.LoopIndex]-G.OwnerLedgerRows[7,G.LoopIndex];
-        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.Temp;
-        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.LoopIndex));
+        G.OwnerLedgerRows[11,G.LoopIndex]:=G.OwnerLedgerRows[11,G.LoopIndex]+G.ScratchValue;
+        WORLDOBJ.AdjustActorBalance(G.ScratchValue,Byte(G.LoopIndex));
       end;
       GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2,G.OwnerLedgerRows[2,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1867,8 +1867,8 @@ DATEN.ArmTimedEvent
         end;
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
-        G.Temp:=ComputeActorNetWorth(1);
-        if G.Temp>100000 then
+        G.ScratchValue:=ComputeActorNetWorth(1);
+        if G.ScratchValue>100000 then
           if TimedEvents^[12].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
@@ -1876,7 +1876,7 @@ TIMEEVNT.ArmTimedEvent
 DATEN.ArmTimedEvent
 {$ENDIF}
 (12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
-          else if G.Temp>1000000 then
+          else if G.ScratchValue>1000000 then
             if TimedEvents^[16].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
@@ -1885,7 +1885,7 @@ DATEN.ArmTimedEvent
 {$ENDIF}
 (16,1,0,1000000,0,ViewportOriginY,
               ViewportOriginX)
-            else if G.Temp>10000000 then
+            else if G.ScratchValue>10000000 then
               if TimedEvents^[18].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
