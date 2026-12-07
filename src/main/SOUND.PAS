@@ -497,13 +497,13 @@ end;
 { ADDRESS: MAIN 0x00140d1c }
 procedure ApplyRandomTileDamageBatch;
 var
-  I: Word;
+  SampleIndex: Word;
   TileY: Word;
   TileX: Word;
   CompensationAmount: LongInt absolute EventCompensationLowWord;
-  P: Pointer absolute TileX;
+  Coordinate: Pointer absolute TileX;
 begin
-  for I := 1 to 100 do
+  for SampleIndex := 1 to 100 do
   begin
     TileX := Random(250);
     TileY := Random(250);
@@ -513,7 +513,7 @@ begin
         CompensationAmount := CompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
           ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnKind37(TileY, TileX);
-      DemolishTileOrBuilding(P, 0);
+      DemolishTileOrBuilding(Coordinate, 0);
     end;
   end;
 end;
