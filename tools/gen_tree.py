@@ -5386,7 +5386,7 @@ type
     Tick: LongInt;
     DayMark: Word;
     BaseLower,BaseUpper,BaseTargetRange: LongInt;
-    Lower,Upper: array[0..10]of LongInt;
+    CategoryLowerTargets,CategoryUpperTargets: array[0..10]of LongInt;
   end;
   TAccountingSaveBlock = array[0..383]of Byte;
   TAccountingBoundValues = array[0..37]of LongInt;

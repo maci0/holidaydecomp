@@ -1058,10 +1058,10 @@ const
 var
   TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateCategoryTargetValue := (LongInt(Percent) * (TargetBounds.Upper[CategoryIndex] -
-    TargetBounds.Lower[CategoryIndex]))
+  InterpolateCategoryTargetValue := (LongInt(Percent) * (TargetBounds.CategoryUpperTargets[CategoryIndex] -
+    TargetBounds.CategoryLowerTargets[CategoryIndex]))
     div PercentDivisor
-    + TargetBounds.Lower[CategoryIndex];
+    + TargetBounds.CategoryLowerTargets[CategoryIndex];
 end;""",
             "native 1:0709: LongInt interpolation over two eleven-entry arrays at DS4a96 and DS4ac2, Byte percentage and ShortInt index; complete 109-byte probe agrees excluding six DS words and two runtime calls; tests verify signed extension and table offsets relative to AccountingSaveBlockHead; near ret 4, near",
         ),
@@ -1127,8 +1127,8 @@ var
   TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
-    ((Value - TargetBounds.Lower[CategoryIndex]) * 10) div TargetBounds.Upper[CategoryIndex] -
-      TargetBounds.Lower[CategoryIndex]));
+    ((Value - TargetBounds.CategoryLowerTargets[CategoryIndex]) * 10) div TargetBounds.CategoryUpperTargets[CategoryIndex] -
+      TargetBounds.CategoryLowerTargets[CategoryIndex]));
 end;""",
             "native 1:0907: signed table index; clamp (((A0-Lower[A1])*10) div Upper[A1])-Lower[A1] to 0..9, preserving post-division subtraction; complete 120-byte probe agrees outside six DS operands and four calls, table offsets verified against AccountingSaveBlockHead; near ret 6, near",
         ),
@@ -2704,8 +2704,8 @@ begin
   BlockRead(StateFile, Stream.BaseLower, 4);
   BlockRead(StateFile, Stream.BaseUpper, 4);
   BlockRead(StateFile, Stream.BaseTargetRange, 4);
-  BlockRead(StateFile, Stream.Lower, SizeOf(Stream.Lower));
-  BlockRead(StateFile, Stream.Upper, SizeOf(Stream.Upper));
+  BlockRead(StateFile, Stream.CategoryLowerTargets, SizeOf(Stream.CategoryLowerTargets));
+  BlockRead(StateFile, Stream.CategoryUpperTargets, SizeOf(Stream.CategoryUpperTargets));
   BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
@@ -2730,8 +2730,8 @@ begin
   BlockWrite(StateFile, Stream.BaseLower, 4);
   BlockWrite(StateFile, Stream.BaseUpper, 4);
   BlockWrite(StateFile, Stream.BaseTargetRange, 4);
-  BlockWrite(StateFile, Stream.Lower, SizeOf(Stream.Lower));
-  BlockWrite(StateFile, Stream.Upper, SizeOf(Stream.Upper));
+  BlockWrite(StateFile, Stream.CategoryLowerTargets, SizeOf(Stream.CategoryLowerTargets));
+  BlockWrite(StateFile, Stream.CategoryUpperTargets, SizeOf(Stream.CategoryUpperTargets));
   BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
@@ -2770,11 +2770,11 @@ begin
   Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
   ReadLn(F);
   for CategoryIndex := 0 to 9 do
-    Read(F, Arithmetic.Lower[CategoryIndex]);
+    Read(F, Arithmetic.CategoryLowerTargets[CategoryIndex]);
   ReadLn(F);
   ReadLn(F);
   for CategoryIndex := 0 to 9 do
-    Read(F, Arithmetic.Upper[CategoryIndex]);
+    Read(F, Arithmetic.CategoryUpperTargets[CategoryIndex]);
   Close(F);
 end;
 {$I+}""",
