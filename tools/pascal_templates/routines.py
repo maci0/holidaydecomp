@@ -31238,7 +31238,7 @@ end;""",
             "shape only: 147 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s), near",
         ),
         (
-            "function TrySelectActorBuildCategory(Extra, Limit: LongInt; CategoryIndex: ShortInt): Boolean;",
+            "function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;",
             "{ TrySelectActorBuildCategory is defined inside its native parent ChooseActorBuildCategory. }",
             "hand-written: nested choice predicate owned by ChooseActorBuildCategory; native static link, ret12 and Actor capture, near",
         ),
@@ -31249,10 +31249,10 @@ var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
   RegionState: SCHLUSS.PRegionState;
-  function TrySelectActorBuildCategory(Extra, Limit: LongInt; CategoryIndex: ShortInt): Boolean;
+  function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + Extra <= Limit then
+    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + ExtraValue <= Threshold then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(CategoryIndex);
       TrySelectActorBuildCategory := True;

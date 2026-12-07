@@ -405,10 +405,10 @@ var
   RegionId: Word;
   RegionState: SCHLUSS.PRegionState;
 { ADDRESS: MAIN 0x00150927 }
-  function TrySelectActorBuildCategory(Extra, Limit: LongInt; CategoryIndex: ShortInt): Boolean;
+  function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + Extra <= Limit then
+    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + ExtraValue <= Threshold then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(CategoryIndex);
       TrySelectActorBuildCategory := True;
