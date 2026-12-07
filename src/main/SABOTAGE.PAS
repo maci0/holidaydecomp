@@ -385,7 +385,7 @@ end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
-var SabotageWindowState: TSabotageCleanupView absolute MAP.SabotageWindowStorage;
+var SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 begin
 
 {$IFDEF ENGLISH}
@@ -444,8 +444,8 @@ end;
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
-var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
- SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
+var SabotageWindowState:TSabotageWindowView absolute MAP.SabotageWindowStorage;
+ SabotageCaptionPointers:TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,SizeOf(String));
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,SizeOf(String));

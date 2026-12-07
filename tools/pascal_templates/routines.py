@@ -7385,8 +7385,8 @@ end;
         (
             "procedure FreeSabotageData;",
             r"""procedure FreeSabotageData;
-var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
- SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
+var SabotageWindowState:TSabotageWindowView absolute MAP.SabotageWindowStorage;
+ SabotageCaptionPointers:TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,SizeOf(String));
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,SizeOf(String));

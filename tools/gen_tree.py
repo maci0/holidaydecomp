@@ -596,7 +596,7 @@ Names:TAuctionBidderNames absolute DATAVAL.TileOwnerNamesFirstBytes;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
   N, Unused: LongInt;
 """,
-    ('TSabowin', 'FormHide'): 'var SabotageWindowState: TSabotageCleanupView absolute MAP.SabotageWindowStorage;\n',
+    ('TSabowin', 'FormHide'): 'var SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;\n',
     ("THintergrund", "Timer1Timer"): r"""type
  PPointerSlot=^Pointer;PLongIntValue=^LongInt;PShortString=^string;
  TSessionPath=string[144];PSessionPath=^TSessionPath;
