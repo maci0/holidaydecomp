@@ -12749,7 +12749,7 @@ type
   TMonitorLabelBounds = TSharedMonitorControlBounds;
 var
   Base, Pos: TMapPoint;
-  Kind, I, J: Integer;
+  Kind, OffsetX, OffsetY: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -12773,11 +12773,11 @@ begin
     begin
       GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for I := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
-        for J := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1 do
+      for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
+        for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1 do
         begin
-          Pos.X := Integer(Base.X) + I;
-          Pos.Y := Integer(Base.Y) + J;
+          Pos.X := Integer(Base.X) + OffsetX;
+          Pos.Y := Integer(Base.Y) + OffsetY;
           ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);
         end;
       TV.Left := 0;
