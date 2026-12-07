@@ -1723,6 +1723,7 @@ type
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
+  ActorStats:PAccountingPlayerStats absolute ActorStatusPtr;
   RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
@@ -1841,8 +1842,8 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),6),6),
+       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
+       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
@@ -2158,16 +2159,16 @@ begin
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)),13),13),
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),16),16),
+       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
+       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),20),20),
+       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
+       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
@@ -2432,7 +2433,7 @@ begin
       end;
     end;
     88:begin
-      with PAccountingPlayerStats(ActorStatusPtr)^ do
+      with ActorStats^ do
       begin
         for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           begin ClassZeroValueTotals[G.I]:=0;ClassOneOrTwoValueTotals[G.I]:=0;end;
@@ -2458,25 +2459,23 @@ begin
     end;
     90:begin
       for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=0;
+        ActorStats^.Averages[G.I]:=0;
       G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          PAccountingPlayerStats(ActorStatusPtr)^.Averages[TileOwnerIdMap^[TileX,TileY]]:=PAccountingPlayerStats(
-            ActorStatusPtr)
-            ^.Averages[TileOwnerIdMap^[TileX,TileY]]+
+          ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]:=ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]+
         LongInt(ValueRatioScore)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
       for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]>0 then
-          PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I] div
-        PAccountingPlayerStats(ActorStatusPtr)^.ClassOneOrTwoValueTotals[G.I]
-        else PAccountingPlayerStats(ActorStatusPtr)^.Averages[G.I]:=50;
+        if ActorStats^.ClassOneOrTwoValueTotals[G.I]>0 then
+          ActorStats^.Averages[G.I]:=ActorStats^.Averages[G.I] div
+        ActorStats^.ClassOneOrTwoValueTotals[G.I]
+        else ActorStats^.Averages[G.I]:=50;
     end;
     92:begin
-      with PAccountingPlayerStats(ActorStatusPtr)^ do
+      with ActorStats^ do
         for G.I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           if ClassZeroValueTotals[G.I]>0 then
@@ -2490,11 +2489,11 @@ begin
     end;
     100:begin
       for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if IsActorBankrupt(Byte(G.I)) and (PAccountingPlayerStats(ActorStatusPtr)^.BankruptcyEventIssued[G.I]=0) then
+        if IsActorBankrupt(Byte(G.I)) and (ActorStats^.BankruptcyEventIssued[G.I]=0) then
         begin
           DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          PAccountingPlayerStats(ActorStatusPtr)^.BankruptcyEventIssued[G.I]:=1;
+          ActorStats^.BankruptcyEventIssued[G.I]:=1;
         end;
       if (DataVal.ScenarioStateFlags[1]=0) and (DataVal.EndingFinanceColorState[0]=0) then
       begin
