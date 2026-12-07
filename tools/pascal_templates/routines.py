@@ -29989,13 +29989,13 @@ end;""",
 type
   TPlacementCoord = packed record X, Y: Integer; end;
 var
-  I, J: Integer;
+  AttemptIndex, StepIndex: Integer;
   Coord, Next: TPlacementCoord;
   OutCoord: TPlacementCoord absolute OutputPosition;
   LastCoord: TPlacementCoord absolute MAP.AreaEffectCenterX;
   CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
-  for I := 0 to 1000 do
+  for AttemptIndex := 0 to 1000 do
   begin
     Coord.X := Random(250);
     Coord.Y := Random(250);
@@ -30006,8 +30006,8 @@ begin
        (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = 0) or
        (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = 0)) then
     begin
-      I := 1000;
-      for J := 0 to 50 do
+      AttemptIndex := 1000;
+      for StepIndex := 0 to 50 do
       begin
         Next.X := Coord.X + Random(3) - 1;
         Next.Y := Coord.Y + Random(3) - 1;
@@ -30037,7 +30037,7 @@ end;""",
             "procedure FinishKind43To45AreaEffect;",
             r"""procedure FinishKind43To45AreaEffect;
 var
-  I: Integer;
+  ActorIndex: Integer;
 begin
   GFX.ScaleCoarseMapDiamondAndRedraw(AreaEffectCenterX, AreaEffectCenterY, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
@@ -30047,12 +30047,12 @@ begin
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
-  for I := 47 to Integer(ActorSlotHighWater) do
-    if (Slots^[I].Kind = 43) or (Slots^[I].Kind = 44) or
-      (Slots^[I].Kind = 45) then
+  for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+    if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or
+      (Slots^[ActorIndex].Kind = 45) then
     begin
-      ANIM.RemoveActorSlot(I);
-      PrimaryActorTileStateMap^[Slots^[I].TileX, Slots^[I].TileY] := 255;
+      ANIM.RemoveActorSlot(ActorIndex);
+      PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
     end;
 end;""",
             "Native 213-byte cleanup: signed Integer for-loop, five relocation-resolved direct callees, slot kind at +23, and grid stride 251. Full body and operand owners are checked by test_sound_cleanup_preserves_signed_loop_and_callees.",
