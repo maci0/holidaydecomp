@@ -237,7 +237,7 @@ var
   Totals: array[0..3000] of LongInt;
   RegionId: Word;
   RegionIndex: Integer;
-  Passed: Boolean;
+  AllRegionsMeetThreshold: Boolean;
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
@@ -255,15 +255,15 @@ begin
       end;
     ValueCursor := ValueCursor^.Next;
   end;
-  Passed := True;
+  AllRegionsMeetThreshold := True;
   RegionCursor := RegionHead;
-  while (RegionCursor <> nil) and Passed do
+  while (RegionCursor <> nil) and AllRegionsMeetThreshold do
   begin
     with RegionCursor^ do
-      Passed := Totals[Word(RegionId)] > Board1.Total div 2;
+      AllRegionsMeetThreshold := Totals[Word(RegionId)] > Board1.Total div 2;
     RegionCursor := RegionCursor^.Next;
   end;
-  AllRegionsMeetScenario13Threshold := Passed;
+  AllRegionsMeetScenario13Threshold := AllRegionsMeetThreshold;
 end;
 {$ENDIF}
 { ADDRESS: ENGLISH 0x00010555 }
