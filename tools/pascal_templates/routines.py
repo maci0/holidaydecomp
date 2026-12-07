@@ -1708,7 +1708,7 @@ type
   TAccountingFinancial=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
     Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
   TAccountingPlayerStats=packed record
-    Counts:array[1..8]of Byte;Averages:array[1..8]of LongInt;
+    Kinds:array[1..8]of Byte;Averages:array[1..8]of LongInt;
     Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
     Pad38:array[0..7]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
     BankruptcyEventIssued:array[1..8]of Byte;
@@ -1847,7 +1847,7 @@ begin
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),6),6),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
@@ -2164,7 +2164,7 @@ begin
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),16),16),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -2172,7 +2172,7 @@ begin
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
        NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
-       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),20),20),
+       NormalizeScorePercent(LongInt(PAccountingPlayerStats(ActorStatusPtr)^.Kinds[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
