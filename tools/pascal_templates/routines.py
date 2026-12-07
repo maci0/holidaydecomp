@@ -12280,28 +12280,28 @@ end;""",
             "[bp+6] with `les di` and pass one far pointer (retf 4, four bytes, unchanged)",
         ),
         (
-            "procedure InitializeContextHintWindow(P: PImageBitmapFormView);",
-            """procedure InitializeContextHintWindow(P: PImageBitmapFormView);
+            "procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);",
+            """procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 begin
- P^.Bitmap:=TBitmap.Create;
- P^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
- with P^.Image do begin
+ HintForm^.Bitmap:=TBitmap.Create;
+ HintForm^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
+ with HintForm^.Image do begin
   Top:=0;
   Left:=0;
   Width:=150;
   Height:=16;
  end;
- TForm(P).Width:=150;
- TForm(P).Height:=0;
- TForm(P).Show;
+ TForm(HintForm).Width:=150;
+ TForm(HintForm).Height:=0;
+ TForm(HintForm).Show;
 end;""",
             "shape only: 67 instructions, 11 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),
         (
-            "procedure ReleaseContextHintBitmap(P: PScoreBitmapView);",
-            r"""procedure ReleaseContextHintBitmap(P: PScoreBitmapView);
+            "procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);",
+            r"""procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
 begin
-  TObject(P^.PrimaryBitmap).Free;
+  TObject(HintForm^.PrimaryBitmap).Free;
 end;""",
             "shape only: 9 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),

@@ -14,8 +14,8 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 {$ENDIF}
 
 
-procedure InitializeContextHintWindow(P: PImageBitmapFormView);
-procedure ReleaseContextHintBitmap(P: PScoreBitmapView);
+procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
+procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 procedure CollapseControlHeight(const Control:TControl);
 
@@ -39,25 +39,25 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 
 
 { ADDRESS: MAIN 0x00083d02 }
-procedure InitializeContextHintWindow(P: PImageBitmapFormView);
+procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 begin
- P^.Bitmap:=TBitmap.Create;
- P^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
- with P^.Image do begin
+ HintForm^.Bitmap:=TBitmap.Create;
+ HintForm^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
+ with HintForm^.Image do begin
   Top:=0;
   Left:=0;
   Width:=150;
   Height:=16;
  end;
- TForm(P).Width:=150;
- TForm(P).Height:=0;
- TForm(P).Show;
+ TForm(HintForm).Width:=150;
+ TForm(HintForm).Height:=0;
+ TForm(HintForm).Show;
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
-procedure ReleaseContextHintBitmap(P: PScoreBitmapView);
+procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
 begin
-  TObject(P^.PrimaryBitmap).Free;
+  TObject(HintForm^.PrimaryBitmap).Free;
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
