@@ -32250,10 +32250,10 @@ end;""",
 type
   TActorFlags = array[1..8] of Byte;
 const
-  Msg2 = 'WLTNaechstenSchrittueberlegen';
-  Msg5 = 'WLTGebaeudeabreissen';
-  Msg4 = 'WLTAbwarten';
-  Msg3 = 'WLTGebaeudeverkaufen';
+  PlanNextStepText = 'WLTNaechstenSchrittueberlegen';
+  DemolishBuildingText = 'WLTGebaeudeabreissen';
+  WaitText = 'WLTAbwarten';
+  SellBuildingText = 'WLTGebaeudeverkaufen';
 var
   BuildingOrigin: TMapPoint;
   Hold: LongInt;
@@ -32269,7 +32269,7 @@ begin
       AdvanceActorBuildingState(Actor);
     2:
       begin
-        AIBuildStateText := Msg2;
+        AIBuildStateText := PlanNextStepText;
         BalanceActorLoans(Actor);
         if (LoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
@@ -32285,7 +32285,7 @@ begin
       end;
     5:
       begin
-        AIBuildStateText := Msg5;
+        AIBuildStateText := DemolishBuildingText;
         Inc(AIRedevelopmentTicks[Actor]);
         if AIRedevelopmentTicks[Actor] > 1 then
         begin
@@ -32322,7 +32322,7 @@ begin
       end;
     4:
       begin
-        AIBuildStateText := Msg4;
+        AIBuildStateText := WaitText;
         Inc(AIWaitTicks[Actor]);
         if AIWaitTicks[Actor] > 10 then
         begin
@@ -32331,7 +32331,7 @@ begin
         end;
       end;
     3:
-      AIBuildStateText := Msg3;
+      AIBuildStateText := SellBuildingText;
   end;
 end;""",
             "hand-written: six arms dispatched from CS:0x2d4e in source order 0,1,2,5,4,3, four procedure-local string consts, variant local V carries the bp-0xc pair as TBuildCoordinate and as Pointer, ActorLoanRequestFlags[A0 - 1] unclaimed as the array-variable case with no measured fold evidence, pops 1 word(s), near",
