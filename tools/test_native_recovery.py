@@ -6640,7 +6640,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
-        self.assertIn('GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1', body)
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))

@@ -628,7 +628,7 @@ DATEN.ActivateModeButton
     TV.Left := Integer(MAP.NewsWindowLeft);
     if Queue^[Index].Kind = 21 then
     begin
-      GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
+      GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
         for J := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1 do
