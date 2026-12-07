@@ -989,11 +989,9 @@ end;
 function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TKindSet=packed record Pad:array[0..109]of Byte;Values:UIBASE.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
- SetKinds:TKindSet absolute DATEN.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
@@ -1037,7 +1035,7 @@ begin
     else if (MAP.TerrainBaseKindMap^[R1,
      C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
      C1]<=94) and not(MAP.TerrainBaseKindMap^[R1,
-     C1] in SetKinds.Values) then
+     C1] in DATEN.RestrictedLineTerrainKinds) then
      GFX.ShowStatusMessage(31);
   Point.X:=R;Point.Y:=C;
  end

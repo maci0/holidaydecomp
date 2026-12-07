@@ -20932,11 +20932,9 @@ end;""",
             r"""function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TKindSet=packed record Pad:array[0..109]of Byte;Values:DataVal.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
- SetKinds:TKindSet absolute DataVal.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
@@ -20980,7 +20978,7 @@ begin
     else if (MAP.TerrainBaseKindMap^[R1,
      C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
      C1]<=94) and not(MAP.TerrainBaseKindMap^[R1,
-     C1] in SetKinds.Values) then
+     C1] in DataVal.RestrictedLineTerrainKinds) then
      GFX.ShowStatusMessage(31);
   Point.X:=R;Point.Y:=C;
  end
@@ -25836,8 +25834,6 @@ type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
-  TTileKindSet = set of Byte;
-  TRestrictedTerrainKindsView = packed record Pad: array[0..109] of Byte; Kinds: TTileKindSet; end;
   TSabotageActionView = packed record
     Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
   end;
@@ -25849,7 +25845,6 @@ const
   SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
   FootprintTableSize = 1 div Ord(SizeOf(TFootprintTable) = 2032);
   BuildingKindsSize = 1 div Ord(SizeOf(TBuildingKinds) = 2540);
-  TileKindSetSize = 1 div Ord(SizeOf(TTileKindSet) = 32);
 var
   I, J, N: Integer;
   Value: LongInt;
@@ -25862,7 +25857,6 @@ var
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
-  Restricted: TRestrictedTerrainKindsView absolute DataVal.PadData1200_018A;
 begin
   if (MAP.ActiveMapToolMode = 16) and (MAP.DragPreviewActiveFlag = 1) then
   begin
@@ -26124,7 +26118,7 @@ begin
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 55) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 94) then
-            Invalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in Restricted.Kinds)
+            Invalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DataVal.RestrictedLineTerrainKinds)
           else
             Invalid := False;
         end

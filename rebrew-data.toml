@@ -302,15 +302,15 @@ updated_at = "2026-12-07T08:55:49+00:00"
 
 ["MAIN.0x002213f8"]
 storage_kind = "span"
-type = "TKindSet0014"
-name = "RestrictedKindsView18"
+type = "UIBASE.TByteSet"
+name = "RestrictedLineTerrainKinds"
 size = 32
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/DATEN.INC"
 kind = "DATA"
-note = "Zero-storage layout view Restricted.Kinds, full32-byte native set. Backing is PadData1200_018A[110..117] and Data1400[0..23]; complete142-byte adjoining chunk layout checked in current link. Existing legacy Set1358 aliases use different logical cells and are not reused. No new global allocation or byte verdict."
+note = "Zero-storage DATEN view shared by line placement and construction preview. Backing is PadData1200_018A[110..117] and Data1400[0..23]; complete 142-byte adjoining chunk layout checked in the current link. No new global allocation or byte verdict."
 updated_by = "data"
-updated_at = "2026-11-12T23:09:20+00:00"
+updated_at = "2026-12-07T09:00:22+00:00"
 
 ["MAIN.0x00223600"]
 storage_kind = "span"

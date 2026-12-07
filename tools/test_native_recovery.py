@@ -6815,7 +6815,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('MapWorkspacePointers', 60)})
-        bindings[0x13F8] = ('PadData1200_018A', 0x6E)
+        bindings[0x13F8] = ('RestrictedLineTerrainKinds', 0)
         bindings.update({0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
                          0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
