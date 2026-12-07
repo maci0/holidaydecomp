@@ -59,9 +59,12 @@ def add_actor_finance_views(source):
     actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
                              (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
     probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
+        'MAP.PActorStatusTable', 'PActorStatusTable').replace(
+        'ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;').replace(
         'MAP.FinanceTerms', 'FinanceTerms')
     probe_source = probe_source.replace('implementation\nvar ',
         'implementation\ntype\n' + actor_status + '\n'
+        '  PActorStatusTable = ^TActorStatusTable;\n'
         '  TFinanceTerms = packed record Prefix: array[0..7] of Byte; LoanLimit: LongInt; end;\nvar ', 1)
     probe_source = probe_source.replace('FinanceParametersStorage:array[0..23]of Byte;',
         'FinanceParametersStorage:array[0..23]of Byte;\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1)
@@ -1728,9 +1731,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         region_state = region_state.rsplit('  PPointerSlot =', 1)[0].replace('DATEN.TRegionStatistics', 'TRegionStatistics')
         region_state = '  PRegionChildReference = Pointer;\n' + region_state
         probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
+            'ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;').replace(
             'SCHLUSS.PRegionState', 'PRegionState')
         source.write_text(probe_source.replace('implementation\n type ',
-                          'implementation\n type\n' + actor_status + '\n' + accounting_types +
+                          'implementation\n type\n' + actor_status + '\n' +
+                          '  PActorStatusTable = ^TActorStatusTable;\n' + accounting_types +
                           region_stats + region_state + '\n ', 1))
         probes = byte_match.compile_probe(source, 'g10-completion-test', 'Run;', '-$S-')
         self.assertTrue(probes)
