@@ -6597,9 +6597,11 @@ begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
   6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;""",
             "shape only: 36 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)",
@@ -6626,8 +6628,10 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, SRCCOPY);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+  6: DrawPressedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  4: DrawPressedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;""",
             "shape only: 111 instructions, 9 call(s), indexed absolute means it is not expressible, pops 3 word(s)",
@@ -6636,20 +6640,20 @@ end;""",
             "procedure DrawEndMenuCaptions(Window: Pointer);",
             r"""procedure DrawEndMenuCaptions(Window: Pointer);
 begin
-  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+  DrawReleasedEndMenuButtonCaption(6, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  DrawReleasedEndMenuButtonCaption(4, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
+    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
+    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
 end;""",
             "shape only: 56 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),

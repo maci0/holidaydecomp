@@ -50,7 +50,6 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
 {$ENDIF}
 
 type
-  PEndMenuCaptions = DATEN.PCommonMenuCaptions;
   TEndMenuImageView = packed record
     SkippedBeforeImage: array[0..379] of Byte;
     Image: TImage;
@@ -122,9 +121,11 @@ begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
   6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -149,8 +150,10 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, SRCCOPY);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+  6: DrawPressedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  4: DrawPressedEndMenuButtonCaption(ButtonIndex,
+      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -304,20 +307,20 @@ end;
 { ADDRESS: MAIN 0x00043aad }
 procedure DrawEndMenuCaptions(Window: Pointer);
 begin
-  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+  DrawReleasedEndMenuButtonCaption(6, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  DrawReleasedEndMenuButtonCaption(4, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
+    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
+    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }

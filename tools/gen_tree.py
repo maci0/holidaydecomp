@@ -5434,7 +5434,6 @@ type
     if name == "ENDE":
         impl_uses += r"""
 type
-  PEndMenuCaptions = DATEN.PCommonMenuCaptions;
   TEndMenuImageView = packed record
     SkippedBeforeImage: array[0..379] of Byte;
     Image: TImage;
