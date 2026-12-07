@@ -757,19 +757,20 @@ end;
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
 var
-  Cost: LongInt;
+  ConstructionCost: LongInt;
   PlacementResult: Word;
 begin
   PlacementResult := GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)
       ^[Actor], Actor,
-      Cost);
+      ConstructionCost);
   if PlacementResult = 14 then
     PlacementResult := 0;
   if PlacementResult = 0 then
   begin
     WORLDOBJ.PlaceConstruction(LongInt(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor]),
-      PActorByteTable(AIChosenBuildingTablePtr)^[Actor],Actor,PActorByteTable(AIChosenCategoryTablePtr)^[Actor],Cost);
+      PActorByteTable(AIChosenBuildingTablePtr)^[Actor], Actor,
+      PActorByteTable(AIChosenCategoryTablePtr)^[Actor], ConstructionCost);
     if (PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0) and (PActorByteTable(AIChosenCategoryTablePtr)^[Actor] = 0) then
       QueueBuildRouteStartsAroundFootprint(PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
         PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor], Actor);
