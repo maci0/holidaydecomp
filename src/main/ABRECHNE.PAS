@@ -1109,8 +1109,8 @@ type
 
   PAccountingFootprintViews=GFX.PFootprintViews;
   TAccountingViewport=packed record Value:Byte;end;PAccountingViewport=^TAccountingViewport;
-  TAccountingNotice=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
-  TAccountingNotices=array[0..18]of TAccountingNotice;PAccountingNotices=^TAccountingNotices;
+  TAccountingTimedEventView=packed record StartThreshold:LongInt;Pad4:array[0..47]of Byte;end;
+  TAccountingTimedEvents=array[0..18]of TAccountingTimedEventView;PAccountingTimedEvents=^TAccountingTimedEvents;
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
@@ -1119,7 +1119,7 @@ var
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
-  Notices:Pointer absolute TimedEventTableStorage;
+  TimedEvents:PAccountingTimedEvents absolute TimedEventTableStorage;
 begin
   case Phase of
     2:begin
@@ -1898,7 +1898,7 @@ DATEN.ArmTimedEvent
       begin
         G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
-          if PAccountingNotices(Notices)^[12].Status=1 then
+          if TimedEvents^[12].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
 {$ELSE}
@@ -1906,7 +1906,7 @@ DATEN.ArmTimedEvent
 {$ENDIF}
 (12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
           else if G.Temp>1000000 then
-            if PAccountingNotices(Notices)^[16].Status=1 then
+            if TimedEvents^[16].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
 {$ELSE}
@@ -1915,7 +1915,7 @@ DATEN.ArmTimedEvent
 (16,1,0,1000000,0,ViewportOriginY,
               ViewportOriginX)
             else if G.Temp>10000000 then
-              if PAccountingNotices(Notices)^[18].Status=1 then
+              if TimedEvents^[18].StartThreshold=1 then
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
 {$ELSE}
