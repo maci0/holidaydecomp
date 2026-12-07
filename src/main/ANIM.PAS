@@ -2896,7 +2896,7 @@ procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);
 var
   SlotIndex: Word;
   Spot: GFX.TMapPoint;
-  Y, X: Integer;
+  CellY, CellX: Integer;
   OffsetX, OffsetY: Integer;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
@@ -2911,11 +2911,11 @@ begin
     for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
       for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
-        X := Integer(Spot.X) + OffsetX;
-        Y := Integer(Spot.Y) + OffsetY;
-        SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 37);
-        PrimaryActorTileStateMap^[X, Y] := 255;
-        SecondaryActorTileStateMap^[X, Y] := 255;
+        CellX := Integer(Spot.X) + OffsetX;
+        CellY := Integer(Spot.Y) + OffsetY;
+        SpawnActorAtPosition(MAP.PLongIntValue(@CellX)^, 37);
+        PrimaryActorTileStateMap^[CellX, CellY] := 255;
+        SecondaryActorTileStateMap^[CellX, CellY] := 255;
         for SlotIndex := 36 to 1600 do
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
              (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
