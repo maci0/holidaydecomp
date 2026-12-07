@@ -9482,7 +9482,7 @@ end;""",
             "procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);",
             r"""procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoHeaderNames = array[0..0] of string[25];
+  TInfoHeaderNames = array[0..10] of string[25];
   PInfoHeaderNames = ^TInfoHeaderNames;
 begin
   if Group = 2 then
