@@ -1880,7 +1880,7 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
+(MAP.ActorLiquidationEventIndex,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
           ActorStats^.BankruptcyEventIssued[G.I]:=1;
         end;

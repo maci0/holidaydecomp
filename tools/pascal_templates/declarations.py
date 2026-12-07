@@ -101,16 +101,8 @@ MEASURED_TYPES: dict[int, str] = {
     SabotageKeyboardOrder:array[0..9] of Byte;
     SabotageRowToItem:array[0..8] of Byte;
   end;
-  PAuctionSettlementEventView = ^TAuctionSettlementEventView;
-  TAuctionSettlementEventView = packed record
-    case Byte of
-      0:(Prefix200:array[0..511] of Byte;
-         ScheduleGateValue,BuildingPosition:LongInt;
-         Gap208:array[0..43] of Byte;
-         LiquidationOwner:Word);
-      1:(PrefixW200:array[0..511] of Byte;
-         PreviousBuildingOwner,Gap202,PositionLowWord,PositionHighWord:Word);
-  end;
+
+
 """,
     18: r"""type
   TEventSite = packed record
@@ -2413,6 +2405,7 @@ type
 const
   TimedEventCount = 41;
   BuildingAuctionEventIndex = 9;
+  ActorLiquidationEventIndex = 10;
 type
   TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;

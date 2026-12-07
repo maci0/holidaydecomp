@@ -108,16 +108,8 @@ type
     SabotageKeyboardOrder:array[0..9] of Byte;
     SabotageRowToItem:array[0..8] of Byte;
   end;
-  PAuctionSettlementEventView = ^TAuctionSettlementEventView;
-  TAuctionSettlementEventView = packed record
-    case Byte of
-      0:(Prefix200:array[0..511] of Byte;
-         ScheduleGateValue,BuildingPosition:LongInt;
-         Gap208:array[0..43] of Byte;
-         LiquidationOwner:Word);
-      1:(PrefixW200:array[0..511] of Byte;
-         PreviousBuildingOwner,Gap202,PositionLowWord,PositionHighWord:Word);
-  end;
+
+
 
 procedure CloseAuctionWindow;
 procedure ScheduleAuction(Selector,Amount:LongInt);
@@ -304,7 +296,7 @@ procedure SettleWinningAuctionBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
-SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
+SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
@@ -354,15 +346,18 @@ end;
 SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
 end;
 21: begin
- MONITOR.QueueNewsMessage(41,SettlementEvent^.PreviousBuildingOwner,Auction.Bidder,Auction.Amounts[0],0,
-  SettlementEvent^.BuildingPosition,True);
- SOUND.SetBuildingFootprintOwner(SettlementEvent^.BuildingPosition,Byte(Auction.Bidder));
- WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(SettlementEvent^.PreviousBuildingOwner));
+ MONITOR.QueueNewsMessage(41,SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
+  Auction.Bidder,Auction.Amounts[0],0,
+  SettlementEvents^[MAP.BuildingAuctionEventIndex].PackedPosition,True);
+ SOUND.SetBuildingFootprintOwner(SettlementEvents^[MAP.BuildingAuctionEventIndex].PackedPosition,Byte(Auction.Bidder));
+ WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
 end;
 22: begin
- MONITOR.QueueNewsMessage(42,SettlementEvent^.LiquidationOwner,Auction.Bidder,Auction.Amounts[0],0,
+ MONITOR.QueueNewsMessage(42,SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
+  Auction.Bidder,Auction.Amounts[0],0,
   DateValue,False);
- SOUND.ReplaceActorOwnershipGridValue(Byte(SettlementEvent^.LiquidationOwner),Byte(Auction.Bidder));
+ SOUND.ReplaceActorOwnershipGridValue(Byte(SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
+  Byte(Auction.Bidder));
 end;
 60: begin
  MONITOR.QueueNewsMessage(61,Auction.Bidder,0,Auction.Amounts[0],0,
@@ -397,7 +392,7 @@ end;
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
+SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 N: Integer;
 Offer,Bidder: LongInt;
 begin
@@ -416,7 +411,7 @@ if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt3
   end;
  end;
 end else if Auction.Selector = 22 then
- SOUND.ClearActorOwnedMapObjects(Byte(SettlementEvent^.LiquidationOwner));
+ SOUND.ClearActorOwnedMapObjects(Byte(SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
 end;
 {$F+}
 
@@ -426,11 +421,11 @@ procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
-SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
+SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);
-if (Selector = 21) and (SettlementEvent^.ScheduleGateValue = 1) then begin
+if (Selector = 21) and (SettlementEvents^[MAP.BuildingAuctionEventIndex].NameWordPair = 1) then begin
  ResolveAuctionWithComputerBid;
 end else begin
 TAuktionsform(Auction.Form).Timer1.Tag := 0;

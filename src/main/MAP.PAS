@@ -89,6 +89,7 @@ type
 const
   TimedEventCount = 41;
   BuildingAuctionEventIndex = 9;
+  ActorLiquidationEventIndex = 10;
 type
   TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;
