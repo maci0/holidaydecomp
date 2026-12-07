@@ -1195,19 +1195,19 @@ end;""",
             "function ComputeActorNetWorth(ActorIndex: Byte): LongInt;",
             r"""function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 var
-  Base, Delta: LongInt;
+  PropertyValue, CashMinusLoans: LongInt;
 begin
-  Base := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
-  Delta := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex);
-  if Delta > 0 then
+  PropertyValue := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
+  CashMinusLoans := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex);
+  if CashMinusLoans > 0 then
   begin
-    if (MaxLongInt - Delta - Base) < 0 then
+    if (MaxLongInt - CashMinusLoans - PropertyValue) < 0 then
       ComputeActorNetWorth := MaxLongInt
     else
-      ComputeActorNetWorth := Base + Delta;
+      ComputeActorNetWorth := PropertyValue + CashMinusLoans;
   end
   else
-    ComputeActorNetWorth := Base + Delta;
+    ComputeActorNetWorth := PropertyValue + CashMinusLoans;
 end;""",
             "native 1:0c6e: nonnegative list base plus signed191-minus057a delta, native positive-delta MaxLongInt overflow branch; Byte input LongInt return; verified057a entry viewed as Byte-to-LongInt callback over legacy procedure declaration; candidate172/native162, four extra stack bytes and pointer materialization; all172 candidate bytes checked: native26-byte prefix/127-byte suffix agree outside three direct far calls, initializer12 bytes and indirectcall3 bytes verified; NEselector/offset resolve actual057a provider; same result in actual-unit retention build; native used slots unchanged; far ret2",
         ),

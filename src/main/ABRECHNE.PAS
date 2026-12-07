@@ -609,19 +609,19 @@ end;
 { ADDRESS: MAIN 0x00010c6e }
 function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 var
-  Base, Delta: LongInt;
+  PropertyValue, CashMinusLoans: LongInt;
 begin
-  Base := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
-  Delta := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex);
-  if Delta > 0 then
+  PropertyValue := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
+  CashMinusLoans := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex);
+  if CashMinusLoans > 0 then
   begin
-    if (MaxLongInt - Delta - Base) < 0 then
+    if (MaxLongInt - CashMinusLoans - PropertyValue) < 0 then
       ComputeActorNetWorth := MaxLongInt
     else
-      ComputeActorNetWorth := Base + Delta;
+      ComputeActorNetWorth := PropertyValue + CashMinusLoans;
   end
   else
-    ComputeActorNetWorth := Base + Delta;
+    ComputeActorNetWorth := PropertyValue + CashMinusLoans;
 end;
 
 {$F-}
