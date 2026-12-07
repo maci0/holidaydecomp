@@ -643,40 +643,40 @@ end;
 
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionStateView absolute MAP.AuctionStateStorage;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 begin
 if PointInAuctionRegion(X,Y,6) then begin
- A.PressedRegion := 6;
- A.BlitSourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
- A.TransferBlitDC := TAuktionsform(A.Form).leiste.Canvas.Handle;
- WinProcs.BitBlt(A.TransferBlitDC, 0, 0, 16, 16, A.BlitSourceDC, 0, 0, SRCCOPY);
- TAuktionsform(A.Form).leiste.Refresh;
+ Auction.PressedRegion := 6;
+ Auction.BlitSourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+ Auction.TransferBlitDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
+ WinProcs.BitBlt(Auction.TransferBlitDC, 0, 0, 16, 16, Auction.BlitSourceDC, 0, 0, SRCCOPY);
+ TAuktionsform(Auction.Form).leiste.Refresh;
  ResolveAuctionWithComputerBid;
 end;
 if PointInAuctionRegion(X,Y,5) then begin
- A.PressedRegion := 5;
+ Auction.PressedRegion := 5;
  GetCursorPos(DragOrigin);
- DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;
- DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;
- TAuktionsform(A.Form).ClientHeight := 16;
- A.DoubleClickFlag := Byte(ssDouble in Shift);
+ DragOrigin.X := DragOrigin.X - TAuktionsform(Auction.Form).Left;
+ DragOrigin.Y := DragOrigin.Y - TAuktionsform(Auction.Form).Top;
+ TAuktionsform(Auction.Form).ClientHeight := 16;
+ Auction.DoubleClickFlag := Byte(ssDouble in Shift);
 end;
 end;
 
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionStateView absolute MAP.AuctionStateStorage;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 begin
-if (A.PressedRegion = 5) and (ssLeft in Shift) then begin
+if (Auction.PressedRegion = 5) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
- TAuktionsform(A.Form).Left := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.DisplayWidth) - TAuktionsform(A.Form).Width),
+ TAuktionsform(Auction.Form).Left := Integer(GFX.MinInt32(
+   LongInt(Integer(MAP.DisplayWidth) - TAuktionsform(Auction.Form).Width),
    GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
- TAuktionsform(A.Form).Top := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.DisplayHeight) - TAuktionsform(A.Form).Height),
+ TAuktionsform(Auction.Form).Top := Integer(GFX.MinInt32(
+   LongInt(Integer(MAP.DisplayHeight) - TAuktionsform(Auction.Form).Height),
    GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
 end;
@@ -684,21 +684,21 @@ end;
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A: TAuctionStateView absolute MAP.AuctionStateStorage;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-if (A.PressedRegion = 5) and (A.DoubleClickFlag = 0) then TAuktionsform(A.Form).ClientHeight := 316;
-if PointInAuctionRegion(X,Y,6) and (A.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
-A.TitleStripWorkBitmap := Graphics.TBitmap.Create;
-A.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
-A.TransferBlitDC := A.TitleStripWorkBitmap.Canvas.Handle;
-A.BackgroundCopyDC := TAuktionsform(A.Form).leiste.Canvas.Handle;
-WinProcs.BitBlt(A.BackgroundCopyDC, 0, 0, 340, 16, A.TransferBlitDC, 0, 0, SRCCOPY);
-A.TitleStripWorkBitmap.Free;
-GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.AuctionRegions[5].Right -
+if (Auction.PressedRegion = 5) and (Auction.DoubleClickFlag = 0) then TAuktionsform(Auction.Form).ClientHeight := 316;
+if PointInAuctionRegion(X,Y,6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
+Auction.TitleStripWorkBitmap := Graphics.TBitmap.Create;
+Auction.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
+Auction.TransferBlitDC := Auction.TitleStripWorkBitmap.Canvas.Handle;
+Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
+WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.TransferBlitDC, 0, 0, SRCCOPY);
+Auction.TitleStripWorkBitmap.Free;
+GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 0, Tables.AuctionRegions[5].Right -
   Tables.AuctionRegions[5].Left, 0, 1,
-  A.Texts^[10]);
-TAuktionsform(A.Form).leiste.Refresh;
-A.PressedRegion := 0;
+  Auction.Texts^[10]);
+TAuktionsform(Auction.Form).leiste.Refresh;
+Auction.PressedRegion := 0;
 end;
 
 { ADDRESS: MAIN 0x00051e23 }
