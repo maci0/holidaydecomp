@@ -387,7 +387,7 @@ var
   ActorStats: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   ComputeActorCompanyCharge := ActorStats^.ClassZeroValueTotals[ActorIndex] *
-    ActorStats^.Kinds[ActorIndex]
+    ActorStats^.AdvertisingLevels[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
@@ -1197,7 +1197,7 @@ begin
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),6),6),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DATEN.AccountingScoreInput)),
@@ -1510,7 +1510,7 @@ begin
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),16),16),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -1518,7 +1518,7 @@ begin
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),20),20),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DATEN.AccountingScoreInput)),

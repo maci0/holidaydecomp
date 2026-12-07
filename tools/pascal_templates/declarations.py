@@ -2362,7 +2362,7 @@ type
   TActorStates = array[0..1600] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
   TActorStatusTable = packed record
-    Kinds: array[1..8] of Byte;
+    AdvertisingLevels: array[1..8] of Byte;
     WeightedValueRatioAverages: array[1..8] of LongInt;
     ClassCapacityRatioScores, Ratings, UnresolvedActorValues: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;

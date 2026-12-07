@@ -357,7 +357,7 @@ begin
     begin
       UnresolvedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
-      Kinds[ActorIndex] := 7;
+      AdvertisingLevels[ActorIndex] := 7;
       ClassCapacityRatioScores[ActorIndex] := 50;
       WeightedValueRatioAverages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
@@ -365,7 +365,7 @@ begin
       { Inactive actor slots start with the bankruptcy event marked as issued. }
       BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
-    Kinds[1] := 0;
+    AdvertisingLevels[1] := 0;
   end;
 end;
 {$F+}

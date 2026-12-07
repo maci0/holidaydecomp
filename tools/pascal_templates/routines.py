@@ -986,7 +986,7 @@ var
   ActorStats: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   ComputeActorCompanyCharge := ActorStats^.ClassZeroValueTotals[ActorIndex] *
-    ActorStats^.Kinds[ActorIndex]
+    ActorStats^.AdvertisingLevels[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;""",
             "native 1:05d9: Byte argument, pointer ActorStatusPtr with byte at index-1 and LongInt at 3c+index*4, multiplied by LongInt DS64c6; complete 83-byte probe agrees outside four DS operands and two runtime calls; global deltas verified relative to ActorStatusPtr; far ret2",
@@ -1807,7 +1807,7 @@ begin
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),6),6),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
@@ -2120,7 +2120,7 @@ begin
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),16),16),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -2128,7 +2128,7 @@ begin
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
        NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
-       NormalizeScorePercent(LongInt(ActorStats^.Kinds[TileOwnerIdMap^[TileX,TileY]]),20),20),
+       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DataVal.AccountingScoreInput)),
@@ -20220,7 +20220,7 @@ begin
     begin
       UnresolvedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
-      Kinds[ActorIndex] := 7;
+      AdvertisingLevels[ActorIndex] := 7;
       ClassCapacityRatioScores[ActorIndex] := 50;
       WeightedValueRatioAverages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
@@ -20228,7 +20228,7 @@ begin
       { Inactive actor slots start with the bankruptcy event marked as issued. }
       BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
-    Kinds[1] := 0;
+    AdvertisingLevels[1] := 0;
   end;
 end;""",
             "candidate: allocate 136-byte actor state, initialize every packed array in native order, derive Boolean flags from code-typed existing actor count, near",
