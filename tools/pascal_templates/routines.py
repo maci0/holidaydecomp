@@ -30348,8 +30348,8 @@ begin
             end;
           7:
             case Delay of
-              10: MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[Owner] :=
-                GFX.MaxInt32(0, MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[Owner] - 50);
+              10: ActorStatusPtr^.Ratings[Owner] :=
+                GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
             end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -30364,8 +30364,8 @@ begin
               111, 112: case Delay of
                 55: ReplaceBuildingFootprintKind(Y, X, 112);
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
+                53: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
@@ -30382,8 +30382,8 @@ begin
                 51: SpawnOriginLinkedKind32To33Actors(Y, X);
                 50: SpawnOriginLinkedKind32To33Actors(Y, X);
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
-                43: MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
+                43: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -30398,8 +30398,8 @@ begin
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
+                23: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
                 20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -30438,8 +30438,8 @@ var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[Actor] :=
-    GFX.MaxInt32(0, MAP.PActorStatusTable(ActorStatusPtr)^.Ratings[Actor] - 50);
+  ActorStatusPtr^.Ratings[Actor] :=
+    GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
     0: MONITOR.QueueNewsMessage(27, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: MONITOR.QueueNewsMessage(32, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
