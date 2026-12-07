@@ -1828,7 +1828,7 @@ var
   CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
  Inc(CurrentTick);
- for Index := 0 to 40 do
+ for Index := 0 to MAP.TimedEventCount - 1 do
   if Events^[Index].ElapsedTicks = 0 then
   begin
    if (Events^[Index].FirstStartTick <= CurrentTick) and
@@ -1961,7 +1961,7 @@ begin
  {$I-}
  AssignFile(EventFile,FilePath);
  Reset(EventFile);
- for EventIndex:=0 to 40 do
+ for EventIndex:=0 to MAP.TimedEventCount - 1 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
   MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
@@ -2005,7 +2005,7 @@ begin
  GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
  AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
  Reset(EventFile);
- for EventIndex:=0 to 40 do
+ for EventIndex:=0 to MAP.TimedEventCount - 1 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
   MAP.PTimedEventRows(MAP.TimedEventTablePtr)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));

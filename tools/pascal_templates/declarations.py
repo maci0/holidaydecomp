@@ -2406,7 +2406,10 @@ type
           False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
           True: (NameWordPair, PackedPosition: LongInt));
   end;
-  TTimedEventRows = array[0..40] of TTimedEventRow;
+const
+  TimedEventCount = 41;
+type
+  TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;
   PLongIntValue = ^LongInt;
   TMapDataGrid = array[0..4, 0..4] of Word;
