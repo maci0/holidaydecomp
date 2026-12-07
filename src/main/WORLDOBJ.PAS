@@ -71,7 +71,7 @@ type
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
     Averages: array[1..8] of LongInt;
-    Smoothed, Ratings, D: array[1..8] of Byte;
+    Smoothed, Ratings, UnresolvedActorValues: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     BankruptcyEventIssued: array[1..8] of Boolean;
   end;
@@ -390,7 +390,7 @@ begin
   begin
     for ActorIndex := 1 to 8 do
     begin
-      D[ActorIndex] := 50;
+      UnresolvedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
       Smoothed[ActorIndex] := 50;

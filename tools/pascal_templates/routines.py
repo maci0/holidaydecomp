@@ -20472,7 +20472,7 @@ begin
   begin
     for ActorIndex := 1 to 8 do
     begin
-      D[ActorIndex] := 50;
+      UnresolvedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
       Smoothed[ActorIndex] := 50;
