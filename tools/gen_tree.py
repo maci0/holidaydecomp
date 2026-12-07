@@ -732,7 +732,6 @@ const
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
-  RenovationMode: TFinanceRenovationModeView absolute DataVal.PadData1200_00CA;
   RenovationCycles: TRenovationCycles absolute DataVal.Data3200;
 """,
     ("TGeldmenuform", "FormKeyDown"): '',
@@ -2702,8 +2701,8 @@ end;""",
           RestoreFinanceReleasedItem(18, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            RenovationMode.Current := RenovationCycles.Next[RenovationMode.Current];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
@@ -2713,8 +2712,8 @@ end;""",
           RestoreFinanceReleasedItem(19, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            RenovationMode.Current := RenovationCycles.Previous[RenovationMode.Current];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);

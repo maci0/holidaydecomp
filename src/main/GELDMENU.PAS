@@ -74,9 +74,7 @@ type
     Pad: array[0..85] of Byte;
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
-  TFinanceRenovationModeView = packed record
-    Pad: array[0..105] of Byte; Current: Byte; Tail: array[0..20] of Byte;
-  end;
+
 { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
   FinanceAccountArrayLow = $52;
@@ -362,7 +360,6 @@ const
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
-  RenovationMode: TFinanceRenovationModeView absolute DATEN.PadData1200_00CA;
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
 begin
   if Button = mbLeft then
@@ -410,8 +407,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem(18, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            RenovationMode.Current := RenovationCycles.Next[RenovationMode.Current];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -427,8 +424,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem(19, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            RenovationMode.Current := RenovationCycles.Previous[RenovationMode.Current];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -1171,13 +1168,12 @@ type
   PFinanceSummaryLabels = ^TFinanceSummaryLabels;
 const
   FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
-  ModeViewSize14 = 1 div Ord(SizeOf(TFinanceRenovationModeView) = 128);
+  RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
   AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = 168);
   RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = 126);
 var
   ItemIndex: ShortInt;
   Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
-  RenovationMode: TFinanceRenovationModeView absolute DATEN.PadData1200_00CA;
 begin
   case Window.ViewMode of
     0:
@@ -1186,7 +1182,7 @@ begin
               PFinanceItemTableView(@Window)^);
       DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-      DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
+      DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
       for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),

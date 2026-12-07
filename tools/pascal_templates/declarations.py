@@ -1567,9 +1567,7 @@ type
     Pad: array[0..85] of Byte;
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
-  TFinanceRenovationModeView = packed record
-    Pad: array[0..105] of Byte; Current: Byte; Tail: array[0..20] of Byte;
-  end;
+
 { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
   FinanceAccountArrayLow = $52;
