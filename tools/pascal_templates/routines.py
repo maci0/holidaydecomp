@@ -4916,14 +4916,14 @@ begin
           Selection := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, MAP.PBuildingNameRows(MAP.BuildingLongNamesPtr)^[Selection], Obj);
+  DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[Selection], Obj);
   DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
     MAP.BuildingPricesPtr)^[Selection]
     .BasePrice), Obj);
   DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     Selection].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  MAP.PBuildingCategoryNameRows(MAP.BuildingCategoryNamesPtr)^[GFX.PPlacementTileRuleTable(
+  MAP.BuildingCategoryNamesPtr^[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[Selection]
     .Category], Obj);
   DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
