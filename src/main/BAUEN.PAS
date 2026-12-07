@@ -306,24 +306,24 @@ end;
 { ADDRESS: MAIN 0x0015064b }
 function ClassifyBuildRouteTile(Y, X: Word): Byte;
 var
-  Code: Byte;
+  TileClass: Byte;
 begin
   if not IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
-    Code := 6
+    TileClass := 6
   else if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
-    Code := 3
+    TileClass := 3
   else if TerrainBaseKindMap^[X, Y] = 2 then
-    Code := 1
+    TileClass := 1
   else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
-    Code := 4
+    TileClass := 4
   else if (TerrainBaseKindMap^[X, Y] > 58) and (TerrainBaseKindMap^[X, Y] <= 94) and
     not (TerrainBaseKindMap^[X, Y] in DATEN.RestrictedLineTerrainKinds) then
-    Code := 2
+    TileClass := 2
   else if not (TerrainSlopeKindMap^[X, Y] in DATEN.BuildRouteSlopeKinds) then
-    Code := 5
+    TileClass := 5
   else
-    Code := 0;
-  ClassifyBuildRouteTile := Code;
+    TileClass := 0;
+  ClassifyBuildRouteTile := TileClass;
 end;
 {$F+}
 
