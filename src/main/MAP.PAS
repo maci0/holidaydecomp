@@ -907,21 +907,21 @@ var
 { ADDRESS: MAIN 0x001601f0 }
   function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
   var
-    i: Word;
+    QueueIndex: Word;
     Stopped: Byte;
   begin
-    i := 1;
+    QueueIndex := 1;
     Stopped := 0;
-    while (i <= RaisedCells^) and (Stopped = 0) do
+    while (QueueIndex <= RaisedCells^) and (Stopped = 0) do
     begin
-      if (PRaisedCellQueue(RaisedCells)^.Entries[i].CellX = CellX) and
-         (PRaisedCellQueue(RaisedCells)^.Entries[i].CellY = CellY) then
+      if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
+         (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
       begin
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
       end
       else
-        Inc(i);
+        Inc(QueueIndex);
     end;
     IsRaisedTerrainCellQueued := Stopped;
   end;
