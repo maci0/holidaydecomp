@@ -1897,6 +1897,7 @@ const
   PInfoBoxRowTextPairs = ^TInfoBoxRowTextPairs;
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
+  TInfoBoxCategoryTable = array[0..10] of string[25];
   TInfoBoxBuildingView = packed record
     Kind, Age, UnresolvedByte2: Byte;
     X, Y: Word;

@@ -9348,7 +9348,7 @@ type
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
-  TInfoBoxCategoryNameRows = array[0..10] of string[25];
+  TInfoBoxCategoryNameRows = TInfoBoxCategoryTable;
   PInfoBoxCategoryNameRows = ^TInfoBoxCategoryNameRows;
   TInfoBoxMapPoint = packed record TileX, TileY: Integer; end;
   PInfoBoxMapPoint = ^TInfoBoxMapPoint;
@@ -9477,7 +9477,7 @@ end;""",
             "procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);",
             r"""procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoHeaderNames = array[0..10] of string[25];
+  TInfoHeaderNames = TInfoBoxCategoryTable;
   PInfoHeaderNames = ^TInfoHeaderNames;
 begin
   if Group = 2 then
@@ -9558,7 +9558,7 @@ type
   PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
   TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;
   PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
-  TInfoBoxCategoryNames = array[0..10] of string[25];
+  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
   PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 const
   LayoutFieldWidth = 5;
