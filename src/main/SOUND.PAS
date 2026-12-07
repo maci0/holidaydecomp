@@ -264,16 +264,13 @@ end;
 
 { ADDRESS: MAIN 0x001403ca }
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
-type
-  PPlacementKindView = SCHLUSS.PPlacementNode;
-
 var
   TileX, TileY: Byte;
   Coord: TPlacementLowHighWordPair absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
-    with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
+    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
       for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
         .Width) + Coord.Lo - 1) do
