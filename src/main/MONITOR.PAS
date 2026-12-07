@@ -52,25 +52,9 @@ type
     1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
     rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
     in DATEN, AUKTION and SOUND. }
-  TMonitorWordPair = array[0..1] of Word;
-  TNewsTimestamp = packed record
-    case Byte of
-      0: (Words: TMonitorWordPair);
-      1: (Value: LongInt);
-  end;
-  TNewsQueueStorageEntry = packed record
-    Timestamp: TNewsTimestamp;
-    FirstNameIndex, SecondNameIndex: Integer;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode, MessageKind: Integer;
-    DateTextBytes: array[0..254] of Byte;
-    Pad113: Byte;
-    EventPosition, ReturnViewportOrigin: LongInt;
-  end;
-  TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
+  TNewsQueueStorage = TSharedNewsMessageQueue;
   PNewsQueueStorage = ^TNewsQueueStorage;
 const
-  NewsMessageStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsMessageQueue) = SizeOf(TNewsQueueStorage));
   NewsDisplayStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsDisplayQueue) = SizeOf(TNewsQueueStorage));
 type
   TTVDragStateView = packed record
@@ -1180,14 +1164,14 @@ begin
   Close(F);
   for I := 0 to 25 do
   begin
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Timestamp.Value := -1;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Stamp := -1;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
-    PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Kind := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;

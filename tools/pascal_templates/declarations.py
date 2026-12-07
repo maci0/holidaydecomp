@@ -1346,25 +1346,9 @@ type
     1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
     rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
     in DATEN, AUKTION and SOUND. }
-  TMonitorWordPair = array[0..1] of Word;
-  TNewsTimestamp = packed record
-    case Byte of
-      0: (Words: TMonitorWordPair);
-      1: (Value: LongInt);
-  end;
-  TNewsQueueStorageEntry = packed record
-    Timestamp: TNewsTimestamp;
-    FirstNameIndex, SecondNameIndex: Integer;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode, MessageKind: Integer;
-    DateTextBytes: array[0..254] of Byte;
-    Pad113: Byte;
-    EventPosition, ReturnViewportOrigin: LongInt;
-  end;
-  TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
+  TNewsQueueStorage = TSharedNewsMessageQueue;
   PNewsQueueStorage = ^TNewsQueueStorage;
 const
-  NewsMessageStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsMessageQueue) = SizeOf(TNewsQueueStorage));
   NewsDisplayStorageSizeCheck = 1 div Ord(SizeOf(TSharedNewsDisplayQueue) = SizeOf(TNewsQueueStorage));
 type
   TTVDragStateView = packed record

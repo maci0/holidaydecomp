@@ -13280,14 +13280,14 @@ begin
   Close(F);
   for I := 0 to 25 do
   begin
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Timestamp.Value := -1;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Stamp := -1;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmount := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
-    PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].Kind := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;
