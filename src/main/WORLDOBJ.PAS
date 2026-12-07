@@ -24,10 +24,10 @@ function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(TileX,TileY:Byte);
 procedure RemoveCellFromRegion(X, Y: Byte);
-function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 procedure QueryClassifiedNodeValues(TileY,TileX:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var
   CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
-function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
+function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
 function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
@@ -603,7 +603,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f169a }
-function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
   ClassZeroHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   ClassOneOrTwoHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
@@ -613,7 +613,7 @@ var
 begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLongIntValue(@XCoord)^, Point);
+  GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
@@ -727,7 +727,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f1995 }
-function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
+function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 type
   PPlacementView = SCHLUSS.PPlacementNode;
 var
@@ -737,16 +737,16 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.StructureTileKindMap^[XCoord, YCoord] = 31 then
+  if MAP.StructureTileKindMap^[TileX, TileY] = 31 then
   begin
     Found := False;
     Current := Head;
     while (Current <> nil) and not Found do
     begin
       with Current^ do
-        if (CellX <= XCoord) and (CellY <= YCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > XCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > YCoord) then
+        if (CellX <= TileX) and (CellY <= TileY) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > TileX) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > TileY) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;

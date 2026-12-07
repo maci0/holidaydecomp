@@ -20487,8 +20487,8 @@ end;""",
             "hand-written: the 22-byte near forwarder (11 instructions, push bp frame, ret 6, round-770 decode): three Byte parameters sit at [bp+4], [bp+6] and [bp+8] with the first declared highest, each loaded with mov al and pushed in that order, then one NEAR call to 15:0x124e, its only caller in the image, and the near epilogue pops six, near",
         ),
         (
-            "function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;",
-            r"""function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
+            "function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;",
+            r"""function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
   ClassZeroHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   ClassOneOrTwoHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
@@ -20498,7 +20498,7 @@ var
 begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLongIntValue(@XCoord)^, Point);
+  GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
   case DataVal.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
@@ -20615,8 +20615,8 @@ end;""",
             "candidate: normalize the tile origin, select the native 44/27-byte list, return signed totals and byte state through verified far-reference outputs; preserve untouched outputs when absent",
         ),
         (
-            "function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;",
-            r"""function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
+            "function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;",
+            r"""function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 type
   PPlacementView = SCHLUSS.PPlacementNode;
 var
@@ -20626,16 +20626,16 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.StructureTileKindMap^[XCoord, YCoord] = 31 then
+  if MAP.StructureTileKindMap^[TileX, TileY] = 31 then
   begin
     Found := False;
     Current := Head;
     while (Current <> nil) and not Found do
     begin
       with Current^ do
-        if (CellX <= XCoord) and (CellY <= YCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > XCoord) and
-           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > YCoord) then
+        if (CellX <= TileX) and (CellY <= TileY) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > TileX) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > TileY) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
