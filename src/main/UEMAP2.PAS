@@ -1790,20 +1790,13 @@ end;
 
 { ADDRESS: MAIN 0x00173eee }
 procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);
-type
-  { shortcut: prefix through the referenced caption; expand after bank extent verification. }
-  TOverviewCloseCaptionView = packed record
-    Pad00: array[0..3327] of Byte;
-    Text: string[255];
-  end;
-  POverviewCloseCaptionView = ^TOverviewCloseCaptionView;
 begin
   GFX.DrawBitmapText(Window.MenuImage, 9,
     Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
-    0, 1, POverviewCloseCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Text);
+    0, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13]);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }

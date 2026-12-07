@@ -9294,9 +9294,6 @@ end;""",
         (
             "procedure ShowCredits(var Window);",
             r"""procedure ShowCredits(var Window);
-type
-  PCreditCaptionView = ^TCreditCaptionView;
-  TCreditCaptionView = packed record Pad0: array[0..3327] of Byte; Caption: String; end;
 const
   CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = 952);
 
@@ -9314,7 +9311,7 @@ begin
   Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, 248, 452, 144, 22);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13], 9, 248, 452, 144, 22);
   DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   Credit.Image.Height := 480;
@@ -36389,20 +36386,13 @@ end;""",
         (
             "procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);",
             r"""procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);
-type
-  { shortcut: prefix through the referenced caption; expand after bank extent verification. }
-  TOverviewCloseCaptionView = packed record
-    Pad00: array[0..3327] of Byte;
-    Text: string[255];
-  end;
-  POverviewCloseCaptionView = ^TOverviewCloseCaptionView;
 begin
   GFX.DrawBitmapText(Window.MenuImage, 9,
     Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
-    0, 1, POverviewCloseCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Text);
+    0, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13]);
 end;""",
             r"""native 23:3eee: font9 caption from pointer at SharedTextPointerStorage[0] plusd00, cell21 geometry in row176; signed word arithmetic and typed var receiver, complete145-byte extent; prefix view only, full bank extent unverified""",
         ),
