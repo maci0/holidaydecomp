@@ -110,10 +110,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure InitializeCommonTextResources;")
         self.assertIn("GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", body)
         self.assertIn("GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));", body)
-        self.assertIn("TCommonCaptionTable = DATEN.TCommonMenuCaptions;", body)
-        self.assertIn("PCommonCaptionTable = DATEN.PCommonMenuCaptions;", body)
+        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[2])
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
-        self.assertIn("PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];", body)
+        self.assertIn("DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];", body)
         self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :="))
         self.assertNotIn("Move(", body)
 

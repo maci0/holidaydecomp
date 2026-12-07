@@ -6748,8 +6748,6 @@ end;""",
 type
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
-  TCommonCaptionTable = DATEN.TCommonMenuCaptions;
-  PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 var
   TextFile: Text;
   CaptionIndex: ShortInt;
@@ -6767,7 +6765,7 @@ begin
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(TextFile);
-    ReadLn(TextFile, PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
+    ReadLn(TextFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
   ReadLn(TextFile);
   for HintIndex := 0 to 34 do
@@ -6783,8 +6781,6 @@ end;
 type
   TCurrentCaption = string;
   PCurrentCaption = ^TCurrentCaption;
-  TCommonCaptionTable = DATEN.TCommonMenuCaptions;
-  PCommonCaptionTable = DATEN.PCommonMenuCaptions;
   TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
@@ -6793,7 +6789,7 @@ begin
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
-    PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
 end;""",
             "shape only: 30 instructions, 6 call(s), absolute address means it is not expressible",
         ),
