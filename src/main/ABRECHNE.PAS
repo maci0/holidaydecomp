@@ -2030,7 +2030,7 @@ type
   end;
   TInfoBoxViewportView=packed record
     Pad0:array[0..481]of Byte;
-    X,Y:Integer;
+    TileX,TileY:Integer;
     Active:Byte;
   end;
   PInfoBoxViewportView=^TInfoBoxViewportView;
@@ -2047,12 +2047,12 @@ begin
     if Current.Value^.SignedTicksRemaining<=0 then
     begin
       if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active<>0) and
-        (Current.Value^.CellX<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
-        (Current.Value^.CellY<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
+        (Current.Value^.CellX<=PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
+        (Current.Value^.CellY<=PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) and
         (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.CellX
-  >PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
+  >PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
         (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.CellY
-  >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
+  >PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       WORLDOBJ.CompleteTimedPlacement(Current.Value);
     end;
