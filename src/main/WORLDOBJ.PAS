@@ -1105,13 +1105,9 @@ type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  PNode=SCHLUSS.PPlacementNode;PByte=^Byte;
- TKindA=packed record Pad:array[0..13]of Byte;Values:UIBASE.TByteSet;end;
- TKindB=packed record Pad:array[0..23]of Byte;Values:UIBASE.TByteSet;end;
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
- SetA:TKindA absolute DATEN.AdjacentTerrainKindSetStorage;
- SetB:TKindB absolute DATEN.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
 procedure ClearDemolitionSegmentTile(C,R:Word);
@@ -1128,14 +1124,14 @@ begin
  else
  begin
   Kind:=MAP.StructureTileKindMap^[Pos.X,Pos.Y];
-  if not(Kind in SetA.Values) then
+  if not(Kind in DATEN.TerrainDisplayStructureKinds) then
   begin
    if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
    begin if Actor=1 then GFX.ShowStatusMessage(23);end
    else
     if Kind<>31 then
     begin
-     if Kind in SetB.Values then
+     if Kind in DATEN.BasePriceCappedBuildingKinds then
      begin if Actor=1 then GFX.ShowStatusMessage(29);end
      else
      begin
