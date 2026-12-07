@@ -576,17 +576,17 @@ end;
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A:TAuctionStateView absolute MAP.AuctionStateStorage;
-  N, Unused: LongInt;
+Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
+  BidderIndex, Unused: LongInt;
 begin
-  if A.Active then begin
-    Inc(A.Ticks);
-    if A.Phase <> 255 then
-      if A.Ticks > A.Limit + 10 then begin
+  if Auction.Active then begin
+    Inc(Auction.Ticks);
+    if Auction.Phase <> 255 then
+      if Auction.Ticks > Auction.Limit + 10 then begin
         if Random(20) = 1 then begin
-          Inc(A.Phase);
-          A.TickStamp := GetTickCount;
-          case A.Phase of
+          Inc(Auction.Phase);
+          Auction.TickStamp := GetTickCount;
+          case Auction.Phase of
             1:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -609,35 +609,35 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (28);
           end;
-          A.StageSpriteAnimating := True;
-          DrawAuctionBidPanel(A.Bidder);
-          A.Limit := 0;
-          A.Ticks := 0;
-          if A.Phase = 3 then begin
-            A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
-            A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-            BitBlt(A.TransferBlitDC,
+          Auction.StageSpriteAnimating := True;
+          DrawAuctionBidPanel(Auction.Bidder);
+          Auction.Limit := 0;
+          Auction.Ticks := 0;
+          if Auction.Phase = 3 then begin
+            Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
+            Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
+            BitBlt(Auction.TransferBlitDC,
               Tables.AuctionRegions[2].Left,
               Tables.AuctionRegions[2].Top,
-              340, 65, A.PanelBitmapDC, 0, 0, SRCCOPY);
-            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, 128, 1, 1,
-              DATEN.TileOwnerDisplayNames[A.Bidder]
-              + ' ' + A.Texts^[9]);
-            TAuktionsform(A.Form).Timer1.Enabled := True;
+              340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
+            GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 10, 128, 1, 1,
+              DATEN.TileOwnerDisplayNames[Auction.Bidder]
+              + ' ' + Auction.Texts^[9]);
+            TAuktionsform(Auction.Form).Timer1.Enabled := True;
           end;
         end;
         if Random(15) = 1 then
-          if not A.StageSpriteAnimating then A.SideSpriteAnimating := True;
+          if not Auction.StageSpriteAnimating then Auction.SideSpriteAnimating := True;
       end;
-    if not TAuktionsform(A.Form).Timer1.Enabled then begin
-      N := Random(7) + 2;
-      if LongInt(A.Bidder) <> N then
-        if A.PressedRegion = 0 then
+    if not TAuktionsform(Auction.Form).Timer1.Enabled then begin
+      BidderIndex := Random(7) + 2;
+      if LongInt(Auction.Bidder) <> BidderIndex then
+        if Auction.PressedRegion = 0 then
           if Random(30) = 1 then
-            if A.Amounts[Integer(N)] > A.Amounts[0] then
-              RaiseAuctionBid(Integer(N));
+            if Auction.Amounts[Integer(BidderIndex)] > Auction.Amounts[0] then
+              RaiseAuctionBid(Integer(BidderIndex));
     end;
-    if TAuktionsform(A.Form).AuktionsImage.Visible = True then DrawAuctionAnimationFrame;
+    if TAuktionsform(Auction.Form).AuktionsImage.Visible = True then DrawAuctionAnimationFrame;
   end;
 end;
 
