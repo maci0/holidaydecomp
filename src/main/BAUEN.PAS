@@ -138,7 +138,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150221 }
-function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
+function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
 type
   PLongIntValue = ^LongInt;
 var
@@ -150,7 +150,7 @@ function ComputeRandomizedBidBudget: LongInt;
 var
   AvailableFunds: LongInt;
 begin
-  AvailableFunds := GetActorBalance(Player) - WORLDOBJ.GetActorLoanBalance(Player) +
+  AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) +
     MAP.FinanceTerms.LoanLimit;
   if Budget > AvailableFunds then
     ComputeRandomizedBidBudget := 0
@@ -160,16 +160,16 @@ begin
 end;
 
 begin
-  if (Player >= 2) and (Player <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+  if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
-    if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
+    if PConstructionGuard(ActorStatusPtr)^[ActorIndex] <> 0 then
       BidLimit := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) then
       begin
         if TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
-          AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player then
+          AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex then
           BidLimit := 0
         else
           BidLimit := ComputeRandomizedBidBudget;
@@ -179,7 +179,7 @@ begin
     end
     else if MAP.AuctionDecisions.SelectorBits <> 22 then
     begin
-      if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
+      if PActorByteTable(AIInitialRouteFlags)^[ActorIndex] <> 0 then
         BidLimit := 0
       else
         BidLimit := ComputeRandomizedBidBudget;
@@ -187,13 +187,13 @@ begin
     else
       BidLimit := ComputeRandomizedBidBudget;
   end
-  else if Player = 1 then
+  else if ActorIndex = 1 then
   begin
     BidLimit := GetActorBalance(1);
     if (MAP.AuctionDecisions.SelectorBits = 21) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) and
       (TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
-        AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player) then
+        AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
       BidLimit := 0;
   end
   else
