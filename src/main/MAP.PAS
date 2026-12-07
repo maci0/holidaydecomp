@@ -181,7 +181,7 @@ type
     AdvertisingCaptionsPtr, RenovationCaptionsPtr: Pointer;
     InfoBoxLatched, UnresolvedTail: Byte;
   end;
-  TEventClockWordPair = array[0..1] of Word;
+
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 function LevelVertexToHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
@@ -633,7 +633,6 @@ var
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: LongInt;
-  EventClockWords: TEventClockWordPair absolute EventClockStorage;
   AuctionStateStorage: array[0..125] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;

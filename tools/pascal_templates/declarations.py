@@ -2505,7 +2505,7 @@ type
     AdvertisingCaptionsPtr, RenovationCaptionsPtr: Pointer;
     InfoBoxLatched, UnresolvedTail: Byte;
   end;
-  TEventClockWordPair = array[0..1] of Word;""",
+""",
     23: r"""type
   TOverviewScrollTimerTag = packed record
     Pad: array[0..11] of Byte;
@@ -3318,7 +3318,6 @@ var
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: LongInt;
-  EventClockWords: TEventClockWordPair absolute EventClockStorage;
   AuctionStateStorage: array[0..125] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
