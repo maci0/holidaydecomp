@@ -1107,7 +1107,6 @@ type
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
 
-  PAccountingFootprintViews=GFX.PFootprintViews;
   { The address-of dereference preserves the native pointer argument code. }
   PAccountingViewportByte=^Byte;
   TAccountingTimedEvents=array[0..18]of MAP.TTimedEventRow;PAccountingTimedEvents=^TAccountingTimedEvents;
@@ -1117,6 +1116,7 @@ var
   Financial:TAccountingFinancial absolute EconomyModelStorage;
   ActorStats:PAccountingPlayerStats absolute ActorStatusPtr;
   BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
+  Footprints:GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
   RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
@@ -1358,19 +1358,17 @@ begin
           G.TileRating:=(AllocatedQuantity*100) div BuildingRules^[Kind].Capacity;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to Footprints^[Kind].Width+TileX-1 do
+            for G.K:=TileY to Footprints^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
-            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,Footprints^[Kind].Width+TileX-1,
+              Footprints^[Kind].Height+TileY-1,
             @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
-            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,Footprints^[Kind].Width+TileX-1,
+                Footprints^[Kind].Height+TileY-1);
           end;
         end;
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -1737,19 +1735,17 @@ begin
           G.TileRating:=CapacityPercent;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to Footprints^[Kind].Width+TileX-1 do
+            for G.K:=TileY to Footprints^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
-            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,Footprints^[Kind].Width+TileX-1,
+              Footprints^[Kind].Height+TileY-1,
             @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
-            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,Footprints^[Kind].Width+TileX-1,
+                Footprints^[Kind].Height+TileY-1);
           end;
         end;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
