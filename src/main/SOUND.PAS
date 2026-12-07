@@ -416,26 +416,26 @@ end;
 { ADDRESS: MAIN 0x001409ea }
 procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
-  J, I, K: Integer;
+  TileY, TileX, ActorIndex: Integer;
   SavedFlag: Byte;
-  Coord: Pointer absolute I;
+  Coord: Pointer absolute TileX;
 begin
   SavedFlag := DATEN.GameFeatureFlags[1];
   DATEN.GameFeatureFlags[1] := 0;
-  for I := 0 to 250 do
-    for J := 0 to 250 do
-      if (not (StructureTileKindMap^[I, J] in DATEN.TerrainLikeStructureKinds) or
-        ((TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58))) and
-        (TileOwnerIdMap^[I, J] = Actor) then
+  for TileX := 0 to 250 do
+    for TileY := 0 to 250 do
+      if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
+        ((TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58))) and
+        (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
-        if (PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255) then
-          for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
+        if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
+          for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+            if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
-              ANIM.RemoveActorSlot(K);
-              PrimaryActorTileStateMap^[I, J] := 255;
-              SecondaryActorTileStateMap^[I, J] := 255;
+              ANIM.RemoveActorSlot(ActorIndex);
+              PrimaryActorTileStateMap^[TileX, TileY] := 255;
+              SecondaryActorTileStateMap^[TileX, TileY] := 255;
             end;
       end;
   DATEN.GameFeatureFlags[1] := SavedFlag;
@@ -444,31 +444,31 @@ end;
 { ADDRESS: MAIN 0x00140b49 }
 procedure ApplyLowTerrainDamage;
 var
-  J, I, K: Integer;
-  Coord: Pointer absolute I;
+  TileY, TileX, ActorIndex: Integer;
+  Coord: Pointer absolute TileX;
   CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   CompensationAmount := 0;
-  for I := 0 to 250 do
-    for J := 0 to 250 do
-      if not (StructureTileKindMap^[I, J] in DATEN.TerrainLikeStructureKinds) then
+  for TileX := 0 to 250 do
+    for TileY := 0 to 250 do
+      if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
       begin
-        if GFX.GetMinCellHeight(I, J) <= 1 then
+        if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
         begin
-          if TileOwnerIdMap^[I, J] = 1 then
+          if TileOwnerIdMap^[TileX, TileY] = 1 then
             CompensationAmount := CompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
-              ^[StructureTileKindMap^[I, J]].BasePrice div 2;
+              ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
-        if (GFX.GetMinCellHeight(I, J) <= 1) and
-          ((PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255)) then
-          for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
+        if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
+          ((PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255)) then
+          for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+            if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
-              ANIM.RemoveActorSlot(K);
-              PrimaryActorTileStateMap^[I, J] := 255;
-              SecondaryActorTileStateMap^[I, J] := 255;
+              ANIM.RemoveActorSlot(ActorIndex);
+              PrimaryActorTileStateMap^[TileX, TileY] := 255;
+              SecondaryActorTileStateMap^[TileX, TileY] := 255;
             end;
       end;
 end;
