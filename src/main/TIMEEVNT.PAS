@@ -261,7 +261,7 @@ const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
-  BlockRead(StateFile, MAP.EventClockStorage, 4);
+  BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
   BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
@@ -272,7 +272,7 @@ const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
-  BlockWrite(StateFile, MAP.EventClockStorage, 4);
+  BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
