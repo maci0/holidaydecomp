@@ -989,15 +989,15 @@ function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 type
   PActorByteTableSlot = ^PActorByteTable;
 var
-  Found, Empty: Boolean;
+  PositionFound, QueueEmpty: Boolean;
   Attempts: LongInt;
   Coord: TBuildCoordinate;
   Direction, TileClass: Byte;
 begin
-  Found := False;
-  Empty := False;
+  PositionFound := False;
+  QueueEmpty := False;
   Attempts := 1;
-  while (Attempts <= 10) and not Found and not Empty do
+  while (Attempts <= 10) and not PositionFound and not QueueEmpty do
   begin
     if SelectQueuedBuildCandidate(Actor) then
     begin
@@ -1009,11 +1009,11 @@ begin
       begin
         TileClass := ClassifyBuildRouteTile(Coord.Y, Coord.X);
         if TileClass = 0 then
-          Found := True
+          PositionFound := True
         else if TileClass <> 5 then
           Inc(Attempts)
         else if MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor) <> 0 then
-          Found := True
+          PositionFound := True
         else
           Inc(Attempts);
       end
@@ -1021,9 +1021,9 @@ begin
         Inc(Attempts);
     end
     else
-      Empty := True;
+      QueueEmpty := True;
   end;
-  TryPrepareQueuedBuildPosition := Found;
+  TryPrepareQueuedBuildPosition := PositionFound;
 end;
 {$F+}
 
