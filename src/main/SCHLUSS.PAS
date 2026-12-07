@@ -845,12 +845,12 @@ end;
 { ADDRESS: MAIN 0x000d1b3e }
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 type
-  PItem = ^TItem;
-  TItem = packed record
+  PSecondRegionChild = ^TSecondRegionChild;
+  TSecondRegionChild = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
     Condition: Byte;
-    Next: PItem;
+    Next: PSecondRegionChild;
     AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
     BuildingPrice: LongInt;
@@ -861,12 +861,12 @@ type
     Values: array[0..8] of Byte;
   end;
 var
-  Head: PItem absolute MAP.SecondRegionChildHeadOffset;
+  Head: PSecondRegionChild absolute MAP.SecondRegionChildHeadOffset;
   Flags: TFlags absolute MAP.EconomyModelStorage;
-  Node: PItem;
+  Node: PSecondRegionChild;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TItem));
+  GetMem(Node, SizeOf(TSecondRegionChild));
   with Node^ do
   begin
     Kind := StructureKind;
