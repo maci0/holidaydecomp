@@ -2452,12 +2452,12 @@ type
     CellX: Byte;
     CellY: Byte;
   end;
-  TBackgroundLoadProgressView = packed record
+  TBackgroundStartupModeView = packed record
     Pad: array[0..399] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
-  PBackgroundLoadProgressView = ^TBackgroundLoadProgressView;
+  PBackgroundStartupModeView = ^TBackgroundStartupModeView;
   TCompassOpaqueItem = packed record
     Pad: array[0..279] of Byte;
   end;

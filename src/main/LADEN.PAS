@@ -247,8 +247,8 @@ begin
   DATEN.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
-  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadMapFlag := 1;
-  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
+  MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
+  MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);

@@ -123,12 +123,12 @@ type
     CellX: Byte;
     CellY: Byte;
   end;
-  TBackgroundLoadProgressView = packed record
+  TBackgroundStartupModeView = packed record
     Pad: array[0..399] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
-  PBackgroundLoadProgressView = ^TBackgroundLoadProgressView;
+  PBackgroundStartupModeView = ^TBackgroundStartupModeView;
   TCompassOpaqueItem = packed record
     Pad: array[0..279] of Byte;
   end;
@@ -3050,7 +3050,7 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
-  if (PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadMapFlag <> 0) or (PBackgroundLoadProgressView(
+  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or (PBackgroundStartupModeView(
     BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
     WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
