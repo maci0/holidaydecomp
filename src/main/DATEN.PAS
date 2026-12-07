@@ -1897,7 +1897,7 @@ begin
       6:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
    0 , Position.Value , False);
-       SOUND.DispatchBuildingChoiceForActor(Events^[Index].Sound , 0);
+       SOUND.DispatchBuildingChoiceForActor(Events^[Index].BuildingKind , 0);
       end;
      end;
     end;

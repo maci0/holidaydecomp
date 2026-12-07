@@ -2397,7 +2397,7 @@ type
       False: (Values: array[0..12] of LongInt);
       True: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
         Data: LongInt; StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
-        Sound: Byte; Pad25: array[0..2] of Byte; Kind, Unknown2A: Word;
+        BuildingKind: Byte; Pad25: array[0..2] of Byte; Kind, Unknown2A: Word;
         case Boolean of
           False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
           True: (FirstNamePair, PackedPosition: LongInt));
