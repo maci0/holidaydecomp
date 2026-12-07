@@ -1095,7 +1095,7 @@ type
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  PNode=SCHLUSS.PPlacementNode;PByte=^Byte;
 var
- Kind,TileX,TileY:Byte;Cost:LongInt;At:TPoint;ScanY,ScanX:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
+ Kind,TileX,TileY:Byte;Cost:LongInt;Origin:TPoint;ScanY,ScanX:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute ScanX;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
@@ -1137,28 +1137,28 @@ begin
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
 
-       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Pos.X)^,PNativeCoord(@At)^);
-       if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(At),Cost);
-       ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
-         ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
-       RemoveTileRegionContributions(Byte(At.X),Byte(At.Y),Kind);
-       for TileX:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
-        for TileY:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
+       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Pos.X)^,PNativeCoord(@Origin)^);
+       if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin),Cost);
+       ClearStoredNodeAuxiliaryTiles(Origin.Y,Origin.X);RemoveLinkedActorsForSelectedKinds(Origin.Y,Origin.X)
+         ;ANIM.ClearTileActorsAndSpawnKind37(Origin.Y,Origin.X);
+       RemoveTileRegionContributions(Byte(Origin.X),Byte(Origin.Y),Kind);
+       for TileX:=Byte(Origin.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+Origin.X-1) do
+        for TileY:=Byte(Origin.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Origin.Y-1) do
         begin
          MAP.StructureTileKindMap^[TileX,TileY]:=255;MAP.TileVisualVariantMap^[TileX,TileY]:=0;
          MAP.RefreshTerrainTile(TileX,TileY)
            ;MAP.TileOwnerIdMap^[TileX,TileY]:=0;MAP.TileRatingMap^[TileX,TileY]:=0;
         end;
-       DARSTELL.RedrawMapRect(At.X,At.Y,
+       DARSTELL.RedrawMapRect(Origin.X,Origin.Y,
          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-       UEMAP2.RefreshOverviewPlacementArea(At.X,
-       At.Y,
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1,
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1,
+       UEMAP2.RefreshOverviewPlacementArea(Origin.X,
+       Origin.Y,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+Origin.X-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Origin.Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
-       ANIM.ClearInitialObjectKinds(At.Y,At.X);
+       ANIM.ClearInitialObjectKinds(Origin.Y,Origin.X);
       end;
      end;
     end
