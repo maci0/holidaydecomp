@@ -31098,7 +31098,9 @@ end;""",
 type
   TWaveMixInfoBuffer = packed record
     Size: Word;
-    Data: array[0..17] of Byte;
+    VersionMajor, VersionMinor: Byte;
+    Date: array[0..11] of Char;
+    Formats: LongInt;
   end;
   TWaveMixConfigBuffer = packed record
     Size: Word;
