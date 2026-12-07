@@ -24229,21 +24229,21 @@ begin
       end;
       2: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SourceY;
+        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
         PSignedActorSlots(Slots)^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
+        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
       3: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
@@ -24257,20 +24257,20 @@ begin
       end;
       4: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[MAP.PActorStates(
-          Slots)^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
+        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
