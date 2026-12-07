@@ -226,7 +226,7 @@ function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
-function GetCoarseMapValue(Row, Column: Integer): Byte;
+function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
@@ -979,10 +979,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006180d }
-function GetCoarseMapValue(Row, Column: Integer): Byte;
+function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 begin
-  if (Row >= 0) and (Row <= 250) and (Column >= 0) and (Column <= 250) then
-    GetCoarseMapValue := CoarseMapValues^[Row div 2, Column div 2]
+  if (TileX >= 0) and (TileX <= 250) and (TileY >= 0) and (TileY <= 250) then
+    GetCoarseMapValue := CoarseMapValues^[TileX div 2, TileY div 2]
   else
     GetCoarseMapValue := 0;
 end;

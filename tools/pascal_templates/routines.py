@@ -8319,11 +8319,11 @@ end;""",
             "hand-written: the perimeter probe walker (263 bytes, far retf 8, enter 0xe) - byte_match agrees on all 93 instructions, F1 = 1.00; the four parameters are Integer because every bound test is signed (jl/jg), the result is Word because the failure arm stores $FFFF, and T/U/V/I take bp-4/bp-6/bp-8/bp-0xa with Flag a Byte at bp-0xb, a 1-byte spare at bp-0xc and the for-bound temp at bp-0xe; the bound is written straight into that temp from the `for` bound expression (A2 + I, then A3 + I - 1) rather than through a source variable - declaring X2 as a local made DCC copy it into a second slot at bp-0x10 and cost enter 0x10 instead of 0xe, which is the same temp-placement question parked for 0B76; `Inc(I)` not `I := I + 1`, which DCC expands to load/inc/store and the original does not; the outer loop is `while (Flag = 0) and (I < 5)` whose back-edge jumps to the Flag test, each inner loop is a `for` whose pre-check skips to the next statement, and IsRegionTileEligible is a near Boolean function the original tests with call/or al,al/je; hand-written this round",
         ),
         (
-            "function GetCoarseMapValue(Row, Column: Integer): Byte;",
-            r"""function GetCoarseMapValue(Row, Column: Integer): Byte;
+            "function GetCoarseMapValue(TileX, TileY: Integer): Byte;",
+            r"""function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 begin
-  if (Row >= 0) and (Row <= 250) and (Column >= 0) and (Column <= 250) then
-    GetCoarseMapValue := CoarseMapValues^[Row div 2, Column div 2]
+  if (TileX >= 0) and (TileX <= 250) and (TileY >= 0) and (TileY <= 250) then
+    GetCoarseMapValue := CoarseMapValues^[TileX div 2, TileY div 2]
   else
     GetCoarseMapValue := 0;
 end;""",
