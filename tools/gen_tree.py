@@ -5468,10 +5468,7 @@ type
   TUnsignedFootprintRow = GFX.TFootprintView;
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
-  TActorRatingView = packed record
-    Pad0: array[0..46] of Byte;
-    Ratings: array[0..8] of Byte;
-  end;
+  TActorRatingView = MAP.TActorStatusTable;
   PActorRatingView = ^TActorRatingView;
 """
     if name == "INFOBOXU":
