@@ -20337,41 +20337,41 @@ begin
  if RegionId<>0 then
  begin
   Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX,TileY)));
-  case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
+     Region^.Kind12AndFootprintCount+LongInt(GFX.PFootprintViews(
        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
+   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(
      MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
-  case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
+  case DataVal.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.AddFirstRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
-      .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+      .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
-      .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+      .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.AddSecondRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Total+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
     SCHLUSS.AddSecondRegionChild(TileX,TileY,Kind);
     with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
   end;
-  case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    9:begin
     Inc(Region^.ClassNineOrTenTileCount);
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(ClassNineOrTenRegionCount);
@@ -20398,41 +20398,41 @@ begin
  if RegionId<>0 then
  begin
   Region:=SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX,TileY)));
-  case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
+     Region^.Kind12AndFootprintCount-LongInt(GFX.PFootprintViews(
        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
+   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(
      MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
-  case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
+  case DataVal.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
     SCHLUSS.RemoveFirstRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Groups[-1].Total:=Board0.Groups[-1]
-      .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+      .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Total:=First.Groups[-1]
-      .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+      .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    1:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Total-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
    2:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(TileX,TileY);
     with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
    end;
   end;
-  case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    9:begin
     Dec(Region^.ClassNineOrTenTileCount);
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(ClassNineOrTenRegionCount);

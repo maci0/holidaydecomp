@@ -5422,11 +5422,6 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TTileFootprintContributionTable = GFX.TAllocatedFootprintTable;
-  PTileFootprintContributionTable = ^TTileFootprintContributionTable;
-  TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
-  TTileStatisticsRuleTable = GFX.TAllocatedPlacementRuleTable;
-  PTileStatisticsRuleTable = ^TTileStatisticsRuleTable;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     State: PGlobalStatisticsView;
