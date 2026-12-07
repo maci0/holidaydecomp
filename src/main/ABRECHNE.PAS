@@ -1080,8 +1080,8 @@ type
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     FirstChildReferences:PAccountingRefA;SecondChildReferences:PAccountingRefB;Next:PRegionAccountingState;
   end;
-  TAccountingRefA=packed record Data:PAccountingNodeA;Next:PAccountingRefA;end;
-  TAccountingRefB=packed record Data:PAccountingNodeB;Next:PAccountingRefB;end;
+  TAccountingRefA=packed record Child:PAccountingNodeA;Next:PAccountingRefA;end;
+  TAccountingRefB=packed record Child:PAccountingNodeB;Next:PAccountingRefB;end;
   TAccountingPhaseStorageView=packed record
     Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
     Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
@@ -1176,7 +1176,7 @@ begin
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
-            with G.FirstChildReferenceCursor^.Data^ do
+            with G.FirstChildReferenceCursor^.Child^ do
               Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]:=Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]
                 +PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
@@ -1231,7 +1231,7 @@ begin
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
-            with G.FirstChildReferenceCursor^.Data^ do
+            with G.FirstChildReferenceCursor^.Child^ do
             begin
               G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -1263,7 +1263,7 @@ begin
         G.FirstChildReferenceCursor:=FirstChildReferences;
         while G.FirstChildReferenceCursor<>nil do
         begin
-          with G.FirstChildReferenceCursor^.Data^ do
+          with G.FirstChildReferenceCursor^.Child^ do
             G.CurrentState^.RequestedTotal:=G.CurrentState^.RequestedTotal+RequestedQuantity;
           G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
         end;
@@ -1289,7 +1289,7 @@ begin
           G.Remainder:=0;
           while G.FirstChildReferenceCursor<>nil do
           begin
-            with G.FirstChildReferenceCursor^.Data^ do
+            with G.FirstChildReferenceCursor^.Child^ do
               if AllowedTotal<RequestedTotal then
               begin
                 if RequestedTotal>0 then
@@ -1406,7 +1406,7 @@ begin
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
-            with G.FirstChildReferenceCursor^.Data^ do
+            with G.FirstChildReferenceCursor^.Child^ do
             begin
               G.ValueBandIndex:=QuantizeBaseValueBand(Fee);
               G.CurrentState^.Boards[1].Full.Bands[G.ValueBandIndex]:=
@@ -1516,7 +1516,7 @@ begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
-            with G.SecondChildReferenceCursor^.Data^ do
+            with G.SecondChildReferenceCursor^.Child^ do
               if DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
                 Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]:=
                   Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]+
@@ -1544,7 +1544,7 @@ begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
-            with G.SecondChildReferenceCursor^.Data^ do
+            with G.SecondChildReferenceCursor^.Child^ do
             begin
               if DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID]=1 then
     G.FirstWeightedScore:=ApplyWeightedScoreFactor(
@@ -1599,7 +1599,7 @@ begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
-            with G.SecondChildReferenceCursor^.Data^ do
+            with G.SecondChildReferenceCursor^.Child^ do
             begin
               G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
               case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
@@ -1667,7 +1667,7 @@ begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
-            with G.SecondChildReferenceCursor^.Data^ do
+            with G.SecondChildReferenceCursor^.Child^ do
               if not (Kind in Init.Blocked2) and not (Kind in Init.Blocked1) then
               begin
                 G.CategoryIndex:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
