@@ -24583,15 +24583,15 @@ end;""",
             "function HasAnyActorAtTile(TileY, TileX: Word): Boolean;",
             r"""function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 var
-  I: Integer;
+  ActorIndex: Integer;
 begin
   HasAnyActorAtTile := False;
-  for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = TileX) and
-       (Slots^[I].TileY = TileY) then
+  for ActorIndex := 47 to ActorSlotHighWater do
+    if (PActorStates(Slots)^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
+       (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;""",
-            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (TileX, TileY); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (TileY, TileX) because Delphi 1 puts the first formal at the HIGHEST slot, so TileX lands at [bp+6] against W0 and TileY at [bp+8] against W1, matching 4AE2's W0=TileX/W1=TileY; round 712",
+            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (TileX, TileY); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for ActorIndex := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (TileY, TileX) because Delphi 1 puts the first formal at the HIGHEST slot, so TileX lands at [bp+6] against W0 and TileY at [bp+8] against W1, matching 4AE2's W0=TileX/W1=TileY; round 712",
         ),
         (
             "function GetRotatedTileVariant(TileX, TileY: Word): Byte;",
@@ -25727,7 +25727,7 @@ end;""",
             "function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;",
             r"""function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 var
-  J: Integer;
+  ActorIndex: Integer;
 begin
   HasActorSpawnConflict := False;
   case Kind of
@@ -25737,9 +25737,9 @@ begin
           HasActorSpawnConflict := True;
       end
   else
-    for J := 47 to ActorSlotHighWater do
-      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = TileX) and
-         (PActorTiles(Slots)^[J].TileY = TileY) then
+    for ActorIndex := 47 to ActorSlotHighWater do
+      if (PActorStates(Slots)^[ActorIndex].Kind = Kind) and (PActorTiles(Slots)^[ActorIndex].TileX = TileX) and
+         (PActorTiles(Slots)^[ActorIndex].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;""",

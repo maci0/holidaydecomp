@@ -2436,7 +2436,7 @@ end;
 { ADDRESS: MAIN 0x00114ae2 }
 function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 var
-  J: Integer;
+  ActorIndex: Integer;
 begin
   HasActorSpawnConflict := False;
   case Kind of
@@ -2446,9 +2446,9 @@ begin
           HasActorSpawnConflict := True;
       end
   else
-    for J := 47 to ActorSlotHighWater do
-      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = TileX) and
-         (PActorTiles(Slots)^[J].TileY = TileY) then
+    for ActorIndex := 47 to ActorSlotHighWater do
+      if (PActorStates(Slots)^[ActorIndex].Kind = Kind) and (PActorTiles(Slots)^[ActorIndex].TileX = TileX) and
+         (PActorTiles(Slots)^[ActorIndex].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;
@@ -2456,12 +2456,12 @@ end;
 { ADDRESS: MAIN 0x00114b93 }
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 var
-  I: Integer;
+  ActorIndex: Integer;
 begin
   HasAnyActorAtTile := False;
-  for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = TileX) and
-       (Slots^[I].TileY = TileY) then
+  for ActorIndex := 47 to ActorSlotHighWater do
+    if (PActorStates(Slots)^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
+       (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;
 
