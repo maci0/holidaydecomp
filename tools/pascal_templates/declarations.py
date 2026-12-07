@@ -66,7 +66,7 @@ type
   end;
   TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
-  TAuctionItemBitmapNames = array[0..0] of string[38];
+  TAuctionItemBitmapNames = array[0..89] of string[38];
   PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
   TAuctionBidderSeatMap = packed record
     Prefix:array[0..2] of Byte;
