@@ -27539,10 +27539,6 @@ end;""",
             "procedure AdvanceEventActors;",
             r"""procedure AdvanceEventActors;
 type
-  TTerrainTransition = packed record
-    NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
-  end;
-  TTerrainTransitions = array[0..100] of TTerrainTransition; PTerrainTransitions = ^TTerrainTransitions;
   TSoundReplayCountdownView = packed record TicksRemaining: array[1..42] of Integer; end;
 const
   FirstUpdatedActorSlot = 36;
@@ -27551,11 +27547,10 @@ const
   SoundCountdownViewSize = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
   EventActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
   ActorPathsSize = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = $1D60);
-  TerrainTransitionsSize = 1 div Ord(SizeOf(TTerrainTransitions) = 404);
+  TerrainTransitionsSize = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
   Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
   SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
-  TransitionPtr: Pointer absolute MAP.TransitionRowsStorage;
 begin
   for Index := 1 to SoundEffectCount do
     if SoundReplayCountdowns.TicksRemaining[Index] > 0 then Dec(SoundReplayCountdowns.TicksRemaining[Index]);
@@ -27809,7 +27804,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                      PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
+                      MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.PActorStates(MAP.Slots)^[Index].TileX + 1,
                           MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathPositiveX;
                     MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX + 1;
@@ -27826,7 +27821,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(1, Index) = True then
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                      PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
+                      MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.PActorStates(MAP.Slots)^[Index].TileX - 1,
                           MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathNegativeX;
                     MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX - 1;
@@ -27843,7 +27838,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(2, Index) = True then
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                      PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
+                      MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.PActorStates(MAP.Slots)^[Index].TileX,
                           MAP.PActorStates(MAP.Slots)^[Index].TileY - 1) - 10)].NextPathNegativeY;
                     MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY - 1;
@@ -27860,7 +27855,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(3, Index) = True then
                   begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                      PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
+                      MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.PActorStates(MAP.Slots)^[Index].TileX,
                           MAP.PActorStates(MAP.Slots)^[Index].TileY + 1) - 10)].NextPathPositiveY;
                     MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY + 1;

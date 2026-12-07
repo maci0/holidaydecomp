@@ -57,6 +57,11 @@ type
   TByteAnimationFrameRow = array[0..46] of TByteAnimationFrame;
   TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
+  TTerrainTransition = packed record
+    NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
+  end;
+  TTerrainTransitions = array[0..100] of TTerrainTransition;
+  PTerrainTransitions = ^TTerrainTransitions;
   TActorRuntimeStateView = packed record
     case Byte of
       0: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
@@ -788,6 +793,7 @@ var
   Slots: PObjectSlotViews;
   ActorFrameTable: PByteAnimationFrameTable;
   TransitionRowsStorage: array[0..3] of Byte;
+  TerrainTransitionsPtr: PTerrainTransitions absolute TransitionRowsStorage;
   ActorCoordinateFrameTablePtr: Pointer;
   ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
