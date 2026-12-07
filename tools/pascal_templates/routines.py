@@ -20765,17 +20765,17 @@ end;""",
             "candidate: special-road or footprint placement, debit, actor-one message/animation and conditional menu removal; native amount words and receiver references preserved, BAUMENU Word declaration adds a two-byte widening gap",
         ),
         (
-            "procedure ApplyCompletedPlacementTiles(P: Pointer);",
-            r"""procedure ApplyCompletedPlacementTiles(P:Pointer);
+            "procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);",
+            r"""procedure ApplyCompletedPlacementTiles(PlacementPtr:Pointer);
 type
- PNode=SCHLUSS.PPlacementNode;
+ PPlacementView=SCHLUSS.PPlacementNode;
  TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
 
 var TileX,TileY,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
- with PNode(P)^ do
+ with PPlacementView(PlacementPtr)^ do
  begin
   if SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount)>1 then
    case Kind of
@@ -20810,17 +20810,17 @@ end;""",
             "candidate: finish the packed placement footprint, near, preserving signed variant rules, Byte loop bounds, unsigned 16-bit plane indexing, statistics registration and both redraws; fourteen-byte frame retained",
         ),
         (
-            "procedure CompleteTimedPlacement(P: Pointer);",
+            "procedure CompleteTimedPlacement(PlacementPtr: Pointer);",
             r"""procedure CompleteTimedPlacement;
 type
- PNode=SCHLUSS.PPlacementNode;
+ PPlacementView=SCHLUSS.PPlacementNode;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
 var
  Owner:Byte;
 begin
- ApplyCompletedPlacementTiles(P);
- with PNode(P)^ do
+ ApplyCompletedPlacementTiles(PlacementPtr);
+ with PPlacementView(PlacementPtr)^ do
  begin
   Owner:=MAP.TileOwnerIdMap^[CellX,CellY];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -20834,7 +20834,7 @@ begin
    PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]:=
     Byte(GFX.MinInt32(100,LongInt(PActorStatusTableView(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
  end;
- SCHLUSS.RemovePlacementNode(P);
+ SCHLUSS.RemovePlacementNode(PlacementPtr);
 end;""",
             "candidate: complete the footprint, adjust signed actor statistics, notify animation/sound or bounded state increase, and unlink the packed node; verified sound call view preserves both coordinate words with a measured callback-frame gap",
         ),
@@ -20985,9 +20985,9 @@ end;""",
 type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
- PNode=SCHLUSS.PPlacementNode;PByte=^Byte;
+ PPlacementView=SCHLUSS.PPlacementNode;PByte=^Byte;
 var
- Kind,TileX,TileY:Byte;Cost:LongInt;Origin:TPoint;ScanY,ScanX:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
+ Kind,TileX,TileY:Byte;Cost:LongInt;Origin:TPoint;ScanY,ScanX:SmallInt;First:TPoint;Node:PPlacementView;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute ScanX;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
@@ -21056,7 +21056,7 @@ begin
     end
     else
     begin
-     Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
+     Node:=PPlacementView(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
       for ScanX:=CellX to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+CellX-1 do
