@@ -1592,7 +1592,7 @@ type
   PConstructionActorCells = ^TConstructionActorCells;
 var
   Actor: Byte;
-  I, J: ShortInt;
+  StepByteIndex, CategoryIndex: ShortInt;
   Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
@@ -1615,8 +1615,8 @@ begin
     PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := 2;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
-    for J := 0 to 12 do
-      MAP.EconomyModelState.CategoryCosts^[Actor, J] := 0;
+    for CategoryIndex := 0 to 12 do
+      MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
@@ -1624,8 +1624,8 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] := PPConstructionCoords(
     @MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorBytes(@MAP.AIConstruction.RouteStartDirections)^^[Actor] := 0;
-    for I := 4 to 11 do
-      PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, I] := 0;
+    for StepByteIndex := 4 to 11 do
+      PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;
   end;
   MAP.AIConstruction.TaskIteration := 0;
 end;
