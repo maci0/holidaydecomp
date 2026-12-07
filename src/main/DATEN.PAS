@@ -1840,14 +1840,14 @@ begin
      case Events^[Index].Kind of
       0:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , False);
        AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   LongInt(Events^[Index].Data));
+   Events^[Index].Data);
       end;
       1:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , False);
        Events^[Index].ElapsedTicks := 1;
       end;
@@ -1872,25 +1872,25 @@ begin
          end;
         end;
         MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , False);
        end;
       3:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , False);
        Events^[Index].ElapsedTicks := 1;
       end;
       4:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , False);
       end;
       5:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
    0 , Position.Value , True);
        Events^[Index].ElapsedTicks := 1;
       end;
@@ -1911,7 +1911,7 @@ begin
       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
       AUKTION.ScheduleAuction(Events^[Index].EndMessage.Value,
-   LongInt(Events^[Index].Data));
+   Events^[Index].Data);
      end;
      2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
           (TerrainEventFlags.RandomTileDamageActive <> 0) or
@@ -1941,12 +1941,12 @@ begin
       end;
      3:begin
       AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   LongInt(Events^[Index].Data));
+   Events^[Index].Data);
       Events^[Index].ElapsedTicks := 0;
      end;
      5:begin
       AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   LongInt(Events^[Index].Data));
+   Events^[Index].Data);
       Events^[Index].ElapsedTicks := 0;
      end;
     end;
