@@ -225,7 +225,7 @@ procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
-function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
+function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 function GetCoarseMapValue(Row, Column: Integer): Byte;
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
@@ -943,31 +943,31 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00061706 }
-function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
+function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
-  RegionId, ScanRow, ScanColumn, Distance: Integer;
+  RegionId, ScanX, ScanY, Distance: Integer;
   Found, UnusedStackByte: Byte;
 begin
-  RegionId := GetRegionIdAtCell(FirstRow, FirstColumn);
+  RegionId := GetRegionIdAtCell(FirstX, FirstY);
   Found := 0;
   Distance := 1;
   while (Found = 0) and (Distance < 5) do begin
-    for ScanRow := FirstRow - Distance to LastRow + Distance do begin
-      if IsRegionTileEligible(RegionId, ScanRow, FirstColumn - Distance) then begin
+    for ScanX := FirstX - Distance to LastX + Distance do begin
+      if IsRegionTileEligible(RegionId, ScanX, FirstY - Distance) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, ScanRow, LastColumn + Distance) then begin
+      if IsRegionTileEligible(RegionId, ScanX, LastY + Distance) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
     end;
-    for ScanColumn := FirstColumn - Distance + 1 to LastColumn + Distance - 1 do begin
-      if IsRegionTileEligible(RegionId, FirstRow - Distance, ScanColumn) then begin
+    for ScanY := FirstY - Distance + 1 to LastY + Distance - 1 do begin
+      if IsRegionTileEligible(RegionId, FirstX - Distance, ScanY) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, LastRow + Distance, ScanColumn) then begin
+      if IsRegionTileEligible(RegionId, LastX + Distance, ScanY) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;

@@ -8281,32 +8281,32 @@ end;""",
             "hand-written: the DATEN-side predicate (100 bytes, far retf 6, enter 2) -- A0 at bp+0xa is compared against the Word GetRegionIdAtCell returns, A1 at bp+8 and A2 at bp+6 are pushed first into both recovered callees and are the (row, col) of TerrainBaseKindMap at 0x5504 under the 0xfb stride; one short-circuit `and` chain whose four false arms je/jne/jb/ja to the same epilogue read at +0x57, then Res := 1 falls through; the Byte result lives in bp-1 and Res in bp-2, so the tail is mov al,[bp-2] / mov [bp-1],al / mov al,[bp-1]; only original caller is 2:0x1efa; hand-written this round",
         ),
         (
-            "function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;",
-            r"""function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
+            "function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;",
+            r"""function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
-  RegionId, ScanRow, ScanColumn, Distance: Integer;
+  RegionId, ScanX, ScanY, Distance: Integer;
   Found, UnusedStackByte: Byte;
 begin
-  RegionId := GetRegionIdAtCell(FirstRow, FirstColumn);
+  RegionId := GetRegionIdAtCell(FirstX, FirstY);
   Found := 0;
   Distance := 1;
   while (Found = 0) and (Distance < 5) do begin
-    for ScanRow := FirstRow - Distance to LastRow + Distance do begin
-      if IsRegionTileEligible(RegionId, ScanRow, FirstColumn - Distance) then begin
+    for ScanX := FirstX - Distance to LastX + Distance do begin
+      if IsRegionTileEligible(RegionId, ScanX, FirstY - Distance) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, ScanRow, LastColumn + Distance) then begin
+      if IsRegionTileEligible(RegionId, ScanX, LastY + Distance) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
     end;
-    for ScanColumn := FirstColumn - Distance + 1 to LastColumn + Distance - 1 do begin
-      if IsRegionTileEligible(RegionId, FirstRow - Distance, ScanColumn) then begin
+    for ScanY := FirstY - Distance + 1 to LastY + Distance - 1 do begin
+      if IsRegionTileEligible(RegionId, FirstX - Distance, ScanY) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, LastRow + Distance, ScanColumn) then begin
+      if IsRegionTileEligible(RegionId, LastX + Distance, ScanY) then begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
