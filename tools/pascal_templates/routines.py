@@ -775,20 +775,20 @@ end;""",
             r"""function ComputeWeightedRegionScore: LongInt;
 var
   WeightedSum, TotalWeight: LongInt;
-  Head: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  Cursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
   WeightedSum := 0;
   TotalWeight := 0;
-  Cursor := Head;
-  while Cursor <> nil do
+  RegionCursor := RegionHead;
+  while RegionCursor <> nil do
   begin
-    with Cursor^ do
+    with RegionCursor^ do
     begin
       WeightedSum := LongInt(CompositePercent) * LandTileCount + WeightedSum;
       TotalWeight := LongInt(LandTileCount) + TotalWeight;
     end;
-    Cursor := Cursor^.Next;
+    RegionCursor := RegionCursor^.Next;
   end;
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;""",
