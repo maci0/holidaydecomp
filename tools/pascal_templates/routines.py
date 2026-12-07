@@ -31878,10 +31878,10 @@ end;""",
             "function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;",
             r"""function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;
 var
-  Ok: Boolean;
+  PositionFound: Boolean;
 begin
-  Ok := TryPrepareQueuedBuildPosition(Actor);
-  TryFindActorRoadBuildPoint := Ok;
+  PositionFound := TryPrepareQueuedBuildPosition(Actor);
+  TryFindActorRoadBuildPoint := PositionFound;
 end;""",
             "shape only: 10 instructions, 1 call(s), pops 1 word(s), near",
         ),

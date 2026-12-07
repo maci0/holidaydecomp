@@ -1034,10 +1034,10 @@ end;
 { ADDRESS: MAIN 0x00152060 }
 function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;
 var
-  Ok: Boolean;
+  PositionFound: Boolean;
 begin
-  Ok := TryPrepareQueuedBuildPosition(Actor);
-  TryFindActorRoadBuildPoint := Ok;
+  PositionFound := TryPrepareQueuedBuildPosition(Actor);
+  TryFindActorRoadBuildPoint := PositionFound;
 end;
 {$F+}
 
