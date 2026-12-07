@@ -25,7 +25,7 @@ procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(TileX,TileY:Byte);
 procedure RemoveCellFromRegion(X, Y: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var
+procedure QueryClassifiedNodeValues(TileY,TileX:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;var
   CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
@@ -648,7 +648,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;
+procedure QueryClassifiedNodeValues(TileY,TileX:SmallInt;var ConditionValue:Byte;var TotalValue,UnitValue:LongInt;
  var CountOrPercent:SmallInt;var DistanceValue,ValueScore:Byte);
 type
   PFirstRegionChildView = ^TFirstRegionChildView;
@@ -656,7 +656,7 @@ type
   TFirstRegionChildView = packed record
     StructureKind, WeightedTargetPercent: Byte;
     DistanceLookupValue: Byte;
-    X, Y: Word;
+    TileX, TileY: Word;
     Condition: Byte;
     Next: PFirstRegionChildView;
     Pad: array[0..3] of Byte;
@@ -668,7 +668,7 @@ type
   TSecondRegionChildView = packed record
     StructureKind, WeightedTargetPercent: Byte;
     DistanceLookupValue: Byte;
-    X, Y: Word;
+    TileX, TileY: Word;
     Condition: Byte;
     Next: PSecondRegionChildView;
     Pad: array[0..8] of Byte;
@@ -685,7 +685,7 @@ var
   Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
- GFX.NormalizeMapPoint(MAP.PLongIntValue(@Y)^,Point);
+ GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^,Point);
  CountOrPercent:=0;
  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
@@ -693,7 +693,7 @@ begin
    FirstChild:=First;
    while (FirstChild<>nil) and not Found do
    begin
-    if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
+    if (FirstChild^.TileX=Point.X) and (FirstChild^.TileY=Point.Y) then
     begin
      ConditionValue:=FirstChild^.Condition;
      TotalValue:=FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
@@ -710,7 +710,7 @@ begin
    SecondChild:=Second;
    while (SecondChild<>nil) and not Found do
    begin
-    if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
+    if (SecondChild^.TileX=Point.X) and (SecondChild^.TileY=Point.Y) then
     begin
      ConditionValue:=SecondChild^.Condition;
      TotalValue:=(SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
