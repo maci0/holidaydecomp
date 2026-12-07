@@ -18516,19 +18516,19 @@ end;""",
             "procedure CountRegionLandAndKind12Tiles;",
             r"""procedure CountRegionLandAndKind12Tiles;
 var
-  Y, X: Byte;
-  Code: Word;
+  TileX, TileY: Byte;
+  RegionId: Word;
   Node: PRegionState;
 begin
-  for X := 0 to 250 do
-    for Y := 0 to 250 do
+  for TileY := 0 to 250 do
+    for TileX := 0 to 250 do
     begin
-      Code := GFX.GetRegionIdAtCell(Y, X);
-      if (Code > 0) and (MAP.TerrainHeightMap^[Y, X] > 0) then
+      RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
+      if (RegionId > 0) and (MAP.TerrainHeightMap^[TileX, TileY] > 0) then
       begin
-        Node := FindRegionById(Code);
+        Node := FindRegionById(RegionId);
         Inc(Node^.LandTileCount);
-        if MAP.StructureTileKindMap^[Y, X] = 12 then
+        if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
           Inc(Node^.Kind12AndFootprintCount);
       end;
     end;
