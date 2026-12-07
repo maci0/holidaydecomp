@@ -12860,13 +12860,8 @@ end;
             "procedure ShowNewsEntry(Index: Word);",
             r"""procedure ShowNewsEntry(Index: Word);
 type
-  TNewsEntryView = packed record
-    Pad0: array[0..17] of Byte;
-    Kind: Word;
-    DateText: string;
-    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
@@ -13172,11 +13167,8 @@ end;""",
             "procedure UpdateNewsMonitorPlayback;",
             r"""procedure UpdateNewsMonitorPlayback;
 type
-  TNewsEntryView = packed record
-    Pad0: array[0..17] of Byte; Kind: Word; DateText: string;
-    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
