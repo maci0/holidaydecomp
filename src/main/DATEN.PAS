@@ -304,7 +304,6 @@ type
  PAdvertisingCaptions=^TAdvertisingCaptions;
  TRenovationCaptions=MAP.TRenovationCaptions;
  PRenovationCaptions=^TRenovationCaptions;
- PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
@@ -373,8 +372,6 @@ end;
 
 { ADDRESS: MAIN 0x00020765 }
 procedure FreeEconomyModelBuffers;
-type
-  PPointerSlot = ^Pointer;
 begin
   FreeMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));
@@ -1968,8 +1965,6 @@ end;
 
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
-type
- PShortString=^string;
 const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin

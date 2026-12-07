@@ -256,9 +256,6 @@ end;
 
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
-type
-  TAssetDirectoryPath = string[247];
-  PAssetDirectoryPath = ^TAssetDirectoryPath;
 var
   Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin

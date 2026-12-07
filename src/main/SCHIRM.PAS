@@ -1299,7 +1299,6 @@ end;
 procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 type
   PMainWindowBitmaps = ^TMainWindowBitmapView;
-  TAssetRoot = string;
 
 begin
   Window.HorizontalThumbDragging := 0;

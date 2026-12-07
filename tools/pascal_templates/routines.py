@@ -2901,7 +2901,6 @@ type
  PAdvertisingCaptions=^TAdvertisingCaptions;
  TRenovationCaptions=MAP.TRenovationCaptions;
  PRenovationCaptions=^TRenovationCaptions;
- PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
@@ -2974,8 +2973,6 @@ end;""",
         (
             "procedure FreeEconomyModelBuffers;",
             """procedure FreeEconomyModelBuffers;
-type
-  PPointerSlot = ^Pointer;
 begin
   FreeMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));
@@ -4568,8 +4565,6 @@ end;""",
         (
             "procedure AllocateAndLoadTimedEvents;",
             """procedure AllocateAndLoadTimedEvents;
-type
- PShortString=^string;
 const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
@@ -6377,7 +6372,6 @@ end;""",
             r"""procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 type
   PMainWindowBitmaps = ^TMainWindowBitmapView;
-  TAssetRoot = string;
 
 begin
   Window.HorizontalThumbDragging := 0;
@@ -8809,8 +8803,6 @@ end;
         (
             "procedure InitializeFontResources;",
             """procedure InitializeFontResources;
-type
-  PShortString = ^String;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
@@ -10221,9 +10213,6 @@ end;""",
         (
             "procedure TKompassform.InitializeCompass;",
             r"""procedure TKompassform.InitializeCompass;
-type
-  TAssetDirectoryPath = string[247];
-  PAssetDirectoryPath = ^TAssetDirectoryPath;
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;
@@ -10557,9 +10546,6 @@ end;""",
         (
             "procedure TLadenForm.InitializeMapLoader;",
             r"""procedure TLadenForm.InitializeMapLoader;
-type
-  TAssetDirectoryPath = string[247];
-  PAssetDirectoryPath = ^TAssetDirectoryPath;
 var
   Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
@@ -12543,7 +12529,6 @@ end;""",
 type
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = TSharedMonitorControlBounds;
-  PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
@@ -12744,7 +12729,6 @@ end;
             "procedure ShowNewsEntry(Index: Word);",
             r"""procedure ShowNewsEntry(Index: Word);
 type
-  PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;

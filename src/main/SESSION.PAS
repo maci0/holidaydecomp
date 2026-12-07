@@ -112,7 +112,6 @@ type
  PAdvertisingCaptions=^TAdvertisingCaptions;
  TRenovationCaptions=MAP.TRenovationCaptions;
  PRenovationCaptions=^TRenovationCaptions;
- PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
@@ -179,8 +178,6 @@ begin
 end;
 
 procedure FreeEconomyModelBuffers;
-type
-  PPointerSlot = ^Pointer;
 begin
   FreeMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));

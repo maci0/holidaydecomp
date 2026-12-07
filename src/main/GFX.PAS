@@ -1427,8 +1427,6 @@ end;
 
 { ADDRESS: MAIN 0x00062b19 }
 procedure InitializeFontResources;
-type
-  PShortString = ^String;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');

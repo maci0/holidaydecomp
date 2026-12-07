@@ -119,9 +119,6 @@ end;
 
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
-type
-  TAssetDirectoryPath = string[247];
-  PAssetDirectoryPath = ^TAssetDirectoryPath;
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;

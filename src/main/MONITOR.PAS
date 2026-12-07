@@ -352,7 +352,6 @@ procedure DrawNewsEntry(Index: Word);
 type
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = TSharedMonitorControlBounds;
-  PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
@@ -580,7 +579,6 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;
