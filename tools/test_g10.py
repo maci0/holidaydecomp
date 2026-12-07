@@ -1688,6 +1688,23 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursorOffset,FirstChildReferenceCursorSelector:Word;\n RegionScoreLinkCursorOffset,RegionScoreLinkCursorSelector:Word;\n FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;\n SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotalLowWord,AccountingTotalHighWord:Word;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
+        actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
+                                 (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
+        accounting_types = re.search(r'  PAccountingClassZeroNode =.*?  TOriginActorAllocationView',
+                                     (ROOT / 'src/main/ABRECHNE.PAS').read_text(), re.S).group()
+        accounting_types = accounting_types.rsplit('  TOriginActorAllocationView', 1)[0]
+        region_stats = re.search(r'  TRegionStatisticsRow =.*?  PRegionStatistics =',
+                                 (ROOT / 'src/main/DATEN.PAS').read_text(), re.S).group()
+        region_stats = region_stats.rsplit('  PRegionStatistics =', 1)[0]
+        region_state = re.search(r'  PRegionState =.*?  PPointerSlot =',
+                                 (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
+        region_state = region_state.rsplit('  PPointerSlot =', 1)[0].replace('DATEN.TRegionStatistics', 'TRegionStatistics')
+        region_state = '  PRegionChildReference = Pointer;\n' + region_state
+        probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
+            'SCHLUSS.PRegionState', 'PRegionState')
+        source.write_text(probe_source.replace('implementation\n type ',
+                          'implementation\n type\n' + actor_status + '\n' + accounting_types +
+                          region_stats + region_state + '\n ', 1))
         probes = byte_match.compile_probe(source, 'g10-completion-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         helper_fields = {0xA2:(0x4C8E,0x4C90,0x4C96,0x4C98,0x5514,0x6F14,0x6F16),

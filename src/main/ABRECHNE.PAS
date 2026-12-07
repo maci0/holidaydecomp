@@ -273,10 +273,7 @@ end;
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
 type
-  TScenarioVictoryActorFlags = packed record
-    Pad: array[0..127]of Byte;
-    ActorFlags: array[0..7]of Byte;
-  end;
+  TScenarioVictoryActorFlags = MAP.TActorStatusTable;
   PScenarioVictoryActorFlags = ^TScenarioVictoryActorFlags;
   PScenarioFinanceHistoryView = ^TFinanceWindowStateView;
 var
@@ -287,14 +284,14 @@ begin
     0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 120000;
-    3: ScenarioWon := (ActorStatus^.ActorFlags[0] = 0)
-         and (ActorStatus^.ActorFlags[1] <> 0)
-         and (ActorStatus^.ActorFlags[2] <> 0)
-         and (ActorStatus^.ActorFlags[3] <> 0)
-         and (ActorStatus^.ActorFlags[4] <> 0)
-         and (ActorStatus^.ActorFlags[5] <> 0)
-         and (ActorStatus^.ActorFlags[6] <> 0)
-         and (ActorStatus^.ActorFlags[7] <> 0);
+    3: ScenarioWon := (ActorStatus^.BankruptcyEventIssuedBytes[1] = 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[2] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[3] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[4] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[5] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[6] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[7] <> 0)
+         and (ActorStatus^.BankruptcyEventIssuedBytes[8] <> 0);
     4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
     5: ScenarioWon := SumActorKind109Value(1) >= 4000;
     6: ScenarioWon := (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000)
