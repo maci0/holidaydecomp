@@ -20269,33 +20269,35 @@ end;""",
             "candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near",
         ),
         (
-            "procedure UpdateCellRegionMembership(R,C:Byte);",
-            r"""procedure UpdateCellRegionMembership(R,C:Byte);
+            "procedure UpdateCellRegionMembership(TileX,TileY:Byte);",
+            r"""procedure UpdateCellRegionMembership(TileX,TileY:Byte);
 var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
- if R>=1 then Up:=MAP.TerrainHeightMap^[R-1,C] else Up:=0;
- if C>=1 then Left:=MAP.TerrainHeightMap^[R,C-1] else Left:=0;
- if R<=249 then Down:=MAP.TerrainHeightMap^[R+1,C] else Down:=0;
- if C<=249 then Right:=MAP.TerrainHeightMap^[R,C+1] else Right:=0;
- if Up+Right+Down+Left=0 then MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.CreateRegion
+ if TileX>=1 then Up:=MAP.TerrainHeightMap^[TileX-1,TileY] else Up:=0;
+ if TileY>=1 then Left:=MAP.TerrainHeightMap^[TileX,TileY-1] else Left:=0;
+ if TileX<=249 then Down:=MAP.TerrainHeightMap^[TileX+1,TileY] else Down:=0;
+ if TileY<=249 then Right:=MAP.TerrainHeightMap^[TileX,TileY+1] else Right:=0;
+ if Up+Right+Down+Left=0 then MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=SCHLUSS.CreateRegion
  else
  begin
-  if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));
-  if Right>0 then Right:=Byte(GFX.GetRegionIdAtCell(R,C+1));
-  if Left>0 then Left:=Byte(GFX.GetRegionIdAtCell(R,C-1));
-  if Down>0 then Down:=Byte(GFX.GetRegionIdAtCell(R+1,C));
+  if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(TileX-1,TileY));
+  if Right>0 then Right:=Byte(GFX.GetRegionIdAtCell(TileX,TileY+1));
+  if Left>0 then Left:=Byte(GFX.GetRegionIdAtCell(TileX,TileY-1));
+  if Down>0 then Down:=Byte(GFX.GetRegionIdAtCell(TileX+1,TileY));
   ID:=Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up,Down),Right),Left));
   if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and
      ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then
   begin
-   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.LandTileCount);MAP.TileRegionIdHalfMap^[R div 2,C]:=ID;
+   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.LandTileCount);MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=ID;
   end
   else
   begin
-   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);
-   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
-   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
-   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.LandTileCount);
+   MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=SCHLUSS.MergeRegions(Up,Down);
+   MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=
+     SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(TileX,TileY),GFX.GetRegionIdAtCell(TileX,TileY-1));
+   MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=
+     SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(TileX,TileY),GFX.GetRegionIdAtCell(TileX,TileY+1));
+   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX,TileY))^.LandTileCount);
   end;
  end;
 end;""",
