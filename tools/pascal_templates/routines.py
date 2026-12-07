@@ -21838,78 +21838,78 @@ end;""",
             "function SelectConnectedConstructionTile(TileX, TileY: Word): Word;",
             r"""function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
-  N: Word;
-  M: Word;
+  NeighborMask: Word;
+  TileKind: Word;
 begin
-  N := 0;
+  NeighborMask := 0;
   if ReadBoundedTerrainBaseKind(TileX, TileY) >= 55 then
   begin
-    M := ReadBoundedTerrainBaseKind(TileX, TileY);
+    TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
       59:
       begin
-        M := 55;
+        TileKind := 55;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
       60:
       begin
-        M := 57;
+        TileKind := 57;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
       61:
       begin
-        M := 56;
+        TileKind := 56;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
       62:
       begin
-        M := 58;
+        TileKind := 58;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
     end;
-    SelectConnectedConstructionTile := M;
+    SelectConnectedConstructionTile := TileKind;
   end
   else
   begin
     MAP.RefreshTerrainTile(Lo(TileX), Lo(TileY));
     if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100)) then
-      N := N + 1;
+      NeighborMask := NeighborMask + 1;
     if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 100)) then
-      N := N + 2;
+      NeighborMask := NeighborMask + 2;
     if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
-      N := N + 4;
+      NeighborMask := NeighborMask + 4;
     if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 100)) then
-      N := N + 8;
-    case N of
-      0: M := 10;
-      1: M := 11;
-      2: M := 10;
-      3: M := 19;
-      4: M := 11;
-      5: M := 11;
-      6: M := 18;
-      7: M := 13;
-      8: M := 10;
-      9: M := 20;
-      10: M := 10;
-      11: M := 14;
-      12: M := 17;
-      13: M := 15;
-      14: M := 12;
-      15: M := 16;
+      NeighborMask := NeighborMask + 8;
+    case NeighborMask of
+      0: TileKind := 10;
+      1: TileKind := 11;
+      2: TileKind := 10;
+      3: TileKind := 19;
+      4: TileKind := 11;
+      5: TileKind := 11;
+      6: TileKind := 18;
+      7: TileKind := 13;
+      8: TileKind := 10;
+      9: TileKind := 20;
+      10: TileKind := 10;
+      11: TileKind := 14;
+      12: TileKind := 17;
+      13: TileKind := 15;
+      14: TileKind := 12;
+      15: TileKind := 16;
     end;
-    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + M;
+    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + TileKind;
   end;
 end;""",
-            "hand-written: near ret 4, enter 6 with the result at bp-2, N at bp-4 and M at bp-6, matching 16:0x261A frame for frame. Guard on the first Tile read: >= 55 takes the rewrite branch (M from a second Tile read, then a case over a third read picking 55/57/56/58 for Tile 59/60/61/62, kind always 11 and fine 0/2/1/3), then Result := M. The else branch calls the 0x3199 import with both coordinates as bytes, then scores the four neighbours into N as bits 1/2/4/8: each neighbour contributes when its Tile lies in 10..58 or 95..100, four Tile reads apiece in the original, and a 16-entry case over N (table at cs:0x230a, just before the procedure) picks M from 10..20, finally Result := GetConstructionBankOffset(A0, A1) + M, near",
+            "hand-written: near ret 4, enter 6 with the result at bp-2, NeighborMask at bp-4 and TileKind at bp-6, matching 16:0x261A frame for frame. Guard on the first Tile read: >= 55 takes the rewrite branch (TileKind from a second Tile read, then a case over a third read picking 55/57/56/58 for Tile 59/60/61/62, kind always 11 and fine 0/2/1/3), then Result := TileKind. The else branch calls the 0x3199 import with both coordinates as bytes, then scores the four neighbours into NeighborMask as bits 1/2/4/8: each neighbour contributes when its Tile lies in 10..58 or 95..100, four Tile reads apiece in the original, and a 16-entry case over NeighborMask (table at cs:0x230a, just before the procedure) picks TileKind from 10..20, finally Result := GetConstructionBankOffset(TileX, TileY) + TileKind, near",
         ),
         (
             "function SelectConstructionCrossingTile(TileX, TileY: Word): Word;",

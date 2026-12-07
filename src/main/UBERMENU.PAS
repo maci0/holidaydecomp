@@ -825,75 +825,75 @@ end;
 { ADDRESS: MAIN 0x0010232a }
 function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
-  N: Word;
-  M: Word;
+  NeighborMask: Word;
+  TileKind: Word;
 begin
-  N := 0;
+  NeighborMask := 0;
   if ReadBoundedTerrainBaseKind(TileX, TileY) >= 55 then
   begin
-    M := ReadBoundedTerrainBaseKind(TileX, TileY);
+    TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
       59:
       begin
-        M := 55;
+        TileKind := 55;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
       60:
       begin
-        M := 57;
+        TileKind := 57;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
       61:
       begin
-        M := 56;
+        TileKind := 56;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
       62:
       begin
-        M := 58;
+        TileKind := 58;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
     end;
-    SelectConnectedConstructionTile := M;
+    SelectConnectedConstructionTile := TileKind;
   end
   else
   begin
     MAP.RefreshTerrainTile(Lo(TileX), Lo(TileY));
     if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100)) then
-      N := N + 1;
+      NeighborMask := NeighborMask + 1;
     if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 100)) then
-      N := N + 2;
+      NeighborMask := NeighborMask + 2;
     if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
-      N := N + 4;
+      NeighborMask := NeighborMask + 4;
     if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 100)) then
-      N := N + 8;
-    case N of
-      0: M := 10;
-      1: M := 11;
-      2: M := 10;
-      3: M := 19;
-      4: M := 11;
-      5: M := 11;
-      6: M := 18;
-      7: M := 13;
-      8: M := 10;
-      9: M := 20;
-      10: M := 10;
-      11: M := 14;
-      12: M := 17;
-      13: M := 15;
-      14: M := 12;
-      15: M := 16;
+      NeighborMask := NeighborMask + 8;
+    case NeighborMask of
+      0: TileKind := 10;
+      1: TileKind := 11;
+      2: TileKind := 10;
+      3: TileKind := 19;
+      4: TileKind := 11;
+      5: TileKind := 11;
+      6: TileKind := 18;
+      7: TileKind := 13;
+      8: TileKind := 10;
+      9: TileKind := 20;
+      10: TileKind := 10;
+      11: TileKind := 14;
+      12: TileKind := 17;
+      13: TileKind := 15;
+      14: TileKind := 12;
+      15: TileKind := 16;
     end;
-    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + M;
+    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + TileKind;
   end;
 end;
 {$F+}
