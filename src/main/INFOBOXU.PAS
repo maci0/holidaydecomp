@@ -203,11 +203,11 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ,
 {$ENDIF}
 
 const
-  InfoBoxGroupLayoutBytes = 520;
+  InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
   InfoBoxButtonBytes = 387;
   InfoBoxGroupButtonMaskBytes = 72;
   InfoBoxModeGroupMaskBytes = 120;
-  InfoBoxCategoryNameBytes = 286;
+  InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);
   InfoBoxRowVisibilityBytes = 255;
   InfoBoxTextRowBytes = 306;
   InfoBoxDimensionBytes = 2;
