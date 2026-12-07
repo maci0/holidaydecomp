@@ -403,19 +403,19 @@ end;
 { ADDRESS: MAIN 0x00100bfb }
 procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
-  I: Integer;
+  ButtonIndex: Integer;
   SourceDC: Word;
   Menu: PMenuWindowState absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
-  for I := 0 to 10 do
-    if I < 7 then
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,I*25+264,0,SRCCOPY)
+  for ButtonIndex := 0 to 10 do
+    if ButtonIndex < 7 then
+      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+        SourceDC,ButtonIndex*25+264,0,SRCCOPY)
     else
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,(I+1)*25+264,0,SRCCOPY);
+      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+        SourceDC,(ButtonIndex+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,184,249,99,16,
     Menu^.BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
