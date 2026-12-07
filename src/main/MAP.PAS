@@ -19,7 +19,7 @@ type
     Y: Word;
   end;
   PMapTilePoint = ^TMapTilePoint;
-  TMapByteValues = array[0..0] of Byte;
+  TMapByteValues = array[0..$88B8] of Byte;
   PMapByteValues = ^TMapByteValues;
   TTileByteGrid = array[0..250, 0..250] of Byte;
   PTileByteGrid = ^TTileByteGrid;
