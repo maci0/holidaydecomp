@@ -402,11 +402,11 @@ procedure LoadSabotageData;
 var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
-J:Integer;
+FlagIndex:Integer;
 F:Text;
-I:ShortInt;
-Temp:string;
-K:Integer;
+ActionIndex:ShortInt;
+Line:string;
+AllowedKindIndex:Integer;
 TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
 GetMem(MAP.SharedTextPointers.SabotageHeadingPtr,SizeOf(String));
@@ -416,25 +416,25 @@ GetMem(Items,SizeOf(TSabotageListEntries));
 GetMem(C.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
-ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
-ReadLn(F,Temp); C.DetailLabels^[1] := Temp;
-for I := 0 to SabotageActionCount - 1 do begin
+ReadLn(F,Line); C.DetailLabels^[0] := Line;
+ReadLn(F,Line); C.DetailLabels^[1] := Line;
+for ActionIndex := 0 to SabotageActionCount - 1 do begin
  if not EOF(F) then begin
-  ReadLn(F,Temp); Items^[I].Name := Temp;
-  ReadLn(F,Temp); Items^[I].ImageName := Temp;
-  ReadLn(F,Temp); Items^[I].Description := Temp;
-  ReadLn(F,Temp); Items^[I].Description2 := Temp;
-  ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);
-  ReadLn(F,Temp);
-  for K := 0 to SabotageAllowedBuildingCount - 1 do begin
-   Items^[I].AllowedBuildingKinds[K] := Integer(StrToInt(Copy(Temp,1,5)));
-   Delete(Temp,1,5);
+  ReadLn(F,Line); Items^[ActionIndex].Name := Line;
+  ReadLn(F,Line); Items^[ActionIndex].ImageName := Line;
+  ReadLn(F,Line); Items^[ActionIndex].Description := Line;
+  ReadLn(F,Line); Items^[ActionIndex].Description2 := Line;
+  ReadLn(F,Line); Items^[ActionIndex].Cost := StrToInt(Line);
+  ReadLn(F,Line);
+  for AllowedKindIndex := 0 to SabotageAllowedBuildingCount - 1 do begin
+   Items^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] := Integer(StrToInt(Copy(Line,1,5)));
+   Delete(Line,1,5);
   end;
  end else Halt(0);
 end;
 Close(F);
 MONITOR.LoadSabotageText;
-for J := 0 to 0 do TargetSelectionFlags[J] := 0;
+for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
 A.SelectedSabotageItem := 0;
 end;
 {$I+}
