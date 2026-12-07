@@ -547,7 +547,7 @@ type
 var Score:LongInt;
 begin
  Score:=GFX.MinInt32(100,GFX.MaxInt32(0,
-   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[1])))+
+   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));

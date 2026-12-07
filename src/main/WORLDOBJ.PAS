@@ -925,8 +925,8 @@ begin
   if Kind in[111..124] then
    SOUND.QueueBuildingSpecialEvent(PackedPosition,Kind)
   else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
-   MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[Owner]:=
-    Byte(GFX.MinInt32(100,LongInt(MAP.PActorStatusTable(MAP.ActorStatusPtr)^.Ratings[Owner]+30)));
+   MAP.ActorStatusPtr^.Ratings[Owner]:=
+    Byte(GFX.MinInt32(100,LongInt(MAP.ActorStatusPtr^.Ratings[Owner]+30)));
  end;
  SCHLUSS.RemovePlacementNode(PlacementPtr);
 end;

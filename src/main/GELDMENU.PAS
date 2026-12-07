@@ -1099,8 +1099,7 @@ begin
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.PActorStatusTable(
-    MAP.ActorStatusPtr)^.Ratings[ActorIndex];
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];
     end;
     if Count < HistorySampleCapacity then Inc(Count)
     else First := (First + 1) mod HistorySampleCapacity;
