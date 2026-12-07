@@ -1333,21 +1333,14 @@ end;
 procedure BalanceActorLoans(ActorIndex: Byte);
 type
   TLoanRequestFlags = array[1..8] of Byte;
-  TConstructionCharge = packed record
-    Pad0: array[0..7] of Byte;
-    case Byte of
-      0: (Value: LongInt);
-      1: (Words: TBuildCoordinate);
-  end;
 var
-  Charge: TConstructionCharge absolute MAP.FinanceParametersStorage;
   LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
 begin
   while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
-    TryTakeActorLoan(Charge.Value, ActorIndex);
-  while (GetActorBalance(ActorIndex) > Charge.Value) and
-    (WORLDOBJ.GetActorLoanBalance(ActorIndex) >= Charge.Value) do
-    TryRepayActorLoan(Charge.Value, ActorIndex);
+    TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
+  while (GetActorBalance(ActorIndex) > MAP.FinanceTerms.AILoanStep) and
+    (WORLDOBJ.GetActorLoanBalance(ActorIndex) >= MAP.FinanceTerms.AILoanStep) do
+    TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
 end;
 {$F+}
 
