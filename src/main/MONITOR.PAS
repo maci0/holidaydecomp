@@ -215,7 +215,6 @@ type
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
-  TMonitorNames = array[0..8] of string;
   PShortString = ^string;
   TMonitorCurrencyView = packed record Pad: array[0..3] of Byte; Text: PShortString; end;
   TMonitorUnused = packed record
@@ -233,7 +232,6 @@ var
   Unused: TMonitorUnused;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
-  Names: TMonitorNames absolute DATEN.TileOwnerNamesFirstBytes;
   Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
@@ -247,10 +245,14 @@ begin
         begin
           Inc(TemplateCharIndex);
           case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
-            '1': begin FormattedMessage := FormattedMessage + Names[Queue^[Index].FirstNameIndex]; Inc(TemplateCharIndex);
-              end;
-            '2': begin FormattedMessage := FormattedMessage + Names[Queue^[Index].SecondNameIndex]; Inc(TemplateCharIndex)
-              ; end;
+            '1': begin
+              FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
+              Inc(TemplateCharIndex);
+            end;
+            '2': begin
+              FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].SecondNameIndex];
+              Inc(TemplateCharIndex);
+            end;
           end;
           FormattedMessage := FormattedMessage + ' ';
         end;
