@@ -14415,6 +14415,10 @@ type
   end;
   PRenderImage=^TRenderImage;
   TRenderDcs=array[0..16]of Word;
+const
+  GroupSpriteSizeCheck=1 div Ord(SizeOf(TGroupSpritePositions)=SizeOf(MAP.TGroupPositionTable));
+  RoadSpriteSizeCheck=1 div Ord(SizeOf(TRoadSpritePositions)=SizeOf(MAP.TRoadPositionTable));
+  RiverSpriteSizeCheck=1 div Ord(SizeOf(TRiverSpritePositions)=SizeOf(MAP.TRiverPositionTable));
 var
   StartRow:Integer;
   Palette,Level:Byte;
