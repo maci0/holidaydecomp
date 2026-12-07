@@ -751,11 +751,9 @@ var
     ("TDateimenue", "FormShow"): r"""var SourceDC,DestDC:Word;
 """,
     ("TFernseher", "FormKeyDown"): r"""type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 procedure StopTV;

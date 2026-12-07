@@ -12429,8 +12429,6 @@ end;""",
             "function FormatNewsMessage(Index: Word): string;",
             r"""function FormatNewsMessage(Index: Word): string;
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
   PShortString = ^string;
@@ -12448,7 +12446,7 @@ var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
@@ -12545,8 +12543,6 @@ end;""",
             "procedure DrawNewsEntry(Index: Word);",
             r"""procedure DrawNewsEntry(Index: Word);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -12560,7 +12556,7 @@ var
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMonitorMarkerPos absolute DataVal.Data1A00_0000;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
@@ -12590,13 +12586,11 @@ end;""",
             r"""procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -12757,8 +12751,6 @@ end;
             "procedure ShowNewsEntry(Index: Word);",
             r"""procedure ShowNewsEntry(Index: Word);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
@@ -12769,7 +12761,7 @@ var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -12906,11 +12898,9 @@ end;""",
             "procedure HandleMonitorImageMouseUp(X, Y: Integer);",
             r"""procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
@@ -13048,8 +13038,6 @@ end;""",
             "procedure UpdateNewsMonitorPlayback;",
             r"""procedure UpdateNewsMonitorPlayback;
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -13057,7 +13045,7 @@ type
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;

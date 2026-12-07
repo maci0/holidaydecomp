@@ -201,8 +201,6 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
   PShortString = ^string;
@@ -220,7 +218,7 @@ var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
@@ -351,8 +349,6 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -366,7 +362,7 @@ var
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMonitorMarkerPos absolute KOMPASS.Data1A00_0000;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
@@ -395,13 +391,11 @@ end;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -590,8 +584,6 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
@@ -602,7 +594,7 @@ var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -789,11 +781,9 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
@@ -967,8 +957,6 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
@@ -976,7 +964,7 @@ type
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -1232,11 +1220,9 @@ end;
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TNewsQueueView = TNewsQueueStorage;
-  PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = TSharedNewsPlayback;
 var
-  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
