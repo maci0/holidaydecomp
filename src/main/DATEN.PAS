@@ -228,7 +228,7 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 procedure LoadEconomyModelData;
 type
  PByteValue=^Byte;
-var F:Text;C:Char;I,J:Integer;K:ShortInt;
+var F:Text;C:Char;EntryIndex,ColumnIndex:Integer;DecayIndex:ShortInt;
 begin
  {$I-}
  AssignFile(F,MAP.GameDataDirectory+'MoDatyp.dat');
@@ -278,18 +278,18 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.EconomyModelState.Statistics.StatisticsDivisor);
  ReadLn(F);
- for I:=0 to 9 do
+ for EntryIndex:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,MAP.EconomyModelState.Statistics.StatisticsMatrix^[I,J]);
+  for ColumnIndex:=0 to 9 do Read(F,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
   ReadLn(F);
  end;
  ReadLn(F);
  ReadLn(F,MAP.EconomyModelState.RoadConnectionDivisor);
  ReadLn(F);
- for I:=-1 to 4 do Read(F,MAP.EconomyModelState.RoadConnectionConversions[I]);
+ for EntryIndex:=-1 to 4 do Read(F,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
  ReadLn(F);
  ReadLn(F);
- for K:=0 to 2 do Read(F,MAP.EconomyModelState.DecayProbabilities[K]);
+ for DecayIndex:=0 to 2 do Read(F,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
  ReadLn(F);
  CloseFile(F);
  {$I+}
