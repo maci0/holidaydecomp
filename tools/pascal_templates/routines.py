@@ -24808,13 +24808,13 @@ begin
       end;
     end;
   end
-  else if ((PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX,
-    PActorStates(Slots)^[ActorIndex].TileY] = 255) and
-           (SecondaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX, PActorStates(Slots)^[ActorIndex].TileY] =
+  else if ((PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX,
+    Slots^[ActorIndex].TileY] = 255) and
+           (SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
              PActorStates(Slots)^[ActorIndex].KindSpecificState)) or
-          ((SecondaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX, PActorStates(Slots)^[ActorIndex]
+          ((SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex]
             .TileY] = 255) and
-           (PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX, PActorStates(Slots)^[ActorIndex].TileY] =
+           (PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
              PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
   begin
     if Word(Random(100)) < 50 then
