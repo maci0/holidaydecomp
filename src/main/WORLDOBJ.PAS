@@ -1037,19 +1037,19 @@ end;
 { ADDRESS: MAIN 0x000f267e }
 procedure ClearStoredNodeAuxiliaryTiles(TileY, TileX: Word);
 type
-  PItem = ^TItem;
-  TItem = packed record
+  PAuxiliaryNode = ^TAuxiliaryNode;
+  TAuxiliaryNode = packed record
     UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeTileX: Byte;
-    X, Y: Word;
+    NodeX, NodeY: Word;
     UnreadByteBeforeLink: Byte;
-    Next: PItem;
+    Next: PAuxiliaryNode;
     Opaque: array[0..10] of Byte;
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;
 var
-  Head: PItem absolute MAP.FirstRegionChildHeadOffset;
-  Current: PItem;
+  Head: PAuxiliaryNode absolute MAP.FirstRegionChildHeadOffset;
+  Current: PAuxiliaryNode;
   TileIndex: Byte;
 begin
   case GFX.PPlacementTileRuleTable(
@@ -1060,7 +1060,7 @@ begin
         while Current <> nil do
         begin
           with Current^ do
-            if (X = TileX) and (Y = TileY) then
+            if (NodeX = TileX) and (NodeY = TileY) then
             begin
               for TileIndex := 1 to AuxiliaryTileCount do
                 DATEN.ClearMiddleTileAtPosition(MAP.PLongIntValue(@AuxiliaryTilePositions[TileIndex].X)^);
