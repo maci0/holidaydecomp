@@ -1355,8 +1355,6 @@ end;
 
 { ADDRESS: MAIN 0x000e2e6c }
 procedure InitializeFinanceWindow(var Window);
-type
-  TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
@@ -1433,7 +1431,7 @@ begin
   Finance.Bitmaps[14].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
-    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
     9, 8, 5, 112, 32);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
@@ -1444,10 +1442,10 @@ begin
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
     0, 9, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
-    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
     0, 9, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
-    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
     0, 9, 20, 145, 190, 18);
   DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',
