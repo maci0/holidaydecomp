@@ -234,7 +234,7 @@ end;
 { ADDRESS: ENGLISH 0x000103fc }
 function AllRegionsMeetScenario13Threshold: Boolean;
 var
-  Totals: array[0..3000] of LongInt;
+  RegionClassZeroTotals: array[0..3000] of LongInt;
   RegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
@@ -243,7 +243,7 @@ var
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
-  for RegionIndex := 0 to 3000 do Totals[RegionIndex] := 0;
+  for RegionIndex := 0 to 3000 do RegionClassZeroTotals[RegionIndex] := 0;
   ValueCursor := ValueHead;
   while ValueCursor <> nil do
   begin
@@ -251,7 +251,7 @@ begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
       begin
         RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
-        Totals[RegionId] := LongInt(ClassZeroCount) + Totals[RegionId];
+        RegionClassZeroTotals[RegionId] := LongInt(ClassZeroCount) + RegionClassZeroTotals[RegionId];
       end;
     ValueCursor := ValueCursor^.Next;
   end;
@@ -260,7 +260,7 @@ begin
   while (RegionCursor <> nil) and AllRegionsMeetThreshold do
   begin
     with RegionCursor^ do
-      AllRegionsMeetThreshold := Totals[Word(RegionId)] > Board1.Total div 2;
+      AllRegionsMeetThreshold := RegionClassZeroTotals[Word(RegionId)] > Board1.Total div 2;
     RegionCursor := RegionCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := AllRegionsMeetThreshold;
