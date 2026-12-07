@@ -3405,7 +3405,7 @@ var
   FirstRegionChildCount: Word;
   SecondRegionChildCount: Word;
   GlobalStatisticsSlotStorage: array[0..5] of Byte;
-  ActorStatusPtr: Pointer;
+  ActorStatusPtr: PActorStatusTable;
   ActorLoanRequestFlags: array[0..7] of Byte;
   ActorLedgerAndWaveStorage: array[0..131] of Byte;
   ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
