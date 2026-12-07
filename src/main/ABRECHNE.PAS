@@ -428,11 +428,9 @@ end;
 
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
-var
-  RepairRate: LongInt absolute FinanceParametersStorage;
 begin
   ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
-    RepairRate)) div 1000;
+    MAP.FinanceTerms.RepairCostFactor)) div 1000;
 end;
 
 {$F-}
