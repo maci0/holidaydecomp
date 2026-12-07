@@ -274,8 +274,7 @@ end;
 { ADDRESS: MAIN 0x000508e7 }
 procedure SettleWinningAuctionBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-DateValue: LongInt;
-Long5530:LongInt absolute MAP.ViewportOriginX;
+ViewportPosition: LongInt;
 SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
@@ -284,45 +283,45 @@ if Auction.Bidder = 1 then begin
    @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
 end;
-DateValue := Long5530;
+ViewportPosition := MAP.PackedViewportOrigin;
 case Auction.Selector of
 7: begin
  MONITOR.QueueNewsMessage(37,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(113, Byte(Auction.Bidder));
 end;
 85: begin
  MONITOR.QueueNewsMessage(86,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(121, Byte(Auction.Bidder));
 end;
 10: begin
  MONITOR.QueueNewsMessage(11,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(30, Byte(Auction.Bidder));
 end;
 1: begin
  MONITOR.QueueNewsMessage(2,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
 end;
 6: begin
  MONITOR.QueueNewsMessage(39,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 end;
 8: begin
  MONITOR.QueueNewsMessage(40,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(111, Byte(Auction.Bidder));
 end;
 13: begin
  MONITOR.QueueNewsMessage(14,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(60, Byte(Auction.Bidder));
 end;
 16: begin
  MONITOR.QueueNewsMessage(17,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
 end;
 21: begin
@@ -335,33 +334,33 @@ end;
 22: begin
  MONITOR.QueueNewsMessage(42,SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
   Auction.Bidder,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
  SOUND.ReplaceActorOwnershipGridValue(Byte(SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
   Byte(Auction.Bidder));
 end;
 60: begin
  MONITOR.QueueNewsMessage(61,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(110, Byte(Auction.Bidder));
 end;
 51: begin
  MONITOR.QueueNewsMessage(52,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(108, Byte(Auction.Bidder));
 end;
 19: begin
  MONITOR.QueueNewsMessage(20,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(37, Byte(Auction.Bidder));
 end;
 57: begin
  MONITOR.QueueNewsMessage(58,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(126, Byte(Auction.Bidder));
 end;
 54: begin
  MONITOR.QueueNewsMessage(55,Auction.Bidder,0,Auction.Amounts[0],0,
-  DateValue,False);
+  ViewportPosition,False);
 SOUND.DispatchBuildingChoiceForActor(125, Byte(Auction.Bidder));
 end;
 end;

@@ -407,7 +407,6 @@ var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
-  Coord: LongInt absolute MAP.ViewportOriginX;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
@@ -440,7 +439,7 @@ begin
   Queue^[MAP.SelectedNewsIndex].TemplateCode := Integer(MessageKind * 3) + LongInt(Random(3));
   Queue^[MAP.SelectedNewsIndex].Kind := MessageKind;
   Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
-  Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := Coord;
+  Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
   Queue^[MAP.SelectedNewsIndex].EventPoint := EventPosition;
   case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
     0:

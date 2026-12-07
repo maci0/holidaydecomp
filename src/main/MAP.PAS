@@ -528,6 +528,7 @@ var
   ViewportOriginXSigned: Integer absolute ViewportOriginX;
   ViewportOriginY: Word;
   ViewportOriginYSigned: Integer absolute ViewportOriginY;
+  PackedViewportOrigin: LongInt absolute ViewportOriginX;
   ViewportParityBias: Word;
   IsometricGridHead: array[0..609] of Byte;
   IsometricGridTail: array[0..2073] of Byte;
