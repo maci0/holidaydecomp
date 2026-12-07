@@ -949,29 +949,29 @@ end;
 { ADDRESS: MAIN 0x000326b9 }
 procedure RemoveBuildMenuChoice;
 var
-  Mode, Found, I: Integer;
+  Mode, FoundIndex, ChoiceIndex: Integer;
   Obj: TBuildMenuHit absolute MenuState;
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
-  Found := 255;
+  FoundIndex := 255;
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
-  for I := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
-    if (BuildingKind = Obj.ChoiceVariants^[Mode, I, 0]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 1]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 2]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, I, 3]) then
+  for ChoiceIndex := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
+    if (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 0]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 1]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 2]) or
+       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 3]) then
     begin
-      Found := I;
-      I := Integer(Obj.ChoiceCounts^[Mode]) - 1;
+      FoundIndex := ChoiceIndex;
+      ChoiceIndex := Integer(Obj.ChoiceCounts^[Mode]) - 1;
     end;
-  if Found <> 255 then
+  if FoundIndex <> 255 then
   begin
-    for I := Found to Integer(Obj.ChoiceCounts^[Mode]) - 2 do
+    for ChoiceIndex := FoundIndex to Integer(Obj.ChoiceCounts^[Mode]) - 2 do
     begin
-      Obj.ChoiceVariants^[Mode, I, 0] := Obj.ChoiceVariants^[Mode, I + 1, 0];
-      Obj.ChoiceVariants^[Mode, I, 1] := Obj.ChoiceVariants^[Mode, I + 1, 1];
-      Obj.ChoiceVariants^[Mode, I, 2] := Obj.ChoiceVariants^[Mode, I + 1, 2];
-      Obj.ChoiceVariants^[Mode, I, 3] := Obj.ChoiceVariants^[Mode, I + 1, 3];
+      Obj.ChoiceVariants^[Mode, ChoiceIndex, 0] := Obj.ChoiceVariants^[Mode, ChoiceIndex + 1, 0];
+      Obj.ChoiceVariants^[Mode, ChoiceIndex, 1] := Obj.ChoiceVariants^[Mode, ChoiceIndex + 1, 1];
+      Obj.ChoiceVariants^[Mode, ChoiceIndex, 2] := Obj.ChoiceVariants^[Mode, ChoiceIndex + 1, 2];
+      Obj.ChoiceVariants^[Mode, ChoiceIndex, 3] := Obj.ChoiceVariants^[Mode, ChoiceIndex + 1, 3];
     end;
     Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 0] := -1;
     Obj.ChoiceVariants^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 1] := -1;
