@@ -20311,31 +20311,31 @@ end;""",
             "Native cell-region update: 778 bytes and 308 instructions; neighbor ids retain Byte truncation and native edge accesses, with creation, attachment and all three direct merge calls checked against the linked providers",
         ),
         (
-            "procedure RemoveCellFromRegion(X, Y: Byte);",
+            "procedure RemoveCellFromRegion(TileX, TileY: Byte);",
             r"""procedure RemoveCellFromRegion;
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
+var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;RegionId:Word;
 begin
- if X>=1 then Up:=MAP.TerrainHeightMap^[X-1,Y] else Up:=0;
- if Y>=1 then Left:=MAP.TerrainHeightMap^[X,Y-1] else Left:=0;
- if X<=249 then Down:=MAP.TerrainHeightMap^[X+1,Y] else Down:=0;
- if Y<=249 then Right:=MAP.TerrainHeightMap^[X,Y+1] else Right:=0;
- ID:=GFX.GetRegionIdAtCell(X,Y);
- if ID<>0 then
+ if TileX>=1 then Up:=MAP.TerrainHeightMap^[TileX-1,TileY] else Up:=0;
+ if TileY>=1 then Left:=MAP.TerrainHeightMap^[TileX,TileY-1] else Left:=0;
+ if TileX<=249 then Down:=MAP.TerrainHeightMap^[TileX+1,TileY] else Down:=0;
+ if TileY<=249 then Right:=MAP.TerrainHeightMap^[TileX,TileY+1] else Right:=0;
+ RegionId:=GFX.GetRegionIdAtCell(TileX,TileY);
+ if RegionId<>0 then
  begin
-  Parent:=SCHLUSS.FindRegionById(ID);
+  Parent:=SCHLUSS.FindRegionById(RegionId);
   if (Up+Right+Down+Left=0) and (Parent^.LandTileCount<=1) then
   begin
-   SCHLUSS.RemoveRegionAndCompactIds(ID);
-   MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
+   SCHLUSS.RemoveRegionAndCompactIds(RegionId);
+   MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=0;
   end
   else
   begin
    Dec(Parent^.LandTileCount);
-   if Integer(X) mod 2=0 then
+   if Integer(TileX) mod 2=0 then
    begin
-    if (X<250) and (MAP.TerrainHeightMap^[X+1,Y]=0) then MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
+    if (TileX<250) and (MAP.TerrainHeightMap^[TileX+1,TileY]=0) then MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=0;
    end
-   else if MAP.TerrainHeightMap^[X-1,Y]=0 then MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
+   else if MAP.TerrainHeightMap^[TileX-1,TileY]=0 then MAP.TileRegionIdHalfMap^[TileX div 2,TileY]:=0;
   end;
  end;
 end;""",
