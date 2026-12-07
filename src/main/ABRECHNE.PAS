@@ -89,11 +89,8 @@ type
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
 function IsActorBankrupt(ActorIndex: Byte): Boolean;
-type
-  TBankruptcyGateView = MAP.TActorStatusTable;
-  PBankruptcyGateView = ^TBankruptcyGateView;
 var
-  Gate: PBankruptcyGateView absolute ActorStatusPtr;
+  Gate: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   if Gate^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
     IsActorBankrupt := False
@@ -270,12 +267,10 @@ end;
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
 type
-  TScenarioVictoryActorFlags = MAP.TActorStatusTable;
-  PScenarioVictoryActorFlags = ^TScenarioVictoryActorFlags;
   PScenarioFinanceHistoryView = ^TFinanceWindowStateView;
 var
   ScenarioWon: Boolean;
-  ActorStatus: PScenarioVictoryActorFlags absolute ActorStatusPtr;
+  ActorStatus: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
@@ -312,12 +307,9 @@ end;
 { ADDRESS: ENGLISH 0x0001075f }
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
-type
-  TScenarioLossPlayerFlagView = MAP.TActorStatusTable;
-  PScenarioLossPlayerFlagView = ^TScenarioLossPlayerFlagView;
 var
   ScenarioLost: Boolean;
-  PlayerStatus: PScenarioLossPlayerFlagView absolute ActorStatusPtr;
+  PlayerStatus: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: begin
@@ -391,11 +383,8 @@ end;
 
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
-type
-  TCompanyChargeActorStats = MAP.TActorStatusTable;
-  PCompanyChargeActorStats = ^TCompanyChargeActorStats;
 var
-  ActorStats: PCompanyChargeActorStats absolute ActorStatusPtr;
+  ActorStats: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   ComputeActorCompanyCharge := ActorStats^.ClassZeroValueTotals[ActorIndex] *
     ActorStats^.Kinds[ActorIndex]
@@ -1072,8 +1061,6 @@ type
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
   TAccountingFinancial=packed record Pad0:array[0..23]of Byte;DecayProbabilities:array[0..3]of Byte;end;
-  TAccountingPlayerStats=MAP.TActorStatusTable;
-  PAccountingPlayerStats=^TAccountingPlayerStats;
   TGlobalAccountingView = packed record
     ClassNineOrTenRegionCount: Word;
     FirstBoard, SecondBoard: TAccountingBoardView;
@@ -1087,7 +1074,7 @@ type
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
-  ActorStats:PAccountingPlayerStats absolute ActorStatusPtr;
+  ActorStats:MAP.PActorStatusTable absolute ActorStatusPtr;
   BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices:GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints:GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
