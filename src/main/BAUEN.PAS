@@ -879,7 +879,7 @@ end;
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
 var
-  Ok: Boolean;
+  RouteExtended: Boolean;
   OldCoord, Trial, OutputCoord: TBuildCoordinate;
   Direction: Byte;
 begin
@@ -887,12 +887,12 @@ begin
   Direction := PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor];
   Trial := OldCoord;
   if not TryOffsetBuildCoordinate(Trial, 5, Direction) then
-    Ok := False
+    RouteExtended := False
   else
   begin
-    Ok := WORLDOBJ.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
+    RouteExtended := WORLDOBJ.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
       WORLDOBJ.TConstructionPoint(OutputCoord),Actor);
-    if Ok then
+    if RouteExtended then
     begin
       Trial.X := OutputCoord.X;
       Trial.Y := OutputCoord.Y;
@@ -934,7 +934,7 @@ begin
       end;
     end;
   end;
-  ExtendActorBuildRoute := Ok;
+  ExtendActorBuildRoute := RouteExtended;
 end;
 {$F+}
 
