@@ -608,8 +608,6 @@ Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
- TSessionPlayerFlags=MAP.TActorStatusTable;
- PSessionPlayerFlags=^TSessionPlayerFlags;
 var ActorIndex:Integer;
 """,
     ("TDummyForm", "FormKeyDown"): "",
@@ -1644,9 +1642,9 @@ end;""",
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
@@ -1973,9 +1971,9 @@ end;""",
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
@@ -5446,8 +5444,6 @@ type
   TUnsignedFootprintRow = GFX.TFootprintView;
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
-  TActorRatingView = MAP.TActorStatusTable;
-  PActorRatingView = ^TActorRatingView;
 """
     if name == "INFOBOXU":
         impl_uses += r"""

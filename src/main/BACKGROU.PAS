@@ -135,8 +135,6 @@ type
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
- TSessionPlayerFlags=MAP.TActorStatusTable;
- PSessionPlayerFlags=^TSessionPlayerFlags;
 var ActorIndex:Integer;
 begin
 {$IFDEF ENGLISH}
@@ -524,9 +522,9 @@ TIMEEVNT.LoadTimedEventsFromFile
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.NewsAudioAndPauseFlags[0]:=1;
@@ -881,9 +879,9 @@ DATEN.LoadTimedEventsFromFile
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.PActorStatusTable(MAP.ActorStatusPtr)
       ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.NewsAudioAndPauseFlags[0]:=1;
