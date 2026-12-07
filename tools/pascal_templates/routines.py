@@ -19578,7 +19578,7 @@ begin
   case Window.ViewMode of
     0:
     begin
-      DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+      DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(@Window)^);
       DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);

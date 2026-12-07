@@ -2707,8 +2707,9 @@ end;""",
           RestoreFinanceReleasedItem(20, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) - 1));
-            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+            MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
+              Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) - 1));
+            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
@@ -2721,8 +2722,9 @@ end;""",
           RestoreFinanceReleasedItem(21, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) + 1));
-            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+            MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
+              Byte(GFX.MinInt32(7, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) + 1));
+            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
