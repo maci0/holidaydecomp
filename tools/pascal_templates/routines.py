@@ -20221,15 +20221,10 @@ end;""",
         (
             "procedure FreeGlobalStatisticsState;",
             """procedure FreeGlobalStatisticsState;
-type
-  TGlobalStatisticsSlot = packed record
-    Opaque: Word;
-    Statistics: Pointer;
-  end;
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
-  FreeMem(GlobalStatisticsSlot.Statistics, SizeOf(TGlobalStatisticsView));
+  FreeMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
 end;""",
             "candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near",
         ),

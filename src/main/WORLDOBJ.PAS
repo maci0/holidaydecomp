@@ -343,15 +343,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
-type
-  TGlobalStatisticsSlot = packed record
-    Opaque: Word;
-    Statistics: Pointer;
-  end;
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
-  FreeMem(GlobalStatisticsSlot.Statistics, SizeOf(TGlobalStatisticsView));
+  FreeMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
 end;
 {$F+}
 
