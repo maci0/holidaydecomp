@@ -746,17 +746,10 @@ procedure DrawBuildMenuModeLabels;
 type
   TBuildMenuText = string[255];
   PBuildMenuText = ^TBuildMenuText;
-  TBuildMenuCurrencyView = packed record
-    Pad00: array[0..3] of Byte;
-    Text: PBuildMenuText;
-    Pad08: array[0..11] of Byte;
-  end;
-var
-  Currency: TBuildMenuCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   DrawBuildMenuControlText(3, 1, 1, Obj.ModeCaptions^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
-  DrawBuildMenuControlText(15, 0, 9, Currency.Text^, Obj);
+  DrawBuildMenuControlText(15, 0, 9, PBuildMenuText(MAP.SharedTextPointers.CurrencyTextPtr)^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
   DrawBuildMenuControlText(19, 0, 9, Obj.ControlCaptions^[2], Obj);
   DrawBuildMenuControlText(21, 0, 9, Obj.ControlCaptions^[3], Obj);

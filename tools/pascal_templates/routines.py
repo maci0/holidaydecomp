@@ -5013,17 +5013,10 @@ end;""",
 type
   TBuildMenuText = string[255];
   PBuildMenuText = ^TBuildMenuText;
-  TBuildMenuCurrencyView = packed record
-    Pad00: array[0..3] of Byte;
-    Text: PBuildMenuText;
-    Pad08: array[0..11] of Byte;
-  end;
-var
-  Currency: TBuildMenuCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   DrawBuildMenuControlText(3, 1, 1, Obj.ModeCaptions^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
-  DrawBuildMenuControlText(15, 0, 9, Currency.Text^, Obj);
+  DrawBuildMenuControlText(15, 0, 9, PBuildMenuText(MAP.SharedTextPointers.CurrencyTextPtr)^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
   DrawBuildMenuControlText(19, 0, 9, Obj.ControlCaptions^[2], Obj);
   DrawBuildMenuControlText(21, 0, 9, Obj.ControlCaptions^[3], Obj);
@@ -20012,14 +20005,9 @@ end;""",
 type
  PString = ^string;
  TBalances = array[1..8] of LongInt;
- TCurrencyView = packed record
-  Opaque: array[0..3] of Byte;
-  Text: PString;
- end;
 const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
- Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
  if (DataVal.EndingFinanceColorState[0]=0) and (Actor>=1) and (
     Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -20037,7 +20025,7 @@ begin
   else Balance[Actor]:=Balance[Actor]+Amount;
   if Actor=1 then
   begin
-   GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+Currency.Text^);
+   GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
   end;
   if (Actor>1) and (Amount<0) then
    case DataVal.EconomyDifficulty of
@@ -24216,7 +24204,6 @@ type
   TRenderHandles = array[0..8] of Word;
   TRenderString = string;
   PRenderString = ^TRenderString;
-  TRenderCurrencyView = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
 var
   I, Reserved, X, Y: Integer;
   Source: Word;
@@ -24230,7 +24217,6 @@ var
   Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DataVal.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
-  Currency: TRenderCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   X := TileX;
   Y := TileY;
@@ -24567,7 +24553,7 @@ begin
   end
   else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
     100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
-    ' ' + Currency.Text^);
+    ' ' + PRenderString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 end;""",
             "native 17:3A19: direct GFX11A0 LongInt/string result; complete4285-byte body checked outside validated data/call operands, both case tables (60 words), space literal, Draw.Kind address and game providers checked against fresh-map owners; native frame and branches preserved",
         ),

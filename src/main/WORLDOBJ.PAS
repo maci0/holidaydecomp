@@ -169,14 +169,9 @@ procedure AdjustActorBalance;
 type
  PString = ^string;
  TBalances = array[1..8] of LongInt;
- TCurrencyView = packed record
-  Opaque: array[0..3] of Byte;
-  Text: PString;
- end;
 const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
- Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
  if (DATEN.EndingFinanceColorState[0]=0) and (Actor>=1) and (
     Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -194,7 +189,7 @@ begin
   else Balance[Actor]:=Balance[Actor]+Amount;
   if Actor=1 then
   begin
-   GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+Currency.Text^);
+   GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
   end;
   if (Actor>1) and (Amount<0) then
    case DATEN.EconomyDifficulty of
