@@ -35,13 +35,16 @@ class BaumenuDetailsTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("SelectedConstructionKindStorage", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
+        name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingCategoryNameRows = \^TBuildingCategoryNameRows;", maps)
+        self.assertIsNotNone(name_types)
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + name_types[0] +
+                                      "\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         self.assertIn("\nfunction FormatScaledInteger(Value: LongInt): string;\n", gfx)
-        price_view = re.search(r"(?ms)^  TBuildingPriceView = packed record\n.*?^  end;", gfx)
-        self.assertIsNotNone(price_view)
+        rule_and_price_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;", gfx)
+        self.assertIsNotNone(rule_and_price_types)
         formatter = "function FormatScaledInteger(Value:LongInt):string;"
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + price_view[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
                                       + formatter + "begin FormatScaledInteger:='';end;\n"
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"
