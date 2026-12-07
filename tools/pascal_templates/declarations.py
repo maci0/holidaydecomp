@@ -2405,6 +2405,7 @@ type
   TBuildingCategoryNameRows = array[0..7] of string[255];
   PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
   TBuildingPositionWords = array[0..672, 0..11] of Word;
+  PBuildingPositionWords = ^TBuildingPositionWords;
   TGroupPositionTable = array[0..140, 0..5] of Word;
   PGroupPositionTable = ^TGroupPositionTable;
   TGraphicPositionTable = array[0..132, 0..5] of Word;
@@ -3158,7 +3159,7 @@ var
   TerrainPositionTables: TTerrainPositionPointers absolute TerrainPositionPointerStorage;
   TileRenderDefinitionsPtr: Pointer;
   BuildingPositionPointerStorage: array[0..3] of Byte;
-  BuildingPositionsPtr: Pointer absolute BuildingPositionPointerStorage;
+  BuildingPositionsPtr: PBuildingPositionWords absolute BuildingPositionPointerStorage;
   SabotageTargetSelectionFlag: Byte;
   UnresolvedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
