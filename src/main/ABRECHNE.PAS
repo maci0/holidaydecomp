@@ -1068,7 +1068,6 @@ type
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
-  ActorStats:MAP.PActorStatusTable absolute ActorStatusPtr;
   BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices:GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints:GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
@@ -1190,8 +1189,8 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
         BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
-       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
-       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),6),6),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX,TileY]]),5),5),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),7),7);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DATEN.AccountingScoreInput)),
@@ -1503,16 +1502,16 @@ begin
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)),13),13),
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
-       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
-       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),16),16),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX,TileY]]),15),15),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
-       NormalizeScorePercent(LongInt(ActorStats^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
-       NormalizeScorePercent(LongInt(ActorStats^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),20),20),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX,TileY]]),19),19),
+       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue),21),21);
               G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
     DATEN.AccountingScoreInput)),
@@ -1775,7 +1774,7 @@ begin
       end;
     end;
     88:begin
-      with ActorStats^ do
+      with ActorStatusPtr^ do
       begin
         for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           begin ClassZeroValueTotals[G.LoopIndex]:=0;ClassOneOrTwoValueTotals[G.LoopIndex]:=0;end;
@@ -1801,24 +1800,24 @@ begin
     end;
     90:begin
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=0;
+        ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex]:=0;
       G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          ActorStats^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]:=
-            ActorStats^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]+
+          ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]:=
+            ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]+
         LongInt(ValueRatioScore)*BuildingRules^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]>0 then
-          ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=ActorStats^.WeightedValueRatioAverages[G.LoopIndex] div
-        ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]
-        else ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=50;
+        if ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex]>0 then
+          ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex]:=ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] div
+        ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex]
+        else ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex]:=50;
     end;
     92:begin
-      with ActorStats^ do
+      with ActorStatusPtr^ do
         for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           if ClassZeroValueTotals[G.LoopIndex]>0 then
@@ -1832,7 +1831,7 @@ begin
     end;
     100:begin
       for G.LoopIndex:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStats^.BankruptcyEventIssuedBytes[G.LoopIndex]=0) then
+        if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex]=0) then
         begin
 
 {$IFDEF ENGLISH}
@@ -1843,7 +1842,7 @@ DATEN.ArmTimedEvent
 (MAP.ActorLiquidationEventIndex,G.LoopIndex,0,
             (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          ActorStats^.BankruptcyEventIssuedBytes[G.LoopIndex]:=1;
+          ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex]:=1;
         end;
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin

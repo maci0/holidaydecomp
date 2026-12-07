@@ -631,6 +631,7 @@ class LaneBodiesTest(unittest.TestCase):
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '')
+        probe_source = probe_source.replace('ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;')
         probe_source = probe_source.replace('ActorLiquidationEventIndex', '10')
         probe_source = probe_source.replace('Data1400:array[0..511]of Byte;',
             'Data1400:array[0..511]of Byte;\n'
