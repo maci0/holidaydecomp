@@ -25216,7 +25216,7 @@ type
     Rest: array[0..15] of Byte;
   end;
   PVisibleActorSlots = ^TVisibleActorSlots;
-  TVisibleActorSlots = array[0..0] of TVisibleActorSlotView;
+  TVisibleActorSlots = array[0..1600] of TVisibleActorSlotView;
   PSignedFootprintViews = GFX.PFootprintViews;
 var
   I: Word;

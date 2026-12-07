@@ -1738,7 +1738,7 @@ type
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
       True: (SignedSpriteIndex: Integer);
   end;
-  TSignedActorSlots = array[0..0] of TSignedActorSlotView;
+  TSignedActorSlots = array[0..1600] of TSignedActorSlotView;
   PSignedActorSlots = ^TSignedActorSlots;  { Non-owning signed-coordinate view of MAP.Slots. }
   TAnimationDirectionDelta = packed record X, Y: Integer; end;
   { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
