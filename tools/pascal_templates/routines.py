@@ -28165,12 +28165,12 @@ begin
   for ChoiceIndex := 0 to 5 do
   begin
     Clear := True;
-    Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
+    Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
       Permutations.Rows[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
-      Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
-      Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
+      Coords.TileX := Slots^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
+      Coords.TileY := Slots^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
@@ -28182,8 +28182,8 @@ begin
     if Clear then
     begin
       PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 9;
-      PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
-        AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
+      Slots^[ActorIndex].KindSpecificSelector :=
+        AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
           Permutations.Rows[RandomRow, ChoiceIndex]);
       Found := True;
       Break;
@@ -28194,9 +28194,9 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      Coords.Value := PLongIntValue(@PActorStates(Slots)^[ActorIndex].TileX)^;
+      Coords.Value := PLongIntValue(@Slots^[ActorIndex].TileX)^;
       Clear := True;
-      Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
+      Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
         Permutations.Rows[RandomRow, ChoiceIndex]);
       for ProbeIndex := 0 to 4 do
       begin
@@ -28212,8 +28212,8 @@ begin
       if Clear then
       begin
         PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 4;
-        PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
-          AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
+        Slots^[ActorIndex].KindSpecificSelector :=
+          AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
             Permutations.Rows[RandomRow, ChoiceIndex]);
         Found := True;
         Break;
