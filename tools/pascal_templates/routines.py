@@ -13549,6 +13549,8 @@ end;
 type
   TBuildingNumberRows = array[0..126, 0..7] of Word;
   PBuildingNumberRows = ^TBuildingNumberRows;
+const
+  BuildingNumberRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNumberRows) = SizeOf(GFX.TAllocatedFootprintTable));
 var
   I: Integer;
   J: ShortInt;
@@ -13755,6 +13757,8 @@ end;
 type
   TBuildingPriceRows = array[0..126, 0..3] of LongInt;
   PBuildingPriceRows = ^TBuildingPriceRows;
+const
+  BuildingPriceRowsSizeCheck = 1 div Ord(SizeOf(TBuildingPriceRows) = SizeOf(GFX.TAllocatedBuildingPriceTable));
 var
   I: Integer;
   J: ShortInt;
@@ -13787,6 +13791,8 @@ end;
 type
   TBuildingAttributeRows = array[0..126, 0..9] of Word;
   PBuildingAttributeRows = ^TBuildingAttributeRows;
+const
+  BuildingAttributeRowsSizeCheck = 1 div Ord(SizeOf(TBuildingAttributeRows) = SizeOf(GFX.TAllocatedPlacementRuleTable));
 var
   I: Integer;
   J: ShortInt;
