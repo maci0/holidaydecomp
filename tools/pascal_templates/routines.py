@@ -25671,64 +25671,76 @@ end;""",
             "hand-written: single-cell mark from the byte-exact probe build/probes/fill573.pas (far, byte +0x18 field; far retf 2, round 627)",
         ),
         (
-            "procedure ClearActorTransitionTileLayers(Idx: Word);",
-            r"""procedure ClearActorTransitionTileLayers(Idx: Word);
+            "procedure ClearActorTransitionTileLayers(ActorIndex: Word);",
+            r"""procedure ClearActorTransitionTileLayers(ActorIndex: Word);
 begin
-  case ActorFrameTable^[PActorFrames(Slots)^[Idx].FrameRow, PActorFrames(Slots)^[Idx].FrameIndex].StepAction of
+  case ActorFrameTable^[PActorFrames(Slots)^[ActorIndex].FrameRow, PActorFrames(Slots)^[ActorIndex].FrameIndex].StepAction of
     10:
       begin
-        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := 255;
+        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1, PActorFrames(Slots)^[ActorIndex].TileY] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1,
+            PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1, PActorFrames(Slots)^[ActorIndex].TileY] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1,
+            PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX + 1,
+          PActorFrames(Slots)^[ActorIndex].TileY] := 255;
       end;
     11:
       begin
-        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := 255;
-        SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := 255;
+        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1, PActorFrames(Slots)^[ActorIndex].TileY] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1,
+            PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1, PActorFrames(Slots)^[ActorIndex].TileY] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1,
+            PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+        SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX - 1,
+          PActorFrames(Slots)^[ActorIndex].TileY] := 255;
       end;
     12:
       begin
-        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := 255;
-        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := 255;
-        PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := 255;
-        SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := 255;
+        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY - 1] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+            PActorFrames(Slots)^[ActorIndex].TileY - 1] := 255;
+        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY - 1] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+            PActorFrames(Slots)^[ActorIndex].TileY - 1] := 255;
+        PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY - 1] := 255;
+        SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+          PActorFrames(Slots)^[ActorIndex].TileY - 1] := 255;
       end;
     13:
       begin
-        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] := 255;
-        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] =
-          PActorFrames(Slots)^[Idx].FrameRow then
-          SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] := 255;
-        PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] := 255;
-        SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] := 255;
+        if PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY + 1] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+            PActorFrames(Slots)^[ActorIndex].TileY + 1] := 255;
+        if SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY + 1] =
+          PActorFrames(Slots)^[ActorIndex].FrameRow then
+          SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+            PActorFrames(Slots)^[ActorIndex].TileY + 1] := 255;
+        PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY + 1] := 255;
+        SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX,
+          PActorFrames(Slots)^[ActorIndex].TileY + 1] := 255;
       end;
   else
     begin
-      if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] =
-        PActorFrames(Slots)^[Idx].FrameRow then
-        PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] := 255;
-      if SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] =
-        PActorFrames(Slots)^[Idx].FrameRow then
-        SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] := 255;
-      PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] := 255;
-      SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY] := 255;
+      if PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] =
+        PActorFrames(Slots)^[ActorIndex].FrameRow then
+        PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+      if SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] =
+        PActorFrames(Slots)^[ActorIndex].FrameRow then
+        SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+      PrimaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
+      SecondaryActorTileStateMap^[PActorFrames(Slots)^[ActorIndex].TileX, PActorFrames(Slots)^[ActorIndex].TileY] := 255;
     end;
   end;
 end;""",
