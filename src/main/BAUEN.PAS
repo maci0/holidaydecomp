@@ -570,22 +570,22 @@ function IsValidActorBuildSite(X, Y: Integer): Boolean;
 { ADDRESS: MAIN 0x00150f67 }
 function IsBuildFootprintTerrainClear: Boolean;
 var
-  I, J: Integer;
+  ScanX, ScanY: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for I := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
-    for J := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
-      if not IsValidMapPoint(I, J) then
+  for ScanX := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+    for ScanY := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
+      if not IsValidMapPoint(ScanX, ScanY) then
         IsBuildFootprintTerrainClear := False
-      else if not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) then
+      else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
         IsBuildFootprintTerrainClear := False
-      else if TerrainBaseKindMap^[I, J] >= 10 then
+      else if TerrainBaseKindMap^[ScanX, ScanY] >= 10 then
         IsBuildFootprintTerrainClear := False
       else if (Kind >= 88) and (Kind <= 107) then
       begin
-        if GetMaxCellHeight(I, J) <> 1 then
+        if GetMaxCellHeight(ScanX, ScanY) <> 1 then
           IsBuildFootprintTerrainClear := False
-        else if GetMaxCellHeight(I, J) < 1 then
+        else if GetMaxCellHeight(ScanX, ScanY) < 1 then
           IsBuildFootprintTerrainClear := False;
       end;
 end;
@@ -599,28 +599,28 @@ type
 { ADDRESS: MAIN 0x00151098 }
 function HasNearbyActorTag01Tile: Boolean;
 var
-  I, J: Integer;
+  ScanX, ScanY: Integer;
   Found: Boolean;
 begin
   HasNearbyActorTag01Tile := False;
   Found := False;
-  I := X - 1 - 1;
-  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 + 2 >= I) and not Found do
+  ScanX := X - 1 - 1;
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 + 2 >= ScanX) and not Found do
   begin
-    J := Y - 1 - 1;
-    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
+    ScanY := Y - 1 - 1;
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 + 2 >= ScanY) and not Found do
     begin
-      if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) and
-        (TileOwnerIdMap^[I, J] = Actor) and
-        ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].ClassID) = 0) or
-         (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].ClassID) = 1)) then
+      if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
+        (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
+        ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
+         (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
       begin
         HasNearbyActorTag01Tile := True;
         Found := True;
       end;
-      Inc(J);
+      Inc(ScanY);
     end;
-    Inc(I);
+    Inc(ScanX);
   end;
 end;
 
