@@ -20987,8 +20987,8 @@ type
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  PPlacementView=SCHLUSS.PPlacementNode;PByte=^Byte;
 var
- Kind,TileX,TileY:Byte;Cost:LongInt;Origin:TPoint;ScanY,ScanX:SmallInt;First:TPoint;Node:PPlacementView;Accum:LongInt;
- Pos:TPoint absolute PackedPoint;Here:TPoint absolute ScanX;
+ Kind,TileX,TileY:Byte;Cost:LongInt;Origin:TPoint;ScanY,ScanX:SmallInt;FirstPoint:TPoint;Node:PPlacementView;Accum:LongInt;
+ Pos:TPoint absolute PackedPoint;ScanPoint:TPoint absolute ScanX;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
 procedure ClearDemolitionSegmentTile(SegmentY,SegmentX:Word);
@@ -21132,20 +21132,20 @@ begin
     begin if Actor=1 then GFX.ShowStatusMessage(23);end
     else
     begin
-     Accum:=0;Here:=Pos;First:=Pos;
+     Accum:=0;ScanPoint:=Pos;FirstPoint:=Pos;
      case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       2,4:begin
        Dec(ScanX);
        while (MAP.TerrainBaseKindMap^[ScanX,ScanY]>=95) and (MAP.TerrainBaseKindMap^[ScanX,ScanY]<=100) do
-       begin ClearDemolitionSegmentTile(ScanY,ScanX);First:=Here;Dec(ScanX);end;
+       begin ClearDemolitionSegmentTile(ScanY,ScanX);FirstPoint:=ScanPoint;Dec(ScanX);end;
       end;
       3,5:begin
        Inc(ScanY);
        while (MAP.TerrainBaseKindMap^[ScanX,ScanY]>=95) and (MAP.TerrainBaseKindMap^[ScanX,ScanY]<=100) do
-       begin ClearDemolitionSegmentTile(ScanY,ScanX);First:=Here;Inc(ScanY);end;
+       begin ClearDemolitionSegmentTile(ScanY,ScanX);FirstPoint:=ScanPoint;Inc(ScanY);end;
       end;
      end;
-     Here:=Pos;
+     ScanPoint:=Pos;
      case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       0,4:begin
        Inc(ScanX);
@@ -21161,12 +21161,14 @@ begin
       end;
      end;
      ClearDemolitionSegmentTile(Pos.Y,Pos.X);
-     UBERMENU.RefreshAdjacentConstructionTiles(First.X,First.Y);
+     UBERMENU.RefreshAdjacentConstructionTiles(FirstPoint.X,FirstPoint.Y);
      UBERMENU.RefreshAdjacentConstructionTiles(ScanX,ScanY);
-     DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(First.X,ScanX)-1),SmallInt(GFX.MinInt32(First.Y,ScanY)-1),
-      SmallInt(GFX.MaxInt32(First.X,ScanX)+1),SmallInt(GFX.MaxInt32(First.Y,ScanY)+1));
-     UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,ScanX)-1),SmallInt(GFX.MinInt32(First.Y,ScanY)-1),
-      SmallInt(GFX.MaxInt32(First.X,ScanX)+1),SmallInt(GFX.MaxInt32(First.Y,ScanY)+1),@PByte(MAP.OverviewMapFormPtr)^);
+     DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(FirstPoint.X,ScanX)-1),SmallInt(GFX.MinInt32(FirstPoint.Y,ScanY)-1),
+      SmallInt(GFX.MaxInt32(FirstPoint.X,ScanX)+1),SmallInt(GFX.MaxInt32(FirstPoint.Y,ScanY)+1));
+     UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(FirstPoint.X,ScanX)-1),
+      SmallInt(GFX.MinInt32(FirstPoint.Y,ScanY)-1),
+      SmallInt(GFX.MaxInt32(FirstPoint.X,ScanX)+1),SmallInt(GFX.MaxInt32(FirstPoint.Y,ScanY)+1),
+      @PByte(MAP.OverviewMapFormPtr)^);
     end;
    end
    else if Actor=1 then GFX.ShowStatusMessage(24);
