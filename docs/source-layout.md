@@ -267,8 +267,8 @@ uses the existing pressed images and shifted captions. The initial caption pass
 also draws the title; it does not initialize strings or allocate resources.
 Published event names and native calling conventions remain unchanged.
 
-Common menu captions use DATEN.TCommonMenuCaptions throughout the ENDE loader,
-allocation, release and readers, plus the DATMENU view. The compile-time count
+Common menu captions use DATEN.TCommonMenuCaptions in the loaders, allocation,
+release and readers, including DATMENU. The compile-time count
 is 24 for German and 25 for English. LoadCommonTextResources also reads the
 unchanged tooltip bank and unresolved file header; InitializeCommonTextResources
 and ReleaseCommonTextResources keep all four buffers paired. Variant directory
