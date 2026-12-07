@@ -2576,14 +2576,9 @@ type
     Pad0:array[0..104]of Byte;
     Values:array[0..0]of Byte;
   end;
-  TAccountingBalance=packed record
-    Pad0:array[0..11]of Byte;
-    Value:LongInt;
-  end;
 var
   Reserved:Word;
   Periods:TAccountingPeriods absolute DataVal.PadData1200_00CA;
-  Balance:TAccountingBalance absolute FinanceParametersStorage;
   FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
@@ -2629,9 +2624,9 @@ begin
     SecondChildCursor:=SecondChildCursor^.Next;
   end;
   case DataVal.EconomyDifficulty of
-    0:Balance.Value:=Balance.Value+100000;
-    1:Balance.Value:=Balance.Value+50000;
-    2:Balance.Value:=Balance.Value+10000;
+    0:MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit+100000;
+    1:MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit+50000;
+    2:MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit+10000;
   end;
 end;
 """,
