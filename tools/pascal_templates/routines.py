@@ -4810,7 +4810,6 @@ end;""",
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
-  Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
   TopClip := GFX.ClampNonNegative(-Y);
@@ -4824,20 +4823,20 @@ begin
   H := H - TopClip - BottomClip;
   if W = 62 then
   begin
-    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end
   else if (W > 0) and (H > 0) then
   begin
-    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X, Y, W, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+    WinProcs.BitBlt(Dest, X, Y, W, H, MAP.BitmapCanvases.Values[Bank],
       Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end;
 end;""",
@@ -4851,8 +4850,6 @@ type
   PBuildPreviewFrames = ^TBuildPreviewFrames;
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
-  { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
-  TBuildMenuSourceDCs = array[0..15] of Word;
 var
   Dest: Word;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;

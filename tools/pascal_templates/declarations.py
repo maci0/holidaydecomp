@@ -2963,12 +2963,14 @@ type
     UnresolvedTail: array[0..1] of Byte;
   end;
   TBitmapCanvasHandles = packed record
-    PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
-    Building5Canvas, AutoCanvas, UnresolvedBeforeGroundCanvas, GroundCanvas: Word;
-    UnresolvedBeforeBuilding9Canvas, Building9Canvas, UnresolvedAfterBuilding9Canvas: Word;
-    GroundAnimationCanvas: Word;
-    UnresolvedBeforeFlightCanvas: array[0..2] of Word;
-    FlightCanvas, UnresolvedBeforeMainCanvas, MainCanvas: Word;
+    case Byte of
+      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
+          Building5Canvas, AutoCanvas, UnresolvedBeforeGroundCanvas, GroundCanvas: Word;
+          UnresolvedBeforeBuilding9Canvas, Building9Canvas, UnresolvedAfterBuilding9Canvas: Word;
+          GroundAnimationCanvas: Word;
+          UnresolvedBeforeFlightCanvas: array[0..2] of Word;
+          FlightCanvas, UnresolvedBeforeMainCanvas, MainCanvas: Word);
+      1: (Values: array[0..17] of Word);
   end;
   TEndMenuResourceState = packed record
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
