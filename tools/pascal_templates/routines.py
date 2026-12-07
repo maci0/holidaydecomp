@@ -1681,7 +1681,7 @@ type
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
   TRegionAccountingState=packed record
-    UnusedLeadingByte:Byte;Pad1:array[0..1]of Byte;TileCountBalancePercent,CompositePercent:Byte;
+    RegionId:Integer;ClassNineOrTenTileCount,TileCountBalancePercent,CompositePercent:Byte;
     BandCompositePercents:array[0..9]of Byte;WeightedMeanPercent:Byte;BandScoreInputs:array[0..9]of Byte;
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
