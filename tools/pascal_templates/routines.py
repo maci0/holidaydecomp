@@ -21170,7 +21170,7 @@ var
 {$I-}
 begin
  BlockWrite(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
- BlockWrite(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(MAP.TActorStatusTable));
+ BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
@@ -21193,7 +21193,7 @@ var
 {$I-}
 begin
  BlockRead(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
- BlockRead(PBinaryFile(StateFilePtr)^,PByte(MAP.ActorStatusPtr)^,SizeOf(MAP.TActorStatusTable));
+ BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
