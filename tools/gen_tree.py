@@ -756,11 +756,8 @@ var
     ("TDateimenue", "FormShow"): r"""var SourceDC,DestDC:Word;
 """,
     ("TFernseher", "FormKeyDown"): r"""type
-  TNewsEntryView = packed record
-    Pad: array[0..275] of Byte;
-    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
 var

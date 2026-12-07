@@ -843,8 +843,8 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TNewsEntryView = packed record Pad: array[0..275] of Byte; EventX, EventY, PreviousViewportX, PreviousViewportY: Word; end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
 var
@@ -1293,11 +1293,8 @@ end;
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TNewsEntryView = packed record
-    Pad: array[0..275] of Byte;
-    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
 var
