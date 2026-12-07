@@ -32667,8 +32667,7 @@ end;
             "procedure InitializeBuildState;",
             r"""procedure InitializeBuildState;
 type
-  TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..126] of TConstructionRule;
+  TConstructionRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionRules = ^TConstructionRules;
 var
   Actor, Count, Building: Byte;
@@ -35322,8 +35321,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureReliefAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].StructureClass shl 1) + 2
+  GetStructureReliefAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].ClassID shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = 1 then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
@@ -35336,8 +35335,8 @@ end;""",
     chain, the tile = 1 gate with MinInt32 inline (sub 3, shl, cdq, push dx, push ax, push 0, push 36 - LongInt first
     argument widened by cdq and the second LongInt literal pushed high word first, decl function MinInt32(A, B: LongInt):
     LongInt in GFX, in uses), and the quadrant cell times 2 plus 26 arm. Residuals: the two lcall operands (1899 and
-    0xf53, finding A). The record branch reads my POverviewBuildingClassTable view of the BuildingAttributesPtr Pointer
-    with StructureClass at +0xA because the tree TRec736E is 16 bytes with no such field; imul-before-les order
+    0xf53, finding A). The record branch reads the GFX.PPlacementTileRuleTable view of BuildingAttributesPtr
+    with ClassID at +0xA because the tree TRec736E is 16 bytes with no such field; imul-before-les order
     probe-verified. Name discipline: dump addresses are decode artifacts and the emitted-source name is the authority for
     references - the G-forms in the decode files became TerrainBaseKindMap, StructureTileKindMap, TerrainSlopeKindMap and
     TerrainHeightMap here, the same family as statements-from-the-probe.""",
@@ -35378,8 +35377,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureSlopeAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].StructureClass shl 1) + 2
+  GetStructureSlopeAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].ClassID shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;""",
@@ -35393,8 +35392,8 @@ end;""",
     reference's jump-on-set to the far true branch with
     the false branch inline (probe-0a0a proves the layout on the sibling body). The false branch reads the kind cell
     scaled by imul 20 with the imul emitted before the les of BuildingAttributesPtr (cast over the Pointer to my 20-byte
-    row view POverviewBuildingClassTable - the tree TRec736E is a 16-byte type with no +0xA field, and the 127x20 table
-    of notes:703 is the row this needs), then (StructureClass shl 1) + 2 which DCC emits as shl/inc/inc (probe-proven,
+    row view GFX.PPlacementTileRuleTable - the tree TRec736E is a 16-byte type with no +0xA field, and the 127x20 table
+    of notes:703 is the row this needs), then (ClassID shl 1) + 2 which DCC emits as shl/inc/inc (probe-proven,
     instruction count identical to the reference). The true branch is the kind cell times 2 over the chip map. Boards are
     MAP far-pointer grids indexed [A0, A1] so the first index takes the 251 stride as the reference does (A0 sits at bp+8,
     A1 at bp+6). Residuals: the three lcall operands (the 1899 helper and finding A), the BuildingAttributesPtr cast
@@ -35457,7 +35456,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
   begin
-    if POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].StructureClass = 6 then
+    if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].ClassID = 6 then
       GetStructureClassesAtlasY := 32
     else
       GetStructureClassesAtlasY := 34;
@@ -35480,13 +35479,13 @@ end;""",
     4; before: 41 of 266 windows). Statement order: the kind cell = 12 gate -> 30 with Exit, then if not (... in
     TerrainDisplayStructureKinds) so the record check is inline and the tile ladder is the far else branch (reference
     jne to the ladder at rel
-    123). The record branch is if StructureClass = 6 then 32 else 34 over the imul/les BuildingAttributesPtr view (cast
+    123). The record branch is if ClassID = 6 then 32 else 34 over the imul/les BuildingAttributesPtr view (cast
     order probe-verified imul before les on 0A0A). The ladder else-branch repeats the four-gate OR statement -> 34 and
     then if (>= 55) and (<= 94) then 32 else 36, whose false branches (jb below 55, ja above 94) both target the
     36 arm placed after the 32 then-arm and its jump over it - the classic if/else layout the dump shows. Set name
     TerrainDisplayStructureKinds from data-globals (the 0x1378 mask, the second 32-byte set beside 0x1358). The
     BuildingAttributesPtr row view
-    POverviewBuildingClassTable is declared in this unit because the tree TRec736E has no field at +0xA. Residuals: lcall
+    uses GFX.PPlacementTileRuleTable because the earlier TRec736E view has no field at +0xA. Residuals: lcall
     operands (1899, finding A). Name discipline: dump addresses are decode artifacts and the emitted-source name is the
     authority for references - the G-forms in the decode files became TerrainBaseKindMap, StructureTileKindMap,
     TerrainSlopeKindMap and TerrainHeightMap here, the same family as statements-from-the-probe.""",

@@ -2544,13 +2544,6 @@ type
   end;
   POverviewMapImageBounds = ^TOverviewMapImageBounds;
   TOverviewLayerMask = set of 0..7;
-  TOverviewBuildingClassView = packed record
-    Pad: array[0..9] of Byte;
-    StructureClass: Word;
-    Rest: array[0..7] of Byte;
-  end;
-  TOverviewBuildingClassTable = array[0..126] of TOverviewBuildingClassView;
-  POverviewBuildingClassTable = ^TOverviewBuildingClassTable;
   TOverviewFormState = packed record
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;

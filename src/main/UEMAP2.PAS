@@ -39,13 +39,6 @@ type
   end;
   POverviewMapImageBounds = ^TOverviewMapImageBounds;
   TOverviewLayerMask = set of 0..7;
-  TOverviewBuildingClassView = packed record
-    Pad: array[0..9] of Byte;
-    StructureClass: Word;
-    Rest: array[0..7] of Byte;
-  end;
-  TOverviewBuildingClassTable = array[0..126] of TOverviewBuildingClassView;
-  POverviewBuildingClassTable = ^TOverviewBuildingClassTable;
   TOverviewFormState = packed record
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
@@ -454,8 +447,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureReliefAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].StructureClass shl 1) + 2
+  GetStructureReliefAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].ClassID shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = 1 then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
@@ -495,8 +488,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureSlopeAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].StructureClass shl 1) + 2
+  GetStructureSlopeAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].ClassID shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;
@@ -544,7 +537,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
   begin
-    if POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].StructureClass = 6 then
+    if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].ClassID = 6 then
       GetStructureClassesAtlasY := 32
     else
       GetStructureClassesAtlasY := 34;

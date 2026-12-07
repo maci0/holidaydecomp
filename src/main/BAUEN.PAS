@@ -1678,8 +1678,7 @@ end;
 { ADDRESS: MAIN 0x0015388b }
 procedure InitializeBuildState;
 type
-  TConstructionRule = GFX.TPlacementTileRuleView;
-  TConstructionRules = array[0..126] of TConstructionRule;
+  TConstructionRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionRules = ^TConstructionRules;
 var
   Actor, Count, Building: Byte;
