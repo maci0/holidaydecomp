@@ -29810,13 +29810,13 @@ end;""",
             "hand-written: four-parameter comparison leaf, near ret 8 with enter 2: cmp [bp+8] against [bp+4] first, then [bp+0xa] against [bp+6], so parameters two and four are one pair and one and three the other (first-declared-highest); the false arm jumps past the second compare and both arms land on the Boolean result slot at bp-1, round 554 shape, near",
         ),
         (
-            "procedure ReplaceBuildingFootprintKind(Y, X: Word; Kind: Byte);",
-            r"""procedure ReplaceBuildingFootprintKind(Y, X: Word; Kind: Byte);
+            "procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);",
+            r"""procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);
 type
   TClassifiedBuildingNodeView = packed record
     Kind: Byte;
     Pad1: array[0..1] of Byte;
-    X, Y: Word;
+    NodeTileX, NodeTileY: Word;
     Pad7: array[0..4] of Byte;
     Amount: LongInt;
     Pad10: array[0..4] of Byte;
@@ -29841,16 +29841,16 @@ begin
         if MAP.PActorStates(Slots)^[ActorIndex].Kind in [65] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
-  Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
-  for TileX := Byte(X) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1) do
-    for TileY := Byte(Y) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1) do
+  Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
+  for TileX := Byte(OriginX) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DataVal.StockInitializedBuildingKinds then
   begin
     with Node^ do
     begin
-      Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
+      Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(NodeTileX, NodeTileY)));
       Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Board1.Total);
       Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end;
@@ -29863,11 +29863,11 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.RedrawMapRect(X, Y, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + X - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1);
-  UEMAP2.RefreshOverviewChangedArea(X, Y, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-    .Width) + X - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Y - 1, @PChar(OverviewMapFormPtr)^);
+  DARSTELL.RedrawMapRect(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
+  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+    .Width) + OriginX - 1,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1, @PChar(OverviewMapFormPtr)^);
 end;""",
             "shape only: 219 instructions, 12 call(s), absolute address means it is not expressible, pops 3 word(s), near",
         ),
