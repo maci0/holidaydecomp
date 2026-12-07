@@ -183,6 +183,7 @@ LOGICAL_VIEWS = {
     0x133E: ("MapOrientationSetFlag", "Byte", 1),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
     0x13B8: ("CoarseEffectTerrainKinds", "TByteSet", 32),
+    0x13D8: ("BuildRouteSlopeKinds", "TByteSet", 32),
     0x13F8: ("RestrictedLineTerrainKinds", "TByteSet", 32),
     0x1358: ("TerrainLikeStructureKinds", "TByteSet", 32),
     0x1378: ("TerrainDisplayStructureKinds", "TByteSet", 32),

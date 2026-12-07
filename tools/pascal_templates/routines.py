@@ -31227,7 +31227,6 @@ end;""",
             r"""function ClassifyBuildRouteTile(Y, X: Word): Byte;
 var
   Code: Byte;
-  TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;
 begin
   if not IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
     Code := 6
@@ -31238,9 +31237,9 @@ begin
   else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
     Code := 4
   else if (TerrainBaseKindMap^[X, Y] > 58) and (TerrainBaseKindMap^[X, Y] <= 94) and
-    not (TerrainBaseKindMap^[X, Y] in TileSets.Special) then
+    not (TerrainBaseKindMap^[X, Y] in DataVal.RestrictedLineTerrainKinds) then
     Code := 2
-  else if not (TerrainSlopeKindMap^[X, Y] in TileSets.Occupied) then
+  else if not (TerrainSlopeKindMap^[X, Y] in DataVal.BuildRouteSlopeKinds) then
     Code := 5
   else
     Code := 0;
@@ -31645,7 +31644,6 @@ type
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   MaxY, MaxX, TileY, TileX: Integer;
-  TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;
 begin
   GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
   MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
@@ -31653,7 +31651,7 @@ begin
   for TileX := Coord.X - 2 to MaxX + 2 do
     for TileY := Coord.Y - 2 to MaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) and
-        (TerrainSlopeKindMap^[TileX, TileY] in TileSets.Occupied) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
+        (TerrainSlopeKindMap^[TileX, TileY] in DataVal.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),

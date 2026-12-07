@@ -401,11 +401,12 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80, $13, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_018A_L002E: array[0..63] of Byte = (
+  PadData1200_018A_L002E: array[0..31] of Byte = (
     $13, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
-    $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $0F, $00, $01, $00,
-    $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
-    $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
+    $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
+  PadData1200_018A_L004E: array[0..31] of Byte = (
+    $0F, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
+    $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
   PadData1200_018A_L006E: array[0..7] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $78);
   Data1400_L0000: array[0..23] of Byte = (
@@ -508,6 +509,7 @@ var
   MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;
   ClassCategories: array[-1..11] of Byte absolute PadData1200_00CA_L0076;
   CoarseEffectTerrainKinds: UIBASE.TByteSet absolute PadData1200_018A_L002E;
+  BuildRouteSlopeKinds: UIBASE.TByteSet absolute PadData1200_018A_L004E;
   RestrictedLineTerrainKinds: UIBASE.TByteSet absolute PadData1200_018A_L006E;
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;
   TerrainDisplayStructureKinds: UIBASE.TByteSet absolute TerrainDisplayKindSetHeadBytes;

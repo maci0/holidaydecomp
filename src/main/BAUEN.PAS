@@ -81,10 +81,6 @@ type
   TConstructionCategoryCosts = MAP.TAICategoryCostTable;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
-  TConstructionTileSets = packed record
-    Pad: array[0..77] of Byte;
-    Occupied, Special: UIBASE.TByteSet;
-  end;
   TActorBuildFixedState = packed record
     Pad0: array[0..1] of Byte;
     case Boolean of
@@ -311,7 +307,6 @@ end;
 function ClassifyBuildRouteTile(Y, X: Word): Byte;
 var
   Code: Byte;
-  TileSets: TConstructionTileSets absolute DATEN.PadData1200_018A;
 begin
   if not IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
     Code := 6
@@ -322,9 +317,9 @@ begin
   else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
     Code := 4
   else if (TerrainBaseKindMap^[X, Y] > 58) and (TerrainBaseKindMap^[X, Y] <= 94) and
-    not (TerrainBaseKindMap^[X, Y] in TileSets.Special) then
+    not (TerrainBaseKindMap^[X, Y] in DATEN.RestrictedLineTerrainKinds) then
     Code := 2
-  else if not (TerrainSlopeKindMap^[X, Y] in TileSets.Occupied) then
+  else if not (TerrainSlopeKindMap^[X, Y] in DATEN.BuildRouteSlopeKinds) then
     Code := 5
   else
     Code := 0;
@@ -729,7 +724,6 @@ type
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   MaxY, MaxX, TileY, TileX: Integer;
-  TileSets: TConstructionTileSets absolute DATEN.PadData1200_018A;
 begin
   GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
   MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
@@ -737,7 +731,7 @@ begin
   for TileX := Coord.X - 2 to MaxX + 2 do
     for TileY := Coord.Y - 2 to MaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
-        (TerrainSlopeKindMap^[TileX, TileY] in TileSets.Occupied) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
+        (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
           @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
