@@ -20650,17 +20650,17 @@ end;""",
             "procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte);",
             r"""procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte);
 type
-  PItem = ^TItem;
-  TItem = packed record
+  PClassifiedNodeStateView = ^TClassifiedNodeStateView;
+  TClassifiedNodeStateView = packed record
     UnreadKindByte, UnreadByteBeforeState, State: Byte;
-    X, Y: Word;
+    TileX, TileY: Word;
     UnreadByteBeforeLink: Byte;
-    Next: PItem;
+    Next: PClassifiedNodeStateView;
   end;
 var
-  Head1: PItem absolute MAP.FirstRegionChildHeadOffset;
-  Head2: PItem absolute MAP.SecondRegionChildHeadOffset;
-  First, Second: PItem;
+  Head1: PClassifiedNodeStateView absolute MAP.FirstRegionChildHeadOffset;
+  Head2: PClassifiedNodeStateView absolute MAP.SecondRegionChildHeadOffset;
+  First, Second: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
 begin
@@ -20673,7 +20673,7 @@ begin
         First := Head1;
         while (First <> nil) and not Found do
         begin
-          if (First^.X = Point.X) and (First^.Y = Point.Y) then
+          if (First^.TileX = Point.X) and (First^.TileY = Point.Y) then
           begin
             First^.State := NodeState;
             Found := True;
@@ -20686,7 +20686,7 @@ begin
         Second := Head2;
         while (Second <> nil) and not Found do
         begin
-          if (Second^.X = Point.X) and (Second^.Y = Point.Y) then
+          if (Second^.TileX = Point.X) and (Second^.TileY = Point.Y) then
           begin
             Second^.State := NodeState;
             Found := True;
