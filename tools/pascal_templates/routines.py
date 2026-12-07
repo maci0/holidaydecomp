@@ -18737,7 +18737,7 @@ end;""",
             r"""procedure ReadFirstRegionChildren(var F: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
@@ -18749,7 +18749,7 @@ begin
     BlockRead(F, Head^, FirstRegionChildNodeBytes);
   end;
   Current := Head;
-  for I := 2 to MAP.FirstRegionChildCount do
+  for NodeIndex := 2 to MAP.FirstRegionChildCount do
   begin
     GetMem(Node, FirstRegionChildNodeBytes);
     BlockRead(F, Node^, FirstRegionChildNodeBytes);
@@ -18765,7 +18765,7 @@ end;
             r"""procedure ReadSecondRegionChildren(var F: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 {$I-}
 begin
@@ -18777,7 +18777,7 @@ begin
     BlockRead(F, Head^, SecondRegionChildNodeBytes);
   end;
   Current := Head;
-  for I := 2 to MAP.SecondRegionChildCount do
+  for NodeIndex := 2 to MAP.SecondRegionChildCount do
   begin
     GetMem(Node, SecondRegionChildNodeBytes);
     BlockRead(F, Node^, SecondRegionChildNodeBytes);
@@ -18793,13 +18793,13 @@ end;
             r"""procedure WriteFirstRegionChildren(var F: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;
   BlockWrite(F, MAP.FirstRegionChildCount, 2);
-  for I := 1 to MAP.FirstRegionChildCount do
+  for NodeIndex := 1 to MAP.FirstRegionChildCount do
   begin
     BlockWrite(F, Current^, FirstRegionChildNodeBytes);
     Current := Current^.Next;
@@ -18813,13 +18813,13 @@ end;
             r"""procedure WriteSecondRegionChildren(var F: File);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 {$I-}
 begin
   Current := Head;
   BlockWrite(F, MAP.SecondRegionChildCount, 2);
-  for I := 1 to MAP.SecondRegionChildCount do
+  for NodeIndex := 1 to MAP.SecondRegionChildCount do
   begin
     BlockWrite(F, Current^, SecondRegionChildNodeBytes);
     Current := Current^.Next;
@@ -18833,13 +18833,13 @@ end;
             r"""procedure ReadPlacementNodes(var F: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Node: PPlacementNode;
 {$I-}
 begin
   FreePlacementList;
   BlockRead(F, MAP.PlacementNodeCount, 2);
-  for I := 1 to MAP.PlacementNodeCount do
+  for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
     GetMem(Node, PlacementNodeBytes);
     BlockRead(F, Node^, PlacementNodeBytes);
@@ -18855,13 +18855,13 @@ end;
             r"""procedure WritePlacementNodes(var F: File);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Current: PPlacementNode;
 {$I-}
 begin
   Current := Head;
   BlockWrite(F, MAP.PlacementNodeCount, 2);
-  for I := 1 to MAP.PlacementNodeCount do
+  for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
     BlockWrite(F, Current^, PlacementNodeBytes);
     Current := Current^.Next;
@@ -18875,7 +18875,7 @@ end;
             r"""procedure ReadRegionNodes(var F: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Node, Current: PRegionState;
 {$I-}
 begin
@@ -18889,7 +18889,7 @@ begin
     ResetSecondRegionChildReferences(Head^.SecondChildReferences);
   end;
   Current := Head;
-  for I := 2 to MAP.HighestRegionId do
+  for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     BlockRead(F, Node^, SizeOf(TRegionState));
@@ -18908,13 +18908,13 @@ end;
             r"""procedure WriteRegionNodes(var F: File);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
-  I: Word;
+  NodeIndex: Word;
   Current: PRegionState;
 {$I-}
 begin
   BlockWrite(F, MAP.HighestRegionId, 2);
   Current := Head;
-  for I := 1 to MAP.HighestRegionId do
+  for NodeIndex := 1 to MAP.HighestRegionId do
   begin
     BlockWrite(F, Current^, SizeOf(TRegionState));
     Current := Current^.Next;
