@@ -614,7 +614,7 @@ type
   TSignedFootprintTable = GFX.TByteIndexedFootprints;
   PSignedFootprintTable = ^TSignedFootprintTable;
 var
-  I, J: Integer;
+  TileY, TileX: Integer;
   Kind: Byte;
   Coord: Pointer absolute X;
 begin
@@ -623,9 +623,9 @@ begin
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for J := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
-      for I := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
-        SpawnActorAtPosition(MAP.PLongIntValue(@J)^, 219);
+    for TileX := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+      for TileY := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
+        SpawnActorAtPosition(MAP.PLongIntValue(@TileX)^, 219);
 end;
 {$F+}
 
@@ -633,11 +633,11 @@ end;
 { ADDRESS: MAIN 0x001410c6 }
 procedure SpawnOriginLinkedKind32To33Actors(Y, X: Integer);
 var
-  TargetY, TargetX, I: Integer;
+  TargetY, TargetX, AttemptIndex: Integer;
   { The native call pushes Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  for I := 1 to 5 do
+  for AttemptIndex := 1 to 5 do
     if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
