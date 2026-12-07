@@ -702,7 +702,7 @@ var
   TileBalance:LongInt;
   TransformedCategoryRows:array[0..2]of TAccountingBandRow;
   J:ShortInt;
-  Numerator,Denominator:TAccountingBandRow;
+  WeightedScoreSums,CapacitySums:TAccountingBandRow;
   I:Integer;
   Cursor:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursorOffset;
 begin
@@ -716,12 +716,12 @@ begin
         TileCountBalancePercent:=MaxInt32(MinInt32(TileBalance,100),0);
       end
       else TileCountBalancePercent:=50;
-      Numerator.Total:=0;
-      Denominator.Total:=0;
+      WeightedScoreSums.Total:=0;
+      CapacitySums.Total:=0;
       for I:=0 to 9 do
       begin
-        Numerator.Bands[I]:=0;
-        Denominator.Bands[I]:=0;
+        WeightedScoreSums.Bands[I]:=0;
+        CapacitySums.Bands[I]:=0;
       end;
       Cursor:=Second;
       while Cursor<>nil do
@@ -729,23 +729,23 @@ begin
         with PAccountingCategoryNode(Cursor^.Data)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
-                Numerator.Bands[ValueBand]:=Numerator.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
+                WeightedScoreSums.Bands[ValueBand]:=WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
             BuildingAttributesPtr)^[Kind].Capacity;
-                Denominator.Bands[ValueBand]:=Denominator.Bands[ValueBand]+
+                CapacitySums.Bands[ValueBand]:=CapacitySums.Bands[ValueBand]+
                   PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
             2:begin
-                Numerator.Total:=Numerator.Total+LongInt(ValueRatioScore)*
+                WeightedScoreSums.Total:=WeightedScoreSums.Total+LongInt(ValueRatioScore)*
                   PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
-                Denominator.Total:=Denominator.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                CapacitySums.Total:=CapacitySums.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
         Cursor:=SCHLUSS.PRegionChildReference(Cursor^.Next);
       end;
-      if Denominator.Total>0 then WeightedMeanPercent:=Numerator.Total div Denominator.Total
+      if CapacitySums.Total>0 then WeightedMeanPercent:=WeightedScoreSums.Total div CapacitySums.Total
       else WeightedMeanPercent:=50;
       for I:=0 to 9 do
-        if Denominator.Bands[I]>0 then WeightedMeanPercent:=Numerator.Bands[I] div Denominator.Bands[I]
+        if CapacitySums.Bands[I]>0 then WeightedMeanPercent:=WeightedScoreSums.Bands[I] div CapacitySums.Bands[I]
         else WeightedMeanPercent:=50;
       { Category values 3, 4, 5, 7, 8, 9 correspond to score weights 27, 26, 28, 29, 30, 31. }
       if Board0.Total>0 then
