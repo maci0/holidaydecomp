@@ -547,8 +547,8 @@ SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 """,
     ('TSabowin', 'FormShow'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
-Src,Dest:Word;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SourceDC,DestinationDC:Word;
 """,
     ('TSabowin', 'Textefestlegen'): r"""const
   SabotageListRowHeight = 14;
@@ -1092,20 +1092,20 @@ end else if PointInSabotageControl(X,Y,SabotageListRegion) then begin
  end;
  SOUND.PlaySoundEffect(9);
 end;""",
-    ('TSabowin', 'FormShow'): r"""TSabowin(C.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
-TSabowin(C.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[0].Bottom;
-TSabowin(C.Form).ClientWidth := Tables.SabotageControlBounds[0].Right;
-TSabowin(C.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
-C.BackgroundBitmap := Graphics.TBitmap.Create;
-C.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
-C.PressedButtonBitmap := Graphics.TBitmap.Create;
-C.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
-Src := C.BackgroundBitmap.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,
+    ('TSabowin', 'FormShow'): r"""TSabowin(WindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
+TSabowin(WindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[0].Bottom;
+TSabowin(WindowState.Form).ClientWidth := Tables.SabotageControlBounds[0].Right;
+TSabowin(WindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
+WindowState.BackgroundBitmap := Graphics.TBitmap.Create;
+WindowState.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
+WindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
+WindowState.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
+SourceDC := WindowState.BackgroundBitmap.Canvas.Handle;
+DestinationDC := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,
   Tables.SabotageControlBounds[0].Right - Tables.SabotageControlBounds[0].Left,
   Tables.SabotageControlBounds[0].Bottom -
-  Tables.SabotageControlBounds[0].Top, Src, 0, 0, SRCCOPY);
+  Tables.SabotageControlBounds[0].Top, SourceDC, 0, 0, SRCCOPY);
 Textefestlegen;
 Saboimage.Refresh;
 SOUND.PlaySoundEffect(13);""",
