@@ -12926,13 +12926,7 @@ end;""",
             "function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;",
             """function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 type
-  TMonitorBounds = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TMonitorControlBoundsView = packed record
-    Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TMonitorBounds;
-  end;
+  TMonitorControlBoundsView = TSharedMonitorControlBounds;
 var
   Bounds: TMonitorControlBoundsView absolute DataVal.Data1A00_0000;
 begin
@@ -12946,11 +12940,7 @@ end;""",
             "procedure HandleMonitorImageMouseDown(X, Y: Integer);",
             """procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
-  TMonitorBoundsEntry = packed record AX, AY, BX, BY: Integer; end;
-  TMonitorBounds = packed record
-    Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TMonitorBoundsEntry;
-  end;
+  TMonitorBounds = TSharedMonitorControlBounds;
   TMonitorHandles = TSharedMonitorHandles;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -12975,7 +12965,7 @@ begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AMin, Bounds.Rows[2].BMin,
       32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
@@ -12983,7 +12973,7 @@ begin
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 3;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AMin, Bounds.Rows[3].BMin,
       32, 32, MarkerHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
@@ -12997,7 +12987,7 @@ begin
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 4;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AMin, Bounds.Rows[4].BMin,
       32, 32, MarkerHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);

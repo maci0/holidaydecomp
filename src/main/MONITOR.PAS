@@ -29,6 +29,11 @@ type
   TSharedNewsDisplayQueue = array[0..25] of TSharedNewsDisplayEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
+  TSharedMonitorControlBounds = packed record
+    Pad: array[0..81] of Byte;
+    Rows: array[0..6] of TSharedMonitorBounds;
+  end;
   { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
     Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
     unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.
@@ -721,13 +726,7 @@ end;
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 type
-  TMonitorBounds = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TMonitorControlBoundsView = packed record
-    Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TMonitorBounds;
-  end;
+  TMonitorControlBoundsView = TSharedMonitorControlBounds;
 var
   Bounds: TMonitorControlBoundsView absolute KOMPASS.Data1A00_0000;
 begin
@@ -740,11 +739,7 @@ end;
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
-  TMonitorBoundsEntry = packed record AX, AY, BX, BY: Integer; end;
-  TMonitorBounds = packed record
-    Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TMonitorBoundsEntry;
-  end;
+  TMonitorBounds = TSharedMonitorControlBounds;
   TMonitorHandles = TSharedMonitorHandles;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -781,7 +776,7 @@ SOUND.SetWaveOutputVolume
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AMin, Bounds.Rows[2].BMin,
       32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
@@ -795,7 +790,7 @@ SOUND.PlaySoundEffect
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 3;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AMin, Bounds.Rows[3].BMin,
       32, 32, MarkerHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
@@ -821,7 +816,7 @@ SOUND.PlaySoundEffect
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 4;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AMin, Bounds.Rows[4].BMin,
       32, 32, MarkerHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
