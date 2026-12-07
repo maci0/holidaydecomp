@@ -568,40 +568,40 @@ end;
 { ADDRESS: MAIN 0x000310a9 }
 procedure DrawBuildingPreviewBackground;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
   Bank: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
   { The terrain placement rule also selects the preview background. }
   if Bank^[Selected].TerrainPlacementRule = 0 then
-    Src := Obj.MenuBitmaps.SandBackground.Canvas.Handle
+    SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
-    Src := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+    SourceDC := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1,
-    Src, 0, 0, SRCCOPY);
+    SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000311ce }
 procedure RestoreBuildMenuControlBitmap;
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   case Obj.LayoutIndex of
-    1: Src := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
-    2: Src := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
+    1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
+    2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-  Dest := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  DestinationDC := Obj.MenuImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
-    Src, Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
+    SourceDC, Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;
 
