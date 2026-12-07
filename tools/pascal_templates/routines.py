@@ -31095,6 +31095,8 @@ end;""",
         (
             "procedure InitializeWaveMixer;",
             r"""procedure InitializeWaveMixer;
+const
+  WaveMixConfigChannels = 1;
 type
   TWaveMixInfoBuffer = packed record
     Size: Word;
@@ -31132,7 +31134,7 @@ begin
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := 10;
-    Config.Flags := 1;
+    Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
