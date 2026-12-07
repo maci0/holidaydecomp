@@ -1523,10 +1523,7 @@ end;
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
 type
-  TSessionEnableState = packed record
-    Pad: array[0..485] of Byte;
-    InfoBoxActive: Byte;
-  end;
+  TSessionEnableState = INFOBOXU.TInfoBoxState;
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
@@ -1543,10 +1540,7 @@ end;
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
 type
-  TSessionEnableState = packed record
-    Pad: array[0..485] of Byte;
-    InfoBoxActive: Byte;
-  end;
+  TSessionEnableState = INFOBOXU.TInfoBoxState;
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;

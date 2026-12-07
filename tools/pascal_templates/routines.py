@@ -4119,10 +4119,7 @@ end;""",
             "procedure EnableGameWindowsIfUnblocked;",
             r"""procedure EnableGameWindowsIfUnblocked;
 type
-  TSessionEnableState = packed record
-    Pad: array[0..485] of Byte;
-    InfoBoxActive: Byte;
-  end;
+  TSessionEnableState = INFOBOXU.TInfoBoxState;
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
@@ -4141,10 +4138,7 @@ end;""",
             "procedure RestoreAndFocusGameWindows;",
             r"""procedure RestoreAndFocusGameWindows;
 type
-  TSessionEnableState = packed record
-    Pad: array[0..485] of Byte;
-    InfoBoxActive: Byte;
-  end;
+  TSessionEnableState = INFOBOXU.TInfoBoxState;
   PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
