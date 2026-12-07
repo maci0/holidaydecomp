@@ -416,7 +416,7 @@ end;
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(Category: Byte): String;
 type
-  TCategoryNameSlots = array[0..7] of String[25];
+  TCategoryNameSlots = array[0..10] of String[25];
   PCategoryNameSlots = ^TCategoryNameSlots;
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
