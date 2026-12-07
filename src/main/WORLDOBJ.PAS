@@ -87,7 +87,7 @@ type
     RegionCounterContribution: SmallInt;
     Rest: array[0..3] of Byte;
   end;
-  TTileFootprintContributionTable = array[0..0] of TTileFootprintContributionView;
+  TTileFootprintContributionTable = array[0..126] of TTileFootprintContributionView;
   PTileFootprintContributionTable = ^TTileFootprintContributionTable;
   TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
   TTileStatisticsRuleTable = GFX.TAllocatedPlacementRuleTable;
