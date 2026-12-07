@@ -222,8 +222,6 @@ procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
 type
   TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
-  TInfoBoxStringRows = array[0..126] of string[255];
-  PInfoBoxStringRows = ^TInfoBoxStringRows;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNameRows = array[0..10] of string[25];
@@ -280,8 +278,9 @@ begin
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Rate * 100 div 127);
-    11: Text := PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
-          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
+    11: Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+          IntToStr(Info.Special^.TicksRemaining) + ' ' +
+          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.Board1Total);
@@ -375,19 +374,18 @@ type
   end;
   TInfoFooterRules = array[0..0] of TInfoFooterRuleView;
   PInfoFooterRules = ^TInfoFooterRules;
-  TInfoTextBlocks = array[0..5] of string[255];
-  PInfoTextBlocks = ^TInfoTextBlocks;
 begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   case Group of
     1:
       DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     2:
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
           FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
-          + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+          + DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
   end;
 end;
 
