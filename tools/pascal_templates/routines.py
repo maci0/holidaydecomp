@@ -21164,12 +21164,11 @@ end;""",
             """procedure WriteFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
-  PByte = ^Byte;
 var
   Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(PBinaryFile(StateFilePtr)^,Slot.State^,SizeOf(TGlobalStatisticsView));
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
@@ -21187,12 +21186,11 @@ end;
             """procedure ReadFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
-  PByte = ^Byte;
 var
   Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(PBinaryFile(StateFilePtr)^,PByte(Slot.State)^,SizeOf(TGlobalStatisticsView));
+ BlockRead(PBinaryFile(StateFilePtr)^,Slot.State^,SizeOf(TGlobalStatisticsView));
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
  BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
