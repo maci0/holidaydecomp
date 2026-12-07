@@ -30741,7 +30741,7 @@ end;""",
 const
   StereoVolumeHighWordScale = $10000;
 var WaveResult: Word;
-    X: LongInt;
+    UnusedLongInt: LongInt;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin

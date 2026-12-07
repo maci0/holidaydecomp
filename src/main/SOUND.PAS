@@ -1041,7 +1041,7 @@ procedure ApplyNewsVolume;
 const
   StereoVolumeHighWordScale = $10000;
 var WaveResult: Word;
-    X: LongInt;
+    UnusedLongInt: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
