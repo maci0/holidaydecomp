@@ -1657,19 +1657,11 @@ end;
 { ADDRESS: MAIN 0x00092fbd }
 procedure LoadGroupPositions;
 {$I-}
-type
-  TGroupPositionRows = MAP.TGroupPositionTable;
-  PGroupPositionRows = ^TGroupPositionRows;
-  TMonitorSlots = packed record
-    Pad: array[0..5] of Byte;
-    Rows: PGroupPositionRows;
-  end;
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(DataFile);
@@ -1679,7 +1671,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GraphicResources.GroupPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1719,19 +1711,11 @@ end;
 { ADDRESS: MAIN 0x00093172 }
 procedure LoadGraphicPositions;
 {$I-}
-type
-  TGraphicPositionRows = MAP.TGraphicPositionTable;
-  PGraphicPositionRows = ^TGraphicPositionRows;
-  TMonitorSlots = packed record
-    Pad: array[0..1] of Byte;
-    Rows: PGraphicPositionRows;
-  end;
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(DataFile, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(DataFile);
@@ -1743,7 +1727,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      Slots.Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GraphicResources.GraphicPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
