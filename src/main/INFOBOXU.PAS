@@ -693,23 +693,23 @@ type
     ValueRatioScore: Byte;
     Placement, ClassNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
   end;
 var
   View: TInfoBoxDescriptor absolute State;
 begin
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@View.X)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
   begin
-    if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.X, View.Y) <> 0) then
+    if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.TileX, View.TileY) <> 0) then
     begin
-      View.Region := FindRegionById(GetRegionIdAtCell(View.X, View.Y));
+      View.Region := FindRegionById(GetRegionIdAtCell(View.TileX, View.TileY));
       View.Mode := 14;
     end
     else
     begin
-      View.StructureKind := StructureTileKindMap^[View.X, View.Y];
-      View.BaseTerrainKind := TerrainBaseKindMap^[View.X, View.Y];
-      View.MaxTerrainCornerHeight := GetMaxCellHeight(View.X, View.Y);
+      View.StructureKind := StructureTileKindMap^[View.TileX, View.TileY];
+      View.BaseTerrainKind := TerrainBaseKindMap^[View.TileX, View.TileY];
+      View.MaxTerrainCornerHeight := GetMaxCellHeight(View.TileX, View.TileY);
       if View.StructureKind in TerrainDisplayStructureKinds then
       begin
         if ((View.BaseTerrainKind >= 10) and (View.BaseTerrainKind <= 58)) or
@@ -725,13 +725,13 @@ begin
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
         if View.StructureKind <> 31 then
         begin
-          QueryClassifiedNodeValues(View.Y, View.X, View.Condition,
+          QueryClassifiedNodeValues(View.TileY, View.TileX, View.Condition,
             View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
-          View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
+          View.ClassNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
         end
         else
         begin
-          View.Placement := FindPlacementContainingPoint(View.Y, View.X);
+          View.Placement := FindPlacementContainingPoint(View.TileY, View.TileX);
         end;
       end;
     end;
@@ -757,7 +757,7 @@ type
     Pad185: array[0..30] of Byte;
     DisplayMode: ShortInt;
     Pad1A5: array[0..60] of Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
   end;
 var
   RowIndex, GroupIndex, ButtonIndex: ShortInt;
@@ -770,9 +770,9 @@ begin
       DrawInfoBoxTextRow(RowIndex, Info);
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
   begin
-    if IsValidPackedMapPoint(MAP.PLongIntValue(@View.X)^) then
+    if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
     begin
-      if (TileOwnerIdMap^[View.X, View.Y] <= 1) and (TerrainBaseKindMap^[View.X, View.Y] <> 2) then
+      if (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and (TerrainBaseKindMap^[View.TileX, View.TileY] <> 2) then
       begin
         for GroupIndex := 0 to 7 do
           if PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then
