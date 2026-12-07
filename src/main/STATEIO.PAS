@@ -46,9 +46,6 @@ const
   TerrainGridBytes = 251 * 251;
   CoarseMapBytes = 126 * 126;
   RegionIdGridBytes = 126 * 251 * 2;
-type
-  TPlayerNameTable = array[0..7] of string[255];
-  TTileOwnerNameTable = array[0..8] of string[255];
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -87,8 +84,8 @@ begin
   BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
-  BlockWrite(StateFile, PlayerNamesFirstBytes, SizeOf(TPlayerNameTable));
-  BlockWrite(StateFile, TileOwnerNamesFirstBytes, SizeOf(TTileOwnerNameTable));
+  BlockWrite(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
+  BlockWrite(StateFile, DATEN.TileOwnerDisplayNames, SizeOf(DATEN.TileOwnerDisplayNames));
   BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
   BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
   BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
