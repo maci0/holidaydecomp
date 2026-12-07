@@ -28163,15 +28163,16 @@ end;""",
             "function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;",
             r"""function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
-  X, Y: Integer;
+  NextTileY, NextTileX: Integer;
   Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
-    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
-       (ReadBoundedStructureTileKind(Y, X) = 255) and (ReadBoundedActorTileState(0, X, Y) = 255) then
+    NextTileX := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+    NextTileY := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = 2) and (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
+       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) and
+       (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
       IsActorDirectionBlocked := 0
     else
       IsActorDirectionBlocked := 1;
@@ -28188,15 +28189,15 @@ end;""",
             "function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;",
             r"""function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
-  X, Y: Integer;
+  NextTileY, NextTileX: Integer;
   Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-    X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
-    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
-       (ReadBoundedStructureTileKind(Y, X) = 255) then
+    NextTileX := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+    NextTileY := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = 2) and (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
+       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) then
       IsActorDirectionTerrainBlocked := 0
     else
       IsActorDirectionTerrainBlocked := 1;
@@ -28213,12 +28214,12 @@ end;""",
             "function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;",
             r"""function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
-  X, Y: Integer;
+  NextTileY, NextTileX: Integer;
   Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;
 begin
-  Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-  X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
-  if IsActorNavigationTileClear(X, Y, ActorIndex) then
+  NextTileX := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
+  NextTileY := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+  if IsActorNavigationTileClear(NextTileY, NextTileX, ActorIndex) then
     CanActorStepToClearTile := 1
   else
     CanActorStepToClearTile := 0;
@@ -28229,19 +28230,19 @@ end;""",
             "procedure ChooseRandomActorTargetOrRemove(SearchWidth: Integer; ActorIndex: Word; LastAttempt: Integer);",
             r"""procedure ChooseRandomActorTargetOrRemove(SearchWidth: Integer; ActorIndex: Word; LastAttempt: Integer);
 var
-  I, TargetY, TargetX: Integer;
+  AttemptIndex, TargetY, TargetX: Integer;
 begin
-  for I := 0 to LastAttempt do
+  for AttemptIndex := 0 to LastAttempt do
   begin
     TargetX := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Random(Word(SearchWidth)) - (SearchWidth - 1) div 2;
     TargetY := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Random(Word(SearchWidth)) - (SearchWidth - 1) div 2;
     if IsActorNavigationTileClear(TargetY, TargetX, ActorIndex) then
     begin
-      I := LastAttempt;
+      AttemptIndex := LastAttempt;
       PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord := TargetX;
       PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord := TargetY;
     end
-    else if I = LastAttempt then
+    else if AttemptIndex = LastAttempt then
       RemoveActorSlot(ActorIndex);
   end;
 end;""",
