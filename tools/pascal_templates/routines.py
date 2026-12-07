@@ -20300,10 +20300,9 @@ end;""",
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
-  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Amount;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;""",
             "candidate: store the signed amount and compute ((amount div 24) * DS:$64D2) div 50 using signed runtime division and multiplication",
         ),
@@ -20313,12 +20312,11 @@ end;""",
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
-  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
   if Loans.Balances[Actor] < 0 then
     Loans.Balances[Actor] := 0;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;""",
             "candidate: add signed amount, clamp negative balance to zero, then recompute the signed debt projection through the existing storage, near",
         ),

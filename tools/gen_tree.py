@@ -5426,10 +5426,7 @@ type
     Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
+
   PActorStatusTableView = ^TActorStatusTableView;
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;

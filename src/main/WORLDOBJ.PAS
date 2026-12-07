@@ -66,10 +66,7 @@ type
     Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
-  TLoanChargeParametersView = packed record
-    Opaque: array[0..15] of Byte;
-    LoanChargeFactor: LongInt;
-  end;
+
   PActorStatusTableView = ^TActorStatusTableView;
   TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
@@ -225,10 +222,9 @@ procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
-  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Amount;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;
 
 {$F-}
@@ -237,12 +233,11 @@ procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
-  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
   if Loans.Balances[Actor] < 0 then
     Loans.Balances[Actor] := 0;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;
 {$F+}
 
