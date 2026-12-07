@@ -790,16 +790,16 @@ procedure LoadAuctionTextResources;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 CaptionIndex: ShortInt;
 Line: string;
-F: Text;
+DataFile: Text;
 begin
 GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
-Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
-Reset(F);
+Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
+Reset(DataFile);
 for CaptionIndex := 0 to AuctionCaptionCount - 1 do begin
- ReadLn(F, Line);
+ ReadLn(DataFile, Line);
  Auction.Texts^[CaptionIndex] := Line;
 end;
-Close(F);
+Close(DataFile);
 Auction.StageSpriteAnimating := False;
 Auction.SideSpriteAnimating := False;
 Auction.StageSpriteFrame := 0;

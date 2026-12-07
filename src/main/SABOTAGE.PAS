@@ -403,7 +403,7 @@ var WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 AuctionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 FlagIndex:Integer;
-F:Text;
+DataFile:Text;
 ActionIndex:ShortInt;
 Line:string;
 AllowedKindIndex:Integer;
@@ -414,25 +414,25 @@ GetMem(MAP.SharedTextPointers.SabotageCancelPtr,SizeOf(String));
 GetMem(MAP.SharedTextPointers.SabotageApplyPtr,SizeOf(String));
 GetMem(Items,SizeOf(TSabotageListEntries));
 GetMem(WindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
-Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
-Reset(F);
-ReadLn(F,Line); WindowState.DetailLabels^[0] := Line;
-ReadLn(F,Line); WindowState.DetailLabels^[1] := Line;
+Assign(DataFile,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
+Reset(DataFile);
+ReadLn(DataFile,Line); WindowState.DetailLabels^[0] := Line;
+ReadLn(DataFile,Line); WindowState.DetailLabels^[1] := Line;
 for ActionIndex := 0 to SabotageActionCount - 1 do begin
- if not EOF(F) then begin
-  ReadLn(F,Line); Items^[ActionIndex].Name := Line;
-  ReadLn(F,Line); Items^[ActionIndex].ImageName := Line;
-  ReadLn(F,Line); Items^[ActionIndex].Description := Line;
-  ReadLn(F,Line); Items^[ActionIndex].Description2 := Line;
-  ReadLn(F,Line); Items^[ActionIndex].Cost := StrToInt(Line);
-  ReadLn(F,Line);
+ if not EOF(DataFile) then begin
+  ReadLn(DataFile,Line); Items^[ActionIndex].Name := Line;
+  ReadLn(DataFile,Line); Items^[ActionIndex].ImageName := Line;
+  ReadLn(DataFile,Line); Items^[ActionIndex].Description := Line;
+  ReadLn(DataFile,Line); Items^[ActionIndex].Description2 := Line;
+  ReadLn(DataFile,Line); Items^[ActionIndex].Cost := StrToInt(Line);
+  ReadLn(DataFile,Line);
   for AllowedKindIndex := 0 to SabotageAllowedBuildingCount - 1 do begin
    Items^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] := Integer(StrToInt(Copy(Line,1,5)));
    Delete(Line,1,5);
   end;
  end else Halt(0);
 end;
-Close(F);
+Close(DataFile);
 MONITOR.LoadSabotageText;
 for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
 AuctionState.SelectedSabotageItem := 0;
