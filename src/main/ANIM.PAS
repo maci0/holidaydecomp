@@ -2082,7 +2082,7 @@ type
   TRenderString = string;
   PRenderString = ^TRenderString;
 var
-  I, Reserved, X, Y: Integer;
+  OcclusionIndex, Reserved, SampleX, SampleY: Integer;
   Source: Word;
   OriginX: Integer absolute MAP.ProjectedTileColumn;
   OriginY: Integer absolute MAP.ProjectedTileRow;
@@ -2095,8 +2095,8 @@ var
   TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin
-  X := TileX;
-  Y := TileY;
+  SampleX := TileX;
+  SampleY := TileY;
   GFX.CacheBitmapCanvasHandles;
   MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
   case DATEN.MapFacing of
@@ -2124,12 +2124,12 @@ begin
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
-        MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
-        MAP.ElevationPixelOffset := GFX.GetMaxCellHeight(X, Y) * 9;
+        MAP.ProjectedTileVariant := GetRotatedTileVariant(SampleX, SampleY);
+        MAP.ElevationPixelOffset := GFX.GetMaxCellHeight(SampleX, SampleY) * 9;
       end;
   else
-    MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
-    MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
+    MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(SampleX, SampleY);
+    MAP.ProjectedTileVariant := GetRotatedTileVariant(SampleX, SampleY);
     MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 +
       DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
@@ -2227,23 +2227,23 @@ begin
     if DrawTerrainOcclusion = 1 then
     begin
       if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
-        for I := 0 to 2 do
+        for OcclusionIndex := 0 to 2 do
         begin
-          X := Tiles.Offsets[DATEN.MapFacing, I].TileX + TileX;
-          Y := Tiles.Offsets[DATEN.MapFacing, I].TileY + TileY;
-          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
+          SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + TileX;
+          SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
+          if (SampleX > 0) and (SampleX < 250) and (SampleY > 0) and (SampleY < 250) then
           begin
-            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
+            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
             if Draw.Kind < 254 then
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
-  DUMMY.ReadBoundedTileVisualVariant(X, Y));
+  DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
               Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
-              if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
+              if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
-                Draw.Height := GFX.GetMaxCellHeight(X, Y);
+                Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 Draw.DrawHeight := TileData.Height;
                 Draw.SourceX := TileData.SourceX;
                 Draw.SourceY := TileData.SourceY;
@@ -2254,27 +2254,27 @@ begin
                 case DATEN.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
@@ -2319,24 +2319,24 @@ begin
             end;
           end;
         end;
-      for I := FirstOcclusionIndex to 29 do
+      for OcclusionIndex := FirstOcclusionIndex to 29 do
         begin
-          X := Tiles.Offsets[DATEN.MapFacing, I].TileX + TileX;
-          Y := Tiles.Offsets[DATEN.MapFacing, I].TileY + TileY;
-          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
+          SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + TileX;
+          SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
+          if (SampleX > 0) and (SampleX < 250) and (SampleY > 0) and (SampleY < 250) then
           begin
-            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
+            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
             if Draw.Kind < 254 then
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
-  DUMMY.ReadBoundedTileVisualVariant(X, Y));
+  DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
               Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
                 + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
             .FramePeriod;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[SpriteOrActorIndex].Kind >= 17)
                   and (PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
-                Draw.Height := GFX.GetMaxCellHeight(X, Y);
+                Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
                 Draw.SourceX := Patterns^[Draw.Pattern].AndX;
@@ -2348,27 +2348,27 @@ begin
                 case DATEN.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, I].GridX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, I].GridY + OriginY) * 16;
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
