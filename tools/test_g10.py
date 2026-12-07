@@ -975,6 +975,15 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_STATE_VIEWS+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
+        map_source = (ROOT / 'src/main/MAP.PAS').read_text()
+        name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
+        gfx_source = (ROOT / 'src/main/GFX.PAS').read_text()
+        rule_types = re.search(r'(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;', gfx_source).group()
+        menu_source = (ROOT / 'src/main/UBERMENU.PAS').read_text()
+        entry_types = re.search(r'(?ms)^  PMenuEntryView =.*?^  PMenuEntryTable = \^TMenuEntryTable;', menu_source).group()
+        probe_source = source.read_text().replace('BuildingShortNamesPtr:Pointer;', 'BuildingShortNamesPtr:PBuildingNameRows;')
+        probe_source = probe_source.replace('type TTileByteGrid=', 'type\n' + name_types + '\n' + rule_types + '\n' + entry_types + '\n TTileByteGrid=', 1)
+        source.write_text(probe_source)
         probes = self.compile_widget_probe(source,'g10-menu-rows-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0

@@ -21467,7 +21467,7 @@ begin
         0,1:with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            MAP.PBuildingNameRows(BuildingShortNamesPtr)^[BuildingKind]);
+            BuildingShortNamesPtr^[BuildingKind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(ClassZeroCount)*100 div
@@ -21490,7 +21490,7 @@ begin
         with Entries^[Index]^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            MAP.PBuildingNameRows(BuildingShortNamesPtr)^[BuildingKind]);
+            BuildingShortNamesPtr^[BuildingKind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32,0,SRCCOPY);
