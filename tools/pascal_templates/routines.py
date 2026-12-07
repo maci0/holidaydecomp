@@ -20456,9 +20456,9 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
-       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+       MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
-     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
@@ -20517,9 +20517,9 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
-       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+       MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
-     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
   case DataVal.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin

@@ -5444,13 +5444,7 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TTileFootprintContributionView = packed record
-    Count: SmallInt;
-    Pad: array[0..7] of Byte;
-    RegionCounterContribution: SmallInt;
-    Rest: array[0..3] of Byte;
-  end;
-  TTileFootprintContributionTable = array[0..126] of TTileFootprintContributionView;
+  TTileFootprintContributionTable = GFX.TAllocatedFootprintTable;
   PTileFootprintContributionTable = ^TTileFootprintContributionTable;
   TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
   TTileStatisticsRuleTable = GFX.TAllocatedPlacementRuleTable;

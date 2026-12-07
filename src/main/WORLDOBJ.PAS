@@ -81,13 +81,7 @@ type
     First, Second: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
-  TTileFootprintContributionView = packed record
-    Count: SmallInt;
-    Pad: array[0..7] of Byte;
-    RegionCounterContribution: SmallInt;
-    Rest: array[0..3] of Byte;
-  end;
-  TTileFootprintContributionTable = array[0..126] of TTileFootprintContributionView;
+  TTileFootprintContributionTable = GFX.TAllocatedFootprintTable;
   PTileFootprintContributionTable = ^TTileFootprintContributionTable;
   TTileStatisticsRuleView = GFX.TPlacementTileRuleView;
   TTileStatisticsRuleTable = GFX.TAllocatedPlacementRuleTable;
@@ -488,9 +482,9 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
-       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+       MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
-     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
   case DATEN.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
@@ -549,9 +543,9 @@ begin
   case SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
-       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+       MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
-     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
   end;
   case DATEN.ClassCategories[SmallInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
    0:begin
