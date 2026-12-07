@@ -501,7 +501,7 @@ var
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
   StartMenuEconomyLevelSnapshot: UIBASE.TOptionWords absolute PadData1200_00CA_L0066;
   DeferBackgroundShowToTimer: Byte absolute PadData1200_00CA_L0056;
-  UnresolvedEconomySaveBytes: array[0..7] of Byte absolute PadData1200_00CA_L006A;
+  RenovationPeriods: array[0..7] of Byte absolute PadData1200_00CA_L006A;
   PlayerRatingPenaltyFlag: Byte absolute PadData1200_00CA_L0072;
   MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;
   ClassCategories: array[-1..11] of Byte absolute PadData1200_00CA_L0076;

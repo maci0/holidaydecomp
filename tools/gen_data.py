@@ -178,7 +178,7 @@ LOGICAL_VIEWS = {
     0x1322: ("SelectedMapFileName", "string[12]", 13),
     0x1330: ("StartMenuEconomyLevelSnapshot", "TOptionWords", 4),
     0x1320: ("DeferBackgroundShowToTimer", "Byte", 1),
-    0x1334: ("UnresolvedEconomySaveBytes", "array[0..7] of Byte", 8),
+    0x1334: ("RenovationPeriods", "array[0..7] of Byte", 8),
     0x133C: ("PlayerRatingPenaltyFlag", "Byte", 1),
     0x133E: ("MapOrientationSetFlag", "Byte", 1),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),

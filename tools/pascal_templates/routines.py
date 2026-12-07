@@ -3100,7 +3100,7 @@ begin
  BlockWrite(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(StateFile,DataVal.UnresolvedEconomySaveBytes,8);
+ BlockWrite(StateFile,DataVal.RenovationPeriods,8);
  BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
  BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
  BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
@@ -3140,7 +3140,7 @@ begin
  BlockRead(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(StateFile,DataVal.UnresolvedEconomySaveBytes,8);
+ BlockRead(StateFile,DataVal.RenovationPeriods,8);
  BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
  BlockRead(StateFile,MAP.StructureOverviewPadding,1);
  BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
@@ -3173,7 +3173,7 @@ end;""",
             "procedure ResetSessionFlags;",
             """procedure ResetSessionFlags;
 begin
-  DataVal.UnresolvedEconomySaveBytes[0] := 0;
+  DataVal.RenovationPeriods[0] := 0;
   DataVal.PlayerRatingPenaltyFlag := 0;
   DataVal.MapOrientationSetFlag := 0;
 end;""",
