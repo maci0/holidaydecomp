@@ -7200,19 +7200,19 @@ end;""",
             "procedure ReadAuctionState(var F: file);",
             r"""{$I-}
 procedure ReadAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.AuctionStateStorage;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockRead(F, A.Bidder, 2);
-BlockRead(F, A.Amounts[0], 4);
-BlockRead(F, A.BidderSeat, 2);
-BlockRead(F, A.Selector, 2);
-BlockRead(F, A.UnresolvedSavedByte, 1);
-BlockRead(F, A.PressedRegion, 1);
-BlockRead(F, A.DoubleClickFlag, 1);
-BlockRead(F, A.Snapshot, 4);
-BlockRead(F, A.Phase, 2);
-BlockRead(F, A.Ticks, 4);
-BlockRead(F, A.Limit, 4);
+BlockRead(F, Auction.Bidder, 2);
+BlockRead(F, Auction.Amounts[0], 4);
+BlockRead(F, Auction.BidderSeat, 2);
+BlockRead(F, Auction.Selector, 2);
+BlockRead(F, Auction.UnresolvedSavedByte, 1);
+BlockRead(F, Auction.PressedRegion, 1);
+BlockRead(F, Auction.DoubleClickFlag, 1);
+BlockRead(F, Auction.Snapshot, 4);
+BlockRead(F, Auction.Phase, 2);
+BlockRead(F, Auction.Ticks, 4);
+BlockRead(F, Auction.Limit, 4);
 end;
 {$I+}""",
             "hand-written: native 5:2506; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json",
@@ -7221,19 +7221,19 @@ end;
             "procedure WriteAuctionState(var F: file);",
             r"""{$I-}
 procedure WriteAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.AuctionStateStorage;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
-BlockWrite(F, A.Bidder, 2);
-BlockWrite(F, A.Amounts[0], 4);
-BlockWrite(F, A.BidderSeat, 2);
-BlockWrite(F, A.Selector, 2);
-BlockWrite(F, A.UnresolvedSavedByte, 1);
-BlockWrite(F, A.PressedRegion, 1);
-BlockWrite(F, A.DoubleClickFlag, 1);
-BlockWrite(F, A.Snapshot, 4);
-BlockWrite(F, A.Phase, 2);
-BlockWrite(F, A.Ticks, 4);
-BlockWrite(F, A.Limit, 4);
+BlockWrite(F, Auction.Bidder, 2);
+BlockWrite(F, Auction.Amounts[0], 4);
+BlockWrite(F, Auction.BidderSeat, 2);
+BlockWrite(F, Auction.Selector, 2);
+BlockWrite(F, Auction.UnresolvedSavedByte, 1);
+BlockWrite(F, Auction.PressedRegion, 1);
+BlockWrite(F, Auction.DoubleClickFlag, 1);
+BlockWrite(F, Auction.Snapshot, 4);
+BlockWrite(F, Auction.Phase, 2);
+BlockWrite(F, Auction.Ticks, 4);
+BlockWrite(F, Auction.Limit, 4);
 end;
 {$I+}""",
             "hand-written: native 5:25F4; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json",
