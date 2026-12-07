@@ -30982,7 +30982,7 @@ end;""",
 type
   PLongIntValue = ^LongInt;
 var
-  Value: LongInt;
+  BidLimit: LongInt;
   AuctionEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 
 function ComputeRandomizedBidBudget: LongInt;
@@ -31002,42 +31002,42 @@ begin
   if (Player >= 2) and (Player <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
     if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
-      Value := 0
+      BidLimit := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) then
       begin
         if TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
           AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player then
-          Value := 0
+          BidLimit := 0
         else
-          Value := ComputeRandomizedBidBudget;
+          BidLimit := ComputeRandomizedBidBudget;
       end
       else
-        Value := ComputeRandomizedBidBudget;
+        BidLimit := ComputeRandomizedBidBudget;
     end
     else if MAP.AuctionDecisions.SelectorBits <> 22 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
-        Value := 0
+        BidLimit := 0
       else
-        Value := ComputeRandomizedBidBudget;
+        BidLimit := ComputeRandomizedBidBudget;
     end
     else
-      Value := ComputeRandomizedBidBudget;
+      BidLimit := ComputeRandomizedBidBudget;
   end
   else if Player = 1 then
   begin
-    Value := GetActorBalance(1);
+    BidLimit := GetActorBalance(1);
     if (MAP.AuctionDecisions.SelectorBits = 21) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) and
       (TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
         AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player) then
-      Value := 0;
+      BidLimit := 0;
   end
   else
-    Value := 0;
-  ComputeActorAuctionBidLimit := Value;
+    BidLimit := 0;
+  ComputeActorAuctionBidLimit := BidLimit;
 end;""",
             "candidate: complete 338-byte budget selection and nested186-byte budget helper preserve native branches, captured frame and results; direct packed bounds and LongInt getters restore native code; all operands checked, near",
         ),
