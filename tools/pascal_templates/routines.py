@@ -10166,12 +10166,8 @@ type
   end;
   TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
-  TInfoBoxGate = packed record
-    Pad0: array[0..479] of Byte;
-    Pending: LongInt;
-  end;
-  PInfoBoxGate = ^TInfoBoxGate;
-  PPInfoBoxGate = ^PInfoBoxGate;
+  PTimedEventRows = MAP.PTimedEventRows;
+  PPTimedEventRows = ^PTimedEventRows;
 var
   Unused: array[0..7] of Byte;
   View: TInfoBoxActionView absolute State;
@@ -10206,7 +10202,7 @@ begin
     4:
       begin
         with View.ClassifiedNode.Ptr^ do
-          if PPInfoBoxGate(@MAP.TimedEventTableStorage)^^.Pending = 0 then
+          if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[9].ElapsedTicks = 0 then
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
               DATEN.ArmTimedEvent(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
