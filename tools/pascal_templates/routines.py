@@ -12627,16 +12627,8 @@ end;""",
             "procedure DrawNewsEntry(Index: Word);",
             r"""procedure DrawNewsEntry(Index: Word);
 type
-  TNewsEntryView = packed record
-    Stamp: LongInt;
-    FirstNameIndex, SecondNameIndex: Word;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer;
-    Kind: Word;
-    DateText: string;
-    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
-  end;
-  TNewsQueueView = array[0..25] of TNewsEntryView;
+  TNewsEntryView = TSharedNewsDisplayEntry;
+  TNewsQueueView = TSharedNewsDisplayQueue;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaName = TSharedMonitorMediaName;
   TMonitorMediaNames = TSharedMonitorMediaNames;
