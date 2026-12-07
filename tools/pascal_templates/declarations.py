@@ -1,8 +1,10 @@
 """Measured Pascal type and variable declarations, keyed by native segment."""
 
 MEASURED_TYPES: dict[int, str] = {
-    5: r"""type
-  TAuctionCaptions = array[0..11] of string[30];
+    5: r"""const
+  AuctionCaptionCount = 12;
+type
+  TAuctionCaptions = array[0..AuctionCaptionCount - 1] of string[30];
   PAuctionCaptions = ^TAuctionCaptions;
 
   TAuctionRegionBounds = packed record

@@ -8,8 +8,10 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
+const
+  AuctionCaptionCount = 12;
 type
-  TAuctionCaptions = array[0..11] of string[30];
+  TAuctionCaptions = array[0..AuctionCaptionCount - 1] of string[30];
   PAuctionCaptions = ^TAuctionCaptions;
 
   TAuctionRegionBounds = packed record
@@ -800,7 +802,7 @@ begin
 GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
 Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
-for I := 0 to 11 do begin
+for I := 0 to AuctionCaptionCount - 1 do begin
  ReadLn(F, Temp);
  Auction.Texts^[I] := Temp;
 end;

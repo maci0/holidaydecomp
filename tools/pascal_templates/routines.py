@@ -7259,7 +7259,7 @@ begin
 GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
 Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
-for I := 0 to 11 do begin
+for I := 0 to AuctionCaptionCount - 1 do begin
  ReadLn(F, Temp);
  Auction.Texts^[I] := Temp;
 end;
