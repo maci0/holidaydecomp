@@ -23902,8 +23902,8 @@ end;""",
             "procedure RecordActorSortEntry(ActorIndex: Word);",
             r"""procedure RecordActorSortEntry(ActorIndex: Word);
 begin
-  PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].ActorIndex := ActorIndex;
-  PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;
+  VisibleActorsPtr^[VisibleActorCount].ActorIndex := ActorIndex;
+  VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;
 end;""",
             "shape only: 22 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s), near",
         ),
@@ -24060,17 +24060,17 @@ var
 begin
   for SortPass := 1 to VisibleActorCount - 1 do
     for EntryIndex := 1 to VisibleActorCount - 1 do
-      if PSortedActorEntries(VisibleActorsPtr)^[EntryIndex].Key > PSortedActorEntries(VisibleActorsPtr)^[EntryIndex +
+      if VisibleActorsPtr^[EntryIndex].Key > VisibleActorsPtr^[EntryIndex +
         1].Key then
       begin
-        SavedSortKey := PSortedActorEntries(VisibleActorsPtr)^[EntryIndex].Key;
-        SavedActorIndex := PSortedActorEntries(VisibleActorsPtr)^[EntryIndex].ActorIndex;
-        PSortedActorEntries(VisibleActorsPtr)^[EntryIndex].Key := PSortedActorEntries(VisibleActorsPtr)^[EntryIndex +
+        SavedSortKey := VisibleActorsPtr^[EntryIndex].Key;
+        SavedActorIndex := VisibleActorsPtr^[EntryIndex].ActorIndex;
+        VisibleActorsPtr^[EntryIndex].Key := VisibleActorsPtr^[EntryIndex +
           1].Key;
-        PSortedActorEntries(VisibleActorsPtr)^[EntryIndex].ActorIndex := PSortedActorEntries(VisibleActorsPtr)^[EntryIndex
+        VisibleActorsPtr^[EntryIndex].ActorIndex := VisibleActorsPtr^[EntryIndex
           + 1].ActorIndex;
-        PSortedActorEntries(VisibleActorsPtr)^[EntryIndex + 1].Key := SavedSortKey;
-        PSortedActorEntries(VisibleActorsPtr)^[EntryIndex + 1].ActorIndex := SavedActorIndex;
+        VisibleActorsPtr^[EntryIndex + 1].Key := SavedSortKey;
+        VisibleActorsPtr^[EntryIndex + 1].ActorIndex := SavedActorIndex;
       end;
 end;""",
             "hand-written: bubble sort of 6-byte records from the byte-exact probe build/probes/sort17.pas (round 628: strength-reduced x6 index, signed jle/je loop guards, Spare declared-unused for the 0xe frame; cells Count@0x6ffe + VisibleActorsPtr@0x7000 via vars[17] anchor; near ret, round 633, near",

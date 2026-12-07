@@ -432,8 +432,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure RecordActorSortEntry(ActorIndex: Word);")
-        self.assertIn("PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].ActorIndex := ActorIndex;", body)
-        self.assertIn("PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;", body)
+        self.assertIn("VisibleActorsPtr^[VisibleActorCount].ActorIndex := ActorIndex;", body)
+        self.assertIn("VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;", body)
 
     def test_main_button_click_forwards_to_data_handler(self) -> None:
         _, bodies = gen_tree.class_block(("THauptschirm",), {},
