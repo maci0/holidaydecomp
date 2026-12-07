@@ -52,10 +52,11 @@ type
       True: (UnsignedMotionRows: array[0..3, 0..15] of Word);
   end;
   TAnimationSpriteMetrics = packed record
-    case Boolean of
-      False: (Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
+    case Byte of
+      0: (Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
         UnresolvedBytes: array[0..7] of Byte; SheetIndex: Integer);
-      True: (UnsignedHeight, UnsignedWidth, UnsignedMaskX, UnsignedMaskY: Word);
+      1: (UnsignedHeight, UnsignedWidth, UnsignedMaskX, UnsignedMaskY: Word);
+      2: (Values: array[0..10] of Integer);
   end;
   TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
   PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
@@ -74,8 +75,6 @@ type
     Offsets: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
-  TAnimationSpriteWords = array[0..682, 0..10] of Integer;
-  PAnimationSpriteWords = ^TAnimationSpriteWords;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
@@ -3342,7 +3341,7 @@ begin
     if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
-      PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[RowIndex, SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
+      PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[RowIndex].Values[SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
     AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;

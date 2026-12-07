@@ -25342,7 +25342,7 @@ begin
     if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
-      PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[RowIndex, SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
+      PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[RowIndex].Values[SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
     AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
