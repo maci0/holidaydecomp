@@ -399,8 +399,8 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
-var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
-A:TAuctionStateView absolute MAP.AuctionStateStorage;
+var WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+AuctionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 FlagIndex:Integer;
 F:Text;
@@ -413,11 +413,11 @@ GetMem(MAP.SharedTextPointers.SabotageHeadingPtr,SizeOf(String));
 GetMem(MAP.SharedTextPointers.SabotageCancelPtr,SizeOf(String));
 GetMem(MAP.SharedTextPointers.SabotageApplyPtr,SizeOf(String));
 GetMem(Items,SizeOf(TSabotageListEntries));
-GetMem(C.DetailLabels,SizeOf(TSabotageDetailLabels));
+GetMem(WindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
-ReadLn(F,Line); C.DetailLabels^[0] := Line;
-ReadLn(F,Line); C.DetailLabels^[1] := Line;
+ReadLn(F,Line); WindowState.DetailLabels^[0] := Line;
+ReadLn(F,Line); WindowState.DetailLabels^[1] := Line;
 for ActionIndex := 0 to SabotageActionCount - 1 do begin
  if not EOF(F) then begin
   ReadLn(F,Line); Items^[ActionIndex].Name := Line;
@@ -435,7 +435,7 @@ end;
 Close(F);
 MONITOR.LoadSabotageText;
 for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
-A.SelectedSabotageItem := 0;
+AuctionState.SelectedSabotageItem := 0;
 end;
 {$I+}
 
