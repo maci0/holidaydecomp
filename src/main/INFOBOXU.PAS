@@ -434,7 +434,7 @@ const
   AlignCenter = 1;
   AlignRight = 2;
 var
-  I, Group, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
+  RowIndex, Group, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
   DataFile: TextFile;
   Line: string;
   Spare: Word;
@@ -445,11 +445,11 @@ begin
   Readln(DataFile);
   for Group := 0 to 14 do
   begin
-    for I := 0 to 16 do
+    for RowIndex := 0 to 16 do
     begin
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 0
-      else PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 1;
+      if FlagValue = 0 then PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 0
+      else PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 1;
     end;
     Readln(DataFile);
   end;
@@ -459,7 +459,7 @@ begin
     Readln(DataFile, Line);
   end
   else Halt;
-  for I := 0 to 16 do
+  for RowIndex := 0 to 16 do
   begin
   if not Eof(DataFile) then
   begin
@@ -468,7 +468,7 @@ begin
   else Halt;
     for Column := 0 to 8 do
     begin
-      PInfoBoxGeometryWords(Info.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
+      PInfoBoxGeometryWords(Info.TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
       Delete(Line, 1, LayoutFieldWidth);
     end;
   end;
@@ -502,7 +502,7 @@ begin
     Readln(DataFile, Line);
   end
   else Halt;
-  for I := 0 to 16 do
+  for RowIndex := 0 to 16 do
   begin
   if not Eof(DataFile) then
   begin
@@ -511,9 +511,9 @@ begin
   else Halt;
     for AlignmentColumn := 0 to 2 do
     begin
-      if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then Info.TextAlignments^[I, AlignmentColumn] := AlignCenter
-      else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then Info.TextAlignments^[I, AlignmentColumn] := AlignLeft
-      else Info.TextAlignments^[I, AlignmentColumn] := AlignRight;
+      if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignCenter
+      else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignLeft
+      else Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignRight;
       Delete(Line, 1, AlignmentFieldStride);
     end;
   end;
@@ -578,7 +578,7 @@ begin
     Readln(DataFile, Line);
   end
   else Halt;
-  for I := 0 to 16 do
+  for RowIndex := 0 to 16 do
     for Pair := 0 to 1 do
     begin
   if not Eof(DataFile) then
@@ -586,7 +586,7 @@ begin
     Readln(DataFile, Line);
   end
   else Halt;
-      Info.TextPairs^[I, Pair] := Line;
+      Info.TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
   begin
