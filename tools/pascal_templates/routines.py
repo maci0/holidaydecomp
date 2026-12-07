@@ -5394,45 +5394,45 @@ end;""",
             "native 3:3203: release six owned buffers24/12/1920/2560/3072/512 bytes then Hide; var receiver, complete141-byte extent; SystemFreeMem and FormsHide bindings resolved",
         ),
         (
-            "procedure WriteBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
+            "procedure WriteBuildMenuState(var StateFile: file; var Obj: TBuildMenuHit);",
             r"""procedure WriteBuildMenuState;
 begin
   {$I-}
-  BlockWrite(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
-  BlockWrite(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
-  BlockWrite(F, Obj.BuildMode, 1);
-  BlockWrite(F, Obj.MainMenuItem, 1);
-  BlockWrite(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
-  BlockWrite(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
-  BlockWrite(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
-  BlockWrite(F, Obj.CanRotateChoice, 1);
-  BlockWrite(F, Obj.PressedControl, 1);
-  BlockWrite(F, Obj.LayoutIndex, 1);
-  BlockWrite(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
-  BlockWrite(F, Obj.TitleDoubleClick, 1);
-  BlockWrite(F, Obj.ActiveToolLayoutShown, 1);
+  BlockWrite(StateFile, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockWrite(StateFile, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
+  BlockWrite(StateFile, Obj.BuildMode, 1);
+  BlockWrite(StateFile, Obj.MainMenuItem, 1);
+  BlockWrite(StateFile, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockWrite(StateFile, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockWrite(StateFile, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
+  BlockWrite(StateFile, Obj.CanRotateChoice, 1);
+  BlockWrite(StateFile, Obj.PressedControl, 1);
+  BlockWrite(StateFile, Obj.LayoutIndex, 1);
+  BlockWrite(StateFile, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
+  BlockWrite(StateFile, Obj.TitleDoubleClick, 1);
+  BlockWrite(StateFile, Obj.ActiveToolLayoutShown, 1);
   {$I+}
 end;""",
             "native 3:3350: complete336-byte thirteen-block state writer; var file and receiver, no local frame, cleanup8; native block order and extents12/1920/1/1/24/24/12/1/1/1/24/1/1 retained through stock BlockWrite",
         ),
         (
-            "procedure ReadBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
+            "procedure ReadBuildMenuState(var StateFile: file; var Obj: TBuildMenuHit);",
             r"""procedure ReadBuildMenuState;
 begin
   {$I-}
-  BlockRead(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
-  BlockRead(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
-  BlockRead(F, Obj.BuildMode, 1);
-  BlockRead(F, Obj.MainMenuItem, 1);
-  BlockRead(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
-  BlockRead(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
-  BlockRead(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
-  BlockRead(F, Obj.CanRotateChoice, 1);
-  BlockRead(F, Obj.PressedControl, 1);
-  BlockRead(F, Obj.LayoutIndex, 1);
-  BlockRead(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
-  BlockRead(F, Obj.TitleDoubleClick, 1);
-  BlockRead(F, Obj.ActiveToolLayoutShown, 1);
+  BlockRead(StateFile, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockRead(StateFile, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
+  BlockRead(StateFile, Obj.BuildMode, 1);
+  BlockRead(StateFile, Obj.MainMenuItem, 1);
+  BlockRead(StateFile, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockRead(StateFile, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockRead(StateFile, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
+  BlockRead(StateFile, Obj.CanRotateChoice, 1);
+  BlockRead(StateFile, Obj.PressedControl, 1);
+  BlockRead(StateFile, Obj.LayoutIndex, 1);
+  BlockRead(StateFile, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
+  BlockRead(StateFile, Obj.TitleDoubleClick, 1);
+  BlockRead(StateFile, Obj.ActiveToolLayoutShown, 1);
   {$I+}
 end;""",
             "native 3:34a0: complete336-byte thirteen-block state reader; var file/receiver with cleanup8, no locals; same native block order and extents as3350, stock BlockRead and scoped I/O setting preserved",
