@@ -793,7 +793,7 @@ var
   FootprintOrigin: TBuildCoordinate;
   BuildingKind, LowestHeight, HighestHeight, TargetHeight: Byte;
   TileX, TileY: Integer;
-  Done: Boolean;
+  TileHandled: Boolean;
   Spare: Byte;
   LevelingResult: Word;
   RowAttempt, ColumnAttempt, ColumnCount, RowCount: Integer;
@@ -834,24 +834,24 @@ begin
     Cost := 0;
     FootprintOrigin := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
     BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
-    Done := False;
+    TileHandled := False;
     LevelingResult := 0;
     ColumnAttempt := 1;
     ColumnCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1;
     TileX := Random(ColumnCount);
-    while (ColumnAttempt <= ColumnCount) and (not Done) do
+    while (ColumnAttempt <= ColumnCount) and (not TileHandled) do
     begin
       RowAttempt := 1;
       RowCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1;
       TileY := Random(RowCount);
-      while (RowAttempt <= RowCount) and (not Done) do
+      while (RowAttempt <= RowCount) and (not TileHandled) do
       begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
         begin
           LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY +
             FootprintOrigin.Y - 1];
-          Done := True;
+          TileHandled := True;
           LevelingResult := 1;
         end
         else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
@@ -859,7 +859,7 @@ begin
         begin
           LevelingResult := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
             GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
-          Done := True;
+          TileHandled := True;
         end;
         Inc(RowAttempt);
         TileY := (TileY + 17) mod RowCount;
@@ -867,7 +867,7 @@ begin
       Inc(ColumnAttempt);
       TileX := (TileX + 17) mod ColumnCount;
     end;
-    if (not Done) or (LevelingResult <> 0) then
+    if (not TileHandled) or (LevelingResult <> 0) then
     begin
       StepActorFootprintLeveling := True;
       LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
