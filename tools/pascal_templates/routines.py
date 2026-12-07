@@ -31295,44 +31295,44 @@ end;""",
             r"""function HasActorRoadCoverage(Actor: Byte; TileX, TileY: Integer; Width, Height: Byte): Boolean;
 var
   ScanX, ScanY: Integer;
-  Ok: Boolean;
+  StripCovered: Boolean;
 begin
   HasActorRoadCoverage := False;
-  Ok := True;
+  StripCovered := True;
   ScanX := TileX - 1;
-  while (Width + TileX >= ScanX) and Ok do
+  while (Width + TileX >= ScanX) and StripCovered do
   begin
-    Ok := False;
+    StripCovered := False;
     ScanY := TileY - 3;
-    while (Height + TileY - 1 + 3 >= ScanY) and not Ok do
+    while (Height + TileY - 1 + 3 >= ScanY) and not StripCovered do
     begin
       if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
         (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
-        Ok := True;
+        StripCovered := True;
       Inc(ScanY);
     end;
     Inc(ScanX);
   end;
-  if Ok then
+  if StripCovered then
     HasActorRoadCoverage := True
   else
   begin
-    Ok := True;
+    StripCovered := True;
     ScanY := TileY - 1;
-    while (Height + TileY >= ScanY) and Ok do
+    while (Height + TileY >= ScanY) and StripCovered do
     begin
-      Ok := False;
+      StripCovered := False;
       ScanX := TileX - 3;
-      while (Width + TileX - 1 + 3 >= ScanX) and not Ok do
+      while (Width + TileX - 1 + 3 >= ScanX) and not StripCovered do
       begin
         if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
           (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
-          Ok := True;
+          StripCovered := True;
         Inc(ScanX);
       end;
       Inc(ScanY);
     end;
-    if Ok then
+    if StripCovered then
       HasActorRoadCoverage := True;
   end;
 end;""",
