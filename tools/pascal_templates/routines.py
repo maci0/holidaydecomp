@@ -36704,14 +36704,14 @@ end;""",
         (
             "function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;",
             r"""function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
-var R: TBitmapButton absolute Self;
+var Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
-  if R.Pressed <> 0 then
+  if Button.Pressed <> 0 then
   begin
-    R.Pressed := 0;
-    R.Draw(C);
-    if ControlContainsPoint(PointerX, PointerY, Rect) then R.Activate;
+    Button.Pressed := 0;
+    Button.Draw(C);
+    if ControlContainsPoint(PointerX, PointerY, Rect) then Button.Activate;
     HandleMouseUp := True;
   end
   else HandleMouseUp := False;
@@ -36729,13 +36729,13 @@ end;""",
         (
             "function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;",
             r"""function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
-var R: TBitmapButton absolute Self;
+var Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
   if ControlContainsPoint(PointerX, PointerY, Rect) then
   begin
-    R.Pressed := 1;
-    R.Draw(C);
+    Button.Pressed := 1;
+    Button.Draw(C);
     HandleMouseDown := True;
   end
   else HandleMouseDown := False;
@@ -36754,14 +36754,14 @@ end;""",
             "procedure TBitmapButton.Draw(C:Pointer);",
             r"""procedure TBitmapButton.Draw(C:Pointer);
 var Dest, Src: Word;
-  R: TBitmapButton absolute Self;
+  Button: TBitmapButton absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  if R.Pressed <> 0 then
-    Src := R.PressedBitmap^.Canvas.Handle
+  if Button.Pressed <> 0 then
+    Src := Button.PressedBitmap^.Canvas.Handle
   else
-    Src := R.NormalBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Left, R.Top, R.Width, R.Height,
+    Src := Button.NormalBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, Button.Left, Button.Top, Button.Width, Button.Height,
     Src, 0, 0, SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",

@@ -806,27 +806,27 @@ end;
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C:Pointer);
 var Dest, Src: Word;
-  R: TBitmapButton absolute Self;
+  Button: TBitmapButton absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  if R.Pressed <> 0 then
-    Src := R.PressedBitmap^.Canvas.Handle
+  if Button.Pressed <> 0 then
+    Src := Button.PressedBitmap^.Canvas.Handle
   else
-    Src := R.NormalBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Left, R.Top, R.Width, R.Height,
+    Src := Button.NormalBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, Button.Left, Button.Top, Button.Width, Button.Height,
     Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190958 }
 { ADDRESS: MAIN 0x00180958 }
 function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
-var R: TBitmapButton absolute Self;
+var Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
   if ControlContainsPoint(PointerX, PointerY, Rect) then
   begin
-    R.Pressed := 1;
-    R.Draw(C);
+    Button.Pressed := 1;
+    Button.Draw(C);
     HandleMouseDown := True;
   end
   else HandleMouseDown := False;
@@ -835,14 +835,14 @@ end;
 { ADDRESS: ENGLISH 0x00190998 }
 { ADDRESS: MAIN 0x00180998 }
 function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
-var R: TBitmapButton absolute Self;
+var Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
-  if R.Pressed <> 0 then
+  if Button.Pressed <> 0 then
   begin
-    R.Pressed := 0;
-    R.Draw(C);
-    if ControlContainsPoint(PointerX, PointerY, Rect) then R.Activate;
+    Button.Pressed := 0;
+    Button.Draw(C);
+    if ControlContainsPoint(PointerX, PointerY, Rect) then Button.Activate;
     HandleMouseUp := True;
   end
   else HandleMouseUp := False;
