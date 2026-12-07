@@ -1238,22 +1238,19 @@ type
     OriginTileX, OriginTileY, ElevationPixels: Integer;
   end;
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
-  TActorActionFrameTable = ANIM.TCoordinateFrameBanks;
-  TEventData = ANIM.TAnimationMovementData;
-  TEventFrameData = ANIM.TAnimationLookupSpan;
 const
   ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
-  ActionsSize18 = 1 div Ord(SizeOf(TActorActionFrameTable) = 2976);
+  ActionsSize18 = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
   SpritesSize18 = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = $3AB2);
   GridSize18 = 1 div Ord(SizeOf(MAP.TTileByteGrid) = $F619);
-  EventDataSize18 = 1 div Ord(SizeOf(TEventData) = 512);
-  FrameDataSize18 = 1 div Ord(SizeOf(TEventFrameData) = $420);
+  EventDataSize18 = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
+  FrameDataSize18 = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = $420);
   HeightDataSize18 = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   Reserved0, Direction, Reserved1, Reserved2: Integer;
   Deferred: Boolean;
-  Motion: TEventData absolute UBERMENU.Data3600;
-  Facing: TEventFrameData absolute SCHLUSS.Data3200;
+  Motion: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
+  Facing: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
   HalfSpriteWidth: Integer absolute MAP.ActorSpriteHalfWidth;
   HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
