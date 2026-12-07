@@ -31046,11 +31046,11 @@ end;""",
             "procedure InitializeAuctionBidLimits(Amount: LongInt);",
             r"""procedure InitializeAuctionBidLimits(Amount: LongInt);
 var
-  Player: Integer;
+  ActorIndex: Integer;
 begin
-  for Player := 1 to 8 do
-    MAP.AuctionDecisions.BidLimits[Player] :=
-      ComputeActorAuctionBidLimit(Byte(Player), Amount);
+  for ActorIndex := 1 to 8 do
+    MAP.AuctionDecisions.BidLimits[ActorIndex] :=
+      ComputeActorAuctionBidLimit(Byte(ActorIndex), Amount);
 end;""",
             "shape only: 17 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),

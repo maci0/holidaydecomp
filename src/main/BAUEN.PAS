@@ -205,11 +205,11 @@ end;
 { ADDRESS: MAIN 0x00150373 }
 procedure InitializeAuctionBidLimits(Amount: LongInt);
 var
-  Player: Integer;
+  ActorIndex: Integer;
 begin
-  for Player := 1 to 8 do
-    MAP.AuctionDecisions.BidLimits[Player] :=
-      ComputeActorAuctionBidLimit(Byte(Player), Amount);
+  for ActorIndex := 1 to 8 do
+    MAP.AuctionDecisions.BidLimits[ActorIndex] :=
+      ComputeActorAuctionBidLimit(Byte(ActorIndex), Amount);
 end;
 
 {$F-}
