@@ -1308,6 +1308,7 @@ type
   PPointerSlot = ^Pointer;
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
+  PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
   TSharedMonitorHeader = string[30];
   TSharedMonitorPlane = array[0..89] of string;
   TNewsQueueEntry = packed record

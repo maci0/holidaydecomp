@@ -12543,8 +12543,6 @@ end;""",
             "procedure DrawNewsEntry(Index: Word);",
             r"""procedure DrawNewsEntry(Index: Word);
 type
-  TMonitorMediaNames = TSharedMonitorMediaNames;
-  PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = TSharedMonitorControlBounds;
   PShortString = ^string;
@@ -12557,7 +12555,7 @@ var
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMonitorMarkerPos absolute DataVal.Data1A00_0000;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
+  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
@@ -12585,13 +12583,10 @@ end;""",
             "procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:\n  LongInt; CenterOnEvent: Boolean);",
             r"""procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
-type
-  TMonitorMediaNames = TSharedMonitorMediaNames;
-  PMonitorMediaNames = ^TMonitorMediaNames;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
+  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
@@ -13038,15 +13033,13 @@ end;""",
             "procedure UpdateNewsMonitorPlayback;",
             r"""procedure UpdateNewsMonitorPlayback;
 type
-  TMonitorMediaNames = TSharedMonitorMediaNames;
-  PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorHandles = TSharedMonitorHandles;
   TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
+  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
