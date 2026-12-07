@@ -126,9 +126,9 @@ function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State2, State3, State4, State5, State6:
   Byte): Boolean;
 function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
-procedure ClearActorTileLayers(Idx: Word);
+procedure ClearActorTileLayers(ActorIndex: Word);
 procedure ClearActorTransitionTileLayers(Idx: Word);
-procedure PlaceActorStateInTileLayer(Idx: Word);
+procedure PlaceActorStateInTileLayer(ActorIndex: Word);
 procedure ReserveNextActorTileState(ActorIndex, Direction: Word);
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
@@ -2646,14 +2646,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0011571e }
-procedure ClearActorTileLayers(Idx: Word);
+procedure ClearActorTileLayers(ActorIndex: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
-    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
-    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+    PActorTiles(Slots)^[ActorIndex].TileState then
+    PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+    PActorTiles(Slots)^[ActorIndex].TileState then
+    SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
 end;
 
 { ADDRESS: MAIN 0x00115841 }
@@ -2719,14 +2721,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115e73 }
-procedure PlaceActorStateInTileLayer(Idx: Word);
+procedure PlaceActorStateInTileLayer(ActorIndex: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
+  if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255 then
   begin
-    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
+    PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := Slots^[ActorIndex].LayerValue;
   end
-  else if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
-    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
+  else if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255 then
+    SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := Slots^[ActorIndex].LayerValue;
 end;
 
 { ADDRESS: MAIN 0x00115f3e }

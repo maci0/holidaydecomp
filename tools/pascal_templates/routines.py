@@ -25643,28 +25643,30 @@ end;
             "hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately",
         ),
         (
-            "procedure ClearActorTileLayers(Idx: Word);",
-            r"""procedure ClearActorTileLayers(Idx: Word);
+            "procedure ClearActorTileLayers(ActorIndex: Word);",
+            r"""procedure ClearActorTileLayers(ActorIndex: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
-    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
-    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
-  SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+    PActorTiles(Slots)^[ActorIndex].TileState then
+    PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+    PActorTiles(Slots)^[ActorIndex].TileState then
+    SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+  SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
 end;""",
             "hand-written: two-level tile fill from the byte-exact probe build/probes/fill571.pas (far retf 2; word +0x18 field read through a type cast over the byte-typed Slots cell; round 627)",
         ),
         (
-            "procedure PlaceActorStateInTileLayer(Idx: Word);",
-            r"""procedure PlaceActorStateInTileLayer(Idx: Word);
+            "procedure PlaceActorStateInTileLayer(ActorIndex: Word);",
+            r"""procedure PlaceActorStateInTileLayer(ActorIndex: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
+  if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255 then
   begin
-    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
+    PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := Slots^[ActorIndex].LayerValue;
   end
-  else if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
-    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
+  else if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255 then
+    SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := Slots^[ActorIndex].LayerValue;
 end;""",
             "hand-written: single-cell mark from the byte-exact probe build/probes/fill573.pas (far, byte +0x18 field; far retf 2, round 627)",
         ),
