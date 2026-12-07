@@ -20212,7 +20212,7 @@ type
   end;
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
-  I: Word;
+  UnusedWord: Word;
 begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
@@ -20622,7 +20622,7 @@ type
 var
   Head: PPlacementView absolute MAP.PlacementHeadOffset;
   Current: PPlacementView;
-  I, J: Word;
+  UnusedFirstWord, UnusedSecondWord: Word;
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
