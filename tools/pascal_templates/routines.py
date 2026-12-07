@@ -30726,7 +30726,7 @@ type
     Cost: LongInt;
     Tail: array[0..11] of Byte;
   end;
-  TSabotageCostViews = array[0..0] of TSabotageCostView;
+  TSabotageCostViews = array[0..8] of TSabotageCostView;
   PSabotageCostViews = ^TSabotageCostViews;
 var
   { The native calls push Y:X as one stack LongInt. }
@@ -30786,7 +30786,7 @@ type
     Cost: LongInt;
     AllowedBuildingKinds: array[0..5] of Word;
   end;
-  TSabotageActionViews = array[0..0] of TSabotageActionView;
+  TSabotageActionViews = array[0..8] of TSabotageActionView;
   PSabotageActionViews = ^TSabotageActionViews;
 var
   I: Integer;
