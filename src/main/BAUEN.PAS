@@ -1354,21 +1354,21 @@ type
   PPConstructionFirst = ^PConstructionFirst;
   PPConstructionSecond = ^PConstructionSecond;
 var
-  Best: Integer;
+  BestPercent: Integer;
   First: PConstructionFirst;
   Second: PConstructionSecond;
 begin
-  Best := 100;
+  BestPercent := 100;
   First := PPConstructionFirst(@MAP.FirstRegionChildHeadOffset)^;
   while First <> nil do
   begin
     with First^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
-          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < Best then
+          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < BestPercent then
           begin
             X := Coord;
-            Best := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
+            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
           end;
     First := First^.Next;
   end;
@@ -1378,15 +1378,15 @@ begin
     with Second^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > AllocatedPercent * BuildingPrice div 100 then
-          if AllocatedPercent < Best then
+          if AllocatedPercent < BestPercent then
             if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
               X := Coord;
-              Best := AllocatedPercent;
+              BestPercent := AllocatedPercent;
             end;
     Second := Second^.Next;
   end;
-  FindLowestEligibleBuildingPercent := Best < 100;
+  FindLowestEligibleBuildingPercent := BestPercent < 100;
 end;
 {$F+}
 
