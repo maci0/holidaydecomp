@@ -635,17 +635,17 @@ end;
 
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw;
-var R:UIBASE.TBitmapButton absolute Self;
+var Button:UIBASE.TBitmapButton absolute Self;
 begin
  inherited Draw(C);
- if R.Pressed<>0 then
-  GFX.DrawBitmapText(C,R.FontIndex,R.Left+1,
-       (R.Height-14) div 2+R.Top+1,
-       R.Width,0,1,R.Text)
+ if Button.Pressed<>0 then
+  GFX.DrawBitmapText(C,Button.FontIndex,Button.Left+1,
+       (Button.Height-14) div 2+Button.Top+1,
+       Button.Width,0,1,Button.Text)
  else
-  GFX.DrawBitmapText(C,R.FontIndex,R.Left,
-       (R.Height-14) div 2+R.Top,
-       R.Width,0,1,R.Text);
+  GFX.DrawBitmapText(C,Button.FontIndex,Button.Left,
+       (Button.Height-14) div 2+Button.Top,
+       Button.Width,0,1,Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -684,21 +684,21 @@ end;
 
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw;
-var R:UIBASE.TTextLabel absolute Self;
+var LabelView:UIBASE.TTextLabel absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left,R.Top+2,
-      R.Width,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,LabelView.FontIndex,LabelView.Left,LabelView.Top+2,
+      LabelView.Width,0,LabelView.TextAlignment,LabelView.Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw;
-var R:UIBASE.TBitmapToggle absolute Self;
+var Toggle:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
