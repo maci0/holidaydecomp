@@ -17761,25 +17761,25 @@ end;""",
             "candidate: four TObject.Free calls in native field order; every native call binds to runtime 33:$20C4, the nil-safe polymorphic object deallocator",
         ),
         (
-            "procedure PlayQuitMovie(var R: TEndingWindowView);",
+            "procedure PlayQuitMovie(var WindowView: TEndingWindowView);",
             r"""procedure PlayQuitMovie;
 begin
- TControl(@R).Height:=330;
- TControl(@R).Width:=442;
- R.Image1.Show;
- R.FilmPlaying:=0;
- R.MovieExitMode:=1;
+ TControl(@WindowView).Height:=330;
+ TControl(@WindowView).Width:=442;
+ WindowView.Image1.Show;
+ WindowView.FilmPlaying:=0;
+ WindowView.MovieExitMode:=1;
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
  SOUND.DeactivateWaveMixer;
- R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
- R.Filmplayer.Open;
- R.Filmplayer.Play;
- R.FilmPlaying:=1;
+ WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
+ WindowView.Filmplayer.Open;
+ WindowView.Filmplayer.Play;
+ WindowView.FilmPlaying:=1;
  Application.ProcessMessages;
- R.Panel1.Show;
- R.Panel1.BringToFront;
+ WindowView.Panel1.Show;
+ WindowView.Panel1.BringToFront;
 end;""",
             "candidate: set movie dimensions, show overlays, set media flags, drain messages, focus and enable the existing form, pause sound, assign the bounded path and open/play the ending film",
         ),
@@ -17798,105 +17798,105 @@ end;""",
             "candidate: disable controls, drain application messages, prepare and show the receiver, then refresh its media state; seven native callees and receiver ABI reviewed",
         ),
         (
-            "procedure ShowGameOutcomeMovie(var R: TEndingWindowView);",
+            "procedure ShowGameOutcomeMovie(var WindowView: TEndingWindowView);",
             r"""procedure ShowGameOutcomeMovie;
 begin
- R.Image1.Show;
- R.FilmPlaying:=0;R.MovieExitMode:=0;
+ WindowView.Image1.Show;
+ WindowView.FilmPlaying:=0;WindowView.MovieExitMode:=0;
  SCHIRM.PauseMainAnimationTimer;
- R.MusicWasEnabled:=DataVal.MusicOptionsView.Enabled;
+ WindowView.MusicWasEnabled:=DataVal.MusicOptionsView.Enabled;
  BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
  MONITOR.CloseNewsMonitor;
  DATEN.SaveAndDisableOtherWindows(14);
- InitializeEndingWindow(R);
- TSchlussform(@R).Show;
+ InitializeEndingWindow(WindowView);
+ TSchlussform(@WindowView).Show;
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
  if (DataVal.EndingFinanceColorState[1]<>0) and (DataVal.ScenarioStateFlags[1]=0) then
  begin
-  R.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'gewonn.mid';
+  WindowView.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'gewonn.mid';
   case ShortInt(DataVal.ScenarioStateFlags[0]) of
-   0:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABrente.avi';
-   1:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABgeld.avi';
-   3:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABking.avi';
-   2:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABleute.avi';
-   6:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABoeko.avi';
-   5:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABsurfer.avi';
-   4:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
+   0:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABrente.avi';
+   1:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABgeld.avi';
+   3:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABking.avi';
+   2:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABleute.avi';
+   6:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABoeko.avi';
+   5:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABsurfer.avi';
+   4:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
   end;
 {$IFDEF ENGLISH}
   { Keep unreferenced English short-string pool entries. The last encodes
     the twelve native tail bytes. }
   if False then
   begin
-    R.Filmplayer.FileName := 'ABluxus.avi';
-    R.Filmplayer.FileName := 'ABoeko.avi';
-    R.Filmplayer.FileName := 'ABrente.avi';
-    R.Filmplayer.FileName := 'ABgeld.avi';
-    R.Filmplayer.FileName := 'ABleute.avi';
-    R.Filmplayer.FileName := 'ABking.avi';
-    R.Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
+    WindowView.Filmplayer.FileName := 'ABluxus.avi';
+    WindowView.Filmplayer.FileName := 'ABoeko.avi';
+    WindowView.Filmplayer.FileName := 'ABrente.avi';
+    WindowView.Filmplayer.FileName := 'ABgeld.avi';
+    WindowView.Filmplayer.FileName := 'ABleute.avi';
+    WindowView.Filmplayer.FileName := 'ABking.avi';
+    WindowView.Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
   end;
   case ShortInt(DataVal.ScenarioStateFlags[0]) of
-   8:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
-   9:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABCamper.avi';
-   10:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABBBonly.avi';
-   11:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPRWund.avi';
-   12:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABHurry.avi';
-   13:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABChalle.avi';
+   8:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
+   9:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABCamper.avi';
+   10:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABBBonly.avi';
+   11:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPRWund.avi';
+   12:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABHurry.avi';
+   13:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABChalle.avi';
   end;
 {$ENDIF}
  end
  else
  begin
-  R.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'pleite.mid';
-  R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPleite.avi';
+  WindowView.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'pleite.mid';
+  WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPleite.avi';
  end;
  SOUND.DeactivateWaveMixer;
- R.MusikPlayer.Open;R.MusikPlayer.Play;
- R.MusicActive:=1;
- R.Filmplayer.Open;R.Filmplayer.Play;
- R.FilmPlaying:=1;
+ WindowView.MusikPlayer.Open;WindowView.MusikPlayer.Play;
+ WindowView.MusicActive:=1;
+ WindowView.Filmplayer.Open;WindowView.Filmplayer.Play;
+ WindowView.FilmPlaying:=1;
  Application.ProcessMessages;
- R.Panel1.Show;R.Panel1.BringToFront;
+ WindowView.Panel1.Show;WindowView.Panel1.BringToFront;
 end;""",
             "candidate: prepare the ending form, select the native seven-way winning movie or bankruptcy movie, open/play both media streams and display the panel; verified native filenames and dispatch order",
         ),
         (
-            "procedure ShowEndingSummary(var R: TEndingWindowView);",
+            "procedure ShowEndingSummary(var WindowView: TEndingWindowView);",
             r"""procedure ShowEndingSummary;
 const
   SummaryBitmapSlot = 0;
 var Score: DATEN.TEndingScoreStateView absolute DataVal.EndingScoreState;
 begin
- R.Image1.Hide;
- TControl(@R).Height:=320;
- TControl(@R).Width:=432;
- TControl(@R).Top:=(Integer(MAP.DisplayHeight)-TControl(@R).Height) div 2;
- TControl(@R).Left:=(Integer(MAP.DisplayWidth)-TControl(@R).Width) div 2;
- R.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
- R.Bild.Canvas.Draw(0,0,R.Bitmaps[SummaryBitmapSlot]);
+ WindowView.Image1.Hide;
+ TControl(@WindowView).Height:=320;
+ TControl(@WindowView).Width:=432;
+ TControl(@WindowView).Top:=(Integer(MAP.DisplayHeight)-TControl(@WindowView).Height) div 2;
+ TControl(@WindowView).Left:=(Integer(MAP.DisplayWidth)-TControl(@WindowView).Width) div 2;
+ WindowView.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
+ WindowView.Bild.Canvas.Draw(0,0,WindowView.Bitmaps[SummaryBitmapSlot]);
  if (DataVal.EndingFinanceColorState[1]<>0) and (DataVal.ScenarioStateFlags[1]=0) then
-  R.SummaryButtons[1].Dispatch.Enable(R.Bild);
- R.SummaryButtons[2].Dispatch.Enable(R.Bild);
- R.SummaryButtons[3].Dispatch.Enable(R.Bild);
- R.SummaryButtons[4].Dispatch.Enable(R.Bild);
- R.SummaryButtons[5].Dispatch.Enable(R.Bild);
- R.SummaryLabels[1].Dispatch.Enable(R.Bild);
- R.SummaryLabels[2].Dispatch.Enable(R.Bild);
- R.SummaryLabels[3].Dispatch.Enable(R.Bild);
- R.SummaryLabels[4].Dispatch.Enable(R.Bild);
- R.SummaryLabels[5].Dispatch.Enable(R.Bild);
- R.SummaryLabels[6].Dispatch.Enable(R.Bild);
- R.SummaryLabels[7].Dispatch.Enable(R.Bild);
+  WindowView.SummaryButtons[1].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryButtons[2].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryButtons[3].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryButtons[4].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryButtons[5].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[1].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[2].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[3].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[4].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[5].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[6].Dispatch.Enable(WindowView.Bild);
+ WindowView.SummaryLabels[7].Dispatch.Enable(WindowView.Bild);
  if Score.HasRecordedHighScore<>0 then
-  R.SummaryLabels[8].Dispatch.Enable(R.Bild);
- R.Bild.Show;
- R.Bild.Enabled:=True;
- TControl(@R).Enabled:=True;
- TForm(@R).SetFocus;
+  WindowView.SummaryLabels[8].Dispatch.Enable(WindowView.Bild);
+ WindowView.Bild.Show;
+ WindowView.Bild.Enabled:=True;
+ TControl(@WindowView).Enabled:=True;
+ TForm(@WindowView).SetFocus;
 end;""",
             "candidate: restore the centered static ending bitmap, render thirteen embedded dispatch objects, then show and focus the form",
         ),
@@ -17922,27 +17922,27 @@ end;""",
             "candidate: form Hide, timer disable, flagged music Stop/Eject/Close, DATEN cleanup, image Hide and four-pointer cleanup; native library bodies checked against named stock calls",
         ),
         (
-            "procedure FinishEndingMovie(var R: TEndingWindowView);",
+            "procedure FinishEndingMovie(var WindowView: TEndingWindowView);",
             r"""procedure FinishEndingMovie;
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
- if R.FilmPlaying<>0 then
+ if WindowView.FilmPlaying<>0 then
  begin
-  R.FilmPlaying:=0;
-  case R.MovieExitMode of
+  WindowView.FilmPlaying:=0;
+  case WindowView.MovieExitMode of
    0:begin
-    R.Filmplayer.Stop;
-    R.Filmplayer.Eject;
-    R.Filmplayer.Close;
-    R.Panel1.Hide;
-    ShowEndingSummary(R);
+    WindowView.Filmplayer.Stop;
+    WindowView.Filmplayer.Eject;
+    WindowView.Filmplayer.Close;
+    WindowView.Panel1.Hide;
+    ShowEndingSummary(WindowView);
    end;
    1:begin
-    R.Filmplayer.Stop;
-    R.Filmplayer.Eject;
-    R.Filmplayer.Close;
-    R.Panel1.Hide;
+    WindowView.Filmplayer.Stop;
+    WindowView.Filmplayer.Eject;
+    WindowView.Filmplayer.Close;
+    WindowView.Panel1.Hide;
     CloseEndingWindow(PEndingWindowView(EndingWindow)^);
     GFX.ReleaseGameSession;
     Halt(0);
