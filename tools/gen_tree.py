@@ -533,8 +533,8 @@ DragOrigin:TPoint absolute MAP.WindowDragOffset;
     ('TAuktionsform', 'Timer2Timer'): 'var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;\n',
     ('TAuktionsform', 'Timer1Timer'): 'var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;\n',
     ('TSabowin', 'FormKeyDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
-A:TAuctionStateView absolute MAP.AuctionStateStorage;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 """,
     ('TSabowin', 'SaboimageMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
@@ -1023,24 +1023,24 @@ end;""",
  SettleWinningAuctionBid;""",
     ('TSabowin', 'FormKeyDown'): r"""if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
-  27,32: begin TSabowin(C.Form).Hide;
+  27,32: begin TSabowin(WindowState.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
-  38: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
-   Dec(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
+  38: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then begin
+   Dec(SelectionState.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
-  40: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
-   Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
+  40: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < 8 then begin
+   Inc(SelectionState.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
   13: begin
    Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
-   MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(C.Form).Hide;
+   MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(WindowState.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = 115) then begin
  Key := 255;
- TSabowin(C.Form).Hide;
+ TSabowin(WindowState.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22;
