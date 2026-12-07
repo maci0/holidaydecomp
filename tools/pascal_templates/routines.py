@@ -11161,13 +11161,15 @@ end;""",
         (
             "procedure THighScoreClearButton.Activate;",
             r"""procedure THighScoreClearButton.Activate;
-var I: Integer;
+var RowIndex: Integer;
 begin
-  for I := 0 to 9 do begin
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
+  for RowIndex := 0 to 9 do begin
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].EntryLabelText :=
+      '';
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText :=
+      '';
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
   WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
