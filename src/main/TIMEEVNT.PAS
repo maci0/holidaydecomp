@@ -29,7 +29,7 @@ const ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;
 

@@ -2400,7 +2400,7 @@ type
         Sound: Byte; Pad25: array[0..2] of Byte; Kind, Unknown2A: Word;
         case Boolean of
           False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
-          True: (NameWordPair, PackedPosition: LongInt));
+          True: (FirstNamePair, PackedPosition: LongInt));
   end;
 const
   TimedEventCount = 41;

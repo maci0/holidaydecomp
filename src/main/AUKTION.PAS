@@ -425,7 +425,7 @@ SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);
-if (Selector = 21) and (SettlementEvents^[MAP.BuildingAuctionEventIndex].NameWordPair = 1) then begin
+if (Selector = 21) and (SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then begin
  ResolveAuctionWithComputerBid;
 end else begin
 TAuktionsform(Auction.Form).Timer1.Tag := 0;
