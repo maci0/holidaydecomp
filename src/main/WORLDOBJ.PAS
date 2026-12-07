@@ -30,7 +30,7 @@ procedure QueryClassifiedNodeValues(X,Y:SmallInt;var ConditionValue:Byte;var Tot
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
-function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
+function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
 procedure InitializeFinanceAndRegionState;
 procedure ReleaseRegionAndActorState;
@@ -977,38 +977,38 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
+function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
-var R,C:Byte;Cost,Count:LongInt;
- { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
- C2R2:LongInt absolute R2;
+var LastX,LastY:Byte;Cost,Count:LongInt;
+ { EndY was pushed above EndX, so their word pair is the native coordinate LongInt. }
+ PackedEnd:LongInt absolute EndX;
 begin
  TryPlaceConstructionLine:=False;
- if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
+ if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@StartX)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@EndX)^) then
  begin
   if (Actor=1) and
-   (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(C1,
-     C2)-GFX.MinInt32(C1,
-     C2)+1,
-     GFX.MaxInt32(R1,
-     R2)-GFX.MinInt32(R1,
-     R2)+1)>GetActorBalance(1)) then
+   (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(StartY,
+     EndY)-GFX.MinInt32(StartY,
+     EndY)+1,
+     GFX.MaxInt32(StartX,
+     EndX)-GFX.MinInt32(StartX,
+     EndX)+1)>GetActorBalance(1)) then
   begin GFX.ShowStatusMessage(14);MAP.DragPreviewActiveFlag:=0;end
   else
-   if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
+   if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(StartX),Byte(StartY),Byte(EndX),Byte(EndY),LastX,LastY,Count) then
    begin
     TryPlaceConstructionLine:=True;
-    RefreshRegionNodeStatesAroundLine(R1,C1,R,C);
-    UEMAP2.RefreshOverviewRouteArea(R1,C1,R,C,@PByte(MAP.OverviewMapFormPtr)^);
-    DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(R1,
-     R)-1),
-     SmallInt(GFX.MinInt32(C1,
-     C)-1),
-     SmallInt(GFX.MaxInt32(R1,
-     R)+1),
-     SmallInt(GFX.MaxInt32(C1,
-     C)+1));
+    RefreshRegionNodeStatesAroundLine(StartX,StartY,LastX,LastY);
+    UEMAP2.RefreshOverviewRouteArea(StartX,StartY,LastX,LastY,@PByte(MAP.OverviewMapFormPtr)^);
+    DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX,
+     LastX)-1),
+     SmallInt(GFX.MinInt32(StartY,
+     LastY)-1),
+     SmallInt(GFX.MaxInt32(StartX,
+     LastX)+1),
+     SmallInt(GFX.MaxInt32(StartY,
+     LastY)+1));
     Cost:=MAP.ConstructionCosts.LinePlacementPerTile*Count;
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
@@ -1016,19 +1016,19 @@ begin
      GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,
        GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-     ANIM.SpawnFloatingValueIndicator(C2R2,Cost);
+     ANIM.SpawnFloatingValueIndicator(PackedEnd,Cost);
     end;
    end
    else if Actor=1 then
-    if (MAP.StructureTileKindMap^[R1,C1]<>255) and (MAP.StructureTileKindMap^[R1,C1]<>11) and
-      (MAP.StructureTileKindMap^[R1,C1]<>52) then
-     GFX.ShowTileStatusMessage(C1,R1)
-    else if (MAP.TerrainBaseKindMap^[R1,
-     C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
-     C1]<=94) and not(MAP.TerrainBaseKindMap^[R1,
-     C1] in DATEN.RestrictedLineTerrainKinds) then
+    if (MAP.StructureTileKindMap^[StartX,StartY]<>255) and (MAP.StructureTileKindMap^[StartX,StartY]<>11) and
+      (MAP.StructureTileKindMap^[StartX,StartY]<>52) then
+     GFX.ShowTileStatusMessage(StartY,StartX)
+    else if (MAP.TerrainBaseKindMap^[StartX,
+     StartY]>=55) and (MAP.TerrainBaseKindMap^[StartX,
+     StartY]<=94) and not(MAP.TerrainBaseKindMap^[StartX,
+     StartY] in DATEN.RestrictedLineTerrainKinds) then
      GFX.ShowStatusMessage(31);
-  Point.X:=R;Point.Y:=C;
+  Point.X:=LastX;Point.Y:=LastY;
  end
  else MAP.DragPreviewActiveFlag:=0;
 end;
