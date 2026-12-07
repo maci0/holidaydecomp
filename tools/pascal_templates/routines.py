@@ -13288,7 +13288,7 @@ begin
   BACKGROU.ReadStateHook(StateFile);
   SCHIRM.ReadMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
   SOUND.ReadStateHook(StateFile);
-  WORLDOBJ.ReadFinanceAndStatisticsState(@StateFile);
+  WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
   ENDE.ReadStateHook(StateFile);
   UEMAP2.ReadOverviewWindowState(StateFile, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
@@ -13334,7 +13334,7 @@ begin
   BACKGROU.WriteStateHook(StateFile);
   SCHIRM.WriteMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
   SOUND.WriteStateHook(StateFile);
-  WORLDOBJ.WriteFinanceAndStatisticsState(@StateFile);
+  WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);
   ENDE.WriteStateHook(StateFile);
   UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -21160,45 +21160,41 @@ end;""",
             "hand-written: the 31-byte six-call forwarder (10 instructions, push bp frame, retf with no parameters, round-770 decode): two argument-less near calls into this unit, then four argument-less far calls into SCHLUSS, whose rows are 2CE9, 24BD, 2435 and 2479; WORLDOBJ already lists SCHLUSS in its implementation uses, so no uses edge is added, and every callee keeps its own empty body",
         ),
         (
-            "procedure WriteFinanceAndStatisticsState(StateFilePtr: Pointer);",
+            "procedure WriteFinanceAndStatisticsState(var StateFile: File);",
             """procedure WriteFinanceAndStatisticsState;
-type
-  PBinaryFile = ^File;
 var
   Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(PBinaryFile(StateFilePtr)^,Slot.State^,SizeOf(TGlobalStatisticsView));
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockWrite(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockWrite(StateFile,Slot.State^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(StateFile,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
+ BlockWrite(StateFile,MAP.ActorLoanRequestFlags,8);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.Balances,32);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockWrite(StateFile,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             "candidate: nine native BlockWrite transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native",
         ),
         (
-            "procedure ReadFinanceAndStatisticsState(StateFilePtr: Pointer);",
+            "procedure ReadFinanceAndStatisticsState(var StateFile: File);",
             """procedure ReadFinanceAndStatisticsState;
-type
-  PBinaryFile = ^File;
 var
   Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(PBinaryFile(StateFilePtr)^,Slot.State^,SizeOf(TGlobalStatisticsView));
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLoanRequestFlags,8);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.Balances,32);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanBalances,32);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.LoanCharges,32);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
- BlockRead(PBinaryFile(StateFilePtr)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
+ BlockRead(StateFile,Slot.State^,SizeOf(TGlobalStatisticsView));
+ BlockRead(StateFile,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
+ BlockRead(StateFile,MAP.ActorLoanRequestFlags,8);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.Balances,32);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockRead(StateFile,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             "candidate: nine native BlockRead transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native",

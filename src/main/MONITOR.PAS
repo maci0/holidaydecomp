@@ -1462,7 +1462,7 @@ WAVEFX.ReadStateHook
 SOUND.ReadStateHook
 {$ENDIF}
 (StateFile);
-  WORLDOBJ.ReadFinanceAndStatisticsState(@StateFile);
+  WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
 
 {$IFDEF ENGLISH}
@@ -1554,7 +1554,7 @@ WAVEFX.WriteStateHook
 SOUND.WriteStateHook
 {$ENDIF}
 (StateFile);
-  WORLDOBJ.WriteFinanceAndStatisticsState(@StateFile);
+  WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);
 
 {$IFDEF ENGLISH}
