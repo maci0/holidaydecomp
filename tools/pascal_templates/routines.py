@@ -30700,14 +30700,14 @@ end;
             r"""procedure SetWaveOutputVolume;
 const
   StereoVolumeHighWordScale = $10000;
-var R: Word;
+var WaveResult: Word;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
-    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;""",
             "hand-written:105 native bytes; three LongInt multiplies and MMSYSTEM ordinal416 verified; all non-address bytes match, DataVal flag placement remains +206, not raw-exact",
@@ -30717,14 +30717,14 @@ end;""",
             r"""procedure ApplyNewsVolume;
 const
   StereoVolumeHighWordScale = $10000;
-var R: Word;
+var WaveResult: Word;
     X: LongInt;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
-    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;""",
             "hand-written:92 native bytes; same three LongInt multiplies and MMSYSTEM ordinal416 as 2453 but source is numeric LongInt at 6338 (never dereferenced natively; RAW AX/DX is bitcopy only), frame is enter 6 (unused LongInt local), all non-address bytes match, DataVal flag placement remains +206, not raw-exact",
