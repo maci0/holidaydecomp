@@ -3595,33 +3595,33 @@ end;""",
             "hand-written: descending LongInt ladder 2:0x1C86: thresholds 163840, 40960, 10240, 2560, 640 subtract 40960, 10240, 2560, 640, 160 and the tail is Max(0, A0 - 40) (f19 pushed left-to-right as 0 then the difference, the 0 sitting under the subtraction); each test lowers to the signed-high/unsigned-low triple with the true arm first (jg to the arm, jl past it, then `jbe` on the low word), the round-577 form with the polarity flipped; the arm stores into the enter-4 LongInt result slot the tail loads before `retf 4`; far (retf 4)",
         ),
         (
-            "function AreMapTileLayersClear(Row, Column: Word): Boolean;",
-            r"""function AreMapTileLayersClear(Row, Column: Word): Boolean;
+            "function AreMapTileLayersClear(TileX, TileY: Word): Boolean;",
+            r"""function AreMapTileLayersClear(TileX, TileY: Word): Boolean;
 begin
-  if IsValidMapPoint(Row, Column) then
-    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[Row, Column] = 255) and
-      (MAP.SecondaryActorTileStateMap^[Row, Column] = 255)
+  if IsValidMapPoint(TileX, TileY) then
+    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[TileX, TileY] = 255) and
+      (MAP.SecondaryActorTileStateMap^[TileX, TileY] = 255)
   else
     AreMapTileLayersClear := False;
 end;""",
             "Native coordinate guard and two FF layer tests with short-circuit result; complete body and map bindings checked without a stored byte verdict, near",
         ),
         (
-            "function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;",
-            r"""function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;
+            "function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;",
+            r"""function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
 begin
-  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, Row, Column) <> 0) and
-    AreMapTileLayersClear(Row, Column);
+  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and
+    AreMapTileLayersClear(TileX, TileY);
 end;""",
             "Native region-range and clear-layer conjunction; complete body and direct callees checked without a stored byte verdict, near",
         ),
         (
-            "function IsClearType2Tile(Row, Column: Word): Boolean;",
-            r"""function IsClearType2Tile(Row, Column: Word): Boolean;
+            "function IsClearType2Tile(TileX, TileY: Word): Boolean;",
+            r"""function IsClearType2Tile(TileX, TileY: Word): Boolean;
 begin
-  if IsValidMapPoint(Row, Column) then
-    IsClearType2Tile := (MAP.TerrainBaseKindMap^[Row, Column] = 2) and
-      (MAP.TerrainSlopeKindMap^[Row, Column] = 16) and AreMapTileLayersClear(Row, Column)
+  if IsValidMapPoint(TileX, TileY) then
+    IsClearType2Tile := (MAP.TerrainBaseKindMap^[TileX, TileY] = 2) and
+      (MAP.TerrainSlopeKindMap^[TileX, TileY] = 16) and AreMapTileLayersClear(TileX, TileY)
   else
     IsClearType2Tile := False;
 end;""",

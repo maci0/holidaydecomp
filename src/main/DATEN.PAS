@@ -1023,11 +1023,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00021ea5 }
-function AreMapTileLayersClear(Row, Column: Word): Boolean;
+function AreMapTileLayersClear(TileX, TileY: Word): Boolean;
 begin
-  if IsValidMapPoint(Row, Column) then
-    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[Row, Column] = 255) and
-      (MAP.SecondaryActorTileStateMap^[Row, Column] = 255)
+  if IsValidMapPoint(TileX, TileY) then
+    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[TileX, TileY] = 255) and
+      (MAP.SecondaryActorTileStateMap^[TileX, TileY] = 255)
   else
     AreMapTileLayersClear := False;
 end;
@@ -1035,20 +1035,20 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00021efa }
-function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;
+function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
 begin
-  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, Row, Column) <> 0) and
-    AreMapTileLayersClear(Row, Column);
+  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and
+    AreMapTileLayersClear(TileX, TileY);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00021f2d }
-function IsClearType2Tile(Row, Column: Word): Boolean;
+function IsClearType2Tile(TileX, TileY: Word): Boolean;
 begin
-  if IsValidMapPoint(Row, Column) then
-    IsClearType2Tile := (MAP.TerrainBaseKindMap^[Row, Column] = 2) and
-      (MAP.TerrainSlopeKindMap^[Row, Column] = 16) and AreMapTileLayersClear(Row, Column)
+  if IsValidMapPoint(TileX, TileY) then
+    IsClearType2Tile := (MAP.TerrainBaseKindMap^[TileX, TileY] = 2) and
+      (MAP.TerrainSlopeKindMap^[TileX, TileY] = 16) and AreMapTileLayersClear(TileX, TileY)
   else
     IsClearType2Tile := False;
 end;
