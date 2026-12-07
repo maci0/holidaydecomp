@@ -3282,28 +3282,28 @@ end;
 { ADDRESS: MAIN 0x00117ee3 }
 procedure HideFilteredActorKinds;
 var
-  I: Integer;
+  ActorIndex: Integer;
 begin
-  for I := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[I].Kind of
+  for ActorIndex := 47 to ActorSlotHighWater do
+    case PActorStates(Slots)^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[I].Visible := 0;
+      PActorStates(Slots)^[ActorIndex].Visible := 0;
     end;
 end;
 
 { ADDRESS: MAIN 0x00117f4a }
 procedure ShowFilteredActorKinds;
 var
-  I: Integer;
+  ActorIndex: Integer;
 begin
-  for I := 47 to ActorSlotHighWater do
-    case PActorStates(Slots)^[I].Kind of
+  for ActorIndex := 47 to ActorSlotHighWater do
+    case PActorStates(Slots)^[ActorIndex].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
-      PActorStates(Slots)^[I].Visible := 1;
+      PActorStates(Slots)^[ActorIndex].Visible := 1;
     end;
 end;
 
