@@ -37,7 +37,7 @@ type
   TAccountingBoard = DATEN.TRegionStatistics;
   PAccountingBoard = ^TAccountingBoard;
   TAccountingKind = GFX.TPlacementTileRuleView;
-  TAccountingKinds = array[0..0] of TAccountingKind;
+  TAccountingKinds = GFX.TAllocatedPlacementRuleTable;
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
