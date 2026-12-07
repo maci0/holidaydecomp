@@ -17,9 +17,7 @@ type
     Key: SmallInt;
   end;
   TSortedActorEntries = array[0..1601] of TSortedActorEntry;
-  PSortedActorEntries = ^TSortedActorEntries;
   TVisibleActorEntries = TSortedActorEntries;
-  PVisibleActorEntries = ^TVisibleActorEntries;
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
   end;
