@@ -681,9 +681,6 @@ end;
 
 { ADDRESS: MAIN 0x00121919 }
 procedure RestoreSortedObjectBackgroundRects;
-type
-  TSortedObjectIndexViews = MAP.TActorSortEntries;
-  PSortedObjectIndexViews = ^TSortedObjectIndexViews;
 var
   SortedIndex: Integer;
   TargetDC: Word absolute MAP.MainMapCanvasHandle;
@@ -692,13 +689,13 @@ begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
       WinProcs.BitBlt(TargetDC,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenLeft,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenTop,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenWidth,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenHeight,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenWidth,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight,
         SourceDC,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenLeft,
-        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].ActorIndex].ScreenTop,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
         WinTypes.SRCCOPY);
 end;
 
