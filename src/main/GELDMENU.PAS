@@ -213,8 +213,8 @@ const
 type
   TFinanceWindowLabels = array[28..52] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
-  TFinanceCaptionPrefix = array[0..5] of String;
-  PFinanceCaptionPrefix = ^TFinanceCaptionPrefix;
+  TFinanceCaptionPrefix = DATEN.TCommonMenuCaptions;
+  PFinanceCaptionPrefix = DATEN.PCommonMenuCaptions;
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
