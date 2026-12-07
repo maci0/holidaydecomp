@@ -270,30 +270,30 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150582 }
-function TryOffsetBuildCoordinate(var Coordinate: TBuildCoordinate; Amount, Direction: Byte): Boolean;
+function TryOffsetBuildCoordinate(var Coordinate: TBuildCoordinate; Distance, Direction: Byte): Boolean;
 var
   Success: Boolean;
 begin
   Success := True;
   case Direction of
     0:
-      if (250 - Amount) >= Coordinate.Y then
-        Coordinate.Y := Amount + Coordinate.Y
+      if (250 - Distance) >= Coordinate.Y then
+        Coordinate.Y := Distance + Coordinate.Y
       else
         Success := False;
     1:
-      if (250 - Amount) >= Coordinate.X then
-        Coordinate.X := Amount + Coordinate.X
+      if (250 - Distance) >= Coordinate.X then
+        Coordinate.X := Distance + Coordinate.X
       else
         Success := False;
     2:
-      if Amount <= Coordinate.Y then
-        Coordinate.Y := Coordinate.Y - Amount
+      if Distance <= Coordinate.Y then
+        Coordinate.Y := Coordinate.Y - Distance
       else
         Success := False;
     3:
-      if Amount <= Coordinate.X then
-        Coordinate.X := Coordinate.X - Amount
+      if Distance <= Coordinate.X then
+        Coordinate.X := Coordinate.X - Distance
       else
         Success := False;
   else
