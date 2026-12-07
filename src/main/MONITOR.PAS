@@ -1828,24 +1828,24 @@ const
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
-  F: Text;
+  DataFile: Text;
   UnusedLine: string;
   Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
 {$IFDEF ENGLISH}
-  Assign(F, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
+  Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
 {$ELSE}
-  Assign(F, MAP.GameDataDirectory + 'Hausprei.dat');
+  Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
 {$ENDIF}
-  Reset(F);
+  Reset(DataFile);
   for RowIndex := 0 to 126 do
   begin
     for FieldIndex := 0 to 2 do
-      Read(F, Rows^[RowIndex, FieldIndex]);
+      Read(DataFile, Rows^[RowIndex, FieldIndex]);
     Rows^[RowIndex, 3] := Rows^[RowIndex, 2];
-    ReadLn(F);
+    ReadLn(DataFile);
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1860,19 +1860,19 @@ const
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
-  F: Text;
+  DataFile: Text;
   UnusedLine: string;
   Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
-  Assign(F, MAP.GameDataDirectory + 'Hausdata.dat');
-  Reset(F);
+  Assign(DataFile, MAP.GameDataDirectory + 'Hausdata.dat');
+  Reset(DataFile);
   for RowIndex := 0 to 126 do
   begin
     for FieldIndex := 0 to 9 do
-      Read(F, Rows^[RowIndex, FieldIndex]);
-    ReadLn(F);
+      Read(DataFile, Rows^[RowIndex, FieldIndex]);
+    ReadLn(DataFile);
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1883,39 +1883,39 @@ type
   PShortString = ^string;
 var
   NameIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Done: Boolean;
   ShortNames: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
   LongNames: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
-  Reset(F);
+  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
+  Reset(DataFile);
   NameIndex := 0;
   Done := False;
   repeat
-    ReadLn(F, S);
-    if (S[1] = '*') and (S[2] = '*') and (S[3] = '*') then
+    ReadLn(DataFile, DataLine);
+    if (DataLine[1] = '*') and (DataLine[2] = '*') and (DataLine[3] = '*') then
       Done := True
     else if NameIndex <= 126 then
     begin
-      ShortNames^[NameIndex] := S;
+      ShortNames^[NameIndex] := DataLine;
       Inc(NameIndex);
     end;
   until Done;
   NameIndex := 0;
   Done := False;
   repeat
-    ReadLn(F, S);
-    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (NameIndex > 126) then
+    ReadLn(DataFile, DataLine);
+    if ((DataLine[1] = '*') and (DataLine[2] = '*') and (DataLine[3] = '*')) or (NameIndex > 126) then
       Done := True
     else
     begin
-      LongNames^[NameIndex] := S;
+      LongNames^[NameIndex] := DataLine;
       Inc(NameIndex);
     end;
   until Done;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1926,19 +1926,19 @@ type
   PShortString = ^string;
 var
   CategoryIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Lines: MAP.PBuildingCategoryNameRows absolute MAP.BuildingCategoryNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
-  Reset(F);
-  ReadLn(F, S);
+  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
+  Reset(DataFile);
+  ReadLn(DataFile, DataLine);
   for CategoryIndex := 0 to 7 do
   begin
-    ReadLn(F, S);
-    Lines^[CategoryIndex] := S;
+    ReadLn(DataFile, DataLine);
+    Lines^[CategoryIndex] := DataLine;
   end;
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1948,21 +1948,21 @@ procedure LoadSabotageText;
 type
   PShortString = ^string;
 var
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
 begin
-  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
-  Reset(F);
-  ReadLn(F, S);
-  ReadLn(F, S);
-  PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^ := S;
-  ReadLn(F, S);
-  ReadLn(F, S);
-  PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^ := S;
-  ReadLn(F, S);
-  ReadLn(F, S);
-  PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := S;
-  Close(F);
+  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
+  Reset(DataFile);
+  ReadLn(DataFile, DataLine);
+  ReadLn(DataFile, DataLine);
+  PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^ := DataLine;
+  ReadLn(DataFile, DataLine);
+  ReadLn(DataFile, DataLine);
+  PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^ := DataLine;
+  ReadLn(DataFile, DataLine);
+  ReadLn(DataFile, DataLine);
+  PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := DataLine;
+  Close(DataFile);
 end;
 {$I+}
 
@@ -1973,22 +1973,22 @@ type
   PShortString = ^string;
 var
   MessageIndex: Integer;
-  F: Text;
-  S: string;
+  DataFile: Text;
+  DataLine: string;
   Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
-  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
-  Reset(F);
+  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
+  Reset(DataFile);
   for MessageIndex := 1 to 31 do
-    if not Eof(F) then
+    if not Eof(DataFile) then
     begin
-      ReadLn(F, S);
-      Delete(S, 1, 3);
-      Lines^[MessageIndex] := S;
+      ReadLn(DataFile, DataLine);
+      Delete(DataLine, 1, 3);
+      Lines^[MessageIndex] := DataLine;
     end
     else
       Halt(0);
-  Close(F);
+  Close(DataFile);
 end;
 {$I+}
 end.
