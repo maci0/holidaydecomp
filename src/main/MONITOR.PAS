@@ -20,14 +20,13 @@ type
     Left, Top, Right, Bottom: Integer;
   end;
   TSharedMonitorPlane = array[0..89] of string;
-  TSharedNewsMessageEntry = packed record
+  TNewsQueueEntry = packed record
     Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
     TemplateCode: Integer; Kind: Word; DateText: string;
     case Boolean of
       False: (EventPoint, PreviousViewportOrigin: LongInt);
       True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
   end;
-  TSharedNewsMessageQueue = array[0..25] of TSharedNewsMessageEntry;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
   TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
@@ -48,7 +47,7 @@ type
     1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
     rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
     in DATEN, AUKTION and SOUND. }
-  TNewsQueueStorage = TSharedNewsMessageQueue;
+  TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
   TTVDragStateView = packed record
     UnknownPrefix: array[0..29] of Byte;
@@ -206,7 +205,7 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  TNewsQueueView = TSharedNewsMessageQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorText = array[0..89, 0..255] of Char;
   PMonitorText = ^TMonitorText;
@@ -399,7 +398,7 @@ end;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 type
-  TNewsQueueView = TSharedNewsMessageQueue;
+  TNewsQueueView = TNewsQueueStorage;
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
