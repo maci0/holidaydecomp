@@ -2440,8 +2440,8 @@ begin
       end
   else
     for ActorIndex := 47 to ActorSlotHighWater do
-      if (PActorStates(Slots)^[ActorIndex].Kind = Kind) and (PActorTiles(Slots)^[ActorIndex].TileX = TileX) and
-         (PActorTiles(Slots)^[ActorIndex].TileY = TileY) then
+      if (Slots^[ActorIndex].Kind = Kind) and (Slots^[ActorIndex].TileX = TileX) and
+         (Slots^[ActorIndex].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;
