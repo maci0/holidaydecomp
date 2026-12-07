@@ -3440,7 +3440,7 @@ begin
   GetMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   GetMem(Slots, SizeOf(MAP.TActorStates));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
-  GetMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
+  GetMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
   GetMem(PrimaryActorTileStateMap, TerrainGridBytes);
   GetMem(SecondaryActorTileStateMap, TerrainGridBytes);
   GetMem(PTransitionStorage(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
@@ -3491,7 +3491,7 @@ const
 begin
   FreeMem(Slots, SizeOf(MAP.TActorStates));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
-  FreeMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
+  FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
   FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
   FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
@@ -3508,7 +3508,7 @@ var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(MAP.TActorStates));
-  BlockWrite(StateFile, ActorFrameTable^, SizeOf(TAnimationByteFrameGrid));
+  BlockWrite(StateFile, ActorFrameTable^, SizeOf(MAP.TByteAnimationFrameTable));
   BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
   BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockWrite(StateFile, ActorSlotHighWater, 2);
@@ -3525,7 +3525,7 @@ var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(MAP.TActorStates));
-  BlockRead(StateFile, ActorFrameTable^, SizeOf(TAnimationByteFrameGrid));
+  BlockRead(StateFile, ActorFrameTable^, SizeOf(MAP.TByteAnimationFrameTable));
   BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
   BlockRead(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockRead(StateFile, ActorSlotHighWater, 2);
