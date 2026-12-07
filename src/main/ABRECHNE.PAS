@@ -1069,7 +1069,7 @@ type
       FirstChildCursor:PAccountingClassZeroNode;SecondChildCursor:PAccountingCategoryNode;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
-    I,J,K:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
+    I,FootprintX,FootprintY:Integer;CategoryIndex:ShortInt;Pad4CAF:Byte;
     CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
@@ -1332,9 +1332,9 @@ begin
           G.TileRating:=(AllocatedQuantity*100) div BuildingRules^[Kind].Capacity;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to Footprints^[Kind].Width+TileX-1 do
-            for G.K:=TileY to Footprints^[Kind].Height+TileY-1 do
-              TileRatingMap^[G.J,G.K]:=G.TileRating;
+          for G.FootprintX:=TileX to Footprints^[Kind].Width+TileX-1 do
+            for G.FootprintY:=TileY to Footprints^[Kind].Height+TileY-1 do
+              TileRatingMap^[G.FootprintX,G.FootprintY]:=G.TileRating;
           if G.RatingBandChanged then
           begin
             UEMAP2.RefreshOverviewMode4Area(TileX,TileY,Footprints^[Kind].Width+TileX-1,
@@ -1709,9 +1709,9 @@ begin
           G.TileRating:=CapacityPercent;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to Footprints^[Kind].Width+TileX-1 do
-            for G.K:=TileY to Footprints^[Kind].Height+TileY-1 do
-              TileRatingMap^[G.J,G.K]:=G.TileRating;
+          for G.FootprintX:=TileX to Footprints^[Kind].Width+TileX-1 do
+            for G.FootprintY:=TileY to Footprints^[Kind].Height+TileY-1 do
+              TileRatingMap^[G.FootprintX,G.FootprintY]:=G.TileRating;
           if G.RatingBandChanged then
           begin
             UEMAP2.RefreshOverviewMode4Area(TileX,TileY,Footprints^[Kind].Width+TileX-1,
