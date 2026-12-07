@@ -29797,11 +29797,11 @@ end;""",
     ],
     20: [
         (
-            "function PackedMapPositionsEqual(A, B: LongInt): Boolean;",
-            """function PackedMapPositionsEqual(A, B: LongInt): Boolean;
+            "function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;",
+            """function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;
 var
-  Left: TPlacementLowHighWordPair absolute A;
-  Right: TPlacementLowHighWordPair absolute B;
+  Left: TPlacementLowHighWordPair absolute FirstPosition;
+  Right: TPlacementLowHighWordPair absolute SecondPosition;
 begin
   PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;""",
