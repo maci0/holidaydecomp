@@ -1027,7 +1027,7 @@ begin
     4:
       begin
         with View.ClassifiedNode.Ptr^ do
-          if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[9].ElapsedTicks = 0 then
+          if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
 
@@ -1036,7 +1036,7 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
+(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
                 ^[View.Kind].RevenueRate * 2, 0, Y, X)
             else
 
@@ -1045,7 +1045,7 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
+(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
             RedrawInfoBox(State);
           end;
       end;

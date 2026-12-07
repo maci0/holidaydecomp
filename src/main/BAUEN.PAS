@@ -149,7 +149,7 @@ type
   PLongIntValue = ^LongInt;
 var
   Value: LongInt;
-  AuctionTile: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
+  AuctionEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 
 { ADDRESS: MAIN 0x00150167 }
 function ComputeRandomizedBidBudget: LongInt;
@@ -172,9 +172,10 @@ begin
       Value := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
-      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^[9].Position.Lo)^) then
+      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) then
       begin
-        if TileOwnerIdMap^[AuctionTile^[9].Position.Lo, AuctionTile^[9].Position.Hi] = Player then
+        if TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
+          AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player then
           Value := 0
         else
           Value := ComputeRandomizedBidBudget;
@@ -196,8 +197,9 @@ begin
   begin
     Value := GetActorBalance(1);
     if (MAP.AuctionDecisions.SelectorBits = 21) and
-      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^[9].Position.Lo)^) and
-      (TileOwnerIdMap^[AuctionTile^[9].Position.Lo, AuctionTile^[9].Position.Hi] = Player) then
+      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) and
+      (TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
+        AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = Player) then
       Value := 0;
   end
   else
@@ -1471,11 +1473,12 @@ begin
               if BuildingKind <> 255 then
               begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
-                  ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
+                  ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
                     ^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
                     BuildingOrigin.X)
                 else
-                  ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
+                  ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
+                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
                     BuildingOrigin.Y, BuildingOrigin.X);
               end;
             end

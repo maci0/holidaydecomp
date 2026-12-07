@@ -2412,6 +2412,7 @@ type
   end;
 const
   TimedEventCount = 41;
+  BuildingAuctionEventIndex = 9;
 type
   TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;
