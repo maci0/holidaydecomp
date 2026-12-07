@@ -14,6 +14,8 @@ type
   PPointerSlot = ^Pointer;
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
+  TSharedMonitorHeader = string[30];
+  TSharedMonitorPlane = array[0..89] of string;
   { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 255 + 1 + 8 = 284 bytes.
     Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, 255 bytes at 0x14,
     unused pad at 0x113, tail at 0x114..0x11b. Callers initialize it.
@@ -1144,9 +1146,9 @@ procedure LoadNewsMonitorResources;
 type
   PShortString = ^string;
   PLongIntValue = ^LongInt;
-  TMonitorHeader = string[30];
+  TMonitorHeader = TSharedMonitorHeader;
   PMonitorHeader = ^TMonitorHeader;
-  TMonitorPlane = array[0..89] of string;
+  TMonitorPlane = TSharedMonitorPlane;
   PMonitorPlane = ^TMonitorPlane;
   TMonitorNameRows = TSharedMonitorMediaNames;
   PMonitorNameRows = ^TMonitorNameRows;
@@ -1234,8 +1236,8 @@ end;
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
 type
-  TMonitorHeader = string[30];
-  TMonitorPlane = array[0..89] of string;
+  TMonitorHeader = TSharedMonitorHeader;
+  TMonitorPlane = TSharedMonitorPlane;
   TMonitorNameRows = TSharedMonitorMediaNames;
 var
   I: Word;

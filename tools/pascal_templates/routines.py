@@ -13285,9 +13285,9 @@ end;""",
 type
   PShortString = ^string;
   PLongIntValue = ^LongInt;
-  TMonitorHeader = string[30];
+  TMonitorHeader = TSharedMonitorHeader;
   PMonitorHeader = ^TMonitorHeader;
-  TMonitorPlane = array[0..89] of string;
+  TMonitorPlane = TSharedMonitorPlane;
   PMonitorPlane = ^TMonitorPlane;
   TMonitorNameRows = TSharedMonitorMediaNames;
   PMonitorNameRows = ^TMonitorNameRows;
@@ -13377,8 +13377,8 @@ end;
             "procedure FreeNewsMonitorResources;",
             """procedure FreeNewsMonitorResources;
 type
-  TMonitorHeader = string[30];
-  TMonitorPlane = array[0..89] of string;
+  TMonitorHeader = TSharedMonitorHeader;
+  TMonitorPlane = TSharedMonitorPlane;
   TMonitorNameRows = TSharedMonitorMediaNames;
 var
   I: Word;
