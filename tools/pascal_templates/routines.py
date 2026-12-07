@@ -20345,16 +20345,10 @@ end;""",
         (
             "procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);",
             r"""procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
-type
-  TLoanLimitView = packed record
-    Opaque: array[0..11] of Byte;
-    LoanLimit: LongInt;
-  end;
 var
-  LoanParameters: TLoanLimitView absolute MAP.FinanceParametersStorage;
   LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
-  if LoanParameters.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
+  if MAP.FinanceTerms.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
   begin
     AdjustActorBalance(Amount, Actor);
     AdjustActorLoanBalance(Amount, Actor);
