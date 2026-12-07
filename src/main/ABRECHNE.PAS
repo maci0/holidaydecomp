@@ -319,10 +319,7 @@ end;
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
 type
-  TScenarioLossPlayerFlagView = packed record
-    Pad: array[0..127]of Byte;
-    PlayerFlag: Byte;
-  end;
+  TScenarioLossPlayerFlagView = MAP.TActorStatusTable;
   PScenarioLossPlayerFlagView = ^TScenarioLossPlayerFlagView;
 var
   ScenarioLost: Boolean;
@@ -331,7 +328,7 @@ begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: begin
          ScenarioLost := IsActorBankrupt(1);
-         if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
+         if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
        end;
     1: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
     2: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
@@ -344,18 +341,18 @@ begin
     9: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
     10: begin
           ScenarioLost := IsActorBankrupt(1);
-          if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
+          if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
         end;
     11: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
     12: begin
           ScenarioLost := IsActorBankrupt(1);
-          if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
+          if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
         end;
     13: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
 {$ENDIF}
     7: begin
          ScenarioLost := IsActorBankrupt(1);
-         if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
+         if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
        end;
   end;
   HasPlayerLostScenario := ScenarioLost;
