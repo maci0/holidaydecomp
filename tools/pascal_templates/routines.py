@@ -29846,15 +29846,15 @@ end;""",
             "procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);",
             r"""procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
-  I: Integer;
+  EventIndex: Integer;
   Queued: Byte;
   BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
-  I := 1;
+  EventIndex := 1;
   Queued := 0;
-  while (I <= BuildingEventSlotCount) and (Queued = 0) do
+  while (EventIndex <= BuildingEventSlotCount) and (Queued = 0) do
   begin
-    with BuildingEvents^[I] do
+    with BuildingEvents^[EventIndex] do
       if Used = 0 then
       begin
         Queued := 1;
@@ -29878,7 +29878,7 @@ begin
             end;
         end;
       end;
-    Inc(I);
+    Inc(EventIndex);
   end;
 end;""",
             "Native 153-byte slot enqueue: LongInt coordinate at bp+8 and Byte code at bp+6; short-circuit while loop and packed coordinate assignment. Complete instructions, global owner and all twelve jump-table destinations are checked by native recovery tests.",

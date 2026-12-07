@@ -213,15 +213,15 @@ end;
 { ADDRESS: MAIN 0x001402ad }
 procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
-  I: Integer;
+  EventIndex: Integer;
   Queued: Byte;
   BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
-  I := 1;
+  EventIndex := 1;
   Queued := 0;
-  while (I <= BuildingEventSlotCount) and (Queued = 0) do
+  while (EventIndex <= BuildingEventSlotCount) and (Queued = 0) do
   begin
-    with BuildingEvents^[I] do
+    with BuildingEvents^[EventIndex] do
       if Used = 0 then
       begin
         Queued := 1;
@@ -245,7 +245,7 @@ begin
             end;
         end;
       end;
-    Inc(I);
+    Inc(EventIndex);
   end;
 end;
 
