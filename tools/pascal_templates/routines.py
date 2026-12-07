@@ -20832,28 +20832,28 @@ end;""",
             "candidate: complete the footprint, adjust signed actor statistics, notify animation/sound or bounded state increase, and unlink the packed node; verified sound call view preserves both coordinate words with a measured callback-frame gap",
         ),
         (
-            "procedure RefreshRegionNodeStatesAroundLine(R1,C1,R2,C2:SmallInt);",
-            r"""procedure RefreshRegionNodeStatesAroundLine(R1,C1,R2,C2:SmallInt);
+            "procedure RefreshRegionNodeStatesAroundLine(StartX,StartY,EndX,EndY:SmallInt);",
+            r"""procedure RefreshRegionNodeStatesAroundLine(StartX,StartY,EndX,EndY:SmallInt);
 type
  TLineRefreshFootprints=GFX.TAllocatedFootprintTable;PLineRefreshFootprints=^TLineRefreshFootprints;
  TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
 var
- C,R:SmallInt;P:SCHLUSS.PRegionState;
+ TileY,TileX:SmallInt;P:SCHLUSS.PRegionState;
  Flags:TFlags absolute MAP.EconomyModelStorage;
 begin
- P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
+ P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX,StartY));
  if (MAP.PointerInput.DragStartTerrainKind<>2) and (MAP.PointerInput.DragStartTerrainKind<>3) then
-  P^.SecondaryRegionCount:=P^.SecondaryRegionCount+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
- for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to
-         SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
-  for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
-          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
-   if (MAP.StructureTileKindMap^[R,C]<127) and (MAP.TileVisualVariantMap^[R,C]=0) then
-    SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
-       .Width+R-1,
-     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
-       .Height+C-1)]);
+  P^.SecondaryRegionCount:=P^.SecondaryRegionCount+GFX.MaxInt32(Abs(StartX-EndX),Abs(StartY-EndY))+1;
+ for TileX:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(StartX,EndX)-5+1-4),250)) to
+         SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(StartX,EndX)+5-1),0)) do
+  for TileY:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(StartY,EndY)-5+1-4),250)) to
+          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(StartY,EndY)+5-1),0)) do
+   if (MAP.StructureTileKindMap^[TileX,TileY]<127) and (MAP.TileVisualVariantMap^[TileX,TileY]=0) then
+    SetClassifiedNodeStateAtPoint(TileY,TileX,Flags.Values[GFX.FindEligibleRegionTileDistance(TileX,TileY,
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX,TileY]]
+       .Width+TileX-1,
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX,TileY]]
+       .Height+TileY-1)]);
 end;""",
             "candidate: accumulate line length outside modes 2/3, scan the native clipped margins and refresh inactive tile placements through the verified actor flag view, near",
         ),
