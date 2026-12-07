@@ -496,7 +496,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150e30 }
-function FindActorBuildSeedInRegion(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+function FindActorBuildSeedInRegion(Actor: Byte; var SeedCoord: TBuildCoordinate): Boolean;
 var
   SeedFound: Boolean;
   Attempts, SeedRegionId: Word;
@@ -504,8 +504,8 @@ var
 begin
   SeedFound := False;
   Attempts := 0;
-  CandidateX := Coord.X;
-  CandidateY := Coord.Y;
+  CandidateX := SeedCoord.X;
+  CandidateY := SeedCoord.Y;
   SeedRegionId := GetRegionIdAtCell(CandidateX, CandidateY);
   while not SeedFound and (Attempts < 100) do
   begin
@@ -516,15 +516,15 @@ begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
       begin
         SeedFound := True;
-        Coord.X := CandidateX;
-        Coord.Y := CandidateY;
+        SeedCoord.X := CandidateX;
+        SeedCoord.Y := CandidateY;
       end
       else if (TerrainBaseKindMap^[CandidateX, CandidateY] >= 10) and
         (TerrainBaseKindMap^[CandidateX, CandidateY] <= 58) then
       begin
         SeedFound := True;
-        Coord.X := CandidateX;
-        Coord.Y := CandidateY;
+        SeedCoord.X := CandidateX;
+        SeedCoord.Y := CandidateY;
       end;
     end;
     Inc(Attempts);

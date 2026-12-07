@@ -31339,8 +31339,8 @@ end;""",
             "hand-written: 21:0x0CB6 (378 bytes, 128 instructions, enter 8, near ret 0xa): two-phase scan over the PTileByteGrid board. Formals are Value: Byte; RowOrigin, ColOrigin: Integer; RowSpan, ColSpan: Byte, in that order because DCC lays the first declared parameter into the highest slot: Value at bp+0xc, RowOrigin at bp+0xa, ColOrigin at bp+8, RowSpan at bp+6, ColSpan at bp+4, which is what each read in the body addresses; ret 0xa is five words because a Byte parameter still occupies two. Locals allocate Result at bp-1, then I at bp-4, J at bp-6, Ok at bp-7, the frame padded to 8. Phase one walks rows I := D - 1 while B + D >= I and Ok, scanning J := C - 3 while A + C - 1 + 3 >= J and not Ok; phase two swaps the axes, J := C - 1 while A + C >= J and Ok, I := D - 3 while B + D - 1 + 3 >= I and not Ok. The -1 + 3 is the recorded dec ax / add ax,3 pair, not a +2 immediate, and Ok gates each level so the first row without a hit leaves the loop. Each inner iteration calls far IsValidMapPoint(I, J) (arguments push left to right, so the first formal I is the first push at +0x50 and J follows), then reads TerrainBaseKindMap^[I, J] against 10 and 58 and TileOwnerIdMap^[I, J] against E, re-les-ing the far pointer from 0x5504/0x5514 for every condition with imul 0xfb for the 251-byte stride; the lcall operand cannot match because the original segment word is the placeholder 0xdc6, round 719, near",
         ),
         (
-            "function FindActorBuildSeedInRegion(Actor: Byte; var Coord: TBuildCoordinate): Boolean;",
-            r"""function FindActorBuildSeedInRegion(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+            "function FindActorBuildSeedInRegion(Actor: Byte; var SeedCoord: TBuildCoordinate): Boolean;",
+            r"""function FindActorBuildSeedInRegion(Actor: Byte; var SeedCoord: TBuildCoordinate): Boolean;
 var
   SeedFound: Boolean;
   Attempts, SeedRegionId: Word;
@@ -31348,8 +31348,8 @@ var
 begin
   SeedFound := False;
   Attempts := 0;
-  CandidateX := Coord.X;
-  CandidateY := Coord.Y;
+  CandidateX := SeedCoord.X;
+  CandidateY := SeedCoord.Y;
   SeedRegionId := GetRegionIdAtCell(CandidateX, CandidateY);
   while not SeedFound and (Attempts < 100) do
   begin
@@ -31360,15 +31360,15 @@ begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
       begin
         SeedFound := True;
-        Coord.X := CandidateX;
-        Coord.Y := CandidateY;
+        SeedCoord.X := CandidateX;
+        SeedCoord.Y := CandidateY;
       end
       else if (TerrainBaseKindMap^[CandidateX, CandidateY] >= 10) and
         (TerrainBaseKindMap^[CandidateX, CandidateY] <= 58) then
       begin
         SeedFound := True;
-        Coord.X := CandidateX;
-        Coord.Y := CandidateY;
+        SeedCoord.X := CandidateX;
+        SeedCoord.Y := CandidateY;
       end;
     end;
     Inc(Attempts);
