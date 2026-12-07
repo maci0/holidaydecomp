@@ -2877,19 +2877,15 @@ MEASURED_VARS: dict[int, str] = {
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
     StatisticsMatrix: Pointer;
   end;
+  TAICategoryCostTable = array[2..8, 0..12] of LongInt;
+  PAICategoryCostTable = ^TAICategoryCostTable;
   TEconomyModelStateView = packed record
     Statistics: TEconomyStatisticsView;
     RoadConnectionDivisor, UnresolvedBeforeConversions: Byte;
     RoadConnectionConversions: array[-1..4] of Byte;
     DecayProbabilities: array[0..2] of Byte;
     UnresolvedBeforeCategoryCosts: Byte;
-    CategoryCosts: Pointer;
-  end;
-  TAICategoryCostTable = array[2..8, 0..12] of LongInt;
-  PAICategoryCostTable = ^TAICategoryCostTable;
-  TAICategoryCostView = packed record
-    Prefix: array[0..27] of Byte;
-    Table: PAICategoryCostTable;
+    CategoryCosts: PAICategoryCostTable;
   end;
   TAIQueueView = packed record
     FootprintRouteQueues, RouteCandidateQueues, BuildingChoiceBuckets: Pointer;
@@ -3288,7 +3284,6 @@ var
   EconomyModelStorage: array[0..31] of Byte;
   EconomyModelState: TEconomyModelStateView absolute EconomyModelStorage;
   EconomyStatistics: TEconomyStatisticsView absolute EconomyModelStorage;
-  AICategoryCosts: TAICategoryCostView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
   ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;

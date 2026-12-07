@@ -3118,7 +3118,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockWrite(StateFile,MAP.AICategoryCosts.Table^,SizeOf(MAP.TAICategoryCostTable));
+ BlockWrite(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
  BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  WriteWindowStates(StateFile);
@@ -3155,7 +3155,7 @@ begin
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockRead(StateFile,MAP.AICategoryCosts.Table^,SizeOf(MAP.TAICategoryCostTable));
+ BlockRead(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
  BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  RestoreWindowStates(StateFile);
@@ -20566,8 +20566,8 @@ begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-    MAP.AICategoryCosts.Table^[Owner, CategoryIndex] :=
-      MAP.AICategoryCosts.Table^[Owner, CategoryIndex] +
+    MAP.EconomyModelState.CategoryCosts^[Owner, CategoryIndex] :=
+      MAP.EconomyModelState.CategoryCosts^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;""",
             "candidate: preserve old owner before placement insertion, then accumulate the signed tile Word into its 52-byte record using a signed Byte category index, near",
@@ -20923,8 +20923,8 @@ begin
  begin
   Owner:=MAP.TileOwnerIdMap^[CellX,CellY];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-   MAP.AICategoryCosts.Table^[Owner,SignedCategoryIndex]:=
-      MAP.AICategoryCosts.Table^[Owner,SignedCategoryIndex]-
+   MAP.EconomyModelState.CategoryCosts^[Owner,SignedCategoryIndex]:=
+      MAP.EconomyModelState.CategoryCosts^[Owner,SignedCategoryIndex]-
       LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
   ANIM.RemoveKind38ActorsInFootprint(CellY,CellX,Kind);
   if Kind in[111..124] then
@@ -31376,7 +31376,7 @@ var
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if MAP.AICategoryCosts.Table^[Actor, Choice] + Extra <= Limit then
+    if MAP.EconomyModelState.CategoryCosts^[Actor, Choice] + Extra <= Limit then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
@@ -32599,7 +32599,7 @@ begin
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for J := 0 to 12 do
-      MAP.AICategoryCosts.Table^[Actor, J] := 0;
+      MAP.EconomyModelState.CategoryCosts^[Actor, J] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
@@ -32666,7 +32666,7 @@ begin
   GetMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));
-  GetMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionCategoryCosts));
+  GetMem(MAP.EconomyModelState.CategoryCosts, SizeOf(TConstructionCategoryCosts));
   GetMem(AIBuildStepStateTablePtr, SizeOf(TConstructionActorCells));
   GetMem(MAP.AIQueues.FootprintRouteQueues, SizeOf(TPlayerCoordinateQueues));
   GetMem(MAP.AIQueues.RouteCandidateQueues, SizeOf(TPlayerCoordinateQueues));
@@ -32716,7 +32716,7 @@ begin
   FreeMem(AIBuildStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AITaskStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenCategoryTablePtr, SizeOf(TConstructionActorBytes));
-  FreeMem(MAP.AICategoryCosts.Table, SizeOf(TConstructionCategoryCosts));
+  FreeMem(MAP.EconomyModelState.CategoryCosts, SizeOf(TConstructionCategoryCosts));
   FreeMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));

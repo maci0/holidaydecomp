@@ -1944,15 +1944,15 @@ updated_at = "2026-12-04T04:17:55+00:00"
 ["MAIN.0x002264f6"]
 storage_kind = "alias"
 backing = "EconomyModelStorage"
-type = "TAICategoryCostView"
-name = "AICategoryCosts"
+type = "TEconomyModelStateView"
+name = "EconomyModelState"
 size = 32
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
 note = "Nonallocating 32-byte view over EconomyModelStorage. Its final four bytes hold the pointer to the 364-byte actor category cost table. The preceding bytes retain economy statistics and the native MoDatyp model fields."
 updated_by = "data"
-updated_at = "2026-12-04T09:47:03+00:00"
+updated_at = "2026-12-07T08:11:47+00:00"
 
 ["MAIN.0x00221478"]
 storage_kind = "alias"
