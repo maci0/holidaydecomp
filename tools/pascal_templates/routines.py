@@ -18367,8 +18367,8 @@ end;""",
             "candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering",
         ),
         (
-            "procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);",
-            r"""procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+            "procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);",
+            r"""procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin
@@ -18385,8 +18385,8 @@ end;""",
             "hand-written: intrusive far-pointer list append: empty slot takes the item, otherwise walk to the last node (Next at +4) and store; round 558",
         ),
         (
-            "procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);",
-            r"""procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+            "procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);",
+            r"""procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin

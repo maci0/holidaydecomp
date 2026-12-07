@@ -125,8 +125,8 @@ procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
-procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
-procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
+procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
 procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
 procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
 procedure RemovePlacementNode(Placement: Pointer);
@@ -932,7 +932,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1da5 }
-procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin
@@ -948,7 +948,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e09 }
-procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: PRegionChildReference);
 var
   Current: PRegionChildReference;
 begin
