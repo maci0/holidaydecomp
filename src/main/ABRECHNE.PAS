@@ -701,10 +701,10 @@ procedure UpdateRegionCompositeScores(RegionState:Pointer);
 var
   TileBalance:LongInt;
   TransformedCategoryRows:array[0..2]of TAccountingBandRow;
-  J:ShortInt;
+  CategoryIndex:ShortInt;
   WeightedScoreSums,CapacitySums:TAccountingBandRow;
-  I:Integer;
-  Cursor:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursorOffset;
+  BandIndex:Integer;
+  CategoryLink:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursorOffset;
 begin
   if RegionState<>nil then
     with SCHLUSS.PRegionState(RegionState)^ do
@@ -718,15 +718,15 @@ begin
       else TileCountBalancePercent:=50;
       WeightedScoreSums.Total:=0;
       CapacitySums.Total:=0;
-      for I:=0 to 9 do
+      for BandIndex:=0 to 9 do
       begin
-        WeightedScoreSums.Bands[I]:=0;
-        CapacitySums.Bands[I]:=0;
+        WeightedScoreSums.Bands[BandIndex]:=0;
+        CapacitySums.Bands[BandIndex]:=0;
       end;
-      Cursor:=Second;
-      while Cursor<>nil do
+      CategoryLink:=Second;
+      while CategoryLink<>nil do
       begin
-        with PAccountingCategoryNode(Cursor^.Data)^ do
+        with PAccountingCategoryNode(CategoryLink^.Data)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
                 WeightedScoreSums.Bands[ValueBand]:=WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
@@ -740,12 +740,13 @@ begin
                 CapacitySums.Total:=CapacitySums.Total+PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
-        Cursor:=SCHLUSS.PRegionChildReference(Cursor^.Next);
+        CategoryLink:=SCHLUSS.PRegionChildReference(CategoryLink^.Next);
       end;
       if CapacitySums.Total>0 then WeightedMeanPercent:=WeightedScoreSums.Total div CapacitySums.Total
       else WeightedMeanPercent:=50;
-      for I:=0 to 9 do
-        if CapacitySums.Bands[I]>0 then WeightedMeanPercent:=WeightedScoreSums.Bands[I] div CapacitySums.Bands[I]
+      for BandIndex:=0 to 9 do
+        if CapacitySums.Bands[BandIndex]>0 then
+          WeightedMeanPercent:=WeightedScoreSums.Bands[BandIndex] div CapacitySums.Bands[BandIndex]
         else WeightedMeanPercent:=50;
       { Category values 3, 4, 5, 7, 8, 9 correspond to score weights 27, 26, 28, 29, 30, 31. }
       if Board0.Total>0 then
@@ -766,24 +767,24 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,TileCountBalancePercent,24)
       else CompositePercent:=TileCountBalancePercent;
       if Board0.Total>0 then
       begin
-        for J:=0 to 2 do
+        for CategoryIndex:=0 to 2 do
         begin
-          TransformedCategoryRows[J]:=Board0.CategoryRows[J];
-          WORLDOBJ.TransformStatisticsVector(@TransformedCategoryRows[J]);
+          TransformedCategoryRows[CategoryIndex]:=Board0.CategoryRows[CategoryIndex];
+          WORLDOBJ.TransformStatisticsVector(@TransformedCategoryRows[CategoryIndex]);
         end;
-        for I:=0 to 9 do
-          if Board0.Bands[I]>0 then
-            BandCompositePercents[I]:=ApplyWeightedScoreFactor(
+        for BandIndex:=0 to 9 do
+          if Board0.Bands[BandIndex]>0 then
+            BandCompositePercents[BandIndex]:=ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(50,NormalizeScorePercent(BandScoreInputs[I],32),32),
- NormalizeScorePercent((Board0.CategoryRows[0].Bands[I]*50) div Board0.Bands[I],33),33),
- NormalizeScorePercent((Board0.CategoryRows[1].Bands[I]*50) div Board0.Bands[I],34),34),
- NormalizeScorePercent((Board0.CategoryRows[2].Bands[I]*50) div Board0.Bands[I],35),35)
-          else BandCompositePercents[I]:=50;
+ApplyWeightedScoreFactor(50,NormalizeScorePercent(BandScoreInputs[BandIndex],32),32),
+ NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex]*50) div Board0.Bands[BandIndex],33),33),
+ NormalizeScorePercent((Board0.CategoryRows[1].Bands[BandIndex]*50) div Board0.Bands[BandIndex],34),34),
+ NormalizeScorePercent((Board0.CategoryRows[2].Bands[BandIndex]*50) div Board0.Bands[BandIndex],35),35)
+          else BandCompositePercents[BandIndex]:=50;
       end
       else
-        for I:=0 to 9 do BandCompositePercents[I]:=50;
+        for BandIndex:=0 to 9 do BandCompositePercents[BandIndex]:=50;
     end;
 end;
 
