@@ -1853,7 +1853,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001130ba }
-procedure ProjectActorToScreenCoords(var X, Y: Integer; Index: Word);
+procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: Integer; Index: Word);
 begin
   case MapFacing of
   0:
@@ -1865,9 +1865,10 @@ begin
         ViewportOriginYSigned);
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
-      X := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
+      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
     ViewportParityBias) shl 5);
-      Y := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
+      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        Integer(ElevationPixelOffset);
     end;
   2:
     begin
@@ -1880,9 +1881,10 @@ begin
       ProjectedTileRow := 26 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-      X := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(
+      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(
     ViewportParityBias) shl 5);
-      Y := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
+      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        Integer(ElevationPixelOffset);
     end;
   3:
     begin
@@ -1894,8 +1896,9 @@ begin
       ProjectedTileColumn := 13 - ProjectedTileColumn;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-      X := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-      Y := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset) +
+      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        Integer(ElevationPixelOffset) +
         (Integer(ViewportParityBias) shl 4);
     end;
   1:
@@ -1908,8 +1911,8 @@ begin
       ProjectedTileRow := 19 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
-      X := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-      Y := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(
+      ScreenX := Integer(PActorStates(Slots)^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+      ScreenY := Integer(PActorStates(Slots)^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(
     ElevationPixelOffset) + ((1 -
         Integer(ViewportParityBias)) shl
         4);
