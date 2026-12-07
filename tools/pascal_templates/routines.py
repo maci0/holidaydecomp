@@ -25772,7 +25772,7 @@ const
 var
   I, J, SlotIndex: Integer;
   ConstructionCost: LongInt;
-  Invalid: Boolean;
+  PreviewInvalid: Boolean;
   AllowedKindIndex: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
@@ -26022,14 +26022,14 @@ begin
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
-    Invalid := False;
+    PreviewInvalid := False;
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
       PreviewKind := SelectedKind;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, ConstructionCost) = 0 then
-        Invalid := False
+        PreviewInvalid := False
       else
-        Invalid := True;
+        PreviewInvalid := True;
     end
     else if MAP.ActiveMapToolMode = 16 then
     begin
@@ -26042,17 +26042,17 @@ begin
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 55) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 94) then
-            Invalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DataVal.RestrictedLineTerrainKinds)
+            PreviewInvalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DataVal.RestrictedLineTerrainKinds)
           else
-            Invalid := False;
+            PreviewInvalid := False;
         end
-        else Invalid := True;
+        else PreviewInvalid := True;
       end
-      else Invalid := True;
+      else PreviewInvalid := True;
     end
     else if MAP.ActiveMapToolMode = 21 then
     begin
-      Invalid := True;
+      PreviewInvalid := True;
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
@@ -26072,31 +26072,35 @@ begin
              MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                   begin
                     AllowedKindIndex := 5;
-                    Invalid := False;
+                    PreviewInvalid := False;
                   end;
                   Inc(AllowedKindIndex);
                 end;
               end;
             3:
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = 2) then Invalid := False;
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = 2) then PreviewInvalid := False;
             1:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
+                PreviewInvalid := False;
             2:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
+                PreviewInvalid := False;
             4:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
+                PreviewInvalid := False;
             5:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) and
                  (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
-                   Invalid := False;
+                   PreviewInvalid := False;
             6:
-              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then Invalid := False;
+              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then PreviewInvalid := False;
             7:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
+                PreviewInvalid := False;
             8:
               if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 10) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 58) then Invalid := False;
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 58) then PreviewInvalid := False;
           end;
         end;
     end;
@@ -26109,7 +26113,7 @@ begin
           8, 21:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DataVal.TerrainLikeStructureKinds) then
             begin
-              if not Invalid then
+              if not PreviewInvalid then
               begin
                 PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
                 PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
@@ -26150,7 +26154,7 @@ begin
               J := Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
             end;
         else
-          if not Invalid then
+          if not PreviewInvalid then
           begin
             PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileX := Origin.X + I;
             PPreviewActorSlots(MAP.Slots)^[SlotIndex].TileY := Origin.Y + J;
