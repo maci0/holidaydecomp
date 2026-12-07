@@ -1924,7 +1924,6 @@ type
   TActorBackgroundSlot = MAP.TActorRuntimeStateView;
   TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
   PActorBackgroundSlots = ^TActorBackgroundSlots;
-  PWordValue = ^Word;
   PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..387] of Byte;
@@ -2072,7 +2071,6 @@ type
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderGroupSprites; end;
   TTerrainSpriteTables = packed record Road: PRenderRoadSprites; River: PRenderRiverSprites; end;
-  TRenderPattern = GFX.TBuildingSpritePosition;
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record

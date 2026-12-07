@@ -780,7 +780,6 @@ function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
   TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TBuildingLevelModeView = GFX.TPlacementTileRuleView;
   TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
@@ -878,8 +877,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
-type
-  PPointerSlot = ^Pointer;
 var
   Ok: Boolean;
   OldCoord, Trial, OutputCoord: TBuildCoordinate;
@@ -1494,8 +1491,6 @@ end;
 
 { ADDRESS: MAIN 0x0015302e }
 procedure StepNextActorTask;
-type
-  PLongIntValue = ^LongInt;
 var
   B: Word;
   LowB: Byte absolute B;
@@ -1593,7 +1588,6 @@ type
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
   PConstructionActorCells = ^TConstructionActorCells;
-  PLongIntValue = ^LongInt;
 var
   Actor: Byte;
   I, J: ShortInt;

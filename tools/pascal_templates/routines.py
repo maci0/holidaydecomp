@@ -20723,7 +20723,6 @@ end;""",
 type
   PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
-  TConstructionMenuRule = GFX.TPlacementTileRuleView;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var CoordinateWords:TPositionWords absolute Position;
@@ -20753,7 +20752,6 @@ end;""",
             r"""procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
  PNode=SCHLUSS.PPlacementNode;
- TCompletedPlacementFootprint=GFX.TFootprintView;
  TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
@@ -24057,7 +24055,6 @@ type
   TActorBackgroundSlot = MAP.TActorRuntimeStateView;
   TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
   PActorBackgroundSlots = ^TActorBackgroundSlots;
-  PWordValue = ^Word;
   PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..387] of Byte;
@@ -24211,7 +24208,6 @@ type
   PGroundFrameRanges = ^TGroundFrameRanges;
   TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderGroupSprites; end;
   TTerrainSpriteTables = packed record Road: PRenderRoadSprites; River: PRenderRiverSprites; end;
-  TRenderPattern = GFX.TBuildingSpritePosition;
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
@@ -31622,7 +31618,6 @@ end;""",
 type
   TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TBuildingLevelModeView = GFX.TPlacementTileRuleView;
   TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
@@ -31720,8 +31715,6 @@ end;""",
         (
             "function ExtendActorBuildRoute(Actor: Byte): Boolean;",
             r"""function ExtendActorBuildRoute(Actor: Byte): Boolean;
-type
-  PPointerSlot = ^Pointer;
 var
   Ok: Boolean;
   OldCoord, Trial, OutputCoord: TBuildCoordinate;
@@ -32339,8 +32332,6 @@ end;""",
         (
             "procedure StepNextActorTask;",
             r"""procedure StepNextActorTask;
-type
-  PLongIntValue = ^LongInt;
 var
   B: Word;
   LowB: Byte absolute B;
@@ -32444,7 +32435,6 @@ type
   PConstructionActorBytes = ^TConstructionActorBytes;
   PPConstructionActorBytes = ^PConstructionActorBytes;
   PConstructionActorCells = ^TConstructionActorCells;
-  PLongIntValue = ^LongInt;
 var
   Actor: Byte;
   I, J: ShortInt;

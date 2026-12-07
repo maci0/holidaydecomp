@@ -852,7 +852,6 @@ procedure PlaceConstruction;
 type
   PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
-  TConstructionMenuRule = GFX.TPlacementTileRuleView;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var CoordinateWords:TPositionWords absolute Position;
@@ -887,7 +886,6 @@ end;
 procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
  PNode=SCHLUSS.PPlacementNode;
- TCompletedPlacementFootprint=GFX.TFootprintView;
  TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
