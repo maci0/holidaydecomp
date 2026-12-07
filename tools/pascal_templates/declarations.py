@@ -1781,9 +1781,6 @@ type
   PAnimationFrames = ^TAnimationFrames;
   TCoordinateFrameBanks = array[0..15, 0..30] of TAnimationFrame;
   PCoordinateFrameBanks = ^TCoordinateFrameBanks;
-  TActorPositionSlot = packed record Position: LongInt; Tail: array[0..35] of Byte; end;
-  TActorPositionSlots = array[0..1600] of TActorPositionSlot;
-  PActorPositionSlots = ^TActorPositionSlots;
   { DS read span for signed orientation and every byte-valued terrain result. }
   TKind65OffsetSpan = packed record
     Prefix: array[0..87] of Byte;

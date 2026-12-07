@@ -380,7 +380,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure ReleaseAnimationSubsystem;")
-        expected = ["FreeMem(Slots, SizeOf(TActorPositionSlots));",
+        expected = ["FreeMem(Slots, SizeOf(MAP.TActorStates));",
                     "FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));",
                     "FreeMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));",
                     "FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);",
