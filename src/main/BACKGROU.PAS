@@ -135,7 +135,7 @@ type
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
- TSessionPlayerFlags=packed record Pad:array[0..126]of Byte;Disabled:array[0..8]of Byte;end;
+ TSessionPlayerFlags=MAP.TActorStatusTable;
  PSessionPlayerFlags=^TSessionPlayerFlags;
 var I:Integer;
 begin
@@ -525,9 +525,9 @@ TIMEEVNT.LoadTimedEventsFromFile
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
     for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.Disabled[I]:=0;
+      ^.BankruptcyEventIssuedBytes[I]:=0;
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.Disabled[I]:=1;
+      ^.BankruptcyEventIssuedBytes[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.NewsAudioAndPauseFlags[0]:=1;
     DATEN.MusicOptionsView.Enabled:=1;
@@ -882,9 +882,9 @@ DATEN.LoadTimedEventsFromFile
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
     for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.Disabled[I]:=0;
+      ^.BankruptcyEventIssuedBytes[I]:=0;
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
-      ^.Disabled[I]:=1;
+      ^.BankruptcyEventIssuedBytes[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.NewsAudioAndPauseFlags[0]:=1;
     DATEN.MusicOptionsView.Enabled:=1;
