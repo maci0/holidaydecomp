@@ -12594,7 +12594,6 @@ type
   PNewsQueueView = ^TNewsQueueView;
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
-  TMonitorCoord = packed record X, Y: Word; end;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
@@ -12642,8 +12641,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
+            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
             MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
@@ -12666,8 +12665,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
+            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
             MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
@@ -12690,8 +12689,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
+            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
             MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
@@ -12714,8 +12713,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
+            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
             MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
