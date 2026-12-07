@@ -567,7 +567,7 @@ var
   SeedX, SeedY, CandidateX, CandidateY: Integer;
 
 { ADDRESS: MAIN 0x00151269 }
-function IsValidActorBuildSite(X, Y: Integer): Boolean;
+function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
 
 { ADDRESS: MAIN 0x00150f67 }
 function IsBuildFootprintTerrainClear: Boolean;
@@ -575,8 +575,8 @@ var
   ScanX, ScanY: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for ScanX := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 do
-    for ScanY := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 do
+  for ScanX := SiteX to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 do
+    for ScanY := SiteY to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 do
       if not IsValidMapPoint(ScanX, ScanY) then
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
@@ -606,12 +606,12 @@ var
 begin
   HasNearbyActorTag01Tile := False;
   MatchingTileFound := False;
-  ScanX := X - 1 - 1;
-  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 + 2 >= ScanX) and
+  ScanX := SiteX - 1 - 1;
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
     not MatchingTileFound do
   begin
-    ScanY := Y - 1 - 1;
-    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 + 2 >= ScanY) and
+    ScanY := SiteY - 1 - 1;
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
       not MatchingTileFound do
     begin
       if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
@@ -632,7 +632,7 @@ begin
   MeetsActorBuildSiteRules := True;
   case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
     10:
-      if GetCoarseMapValue(X, Y) < 180 then
+      if GetCoarseMapValue(SiteX, SiteY) < 180 then
         MeetsActorBuildSiteRules := False;
   end;
   case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
@@ -647,13 +647,13 @@ end;
 
 begin
   IsValidActorBuildSite := False;
-  if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(SeedRegionId) then
+  if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
   begin
     if IsBuildFootprintTerrainClear then
     begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
-      else if HasActorRoadCoverage(Actor, X, Y,
+      else if HasActorRoadCoverage(Actor, SiteX, SiteY,
         Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width),
         Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height)) then
       begin
