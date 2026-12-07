@@ -224,7 +224,7 @@ function FormatScaledHundredths(Value: LongInt): String;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
-function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
+function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
 function GetCoarseMapValue(Row, Column: Integer): Byte;
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
@@ -914,30 +914,30 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000615d2 }
-function IsRegionTileEligible(RegionId, Row, Column: Word): Boolean;
+function IsRegionTileEligible(RegionId, TileX, TileY: Word): Boolean;
 var Eligible: Boolean;
 begin
   Eligible := False;
-  if IsValidMapPoint(Integer(Row), Integer(Column)) and
-     (GetRegionIdAtCell(Integer(Row), Integer(Column)) = RegionId) then
-    if (MAP.TerrainBaseKindMap^[Row, Column] >= 10) and (MAP.TerrainBaseKindMap^[Row, Column] <= 58) then
+  if IsValidMapPoint(Integer(TileX), Integer(TileY)) and
+     (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
+    if (MAP.TerrainBaseKindMap^[TileX, TileY] >= 10) and (MAP.TerrainBaseKindMap^[TileX, TileY] <= 58) then
       Eligible := True
-    else if (MAP.StructureTileKindMap^[Row, Column] <= 127) and
-      ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
-       (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
+    else if (MAP.StructureTileKindMap^[TileX, TileY] <= 127) and
+      ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
+       (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000616a2 }
-function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
+function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 var
   MatchesRange: Byte;
 begin
   MatchesRange := 0;
-  if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and
-     (TerrainBaseKindMap^[Row, Column] >= 10) and (TerrainBaseKindMap^[Row, Column] <= 58) then
+  if IsValidMapPoint(TileX, TileY) and (GetRegionIdAtCell(TileX, TileY) = RegionId) and
+     (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;
