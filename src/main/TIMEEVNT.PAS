@@ -51,19 +51,19 @@ begin
     if DUMMY.RandomRollBelowThreshold(Events^[Index].StartThreshold) = True then
     begin
      Events^[Index].StartThreshold := 0;
-     PLongValue(@Position)^ := PLongValue(@MAP.ViewportOriginX)^;
+     Position.Value := PLongValue(@MAP.ViewportOriginX)^;
      case Events^[Index].Kind of
       0:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , False);
-       AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
+   0 , Position.Value , False);
+       AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
    LongInt(Events^[Index].Data));
       end;
       1:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , False);
+   0 , Position.Value , False);
        Events^[Index].ElapsedTicks := 1;
       end;
       2:if GameFeatureFlags[5] <> 0 then
@@ -88,30 +88,30 @@ begin
         end;
         MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , False);
+   0 , Position.Value , False);
        end;
       3:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , False);
+   0 , Position.Value , False);
        Events^[Index].ElapsedTicks := 1;
       end;
       4:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , False);
+   0 , Position.Value , False);
       end;
       5:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
-   0 , LongInt(Position) , True);
+   0 , Position.Value , True);
        Events^[Index].ElapsedTicks := 1;
       end;
       6:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
-   0 , LongInt(Position) , False);
+   0 , Position.Value , False);
        SOUND.DispatchBuildingChoiceForActor(Events^[Index].Sound , 0);
       end;
      end;
@@ -125,7 +125,7 @@ begin
      1:begin
       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
-      AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
+      AUKTION.ScheduleAuction(Events^[Index].EndMessage.Value,
    LongInt(Events^[Index].Data));
      end;
      2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
@@ -155,12 +155,12 @@ begin
        end;
       end;
      3:begin
-      AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
+      AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
    LongInt(Events^[Index].Data));
       Events^[Index].ElapsedTicks := 0;
      end;
      5:begin
-      AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
+      AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
    LongInt(Events^[Index].Data));
       Events^[Index].ElapsedTicks := 0;
      end;
