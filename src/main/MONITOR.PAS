@@ -1070,8 +1070,6 @@ type
   PMonitorHeader = ^TMonitorHeader;
   TMonitorPlane = TSharedMonitorPlane;
   PMonitorPlane = ^TMonitorPlane;
-  TMonitorNameRows = TSharedMonitorMediaNames;
-  PMonitorNameRows = ^TMonitorNameRows;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
@@ -1098,14 +1096,14 @@ begin
       Templates[J]^[I] := Line;
     end;
   Close(F);
-  GetMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  GetMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Image := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Image := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'filmname.dat');
@@ -1113,7 +1111,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Video := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Video := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'sounname.dat');
@@ -1121,7 +1119,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].Sound := Line;
+    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[I].Sound := Line;
   end;
   Close(F);
   for I := 0 to 25 do
@@ -1158,13 +1156,12 @@ procedure FreeNewsMonitorResources;
 type
   TMonitorHeader = TSharedMonitorHeader;
   TMonitorPlane = TSharedMonitorPlane;
-  TMonitorNameRows = TSharedMonitorMediaNames;
 var
   I: Word;
 begin
   for I := 0 to 2 do
     FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TMonitorPlane));
-  FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   FreeMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   TObject(MAP.NewsWindowBackgroundBitmap).Free;

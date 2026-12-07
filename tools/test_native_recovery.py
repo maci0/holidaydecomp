@@ -8023,7 +8023,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for I := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
-                         ['TMonitorPlane', 'TMonitorNameRows', 'TNewsQueueStorage', 'TMonitorHeader'])
+                         ['TMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)
