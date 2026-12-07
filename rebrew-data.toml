@@ -290,15 +290,15 @@ updated_at = "2026-11-12T22:25:47+00:00"
 
 ["MAIN.0x00221358"]
 storage_kind = "span"
-type = "TKindSet0014"
-name = "ExistingKindsView18"
+type = "UIBASE.TByteSet"
+name = "TerrainLikeStructureKinds"
 size = 32
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/DATEN.INC"
 kind = "DATA"
-note = "Zero-storage layout view Existing.Kinds, full 32-byte native set. Backing is existing DATEN ClassSlotsAndTerrainKindStorage[14..31] followed by AdjacentTerrainKindSetStorage[0..13]; complete 64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
+note = "Zero-storage DATEN terrain-like structure kind set shared by construction preview and map routines. Backing is ClassSlotsAndTerrainKindStorage[14..31] followed by AdjacentTerrainKindSetStorage[0..13]; complete 64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
 updated_by = "data"
-updated_at = "2026-12-04T07:06:49+00:00"
+updated_at = "2026-12-07T08:55:49+00:00"
 
 ["MAIN.0x002213f8"]
 storage_kind = "span"

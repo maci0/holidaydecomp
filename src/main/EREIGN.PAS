@@ -61,7 +61,6 @@ type
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
   TTileKindSet = set of Byte;
-  TExistingKindsView = packed record Pad: array[0..13] of Byte; Kinds: TTileKindSet; Tail: array[0..17] of Byte; end;
   TRestrictedTerrainKindsView = packed record Pad: array[0..109] of Byte; Kinds: TTileKindSet; end;
   TSabotageActionView = packed record
     Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
@@ -87,7 +86,6 @@ var
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
-  Existing: TExistingKindsView absolute DATEN.ClassSlotsAndTerrainKindStorage;
   Restricted: TRestrictedTerrainKindsView absolute DATEN.PadData1200_018A;
 begin
   if (MAP.ActiveMapToolMode = 16) and (MAP.DragPreviewActiveFlag = 1) then
@@ -370,7 +368,7 @@ begin
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
             0:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
               begin
                 K := 0;
                 while K <= 5 do
@@ -389,19 +387,19 @@ begin
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = 2) then Invalid := False;
             1:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then Invalid := False;
             2:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then Invalid := False;
             4:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then Invalid := False;
             5:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) and
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
                  (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                    Invalid := False;
             6:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then Invalid := False;
             7:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then Invalid := False;
             8:
               if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 10) and
                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 58) then Invalid := False;
@@ -415,7 +413,7 @@ begin
         N := J + 1 + Integer(Word(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(I));
         case MAP.ActiveMapToolMode of
           8, 21:
-            if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
+            if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
             begin
               if not Invalid then
               begin
