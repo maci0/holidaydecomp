@@ -43,6 +43,18 @@ def add_finance_constants(source):
     source.write_text(source.read_text().replace('\nimplementation\n', '\nimplementation\n' + constants + '\n', 1))
 
 
+def add_shared_text_pointers(source):
+    text = source.read_text()
+    anchor = 'SharedTextPointerStorage:array[0..19]of Byte;'
+    assert text.count(anchor) == 1
+    text = text.replace('\nimplementation\n', '\nimplementation\ntype\n'
+        '  TMenuTextLines = array[0..10] of String[255];\n'
+        '  PMenuTextLines = ^TMenuTextLines;\n', 1)
+    source.write_text(text.replace(anchor, anchor + '\n'
+        'SharedTextPointers:packed record CommonCaptionsPtr, CurrencyTextPtr:Pointer; end\n'
+        ' absolute SharedTextPointerStorage;\n', 1))
+
+
 def add_actor_finance_views(source):
     actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
                              (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
@@ -174,6 +186,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
                           'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+body+
                           '\nprocedure Run;var State:TMenuWindowState;begin ShowMenu(State);Anchor:=Ofs(DisplayWidth);end;\nend.\n')
+        add_shared_text_pointers(source)
         probes = self.compile_widget_probe(source,'g10-menu-presentation-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1433,8 +1446,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                                 (ROOT / "src/main/MAP.PAS").read_text())
         self.assertIsNotNone(bitmap_type)
         source = ROOT/'.scratch/g10-menu-repaint-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs;\n'
-                          'procedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
+        source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs,Classes,Controls,Forms;\n'+
+                          MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]+'\nprocedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'type '+bitmap_type[0]+'\nvar SharedBitmapStorage:array[0..$FCF]of Byte;\n'
                           'SharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\n'
@@ -1443,6 +1456,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function GetMappedCategoryName(A0:Byte):String;begin Marker:=$465;GetMappedCategoryName:=\'\';end;\n'+painter+'begin end;\n'
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'+body.replace('GFX.','')+
                           '\n{$F+}\nprocedure Run;begin DrawMenuModeHeader(0);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
+        add_shared_text_pointers(source)
         probes = byte_match.compile_probe(source,'g10-menu-repaint-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0

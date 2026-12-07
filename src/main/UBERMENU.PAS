@@ -25,10 +25,6 @@ type
   PMenuEntryTable = ^TMenuEntryTable;
   TMenuTextLines = array[0..10] of String[255];
   PMenuTextLines = ^TMenuTextLines;
-  TMenuCurrencyView = packed record
-    Prefix: array[0..3] of Byte;
-    Text: PString;
-  end;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
@@ -411,7 +407,6 @@ var
   SourceDC: Word;
   Menu: PMenuWindowState absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Currency: TMenuCurrencyView absolute SharedTextPointerStorage;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
@@ -431,7 +426,7 @@ begin
          end;
   else
     DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
-      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Currency.Text^);
+      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
   end;
   if SelectedMode < 7 then
   begin
@@ -465,7 +460,6 @@ end;
 procedure ShowMenu(var State:TMenuWindowState);
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Currency:TMenuCurrencyView absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
@@ -484,7 +478,7 @@ begin
   DrawBitmapText(State.Image,9,8,32,100,0,0,Texts^[1]);
   DrawBitmapText(State.Image,9,80,32,70,0,0,Texts^[2]+'_%');
   DrawBitmapText(State.Image,9,170,32,60,0,0,Texts^[3]+'_%');
-  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Currency.Text^);
+  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
   DrawBitmapText(State.Image,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
   DrawMenuRows(Mode);
   TControl(State.Image).Refresh;

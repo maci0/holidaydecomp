@@ -1634,10 +1634,6 @@ const
   PMenuEntryTable = ^TMenuEntryTable;
   TMenuTextLines = array[0..10] of String[255];
   PMenuTextLines = ^TMenuTextLines;
-  TMenuCurrencyView = packed record
-    Prefix: array[0..3] of Byte;
-    Text: PString;
-  end;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
