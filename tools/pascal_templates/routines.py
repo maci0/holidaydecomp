@@ -31147,23 +31147,23 @@ end;""",
             "Native signed coordinate offset in four directions, typed reference receiver, unchanged bounds and Boolean result; complete body checked without a stored byte verdict, near",
         ),
         (
-            "function ClassifyBuildRouteTile(Y, X: Word): Byte;",
-            r"""function ClassifyBuildRouteTile(Y, X: Word): Byte;
+            "function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;",
+            r"""function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
   TileClass: Byte;
 begin
-  if not IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
+  if not IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
     TileClass := 6
-  else if not (StructureTileKindMap^[X, Y] in DataVal.TerrainLikeStructureKinds) then
+  else if not (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) then
     TileClass := 3
-  else if TerrainBaseKindMap^[X, Y] = 2 then
+  else if TerrainBaseKindMap^[TileX, TileY] = 2 then
     TileClass := 1
-  else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
+  else if (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) then
     TileClass := 4
-  else if (TerrainBaseKindMap^[X, Y] > 58) and (TerrainBaseKindMap^[X, Y] <= 94) and
-    not (TerrainBaseKindMap^[X, Y] in DataVal.RestrictedLineTerrainKinds) then
+  else if (TerrainBaseKindMap^[TileX, TileY] > 58) and (TerrainBaseKindMap^[TileX, TileY] <= 94) and
+    not (TerrainBaseKindMap^[TileX, TileY] in DataVal.RestrictedLineTerrainKinds) then
     TileClass := 2
-  else if not (TerrainSlopeKindMap^[X, Y] in DataVal.BuildRouteSlopeKinds) then
+  else if not (TerrainSlopeKindMap^[TileX, TileY] in DataVal.BuildRouteSlopeKinds) then
     TileClass := 5
   else
     TileClass := 0;
