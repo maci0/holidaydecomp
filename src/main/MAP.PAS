@@ -399,6 +399,7 @@ const
   GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
+  ActorSortEntriesSizeCheck = 1 div Ord(SizeOf(TActorSortEntries) = $258C);
   GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);

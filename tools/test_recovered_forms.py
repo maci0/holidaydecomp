@@ -387,7 +387,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     "FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);",
                     "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));",
                     "FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));",
-                    "FreeMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));",
+                    "FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));",
                     "FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
 

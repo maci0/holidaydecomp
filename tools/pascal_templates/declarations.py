@@ -1713,13 +1713,6 @@ const
     17: r"""const
   UnassignedActorOffset = $FFFF;
 type
-  TSortedActorEntry = packed record
-    ActorIndex: Word;
-    Pad: Word;
-    Key: SmallInt;
-  end;
-  TSortedActorEntries = array[0..1601] of TSortedActorEntry;
-  TVisibleActorEntries = TSortedActorEntries;
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -1798,8 +1791,6 @@ type
     StateToMotion: array[0..24] of Byte; Alignment: Byte;
     DirectionToMotion: array[0..15] of Byte; Tail: array[0..93] of Byte;
   end;
-const
-  VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);
 """,
     7: r"""type
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
@@ -3041,6 +3032,7 @@ const
   GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
+  ActorSortEntriesSizeCheck = 1 div Ord(SizeOf(TActorSortEntries) = $258C);
   GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);

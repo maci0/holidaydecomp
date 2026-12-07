@@ -25440,7 +25440,7 @@ const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var Index, GridColumn: Integer;
 begin
-  GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
+  GetMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   GetMem(Slots, SizeOf(MAP.TActorStates));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
   GetMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
@@ -25501,7 +25501,7 @@ begin
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
   FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
   FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
-  FreeMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
+  FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
 end;""",
             "shape only: 40 instructions, 9 call(s), absolute address means it is not expressible",

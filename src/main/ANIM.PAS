@@ -11,13 +11,6 @@ uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils;
 const
   UnassignedActorOffset = $FFFF;
 type
-  TSortedActorEntry = packed record
-    ActorIndex: Word;
-    Pad: Word;
-    Key: SmallInt;
-  end;
-  TSortedActorEntries = array[0..1601] of TSortedActorEntry;
-  TVisibleActorEntries = TSortedActorEntries;
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -96,8 +89,6 @@ type
     StateToMotion: array[0..24] of Byte; Alignment: Byte;
     DirectionToMotion: array[0..15] of Byte; Tail: array[0..93] of Byte;
   end;
-const
-  VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);
 
 procedure ClearAnimationControlFlag;
 function IsPackedPositionVisible(Position: LongInt): Byte;
@@ -3446,7 +3437,7 @@ const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var Index, GridColumn: Integer;
 begin
-  GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
+  GetMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   GetMem(Slots, SizeOf(MAP.TActorStates));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
   GetMem(ActorFrameTable, SizeOf(TAnimationByteFrameGrid));
@@ -3505,7 +3496,7 @@ begin
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
   FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
   FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
-  FreeMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
+  FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
 end;
 
