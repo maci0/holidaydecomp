@@ -2880,42 +2880,44 @@ end;
 { ADDRESS: MAIN 0x00116975 }
 procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);
 var
-  I: Word;
+  SlotIndex: Word;
   Spot: GFX.TMapPoint;
   Y, X: Integer;
-  J, K: Integer;
+  OffsetX, OffsetY: Integer;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := 36 to 1600 do
-    if (PSignedActorSlots(Slots)^[I].TileX = TileX) and
-       (PSignedActorSlots(Slots)^[I].TileY = TileY) then
-      RemoveActorSlot(I);
+  for SlotIndex := 36 to 1600 do
+    if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
+       (PSignedActorSlots(Slots)^[SlotIndex].TileY = TileY) then
+      RemoveActorSlot(SlotIndex);
   if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and (ReadBoundedStructureTileKind(TileX, TileY) <> 12) then
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
     PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
-    for J := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
-      for K := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
+    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
+      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
-        X := Integer(Spot.X) + J;
-        Y := Integer(Spot.Y) + K;
+        X := Integer(Spot.X) + OffsetX;
+        Y := Integer(Spot.Y) + OffsetY;
         SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 37);
         PrimaryActorTileStateMap^[X, Y] := 255;
         SecondaryActorTileStateMap^[X, Y] := 255;
-        for I := 36 to 1600 do
-          if (PSignedActorSlots(Slots)^[I].TileX = Integer(Spot.X) + J) and
-             (PSignedActorSlots(Slots)^[I].TileY = Integer(Spot.Y) + K) then
-            case PSignedActorSlots(Slots)^[I].Kind of
+        for SlotIndex := 36 to 1600 do
+          if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
+             (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
+            case PSignedActorSlots(Slots)^[SlotIndex].Kind of
               7, 10, 8, 11, 9, 12:
-                if PSignedActorSlots(Slots)^[I].SkipOcclusionAndTileCleanup = 0 then
+                if PSignedActorSlots(Slots)^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
                 begin
-                  PSignedActorSlots(Slots)^[I].Kind := 0;
-                  PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] := 255;
-                  SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                  PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+                  PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
+                    PSignedActorSlots(Slots)^[SlotIndex].TileY] := 255;
+                  SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
+                    PSignedActorSlots(Slots)^[SlotIndex].TileY] :=
                     255;
                 end;
               25, 37, 1: ;
-              else PSignedActorSlots(Slots)^[I].Kind := 0;
+              else PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
             end;
       end;
   end;
