@@ -208,9 +208,12 @@ uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, 
   UBERMENU, SOUND, MAP;
 {$ENDIF}
 
+const
+  FinanceItemBoundsCount = 118;
 type
   TFinanceWindowLabels = array[28..52] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
+  TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
 
@@ -1327,7 +1330,7 @@ end;
 procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
 type
   PFinancePathString = ^String;
-  TFinanceBoundsWords = array[0..117, 0..3] of Word;
+  TFinanceBoundsWords = array[0..FinanceItemBoundsCount - 1, 0..3] of Word;
   PFinanceBoundsWords = ^TFinanceBoundsWords;
 var
   ItemIndex, CoordinateIndex: ShortInt;
@@ -1348,7 +1351,7 @@ begin
   Close(InputFile);
   Assign(InputFile, MAP.GameDataDirectory + 'Geldmenu.dat');
   Reset(InputFile);
-  for ItemIndex := 0 to 117 do
+  for ItemIndex := 0 to FinanceItemBoundsCount - 1 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);
     for CoordinateIndex := 0 to 3 do
@@ -1364,7 +1367,6 @@ end;
 procedure InitializeFinanceWindow(var Window);
 type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
-  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
@@ -1485,8 +1487,6 @@ end;
 
 { ADDRESS: MAIN 0x000e38d2 }
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
-type
-  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
