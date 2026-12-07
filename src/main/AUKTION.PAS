@@ -506,7 +506,7 @@ procedure RaiseAuctionBid(Bidder: Integer);
 var ActorMap:TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
 Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 Stamp: LongInt;
-Y: Integer;
+SpriteY: Integer;
 begin
 TAuktionsform(Auction.Form).Timer3.Enabled := False;
 Auction.BidderSeat := ActorMap.Values[Bidder];
@@ -519,35 +519,35 @@ Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
 Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 Stamp := GetTickCount;
-Y := 235;
-while Y > 167 do begin
+SpriteY := 235;
+while SpriteY > 167 do begin
  Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
  Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
  Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, 167, 24, 68, Auction.BackgroundCopyDC,
   Auction.BidderSeat * 40 - 20, 167, SRCCOPY);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC,
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC,
   Auction.BidderSeat * 24, 0, SRCINVERT);
 TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 repeat until Stamp + 25 <= LongInt(GetTickCount);
 Stamp := GetTickCount;
-Y := Y - 4;
+SpriteY := SpriteY - 4;
 end;
-Y := 167;
-while Y < 238 do begin
+SpriteY := 167;
+while SpriteY < 238 do begin
  Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
  Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
  Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, 167, 24, 68, Auction.BackgroundCopyDC,
   Auction.BidderSeat * 40 - 20, 167, SRCCOPY);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC,
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC,
   Auction.BidderSeat * 24, 0, SRCINVERT);
 TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 repeat until Stamp + 25 <= LongInt(GetTickCount);
 Stamp := GetTickCount;
-Y := Y + 4;
+SpriteY := SpriteY + 4;
 end;
 DrawAuctionBidPanel(Bidder);
 TAuktionsform(Auction.Form).Timer3.Enabled := True;
