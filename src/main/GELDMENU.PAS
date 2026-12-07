@@ -213,8 +213,6 @@ const
 type
   TFinanceWindowLabels = array[28..52] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
-  TFinanceCaptionPrefix = DATEN.TCommonMenuCaptions;
-  PFinanceCaptionPrefix = DATEN.PCommonMenuCaptions;
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
@@ -246,7 +244,7 @@ begin
   DATEN.EndingFinanceColorState[2] := Selected;
   PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-    PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
   PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.RestoreBackground(
     PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image,
       PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.FinanceBackground);
@@ -450,7 +448,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -470,7 +468,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -899,11 +897,11 @@ begin
           2, 3:
           begin
             DrawFinanceText(113, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
-              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText(114, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
-              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText(115, 2, GFX.FormatScaledInteger(MinValue) + '_' +
-              PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
           end;
           4, 5:
           begin
@@ -979,7 +977,7 @@ begin
       Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
       Finance.SecondaryCaption.Draw(Finance.Image);
       Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-        PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
       if Finance.ValueCaption.Enabled = 0 then
         Finance.ValueCaption.Enable(Finance.Image);
       Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
@@ -1178,7 +1176,7 @@ begin
       DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(@Window)^);
       DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-        PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
       for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
@@ -1223,7 +1221,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 79 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
+        DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 32 to 33 do
         DrawFinanceText(ItemIndex, 1, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
@@ -1235,7 +1233,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 53 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceCaptionPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
+        DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
