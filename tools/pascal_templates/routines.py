@@ -3628,24 +3628,24 @@ end;""",
             "Native guarded type-2 and layer-code-16 predicate with clear actor layers; complete body and map bindings checked without a stored byte verdict, near",
         ),
         (
-            "function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWordValue): Word;",
-            r"""function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWordValue): Word;
+            "function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;",
+            r"""function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
-  RegionId, Row, Column, Radius: SmallInt;
+  RegionId, TileX, TileY, Radius: SmallInt;
   Found: Byte;
 begin
-  RegionId := GetRegionIdAtCell(Top, Left);
+  RegionId := GetRegionIdAtCell(MinX, MinY);
   Found := 0;
   Radius := 1;
   while (Found = 0) and (Radius <= MaxRadius) do
   begin
-    Row := Top - Radius;
-    while (Found = 0) and (Bottom + Radius >= Row) do
+    TileX := MinX - Radius;
+    while (Found = 0) and (MaxX + Radius >= TileX) do
     begin
       if Found = 0 then
       begin
-        Column := Left - Radius;
-        if IsRegionTileClear(RegionId, Row, Column) then
+        TileY := MinY - Radius;
+        if IsRegionTileClear(RegionId, TileX, TileY) then
         begin
           Found := 1;
           FindClearRegionTileDistance := Radius;
@@ -3653,24 +3653,24 @@ begin
       end;
       if Found = 0 then
       begin
-        Column := Right + Radius;
-        if IsRegionTileClear(RegionId, Row, Column) then
+        TileY := MaxY + Radius;
+        if IsRegionTileClear(RegionId, TileX, TileY) then
         begin
           Found := 1;
           FindClearRegionTileDistance := Radius;
         end;
       end;
       if Found = 0 then
-        Inc(Row);
+        Inc(TileX);
     end;
     if Found = 0 then
-      Column := Left - Radius + 1;
-    while (Found = 0) and (Right + Radius - 1 >= Column) do
+      TileY := MinY - Radius + 1;
+    while (Found = 0) and (MaxY + Radius - 1 >= TileY) do
     begin
       if Found = 0 then
       begin
-        Row := Top - Radius;
-        if IsRegionTileClear(RegionId, Row, Column) then
+        TileX := MinX - Radius;
+        if IsRegionTileClear(RegionId, TileX, TileY) then
         begin
           Found := 1;
           FindClearRegionTileDistance := Radius;
@@ -3678,15 +3678,15 @@ begin
       end;
       if Found = 0 then
       begin
-        Row := Bottom + Radius;
-        if IsRegionTileClear(RegionId, Row, Column) then
+        TileX := MaxX + Radius;
+        if IsRegionTileClear(RegionId, TileX, TileY) then
         begin
           Found := 1;
           FindClearRegionTileDistance := Radius;
         end;
       end;
       if Found = 0 then
-        Inc(Column);
+        Inc(TileY);
       end;
     Inc(Radius);
   end;
@@ -3694,31 +3694,31 @@ begin
     FindClearRegionTileDistance := TileDistanceNotFound
   else
   begin
-    FoundRow^ := Row;
-    FoundColumn^ := Column;
+    FoundX^ := TileX;
+    FoundY^ := TileY;
   end;
 end;""",
             "Native outward rectangle-perimeter search preserves signed radius bounds, first-hit order, output coordinate pointers and FFFF failure result; complete body and predicate bindings checked without a stored byte verdict; far",
         ),
         (
-            "function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWordValue): Word;",
-            r"""function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWordValue): Word;
+            "function FindClearType2TileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;",
+            r"""function FindClearType2TileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
-  RegionId, Row, Column, Radius: SmallInt;
+  RegionId, TileX, TileY, Radius: SmallInt;
   Found: Byte;
 begin
-  RegionId := GetRegionIdAtCell(Top, Left);
+  RegionId := GetRegionIdAtCell(MinX, MinY);
   Found := 0;
   Radius := 1;
   while (Found = 0) and (Radius <= MaxRadius) do
   begin
-    Row := Top - Radius;
-    while (Found = 0) and (Bottom + Radius >= Row) do
+    TileX := MinX - Radius;
+    while (Found = 0) and (MaxX + Radius >= TileX) do
     begin
       if Found = 0 then
       begin
-        Column := Left - Radius;
-        if IsClearType2Tile(Row, Column) then
+        TileY := MinY - Radius;
+        if IsClearType2Tile(TileX, TileY) then
         begin
           Found := 1;
           FindClearType2TileDistance := Radius;
@@ -3726,24 +3726,24 @@ begin
       end;
       if Found = 0 then
       begin
-        Column := Right + Radius;
-        if IsClearType2Tile(Row, Column) then
+        TileY := MaxY + Radius;
+        if IsClearType2Tile(TileX, TileY) then
         begin
           Found := 1;
           FindClearType2TileDistance := Radius;
         end;
       end;
       if Found = 0 then
-        Inc(Row);
+        Inc(TileX);
     end;
     if Found = 0 then
-      Column := Left - Radius + 1;
-    while (Found = 0) and (Right + Radius - 1 >= Column) do
+      TileY := MinY - Radius + 1;
+    while (Found = 0) and (MaxY + Radius - 1 >= TileY) do
     begin
       if Found = 0 then
       begin
-        Row := Top - Radius;
-        if IsClearType2Tile(Row, Column) then
+        TileX := MinX - Radius;
+        if IsClearType2Tile(TileX, TileY) then
         begin
           Found := 1;
           FindClearType2TileDistance := Radius;
@@ -3751,15 +3751,15 @@ begin
       end;
       if Found = 0 then
       begin
-        Row := Bottom + Radius;
-        if IsClearType2Tile(Row, Column) then
+        TileX := MaxX + Radius;
+        if IsClearType2Tile(TileX, TileY) then
         begin
           Found := 1;
           FindClearType2TileDistance := Radius;
         end;
       end;
       if Found = 0 then
-        Inc(Column);
+        Inc(TileY);
     end;
     Inc(Radius);
   end;
@@ -3767,8 +3767,8 @@ begin
     FindClearType2TileDistance := TileDistanceNotFound
   else
   begin
-    FoundRow^ := Row;
-    FoundColumn^ := Column;
+    FoundX^ := TileX;
+    FoundY^ := TileY;
   end;
 end;""",
             "Native outward rectangle-perimeter search preserves signed radius bounds, first-hit order, output coordinate pointers and FFFF failure result; complete body and predicate bindings checked without a stored byte verdict; far",
