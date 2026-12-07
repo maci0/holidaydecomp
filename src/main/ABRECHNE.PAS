@@ -1083,7 +1083,7 @@ type
   TSecondAccountingChildRef=packed record Child:PAccountingCategoryNode;Next:PSecondAccountingChildRef;end;
   TAccountingPhaseStorageView=packed record
     Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
-    Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
+    Pad4C6A:array[0..19]of Byte;RegionCursor:PRegionAccountingState;
     FirstChildReferenceCursor:PFirstAccountingChildRef;SecondChildReferenceCursor:PSecondAccountingChildRef;
       FirstChildCursor:PAccountingClassZeroNode;SecondChildCursor:PAccountingCategoryNode;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
@@ -1121,7 +1121,7 @@ var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Init:TAccountingInit absolute DATEN.Data1400;
   Financial:TAccountingFinancial absolute EconomyModelStorage;
-  RootState:PRegionAccountingState absolute RegionHeadOffset;
+  RegionHead:PRegionAccountingState absolute RegionHeadOffset;
   FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
@@ -1166,10 +1166,10 @@ begin
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     6:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           Boards[0].Full.Total:=0;
           for G.I:=0 to 9 do Boards[0].Full.Bands[G.I]:=0;
@@ -1183,23 +1183,23 @@ begin
           end;
           for G.I:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.I];
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     8:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do UpdateRegionCompositeScores(G.CurrentState);
-        G.CurrentState:=G.CurrentState^.Next;
+        with G.RegionCursor^ do UpdateRegionCompositeScores(G.RegionCursor);
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     10:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do begin RequestedTotal:=0;AllowedTotal:=0;end;
-        G.CurrentState:=G.CurrentState^.Next;
+        with G.RegionCursor^ do begin RequestedTotal:=0;AllowedTotal:=0;end;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     12:begin
@@ -1223,10 +1223,10 @@ begin
       end;
     end;
     16:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
@@ -1251,39 +1251,39 @@ begin
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     18:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
         G.FirstChildReferenceCursor:=FirstChildReferences;
         while G.FirstChildReferenceCursor<>nil do
         begin
           with G.FirstChildReferenceCursor^.Child^ do
-            G.CurrentState^.RequestedTotal:=G.CurrentState^.RequestedTotal+RequestedQuantity;
+            G.RegionCursor^.RequestedTotal:=G.RegionCursor^.RequestedTotal+RequestedQuantity;
           G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
         end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     20:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do AllowedTotal:=MinInt32(Boards[0].Full.CategoryValues[6],RequestedTotal);
-        G.CurrentState:=G.CurrentState^.Next;
+        with G.RegionCursor^ do AllowedTotal:=MinInt32(Boards[0].Full.CategoryValues[6],RequestedTotal);
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     22:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           G.FirstChildReferenceCursor:=FirstChildReferences;
           G.Remainder:=0;
@@ -1294,13 +1294,13 @@ begin
               begin
                 if RequestedTotal>0 then
                 begin
-                  G.Temp:=RequestedQuantity*G.CurrentState^.AllowedTotal;
-                  G.Remainder:=G.Remainder+G.Temp mod G.CurrentState^.RequestedTotal;
-                  AllocatedQuantity:=G.Temp div G.CurrentState^.RequestedTotal;
-                  if G.Remainder>=G.CurrentState^.RequestedTotal then
+                  G.Temp:=RequestedQuantity*G.RegionCursor^.AllowedTotal;
+                  G.Remainder:=G.Remainder+G.Temp mod G.RegionCursor^.RequestedTotal;
+                  AllocatedQuantity:=G.Temp div G.RegionCursor^.RequestedTotal;
+                  if G.Remainder>=G.RegionCursor^.RequestedTotal then
                   begin
                     Inc(AllocatedQuantity);
-                    G.Remainder:=G.Remainder-G.CurrentState^.RequestedTotal;
+                    G.Remainder:=G.Remainder-G.RegionCursor^.RequestedTotal;
                   end;
                   AllocatedQuantity:=MinInt32(AllocatedQuantity,PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity);
                 end
@@ -1310,7 +1310,7 @@ begin
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     24:begin
@@ -1397,10 +1397,10 @@ begin
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     34:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           for G.I:=0 to 9 do Boards[1].Full.Bands[G.I]:=0;
           G.FirstChildReferenceCursor:=FirstChildReferences;
@@ -1409,25 +1409,25 @@ begin
             with G.FirstChildReferenceCursor^.Child^ do
             begin
               G.ValueBandIndex:=QuantizeBaseValueBand(Fee);
-              G.CurrentState^.Boards[1].Full.Bands[G.ValueBandIndex]:=
-    G.CurrentState^.Boards[1].Full.Bands[G.ValueBandIndex]+AllocatedQuantity;
+              G.RegionCursor^.Boards[1].Full.Bands[G.ValueBandIndex]:=
+    G.RegionCursor^.Boards[1].Full.Bands[G.ValueBandIndex]+AllocatedQuantity;
             end;
             G.FirstChildReferenceCursor:=G.FirstChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     36:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^.Boards[1].FirstBandRow do
+        with G.RegionCursor^.Boards[1].FirstBandRow do
         begin
           Total:=0;
           for G.I:=0 to 9 do Total:=Total+Bands[G.I];
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     38:begin
@@ -1436,10 +1436,10 @@ begin
         Total:=0;
         for G.I:=0 to 9 do Bands[G.I]:=0;
       end;
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Total :=
             PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Total+
@@ -1448,7 +1448,7 @@ begin
             PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Bands[G.I] :=
               PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Bands[G.I]+Boards[1].Full.Bands[G.I];
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     40:begin
@@ -1463,19 +1463,19 @@ begin
       end;
     end;
     50:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do Boards[2].FirstBandRow:=Boards[1].FirstBandRow;
-        G.CurrentState:=G.CurrentState^.Next;
+        with G.RegionCursor^ do Boards[2].FirstBandRow:=Boards[1].FirstBandRow;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     52:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        WORLDOBJ.TransformStatisticsVector(@G.CurrentState^.Boards[2]);
-        G.CurrentState:=G.CurrentState^.Next;
+        WORLDOBJ.TransformStatisticsVector(@G.RegionCursor^.Boards[2]);
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     54:begin
@@ -1507,10 +1507,10 @@ begin
       end;
     end;
     57:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           ClearAccountingBoardTail(@Boards[0]);
           G.SecondChildReferenceCursor:=SecondChildReferences;
@@ -1532,14 +1532,14 @@ begin
               Boards[0].Full.CategoryRows[G.CategoryIndex].Total:=Boards[0].Full.CategoryRows[G.CategoryIndex].Total+
                 Boards[0].Full.CategoryRows[G.CategoryIndex].Bands[G.I];
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     58:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
@@ -1575,26 +1575,26 @@ begin
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     60:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           ClearAccountingBoardTail(@Boards[2]);
           ClearAccountingBoardTail(@Boards[3]);
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     62:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
@@ -1616,14 +1616,14 @@ begin
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     64:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           for G.CategoryIndex:=0 to 2 do
           begin
@@ -1636,14 +1636,14 @@ begin
             end;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     66:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
           for G.CategoryIndex:=3 to 9 do
             case G.CategoryIndex of
               7,9,8,6:Boards[3].Full.CategoryValues[G.CategoryIndex]:=MinInt32(Boards[0].Full.CategoryValues[G.CategoryIndex],
@@ -1652,14 +1652,14 @@ begin
               Boards[3].Full.CategoryValues[G.CategoryIndex]:=MinInt32(Boards[2].Full.CategoryValues[G.CategoryIndex],
     Boards[2].Full.Total);
             end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     68:begin
-      G.CurrentState:=RootState;
-      while G.CurrentState<>nil do
+      G.RegionCursor:=RegionHead;
+      while G.RegionCursor<>nil do
       begin
-        with G.CurrentState^ do
+        with G.RegionCursor^ do
         begin
           for G.CategoryIndex:=0 to 2 do
             for G.I:=0 to 9 do G.CategoryBandRemainders[G.CategoryIndex,G.I]:=0;
@@ -1717,7 +1717,7 @@ begin
             G.SecondChildReferenceCursor:=G.SecondChildReferenceCursor^.Next;
           end;
         end;
-        G.CurrentState:=G.CurrentState^.Next;
+        G.RegionCursor:=G.RegionCursor^.Next;
       end;
     end;
     70:begin
