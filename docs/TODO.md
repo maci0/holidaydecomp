@@ -37,8 +37,11 @@ In `SOUND.ReplaceBuildingFootprintKind`, the region lookup is inside
 procedure's parameters. The node comes from `FindClassifiedNodeAtPoint(Y, X)`,
 which normalizes the point and searches the classified lists. In
 `INFOBOXU.UpdateInfoBoxDescriptor`, the lookup uses the descriptor's `X` and
-`Y`, also used together to index the structure and terrain maps. These sources
-do not by themselves resolve the apparent ordering difference with WORLDOBJ.
+`Y`, also used together to index the structure and terrain maps. MAP passes
+`X, Y` from its terrain-lowering operation to WORLDOBJ's
+`RemoveCellFromRegion`, which indexes the height map in that same order; its
+parameter names follow the caller. Other WORLDOBJ coordinate names and calls
+still need review before the convention can be treated as settled.
 
 ## Definitions of completion
 

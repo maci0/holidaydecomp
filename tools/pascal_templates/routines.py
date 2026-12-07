@@ -20302,31 +20302,31 @@ end;""",
             "Native cell-region update: 778 bytes and 308 instructions; neighbor ids retain Byte truncation and native edge accesses, with creation, attachment and all three direct merge calls checked against the linked providers",
         ),
         (
-            "procedure RemoveCellFromRegion(Y, X: Byte);",
+            "procedure RemoveCellFromRegion(X, Y: Byte);",
             r"""procedure RemoveCellFromRegion;
 var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
- if Y>=1 then Up:=MAP.TerrainHeightMap^[Y-1,X] else Up:=0;
- if X>=1 then Left:=MAP.TerrainHeightMap^[Y,X-1] else Left:=0;
- if Y<=249 then Down:=MAP.TerrainHeightMap^[Y+1,X] else Down:=0;
- if X<=249 then Right:=MAP.TerrainHeightMap^[Y,X+1] else Right:=0;
- ID:=GFX.GetRegionIdAtCell(Y,X);
+ if X>=1 then Up:=MAP.TerrainHeightMap^[X-1,Y] else Up:=0;
+ if Y>=1 then Left:=MAP.TerrainHeightMap^[X,Y-1] else Left:=0;
+ if X<=249 then Down:=MAP.TerrainHeightMap^[X+1,Y] else Down:=0;
+ if Y<=249 then Right:=MAP.TerrainHeightMap^[X,Y+1] else Right:=0;
+ ID:=GFX.GetRegionIdAtCell(X,Y);
  if ID<>0 then
  begin
   Parent:=SCHLUSS.FindRegionById(ID);
   if (Up+Right+Down+Left=0) and (Parent^.LandTileCount<=1) then
   begin
    SCHLUSS.RemoveRegionAndCompactIds(ID);
-   MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
+   MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
   end
   else
   begin
    Dec(Parent^.LandTileCount);
-   if Integer(Y) mod 2=0 then
+   if Integer(X) mod 2=0 then
    begin
-    if (Y<250) and (MAP.TerrainHeightMap^[Y+1,X]=0) then MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
+    if (X<250) and (MAP.TerrainHeightMap^[X+1,Y]=0) then MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
    end
-   else if MAP.TerrainHeightMap^[Y-1,X]=0 then MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
+   else if MAP.TerrainHeightMap^[X-1,Y]=0 then MAP.TileRegionIdHalfMap^[X div 2,Y]:=0;
   end;
  end;
 end;""",
