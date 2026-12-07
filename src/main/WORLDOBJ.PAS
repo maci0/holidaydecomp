@@ -347,11 +347,10 @@ end;
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
 var
-  ActorStatus: MAP.PActorStatusTable absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
 begin
-  GetMem(ActorStatus, SizeOf(MAP.TActorStatusTable));
-  with ActorStatus^ do
+  GetMem(MAP.ActorStatusPtr, SizeOf(MAP.TActorStatusTable));
+  with MAP.ActorStatusPtr^ do
   begin
     for ActorIndex := 1 to 8 do
     begin
