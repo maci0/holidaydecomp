@@ -1949,8 +1949,6 @@ end;
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type
-  TEventActorSlot = MAP.TActorRuntimeStateView;
-  TEventActorSlots = array[0..1600] of TEventActorSlot; PEventActorSlots = ^TEventActorSlots;
   TActorPathStep = packed record OffsetX, OffsetY, Direction, StepAction: Byte; end;
   TTerrainTransition = packed record
     NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
@@ -1963,7 +1961,7 @@ const
   LastActorSlotIndex = 1600;
   SoundEffectCount = 42;
   SoundCountdownViewSize = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
-  EventActorSlotsSize = 1 div Ord(SizeOf(TEventActorSlots) = $FA28);
+  EventActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
   ActorPathsSize = 1 div Ord(SizeOf(TActorPaths) = $1D60);
   TerrainTransitionsSize = 1 div Ord(SizeOf(TTerrainTransitions) = 404);
 var
@@ -1978,169 +1976,169 @@ begin
     OBJEKT.AdvanceActorSlotState(Index);
     AdvanceActorEventState(Index);
     if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
-      case PEventActorSlots(MAP.Slots)^[Index].Kind of
+      case MAP.PActorStates(MAP.Slots)^[Index].Kind of
         17, 18, 19, 20, 21, 22:
         begin
-          Inc(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
-          Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].TileX,
-            PEventActorSlots(MAP.Slots)^[Index].TileY) - 10;
-          case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
-            Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
+          Inc(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
+          Kind := DUMMY.ReadBoundedTerrainBaseKind(MAP.PActorStates(MAP.Slots)^[Index].TileX,
+            MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10;
+          case PActorPaths(MAP.ActorFrameTable)^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
+            Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
             begin
-              case PEventActorSlots(MAP.Slots)^[Index].KindSpecificState of
+              case MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState of
                 0:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 24;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 24;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 1:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 25;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 25;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 2:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 26;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 26;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 3:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 27;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 27;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 12:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 28;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 28;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 13:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 29;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 29;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 14:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 30;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 30;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 15:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 31;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 31;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 16:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 32;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 32;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 17:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 33;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 33;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 18:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 34;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 34;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 19:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 35;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 35;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 20:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 36;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 36;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 21:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 37;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 37;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 22:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 38;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 38;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 23:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 39;
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 39;
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
               end;
-              case PEventActorSlots(MAP.Slots)^[Index].KindSpecificState of
+              case MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState of
                 0, 9, 10, 12, 16, 22:
                   if not ANIM.IsNextActorStepBlocked(0, Index) then
                     ANIM.ReserveNextActorTileState(Index, 0)
-                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
+                  else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                    Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 1, 5, 6, 13, 17, 23:
                   if not ANIM.IsNextActorStepBlocked(1, Index) then
                     ANIM.ReserveNextActorTileState(Index, 1)
-                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
+                  else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                    Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 2, 4, 11, 14, 19, 21:
                   if not ANIM.IsNextActorStepBlocked(2, Index) then
                     ANIM.ReserveNextActorTileState(Index, 2)
-                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
+                  else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                    Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 3, 7, 8, 15, 18, 20:
                   if not ANIM.IsNextActorStepBlocked(3, Index) then
                     ANIM.ReserveNextActorTileState(Index, 3)
-                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
+                  else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                    Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -2216,156 +2214,156 @@ begin
             13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             255:
             begin
-              case PActorPaths(MAP.ActorFrameTable)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
-                Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].Direction of
+              case PActorPaths(MAP.ActorFrameTable)^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
+                Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].Direction of
                 0:
                 begin
                   if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].TileX + 1,
-                          PEventActorSlots(MAP.Slots)^[Index].TileY) - 10)].NextPathPositiveX;
-                    PEventActorSlots(MAP.Slots)^[Index].TileX := PEventActorSlots(MAP.Slots)^[Index].TileX + 1;
+                        MAP.PActorStates(MAP.Slots)^[Index].TileX + 1,
+                          MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathPositiveX;
+                    MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 1:
                 begin
                   if ANIM.MatchesActorStepTerrain(1, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].TileX - 1,
-                          PEventActorSlots(MAP.Slots)^[Index].TileY) - 10)].NextPathNegativeX;
-                    PEventActorSlots(MAP.Slots)^[Index].TileX := PEventActorSlots(MAP.Slots)^[Index].TileX - 1;
+                        MAP.PActorStates(MAP.Slots)^[Index].TileX - 1,
+                          MAP.PActorStates(MAP.Slots)^[Index].TileY) - 10)].NextPathNegativeX;
+                    MAP.PActorStates(MAP.Slots)^[Index].TileX := MAP.PActorStates(MAP.Slots)^[Index].TileX - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 2:
                 begin
                   if ANIM.MatchesActorStepTerrain(2, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].TileX,
-                          PEventActorSlots(MAP.Slots)^[Index].TileY - 1) - 10)].NextPathNegativeY;
-                    PEventActorSlots(MAP.Slots)^[Index].TileY := PEventActorSlots(MAP.Slots)^[Index].TileY - 1;
+                        MAP.PActorStates(MAP.Slots)^[Index].TileX,
+                          MAP.PActorStates(MAP.Slots)^[Index].TileY - 1) - 10)].NextPathNegativeY;
+                    MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 3:
                 begin
                   if ANIM.MatchesActorStepTerrain(3, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
+                    MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].TileX,
-                          PEventActorSlots(MAP.Slots)^[Index].TileY + 1) - 10)].NextPathPositiveY;
-                    PEventActorSlots(MAP.Slots)^[Index].TileY := PEventActorSlots(MAP.Slots)^[Index].TileY + 1;
+                        MAP.PActorStates(MAP.Slots)^[Index].TileX,
+                          MAP.PActorStates(MAP.Slots)^[Index].TileY + 1) - 10)].NextPathPositiveY;
+                    MAP.PActorStates(MAP.Slots)^[Index].TileY := MAP.PActorStates(MAP.Slots)^[Index].TileY + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.PActorStates(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 4:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 1;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 1;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 5:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 0;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 0;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 6:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 3;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 3;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 7:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 2;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 2;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 8:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 13;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 13;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 9:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 12;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 12;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 10:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 15;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 11:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 14;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 14;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 12:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 17;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 17;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 13:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 16;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 16;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 14:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 19;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 19;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 15:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 18;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 18;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 16:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 21;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 21;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 17:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 20;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 20;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 18:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 23;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 23;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 19:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 22;
-                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState := 22;
+                  MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
               end;
               ANIM.UpdateKind17To22SpriteOffsets(Index);
