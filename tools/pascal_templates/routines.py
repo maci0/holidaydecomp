@@ -30969,7 +30969,7 @@ end;
 begin
   if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
-    if PConstructionGuard(ActorStatusPtr)^[ActorIndex] <> 0 then
+    if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
       BidLimit := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
@@ -31948,7 +31948,7 @@ const
 var
   ConstructionResult: Integer;
 begin
-  if PConstructionGuard(ActorStatusPtr)^[Actor] <> 0 then Exit;
+  if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(PActorByteTable(AIBuildStateTablePtr)^[Actor]) of
     11:
       AIBuildStateText := IdleText;
@@ -32233,7 +32233,7 @@ var
   DemolitionTarget: TDemolitionCoordinateView;
   BuildingKind: Byte;
 begin
-  if PConstructionGuard(ActorStatusPtr)^[Actor] <> 0 then Exit;
+  if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(PActorByteTable(AITaskStateTablePtr)^[Actor]) of
     0:
       AdvanceActorBuildingState(Actor);
