@@ -273,11 +273,11 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 2;
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
                 PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX :=
-                  PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
-                    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0];
+                  ActorFrameTable^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+                    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetX;
                 PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY :=
-                  PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
-                    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1];
+                  ActorFrameTable^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+                    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY;
                 case DUMMY.ReadBoundedTerrainBaseKind(Point.X, Point.Y) of
                   10, 12, 14, 16, 25, 27, 29, 31: PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 2;
                   11, 13, 15, 26, 28, 30: PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
