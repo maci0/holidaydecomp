@@ -1065,15 +1065,16 @@ procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Sh
 type
   PInfoBoxState = ^TInfoBoxState;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 begin
-  for I := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Visible <> 0) and PointInInfoBoxButton(X, Y, I) then
+  for ButtonIndex := 0 to 8 do
+    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
+      PointInInfoBoxButton(X, Y, ButtonIndex) then
     begin
-      DrawInfoBoxPressedButton(I, PInfoBoxState(Self)^);
+      DrawInfoBoxPressedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(8);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed := 1;
+      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
     end;
 
 end;
@@ -1083,18 +1084,18 @@ procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shif
 type
   PInfoBoxState = ^TInfoBoxState;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 begin
-  for I := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Visible <> 0) and
-      (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed <> 0) then
+  for ButtonIndex := 0 to 8 do
+    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
+      (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed <> 0) then
     begin
-      DrawInfoBoxReleasedButton(I, PInfoBoxState(Self)^);
+      DrawInfoBoxReleasedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(10);
-      if PointInInfoBoxButton(X, Y, I) then
-        DispatchInfoBoxAction(I, PInfoBoxState(Self)^);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed := 0;
+      if PointInInfoBoxButton(X, Y, ButtonIndex) then
+        DispatchInfoBoxAction(ButtonIndex, PInfoBoxState(Self)^);
+      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;
     end;
 
 end;

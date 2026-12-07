@@ -865,7 +865,7 @@ var
     ('TInfobox2', 'InfoimageMouseUp'): r"""type
   PInfoBoxState = ^TInfoBoxState;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 """,
     ('TInfobox2', 'FormKeyDown'): r"""type
   PInfoBoxState = ^TInfoBoxState;
@@ -875,7 +875,7 @@ var
     ('TInfobox2', 'InfoimageMouseDown'): r"""type
   PInfoBoxState = ^TInfoBoxState;
 var
-  I: ShortInt;
+  ButtonIndex: ShortInt;
 """,
 }
 
@@ -3665,13 +3665,14 @@ end;""",
        UIBASE.HandleSliderMouseMove(X, Y, Obj, EconomyLevelSlider) then
       TControl(@Obj^).Refresh;"""
     ),
-    ('TInfobox2', 'InfoimageMouseDown'): r"""  for I := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Visible <> 0) and PointInInfoBoxButton(X, Y, I) then
+    ('TInfobox2', 'InfoimageMouseDown'): r"""  for ButtonIndex := 0 to 8 do
+    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
+      PointInInfoBoxButton(X, Y, ButtonIndex) then
     begin
-      DrawInfoBoxPressedButton(I, PInfoBoxState(Self)^);
+      DrawInfoBoxPressedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(8);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed := 1;
+      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
     end;
 """,
     ("THauptschirm", "FormClose"): "\n".join(
@@ -4547,16 +4548,16 @@ end;""",
       MaxInt32(0, DragView^.ScreenCursor.Y - DragView^.PointerOffset.Y));
   end;
 """,
-    ('TInfobox2', 'InfoimageMouseUp'): r"""  for I := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Visible <> 0) and
-      (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed <> 0) then
+    ('TInfobox2', 'InfoimageMouseUp'): r"""  for ButtonIndex := 0 to 8 do
+    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
+      (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed <> 0) then
     begin
-      DrawInfoBoxReleasedButton(I, PInfoBoxState(Self)^);
+      DrawInfoBoxReleasedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(10);
-      if PointInInfoBoxButton(X, Y, I) then
-        DispatchInfoBoxAction(I, PInfoBoxState(Self)^);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[I].Pressed := 0;
+      if PointInInfoBoxButton(X, Y, ButtonIndex) then
+        DispatchInfoBoxAction(ButtonIndex, PInfoBoxState(Self)^);
+      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;
     end;
 """,
     ('TInfobox2', 'FormKeyDown'): r"""  if MONITOR.TFernseher(MAP.MonitorFormPtr).Visible then
