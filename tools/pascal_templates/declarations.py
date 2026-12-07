@@ -2364,7 +2364,7 @@ type
   TActorStatusTable = packed record
     Kinds: array[1..8] of Byte;
     WeightedValueRatioAverages: array[1..8] of LongInt;
-    Smoothed, Ratings, UnresolvedActorValues: array[1..8] of Byte;
+    ClassCapacityRatioScores, Ratings, UnresolvedActorValues: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     case Boolean of
       False: (BankruptcyEventIssued: array[1..8] of Boolean);

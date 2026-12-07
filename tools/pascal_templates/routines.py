@@ -2438,12 +2438,12 @@ begin
         for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           if ClassZeroValueTotals[G.LoopIndex]>0 then
-            Smoothed[G.LoopIndex]:=MaxInt32(0,MinInt32(100,
+            ClassCapacityRatioScores[G.LoopIndex]:=MaxInt32(0,MinInt32(100,
               (ClassOneOrTwoValueTotals[G.LoopIndex]*5) div ClassZeroValueTotals[G.LoopIndex]))
-          else Smoothed[G.LoopIndex]:=50;
+          else ClassCapacityRatioScores[G.LoopIndex]:=50;
           Ratings[G.LoopIndex]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.LoopIndex]),
             NormalizeScorePercent(WeightedValueRatioAverages[G.LoopIndex],36),36),
-        LongInt(Smoothed[G.LoopIndex]),37);
+        LongInt(ClassCapacityRatioScores[G.LoopIndex]),37);
         end;
     end;
     100:begin
@@ -20221,7 +20221,7 @@ begin
       UnresolvedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
-      Smoothed[ActorIndex] := 50;
+      ClassCapacityRatioScores[ActorIndex] := 50;
       WeightedValueRatioAverages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
