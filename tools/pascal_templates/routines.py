@@ -14410,13 +14410,13 @@ type
     Damage,OwnerMarks:Pointer;
   end;
   TRenderRects=GFX.TBuildingSpritePosition;
-  TRenderRectsArray=array[0..0]of TRenderRects;
+  TRenderRectsArray=GFX.TAllocatedBuildingSpritePositions;
   PRenderRectsArray=^TRenderRectsArray;
   TRenderGroundRect=TGroundSpritePosition;
   TRenderGroundRects=array[0..0]of TRenderGroundRect;
   PRenderGroundRects=^TRenderGroundRects;
   TRenderBase=MAP.TGroundFrameEntry;
-  TRenderBases=array[0..0]of TRenderBase;
+  TRenderBases=array[0..94]of TRenderBase;
   PRenderBases=^TRenderBases;
   TRenderByteRows19=TSlopeRotationRows;
   PRenderByteRows19=^TRenderByteRows19;
