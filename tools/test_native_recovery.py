@@ -6591,8 +6591,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
-        self.assertIn('Categories: TMonitorCategories absolute DataVal.NewsCategoryByMessageKind;', body)
-        self.assertIn('case Categories.Kind[MessageKind] of', body)
+        self.assertNotIn('TMonitorCategories', body)
+        self.assertIn('case DataVal.NewsCategoryByMessageKind[MessageKind] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
         table = original[0x199E:0x1A52]

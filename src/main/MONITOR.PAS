@@ -400,9 +400,6 @@ type
   TMonitorMediaNames = TSharedMonitorMediaNames;
   PMonitorMediaNames = ^TMonitorMediaNames;
   TMonitorCoord = packed record X, Y: Word; end;
-  TMonitorCategories = packed record
-    Kind: array[0..89] of Word;
-  end;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
@@ -412,7 +409,6 @@ var
   Stamp: LongInt absolute MAP.EventClockStorage;
   Coord: LongInt absolute MAP.ViewportOriginX;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
-  Categories: TMonitorCategories absolute KOMPASS.NewsCategoryByMessageKind;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
@@ -447,7 +443,7 @@ begin
   Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
   Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := Coord;
   Queue^[MAP.SelectedNewsIndex].EventPoint := EventPosition;
-  case Categories.Kind[MessageKind] of
+  case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
     0:
       if DATEN.NewsCategoryFlags01[0] <> 0 then
       begin
