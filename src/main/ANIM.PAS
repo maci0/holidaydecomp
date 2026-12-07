@@ -2487,22 +2487,22 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
-    PAnimationByteFrameGrid(ActorFrameTable)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
-      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
+    ActorFrameTable^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     155 + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - 17) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Width div 2;
   HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Height div 2;
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := Integer(
-    PAnimationByteFrameGrid(ActorFrameTable)^[Maps.FacingFrameRows[DATEN.MapFacing,
+    ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
       PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
-      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0]) -
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetX) -
       Integer(ActorSpriteHalfWidth);
   PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Integer(
-    PAnimationByteFrameGrid(ActorFrameTable)^[Maps.FacingFrameRows[DATEN.MapFacing,
+    ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
       PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
-      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1]) -
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY) -
       HalfHeight;
   Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
     PSignedActorSlots(Slots)^[ActorIndex].TileY);
