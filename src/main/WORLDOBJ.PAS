@@ -359,7 +359,7 @@ begin
       Ratings[ActorIndex] := 50;
       Kinds[ActorIndex] := 7;
       Smoothed[ActorIndex] := 50;
-      Averages[ActorIndex] := 50;
+      WeightedValueRatioAverages[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
       { Inactive actor slots start with the bankruptcy event marked as issued. }

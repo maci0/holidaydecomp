@@ -1807,20 +1807,21 @@ begin
     end;
     90:begin
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        ActorStats^.Averages[G.LoopIndex]:=0;
+        ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=0;
       G.SecondChildCursor:=SecondChildHead;
       while G.SecondChildCursor<>nil do
       begin
         with G.SecondChildCursor^ do
-          ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]:=ActorStats^.Averages[TileOwnerIdMap^[TileX,TileY]]+
+          ActorStats^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]:=
+            ActorStats^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX,TileY]]+
         LongInt(ValueRatioScore)*BuildingRules^[Kind].Capacity;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
       end;
       for G.LoopIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         if ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]>0 then
-          ActorStats^.Averages[G.LoopIndex]:=ActorStats^.Averages[G.LoopIndex] div
+          ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=ActorStats^.WeightedValueRatioAverages[G.LoopIndex] div
         ActorStats^.ClassOneOrTwoValueTotals[G.LoopIndex]
-        else ActorStats^.Averages[G.LoopIndex]:=50;
+        else ActorStats^.WeightedValueRatioAverages[G.LoopIndex]:=50;
     end;
     92:begin
       with ActorStats^ do
@@ -1831,7 +1832,7 @@ begin
               (ClassOneOrTwoValueTotals[G.LoopIndex]*5) div ClassZeroValueTotals[G.LoopIndex]))
           else Smoothed[G.LoopIndex]:=50;
           Ratings[G.LoopIndex]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.LoopIndex]),
-            NormalizeScorePercent(Averages[G.LoopIndex],36),36),
+            NormalizeScorePercent(WeightedValueRatioAverages[G.LoopIndex],36),36),
         LongInt(Smoothed[G.LoopIndex]),37);
         end;
     end;

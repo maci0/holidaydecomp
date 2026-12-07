@@ -73,7 +73,7 @@ type
   PActorStates = ^TActorStates;
   TActorStatusTable = packed record
     Kinds: array[1..8] of Byte;
-    Averages: array[1..8] of LongInt;
+    WeightedValueRatioAverages: array[1..8] of LongInt;
     Smoothed, Ratings, UnresolvedActorValues: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     case Boolean of
