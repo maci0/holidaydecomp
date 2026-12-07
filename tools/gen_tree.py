@@ -5314,7 +5314,6 @@ type
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionActorPoints;
   PPConstructionCoords = ^PConstructionCoords;
-  PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionCategoryCosts = MAP.TAICategoryCostTable;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;

@@ -77,7 +77,6 @@ type
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionActorPoints;
   PPConstructionCoords = ^PConstructionCoords;
-  PIslandRegionView = SCHLUSS.PRegionState;
   TConstructionCategoryCosts = MAP.TAICategoryCostTable;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
@@ -1051,13 +1050,13 @@ const
 var
   CandidateCoord: TBuildCoordinate;
   Attempts: Word;
-  CandidateRegionInfo: PIslandRegionView;
+  CandidateRegionInfo: SCHLUSS.PRegionState;
   RegionId: Word;
 begin
   CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   Attempts := 0;
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-  CandidateRegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
+  CandidateRegionInfo := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
   while ((RegionId = 0) or (CandidateRegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
@@ -1068,7 +1067,7 @@ begin
       3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(20));
     end;
     RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-    CandidateRegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(RegionId));
+    CandidateRegionInfo := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
   end;
   if Attempts >= IslandSearchLimit then
     FindActorStartingIsland := False
@@ -1090,11 +1089,11 @@ var
   CandidateCoord: TBuildCoordinate;
   InitialRegionId: Word;
   Attempts: Word;
-  InitialRegionInfo: PIslandRegionView;
+  InitialRegionInfo: SCHLUSS.PRegionState;
 begin
   CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-  InitialRegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(InitialRegionId));
+  InitialRegionInfo := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(InitialRegionId));
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y) = 0) or
     (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y))) or
