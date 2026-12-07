@@ -25263,7 +25263,7 @@ end;""",
 var
   ActorIndex: Word;
   Origin: GFX.TMapPoint;
-  Y, X: Integer;
+  RotatedY, RotatedX: Integer;
   Maps: TAnimationLookupSpan absolute DataVal.Data3200;
   Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
 begin
@@ -25333,30 +25333,30 @@ begin
       51:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[ActorIndex].Position, Origin);
-          X := Maps.StructureOffsets[DataVal.MapFacing,
+          RotatedX := Maps.StructureOffsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].X +
               Integer(Origin.X);
-          Y := Maps.StructureOffsets[DataVal.MapFacing,
+          RotatedY := Maps.StructureOffsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y +
               Integer(Origin.Y);
-          PSignedActorSlots(Slots)^[ActorIndex].TileX := X;
-          PSignedActorSlots(Slots)^[ActorIndex].TileY := Y;
+          PSignedActorSlots(Slots)^[ActorIndex].TileX := RotatedX;
+          PSignedActorSlots(Slots)^[ActorIndex].TileY := RotatedY;
         end;
       65:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[ActorIndex].Position, Origin);
-          X := Kind65Offsets.Offsets[DataVal.MapFacing,
+          RotatedX := Kind65Offsets.Offsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].X +
               Integer(Origin.X);
-          Y := Kind65Offsets.Offsets[DataVal.MapFacing,
+          RotatedY := Kind65Offsets.Offsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y +
               Integer(Origin.Y);
-          PSignedActorSlots(Slots)^[ActorIndex].TileX := X;
-          PSignedActorSlots(Slots)^[ActorIndex].TileY := Y;
+          PSignedActorSlots(Slots)^[ActorIndex].TileX := RotatedX;
+          PSignedActorSlots(Slots)^[ActorIndex].TileY := RotatedY;
         end;
     end;
 end;""",
