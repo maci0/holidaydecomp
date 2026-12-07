@@ -3332,17 +3332,17 @@ end;""",
         (
             "procedure TExtendedToggleCallbacks.Draw(C:Pointer);",
             r"""procedure TExtendedToggleCallbacks.Draw;
-var R:UIBASE.TExtendedBitmapToggle absolute Self;
+var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- if R.Selected<>0 then
- GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
+ if Toggle.Selected<>0 then
+ GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
  else
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;""",
             "historical shape analysis: 63 instructions, 3 call(s), pops 4 word(s)",
         ),
@@ -3359,17 +3359,17 @@ end;""",
             "procedure TScenarioToggleCallbacks.Draw(C:Pointer);",
             r"""{$IFDEF ENGLISH}
 procedure TScenarioToggleCallbacks.Draw;
-var R:UIBASE.TExtendedBitmapToggle absolute Self;
+var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- if R.Selected<>0 then
- GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+5,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
+ if Toggle.Selected<>0 then
+ GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+5,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
  else
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+5,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+5,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 {$ENDIF}""",
             "Native English scenario selector callback; sibling extended-toggle layout and complete body/providers reviewed. No additional storage owner or original type-name claim.",
@@ -3388,12 +3388,12 @@ end;
         (
             "procedure TAlternateToggleCallbacks.Draw(C:Pointer);",
             r"""procedure TAlternateToggleCallbacks.Draw;
-var R:UIBASE.TBitmapToggle absolute Self;
+var Toggle:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;""",
             "historical shape analysis: 35 instructions, 2 call(s), pops 4 word(s)",
         ),
@@ -3409,19 +3409,19 @@ end;""",
         (
             "procedure TTextInputCallbacks.Draw(C:Pointer);",
             r"""procedure TTextInputCallbacks.Draw;
-var R:UIBASE.TTextInputCallView absolute Self;S:string;
+var InputView:UIBASE.TTextInputCallView absolute Self;DisplayText:string;
 begin
  inherited Draw(C);
- if R.Focused<>0 then
+ if InputView.Focused<>0 then
  begin
-  S:=R.Text;
-  Insert('|',S,R.Cursor+1);
-  GFX.DrawBitmapText(C,R.ActiveFontIndex,R.Left,
-    (R.Height-12)div 2+R.Top,R.Width,0,1,S);
+  DisplayText:=InputView.Text;
+  Insert('|',DisplayText,InputView.Cursor+1);
+  GFX.DrawBitmapText(C,InputView.ActiveFontIndex,InputView.Left,
+    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,DisplayText);
  end
  else
-  GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
-    (R.Height-12)div 2+R.Top,R.Width,0,1,R.Text);
+  GFX.DrawBitmapText(C,InputView.InactiveFontIndex,InputView.Left,
+    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,InputView.Text);
 end;""",
             "historical shape analysis: 72 instructions, 5 call(s), pops 4 word(s)",
         ),

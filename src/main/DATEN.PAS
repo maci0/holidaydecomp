@@ -717,17 +717,17 @@ end;
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw;
-var R:UIBASE.TExtendedBitmapToggle absolute Self;
+var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- if R.Selected<>0 then
- GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
+ if Toggle.Selected<>0 then
+ GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
  else
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -747,17 +747,17 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
 procedure TScenarioToggleCallbacks.Draw;
-var R:UIBASE.TExtendedBitmapToggle absolute Self;
+var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- if R.Selected<>0 then
- GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+5,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
+ if Toggle.Selected<>0 then
+ GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+5,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
  else
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+5,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+5,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 {$ENDIF}
 
@@ -774,12 +774,12 @@ end;
 
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw;
-var R:UIBASE.TBitmapToggle absolute Self;
+var Toggle:UIBASE.TBitmapToggle absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-12) div 2+R.Top,
-      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+ GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
@@ -797,19 +797,19 @@ end;
 
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw;
-var R:UIBASE.TTextInputCallView absolute Self;S:string;
+var InputView:UIBASE.TTextInputCallView absolute Self;DisplayText:string;
 begin
  inherited Draw(C);
- if R.Focused<>0 then
+ if InputView.Focused<>0 then
  begin
-  S:=R.Text;
-  Insert('|',S,R.Cursor+1);
-  GFX.DrawBitmapText(C,R.ActiveFontIndex,R.Left,
-    (R.Height-12)div 2+R.Top,R.Width,0,1,S);
+  DisplayText:=InputView.Text;
+  Insert('|',DisplayText,InputView.Cursor+1);
+  GFX.DrawBitmapText(C,InputView.ActiveFontIndex,InputView.Left,
+    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,DisplayText);
  end
  else
-  GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
-    (R.Height-12)div 2+R.Top,R.Width,0,1,R.Text);
+  GFX.DrawBitmapText(C,InputView.InactiveFontIndex,InputView.Left,
+    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
