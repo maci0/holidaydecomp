@@ -112,12 +112,12 @@ type
   PEndingWindowView = ^TEndingWindowView;
 procedure LoadEndingText(var Window:TEndingWindowView);
 procedure InitializeEndingWindow(var Window:TEndingWindowView);
-procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);
+procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
 procedure PlayQuitMovie(var R: TEndingWindowView);
 procedure ShowQuitMovie(EndingForm: Pointer);
 procedure ShowGameOutcomeMovie(var R: TEndingWindowView);
 procedure ShowEndingSummary(var R: TEndingWindowView);
-procedure CloseEndingWindow(var P:TEndingWindowView);
+procedure CloseEndingWindow(var WindowView:TEndingWindowView);
 procedure FinishEndingMovie(var R: TEndingWindowView);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
@@ -485,12 +485,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
-procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);
+procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
 begin
-  P.SummaryButtonBitmap.Free;
-  P.PressedSummaryButtonBitmap.Free;
-  P.SummaryBitmap.Free;
-  P.MovieFrameBitmap.Free;
+  BitmapView.SummaryButtonBitmap.Free;
+  BitmapView.PressedSummaryButtonBitmap.Free;
+  BitmapView.SummaryBitmap.Free;
+  BitmapView.MovieFrameBitmap.Free;
 end;
 
 { ADDRESS: MAIN 0x000d0e68 }
@@ -645,18 +645,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure CloseEndingWindow(var P:TEndingWindowView);
+procedure CloseEndingWindow(var WindowView:TEndingWindowView);
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  TForm(@P).Hide;
-  P.Timer1.Enabled := False;
-  if P.MusicActive <> 0 then
+  TForm(@WindowView).Hide;
+  WindowView.Timer1.Enabled := False;
+  if WindowView.MusicActive <> 0 then
   begin
-    P.MusikPlayer.Stop;
-    P.MusikPlayer.Eject;
-    P.MusikPlayer.Close;
-    P.MusicActive := 0;
+    WindowView.MusikPlayer.Stop;
+    WindowView.MusikPlayer.Eject;
+    WindowView.MusikPlayer.Close;
+    WindowView.MusicActive := 0;
   end;
   DATEN.RestoreWindowEnabledStates;
   EndingWindow.Bild.Hide;

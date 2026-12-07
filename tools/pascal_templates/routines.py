@@ -17750,13 +17750,13 @@ end;""",
             "candidate: construct four bitmaps and thirteen embedded objects using verified existing VMT views and constructor entries, lay out the centered ending form, load its labels and enable its timer",
         ),
         (
-            "procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);",
-            r"""procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);
+            "procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);",
+            r"""procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
 begin
-  P.SummaryButtonBitmap.Free;
-  P.PressedSummaryButtonBitmap.Free;
-  P.SummaryBitmap.Free;
-  P.MovieFrameBitmap.Free;
+  BitmapView.SummaryButtonBitmap.Free;
+  BitmapView.PressedSummaryButtonBitmap.Free;
+  BitmapView.SummaryBitmap.Free;
+  BitmapView.MovieFrameBitmap.Free;
 end;""",
             "candidate: four TObject.Free calls in native field order; every native call binds to runtime 33:$20C4, the nil-safe polymorphic object deallocator",
         ),
@@ -17901,19 +17901,19 @@ end;""",
             "candidate: restore the centered static ending bitmap, render thirteen embedded dispatch objects, then show and focus the form",
         ),
         (
-            "procedure CloseEndingWindow(var P:TEndingWindowView);",
-            r"""procedure CloseEndingWindow(var P:TEndingWindowView);
+            "procedure CloseEndingWindow(var WindowView:TEndingWindowView);",
+            r"""procedure CloseEndingWindow(var WindowView:TEndingWindowView);
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  TForm(@P).Hide;
-  P.Timer1.Enabled := False;
-  if P.MusicActive <> 0 then
+  TForm(@WindowView).Hide;
+  WindowView.Timer1.Enabled := False;
+  if WindowView.MusicActive <> 0 then
   begin
-    P.MusikPlayer.Stop;
-    P.MusikPlayer.Eject;
-    P.MusikPlayer.Close;
-    P.MusicActive := 0;
+    WindowView.MusikPlayer.Stop;
+    WindowView.MusikPlayer.Eject;
+    WindowView.MusikPlayer.Close;
+    WindowView.MusicActive := 0;
   end;
   DATEN.RestoreWindowEnabledStates;
   EndingWindow.Bild.Hide;
