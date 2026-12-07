@@ -1050,7 +1050,7 @@ type
 var
   Head: PItem absolute MAP.FirstRegionChildHeadOffset;
   Current: PItem;
-  I: Byte;
+  TileIndex: Byte;
 begin
   case GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
@@ -1062,8 +1062,8 @@ begin
           with Current^ do
             if (X = TileX) and (Y = TileY) then
             begin
-              for I := 1 to AuxiliaryTileCount do
-                DATEN.ClearMiddleTileAtPosition(MAP.PLongIntValue(@AuxiliaryTilePositions[I].X)^);
+              for TileIndex := 1 to AuxiliaryTileCount do
+                DATEN.ClearMiddleTileAtPosition(MAP.PLongIntValue(@AuxiliaryTilePositions[TileIndex].X)^);
               Current := nil;
             end
             else
