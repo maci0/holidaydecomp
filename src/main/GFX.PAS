@@ -211,8 +211,8 @@ function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): B
 function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
 procedure ClearCoordinateQueue(Queue: PCoordinateQueuePointers);
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
-procedure WriteCoordinateQueue(var F: File; var Queue: TCoordinateQueue);
-procedure ReadCoordinateQueue(var F: File; var Queue: TCoordinateQueue);
+procedure WriteCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
+procedure ReadCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
 function ClampNonNegative(Value: LongInt): LongInt;
 function MaxInt32(Left, Right: LongInt): LongInt;
 function MinInt32(Left, Right: LongInt): LongInt;
@@ -732,17 +732,17 @@ end;
 { ADDRESS: MAIN 0x00060e6f }
 procedure WriteCoordinateQueue;
 begin
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: MAIN 0x00060eab }
 procedure ReadCoordinateQueue;
 begin
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: ENGLISH 0x0006204f }

@@ -8051,22 +8051,22 @@ end;""",
             "hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md",
         ),
         (
-            "procedure WriteCoordinateQueue(var F: File; var Queue: TCoordinateQueue);",
+            "procedure WriteCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);",
             r"""procedure WriteCoordinateQueue;
 begin
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
-  WriteByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
+  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
 end;""",
             "hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md",
         ),
         (
-            "procedure ReadCoordinateQueue(var F: File; var Queue: TCoordinateQueue);",
+            "procedure ReadCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);",
             r"""procedure ReadCoordinateQueue;
 begin
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
-  ReadByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
+  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
 end;""",
             "hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md",
         ),
