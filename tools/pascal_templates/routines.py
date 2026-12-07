@@ -10109,9 +10109,9 @@ begin
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
               DATEN.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
-                ^[View.Kind].RevenueRate * 2, 0, Y, X)
+                ^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
             else
-              DATEN.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
+              DATEN.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
             RedrawInfoBox(State);
           end;
       end;

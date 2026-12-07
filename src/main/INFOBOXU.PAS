@@ -77,7 +77,7 @@ type
   TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
   TInfoBoxBuildingView = packed record
     Kind, Age, UnresolvedByte2: Byte;
-    X, Y: Word;
+    TileX, TileY: Word;
     UnresolvedBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
@@ -1032,7 +1032,7 @@ TIMEEVNT.ArmTimedEvent
 DATEN.ArmTimedEvent
 {$ENDIF}
 (MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
-                ^[View.Kind].RevenueRate * 2, 0, Y, X)
+                ^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
             else
 
 {$IFDEF ENGLISH}
@@ -1040,7 +1040,7 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
+(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
             RedrawInfoBox(State);
           end;
       end;
