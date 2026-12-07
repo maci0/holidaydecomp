@@ -8945,9 +8945,9 @@ end;""",
             "procedure AllocateMapLayers;",
             """procedure AllocateMapLayers;
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
   GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
   GetMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
@@ -8965,9 +8965,9 @@ end;""",
             "procedure ReleaseMapLayers;",
             """procedure ReleaseMapLayers;
 const
-  TerrainGridBytes = 251 * 251;
-  CoarseMapBytes = 126 * 126;
-  RegionIdGridBytes = 126 * 251 * 2;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
   FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
   FreeMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
@@ -25739,7 +25739,7 @@ const
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
 const
-  TerrainGridBytes = 251 * 251;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var I, J: Integer;
 begin
   GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
@@ -25794,7 +25794,7 @@ end;""",
 type
   PTransitionRowsSlot = ^Pointer;
 const
-  TerrainGridBytes = 251 * 251;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 begin
   FreeMem(Slots, SizeOf(TActorPositionSlots));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));

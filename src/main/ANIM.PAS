@@ -3447,7 +3447,7 @@ const
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
 const
-  TerrainGridBytes = 251 * 251;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var I, J: Integer;
 begin
   GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
@@ -3500,7 +3500,7 @@ procedure ReleaseAnimationSubsystem;
 type
   PTransitionRowsSlot = ^Pointer;
 const
-  TerrainGridBytes = 251 * 251;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 begin
   FreeMem(Slots, SizeOf(TActorPositionSlots));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
