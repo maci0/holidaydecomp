@@ -942,7 +942,7 @@ const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
-  I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
+  GridRow, GridColumn, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
   PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
   QuadOffsets: TSpawnOffsetQuadView absolute SCHLUSS.Data3200;
 begin
@@ -971,11 +971,11 @@ begin
       ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 2);
       Inc(MAP.SpawnedKind2Count);
     end;
-    for I := 0 to 60 do
-      for J := 0 to 10 do
+    for GridRow := 0 to 60 do
+      for GridColumn := 0 to 10 do
       begin
-        X := MAP.IsometricGrid[J, I].X + Integer(MAP.ViewportOriginX);
-        Y := MAP.IsometricGrid[J, I].Y + Integer(MAP.ViewportOriginY);
+        X := MAP.IsometricGrid[GridColumn, GridRow].X + Integer(MAP.ViewportOriginX);
+        Y := MAP.IsometricGrid[GridColumn, GridRow].Y + Integer(MAP.ViewportOriginY);
         if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
           case DUMMY.ReadBoundedStructureTileKind(X, Y) of
             112:
