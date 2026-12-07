@@ -1886,8 +1886,6 @@ var
   DataFile: Text;
   DataLine: string;
   Done: Boolean;
-  ShortNames: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
-  LongNames: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(DataFile);
@@ -1899,7 +1897,7 @@ begin
       Done := True
     else if NameIndex <= 126 then
     begin
-      ShortNames^[NameIndex] := DataLine;
+      MAP.BuildingShortNamesPtr^[NameIndex] := DataLine;
       Inc(NameIndex);
     end;
   until Done;
@@ -1911,7 +1909,7 @@ begin
       Done := True
     else
     begin
-      LongNames^[NameIndex] := DataLine;
+      MAP.BuildingLongNamesPtr^[NameIndex] := DataLine;
       Inc(NameIndex);
     end;
   until Done;
@@ -1928,7 +1926,6 @@ var
   CategoryIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Lines: MAP.PBuildingCategoryNameRows absolute MAP.BuildingCategoryNamesPtr;
 begin
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(DataFile);
@@ -1936,7 +1933,7 @@ begin
   for CategoryIndex := 0 to 7 do
   begin
     ReadLn(DataFile, DataLine);
-    Lines^[CategoryIndex] := DataLine;
+    MAP.BuildingCategoryNamesPtr^[CategoryIndex] := DataLine;
   end;
   Close(DataFile);
 end;
