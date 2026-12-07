@@ -28265,7 +28265,7 @@ type
     Rows: array[0..7, 0..5] of Integer;
   end;
 var
-  I, J: Word;
+  ProbeIndex, ChoiceIndex: Word;
   Coords: TDetourTilePoint;
   Direction: Integer;
   Clear, Found: Boolean;
@@ -28275,15 +28275,15 @@ var
 begin
   Found := False;
   RandomRow := Random(8);
-  for J := 0 to 5 do
+  for ChoiceIndex := 0 to 5 do
   begin
     Clear := True;
     Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-      Permutations.Rows[RandomRow, J]);
-    for I := 0 to 9 do
+      Permutations.Rows[RandomRow, ChoiceIndex]);
+    for ProbeIndex := 0 to 9 do
     begin
-      Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * I);
-      Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * I);
+      Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
+      Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
@@ -28297,7 +28297,7 @@ begin
       PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 9;
       PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
         AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-          Permutations.Rows[RandomRow, J]);
+          Permutations.Rows[RandomRow, ChoiceIndex]);
       Found := True;
       Break;
     end;
@@ -28305,13 +28305,13 @@ begin
   RandomRow := Random(8);
   if not Found then
   begin
-    for J := 0 to 5 do
+    for ChoiceIndex := 0 to 5 do
     begin
       Coords.Value := PLongIntValue(@PActorStates(Slots)^[ActorIndex].TileX)^;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-        Permutations.Rows[RandomRow, J]);
-      for I := 0 to 4 do
+        Permutations.Rows[RandomRow, ChoiceIndex]);
+      for ProbeIndex := 0 to 4 do
       begin
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
           (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <>
@@ -28327,7 +28327,7 @@ begin
         PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 4;
         PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
           AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-            Permutations.Rows[RandomRow, J]);
+            Permutations.Rows[RandomRow, ChoiceIndex]);
         Found := True;
         Break;
       end;
