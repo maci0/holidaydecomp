@@ -200,7 +200,7 @@ begin
   Delete(RowText,1,EventTextFieldWidth);
   MAP.TimedEventTablePtr^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].FirstNamePair:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);
@@ -243,7 +243,7 @@ begin
   Delete(RowText,1,EventTextFieldWidth);
   MAP.TimedEventTablePtr^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  MAP.TimedEventTablePtr^[EventIndex].FirstNamePair:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);
