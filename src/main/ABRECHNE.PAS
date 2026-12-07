@@ -89,10 +89,8 @@ type
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
 function IsActorBankrupt(ActorIndex: Byte): Boolean;
-var
-  Gate: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
-  if Gate^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
+  if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
     IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit)
@@ -270,20 +268,19 @@ type
   PScenarioFinanceHistoryView = ^TFinanceWindowStateView;
 var
   ScenarioWon: Boolean;
-  ActorStatus: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 120000;
-    3: ScenarioWon := (ActorStatus^.BankruptcyEventIssuedBytes[1] = 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[2] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[3] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[4] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[5] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[6] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[7] <> 0)
-         and (ActorStatus^.BankruptcyEventIssuedBytes[8] <> 0);
+    3: ScenarioWon := (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[2] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[3] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[4] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[5] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[6] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0)
+         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
     4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
     5: ScenarioWon := SumActorKind109Value(1) >= 4000;
     6: ScenarioWon := (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000)
@@ -309,12 +306,11 @@ end;
 function HasPlayerLostScenario: Boolean;
 var
   ScenarioLost: Boolean;
-  PlayerStatus: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: begin
          ScenarioLost := IsActorBankrupt(1);
-         if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
+         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
        end;
     1: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
     2: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
@@ -327,18 +323,18 @@ begin
     9: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
     10: begin
           ScenarioLost := IsActorBankrupt(1);
-          if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
+          if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
         end;
     11: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
     12: begin
           ScenarioLost := IsActorBankrupt(1);
-          if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
+          if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
         end;
     13: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
 {$ENDIF}
     7: begin
          ScenarioLost := IsActorBankrupt(1);
-         if ScenarioLost then PlayerStatus^.BankruptcyEventIssuedBytes[1] := 1;
+         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
        end;
   end;
   HasPlayerLostScenario := ScenarioLost;
@@ -383,11 +379,9 @@ end;
 
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
-var
-  ActorStats: MAP.PActorStatusTable absolute ActorStatusPtr;
 begin
-  ComputeActorCompanyCharge := ActorStats^.ClassZeroValueTotals[ActorIndex] *
-    ActorStats^.AdvertisingLevels[ActorIndex]
+  ComputeActorCompanyCharge := ActorStatusPtr^.ClassZeroValueTotals[ActorIndex] *
+    ActorStatusPtr^.AdvertisingLevels[ActorIndex]
     * MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
