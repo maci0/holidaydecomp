@@ -268,18 +268,18 @@ type
   PPlacementKindView = SCHLUSS.PPlacementNode;
 
 var
-  I, J: Byte;
+  TileX, TileY: Byte;
   Coord: TPlacementLowHighWordPair absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
     with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for I := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+      for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
         .Width) + Coord.Lo - 1) do
-        for J := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        for TileY := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
           .Height) + Coord.Hi - 1) do
-          TileOwnerIdMap^[I, J] := Actor;
+          TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1);
@@ -291,13 +291,13 @@ begin
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
-    for I := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+    for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
       StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width)
       + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+      for TileY := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
         StructureTileKindMap^[Coord.Lo, Coord.Hi]]
         .Height) + Coord.Hi - 1) do
-        TileOwnerIdMap^[I, J] := Actor;
+        TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
         .Width) + Coord.Lo - 1,
