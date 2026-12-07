@@ -2459,8 +2459,8 @@ type
   end;
   TBackgroundLoadProgressView = packed record
     Pad: array[0..399] of Byte;
-    LoadProgressRequested: Byte;
-    UnresolvedByteAfterLoadProgress: Byte;
+    LoadMapFlag: Byte;
+    ScenarioModeFlag: Byte;
   end;
   PBackgroundLoadProgressView = ^TBackgroundLoadProgressView;
   TCompassOpaqueItem = packed record

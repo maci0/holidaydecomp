@@ -10604,8 +10604,8 @@ begin
   DataVal.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
-  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadProgressRequested := 1;
-  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.UnresolvedByteAfterLoadProgress := 0;
+  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadMapFlag := 1;
+  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);
@@ -34968,8 +34968,8 @@ end;""",
             "procedure InitializeMapTerrain;",
             r"""procedure InitializeMapTerrain;
 begin
-  if (PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadProgressRequested <> 0) or (PBackgroundLoadProgressView(
-    BackgroundFormPtr)^.UnresolvedByteAfterLoadProgress <> 0) then
+  if (PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadMapFlag <> 0) or (PBackgroundLoadProgressView(
+    BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
     WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
