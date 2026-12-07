@@ -131,14 +131,14 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
-function PointInAuctionRegion(X,Y:Integer;I:ShortInt):Boolean;
+function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;
 var Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
  PointInAuctionRegion:=GFX.PointWithinBounds(X,Y,
- Tables.AuctionRegions[I].Left,
- Tables.AuctionRegions[I].Top,
- Tables.AuctionRegions[I].Right,
- Tables.AuctionRegions[I].Bottom);
+ Tables.AuctionRegions[RegionIndex].Left,
+ Tables.AuctionRegions[RegionIndex].Top,
+ Tables.AuctionRegions[RegionIndex].Right,
+ Tables.AuctionRegions[RegionIndex].Bottom);
 end;
 {$F+}
 

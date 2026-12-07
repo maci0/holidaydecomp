@@ -6740,15 +6740,15 @@ end;""",
     ],
     5: [
         (
-            "function PointInAuctionRegion(X,Y:Integer;I:ShortInt):Boolean;",
-            r"""function PointInAuctionRegion(X,Y:Integer;I:ShortInt):Boolean;
+            "function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;",
+            r"""function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;
 var Tables: TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 begin
  PointInAuctionRegion:=GFX.PointWithinBounds(X,Y,
- Tables.AuctionRegions[I].Left,
- Tables.AuctionRegions[I].Top,
- Tables.AuctionRegions[I].Right,
- Tables.AuctionRegions[I].Bottom);
+ Tables.AuctionRegions[RegionIndex].Left,
+ Tables.AuctionRegions[RegionIndex].Top,
+ Tables.AuctionRegions[RegionIndex].Right,
+ Tables.AuctionRegions[RegionIndex].Bottom);
 end;""",
             "hand-written: native 5:0x01d4; isolated DCC probe .scratch/auction-01d4.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md, near",
         ),
