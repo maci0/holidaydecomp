@@ -1932,13 +1932,13 @@ type
   PMapImageWindowView = ^TMapImageWindowView;
 var
   Reserved: array[0..1] of Word;
-  X, Y: Integer;
+  TileX, TileY: Integer;
 begin
   MAP.SharedBitmapSlots.BackgroundCanvasDC :=
     Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.SharedBitmapSlots.SceneBackgroundBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
-  X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
-  Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
+  TileX := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
+  TileY := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
     PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].UnsignedHeight;
@@ -1955,13 +1955,13 @@ begin
   26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
     61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
     begin
-      MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
-      MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
+      MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
+      MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(TileX, TileY)) * 9;
     end;
   else
     begin
-      MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
-      MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
+      MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(TileX, TileY);
+      MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
         DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
       if ActorIndex = 0 then
