@@ -614,7 +614,7 @@ end;
 { ADDRESS: MAIN 0x00141000 }
 procedure ClearSabotageTargetAtTile(Y, X: Integer);
 type
-  TSignedFootprintTable = array[0..255] of GFX.TFootprintView;
+  TSignedFootprintTable = GFX.TByteIndexedFootprints;
   PSignedFootprintTable = ^TSignedFootprintTable;
 var
   I, J: Integer;

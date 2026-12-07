@@ -567,7 +567,7 @@ const
   SearchSpan = 17;
   SearchRadius = 8;
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   SeedRegionId: Word;
@@ -732,7 +732,7 @@ end;
 { ADDRESS: MAIN 0x001514b2 }
 procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   MaxY, MaxX, TileY, TileX: Integer;
@@ -791,10 +791,10 @@ end;
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = GFX.TPlacementTileRuleView;
-  TBuildingLevelModes = array[0..255] of TBuildingLevelModeView;
+  TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
   SelectLevelHeight = 0;

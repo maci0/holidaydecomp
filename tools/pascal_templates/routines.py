@@ -1434,7 +1434,7 @@ end;
             "function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;",
             r"""function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
-  TFootprintDimensionTable = array[0..255] of GFX.TFootprintView;
+  TFootprintDimensionTable = GFX.TByteIndexedFootprints;
   PFootprintDimensionTable = ^TFootprintDimensionTable;
   TPackedSearchPosition = packed record
     TileX, TileY: Integer;
@@ -30437,7 +30437,7 @@ end;""",
             "procedure ClearSabotageTargetAtTile(Y, X: Integer);",
             r"""procedure ClearSabotageTargetAtTile(Y, X: Integer);
 type
-  TSignedFootprintTable = array[0..255] of GFX.TFootprintView;
+  TSignedFootprintTable = GFX.TByteIndexedFootprints;
   PSignedFootprintTable = ^TSignedFootprintTable;
 var
   I, J: Integer;
@@ -31578,7 +31578,7 @@ const
   SearchSpan = 17;
   SearchRadius = 8;
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   SeedRegionId: Word;
@@ -31739,7 +31739,7 @@ end;""",
             "procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);",
             r"""procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   MaxY, MaxX, TileY, TileX: Integer;
@@ -31798,10 +31798,10 @@ end;""",
             "function StepActorFootprintLeveling(Actor: Byte): Boolean;",
             r"""function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = GFX.TPlacementTileRuleView;
-  TBuildingLevelModes = array[0..255] of TBuildingLevelModeView;
+  TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
   SelectLevelHeight = 0;

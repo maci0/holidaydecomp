@@ -142,6 +142,8 @@ type
   TAllocatedFootprintTable = TFootprintViews;
   TAllocatedBuildingPriceTable = TBuildingPriceTable;
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
+  { Byte-indexed access view; allocation still uses TAllocatedFootprintTable. }
+  TByteIndexedFootprints = array[0..255] of TFootprintView;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record

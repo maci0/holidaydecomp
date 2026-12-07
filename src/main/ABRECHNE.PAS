@@ -847,7 +847,7 @@ end;
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
-  TFootprintDimensionTable = array[0..255] of GFX.TFootprintView;
+  TFootprintDimensionTable = GFX.TByteIndexedFootprints;
   PFootprintDimensionTable = ^TFootprintDimensionTable;
   TPackedSearchPosition = packed record
     TileX, TileY: Integer;
