@@ -18259,7 +18259,7 @@ begin
   Head := Node;
   Inc(MAP.FirstRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependFirstRegionChildReference(Parent^.First, Head);
+  PrependFirstRegionChildReference(Parent^.First, PRegionChildCoordinatesView(Head));
 end;""",
             "candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent",
         ),
@@ -18305,7 +18305,7 @@ begin
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependSecondRegionChildReference(Parent^.Second, Head);
+  PrependSecondRegionChildReference(Parent^.Second, PRegionChildCoordinatesView(Head));
 end;""",
             "candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent",
         ),
@@ -18335,8 +18335,8 @@ end;""",
             "candidate: allocate a packed 13-byte placement, preserve the uninitialized leading byte, select mode-dependent Word field, prepend and increment count",
         ),
         (
-            "procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
-            r"""procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+            "procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);",
+            r"""procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -18351,8 +18351,8 @@ end;""",
             "candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering",
         ),
         (
-            "procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
-            r"""procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+            "procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);",
+            r"""procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -18541,8 +18541,8 @@ end;""",
             "candidate: unlink the matching packed placement, preserving native head/non-head branches and Byte found slot, free 13 bytes and decrement count once",
         ),
         (
-            "procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
-            r"""procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+            "procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);",
+            r"""procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -18583,8 +18583,8 @@ end;""",
             "candidate: remove the nested node by its Data key using verified System.FreeMem at both native call sites; preserve head and non-head branch structure",
         ),
         (
-            "procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);",
-            r"""procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+            "procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);",
+            r"""procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;

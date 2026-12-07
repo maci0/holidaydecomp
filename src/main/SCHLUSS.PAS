@@ -24,16 +24,6 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  PRegionChildReference = ^TRegionChildReference;
-  TRegionChildReference = packed record
-    Child: Pointer;
-    Next: PRegionChildReference;
-  end;
-const
-  FirstRegionChildNodeBytes = 44;
-  SecondRegionChildNodeBytes = 27;
-  PlacementNodeBytes = 13;
-type
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
@@ -41,6 +31,16 @@ type
       False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
       True: (Row, Col: SmallInt);
   end;
+  PRegionChildReference = ^TRegionChildReference;
+  TRegionChildReference = packed record
+    Child: PRegionChildCoordinatesView;
+    Next: PRegionChildReference;
+  end;
+const
+  FirstRegionChildNodeBytes = 44;
+  SecondRegionChildNodeBytes = 27;
+  PlacementNodeBytes = 13;
+type
   PPlacementNode = ^TPlacementNode;
   TPlacementNode = packed record
     UnreadPrefixByte: Byte;
@@ -123,15 +123,15 @@ procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
 procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
 procedure RemovePlacementNode(Placement: Pointer);
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 procedure FreeFirstRegionChildList;
 procedure FreeSecondRegionChildList;
 procedure FreePlacementList;
@@ -833,7 +833,7 @@ begin
   Head := Node;
   Inc(MAP.FirstRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependFirstRegionChildReference(Parent^.First, Head);
+  PrependFirstRegionChildReference(Parent^.First, PRegionChildCoordinatesView(Head));
 end;
 
 { ADDRESS: MAIN 0x000d1b3e }
@@ -877,7 +877,7 @@ begin
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
-  PrependSecondRegionChildReference(Parent^.Second, Head);
+  PrependSecondRegionChildReference(Parent^.Second, PRegionChildCoordinatesView(Head));
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
@@ -904,7 +904,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -918,7 +918,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d55 }
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -1096,7 +1096,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2243 }
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1136,7 +1136,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d233c }
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: Pointer);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;

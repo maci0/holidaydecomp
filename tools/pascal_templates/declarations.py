@@ -1419,16 +1419,6 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  PRegionChildReference = ^TRegionChildReference;
-  TRegionChildReference = packed record
-    Child: Pointer;
-    Next: PRegionChildReference;
-  end;
-const
-  FirstRegionChildNodeBytes = 44;
-  SecondRegionChildNodeBytes = 27;
-  PlacementNodeBytes = 13;
-type
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
@@ -1436,6 +1426,16 @@ type
       False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
       True: (Row, Col: SmallInt);
   end;
+  PRegionChildReference = ^TRegionChildReference;
+  TRegionChildReference = packed record
+    Child: PRegionChildCoordinatesView;
+    Next: PRegionChildReference;
+  end;
+const
+  FirstRegionChildNodeBytes = 44;
+  SecondRegionChildNodeBytes = 27;
+  PlacementNodeBytes = 13;
+type
   PPlacementNode = ^TPlacementNode;
   TPlacementNode = packed record
     UnreadPrefixByte: Byte;
