@@ -7999,13 +7999,13 @@ end;""",
         (
             "function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;",
             r"""function RemoveCoordinateQueueEntry;
-var Value: Byte;
+var EntryValue: Byte;
 begin
-  Value := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
-  if (Value <> 255) and
+  EntryValue := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
+  if (EntryValue <> 255) and
      (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> 255) and
      (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> 255) then
-    RemoveCoordinateQueueEntry := Value
+    RemoveCoordinateQueueEntry := EntryValue
   else
     RemoveCoordinateQueueEntry := 255;
 end;""",
