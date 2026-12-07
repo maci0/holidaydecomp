@@ -6589,7 +6589,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('if CenterOnEvent then'), 4)
         self.assertEqual(body.count(".Sound <> 'kein'"), 5)
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
-        self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
+        self.assertEqual(body.count('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
         self.assertNotIn('TMonitorCategories', body)
         self.assertIn('case DataVal.NewsCategoryByMessageKind[MessageKind] of', body)
@@ -6616,8 +6616,8 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure UpdateNewsMonitorPlayback;')
         self.assertIn('Image, Video, Sound: string[12]', body)
-        self.assertIn('WinProcs.GetTickCount - Ticks >= 3000', body)
-        self.assertIn('WinProcs.GetTickCount - Ticks >= 6000', body)
+        self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000', body)
+        self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000', body)
         self.assertEqual(body.count(".Video <> 'kein'"), 2)
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
@@ -6645,7 +6645,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);', body)
-        self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
+        self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:

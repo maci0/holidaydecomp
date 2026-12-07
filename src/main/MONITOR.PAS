@@ -408,7 +408,6 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
   Coord: LongInt absolute MAP.ViewportOriginX;
-  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
@@ -472,7 +471,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (36);
-        Ticks := WinProcs.GetTickCount;
+        MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     1:
       if DATEN.NewsCategoryFlags01[1] <> 0 then
@@ -502,7 +501,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (36);
-        Ticks := WinProcs.GetTickCount;
+        MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     2:
       if DATEN.NewsCategoryFlags23[0] <> 0 then
@@ -532,7 +531,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (36);
-        Ticks := WinProcs.GetTickCount;
+        MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     3:
       if DATEN.NewsCategoryFlags23[1] <> 0 then
@@ -562,7 +561,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (36);
-        Ticks := WinProcs.GetTickCount;
+        MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     4:
       begin
@@ -584,7 +583,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (36);
-        Ticks := WinProcs.GetTickCount;
+        MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
   end;
 end;
@@ -612,7 +611,6 @@ var
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
-  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
 begin
   if MAP.NewsQueueEmptyFlag = 0 then
   begin
@@ -670,7 +668,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (13);
-    Ticks := WinProcs.GetTickCount;
+    MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
   else
 
@@ -982,7 +980,6 @@ var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
@@ -990,7 +987,7 @@ var
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
-    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.NewsSpeechStartStateBytes[0] = 0) then
+    if (WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000) and (MAP.NewsSpeechStartStateBytes[0] = 0) then
       if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
       begin
         if MAP.NewsSpeechOpen = 1 then
@@ -1064,7 +1061,7 @@ SOUND.ApplyNewsVolume
           CloseNewsMonitor;
       end;
     end
-    else if WinProcs.GetTickCount - Ticks >= 6000 then
+    else if WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000 then
     begin
       if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin

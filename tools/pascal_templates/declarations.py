@@ -3334,6 +3334,7 @@ var
   NewsPlaybackStateBytes: array[0..5] of Byte;
   NewsPlaybackStartTickLowWord: Word;
   NewsPlaybackStartTickHighWord: Word;
+  NewsPlaybackStartTick: LongInt absolute NewsPlaybackStartTickLowWord;
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
