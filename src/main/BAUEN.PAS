@@ -726,13 +726,13 @@ type
   TBuildFootprintTable = GFX.TByteIndexedFootprints;
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
-  MaxY, MaxX, TileY, TileX: Integer;
+  FootprintMaxY, FootprintMaxX, TileY, TileX: Integer;
 begin
   GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-  MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + FootprintOrigin.X - 1;
-  MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + FootprintOrigin.Y - 1;
-  for TileX := FootprintOrigin.X - 2 to MaxX + 2 do
-    for TileY := FootprintOrigin.Y - 2 to MaxY + 2 do
+  FootprintMaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + FootprintOrigin.X - 1;
+  FootprintMaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + FootprintOrigin.Y - 1;
+  for TileX := FootprintOrigin.X - 2 to FootprintMaxX + 2 do
+    for TileY := FootprintOrigin.Y - 2 to FootprintMaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
