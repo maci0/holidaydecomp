@@ -13232,37 +13232,37 @@ end;""",
             "shape only: 43 instructions, 8 call(s), indexed absolute means it is not expressible",
         ),
         (
-            "procedure WriteNewsMonitorState(var F: file);",
-            r"""procedure WriteNewsMonitorState(var F: file);
+            "procedure WriteNewsMonitorState(var StateFile: file);",
+            r"""procedure WriteNewsMonitorState(var StateFile: file);
 {$I-}
 begin
-  BlockWrite(F, MAP.LatestNewsSlotIndex, 2);
-  BlockWrite(F, MAP.NewsQueueEmptyFlag, 1);
-  BlockWrite(F, MAP.SelectedNewsIndex, 2);
-  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
-  BlockWrite(F, MAP.NewsWindowLeft, 4);
-  BlockWrite(F, MAP.NewsCenterOnEvent, 1);
-  BlockWrite(F, MAP.NewsPressedRegionStorage[0], 1);
-  BlockWrite(F, MAP.NewsMonitorCloseRequested, 1);
-  BlockWrite(F, MAP.NewsMonitorInputReady, 1);
+  BlockWrite(StateFile, MAP.LatestNewsSlotIndex, 2);
+  BlockWrite(StateFile, MAP.NewsQueueEmptyFlag, 1);
+  BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
+  BlockWrite(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockWrite(StateFile, MAP.NewsWindowLeft, 4);
+  BlockWrite(StateFile, MAP.NewsCenterOnEvent, 1);
+  BlockWrite(StateFile, MAP.NewsPressedRegionStorage[0], 1);
+  BlockWrite(StateFile, MAP.NewsMonitorCloseRequested, 1);
+  BlockWrite(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}""",
             "shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
         (
-            "procedure ReadNewsMonitorState(var F: file);",
-            r"""procedure ReadNewsMonitorState(var F: file);
+            "procedure ReadNewsMonitorState(var StateFile: file);",
+            r"""procedure ReadNewsMonitorState(var StateFile: file);
 {$I-}
 begin
-  BlockRead(F, MAP.LatestNewsSlotIndex, 2);
-  BlockRead(F, MAP.NewsQueueEmptyFlag, 1);
-  BlockRead(F, MAP.SelectedNewsIndex, 2);
-  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
-  BlockRead(F, MAP.NewsWindowLeft, 4);
-  BlockRead(F, MAP.NewsCenterOnEvent, 1);
-  BlockRead(F, MAP.NewsPressedRegionStorage[0], 1);
-  BlockRead(F, MAP.NewsMonitorCloseRequested, 1);
-  BlockRead(F, MAP.NewsMonitorInputReady, 1);
+  BlockRead(StateFile, MAP.LatestNewsSlotIndex, 2);
+  BlockRead(StateFile, MAP.NewsQueueEmptyFlag, 1);
+  BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
+  BlockRead(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockRead(StateFile, MAP.NewsWindowLeft, 4);
+  BlockRead(StateFile, MAP.NewsCenterOnEvent, 1);
+  BlockRead(StateFile, MAP.NewsPressedRegionStorage[0], 1);
+  BlockRead(StateFile, MAP.NewsMonitorCloseRequested, 1);
+  BlockRead(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}""",
             "shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)",
