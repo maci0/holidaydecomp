@@ -576,15 +576,15 @@ var
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   PlacementCursor: PLinkedTilePriceNode absolute PlacementValueCursorStorage;
-  Total: LongInt absolute AccountingTotalLowWord;
+  PropertyTotal: LongInt absolute AccountingTotalLowWord;
 begin
-  Total := 0;
+  PropertyTotal := 0;
   FirstChildCursor := FirstChildHead;
   while FirstChildCursor <> nil do
   begin
     with FirstChildCursor^ do
       if TileOwnerIdMap^[Row, Col] = ActorIndex then
-        Total := ComputeBuildingCurrentValue(FirstChildCursor) + Total;
+        PropertyTotal := ComputeBuildingCurrentValue(FirstChildCursor) + PropertyTotal;
     FirstChildCursor := FirstChildCursor^.Next;
   end;
   SecondChildCursor := SecondChildHead;
@@ -592,7 +592,7 @@ begin
   begin
     with SecondChildCursor^ do
       if TileOwnerIdMap^[Row, Col] = ActorIndex then
-        Total := ComputeBuildingCurrentValue(SecondChildCursor) + Total;
+        PropertyTotal := ComputeBuildingCurrentValue(SecondChildCursor) + PropertyTotal;
     SecondChildCursor := SecondChildCursor^.Next;
   end;
   PlacementCursor := PlacementHead;
@@ -600,10 +600,10 @@ begin
   begin
     with PlacementCursor^ do
       if TileOwnerIdMap^[CellX, CellY] = ActorIndex then
-        Total := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + Total;
+        PropertyTotal := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + PropertyTotal;
     PlacementCursor := PlacementCursor^.Next;
   end;
-  ComputeActorPropertyValue := Total;
+  ComputeActorPropertyValue := PropertyTotal;
 end;
 
 { ADDRESS: MAIN 0x00010c6e }
