@@ -1794,8 +1794,6 @@ end;
 
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
-type
-  PLongValue = ^LongInt;
 var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
@@ -1811,7 +1809,7 @@ begin
     if DUMMY.RandomRollBelowThreshold(Events^[Index].StartThreshold) = True then
     begin
      Events^[Index].StartThreshold := 0;
-     Position.Value := PLongValue(@MAP.ViewportOriginX)^;
+     Position.Value := MAP.PackedViewportOrigin;
      case Events^[Index].Kind of
       0:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
@@ -1884,7 +1882,7 @@ begin
     case Events^[Index].Kind of
      1:begin
       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , PLongValue(@MAP.ViewportOriginX)^ , False);
+   0 , MAP.PackedViewportOrigin , False);
       AUKTION.ScheduleAuction(Events^[Index].EndMessage.Value,
    Events^[Index].Data);
      end;
@@ -1893,7 +1891,7 @@ begin
           (TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
       begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , PLongValue(@MAP.ViewportOriginX)^ , False);
+   0 , MAP.PackedViewportOrigin , False);
        case Events^[Index].StartMessage.Lo of
         43:begin
          TerrainEventFlags.LowTerrainDamageActive := 0;
