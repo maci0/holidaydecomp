@@ -9506,12 +9506,7 @@ end;""",
             "procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);",
             r"""procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoFooterRuleView = packed record
-    Pad0: array[0..5] of Byte;
-    Divisor: Integer;
-    Pad8: array[0..11] of Byte;
-  end;
-  TInfoFooterRules = array[0..0] of TInfoFooterRuleView;
+  TInfoFooterRules = GFX.TByteIndexedPlacementRules;
   PInfoFooterRules = ^TInfoFooterRules;
 begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
@@ -9523,7 +9518,7 @@ begin
     2:
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-          FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
+          FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' '
           + DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
   end;
 end;""",
