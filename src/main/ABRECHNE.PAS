@@ -111,18 +111,18 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 var
   Head: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   Cursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
-  Total: LongInt absolute AccountingTotalLowWord;
+  AllocatedTotal: LongInt absolute AccountingTotalLowWord;
 begin
-  Total := 0;
+  AllocatedTotal := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
       if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
-        Total := Total + AllocatedQuantity;
+        AllocatedTotal := AllocatedTotal + AllocatedQuantity;
     Cursor := Cursor^.Next;
   end;
-  SumActorKind109Value := Total;
+  SumActorKind109Value := AllocatedTotal;
 end;
 {$F+}
 
@@ -152,18 +152,18 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
   Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  Total: LongInt absolute AccountingTotalLowWord;
+  ClassZeroTotal: LongInt absolute AccountingTotalLowWord;
 begin
-  Total := 0;
+  ClassZeroTotal := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
       if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
-        Total := LongInt(ClassZeroCount) + Total;
+        ClassZeroTotal := LongInt(ClassZeroCount) + ClassZeroTotal;
     Cursor := Cursor^.Next;
   end;
-  SumActorClassZeroCountsAboveFee320 := Total;
+  SumActorClassZeroCountsAboveFee320 := ClassZeroTotal;
 end;
 {$F+}
 
