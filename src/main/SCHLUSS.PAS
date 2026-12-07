@@ -118,8 +118,8 @@ procedure FinishEndingMovie(var R: TEndingWindowView);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
-procedure ResetFirstRegionChildReferences(P: PPointerSlot);
-procedure ResetSecondRegionChildReferences(P: PPointerSlot);
+procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
+procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
@@ -780,15 +780,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19e2 }
-procedure ResetFirstRegionChildReferences(P: PPointerSlot);
+procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
 begin
-  P^ := nil;
+  Head := nil;
 end;
 
 { ADDRESS: MAIN 0x000d19f5 }
-procedure ResetSecondRegionChildReferences(P: PPointerSlot);
+procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
 begin
-  P^ := nil;
+  Head := nil;
 end;
 
 { ADDRESS: MAIN 0x000d1a08 }
@@ -1312,8 +1312,8 @@ begin
     SecondaryRegionCount := 0;
     Kind12AndFootprintCount := 0;
     LandTileCount := 1;
-    ResetFirstRegionChildReferences(PPointerSlot(@First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Second));
+    ResetFirstRegionChildReferences(First);
+    ResetSecondRegionChildReferences(Second);
     TileCountBalancePercent := 50;
     CompositePercent := 50;
     WeightedMeanPercent := 50;
@@ -1425,8 +1425,8 @@ begin
       SecondaryRegionCount := 0;
       Kind12AndFootprintCount := 0;
       LandTileCount := 0;
-      ResetFirstRegionChildReferences(PPointerSlot(@First));
-      ResetSecondRegionChildReferences(PPointerSlot(@Second));
+      ResetFirstRegionChildReferences(First);
+      ResetSecondRegionChildReferences(Second);
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
@@ -1635,16 +1635,16 @@ begin
   begin
     GetMem(Head, SizeOf(TRegionState));
     BlockRead(F, Head^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(PPointerSlot(@Head^.First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Head^.Second));
+    ResetFirstRegionChildReferences(Head^.First);
+    ResetSecondRegionChildReferences(Head^.Second);
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     BlockRead(F, Node^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(PPointerSlot(@Node^.First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Node^.Second));
+    ResetFirstRegionChildReferences(Node^.First);
+    ResetSecondRegionChildReferences(Node^.Second);
     Current^.Next := Node;
     Current := Node;
   end;

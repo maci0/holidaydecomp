@@ -18201,18 +18201,18 @@ end;""",
             "candidate: clears the pointer at DGROUP $6F08 and Word $6F18; alias reuses MAP storage",
         ),
         (
-            "procedure ResetFirstRegionChildReferences(P: PPointerSlot);",
-            """procedure ResetFirstRegionChildReferences(P: PPointerSlot);
+            "procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);",
+            """procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
 begin
-  P^ := nil;
+  Head := nil;
 end;""",
-            "hand-written: the 19-byte pointer clearer (8 instructions, push bp frame, retf 4, round-453 read; byte-exact probe build/probes/tinysets.pas): one far-pointer parameter, xor ax/ax then the two word stores through es:di, so P^ := nil; its twin ResetSecondRegionChildReferences compiles to the same eight instructions; no locals, hence push bp and not enter; round 770",
+            "hand-written: the 19-byte pointer clearer (8 instructions, push bp frame, retf 4, round-453 read; byte-exact probe build/probes/tinysets.pas): one far-pointer parameter, xor ax/ax then the two word stores through es:di, so Head := nil; its twin ResetSecondRegionChildReferences compiles to the same eight instructions; no locals, hence push bp and not enter; round 770",
         ),
         (
-            "procedure ResetSecondRegionChildReferences(P: PPointerSlot);",
-            """procedure ResetSecondRegionChildReferences(P: PPointerSlot);
+            "procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);",
+            """procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
 begin
-  P^ := nil;
+  Head := nil;
 end;""",
             "hand-written: the identical twin of ResetFirstRegionChildReferences -- same eight instructions at 0x19f5, same body, byte-exact probe build/probes/tinysets.pas; round 770",
         ),
@@ -18774,8 +18774,8 @@ begin
     SecondaryRegionCount := 0;
     Kind12AndFootprintCount := 0;
     LandTileCount := 1;
-    ResetFirstRegionChildReferences(PPointerSlot(@First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Second));
+    ResetFirstRegionChildReferences(First);
+    ResetSecondRegionChildReferences(Second);
     TileCountBalancePercent := 50;
     CompositePercent := 50;
     WeightedMeanPercent := 50;
@@ -18893,8 +18893,8 @@ begin
       SecondaryRegionCount := 0;
       Kind12AndFootprintCount := 0;
       LandTileCount := 0;
-      ResetFirstRegionChildReferences(PPointerSlot(@First));
-      ResetSecondRegionChildReferences(PPointerSlot(@Second));
+      ResetFirstRegionChildReferences(First);
+      ResetSecondRegionChildReferences(Second);
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
@@ -19106,16 +19106,16 @@ begin
   begin
     GetMem(Head, SizeOf(TRegionState));
     BlockRead(F, Head^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(PPointerSlot(@Head^.First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Head^.Second));
+    ResetFirstRegionChildReferences(Head^.First);
+    ResetSecondRegionChildReferences(Head^.Second);
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     BlockRead(F, Node^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(PPointerSlot(@Node^.First));
-    ResetSecondRegionChildReferences(PPointerSlot(@Node^.Second));
+    ResetFirstRegionChildReferences(Node^.First);
+    ResetSecondRegionChildReferences(Node^.Second);
     Current^.Next := Node;
     Current := Node;
   end;
