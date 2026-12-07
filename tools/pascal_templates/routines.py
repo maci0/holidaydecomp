@@ -20773,7 +20773,7 @@ type
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
 
-var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
+var TileX,TileY,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
  with PNode(P)^ do
  begin
@@ -20786,15 +20786,15 @@ begin
     else Variant:=0;
    end
   else Variant:=0;
-  for J:=Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+  for TileY:=Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
     .Height+CellY-1) do
-   for I:=Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+   for TileX:=Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
      .Width+CellX-1) do
    begin
-    GFX.ApplyTileCoarseMapEffect(I,J,31,1);
-    MAP.StructureTileKindMap^[I,J]:=Kind;
-    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-CellX)+
-      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(J-CellY));
+    GFX.ApplyTileCoarseMapEffect(TileX,TileY,31,1);
+    MAP.StructureTileKindMap^[TileX,TileY]:=Kind;
+    MAP.TileVisualVariantMap^[TileX,TileY]:=Byte(Word(Variant+TileX-CellX)+
+      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(TileY-CellY));
    end;
   AddTileToRegionStatistics(Byte(CellX),Byte(CellY),Kind);
   DARSTELL.RedrawMapRect(CellX,CellY,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
