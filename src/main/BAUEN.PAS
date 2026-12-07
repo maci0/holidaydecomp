@@ -1664,8 +1664,8 @@ type
   TConstructionRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionRules = ^TConstructionRules;
 var
-  Actor, Count, Building: Byte;
-  Mode: ShortInt;
+  Actor, ChoiceCount, BuildingKind: Byte;
+  RuleIndex: ShortInt;
 begin
   GetMem(MAP.AIConstruction.UnresolvedActorWordTables[0], SizeOf(TConstructionActorWords));
   GetMem(MAP.AIConstruction.UnresolvedActorWordTables[1], SizeOf(TConstructionActorWords));
@@ -1693,17 +1693,17 @@ begin
     GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
   end;
   LoadActorBuildingRules;
-  for Mode := 0 to 10 do
+  for RuleIndex := 0 to 10 do
   begin
-    Count := 0;
-    for Building := 0 to 126 do
-      if MatchesBuildingChoiceRule(Building, Mode) and (PConstructionRules(BuildingAttributesPtr)
-        ^[Building].BuildChoiceExclusionCode = 0) then
+    ChoiceCount := 0;
+    for BuildingKind := 0 to 126 do
+      if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and (PConstructionRules(BuildingAttributesPtr)
+        ^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
-        Inc(Count);
-        PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[Mode, Count] := Building;
+        Inc(ChoiceCount);
+        PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex, ChoiceCount] := BuildingKind;
       end;
-    PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[Mode, 0] := Count;
+    PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex, 0] := ChoiceCount;
   end;
   ResetActorBuildStates;
 end;
