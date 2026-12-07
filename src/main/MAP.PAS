@@ -58,7 +58,9 @@ type
   TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
   TTerrainTransition = packed record
-    NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
+    case Boolean of
+      False: (NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte);
+      True: (Values: array[0..3] of Byte);
   end;
   TTerrainTransitions = array[0..100] of TTerrainTransition;
   PTerrainTransitions = ^TTerrainTransitions;

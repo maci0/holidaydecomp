@@ -78,8 +78,6 @@ type
   end;
   TAnimationSpriteWords = array[0..682, 0..10] of Integer;
   PAnimationSpriteWords = ^TAnimationSpriteWords;
-  TAnimationByteRows = array[0..100, 0..3] of Byte;
-  PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
@@ -3337,7 +3335,6 @@ var
   AnimationFile: Text;
   DataLine: string;
   CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
-  TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
   Assign(AnimationFile, DataDirectory + 'animdat1.dat');
@@ -3381,7 +3378,7 @@ begin
     if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
     for EntryIndex := 0 to 3 do
     begin
-      TransitionRows^[RowIndex, EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
+      MAP.TerrainTransitionsPtr^[RowIndex].Values[EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
       Delete(DataLine, 1, TransitionFieldWidth);
     end;
   end;

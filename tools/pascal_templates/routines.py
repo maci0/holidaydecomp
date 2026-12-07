@@ -25333,7 +25333,6 @@ var
   AnimationFile: Text;
   DataLine: string;
   CoordinateFrameRanges: TAnimationMovementData absolute DataVal.Data3600;
-  TransitionRows: PAnimationByteRows absolute MAP.TransitionRowsStorage;
   DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
   Assign(AnimationFile, DataDirectory + 'animdat1.dat');
@@ -25377,7 +25376,7 @@ begin
     if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
     for EntryIndex := 0 to 3 do
     begin
-      TransitionRows^[RowIndex, EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
+      MAP.TerrainTransitionsPtr^[RowIndex].Values[EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
       Delete(DataLine, 1, TransitionFieldWidth);
     end;
   end;

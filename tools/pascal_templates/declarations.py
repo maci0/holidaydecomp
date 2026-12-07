@@ -1780,8 +1780,6 @@ type
   end;
   TAnimationSpriteWords = array[0..682, 0..10] of Integer;
   PAnimationSpriteWords = ^TAnimationSpriteWords;
-  TAnimationByteRows = array[0..100, 0..3] of Byte;
-  PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
@@ -2337,7 +2335,9 @@ type
   TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
   PByteAnimationFrameTable = ^TByteAnimationFrameTable;
   TTerrainTransition = packed record
-    NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
+    case Boolean of
+      False: (NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte);
+      True: (Values: array[0..3] of Byte);
   end;
   TTerrainTransitions = array[0..100] of TTerrainTransition;
   PTerrainTransitions = ^TTerrainTransitions;
