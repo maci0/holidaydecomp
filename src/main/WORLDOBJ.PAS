@@ -768,9 +768,9 @@ type
     Next: PClassifiedNodeStateView;
   end;
 var
-  Head1: PClassifiedNodeStateView absolute MAP.FirstRegionChildHeadOffset;
-  Head2: PClassifiedNodeStateView absolute MAP.SecondRegionChildHeadOffset;
-  First, Second: PClassifiedNodeStateView;
+  FirstHead: PClassifiedNodeStateView absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: PClassifiedNodeStateView absolute MAP.SecondRegionChildHeadOffset;
+  FirstChild, SecondChild: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
 begin
@@ -780,28 +780,28 @@ begin
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
-        First := Head1;
-        while (First <> nil) and not Found do
+        FirstChild := FirstHead;
+        while (FirstChild <> nil) and not Found do
         begin
-          if (First^.TileX = Point.X) and (First^.TileY = Point.Y) then
+          if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
           begin
-            First^.State := NodeState;
+            FirstChild^.State := NodeState;
             Found := True;
           end;
-          First := First^.Next;
+          FirstChild := FirstChild^.Next;
         end;
       end;
     1, 2:
       begin
-        Second := Head2;
-        while (Second <> nil) and not Found do
+        SecondChild := SecondHead;
+        while (SecondChild <> nil) and not Found do
         begin
-          if (Second^.TileX = Point.X) and (Second^.TileY = Point.Y) then
+          if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
           begin
-            Second^.State := NodeState;
+            SecondChild^.State := NodeState;
             Found := True;
           end;
-          Second := Second^.Next;
+          SecondChild := SecondChild^.Next;
         end;
       end;
   end;
