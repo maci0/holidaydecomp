@@ -7972,16 +7972,16 @@ end;""",
             "hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md",
         ),
         (
-            "function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;",
-            r"""function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
+            "function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;",
+            r"""function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
 begin
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
-      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then
+    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index)
+      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(TileY)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
       AppendCoordinateQueueEntry := 255;

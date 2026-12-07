@@ -205,7 +205,7 @@ procedure ReleaseByteBuffer(var Buffer: PByteValue);
 procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
 procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
+function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
 function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
@@ -663,15 +663,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060caf }
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
+function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
 begin
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
-      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then
+    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index)
+      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(TileY)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
       AppendCoordinateQueueEntry := 255;
