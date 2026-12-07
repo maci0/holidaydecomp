@@ -1677,7 +1677,7 @@ end;""",
 type
   PRegionAccountingState=^TRegionAccountingState;
   PAccountingNodeA=PAccountingClassZeroNode;PAccountingNodeB=PAccountingCategoryNode;
-  PAccountingRefA=^TAccountingRefA;PAccountingRefB=^TAccountingRefB;
+  PFirstAccountingChildRef=^TFirstAccountingChildRef;PSecondAccountingChildRef=^TSecondAccountingChildRef;
   TAccountingBoardView=packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
@@ -1686,14 +1686,14 @@ type
     BandCompositePercents:array[0..9]of Byte;WeightedMeanPercent:Byte;BandScoreInputs:array[0..9]of Byte;
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
     LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
-    FirstChildReferences:PAccountingRefA;SecondChildReferences:PAccountingRefB;Next:PRegionAccountingState;
+    FirstChildReferences:PFirstAccountingChildRef;SecondChildReferences:PSecondAccountingChildRef;Next:PRegionAccountingState;
   end;
-  TAccountingRefA=packed record Child:PAccountingNodeA;Next:PAccountingRefA;end;
-  TAccountingRefB=packed record Child:PAccountingNodeB;Next:PAccountingRefB;end;
+  TFirstAccountingChildRef=packed record Child:PAccountingNodeA;Next:PFirstAccountingChildRef;end;
+  TSecondAccountingChildRef=packed record Child:PAccountingNodeB;Next:PSecondAccountingChildRef;end;
   TAccountingPhaseStorageView=packed record
     Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
     Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
-    FirstChildReferenceCursor:PAccountingRefA;SecondChildReferenceCursor:PAccountingRefB;
+    FirstChildReferenceCursor:PFirstAccountingChildRef;SecondChildReferenceCursor:PSecondAccountingChildRef;
       FirstChildCursor:PAccountingNodeA;SecondChildCursor:PAccountingNodeB;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
