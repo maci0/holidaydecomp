@@ -9243,15 +9243,15 @@ end;""",
             "hand-written: native 6:3C42 has 557 bytes and 214 instructions. Two direct constructors now select the compiler-owned native credit table at DS:3D5C; the duplicate local table is removed. The complete comparison binds 23 direct callees, three bitmap class references, nine data references and four filename/caption literals, preserving typed reference fields and virtual Enable dispatch. Complete body agreement is operand-bound, not raw linked equality.",
         ),
         (
-            "procedure CloseCredits(P: Pointer);",
+            "procedure CloseCredits(CreditWindowPtr: Pointer);",
             """procedure CloseCredits;
 begin
-  TCreditform(P).Hide;
+  TCreditform(CreditWindowPtr).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
-  TObject(PCreditWindowStateView(P)^.BackgroundBitmap).Free;
-  TObject(PCreditWindowStateView(P)^.ButtonBitmap).Free;
-  TObject(PCreditWindowStateView(P)^.PressedButtonBitmap).Free;
-  TCreditform(P).Close;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.BackgroundBitmap).Free;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.ButtonBitmap).Free;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.PressedButtonBitmap).Free;
+  TCreditform(CreditWindowPtr).Close;
 end;""",
             "hand-written: native credit close path and field offsets; measured in docs/findings.md",
         ),

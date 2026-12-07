@@ -21,7 +21,7 @@ type
   PCreditWindowStateView = ^TCreditWindowStateView;
 
 procedure ShowCredits(var Window);
-procedure CloseCredits(P: Pointer);
+procedure CloseCredits(CreditWindowPtr: Pointer);
 
 
 type
@@ -92,12 +92,12 @@ end;
 { ADDRESS: MAIN 0x00063e6f }
 procedure CloseCredits;
 begin
-  TCreditform(P).Hide;
+  TCreditform(CreditWindowPtr).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
-  TObject(PCreditWindowStateView(P)^.BackgroundBitmap).Free;
-  TObject(PCreditWindowStateView(P)^.ButtonBitmap).Free;
-  TObject(PCreditWindowStateView(P)^.PressedButtonBitmap).Free;
-  TCreditform(P).Close;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.BackgroundBitmap).Free;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.ButtonBitmap).Free;
+  TObject(PCreditWindowStateView(CreditWindowPtr)^.PressedButtonBitmap).Free;
+  TCreditform(CreditWindowPtr).Close;
 end;
 
 { ADDRESS: MAIN 0x00063ec4 }
