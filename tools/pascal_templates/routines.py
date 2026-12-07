@@ -26683,7 +26683,7 @@ const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
-  GridRow, GridColumn, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
+  GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, Reserved0, Reserved1, Reserved2: Integer;
   PairOffsets: TSpawnOffsetPairView absolute DataVal.Data3C00;
   QuadOffsets: TSpawnOffsetQuadView absolute DataVal.Data3200;
 begin
@@ -26722,22 +26722,22 @@ begin
             112:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                X2 := SpawnOffsets[DataVal.MapFacing].X2 + X;
-                Y2 := SpawnOffsets[DataVal.MapFacing].Y2 + Y;
-                if not ANIM.HasActorSpawnConflict(Y2, X2, 77, 0) then
+                OffsetTileX := SpawnOffsets[DataVal.MapFacing].X2 + X;
+                OffsetTileY := SpawnOffsets[DataVal.MapFacing].Y2 + Y;
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 77, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 77);
-                if not ANIM.HasActorSpawnConflict(Y2, X2, 78, 0) then
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 78, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 78);
-                if not ANIM.HasActorSpawnConflict(Y2, X2, 79, 0) then
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 79, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 79);
-                if not ANIM.HasActorSpawnConflict(Y2, X2, 80, 0) then
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 80, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 80);
               end;
             124, 123:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                X2 := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                Y2 := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                OffsetTileX := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                OffsetTileY := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 65);
               end;
@@ -26916,10 +26916,10 @@ begin
                 104..107:
                   if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
                   begin
-                    X2 := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                    Y2 := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                    OffsetTileX := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                    OffsetTileY := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
-                      if not ANIM.HasActorSpawnConflict(Y2, X2, 51, 0) then
+                      if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 51, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 51);
                   end;
               end;
