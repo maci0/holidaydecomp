@@ -1427,23 +1427,20 @@ end;
 procedure InitializeFontResources;
 type
   PShortString = ^String;
-  TFontGlyphBytes = array[0..255] of Byte;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
-  GetMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
-  GetMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
+  GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
+  GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
   LoadFontMetrics;
 end;
 
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
-type
-  TFontGlyphBytes = array[0..255] of Byte;
 begin
   TObject(MAP.FontBitmap).Free;
-  FreeMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
-  FreeMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
+  FreeMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
+  FreeMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
 end;
 
 { ADDRESS: MAIN 0x00062bae }

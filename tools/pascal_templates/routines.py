@@ -8882,12 +8882,11 @@ end;
             """procedure InitializeFontResources;
 type
   PShortString = ^String;
-  TFontGlyphBytes = array[0..255] of Byte;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
-  GetMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
-  GetMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
+  GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
+  GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
   LoadFontMetrics;
 end;""",
             "hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md",
@@ -8895,12 +8894,10 @@ end;""",
         (
             "procedure ReleaseFontResources;",
             """procedure ReleaseFontResources;
-type
-  TFontGlyphBytes = array[0..255] of Byte;
 begin
   TObject(MAP.FontBitmap).Free;
-  FreeMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
-  FreeMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
+  FreeMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
+  FreeMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
 end;""",
             "hand-written: native call order and operand identities verified; measurements in docs/findings.md",
         ),
