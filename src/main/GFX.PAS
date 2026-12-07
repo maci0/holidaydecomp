@@ -792,7 +792,7 @@ end;
 { ADDRESS: MAIN 0x00060fdd }
 function FormatGroupedNumberString(S: String): String;
 var
-  I, Sign: Integer;
+  SeparatorIndex, SignLength: Integer;
   GroupSep: Char;
 begin
   case MAP.LocaleMode of
@@ -801,12 +801,12 @@ begin
   else
     GroupSep := ',';
   end;
-  I := Length(S) - 2;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Sign + 2 <= I do
+  SeparatorIndex := Length(S) - 2;
+  if S[1] = '-' then SignLength := 1 else SignLength := 0;
+  while SignLength + 2 <= SeparatorIndex do
   begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
+    Insert(GroupSep, S, SeparatorIndex);
+    SeparatorIndex := SeparatorIndex - 3;
   end;
   FormatGroupedNumberString := S;
 end;
@@ -815,7 +815,7 @@ end;
 { ADDRESS: MAIN 0x0006108b }
 function FormatHundredthsString(S: String): String;
 var
-  I, Sign: Integer;
+  SeparatorIndex, SignLength: Integer;
   DecimalSep, GroupSep: Char;
 begin
   case MAP.LocaleMode of
@@ -824,16 +824,16 @@ begin
   else
     DecimalSep := '.'; GroupSep := ',';
   end;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Length(S) - Sign < 3 do
-    Insert('0', S, Sign + 1);
-  I := Length(S) - 1;
-  Insert(DecimalSep, S, I);
-  I := I - 5;
-  while Sign + 2 <= I do
+  if S[1] = '-' then SignLength := 1 else SignLength := 0;
+  while Length(S) - SignLength < 3 do
+    Insert('0', S, SignLength + 1);
+  SeparatorIndex := Length(S) - 1;
+  Insert(DecimalSep, S, SeparatorIndex);
+  SeparatorIndex := SeparatorIndex - 5;
+  while SignLength + 2 <= SeparatorIndex do
   begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
+    Insert(GroupSep, S, SeparatorIndex);
+    SeparatorIndex := SeparatorIndex - 3;
   end;
   FormatHundredthsString := S;
 end;
