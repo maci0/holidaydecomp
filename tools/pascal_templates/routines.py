@@ -6768,7 +6768,7 @@ begin
     ReadLn(TextFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
   ReadLn(TextFile);
-  for HintIndex := 0 to 34 do
+  for HintIndex := 0 to DATEN.ContextHintCount - 1 do
     ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
   Close(TextFile);
 end;

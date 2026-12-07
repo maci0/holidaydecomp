@@ -1062,11 +1062,12 @@ type
   FileMenuBoundsCount = 21;
 {$ENDIF}
   EndMenuBoundsOffset = FileMenuBoundsCount * 8;
+  ContextHintCount = 35;
   TileDistanceNotFound = $FFFF;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
-  TContextHintRows = array[0..34] of string[30];
+  TContextHintRows = array[0..ContextHintCount - 1] of string[30];
   PContextHintRows = ^TContextHintRows;
   TFacingRotationTables = packed record
     NextFacing, PreviousFacing: array[0..3] of Byte;

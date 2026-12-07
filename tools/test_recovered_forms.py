@@ -100,7 +100,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                  "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         self.assertIn("TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", body)
-        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("ContextHintCount = 35;", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", gen_tree._MEASURED_TYPES[2])
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
         self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
         self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
@@ -127,10 +128,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                       "{$ELSE}\n"
                       "  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)
-        self.assertIn("TContextHintRows = array[0..34] of string[30];", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("ContextHintCount = 35;", gen_tree._MEASURED_TYPES[2])
+        self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", gen_tree._MEASURED_TYPES[2])
         self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)
         self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
-        self.assertIn("for HintIndex := 0 to 34 do", body)
+        self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
         self.assertEqual(body.count("ReadLn(TextFile);"), 3)
         self.assertIn("Reserved: Byte;", body)
         self.assertIn("{$I-}", body)
