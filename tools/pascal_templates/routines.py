@@ -1702,12 +1702,7 @@ type
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
   TAccountingFinancial=packed record Pad0:array[0..23]of Byte;DecayProbabilities:array[0..3]of Byte;end;
-  TAccountingPlayerStats=packed record
-    Kinds:array[1..8]of Byte;Averages:array[1..8]of LongInt;
-    Smoothed:array[1..8]of Byte;Ratings:array[1..8]of Byte;
-    UnresolvedActorValues:array[1..8]of Byte;ClassZeroValueTotals,ClassOneOrTwoValueTotals:array[1..8]of LongInt;
-    BankruptcyEventIssued:array[1..8]of Byte;
-  end;
+  TAccountingPlayerStats=MAP.TActorStatusTable;
   PAccountingPlayerStats=^TAccountingPlayerStats;
   TGlobalAccountingView = packed record
     ClassNineOrTenRegionCount: Word;
@@ -2482,11 +2477,11 @@ begin
     end;
     100:begin
       for G.I:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-        if IsActorBankrupt(Byte(G.I)) and (ActorStats^.BankruptcyEventIssued[G.I]=0) then
+        if IsActorBankrupt(Byte(G.I)) and (ActorStats^.BankruptcyEventIssuedBytes[G.I]=0) then
         begin
           DATEN.ArmTimedEvent(MAP.ActorLiquidationEventIndex,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          ActorStats^.BankruptcyEventIssued[G.I]:=1;
+          ActorStats^.BankruptcyEventIssuedBytes[G.I]:=1;
         end;
       if (DataVal.ScenarioStateFlags[1]=0) and (DataVal.EndingFinanceColorState[0]=0) then
       begin

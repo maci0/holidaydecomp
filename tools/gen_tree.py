@@ -5428,14 +5428,8 @@ type
     Charges: array[0..8] of LongInt;
   end;
 
+  TActorStatusTableView = MAP.TActorStatusTable;
   PActorStatusTableView = ^TActorStatusTableView;
-  TActorStatusTableView = packed record
-    Kinds: array[1..8] of Byte;
-    Averages: array[1..8] of LongInt;
-    Smoothed, Ratings, UnresolvedActorValues: array[1..8] of Byte;
-    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
-    BankruptcyEventIssued: array[1..8] of Boolean;
-  end;
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;

@@ -71,6 +71,15 @@ type
   end;
   TActorStates = array[0..1600] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
+  TActorStatusTable = packed record
+    Kinds: array[1..8] of Byte;
+    Averages: array[1..8] of LongInt;
+    Smoothed, Ratings, UnresolvedActorValues: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    case Boolean of
+      False: (BankruptcyEventIssued: array[1..8] of Boolean);
+      True: (BankruptcyEventIssuedBytes: array[1..8] of Byte);
+  end;
   TTimedEventWordPair = packed record
     case Boolean of
       False: (Lo, Hi: Word);
