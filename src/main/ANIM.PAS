@@ -16,7 +16,7 @@ type
     Pad: Word;
     Key: SmallInt;
   end;
-  TSortedActorEntries = array[0..0] of TSortedActorEntry;
+  TSortedActorEntries = array[0..1601] of TSortedActorEntry;
   PSortedActorEntries = ^TSortedActorEntries;
   TVisibleActorEntries = array[0..1601] of TSortedActorEntry;
   PVisibleActorEntries = ^TVisibleActorEntries;

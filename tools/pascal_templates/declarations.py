@@ -1715,7 +1715,7 @@ type
     Pad: Word;
     Key: SmallInt;
   end;
-  TSortedActorEntries = array[0..0] of TSortedActorEntry;
+  TSortedActorEntries = array[0..1601] of TSortedActorEntry;
   PSortedActorEntries = ^TSortedActorEntries;
   TVisibleActorEntries = array[0..1601] of TSortedActorEntry;
   PVisibleActorEntries = ^TVisibleActorEntries;
@@ -2327,7 +2327,7 @@ type
     TileState: Word;
     Rest: array[0..13] of Byte;
   end;
-  TActorTiles = array[0..0] of TActorTileStateView;
+  TActorTiles = array[0..1600] of TActorTileStateView;
   PActorTiles = ^TActorTiles;
   TObjectSlotView = packed record
     TileX, TileY: Word;
@@ -2337,7 +2337,7 @@ type
     Kind, LayerValue: Byte;
     Tail: array[0..14] of Byte;
   end;
-  TObjectSlotViews = array[0..0] of TObjectSlotView;
+  TObjectSlotViews = array[0..1600] of TObjectSlotView;
   PObjectSlotViews = ^TObjectSlotViews;
   TCoarseMapValues = array[0..125, 0..125] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
@@ -2348,7 +2348,7 @@ type
     Rest: array[0..11] of Byte;
   end;
   PActorFrames = ^TActorFrames;
-  TActorFrames = array[0..0] of TActorFrameStateView;
+  TActorFrames = array[0..1600] of TActorFrameStateView;
   TByteAnimationFrame = packed record PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte; end;
   TByteAnimationFrameRow = array[0..46] of TByteAnimationFrame;
   TByteAnimationFrameTable = array[0..39] of TByteAnimationFrameRow;
@@ -2365,7 +2365,7 @@ type
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
   end;
-  TActorStates = array[0..0] of TActorRuntimeStateView;
+  TActorStates = array[0..1600] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
   TTimedEventWordPair = packed record
     case Boolean of
@@ -2442,7 +2442,7 @@ type
     Pad: Word;
     Key: SmallInt;
   end;
-  TActorSortEntries = array[0..0] of TActorSortEntry;
+  TActorSortEntries = array[0..1601] of TActorSortEntry;
   PActorSortEntries = ^TActorSortEntries;
   TUnresolvedLongValueTableView = packed record
     Head: array[0..35] of Byte;
