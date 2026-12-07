@@ -5767,29 +5767,29 @@ end;""",
             "native 3:3dad: USER17 cursor point, signed Y minus16, Y/X/var output to near3:39c2; complete41-byte extent; four-byte local and near helper ABI retained",
         ),
         (
-            "procedure WriteCursorState(var F: file);",
-            r"""procedure WriteCursorState(var F: file);
+            "procedure WriteCursorState(var StateFile: file);",
+            r"""procedure WriteCursorState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(F, MAP.PointerInput.MouseX, 2);
-  BlockWrite(F, MAP.PointerInput.MouseY, 2);
-  BlockWrite(F, MAP.PointerInput.PreviousMouseX, 2);
-  BlockWrite(F, MAP.PointerInput.PreviousMouseY, 2);
-  BlockWrite(F, MAP.PointerInput.ShiftBits, 1);
+  BlockWrite(StateFile, MAP.PointerInput.MouseX, 2);
+  BlockWrite(StateFile, MAP.PointerInput.MouseY, 2);
+  BlockWrite(StateFile, MAP.PointerInput.PreviousMouseX, 2);
+  BlockWrite(StateFile, MAP.PointerInput.PreviousMouseY, 2);
+  BlockWrite(StateFile, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;""",
             "native 3:3dd6: five System.BlockWrite calls for DS7044/46/48/4a two bytes and4c one byte; var untyped file, scoped I- and I+ restore; complete112-byte extent; runtime33:0cbe shared ret14 ABI read",
         ),
         (
-            "procedure ReadCursorState(var F: file);",
-            r"""procedure ReadCursorState(var F: file);
+            "procedure ReadCursorState(var StateFile: file);",
+            r"""procedure ReadCursorState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(F, MAP.PointerInput.MouseX, 2);
-  BlockRead(F, MAP.PointerInput.MouseY, 2);
-  BlockRead(F, MAP.PointerInput.PreviousMouseX, 2);
-  BlockRead(F, MAP.PointerInput.PreviousMouseY, 2);
-  BlockRead(F, MAP.PointerInput.ShiftBits, 1);
+  BlockRead(StateFile, MAP.PointerInput.MouseX, 2);
+  BlockRead(StateFile, MAP.PointerInput.MouseY, 2);
+  BlockRead(StateFile, MAP.PointerInput.PreviousMouseX, 2);
+  BlockRead(StateFile, MAP.PointerInput.PreviousMouseY, 2);
+  BlockRead(StateFile, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;""",
             "native 3:3e46: five System.BlockRead calls into existing PointerInputStorage bytes0/2/4/6 count2 and8 count1; scoped I- restoreI+; file extent111 plus one loader-zero byte completes112-byte body; preserve inventory111",

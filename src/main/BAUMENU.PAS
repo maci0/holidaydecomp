@@ -115,8 +115,8 @@ procedure ClearMouseHistoryHold;
 procedure UpdateHoveredMapTile;
 procedure ReadCursorMapCell(var OutputPoint);
 procedure ReadCursorMapCellAbovePointer(var OutputPoint);
-procedure WriteCursorState(var F: file);
-procedure ReadCursorState(var F: file);
+procedure WriteCursorState(var StateFile: file);
+procedure ReadCursorState(var StateFile: file);
 
 
 type
@@ -1538,26 +1538,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033dd6 }
-procedure WriteCursorState(var F: file);
+procedure WriteCursorState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(F, MAP.PointerInput.MouseX, 2);
-  BlockWrite(F, MAP.PointerInput.MouseY, 2);
-  BlockWrite(F, MAP.PointerInput.PreviousMouseX, 2);
-  BlockWrite(F, MAP.PointerInput.PreviousMouseY, 2);
-  BlockWrite(F, MAP.PointerInput.ShiftBits, 1);
+  BlockWrite(StateFile, MAP.PointerInput.MouseX, 2);
+  BlockWrite(StateFile, MAP.PointerInput.MouseY, 2);
+  BlockWrite(StateFile, MAP.PointerInput.PreviousMouseX, 2);
+  BlockWrite(StateFile, MAP.PointerInput.PreviousMouseY, 2);
+  BlockWrite(StateFile, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00033e46 }
-procedure ReadCursorState(var F: file);
+procedure ReadCursorState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(F, MAP.PointerInput.MouseX, 2);
-  BlockRead(F, MAP.PointerInput.MouseY, 2);
-  BlockRead(F, MAP.PointerInput.PreviousMouseX, 2);
-  BlockRead(F, MAP.PointerInput.PreviousMouseY, 2);
-  BlockRead(F, MAP.PointerInput.ShiftBits, 1);
+  BlockRead(StateFile, MAP.PointerInput.MouseX, 2);
+  BlockRead(StateFile, MAP.PointerInput.MouseY, 2);
+  BlockRead(StateFile, MAP.PointerInput.PreviousMouseX, 2);
+  BlockRead(StateFile, MAP.PointerInput.PreviousMouseY, 2);
+  BlockRead(StateFile, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;
 end.
