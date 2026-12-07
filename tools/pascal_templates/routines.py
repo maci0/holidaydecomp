@@ -31407,7 +31407,7 @@ type
   PBuildFootprintTable = ^TBuildFootprintTable;
 var
   SeedRegionId: Word;
-  Kind: Byte;
+  BuildingKind: Byte;
   Attempts: Word;
   Found: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
@@ -31419,15 +31419,15 @@ var
   ScanX, ScanY: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for ScanX := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
-    for ScanY := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
+  for ScanX := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 do
+    for ScanY := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 do
       if not IsValidMapPoint(ScanX, ScanY) then
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
         IsBuildFootprintTerrainClear := False
       else if TerrainBaseKindMap^[ScanX, ScanY] >= 10 then
         IsBuildFootprintTerrainClear := False
-      else if (Kind >= 88) and (Kind <= 107) then
+      else if (BuildingKind >= 88) and (BuildingKind <= 107) then
       begin
         if GetMaxCellHeight(ScanX, ScanY) <> 1 then
           IsBuildFootprintTerrainClear := False
@@ -31449,10 +31449,10 @@ begin
   HasNearbyActorTag01Tile := False;
   Found := False;
   ScanX := X - 1 - 1;
-  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 + 2 >= ScanX) and not Found do
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + X - 1 + 2 >= ScanX) and not Found do
   begin
     ScanY := Y - 1 - 1;
-    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 + 2 >= ScanY) and not Found do
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + Y - 1 + 2 >= ScanY) and not Found do
     begin
       if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
@@ -31475,7 +31475,7 @@ begin
       if GetCoarseMapValue(X, Y) < 180 then
         MeetsActorBuildSiteRules := False;
   end;
-  case SmallInt(PConstructionRules(BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
     11, 9:
       begin
         if HasNearbyActorTag01Tile then
@@ -31494,8 +31494,8 @@ begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
       else if HasActorRoadCoverage(Actor, X, Y,
-        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width),
-        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height)) then
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width),
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height)) then
       begin
         if MeetsActorBuildSiteRules then
           IsValidActorBuildSite := True;
@@ -31505,7 +31505,7 @@ begin
 end;
 
 begin
-  Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
+  BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
   Found := False;
   SeedX := Coord.X;
@@ -31515,9 +31515,9 @@ begin
     while not Found and (Attempts <= 50) do
     begin
       CandidateX := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
-        TileRenderDefinitionsPtr)^[Kind].Width + 1);
+        TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
       CandidateY := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
-        TileRenderDefinitionsPtr)^[Kind].Height + 1);
+        TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         Found := True;
