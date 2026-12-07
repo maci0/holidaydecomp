@@ -26,7 +26,7 @@ type
   end;
   PRegionChildReference = ^TRegionChildReference;
   TRegionChildReference = packed record
-    Data: Pointer;
+    Child: Pointer;
     Next: PRegionChildReference;
   end;
 const
@@ -911,7 +911,7 @@ begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Data := Item;
+    Child := Item;
     Next := Head;
   end;
   Head := Node;
@@ -925,7 +925,7 @@ begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Data := Item;
+    Child := Item;
     Next := Head;
   end;
   Head := Node;
@@ -1107,7 +1107,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Data = Key then
+    if Head^.Child = Key then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1118,7 +1118,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Data = Key then
+        if Node^.Child = Key then
           Found := True
         else
         begin
@@ -1147,7 +1147,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Data = Key then
+    if Head^.Child = Key then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1158,7 +1158,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Data = Key then
+        if Node^.Child = Key then
           Found := True
         else
         begin

@@ -726,7 +726,7 @@ begin
       CategoryLink:=Second;
       while CategoryLink<>nil do
       begin
-        with PAccountingCategoryNode(CategoryLink^.Data)^ do
+        with PAccountingCategoryNode(CategoryLink^.Child)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
                 WeightedScoreSums.Bands[ValueBand]:=WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(

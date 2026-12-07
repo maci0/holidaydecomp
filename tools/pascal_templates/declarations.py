@@ -1421,7 +1421,7 @@ type
   end;
   PRegionChildReference = ^TRegionChildReference;
   TRegionChildReference = packed record
-    Data: Pointer;
+    Child: Pointer;
     Next: PRegionChildReference;
   end;
 const

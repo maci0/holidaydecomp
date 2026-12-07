@@ -1311,7 +1311,7 @@ begin
       CategoryLink:=Second;
       while CategoryLink<>nil do
       begin
-        with PAccountingCategoryNode(CategoryLink^.Data)^ do
+        with PAccountingCategoryNode(CategoryLink^.Child)^ do
           case DataVal.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
                 WeightedScoreSums.Bands[ValueBand]:=WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
@@ -18343,7 +18343,7 @@ begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Data := Item;
+    Child := Item;
     Next := Head;
   end;
   Head := Node;
@@ -18359,7 +18359,7 @@ begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Data := Item;
+    Child := Item;
     Next := Head;
   end;
   Head := Node;
@@ -18553,7 +18553,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Data = Key then
+    if Head^.Child = Key then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -18564,7 +18564,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Data = Key then
+        if Node^.Child = Key then
           Found := True
         else
         begin
@@ -18595,7 +18595,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Data = Key then
+    if Head^.Child = Key then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -18606,7 +18606,7 @@ begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
       begin
-        if Node^.Data = Key then
+        if Node^.Child = Key then
           Found := True
         else
         begin
