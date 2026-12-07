@@ -73,7 +73,7 @@ const
   BuildingKindsSize = 1 div Ord(SizeOf(TBuildingKinds) = 2540);
 var
   I, J, N: Integer;
-  Value: LongInt;
+  ConstructionCost: LongInt;
   Invalid: Boolean;
   K: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
@@ -328,7 +328,7 @@ begin
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
       PreviewKind := SelectedKind;
-      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
+      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, ConstructionCost) = 0 then
         Invalid := False
       else
         Invalid := True;
