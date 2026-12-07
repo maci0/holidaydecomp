@@ -72,6 +72,9 @@ type
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
   TInfoBoxCategoryTable = array[0..10] of string[25];
+  TInfoBoxRowMaskTable = array[0..14, 0..16] of Byte;
+  TInfoBoxGroupButtonMaskTable = array[0..7, 0..8] of Byte;
+  TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
   TInfoBoxBuildingView = packed record
     Kind, Age, UnresolvedByte2: Byte;
     X, Y: Word;
@@ -205,10 +208,10 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ,
 const
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
   InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
-  InfoBoxGroupButtonMaskBytes = 72;
-  InfoBoxModeGroupMaskBytes = 120;
+  InfoBoxGroupButtonMaskBytes = SizeOf(TInfoBoxGroupButtonMaskTable);
+  InfoBoxModeGroupMaskBytes = SizeOf(TInfoBoxModeGroupMaskTable);
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);
-  InfoBoxRowVisibilityBytes = 255;
+  InfoBoxRowVisibilityBytes = SizeOf(TInfoBoxRowMaskTable);
   InfoBoxTextRowBytes = SizeOf(TInfoBoxTextRowLayouts);
   InfoBoxDimensionBytes = 2;
   InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);
@@ -388,7 +391,7 @@ end;
 { ADDRESS: MAIN 0x00070d3a }
 procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoBoxLayoutFlags = array[0..7, 0..8] of Byte;
+  TInfoBoxLayoutFlags = TInfoBoxGroupButtonMaskTable;
   PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
 var
   Entry: ShortInt;
@@ -413,13 +416,13 @@ procedure LoadInfoBoxData(var Info: TInfoBoxState);
 type
   TInfoBoxDataDirectory = string[145];
   PInfoBoxDataDirectory = ^TInfoBoxDataDirectory;
-  TInfoBoxRowMasks = array[0..14, 0..16] of Byte;
+  TInfoBoxRowMasks = TInfoBoxRowMaskTable;
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
   PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
-  TInfoBoxLayoutFlags = array[0..7, 0..8] of Byte;
+  TInfoBoxLayoutFlags = TInfoBoxGroupButtonMaskTable;
   PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
-  TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;
+  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
   PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
   TInfoBoxCategoryNames = TInfoBoxCategoryTable;
   PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
@@ -744,9 +747,9 @@ end;
 { ADDRESS: MAIN 0x00071a75 }
 procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 type
-  TModeTextRowMasks = array[0..14, 0..16] of Byte;
+  TModeTextRowMasks = TInfoBoxRowMaskTable;
   PModeTextRowMasks = ^TModeTextRowMasks;
-  TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;
+  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
   PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;

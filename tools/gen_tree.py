@@ -5491,10 +5491,10 @@ type
 const
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
   InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
-  InfoBoxGroupButtonMaskBytes = 72;
-  InfoBoxModeGroupMaskBytes = 120;
+  InfoBoxGroupButtonMaskBytes = SizeOf(TInfoBoxGroupButtonMaskTable);
+  InfoBoxModeGroupMaskBytes = SizeOf(TInfoBoxModeGroupMaskTable);
   InfoBoxCategoryNameBytes = SizeOf(TInfoBoxCategoryTable);
-  InfoBoxRowVisibilityBytes = 255;
+  InfoBoxRowVisibilityBytes = SizeOf(TInfoBoxRowMaskTable);
   InfoBoxTextRowBytes = SizeOf(TInfoBoxTextRowLayouts);
   InfoBoxDimensionBytes = 2;
   InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);

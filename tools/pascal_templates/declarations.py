@@ -1898,6 +1898,9 @@ const
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
   TInfoBoxCategoryTable = array[0..10] of string[25];
+  TInfoBoxRowMaskTable = array[0..14, 0..16] of Byte;
+  TInfoBoxGroupButtonMaskTable = array[0..7, 0..8] of Byte;
+  TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
   TInfoBoxBuildingView = packed record
     Kind, Age, UnresolvedByte2: Byte;
     X, Y: Word;
