@@ -1147,7 +1147,7 @@ end;
 function TryPlaceOwnedTileLine(Owner,StartX,StartY,EndX,EndY:Byte;
   var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 var
-  X,Y:Byte;
+  TileX,TileY:Byte;
   Changed:Boolean;
   StartDirection,EndDirection:Integer;
 begin
@@ -1160,41 +1160,41 @@ begin
   begin
     if CanExtendConstructionDragLine(StartX,StartY) then
     begin
-      X:=StartX;
-      Y:=StartY;
+      TileX:=StartX;
+      TileY:=StartY;
       if Abs(EndX-StartX)>Abs(EndY-StartY) then
       begin
         LastY:=StartY;
         if StartX<EndX then
         begin
-          while CanExtendConstructionDragLine(X,Y) and (X<=EndX) do
+          while CanExtendConstructionDragLine(TileX,TileY) and (TileX<=EndX) do
           begin
-            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+              ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
             begin
-              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              PlaceConstructionGroundTile(X,Y);
-              TileOwnerIdMap^[X,Y]:=Owner;
+              if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+              PlaceConstructionGroundTile(TileX,TileY);
+              TileOwnerIdMap^[TileX,TileY]:=Owner;
               Changed:=True;
             end;
-            LastX:=X;
-            Inc(X);
+            LastX:=TileX;
+            Inc(TileX);
           end;
         end
         else
         begin
-          while CanExtendConstructionDragLine(X,Y) and (X>=EndX) do
+          while CanExtendConstructionDragLine(TileX,TileY) and (TileX>=EndX) do
           begin
-            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+              ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
             begin
-              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              PlaceConstructionGroundTile(X,Y);
-              TileOwnerIdMap^[X,Y]:=Owner;
+              if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+              PlaceConstructionGroundTile(TileX,TileY);
+              TileOwnerIdMap^[TileX,TileY]:=Owner;
               Changed:=True;
             end;
-            LastX:=X;
-            Dec(X);
+            LastX:=TileX;
+            Dec(TileX);
           end;
         end;
       end
@@ -1203,34 +1203,34 @@ begin
         LastX:=StartX;
         if StartY<EndY then
         begin
-          while CanExtendConstructionDragLine(X,Y) and (Y<=EndY) do
+          while CanExtendConstructionDragLine(TileX,TileY) and (TileY<=EndY) do
           begin
-            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+              ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
             begin
-              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              PlaceConstructionGroundTile(X,Y);
-              TileOwnerIdMap^[X,Y]:=Owner;
+              if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+              PlaceConstructionGroundTile(TileX,TileY);
+              TileOwnerIdMap^[TileX,TileY]:=Owner;
               Changed:=True;
             end;
-            LastY:=Y;
-            Inc(Y);
+            LastY:=TileY;
+            Inc(TileY);
           end;
         end
         else
         begin
-          while CanExtendConstructionDragLine(X,Y) and (Y>=EndY) do
+          while CanExtendConstructionDragLine(TileX,TileY) and (TileY>=EndY) do
           begin
-            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+              ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
             begin
-              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              PlaceConstructionGroundTile(X,Y);
-              TileOwnerIdMap^[X,Y]:=Owner;
+              if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+              PlaceConstructionGroundTile(TileX,TileY);
+              TileOwnerIdMap^[TileX,TileY]:=Owner;
               Changed:=True;
             end;
-            LastY:=Y;
-            Dec(Y);
+            LastY:=TileY;
+            Dec(TileY);
           end;
         end;
       end;
@@ -1238,36 +1238,36 @@ begin
   end
   else
   begin
-    X:=StartX;
-    Y:=StartY;
+    TileX:=StartX;
+    TileY:=StartY;
     if Abs(EndX-StartX)>Abs(EndY-StartY) then
     begin
       if StartX<EndX then
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (X<=EndX) do Inc(X);
-        Dec(X);
+        while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileX<=EndX) do Inc(TileX);
+        Dec(TileX);
       end
       else
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (X>=EndX) do Dec(X);
-        Inc(X);
+        while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileX>=EndX) do Dec(TileX);
+        Inc(TileX);
       end;
     end
     else
     begin
       if StartY<EndY then
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EndY) do Inc(Y);
-        Dec(Y);
+        while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileY<=EndY) do Inc(TileY);
+        Dec(TileY);
       end
       else
       begin
-        while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EndY) do Dec(Y);
-        Inc(Y);
+        while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileY>=EndY) do Dec(TileY);
+        Inc(TileY);
       end;
     end;
     StartDirection:=ReadBoundedTerrainSlopeKind(StartX,StartY);
-    EndDirection:=ReadBoundedTerrainSlopeKind(X,Y);
+    EndDirection:=ReadBoundedTerrainSlopeKind(TileX,TileY);
     Changed:=False;
     if ((StartDirection=0) and (EndDirection=2)) or
       ((StartDirection=2) and (EndDirection=0)) or
@@ -1275,41 +1275,41 @@ begin
       ((StartDirection=3) and (EndDirection=1)) then
       if CanPlaceConstructionCrossingTile(StartX,StartY) then
       begin
-        X:=StartX;
-        Y:=StartY;
+        TileX:=StartX;
+        TileY:=StartY;
         if Abs(EndX-StartX)>Abs(EndY-StartY) then
         begin
           LastY:=StartY;
           if StartX<EndX then
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (X<=EndX) do
+            while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileX<=EndX) do
             begin
-              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+                ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
               begin
-                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(X,Y);
-                TileOwnerIdMap^[X,Y]:=Owner;
+                if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+                RefreshConstructionTileAndNeighbors(TileX,TileY);
+                TileOwnerIdMap^[TileX,TileY]:=Owner;
                 Changed:=True;
               end;
-              LastX:=X;
-              Inc(X);
+              LastX:=TileX;
+              Inc(TileX);
             end;
           end
           else
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (X>=EndX) do
+            while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileX>=EndX) do
             begin
-              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+                ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
               begin
-                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(X,Y);
-                TileOwnerIdMap^[X,Y]:=Owner;
+                if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+                RefreshConstructionTileAndNeighbors(TileX,TileY);
+                TileOwnerIdMap^[TileX,TileY]:=Owner;
                 Changed:=True;
               end;
-              LastX:=X;
-              Dec(X);
+              LastX:=TileX;
+              Dec(TileX);
             end;
           end;
         end
@@ -1318,34 +1318,34 @@ begin
           LastX:=StartX;
           if StartY<EndY then
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EndY) do
+            while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileY<=EndY) do
             begin
-              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+                ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
               begin
-                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(X,Y);
-                TileOwnerIdMap^[X,Y]:=Owner;
+                if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+                RefreshConstructionTileAndNeighbors(TileX,TileY);
+                TileOwnerIdMap^[TileX,TileY]:=Owner;
                 Changed:=True;
               end;
-              LastY:=Y;
-              Inc(Y);
+              LastY:=TileY;
+              Inc(TileY);
             end;
           end
           else
           begin
-            while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EndY) do
+            while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileY>=EndY) do
             begin
-              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
-                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(TileX,TileY)<10) or (ReadBoundedTerrainBaseKind(TileX,TileY)>58)) and
+                ((ReadBoundedTileOwnerId(TileX,TileY)=0) or (Owner=ReadBoundedTileOwnerId(TileX,TileY))) then
               begin
-                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(X,Y);
-                TileOwnerIdMap^[X,Y]:=Owner;
+                if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
+                RefreshConstructionTileAndNeighbors(TileX,TileY);
+                TileOwnerIdMap^[TileX,TileY]:=Owner;
                 Changed:=True;
               end;
-              LastY:=Y;
-              Dec(Y);
+              LastY:=TileY;
+              Dec(TileY);
             end;
           end;
         end;
