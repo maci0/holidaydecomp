@@ -352,12 +352,12 @@ begin
 end;
 
 procedure RefreshModeButtonBar;
-var I: ShortInt;
+var ButtonIndex: ShortInt;
 begin
-  for I := 0 to 22 do
-    if MAP.ModeButtonStates[I] <> 0 then
-      DARSTELL.DrawActiveModeButton(I)
-    else DARSTELL.DrawInactiveModeButtons(I);
+  for ButtonIndex := 0 to 22 do
+    if MAP.ModeButtonStates[ButtonIndex] <> 0 then
+      DARSTELL.DrawActiveModeButton(ButtonIndex)
+    else DARSTELL.DrawInactiveModeButtons(ButtonIndex);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;
 
