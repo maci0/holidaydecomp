@@ -1151,15 +1151,13 @@ end;""",
         (
             "function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;",
             r"""function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
-type
-  PLinkedTilePriceNode = SCHLUSS.PPlacementNode;
 var
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
-  PlacementHead: PLinkedTilePriceNode absolute PlacementHeadOffset;
+  PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
-  PlacementCursor: PLinkedTilePriceNode absolute PlacementValueCursorStorage;
+  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
   PropertyTotal: LongInt absolute AccountingTotalLowWord;
 begin
   PropertyTotal := 0;
