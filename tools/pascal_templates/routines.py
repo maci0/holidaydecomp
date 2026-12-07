@@ -3217,9 +3217,9 @@ end;""",
             r"""procedure UpdateRandomType12Tiles;
 type
  TSignedMapPoint=packed record X,Y:Integer;end;
-var Row,Col,I:Integer;P:TSignedMapPoint;
+var Row,Col,SampleIndex:Integer;P:TSignedMapPoint;
 begin
- for I:=1 to 30 do
+ for SampleIndex:=1 to 30 do
  begin
   Row:=Random(250);
   Col:=Random(250);
