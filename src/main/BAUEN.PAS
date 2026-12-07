@@ -1325,24 +1325,24 @@ end;
 { ADDRESS: MAIN 0x00152ade }
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 type
-  PConstructionFirst = ^TConstructionFirst;
-  TConstructionFirst = packed record
+  PFirstRegionChildView = ^TFirstRegionChildView;
+  TFirstRegionChildView = packed record
     Kind: Byte;
     WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
     Condition: Byte;
-    Next: PConstructionFirst;
+    Next: PFirstRegionChildView;
     RequestedQuantity: LongInt;
     ClassZeroCount: Integer;
     Fee: LongInt;
   end;
-  PConstructionSecond = ^TConstructionSecond;
-  TConstructionSecond = packed record
+  PSecondRegionChildView = ^TSecondRegionChildView;
+  TSecondRegionChildView = packed record
     Kind: Byte;
     WeightedTargetPercent, DistanceLookupValue: Byte;
     Coord: TBuildCoordinate;
     Condition: Byte;
-    Next: PConstructionSecond;
+    Next: PSecondRegionChildView;
     AllocatedQuantity, RequestedQuantity: LongInt;
     ValueBand, AllocatedPercent: Byte;
     BuildingPrice: LongInt;
@@ -1351,15 +1351,15 @@ type
   PConstructionCosts = ^TConstructionCosts;
   TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
-  PPConstructionFirst = ^PConstructionFirst;
-  PPConstructionSecond = ^PConstructionSecond;
+  PPFirstRegionChildView = ^PFirstRegionChildView;
+  PPSecondRegionChildView = ^PSecondRegionChildView;
 var
   BestPercent: Integer;
-  FirstChild: PConstructionFirst;
-  SecondChild: PConstructionSecond;
+  FirstChild: PFirstRegionChildView;
+  SecondChild: PSecondRegionChildView;
 begin
   BestPercent := 100;
-  FirstChild := PPConstructionFirst(@MAP.FirstRegionChildHeadOffset)^;
+  FirstChild := PPFirstRegionChildView(@MAP.FirstRegionChildHeadOffset)^;
   while FirstChild <> nil do
   begin
     with FirstChild^ do
@@ -1372,7 +1372,7 @@ begin
           end;
     FirstChild := FirstChild^.Next;
   end;
-  SecondChild := PPConstructionSecond(@MAP.SecondRegionChildHeadOffset)^;
+  SecondChild := PPSecondRegionChildView(@MAP.SecondRegionChildHeadOffset)^;
   while SecondChild <> nil do
   begin
     with SecondChild^ do
