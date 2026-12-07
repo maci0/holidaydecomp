@@ -2126,7 +2126,7 @@ end;
 { ADDRESS: MAIN 0x000155ee }
 procedure LoadAccountingTablesFromFile;
 var
-  F: Text;
+  DataFile: Text;
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
@@ -2134,29 +2134,29 @@ var
   FilePath: String[144] absolute GameDataPathHead;
 {$I-}
 begin
-  Assign(F, FilePath + 'abrechne.dat');
-  Reset(F);
+  Assign(DataFile, FilePath + 'abrechne.dat');
+  Reset(DataFile);
   for BoundIndex := 0 to 37 do
   begin
-    ReadLn(F);
-    Read(F, Bounds.Lower^[BoundIndex]);
-    Read(F, Bounds.Upper^[BoundIndex]);
-    Read(F, Bounds.PercentLower^[BoundIndex]);
-    ReadLn(F, Bounds.PercentUpper^[BoundIndex]);
+    ReadLn(DataFile);
+    Read(DataFile, Bounds.Lower^[BoundIndex]);
+    Read(DataFile, Bounds.Upper^[BoundIndex]);
+    Read(DataFile, Bounds.PercentLower^[BoundIndex]);
+    ReadLn(DataFile, Bounds.PercentUpper^[BoundIndex]);
   end;
-  ReadLn(F);
-  ReadLn(F, Arithmetic.BaseLower);
-  ReadLn(F);
-  ReadLn(F, Arithmetic.BaseUpper);
+  ReadLn(DataFile);
+  ReadLn(DataFile, Arithmetic.BaseLower);
+  ReadLn(DataFile);
+  ReadLn(DataFile, Arithmetic.BaseUpper);
   Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
-  ReadLn(F);
+  ReadLn(DataFile);
   for CategoryIndex := 0 to 9 do
-    Read(F, Arithmetic.CategoryLowerTargets[CategoryIndex]);
-  ReadLn(F);
-  ReadLn(F);
+    Read(DataFile, Arithmetic.CategoryLowerTargets[CategoryIndex]);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for CategoryIndex := 0 to 9 do
-    Read(F, Arithmetic.CategoryUpperTargets[CategoryIndex]);
-  Close(F);
+    Read(DataFile, Arithmetic.CategoryUpperTargets[CategoryIndex]);
+  Close(DataFile);
 end;
 {$I+}
 
