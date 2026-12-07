@@ -88,6 +88,10 @@ type
   PPConstructionCategoryCosts = ^PConstructionCategoryCosts;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
+  TConstructionTileSets = packed record
+    Pad: array[0..77] of Byte;
+    Occupied, Special: UIBASE.TByteSet;
+  end;
   TActorBuildFixedState = packed record
     Pad0: array[0..1] of Byte;
     case Boolean of
@@ -312,11 +316,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0015064b }
 function ClassifyBuildRouteTile(Y, X: Word): Byte;
-type
-  TConstructionTileSets = packed record
-    Pad: array[0..77] of Byte;
-    Occupied, Special: UIBASE.TByteSet;
-  end;
 var
   Code: Byte;
   TileSets: TConstructionTileSets absolute DATEN.PadData1200_018A;
@@ -735,10 +734,6 @@ procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordina
 type
   TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TConstructionTileSets = packed record
-    Pad: array[0..77] of Byte;
-    Occupied: UIBASE.TByteSet;
-  end;
 var
   MaxY, MaxX, TileY, TileX: Integer;
   TileSets: TConstructionTileSets absolute DATEN.PadData1200_018A;

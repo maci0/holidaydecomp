@@ -31325,11 +31325,6 @@ end;""",
         (
             "function ClassifyBuildRouteTile(Y, X: Word): Byte;",
             r"""function ClassifyBuildRouteTile(Y, X: Word): Byte;
-type
-  TConstructionTileSets = packed record
-    Pad: array[0..77] of Byte;
-    Occupied, Special: DataVal.TByteSet;
-  end;
 var
   Code: Byte;
   TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;
@@ -31748,10 +31743,6 @@ end;""",
 type
   TBuildFootprintTable = array[0..255] of GFX.TFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TConstructionTileSets = packed record
-    Pad: array[0..77] of Byte;
-    Occupied: DataVal.TByteSet;
-  end;
 var
   MaxY, MaxX, TileY, TileX: Integer;
   TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;

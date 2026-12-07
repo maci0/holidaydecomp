@@ -5304,6 +5304,8 @@ var
         for dependency in ("WinProcs", "WinTypes"):
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
+    if name == "BAUEN" and "UIBASE" not in sibling_uses:
+        sibling_uses = [*sibling_uses, "UIBASE"]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     if name == "BAUEN":
         impl_uses += r"""
@@ -5328,6 +5330,10 @@ type
   PPConstructionCategoryCosts = ^PConstructionCategoryCosts;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
+  TConstructionTileSets = packed record
+    Pad: array[0..77] of Byte;
+    Occupied, Special: UIBASE.TByteSet;
+  end;
   TActorBuildFixedState = packed record
     Pad0: array[0..1] of Byte;
     case Boolean of
