@@ -8468,28 +8468,28 @@ end;""",
             "candidate: complete 25-byte bounds forwarding wrapper keeps native result slot and retf4; zero-storage packed input preserves the reversed signed arguments to the checked bounds provider",
         ),
         (
-            "function GetMaxCellHeight(Row, Column: SmallInt): Byte;",
-            r"""function GetMaxCellHeight(Row, Column: SmallInt): Byte;
+            "function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;",
+            r"""function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
+  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
     GetMaxCellHeight := 0
   else
-    GetMaxCellHeight := MaxInt32(TerrainHeightMap^[Row, Column],
-      MaxInt32(TerrainHeightMap^[Row - 1, Column],
-        MaxInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
+    GetMaxCellHeight := MaxInt32(TerrainHeightMap^[TileX, TileY],
+      MaxInt32(TerrainHeightMap^[TileX - 1, TileY],
+        MaxInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;""",
             "hand-written: the four-corner grid read (178 bytes, 70 instructions, enter 2, retf 4, result Byte through the bp-1 slot), twin of the other row differing only in branch targets and the call target; probe .scratch/seg6-pair-probe.pas tag seg6pfdb is shape F1 1.00 with 70 of 70 instructions agreeing and the same 178 bytes. Three findings settled the source form. First, the parameters must be SmallInt, not Word: the original guards with signed jle/jge/jl while Word parameters lower to unsigned ja/jb (measured at tag seg6p208b, and the profile's Word was a guess the bytes reject); the slots stay two bytes and retf 4 with them. Second, the guard must be written negated with the zero assignment first: `if (A0 <= 0) or (A0 >= 250) or (A1 <= 0) or (A1 >= 250) then GetMaxCellHeight := 0 else GetMaxCellHeight := <expr>` is what DCC lowers to the original's else-block-after-tests layout with four short jumps, while the positive AND form (tag seg6p208b) comes out then-first with four jg-skip-plus-jmp pairs, 74 instructions and 189 bytes, the layout difference feeding the guard distance. Third, the grid needs no request at all: 0x5500 is MAP.TerrainHeightMap, TerrainHeightMap: PTileByteGrid with TTileByteGrid = array[0..0, 0..250] of Byte, and TerrainHeightMap^[A0, A1] lowers straight to les di,[0x5500] / imul 0xfb / add di,ax / add di,dx, the four corners in source order (A0,A1), (A0-1,A1), (A0,A1-1), (A0-1,A1-1), each byte zero-extended into a LongInt. Stack balance: four longs pushed, then MaxInt32 (MAX) (the existing recovered LongInt maximum of round 569) pops eight bytes per call with the nested result fed forward by push dx/push ax, four plus two pushes against three calls to the byte. Zero new stubs, zero data requests. Callability: init-section call below keeps it linked. Classified partial, not recovered.",
         ),
         (
-            "function GetMinCellHeight(Row, Column: SmallInt): Byte;",
-            r"""function GetMinCellHeight(Row, Column: SmallInt): Byte;
+            "function GetMinCellHeight(TileX, TileY: SmallInt): Byte;",
+            r"""function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
+  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
     GetMinCellHeight := 0
   else
-    GetMinCellHeight := MinInt32(TerrainHeightMap^[Row, Column],
-      MinInt32(TerrainHeightMap^[Row - 1, Column],
-        MinInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
+    GetMinCellHeight := MinInt32(TerrainHeightMap^[TileX, TileY],
+      MinInt32(TerrainHeightMap^[TileX - 1, TileY],
+        MinInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;""",
             "hand-written: the four-corner grid read (178 bytes, 70 instructions, enter 2, retf 4, result Byte through the bp-1 slot), twin of the other row differing only in branch targets and the call target; probe .scratch/seg6-pair-probe.pas tag seg6p208c is shape F1 1.00 with 70 of 70 instructions agreeing and the same 178 bytes. Three findings settled the source form. First, the parameters must be SmallInt, not Word: the original guards with signed jle/jge/jl while Word parameters lower to unsigned ja/jb (measured at tag seg6p208b, and the profile's Word was a guess the bytes reject); the slots stay two bytes and retf 4 with them. Second, the guard must be written negated with the zero assignment first: `if (A0 <= 0) or (A0 >= 250) or (A1 <= 0) or (A1 >= 250) then GetMinCellHeight := 0 else GetMinCellHeight := <expr>` is what DCC lowers to the original's else-block-after-tests layout with four short jumps, while the positive AND form (tag seg6p208b) comes out then-first with four jg-skip-plus-jmp pairs, 74 instructions and 189 bytes, the layout difference feeding the guard distance. Third, the grid needs no request at all: 0x5500 is MAP.TerrainHeightMap, TerrainHeightMap: PTileByteGrid with TTileByteGrid = array[0..0, 0..250] of Byte, and TerrainHeightMap^[A0, A1] lowers straight to les di,[0x5500] / imul 0xfb / add di,ax / add di,dx, the four corners in source order (A0,A1), (A0-1,A1), (A0,A1-1), (A0-1,A1-1), each byte zero-extended into a LongInt. Stack balance: four longs pushed, then MinInt32 (MIN) (the existing recovered LongInt maximum of round 569) pops eight bytes per call with the nested result fed forward by push dx/push ax, four plus two pushes against three calls to the byte. Zero new stubs, zero data requests. Callability: init-section call below keeps it linked. Classified partial, not recovered.",
         ),

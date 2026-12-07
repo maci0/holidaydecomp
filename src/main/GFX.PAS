@@ -234,8 +234,8 @@ procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind,
 function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 function IsValidMapPoint(X, Y: Integer): Boolean;
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
-function GetMaxCellHeight(Row, Column: SmallInt): Byte;
-function GetMinCellHeight(Row, Column: SmallInt): Byte;
+function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
+function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 procedure RestoreInfoImageStrip(Left, Width: Word);
 procedure RestoreStatusImageStrip(Left, Width: Word);
 procedure DrawSignedInfoText(S: String);
@@ -1108,25 +1108,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00061fdb }
-function GetMaxCellHeight(Row, Column: SmallInt): Byte;
+function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
+  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
     GetMaxCellHeight := 0
   else
-    GetMaxCellHeight := MaxInt32(TerrainHeightMap^[Row, Column],
-      MaxInt32(TerrainHeightMap^[Row - 1, Column],
-        MaxInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
+    GetMaxCellHeight := MaxInt32(TerrainHeightMap^[TileX, TileY],
+      MaxInt32(TerrainHeightMap^[TileX - 1, TileY],
+        MaxInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;
 
 { ADDRESS: MAIN 0x0006208d }
-function GetMinCellHeight(Row, Column: SmallInt): Byte;
+function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (Row <= 0) or (Row >= 250) or (Column <= 0) or (Column >= 250) then
+  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
     GetMinCellHeight := 0
   else
-    GetMinCellHeight := MinInt32(TerrainHeightMap^[Row, Column],
-      MinInt32(TerrainHeightMap^[Row - 1, Column],
-        MinInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
+    GetMinCellHeight := MinInt32(TerrainHeightMap^[TileX, TileY],
+      MinInt32(TerrainHeightMap^[TileX - 1, TileY],
+        MinInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;
 
 { ADDRESS: MAIN 0x0006213f }
