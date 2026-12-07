@@ -2901,17 +2901,17 @@ type
  PAdvertisingCaptions=^TAdvertisingCaptions;
  TRenovationCaptions=MAP.TRenovationCaptions;
  PRenovationCaptions=^TRenovationCaptions;
-var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
+var F:Text;EntryIndex,NameCount:Integer;Names:array[0..50]of string[12];Line:string;ActorIndex,Step:Integer;
 begin
  {$I-}
  AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
  Reset(F);
  ReadLn(F);
- for I:=0 to 7 do
-  ReadLn(F,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
+ for EntryIndex:=0 to 7 do
+  ReadLn(F,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
  ReadLn(F);
- for I:=0 to 5 do
-  ReadLn(F,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
+ for EntryIndex:=0 to 5 do
+  ReadLn(F,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
  CloseFile(F);
  AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
  Reset(F);
@@ -2919,22 +2919,22 @@ begin
  DataVal.TileOwnerDisplayNames[0]:=Line;
  ReadLn(F,Line);
  DataVal.TileOwnerDisplayNames[1]:=Line;
- I:=0;
+ EntryIndex:=0;
  repeat
   ReadLn(F,Line);
-  Names[I]:=Line;
-  Inc(I);
+  Names[EntryIndex]:=Line;
+  Inc(EntryIndex);
  until Line='';
- N:=I-1;
+ NameCount:=EntryIndex-1;
  CloseFile(F);
  Step:=DataVal.PlayerNameSelectionStrides[Random(10)];
- I:=Random(N);
- for J:=2 to 8 do
+ EntryIndex:=Random(NameCount);
+ for ActorIndex:=2 to 8 do
  begin
-  DataVal.TileOwnerDisplayNames[J]:=Names[I];
-  I:=(I+Step)mod N;
+  DataVal.TileOwnerDisplayNames[ActorIndex]:=Names[EntryIndex];
+  EntryIndex:=(EntryIndex+Step)mod NameCount;
  end;
- for I:=0 to 7 do DataVal.PlayerNames[I]:=DataVal.TileOwnerDisplayNames[I+1];
+ for EntryIndex:=0 to 7 do DataVal.PlayerNames[EntryIndex]:=DataVal.TileOwnerDisplayNames[EntryIndex+1];
  {$I+}
 end;""",
             "historical shape analysis: 202 instructions, 29 call(s)",
