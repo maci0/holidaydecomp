@@ -32908,7 +32908,8 @@ var
     Stopped := 0;
     while (i <= RaisedCells^) and (Stopped = 0) do
     begin
-      if (PByteTilePoints(RaisedCells)^[i].CellX = CellX) and (PByteTilePoints(RaisedCells)^[i].CellY = CellY) then
+      if (PRaisedCellQueue(RaisedCells)^.Entries[i].CellX = CellX) and
+         (PRaisedCellQueue(RaisedCells)^.Entries[i].CellY = CellY) then
       begin
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;

@@ -2419,8 +2419,6 @@ type
     CellX: Byte;
     CellY: Byte;
   end;
-  TByteTilePoints = array[0..0] of TByteTilePoint;
-  PByteTilePoints = ^TByteTilePoints;
   TBackgroundLoadProgressView = packed record
     Pad: array[0..399] of Byte;
     LoadProgressRequested: Byte;
