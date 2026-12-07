@@ -65,7 +65,7 @@ def add_actor_finance_views(source):
     probe_source = probe_source.replace('implementation\nvar ',
         'implementation\ntype\n' + actor_status + '\n'
         '  PActorStatusTable = ^TActorStatusTable;\n'
-        '  TFinanceTerms = packed record Prefix: array[0..7] of Byte; LoanLimit: LongInt; end;\nvar ', 1)
+        '  TFinanceTerms = packed record Prefix: array[0..11] of Byte; LoanLimit: LongInt; end;\nvar ', 1)
     probe_source = probe_source.replace('FinanceParametersStorage:array[0..23]of Byte;',
         'FinanceParametersStorage:array[0..23]of Byte;\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1)
     source.write_text(probe_source)
