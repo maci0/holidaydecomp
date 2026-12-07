@@ -13698,37 +13698,37 @@ end;
 type
   PShortString = ^string;
 var
-  I: Integer;
+  NameIndex: Integer;
   F: Text;
   S: string;
   Done: Boolean;
-  First: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
-  Second: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
+  ShortNames: MAP.PBuildingNameRows absolute MAP.BuildingShortNamesPtr;
+  LongNames: MAP.PBuildingNameRows absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(F);
-  I := 0;
+  NameIndex := 0;
   Done := False;
   repeat
     ReadLn(F, S);
     if (S[1] = '*') and (S[2] = '*') and (S[3] = '*') then
       Done := True
-    else if I <= 126 then
+    else if NameIndex <= 126 then
     begin
-      First^[I] := S;
-      Inc(I);
+      ShortNames^[NameIndex] := S;
+      Inc(NameIndex);
     end;
   until Done;
-  I := 0;
+  NameIndex := 0;
   Done := False;
   repeat
     ReadLn(F, S);
-    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (I > 126) then
+    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (NameIndex > 126) then
       Done := True
     else
     begin
-      Second^[I] := S;
-      Inc(I);
+      LongNames^[NameIndex] := S;
+      Inc(NameIndex);
     end;
   until Done;
   Close(F);
@@ -13743,7 +13743,7 @@ end;
 type
   PShortString = ^string;
 var
-  I: Integer;
+  CategoryIndex: Integer;
   F: Text;
   S: string;
   Lines: MAP.PBuildingCategoryNameRows absolute MAP.BuildingCategoryNamesPtr;
@@ -13751,10 +13751,10 @@ begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(F);
   ReadLn(F, S);
-  for I := 0 to 7 do
+  for CategoryIndex := 0 to 7 do
   begin
     ReadLn(F, S);
-    Lines^[I] := S;
+    Lines^[CategoryIndex] := S;
   end;
   Close(F);
 end;
@@ -13794,19 +13794,19 @@ end;
 type
   PShortString = ^string;
 var
-  I: Integer;
+  MessageIndex: Integer;
   F: Text;
   S: string;
   Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
   Reset(F);
-  for I := 1 to 31 do
+  for MessageIndex := 1 to 31 do
     if not Eof(F) then
     begin
       ReadLn(F, S);
       Delete(S, 1, 3);
-      Lines^[I] := S;
+      Lines^[MessageIndex] := S;
     end
     else
       Halt(0);
