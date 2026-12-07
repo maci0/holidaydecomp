@@ -1296,7 +1296,7 @@ end;
 function CreateRegion: Word;
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
-  I: Word;
+  BandIndex: Word;
   Node: PRegionState;
 begin
   Inc(MAP.HighestRegionId);
@@ -1321,10 +1321,10 @@ begin
     TileCountBalancePercent := 50;
     CompositePercent := 50;
     WeightedMeanPercent := 50;
-    for I := 0 to 9 do
+    for BandIndex := 0 to 9 do
     begin
-      BandCompositePercents[I] := 50;
-      BandScoreInputs[I] := 50;
+      BandCompositePercents[BandIndex] := 50;
+      BandScoreInputs[BandIndex] := 50;
     end;
   end;
   CreateRegion := MAP.HighestRegionId;
@@ -1366,7 +1366,7 @@ procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   Node, Prev, Next, Held: PRegionState;
-  I, J: Word;
+  HalfX, MapY: Word;
 begin
   if MAP.HighestRegionId = RegionId then
   begin
@@ -1395,10 +1395,10 @@ begin
       FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;
-    for I := 0 to 125 do
-      for J := 0 to 250 do
-        if MAP.TileRegionIdHalfMap^[I, J] = MAP.HighestRegionId then
-          MAP.TileRegionIdHalfMap^[I, J] := RegionId;
+    for HalfX := 0 to 125 do
+      for MapY := 0 to 250 do
+        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = MAP.HighestRegionId then
+          MAP.TileRegionIdHalfMap^[HalfX, MapY] := RegionId;
   end;
   Dec(MAP.HighestRegionId);
 end;
@@ -1407,18 +1407,18 @@ end;
 procedure InitializeRegionList;
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
-  I, J: Integer;
+  RegionIndex, BandIndex: Integer;
   Node: PRegionState;
 begin
   Head := nil;
-  for I := 1 to MAP.HighestRegionId do
+  for RegionIndex := 1 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     Node^.Next := Head;
     Head := Node;
     with Head^ do
     begin
-      RegionId := I;
+      RegionId := RegionIndex;
       ClassNineOrTenTileCount := 0;
       RequestedTotal := 0;
       AllowedTotal := 0;
@@ -1434,10 +1434,10 @@ begin
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
-      for J := 0 to 9 do
+      for BandIndex := 0 to 9 do
       begin
-        BandCompositePercents[J] := 50;
-        BandScoreInputs[J] := 50;
+        BandCompositePercents[BandIndex] := 50;
+        BandScoreInputs[BandIndex] := 50;
       end;
     end;
   end;
