@@ -4897,7 +4897,15 @@ def class_block(
             published_open = False
         elif cls == "THauptschirm":
             decls.extend(("  private",
-                          "    UnrecoveredBeforeMainButtons: array[0..34] of Byte;",
+                          "    HorizontalThumbGrabOffset, VerticalThumbGrabOffset: Integer;",
+                          "    VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;",
+                          "    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;",
+                          "    PreviousThumbOffset: LongInt;",
+                          "    HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte;",
+                          "    UpArrowPressed, DownArrowPressed: Byte;",
+                          "    MapPanAnchor: TMapPanAnchor;",
+                          "    AccountingTicks, CalendarTicks: Word;",
+                          "    TitleDoubleClick: Byte;",
                           "    MainMinimizeButton: TMainMinimizeButton;",
                           "    MainCloseButton: TMainCloseButton;",
                           "    UnrecoveredAfterMainButtons: array[0..284] of Byte;"))
