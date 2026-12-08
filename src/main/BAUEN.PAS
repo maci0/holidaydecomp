@@ -1447,7 +1447,7 @@ begin
           begin
             if Random(100) < 20 then
             begin
-              NormalizeMapPoint(MAP.PLongIntValue(@DemolitionTarget.Coordinate.X)^, BuildingOrigin);
+              NormalizeMapPoint(LongInt(DemolitionTarget.PackedCoordinate), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> 255 then
               begin
