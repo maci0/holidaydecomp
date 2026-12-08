@@ -3037,26 +3037,7 @@ var
 {$ENDIF}
   ProgramAndAccountingStorage: array[0..107] of Byte;
   AccountingSaveBlockHead: LongInt;
-  Pad0C54: array[0..27] of Byte;
-  OwnerLedgerRow1Actor1: LongInt;
-  Pad0C74: array[0..27] of Byte;
-  OwnerLedgerRow2Actor1: LongInt;
-  Pad0C94: array[0..27] of Byte;
-  OwnerLedgerRow3Actor1: LongInt;
-  Pad0CB4: array[0..27] of Byte;
-  OwnerLedgerRow4Actor1: LongInt;
-  Pad0CD4: array[0..27] of Byte;
-  OwnerLedgerRow5Actor1: LongInt;
-  Pad0CF4: array[0..27] of Byte;
-  OwnerLedgerRow6Actor1: LongInt;
-  Pad0D14: array[0..27] of Byte;
-  OwnerLedgerRow7Actor1: LongInt;
-  Pad0D34: array[0..27] of Byte;
-  OwnerLedgerRow8Actor1: LongInt;
-  Pad0D54: array[0..27] of Byte;
-  OwnerLedgerRow9Actor1: LongInt;
-  Pad0D74: array[0..27] of Byte;
-  OwnerLedgerRow10Actor1: LongInt;
+  AccountingLedgerContinuation: array[0..79] of LongInt;
   AccountingSaveTailAndBoundStorage: array[0..75] of Byte;
   RegionAccountingCursorOffset: Word;
   RegionAccountingCursorSelector: Word;
