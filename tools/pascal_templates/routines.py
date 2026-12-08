@@ -4372,36 +4372,35 @@ end;""",
 var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
-  Events: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 begin
  Inc(MAP.EventClockStorage);
  for Index := 0 to MAP.TimedEventCount - 1 do
-  if Events^[Index].ElapsedTicks = 0 then
+  if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
   begin
-   if (Events^[Index].FirstStartTick <= MAP.EventClockStorage) and
-      (Events^[Index].LastStartTick >= MAP.EventClockStorage)then
-    if DUMMY.RandomRollBelowThreshold(Events^[Index].StartThreshold) = True then
+   if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
+      (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage)then
+    if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
     begin
-     Events^[Index].StartThreshold := 0;
+     MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
      Position.Value := MAP.PackedViewportOrigin;
-     case Events^[Index].Kind of
+     case MAP.TimedEventTablePtr^[Index].Kind of
       0:begin
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , False);
-       AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   Events^[Index].Data);
+       AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+   MAP.TimedEventTablePtr^[Index].Data);
       end;
       1:begin
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , False);
-       Events^[Index].ElapsedTicks := 1;
+       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
       end;
       2:if DataVal.GameFeatureFlags[5] <> 0 then
        begin
-        Events^[Index].ElapsedTicks := 1;
-        case Events^[Index].StartMessage.Lo of
+        MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
+        case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
          43:begin
           DataVal.TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
@@ -4418,55 +4417,55 @@ begin
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
-        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+        MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , False);
        end;
       3:begin
-       Position := Events^[Index].Position;
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+       Position := MAP.TimedEventTablePtr^[Index].Position;
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , False);
-       Events^[Index].ElapsedTicks := 1;
+       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
       end;
       4:begin
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , False);
       end;
       5:begin
-       Position := Events^[Index].Position;
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].FirstNameIndex , 0 , Events^[Index].Data ,
+       Position := MAP.TimedEventTablePtr^[Index].Position;
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
    0 , Position.Value , True);
-       Events^[Index].ElapsedTicks := 1;
+       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
       end;
       6:begin
-       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo , 0 , 0 , 0 ,
    0 , Position.Value , False);
-       SOUND.DispatchBuildingChoiceForActor(Events^[Index].BuildingKind , 0);
+       SOUND.DispatchBuildingChoiceForActor(MAP.TimedEventTablePtr^[Index].BuildingKind , 0);
       end;
      end;
     end;
   end
   else
   begin
-   Inc(Events^[Index].ElapsedTicks);
-   if Events^[Index].ElapsedTicks = Events^[Index].CompletionTick then
-    case Events^[Index].Kind of
+   Inc(MAP.TimedEventTablePtr^[Index].ElapsedTicks);
+   if MAP.TimedEventTablePtr^[Index].ElapsedTicks = MAP.TimedEventTablePtr^[Index].CompletionTick then
+    case MAP.TimedEventTablePtr^[Index].Kind of
      1:begin
-      MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+      MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , MAP.PackedViewportOrigin , False);
-      AUKTION.ScheduleAuction(Events^[Index].EndMessage.Value,
-   Events^[Index].Data);
+      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
+   MAP.TimedEventTablePtr^[Index].Data);
      end;
      2:if(DataVal.TerrainEventFlags.LowTerrainDamageActive <> 0) or
           (DataVal.TerrainEventFlags.RandomTileDamageActive <> 0) or
           (DataVal.TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
       begin
-       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , MAP.PackedViewportOrigin , False);
-       case Events^[Index].StartMessage.Lo of
+       case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
         43:begin
          DataVal.TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
@@ -4487,14 +4486,14 @@ begin
        end;
       end;
      3:begin
-      AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   Events^[Index].Data);
-      Events^[Index].ElapsedTicks := 0;
+      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+   MAP.TimedEventTablePtr^[Index].Data);
+      MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
      end;
      5:begin
-      AUKTION.ScheduleAuction(Events^[Index].StartMessage.Value,
-   Events^[Index].Data);
-      Events^[Index].ElapsedTicks := 0;
+      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+   MAP.TimedEventTablePtr^[Index].Data);
+      MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
      end;
     end;
   end;
