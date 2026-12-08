@@ -20580,7 +20580,7 @@ begin
   if State^.RefreshGateByte <> 0 then
   begin
     DrawMenuRows(MenuMode);
-    TControl(State^.Image).Refresh;
+    Tumenuform(State).bild.Refresh;
   end;
 end;""",
             "native 16:0123: gate byte +29, forward MenuMode to 16:02d9, stock Controls.Refresh at 29:22c6 on field +17c; complete 41-byte probe agrees excluding two far calls and three DS operands; regular build unlinked; test_g10 preserves branch, fields and cleanup",
