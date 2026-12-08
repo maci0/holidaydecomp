@@ -244,16 +244,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
-        self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
-        self.assertNotIn("PMainHeadingImageView(Window)", body)
+        self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure RestoreMainWindowImageStrips(Window: Pointer);")
-        self.assertIn("GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.InfoStripControl.Width);", body)
-        self.assertIn("GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.StatusStripControl.Width);", body)
-        self.assertIn(".Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
+        self.assertIn("GFX.RestoreInfoImageStrip(0, THauptschirm(Window).InfoImage.Width);", body)
+        self.assertIn("GFX.RestoreStatusImageStrip(0, THauptschirm(Window).Statusimage.Width);", body)
+        self.assertIn(".Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
 

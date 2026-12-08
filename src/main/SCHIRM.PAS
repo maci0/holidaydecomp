@@ -993,30 +993,16 @@ end;
 
 { ADDRESS: MAIN 0x00041df3 }
 procedure RestoreMainWindowImageStrips(Window: Pointer);
-type
-  TMainImageStripView = packed record
-    SkippedBeforeHeading: array[0..379] of Byte;
-    Heading: TImage;
-    SkippedBeforeInfoStrip: array[0..19] of Byte;
-    InfoStripControl, StatusStripControl: TControl;
-  end;
-  PMainImageStripView = ^TMainImageStripView;
 begin
-  GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.InfoStripControl.Width);
-  GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.StatusStripControl.Width);
-  PMainImageStripView(Window)^.Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
+  GFX.RestoreInfoImageStrip(0, THauptschirm(Window).InfoImage.Width);
+  GFX.RestoreStatusImageStrip(0, THauptschirm(Window).Statusimage.Width);
+  THauptschirm(Window).Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
 end;
 
 { ADDRESS: MAIN 0x00041e4f }
 procedure DrawMainWindowHeading(Window: Pointer);
-type
-  TMainHeadingImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: Pointer;
-  end;
-  PMainHeadingImageView = ^TMainHeadingImageView;
 begin
-  GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
+  GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,
     MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 end;
 
