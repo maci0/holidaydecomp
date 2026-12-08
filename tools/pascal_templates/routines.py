@@ -21019,21 +21019,21 @@ var
 begin
   FreeMem(TextLines, SizeOf(TMenuTextLines));
   FreeMem(Entries, SizeOf(TMenuEntryTable));
-  PMenuWindowState(Window)^.ScrollUpBitmap.Free;
-  PMenuWindowState(Window)^.ScrollUpPressedBitmap.Free;
-  PMenuWindowState(Window)^.ScrollDownBitmap.Free;
-  PMenuWindowState(Window)^.ScrollDownPressedBitmap.Free;
-  PMenuWindowState(Window)^.DecreaseBitmap.Free;
-  PMenuWindowState(Window)^.DecreasePressedBitmap.Free;
-  PMenuWindowState(Window)^.IncreaseBitmap.Free;
-  PMenuWindowState(Window)^.IncreasePressedBitmap.Free;
-  PMenuWindowState(Window)^.ScrollLeftBitmap.Free;
-  PMenuWindowState(Window)^.ScrollRightBitmap.Free;
-  PMenuWindowState(Window)^.MenuButtonBitmap.Free;
-  PMenuWindowState(Window)^.MenuButtonPressedBitmap.Free;
-  PMenuWindowState(Window)^.CloseBitmap.Free;
-  PMenuWindowState(Window)^.ClosePressedBitmap.Free;
-  PMenuWindowState(Window)^.MenuOffBitmap.Free;
+  Tumenuform(Window).ScrollUpBitmap.Free;
+  Tumenuform(Window).ScrollUpPressedBitmap.Free;
+  Tumenuform(Window).ScrollDownBitmap.Free;
+  Tumenuform(Window).ScrollDownPressedBitmap.Free;
+  Tumenuform(Window).DecreaseBitmap.Free;
+  Tumenuform(Window).DecreasePressedBitmap.Free;
+  Tumenuform(Window).IncreaseBitmap.Free;
+  Tumenuform(Window).IncreasePressedBitmap.Free;
+  Tumenuform(Window).ScrollLeftBitmap.Free;
+  Tumenuform(Window).ScrollRightBitmap.Free;
+  Tumenuform(Window).MenuButtonBitmap.Free;
+  Tumenuform(Window).MenuButtonPressedBitmap.Free;
+  Tumenuform(Window).CloseBitmap.Free;
+  Tumenuform(Window).ClosePressedBitmap.Free;
+  Tumenuform(Window).MenuOffBitmap.Free;
   PMenuWindowState(Window)^.BackgroundBitmap.Free;
 end;""",
             "native 16:1b24: two FreeMem blocks b00/7d4 followed by fifteen TObject.Free component fields180..1b8 and field736, explicit unrolled order, pointer receiver and far ret4; complete279-byte applied-source probe agrees outside four DS operands and eighteen direct far calls; four global words checked relative to G6FBA; native27-byte TObject.Free literally present in probes; generated far binding checked",
