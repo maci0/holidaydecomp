@@ -757,7 +757,7 @@ begin
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
 {$IFDEF ENGLISH}
-        PMenuWindowState(Menu)^.ScrollBar.Value:=0;
+        Tumenuform(Menu).ScrollBar.Value:=0;
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
@@ -767,7 +767,7 @@ begin
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
 {$IFDEF ENGLISH}
-        PMenuWindowState(Menu)^.ScrollBar.Value:=0;
+        Tumenuform(Menu).ScrollBar.Value:=0;
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
@@ -776,14 +776,14 @@ begin
       38: begin
         if Index>0 then Dec(Index);
         DrawMenuModeHeader(Mode);
-        if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
+        if LongInt(Index)>Tumenuform(Menu).ScrollBar.Value then
         begin
 {$IFDEF ENGLISH}
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
+          Tumenuform(Menu).ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
 {$ELSE}
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          Tumenuform(Menu).ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
 {$ENDIF}
-          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
+          Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
@@ -794,11 +794,11 @@ begin
         if Index>=11 then
         begin
 {$IFDEF ENGLISH}
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
+          Tumenuform(Menu).ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
 {$ELSE}
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          Tumenuform(Menu).ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
 {$ENDIF}
-          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
+          Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
