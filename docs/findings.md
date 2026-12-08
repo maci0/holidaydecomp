@@ -25383,3 +25383,16 @@ for English, neither matching the recorded original. The change was reverted;
 both subsequent complete builds matched their recorded original checksums.
 The checksum result establishes a whole-file difference but does not locate or
 explain it. Keep the existing expression until equivalent output is established.
+
+## Construction menu button constructors (2026-12-08)
+
+Replacing all five `PNativeMenu...Button(@State....Button)^.Initialize` calls
+in `InitializeMenu` with direct calls on the recovered `Tumenuform` button
+fields changed both complete packaged builds. Their SHA-256 values were
+`c9ad7fd26704b45f8912559298344f2d25fab644e20a7ba45e46ca1bfde152be` for
+main and `21a29614e3f891b84c72e1951b46cd42c181026ad55653d4c5b2795b8114b216`
+for English, neither matching the recorded original. The combined change was
+reverted, after which both builds matched their recorded original checksums.
+This experiment does not identify which individual substitution caused the
+differences or establish their location; retain the existing constructor views
+until equivalent output is demonstrated.
