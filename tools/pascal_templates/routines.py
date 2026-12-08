@@ -36,7 +36,7 @@ begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
   BlockWrite(StateFile, ScheduledEventPhase, 2);
-  BlockWrite(StateFile, MidiVolumeBits, 4);
+  BlockWrite(StateFile, MidiVolumePercent, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
   BlockWrite(StateFile, NewsVolumePointerView, 4);
   BlockWrite(StateFile, DataVal.ActorProcessingOptions.ActorUpdatesEnabled, 1);
@@ -160,7 +160,7 @@ begin
  {$I-}
  BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[1],1);
  BlockRead(StateFile,DataVal.ScheduledEventPhase,2);
- BlockRead(StateFile,MAP.MidiVolumeBits,4);
+ BlockRead(StateFile,MAP.MidiVolumePercent,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DataVal.GameOptionSaveBytes[0],1);
@@ -3984,7 +3984,7 @@ type
  TSessionBuild=BAUMENU.TBuildMenuHit;
  PSessionBuild=^TSessionBuild;
 begin
- BAUMENU.SetMidiOutputVolume(MAP.MidiVolumeBits);
+ BAUMENU.SetMidiOutputVolume(MAP.MidiVolumePercent);
  SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
  if DataVal.MusicOptionsView.Enabled=0 then
  begin
@@ -5421,8 +5421,8 @@ const
 var
   MidiResultCode: Word;
 begin
-  MAP.MidiVolumeBits := VolumePercent;
-  MAP.ScaledMidiVolume := MAP.MidiVolumeBits * 655 + (MAP.MidiVolumeBits * 655) *
+  MAP.MidiVolumePercent := VolumePercent;
+  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) *
     StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
@@ -17048,7 +17048,7 @@ begin
   Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
-  MidiVolumeSlider.Value := MAP.MidiVolumeBits;
+  MidiVolumeSlider.Value := MAP.MidiVolumePercent;
   SoundEffectsEnabledToggle.Selected := DataVal.GameFeatureFlags[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := 100;
@@ -30728,7 +30728,7 @@ begin
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
-    MAP.MidiVolumeBits := MAP.WaveEffectsVolume;
+    MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;

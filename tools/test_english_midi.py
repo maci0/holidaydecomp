@@ -121,7 +121,7 @@ class EnglishMidiTest(unittest.TestCase):
                              bytes(v for at, v in enumerate(new) if at not in excluded), name)
             byte_count += size
         self.assertEqual((byte_count, edge_count, ordinal_count), (788, 25, 2))
-        for name, expected in (("MidiVolumeBits", 0x6554), ("EndingMusicStateView", 0x7716),
+        for name, expected in (("MidiVolumePercent", 0x6554), ("EndingMusicStateView", 0x7716),
                                ("BackgroundFormPtr", 0x667A), ("MusicOptionBytes", 0x5A),
                                ("MusicDirectoryStorage", 0x501E), ("Data3000", 0x3190)):
             self.assertEqual([(seg, at) for seg, at, symbol in publics if symbol == name], [(35, expected)], name)

@@ -1239,8 +1239,8 @@ const
 var
   MidiResultCode: Word;
 begin
-  MAP.MidiVolumeBits := VolumePercent;
-  MAP.ScaledMidiVolume := MAP.MidiVolumeBits * 655 + (MAP.MidiVolumeBits * 655) *
+  MAP.MidiVolumePercent := VolumePercent;
+  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) *
     StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);

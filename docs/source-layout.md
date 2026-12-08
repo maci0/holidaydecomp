@@ -233,7 +233,7 @@ parameter widths. Unknown actor kinds remain numeric.
 Map data names distinguish terrain layers, viewport coordinates, form pointers,
 audio volumes and building-state tables. ViewportOriginXSigned and
 ViewportOriginYSigned remain signed aliases of the corresponding unsigned
-words. MidiVolumeBits is a 32-bit integer volume value; DragPreviewEndCoordBits
+words. MidiVolumePercent is a 32-bit integer volume value; DragPreviewEndCoordBits
 retains pointer-typed numeric storage rather than implying heap ownership. A fresh
 compiler map confirms all 47 reviewed data names at their existing DS offsets;
 the raw and packaged

@@ -1169,7 +1169,7 @@ begin
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
-    MAP.MidiVolumeBits := MAP.WaveEffectsVolume;
+    MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;

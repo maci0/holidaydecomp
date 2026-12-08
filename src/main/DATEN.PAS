@@ -1428,7 +1428,7 @@ MIDIPLAY.SetMidiOutputVolume
 {$ELSE}
 BAUMENU.SetMidiOutputVolume
 {$ENDIF}
-(MAP.MidiVolumeBits);
+(MAP.MidiVolumePercent);
 
 {$IFDEF ENGLISH}
 WAVEFX.SetWaveOutputVolume

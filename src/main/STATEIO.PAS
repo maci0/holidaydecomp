@@ -50,7 +50,7 @@ begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
   BlockWrite(StateFile, ScheduledEventPhase, 2);
-  BlockWrite(StateFile, MidiVolumeBits, 4);
+  BlockWrite(StateFile, MidiVolumePercent, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
   BlockWrite(StateFile, NewsVolumePointerView, 4);
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
@@ -171,7 +171,7 @@ begin
  {$I-}
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[1],1);
  BlockRead(StateFile,DATEN.ScheduledEventPhase,2);
- BlockRead(StateFile,MAP.MidiVolumeBits,4);
+ BlockRead(StateFile,MAP.MidiVolumePercent,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DATEN.GameOptionSaveBytes[0],1);

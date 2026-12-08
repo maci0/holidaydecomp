@@ -633,7 +633,7 @@ begin
   Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
-  MidiVolumeSlider.Value := MAP.MidiVolumeBits;
+  MidiVolumeSlider.Value := MAP.MidiVolumePercent;
   SoundEffectsEnabledToggle.Selected := DATEN.GameFeatureFlags[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := 100;
