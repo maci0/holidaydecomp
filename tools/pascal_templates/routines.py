@@ -20735,7 +20735,7 @@ begin
   end;
   Last:=Count-1;
   Tumenuform(Menu).ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
-  PMenuControlCalls(@Tumenuform(Menu).ScrollBar)^.Draw(Menu^.Image);
+  PMenuControlCalls(@Tumenuform(Menu).ScrollBar)^.Draw(Pointer(Tumenuform(Menu).bild));
   for Count:=0 to 11 do
   begin
     Index:=Count+Tumenuform(Menu).ScrollBar.Value;
@@ -20743,7 +20743,7 @@ begin
       case Mode of
         0,1:with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
           BitBlt(Tumenuform(Menu).bild.Canvas.Handle,108,Count*16+47,32,16,
             Tumenuform(Menu).MenuOffBitmap.Canvas.Handle,
@@ -20751,34 +20751,34 @@ begin
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
               div 10))*32,0,
             SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(ClassZeroCount)*100 div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
           BitBlt(Tumenuform(Menu).bild.Canvas.Handle,180,Count*16+47,32,16,
             Tumenuform(Menu).MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       else
         with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
           BitBlt(Tumenuform(Menu).bild.Canvas.Handle,108,Count*16+47,32,16,
             Tumenuform(Menu).MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(AllocatedPercent)));
           BitBlt(Tumenuform(Menu).bild.Canvas.Handle,180,Count*16+47,32,16,
             Tumenuform(Menu).MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+          DrawBitmapText(Pointer(Tumenuform(Menu).bild),Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent)*CategoryPrice div 100-
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
@@ -20787,10 +20787,10 @@ begin
   if Selected<=Last then
     case Mode of
       0,1:with Entries^[Selected]^ do
-        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
+        DrawBitmapText(Pointer(Tumenuform(Menu).bild),9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
-        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
+        DrawBitmapText(Pointer(Tumenuform(Menu).bild),9,200,265,67,0,1,
           GFX.FormatScaledHundredths(((CategoryPrice*100) div 30) div
             GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
