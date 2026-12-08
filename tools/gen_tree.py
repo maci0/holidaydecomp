@@ -4679,14 +4679,10 @@ def class_block(
 {$ELSE}
     PadBeforeTerrainSetting1Slider: array[0..103] of Byte;
 {$ENDIF}""",
-                '    TerrainSetting1Slider: TStartControlAnchor;',
-                "    PadAfterTerrainSetting1Slider: array[0..60] of Byte;",
-                '    TerrainSetting2Slider: TStartControlAnchor;',
-                "    PadAfterTerrainSetting2Slider: array[0..60] of Byte;",
-                '    OpponentCountSlider: TStartControlAnchor;',
-                "    PadAfterOpponentCountSlider: array[0..60] of Byte;",
-                '    TerrainIterationsSlider: TStartControlAnchor;',
-                "    PadAfterTerrainIterationsSlider: array[0..60] of Byte;",
+                '    TerrainSetting1Slider: TStartTerrainSetting1Slider;',
+                '    TerrainSetting2Slider: TStartTerrainSetting2Slider;',
+                '    OpponentCountSlider: TStartOpponentCountSlider;',
+                '    TerrainIterationsSlider: TStartTerrainIterationsSlider;',
                 '    StartGameButton: TStartControlDispatchView;',
                 "    PadAfterStartGameButton: array[0..266] of Byte;",
                 '    ScenarioModeButton: TStartControlDispatchView;',
@@ -4749,7 +4745,7 @@ def class_block(
                 "    PadAfterTitleBackdropAnchor: array[0..2] of Byte;",
                 '    GameTitleInput: TStartControlAnchor;',
                 "    PadAfterGameTitleInput: array[0..273] of Byte;",
-                '    EconomyLevelSlider: TStartControlAnchor;',
+                '    EconomyLevelSlider: TStartEconomyLevelSlider;',
             ])
             decls.append("  published")
             decls.extend(
@@ -4856,6 +4852,8 @@ def class_block(
         if cls == "TBaumenue":
             decls.extend(("  public", "    { Called by menu handlers and other units when the build menu must collapse. }", "    procedure CollapseBuildMenu;"))
         tail = _FORM_STATE_TAIL_BYTES.get(cls, 0)
+        if cls == "TStartform":
+            tail = 0  # EconomyLevelSlider now accounts for the remaining storage.
         if cls == "TKompassform":
             decls.extend(("  private",
                           "    Bitmaps: array[0..8] of Graphics.TBitmap;",

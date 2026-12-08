@@ -601,14 +601,10 @@ type
 {$ELSE}
     PadBeforeTerrainSetting1Slider: array[0..103] of Byte;
 {$ENDIF}
-    TerrainSetting1Slider: TStartControlAnchor;
-    PadAfterTerrainSetting1Slider: array[0..60] of Byte;
-    TerrainSetting2Slider: TStartControlAnchor;
-    PadAfterTerrainSetting2Slider: array[0..60] of Byte;
-    OpponentCountSlider: TStartControlAnchor;
-    PadAfterOpponentCountSlider: array[0..60] of Byte;
-    TerrainIterationsSlider: TStartControlAnchor;
-    PadAfterTerrainIterationsSlider: array[0..60] of Byte;
+    TerrainSetting1Slider: TStartTerrainSetting1Slider;
+    TerrainSetting2Slider: TStartTerrainSetting2Slider;
+    OpponentCountSlider: TStartOpponentCountSlider;
+    TerrainIterationsSlider: TStartTerrainIterationsSlider;
     StartGameButton: TStartControlDispatchView;
     PadAfterStartGameButton: array[0..266] of Byte;
     ScenarioModeButton: TStartControlDispatchView;
@@ -671,11 +667,7 @@ type
     PadAfterTitleBackdropAnchor: array[0..2] of Byte;
     GameTitleInput: TStartControlAnchor;
     PadAfterGameTitleInput: array[0..273] of Byte;
-    EconomyLevelSlider: TStartControlAnchor;
-  published
-  private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..60] of Byte;
+    EconomyLevelSlider: TStartEconomyLevelSlider;
   published
     procedure MaperstButtonClick(Sender: TObject);
     procedure SprachButtonClick(Sender: TObject);
