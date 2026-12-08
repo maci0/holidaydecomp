@@ -1322,11 +1322,11 @@ end;
 { ADDRESS: MAIN 0x0008310a }
 procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
 begin
-  TObject(Window^.HighScoreBackgroundBitmap).Free;
-  TObject(Window^.PrimaryBitmap).Free;
-  TObject(Window^.PressedActionButtonBitmap).Free;
-  TObject(Window^.CategoryToggleBitmap).Free;
-  TObject(Window^.SelectedCategoryToggleBitmap).Free;
+  Thighscoreform(Window).HighScoreBackgroundBitmap.Free;
+  Thighscoreform(Window).PrimaryBitmap.Free;
+  Thighscoreform(Window).PressedActionButtonBitmap.Free;
+  Thighscoreform(Window).CategoryToggleBitmap.Free;
+  Thighscoreform(Window).SelectedCategoryToggleBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x000d31ed }

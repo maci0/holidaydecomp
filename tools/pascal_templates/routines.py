@@ -12005,11 +12005,11 @@ end;""",
             "procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);",
             r"""procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
 begin
-  TObject(Window^.HighScoreBackgroundBitmap).Free;
-  TObject(Window^.PrimaryBitmap).Free;
-  TObject(Window^.PressedActionButtonBitmap).Free;
-  TObject(Window^.CategoryToggleBitmap).Free;
-  TObject(Window^.SelectedCategoryToggleBitmap).Free;
+  Thighscoreform(Window).HighScoreBackgroundBitmap.Free;
+  Thighscoreform(Window).PrimaryBitmap.Free;
+  Thighscoreform(Window).PressedActionButtonBitmap.Free;
+  Thighscoreform(Window).CategoryToggleBitmap.Free;
+  Thighscoreform(Window).SelectedCategoryToggleBitmap.Free;
 end;""",
             "hand-written: 8:0x310a, 82 bytes, 29 instructions, retf 4 = one far-pointer parameter; "
             "five far calls to 0x20c4 on the far-pointer fields at +0xc88, +0x180, +0x184, +0x188 "
