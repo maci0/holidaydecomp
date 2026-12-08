@@ -449,14 +449,14 @@ procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Wind
 var
   Src, Dest: Word;
 begin
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Left := Left;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Top := Top;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Width := Width;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Height := Height;
+  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Left := Left;
+  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Top := Top;
+  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Width := Width;
+  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Height := Height;
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
+  Dest := THauptschirm(Window).NSScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, THauptschirm(Window).NSScrollbild.Width,
+    THauptschirm(Window).NSScrollbild.Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00040b0f }
@@ -624,14 +624,14 @@ procedure InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer; Wi
 var
   Src, Dest: Word;
 begin
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Left := Left;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Top := Top;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Width := Width;
-  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Height := Height;
+  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Left := Left;
+  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Top := Top;
+  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Width := Width;
+  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Height := Height;
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
+  Dest := THauptschirm(Window).WOScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, THauptschirm(Window).WOScrollbild.Width,
+    THauptschirm(Window).WOScrollbild.Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00041297 }
