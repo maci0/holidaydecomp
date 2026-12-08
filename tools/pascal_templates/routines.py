@@ -11454,10 +11454,10 @@ var
   Line: string;
   IoStatus: Integer;
 begin
-{$IFDEF ENGLISH}
   {$I-}
   Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
+{$IFDEF ENGLISH}
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
   ReadLn(CaptionFile, Line);
@@ -11490,29 +11490,7 @@ begin
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14] := Line;
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
-  IoStatus := IOResult;
-  Close(CaptionFile);
-  Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
-  Reset(CaptionFile);
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := Line;
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1] := Line;
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2] := Line;
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3] := Line;
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4] := Line;
-  ReadLn(CaptionFile, Line);
-  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5] := Line;
-  IoStatus := IOResult;
-  Close(CaptionFile);
-  {$I+}
 {$ELSE}
-  {$I-}
-  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
-  Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;
   ReadLn(CaptionFile, Line);
@@ -11545,10 +11523,28 @@ begin
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14] := Line;
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15] := Line;
+{$ENDIF}
   IoStatus := IOResult;
   Close(CaptionFile);
-  {$I+}
+{$IFDEF ENGLISH}
+  Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
+  Reset(CaptionFile);
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := Line;
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1] := Line;
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2] := Line;
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3] := Line;
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4] := Line;
+  ReadLn(CaptionFile, Line);
+  PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5] := Line;
+  IoStatus := IOResult;
+  Close(CaptionFile);
 {$ENDIF}
+  {$I+}
 end;""",
             "shape only: 315 instructions, 54 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
