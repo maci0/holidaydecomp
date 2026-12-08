@@ -6852,7 +6852,6 @@ end;""",
             r"""procedure SettleWinningAuctionBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 ViewportPosition: LongInt;
-SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
@@ -6902,17 +6901,17 @@ end;
 SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
 end;
 21: begin
- MONITOR.QueueNewsMessage(41,SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
+ MONITOR.QueueNewsMessage(41,MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
   Auction.Bidder,Auction.Amounts[0],0,
-  SettlementEvents^[MAP.BuildingAuctionEventIndex].PackedPosition,True);
- SOUND.SetBuildingFootprintOwner(SettlementEvents^[MAP.BuildingAuctionEventIndex].PackedPosition,Byte(Auction.Bidder));
- WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
+  MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,True);
+ SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,Byte(Auction.Bidder));
+ WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
 end;
 22: begin
- MONITOR.QueueNewsMessage(42,SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
+ MONITOR.QueueNewsMessage(42,MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
   Auction.Bidder,Auction.Amounts[0],0,
   ViewportPosition,False);
- SOUND.ReplaceActorOwnershipGridValue(Byte(SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
+ SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
   Byte(Auction.Bidder));
 end;
 60: begin
@@ -6948,7 +6947,6 @@ end;""",
             "procedure ResolveAuctionWithComputerBid;",
             r"""procedure ResolveAuctionWithComputerBid;
 var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 Attempt: Integer;
 Offer,Bidder: LongInt;
 begin
@@ -6967,7 +6965,7 @@ if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt3
   end;
  end;
 end else if Auction.Selector = 22 then
- SOUND.ClearActorOwnedMapObjects(Byte(SettlementEvents^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
+ SOUND.ClearActorOwnedMapObjects(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
 end;""",
             "hand-written: native 5:0C82; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near",
         ),
@@ -6976,11 +6974,10 @@ end;""",
             r"""procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-SettlementEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);
-if (Selector = 21) and (SettlementEvents^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then begin
+if (Selector = 21) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then begin
  ResolveAuctionWithComputerBid;
 end else begin
 TAuktionsform(Auction.Form).Timer1.Tag := 0;
