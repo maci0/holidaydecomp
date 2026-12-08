@@ -610,7 +610,6 @@ type
   PControlByte = ^Byte;
 var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
-  MidiVolume: LongInt absolute MAP.MidiVolumeBits;
 begin
   DATEN.SaveAndDisableOtherWindows(10);
   { Preserve the native receiver load before passing the control. }
@@ -634,7 +633,7 @@ begin
   Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
-  MidiVolumeSlider.Value := MidiVolume;
+  MidiVolumeSlider.Value := MAP.MidiVolumeBits;
   SoundEffectsEnabledToggle.Selected := DATEN.GameFeatureFlags[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := 100;

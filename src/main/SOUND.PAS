@@ -45,7 +45,6 @@ type
     Flags: LongInt;
     Loops: Word;
   end;
-  PLongIntValue = ^LongInt;
   TWaveMixerPlaybackView = packed record
     Pad: array[0..71] of Byte;
     Waves: array[0..42] of LongInt;
@@ -1170,7 +1169,7 @@ begin
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
-    PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
+    MAP.MidiVolumeBits := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;

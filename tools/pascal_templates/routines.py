@@ -3984,7 +3984,7 @@ type
  TSessionBuild=BAUMENU.TBuildMenuHit;
  PSessionBuild=^TSessionBuild;
 begin
- BAUMENU.SetMidiOutputVolume(LongInt(MAP.MidiVolumeBits));
+ BAUMENU.SetMidiOutputVolume(MAP.MidiVolumeBits);
  SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
  if DataVal.MusicOptionsView.Enabled=0 then
  begin
@@ -5420,10 +5420,9 @@ const
   StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
-  MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
 begin
-  MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) *
+  MAP.MidiVolumeBits := VolumePercent;
+  MAP.ScaledMidiVolume := MAP.MidiVolumeBits * 655 + (MAP.MidiVolumeBits * 655) *
     StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
@@ -17026,7 +17025,6 @@ type
   PControlByte = ^Byte;
 var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
-  MidiVolume: LongInt absolute MAP.MidiVolumeBits;
 begin
   DATEN.SaveAndDisableOtherWindows(10);
   { Preserve the native receiver load before passing the control. }
@@ -17050,7 +17048,7 @@ begin
   Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
-  MidiVolumeSlider.Value := MidiVolume;
+  MidiVolumeSlider.Value := MAP.MidiVolumeBits;
   SoundEffectsEnabledToggle.Selected := DataVal.GameFeatureFlags[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := 100;
@@ -30730,7 +30728,7 @@ begin
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
-    PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
+    MAP.MidiVolumeBits := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;

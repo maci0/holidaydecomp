@@ -2243,7 +2243,6 @@ type
     Flags: LongInt;
     Loops: Word;
   end;
-  PLongIntValue = ^LongInt;
   TWaveMixerPlaybackView = packed record
     Pad: array[0..71] of Byte;
     Waves: array[0..42] of LongInt;

@@ -25,10 +25,9 @@ const
   StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
-  MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
 begin
-  MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) *
+  MAP.MidiVolumeBits := VolumePercent;
+  MAP.ScaledMidiVolume := MAP.MidiVolumeBits * 655 + (MAP.MidiVolumeBits * 655) *
     StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
