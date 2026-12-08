@@ -4900,8 +4900,6 @@ end;""",
         (
             "procedure DrawSelectedBuildingDetails(var Obj: TBuildMenuHit);",
             r"""procedure DrawSelectedBuildingDetails;
-var
-  Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
   Obj.CanRotateChoice := 0;
   case Obj.BuildMode of
@@ -4910,30 +4908,30 @@ begin
         if Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
           Obj.CanRotateChoice := 1;
         if Obj.CanRotateChoice <> 0 then
-          Selection := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
+          MAP.SelectedConstructionKindWord := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
             Obj.ChoiceRotation[Obj.BuildMode]]
         else
-          Selection := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
+          MAP.SelectedConstructionKindWord := Obj.ChoiceVariants^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[Selection], Obj);
+  DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord], Obj);
   DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[Selection]
+    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
     .BasePrice), Obj);
   DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-    Selection].BuildTime), Obj);
+    MAP.SelectedConstructionKindWord].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
   MAP.BuildingCategoryNamesPtr^[GFX.PPlacementTileRuleTable(
-    MAP.BuildingAttributesPtr)^[Selection]
+    MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord]
     .Category], Obj);
   DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[Selection]
+    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
     .MaintenanceCost), Obj);
   DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[Selection]
+    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
     .RevenueRate), Obj);
   DrawBuildMenuControlText(23, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-    Selection].Capacity), Obj);
+    MAP.SelectedConstructionKindWord].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
@@ -25674,7 +25672,6 @@ var
   StartY: Integer absolute MAP.DragPreviewStartY;
   Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
   Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
-  SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
 begin
@@ -25925,7 +25922,7 @@ begin
     PreviewInvalid := False;
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
-      PreviewKind := SelectedKind;
+      PreviewKind := MAP.SelectedConstructionKindWord;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, ConstructionCost) = 0 then
         PreviewInvalid := False
       else

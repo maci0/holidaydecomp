@@ -76,7 +76,6 @@ var
   StartY: Integer absolute MAP.DragPreviewStartY;
   Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
   Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
-  SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
 begin
@@ -327,7 +326,7 @@ begin
     PreviewInvalid := False;
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
-      PreviewKind := SelectedKind;
+      PreviewKind := MAP.SelectedConstructionKindWord;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, ConstructionCost) = 0 then
         PreviewInvalid := False
       else
