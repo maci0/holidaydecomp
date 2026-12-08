@@ -422,7 +422,7 @@ var
   RegionScoreLinkCursor: Pointer;
   FirstChildAccountingCursor: Pointer;
   SecondChildAccountingCursor: Pointer;
-  PlacementValueCursorStorage: array[0..3] of Byte;
+  PlacementValueCursor: Pointer;
   AccountingTotal: LongInt;
   Pad0DFC: array[0..3] of Byte;
   AccountingRemainder: LongInt;

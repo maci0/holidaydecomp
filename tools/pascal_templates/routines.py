@@ -1137,7 +1137,7 @@ var
   PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
-  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
+  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursor;
 begin
   AccountingTotal := 0;
   FirstChildCursor := FirstChildHead;
