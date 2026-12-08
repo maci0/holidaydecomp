@@ -1276,10 +1276,10 @@ DATEN.RedrawModeButtons
   PMainWindowBitmaps(@Window)^.PressedCompassBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
-  PNativeMainCompassToggle(@Window.CompassToggleStorage[0])^.Initialize(
+  THauptschirm(@Window).MainCompassToggle.Initialize(
     @PMainWindowBitmaps(@Window)^.CompassBitmap, @PMainWindowBitmaps(@Window)^.PressedCompassBitmap, '', 0, 9, 0, 0, 16,
       16);
-  UIBASE.PBitmapControlCallView(@Window.CompassToggleStorage[0])^.Enable(Window.CompassButtonImage);
+  THauptschirm(@Window).MainCompassToggle.Enable(Window.CompassButtonImage);
   with TControl(Window.CloseButtonImage) do
   begin
     Height := 16;
