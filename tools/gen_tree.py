@@ -5353,8 +5353,9 @@ type
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
     Pad7: array[7..18]of Byte;
-    TilePositions: array[0..5]of LongInt;
-    TileCount: Byte;
+    case Boolean of
+      False: (TilePositions: array[0..5]of LongInt; TileCount: Byte);
+      True: (TileCoordinates: array[0..5]of TPackedTilePosition);
   end;
   PKind36TileStorageView = ^TKind36TileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;

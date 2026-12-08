@@ -1517,18 +1517,11 @@ end;""",
         (
             "procedure RandomizeStoredKind36TileVariant;",
             r"""procedure RandomizeStoredKind36TileVariant;
-type
-  TKind36TileVariantView = packed record
-    Pad0: array[0..18]of Byte;
-    TilePositions: array[0..5]of TPackedTilePosition;
-    TileCount: Byte;
-  end;
-  PKind36TileVariantView = ^TKind36TileVariantView;
 var
-  Node: PKind36TileVariantView absolute FirstChildAccountingCursor;
+  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
-    with TilePositions[Random(TileCount) + 1] do
+    with TileCoordinates[Random(TileCount) + 1] do
     begin
       TileVisualVariantMap^[TileX, TileY] := Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[36].VariantCount);
       RedrawMapRect(TileX, TileY, 1, 1);
