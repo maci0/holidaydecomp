@@ -3665,15 +3665,11 @@ end;""",
     ("THintergrund", "FormClose"): "\n".join(
         f"  ShutdownObjects[{index}].Free;" for index in range(_SHUTDOWN_OBJECT_COUNT)
     ) + "\n  Action := caFree;",
-    ("TCreditform", "BildMouseDown"): r"""  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseDown(X, Y,
-    Bild) or
-     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseDown(X, Y,
-    Bild) then
+    ("TCreditform", "BildMouseDown"): r"""  if CreditCornerCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     CreditCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;""",
-    ("TCreditform", "BildMouseUp"): r"""  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseUp(X, Y,
-    Bild) or
-     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseUp(X, Y,
-    Bild) then
+    ("TCreditform", "BildMouseUp"): r"""  if CreditCornerCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
+     CreditCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh;""",
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",

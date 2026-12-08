@@ -103,20 +103,16 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseDown(X, Y,
-    Bild) or
-     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseDown(X, Y,
-    Bild) then
+  if CreditCornerCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     CreditCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseUp(X, Y,
-    Bild) or
-     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseUp(X, Y,
-    Bild) then
+  if CreditCornerCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
+     CreditCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 end;
 
