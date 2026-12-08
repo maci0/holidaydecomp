@@ -3051,10 +3051,10 @@ var
   Pad0E04: array[0..3] of Byte;
   AccountingValueBandStorage: Byte;
   Pad0E09: Byte;
-  AccountingLoopIndexStorage: Word;
-  AccountingFootprintXStorage: Word;
-  AccountingFootprintYStorage: Word;
-  AccountingCategoryIndexStorage: Byte;
+  AccountingLoopIndexStorage: Integer;
+  AccountingFootprintXStorage: Integer;
+  AccountingFootprintYStorage: Integer;
+  AccountingCategoryIndexStorage: ShortInt;
   CategoryBandRemaindersStorage: array[0..2, 0..9] of LongInt;
   CategoryRemaindersStorage: array[3..9] of LongInt;
   AccountingTileRating: Integer;
