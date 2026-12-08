@@ -270,7 +270,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == declaration)
         self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
-        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState = 0", body)
+        self.assertIn("Self.HasPointerShiftState = 0", body)
         self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)

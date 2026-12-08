@@ -1412,7 +1412,7 @@ end;
 { ADDRESS: MAIN 0x00042d4c }
 procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
 begin
-  if PMainWindowStateView(Self)^.HasPointerShiftState = 0 then
+  if Self.HasPointerShiftState = 0 then
   begin
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
