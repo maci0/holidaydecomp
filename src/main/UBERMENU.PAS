@@ -667,15 +667,15 @@ begin
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
     if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
-      TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseDown(
+      PurchaseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseDown(
+      LocateButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseDown(
+      DecreaseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseDown(
+      IncreaseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseDown(
+      CloseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) then
       TControl(PMenuWindowState(Self)^.Image).Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -716,15 +716,15 @@ end;
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
-    TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseUp(
+    PurchaseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseUp(
+    LocateButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseUp(
+    DecreaseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseUp(
+    IncreaseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseUp(
+    CloseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) then
     TControl(PMenuWindowState(Self)^.Image).Refresh
   else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
@@ -744,7 +744,7 @@ begin
     case Key of
       27,32: HideMenu(@PMenuWindowState(Self)^);
       82: begin
-        TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
+        PurchaseButton.Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       37: begin
@@ -798,17 +798,17 @@ begin
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       187,107: begin
-        TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).Activate;
+        IncreaseButton.Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       189,109: begin
-        TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).Activate;
+        DecreaseButton.Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       13: begin
-        TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).Activate;
+        LocateButton.Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
     end
