@@ -1486,6 +1486,12 @@ type
     14: r"""const
   FinanceFirstLabelIndex = 28;
   FinanceLastLabelIndex = 52;
+  FinanceMode0Bitmap = 1;
+  FinanceMode1Bitmap = 2;
+  FinanceOtherModeBitmap = 3;
+  FinanceMenuBitmap = 4;
+  FinanceHeadingBitmap = 5;
+  FinancePressedMenuBitmap = 6;
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
