@@ -1089,7 +1089,7 @@ begin
 end;
 {$F+}
 begin
- if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Pos.X)^) then
+ if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
  begin if Actor=1 then GFX.ShowStatusMessage(24);end
  else
  begin
@@ -1117,7 +1117,7 @@ begin
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
 
-       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Pos.X)^,PNativeCoord(@Origin)^);
+       GFX.NormalizeMapPoint(LongInt(PackedPoint),PNativeCoord(@Origin)^);
        if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin),Cost);
        ClearStoredNodeAuxiliaryTiles(Origin.Y,Origin.X);RemoveLinkedActorsForSelectedKinds(Origin.Y,Origin.X)
          ;ANIM.ClearTileActorsAndSpawnKind37(Origin.Y,Origin.X);
