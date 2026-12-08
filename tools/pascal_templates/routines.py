@@ -30857,8 +30857,6 @@ end;""",
         (
             "function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;",
             r"""function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
-type
-  PLongIntValue = ^LongInt;
 var
   BidLimit: LongInt;
   AuctionEvents: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
@@ -30883,7 +30881,7 @@ begin
       BidLimit := 0
     else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
-      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) then
+      if IsValidPackedMapPoint(AuctionEvents^[MAP.BuildingAuctionEventIndex].PackedPosition) then
       begin
         if TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
           AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex then
@@ -30908,7 +30906,7 @@ begin
   begin
     BidLimit := GetActorBalance(1);
     if (MAP.AuctionDecisions.SelectorBits = 21) and
-      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo)^) and
+      IsValidPackedMapPoint(AuctionEvents^[MAP.BuildingAuctionEventIndex].PackedPosition) and
       (TileOwnerIdMap^[AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Lo,
         AuctionEvents^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
       BidLimit := 0;
