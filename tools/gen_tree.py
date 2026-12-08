@@ -4908,7 +4908,9 @@ def class_block(
                           "    TitleDoubleClick: Byte;",
                           "    MainMinimizeButton: TMainMinimizeButton;",
                           "    MainCloseButton: TMainCloseButton;",
-                          "    UnrecoveredAfterMainButtons: array[0..284] of Byte;"))
+                          "    HasPointerShiftState: Byte;",
+                          "    ScrollCoordinateX, ScrollCoordinateY: Integer;",
+                          "    MainCompassToggle: TMainCompassToggle;"))
             published_open = False
         elif tail:
             if cls == "TSchlussform":

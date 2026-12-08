@@ -184,7 +184,9 @@ type
     TitleDoubleClick: Byte;
     MainMinimizeButton: TMainMinimizeButton;
     MainCloseButton: TMainCloseButton;
-    UnrecoveredAfterMainButtons: array[0..284] of Byte;
+    HasPointerShiftState: Byte;
+    ScrollCoordinateX, ScrollCoordinateY: Integer;
+    MainCompassToggle: TMainCompassToggle;
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
     procedure InfoboxInselbuttonClick(Sender: TObject);
@@ -1245,6 +1247,7 @@ type
 const
   MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
   MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
+  MainCompassToggleSizeCheck = 1 div Ord(SizeOf(TMainCompassToggle) = 280);
 
 begin
   Window.HorizontalThumbDragging := 0;
