@@ -15979,7 +15979,6 @@ type
   PStartSlider = ^TStartSlider;
 var SessionLabel: DATEN.TSessionLabelView absolute DataVal.Data0A00;
 begin
-{$IFDEF ENGLISH}
   Window.BackgroundBitmap := TBitmap.Create;
   Window.SliderDecreaseBitmap := TBitmap.Create;
   Window.SliderIncreaseBitmap := TBitmap.Create;
@@ -15991,8 +15990,10 @@ begin
   Window.ButtonPressedBitmap := TBitmap.Create;
   Window.ModeToggleBitmap := TBitmap.Create;
   Window.ModeToggleSelectedBitmap := TBitmap.Create;
+{$IFDEF ENGLISH}
   Window.ScenarioToggleBitmap := TBitmap.Create;
   Window.ScenarioToggleSelectedBitmap := TBitmap.Create;
+{$ENDIF}
   Window.YellowToggleBitmap := TBitmap.Create;
   Window.OrangeToggleBitmap := TBitmap.Create;
   Window.RedToggleBitmap := TBitmap.Create;
@@ -16009,6 +16010,7 @@ begin
   Window.CyanToggleSelectedBitmap := TBitmap.Create;
   Window.BlueToggleSelectedBitmap := TBitmap.Create;
   Window.GreenToggleSelectedBitmap := TBitmap.Create;
+{$IFDEF ENGLISH}
   Window.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
   Window.SliderDecreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrli.bmp');
   Window.SliderIncreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrre.bmp');
@@ -16204,33 +16206,6 @@ begin
   Window.Scenario1ToggleSelected := 1;
   PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
 {$ELSE}
-  Window.BackgroundBitmap := TBitmap.Create;
-  Window.SliderDecreaseBitmap := TBitmap.Create;
-  Window.SliderIncreaseBitmap := TBitmap.Create;
-  Window.SliderDecreasePressedBitmap := TBitmap.Create;
-  Window.SliderIncreasePressedBitmap := TBitmap.Create;
-  Window.SliderThumbBitmap := TBitmap.Create;
-  Window.SliderTrackBitmap := TBitmap.Create;
-  Window.ButtonBitmap := TBitmap.Create;
-  Window.ButtonPressedBitmap := TBitmap.Create;
-  Window.ModeToggleBitmap := TBitmap.Create;
-  Window.ModeToggleSelectedBitmap := TBitmap.Create;
-  Window.YellowToggleBitmap := TBitmap.Create;
-  Window.OrangeToggleBitmap := TBitmap.Create;
-  Window.RedToggleBitmap := TBitmap.Create;
-  Window.PurpleToggleBitmap := TBitmap.Create;
-  Window.PinkToggleBitmap := TBitmap.Create;
-  Window.CyanToggleBitmap := TBitmap.Create;
-  Window.BlueToggleBitmap := TBitmap.Create;
-  Window.GreenToggleBitmap := TBitmap.Create;
-  Window.YellowToggleSelectedBitmap := TBitmap.Create;
-  Window.OrangeToggleSelectedBitmap := TBitmap.Create;
-  Window.RedToggleSelectedBitmap := TBitmap.Create;
-  Window.PurpleToggleSelectedBitmap := TBitmap.Create;
-  Window.PinkToggleSelectedBitmap := TBitmap.Create;
-  Window.CyanToggleSelectedBitmap := TBitmap.Create;
-  Window.BlueToggleSelectedBitmap := TBitmap.Create;
-  Window.GreenToggleSelectedBitmap := TBitmap.Create;
   Window.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
   Window.SliderDecreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrli.bmp');
   Window.SliderIncreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrre.bmp');
