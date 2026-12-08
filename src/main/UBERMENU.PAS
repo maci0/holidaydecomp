@@ -1117,16 +1117,14 @@ end;
 
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
-var
-  SavedPoint: MAP.TMapTilePoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.HoveredTilePosition) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
-    SavedPoint.X := HoveredTileX;
-    SavedPoint.Y := HoveredTileY;
+    DragPreviewEndCoordBits.X := HoveredTileX;
+    DragPreviewEndCoordBits.Y := HoveredTileY;
     DragPreviewActiveFlag := 1;
     PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
     PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
