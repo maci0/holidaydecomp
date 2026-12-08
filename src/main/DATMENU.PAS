@@ -186,20 +186,6 @@ type
   PProgressMessageTable = ^TProgressMessageTable;
   TScoreCaptionRows = array[0..15] of string;
   PScoreCaptionRows = ^TScoreCaptionRows;
-  TScoreCategoryToggleStorage = packed record
-    Pad: array[0..281] of Byte;
-  end;
-  TScoreCategoryView = packed record
-    Pad17C: array[0..379] of Byte;
-    ImageBits: LongInt;
-    Pad184: array[0..849] of Byte;
-{$IFDEF ENGLISH}
-    CategoryToggles: array[0..12] of TScoreCategoryToggleStorage;
-{$ELSE}
-    CategoryToggles: array[0..6] of TScoreCategoryToggleStorage;
-{$ENDIF}
-  end;
-  PScoreCategoryView = ^TScoreCategoryView;
   TFileListUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
