@@ -616,7 +616,7 @@ _LINKED_DATA = {
     0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
     0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('LatestNewsSlotIndex', 0),
-    0x6676: ('NewsPlaybackStartTickLowWord', 0), 0x6678: ('NewsPlaybackStartTickHighWord', 0),
+    0x6676: ('NewsPlaybackStartTick', 0), 0x6678: ('NewsPlaybackStartTick', 2),
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),

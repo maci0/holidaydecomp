@@ -681,9 +681,7 @@ var
   NewsButtonStripCanvasHandleStorage: array[0..1] of Byte;
   NewsAnimationBitmap: Pointer;
   NewsPlaybackStateBytes: array[0..5] of Byte;
-  NewsPlaybackStartTickLowWord: Word;
-  NewsPlaybackStartTickHighWord: Word;
-  NewsPlaybackStartTick: LongInt absolute NewsPlaybackStartTickLowWord;
+  NewsPlaybackStartTick: LongInt;
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
