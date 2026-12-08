@@ -755,7 +755,7 @@ end;
 """,
     ('TSchlussform', 'Timer1Timer'): '',
     ("Tumenuform", "FormKeyDown"): r"""var
-  Menu:Pointer absolute MenuWindowOffset;
+  Menu:Tumenuform absolute MenuWindowOffset;
   Mode:Integer absolute MenuMode;
   Index:Integer absolute MenuSelectedIndex;
   Limit:Integer absolute MenuLastEntryIndex;
@@ -2872,7 +2872,7 @@ end;""",
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
 {$IFDEF ENGLISH}
-        Tumenuform(Menu).ScrollBar.Value:=0;
+        Menu.ScrollBar.Value:=0;
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
@@ -2882,7 +2882,7 @@ end;""",
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
 {$IFDEF ENGLISH}
-        Tumenuform(Menu).ScrollBar.Value:=0;
+        Menu.ScrollBar.Value:=0;
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
@@ -2891,14 +2891,14 @@ end;""",
       38: begin
         if Index>0 then Dec(Index);
         DrawMenuModeHeader(Mode);
-        if LongInt(Index)>Tumenuform(Menu).ScrollBar.Value then
+        if LongInt(Index)>Menu.ScrollBar.Value then
         begin
 {$IFDEF ENGLISH}
-          Tumenuform(Menu).ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
+          Menu.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
 {$ELSE}
-          Tumenuform(Menu).ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          Menu.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
 {$ENDIF}
-          Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
+          Menu.ScrollBar.Draw(Pointer(Menu.bild));
         end;
         DrawMenuRows(Index);
         bild.Refresh;
@@ -2909,11 +2909,11 @@ end;""",
         if Index>=11 then
         begin
 {$IFDEF ENGLISH}
-          Tumenuform(Menu).ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
+          Menu.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
 {$ELSE}
-          Tumenuform(Menu).ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          Menu.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
 {$ENDIF}
-          Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
+          Menu.ScrollBar.Draw(Pointer(Menu.bild));
         end;
         DrawMenuRows(Index);
         bild.Refresh;
@@ -2960,17 +2960,17 @@ end;""",
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
+    if UIBASE.HandleSliderMouseDown(X,Y,Pointer(bild),ScrollBar) or
       PurchaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       LocateButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       DecreaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       IncreaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       CloseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) then
+        X,Y,Pointer(bild)) then
       bild.Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
@@ -2986,21 +2986,21 @@ end;""",
       TitleCollapsed := Byte(ssDouble in Shift);
     end;
   end;""",
-    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
+    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,Pointer(bild),ScrollBar) or
     PurchaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     LocateButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     DecreaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     IncreaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     CloseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) then
+        X,Y,Pointer(bild)) then
     bild.Refresh
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;""",
-    ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
+    ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,Pointer(bild),
     ScrollBar) then
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then

@@ -20689,7 +20689,7 @@ var
   Unused:Integer;
   FirstChild,SecondChild:PMenuEntryView;
   Count,Index:Integer;
-  Menu:PMenuWindowState absolute MenuWindowOffset;
+  Menu:Tumenuform absolute MenuWindowOffset;
   Mode:Word absolute MenuMode;
   Selected:Integer absolute MenuSelectedIndex;
   Entries:PMenuEntryTable absolute MenuEntriesOffset;
@@ -20698,10 +20698,10 @@ var
   SecondChildHead:PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
-    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
-    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle,0,47,290,201,
+    Menu.BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle,200,265,67,16,
+    Menu.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
       FirstChild:=FirstChildHead;
@@ -20734,51 +20734,51 @@ begin
     end;
   end;
   Last:=Count-1;
-  Tumenuform(Menu).ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
-  PMenuControlCalls(@Tumenuform(Menu).ScrollBar)^.Draw(Menu^.Image);
+  Menu.ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
+  PMenuControlCalls(@Menu.ScrollBar)^.Draw(Pointer(Menu.bild));
   for Count:=0 to 11 do
   begin
-    Index:=Count+Tumenuform(Menu).ScrollBar.Value;
+    Index:=Count+Menu.ScrollBar.Value;
     if Index<=Last then
       case Mode of
         0,1:with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
-            Menu^.MenuOffBitmap.Canvas.Handle,
+          BitBlt(Menu.bild.Canvas.Handle,108,Count*16+47,32,16,
+            Menu.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(ClassZeroCount)*100 div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
               div 10))*32,0,
             SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(ClassZeroCount)*100 div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
-            Menu^.MenuOffBitmap.Canvas.Handle,
+          BitBlt(Menu.bild.Canvas.Handle,180,Count*16+47,32,16,
+            Menu.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       else
         with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
-            Menu^.MenuOffBitmap.Canvas.Handle,
+          BitBlt(Menu.bild.Canvas.Handle,108,Count*16+47,32,16,
+            Menu.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(AllocatedPercent)));
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
-            Menu^.MenuOffBitmap.Canvas.Handle,
+          BitBlt(Menu.bild.Canvas.Handle,180,Count*16+47,32,16,
+            Menu.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+          DrawBitmapText(Pointer(Menu.bild),Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent)*CategoryPrice div 100-
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
@@ -20787,10 +20787,10 @@ begin
   if Selected<=Last then
     case Mode of
       0,1:with Entries^[Selected]^ do
-        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
+        DrawBitmapText(Pointer(Menu.bild),9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
-        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
+        DrawBitmapText(Pointer(Menu.bild),9,200,265,67,0,1,
           GFX.FormatScaledHundredths(((CategoryPrice*100) div 30) div
             GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
@@ -20812,41 +20812,41 @@ end;""",
 var
   ButtonIndex: Integer;
   SourceDC: Word;
-  Menu: PMenuWindowState absolute MenuWindowOffset;
+  Menu: Tumenuform absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+      BitBlt(Menu.bild.Canvas.Handle,ButtonIndex*25+8,286,25,25,
         SourceDC,ButtonIndex*25+264,0,SRCCOPY)
     else
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+      BitBlt(Menu.bild.Canvas.Handle,ButtonIndex*25+8,286,25,25,
         SourceDC,(ButtonIndex+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,184,249,99,16,
-    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle,184,249,99,16,
+    Menu.BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
-           DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
+           DrawBitmapText(Menu.bild,9,180,249,103,0,1,
              Texts^[6]+'_'+Texts^[7]);
          end;
   else
-    DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
+    DrawBitmapText(Menu.bild,9,180,249,103,0,1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
   end;
   if SelectedMode < 7 then
   begin
-    BitBlt(TImage(Menu^.Image).Canvas.Handle,SelectedMode*25+8,286,25,25,
+    BitBlt(Menu.bild.Canvas.Handle,SelectedMode*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Tumenuform(Menu).ScrollBar.Value := 0;
+    Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
-    BitBlt(TImage(Menu^.Image).Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
+    BitBlt(Menu.bild.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Tumenuform(Menu).ScrollBar.Value := 0;
+    Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end;
 end;""",
