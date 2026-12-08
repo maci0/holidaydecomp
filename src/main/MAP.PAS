@@ -36,14 +36,6 @@ type
   PObjectSlotViews = ^TObjectSlotViews;
   TCoarseMapValues = array[0..125, 0..125] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
-  TActorFrameStateView = packed record
-    TileX, TileY: Word;
-    Pad: array[0..19] of Byte;
-    FrameRow, FrameIndex: Word;
-    Rest: array[0..11] of Byte;
-  end;
-  PActorFrames = ^TActorFrames;
-  TActorFrames = array[0..1600] of TActorFrameStateView;
   TByteAnimationFrame = packed record
     case Boolean of
       False: (PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte);
@@ -70,6 +62,7 @@ type
       1: (Position: LongInt);
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
+      4: (FramePrefix: array[0..23] of Byte; FrameRow, FrameIndex: Word);
   end;
   TActorStates = array[0..1600] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
