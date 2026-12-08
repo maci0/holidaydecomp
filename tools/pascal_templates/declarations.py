@@ -918,11 +918,6 @@ type
     AnimationTimer: Pointer;                   { 0x190 .. 0x193 }
   end;
   PMainWindowTimerView = ^TMainWindowTimerView;
-  { Four object references released by the close wrapper. }
-  TMainWindowBitmapView = packed record
-    SkippedBeforeButtonBitmaps: array[0..423] of Byte;    { 0x000 .. 0x1a7 }
-    CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;  { 0x1a8 .. 0x1b7 }
-  end;
   TMapPanAnchor = packed record
     case Byte of
       0: (Bits: LongInt);
