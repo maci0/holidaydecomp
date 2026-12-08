@@ -427,33 +427,33 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+      BitBlt(Tumenuform(Menu).bild.Canvas.Handle,ButtonIndex*25+8,286,25,25,
         SourceDC,ButtonIndex*25+264,0,SRCCOPY)
     else
-      BitBlt(TImage(Menu^.Image).Canvas.Handle,ButtonIndex*25+8,286,25,25,
+      BitBlt(Tumenuform(Menu).bild.Canvas.Handle,ButtonIndex*25+8,286,25,25,
         SourceDC,(ButtonIndex+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,184,249,99,16,
+  BitBlt(Tumenuform(Menu).bild.Canvas.Handle,184,249,99,16,
     Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
-           DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
+           DrawBitmapText(Tumenuform(Menu).bild,9,180,249,103,0,1,
              Texts^[6]+'_'+Texts^[7]);
          end;
   else
-    DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
+    DrawBitmapText(Tumenuform(Menu).bild,9,180,249,103,0,1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
   end;
   if SelectedMode < 7 then
   begin
-    BitBlt(TImage(Menu^.Image).Canvas.Handle,SelectedMode*25+8,286,25,25,
+    BitBlt(Tumenuform(Menu).bild.Canvas.Handle,SelectedMode*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Tumenuform(Menu).ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
-    BitBlt(TImage(Menu^.Image).Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
+    BitBlt(Tumenuform(Menu).bild.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Tumenuform(Menu).ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
