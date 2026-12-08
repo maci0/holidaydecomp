@@ -17,11 +17,6 @@ type
   PActorByteTable = ^TActorByteTable;
   TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
-  TDemolitionCoordinateView = packed record
-    case Word of
-      0: (Coordinate: TBuildCoordinate);
-      1: (PackedCoordinate: Pointer);
-  end;
   TBuildStepCounters = packed record
     UnreadPrefix: array[0..1] of Byte;
     SeedAttempts: Byte;
@@ -1411,7 +1406,7 @@ var
   BuildingOrigin: TMapPoint;
   UnusedFrameValue: LongInt;
   LoanRequestFlags: TActorFlags absolute MAP.ActorLoanRequestFlags;
-  DemolitionTarget: TDemolitionCoordinateView;
+  DemolitionTarget: TBuildCoordinate;
   BuildingKind: Byte;
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
@@ -1443,11 +1438,11 @@ begin
         if AIRedevelopmentTicks[Actor] > 1 then
         begin
           AIRedevelopmentTicks[Actor] := 0;
-          if FindLowestEligibleBuildingPercent(DemolitionTarget.Coordinate, Actor) then
+          if FindLowestEligibleBuildingPercent(DemolitionTarget, Actor) then
           begin
             if Random(100) < 20 then
             begin
-              NormalizeMapPoint(LongInt(DemolitionTarget.PackedCoordinate), BuildingOrigin);
+              NormalizeMapPoint(LongInt(DemolitionTarget), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> 255 then
               begin
@@ -1463,9 +1458,9 @@ begin
             end
             else
             begin
-              ClearTileActorsAndSpawnKind37(DemolitionTarget.Coordinate.Y, DemolitionTarget.Coordinate.X);
-              DemolishTileOrBuilding(DemolitionTarget.PackedCoordinate, Actor);
-              ClearInitialObjectKinds(DemolitionTarget.Coordinate.Y, DemolitionTarget.Coordinate.X);
+              ClearTileActorsAndSpawnKind37(DemolitionTarget.Y, DemolitionTarget.X);
+              DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
+              ClearInitialObjectKinds(DemolitionTarget.Y, DemolitionTarget.X);
             end;
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
           end

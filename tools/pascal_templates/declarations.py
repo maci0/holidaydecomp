@@ -2262,11 +2262,6 @@ type
   PActorByteTable = ^TActorByteTable;
   TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
-  TDemolitionCoordinateView = packed record
-    case Word of
-      0: (Coordinate: TBuildCoordinate);
-      1: (PackedCoordinate: Pointer);
-  end;
   TBuildStepCounters = packed record
     UnreadPrefix: array[0..1] of Byte;
     SeedAttempts: Byte;
