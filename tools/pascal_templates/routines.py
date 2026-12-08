@@ -25416,6 +25416,9 @@ const
   LastMapTileIndex = 250;
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
+  ActorSlotSize = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
+  SharedSlotSize = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
+  SignedSlotSize = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var Index, GridColumn: Integer;
