@@ -20699,9 +20699,9 @@ var
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
-    Menu^.BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
+    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
   BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
-    Menu^.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
+    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
       FirstChild:=FirstChildHead;
@@ -20825,7 +20825,7 @@ begin
         SourceDC,(ButtonIndex+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,184,249,99,16,
-    Menu^.BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
+    Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
            DrawBitmapText(TImage(Menu^.Image),9,180,249,103,0,1,
