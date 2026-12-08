@@ -151,10 +151,10 @@ begin
   PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
     @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
-  UIBASE.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
-  UIBASE.PBitmapControlCallView(@ModeButtons[1])^.Enable(Pointer(Bild));
-  UIBASE.PBitmapControlCallView(@ModeButtons[2])^.Enable(Pointer(Bild));
-  UIBASE.PBitmapControlCallView(@ModeButtons[3])^.Enable(Pointer(Bild));
+  ModeButtons[0].Enable(Pointer(Bild));
+  ModeButtons[1].Enable(Pointer(Bild));
+  ModeButtons[2].Enable(Pointer(Bild));
+  ModeButtons[3].Enable(Pointer(Bild));
   Height := 76;
   Width := 60;
   Bild.Height := Height;
@@ -186,7 +186,7 @@ end;
 procedure ExpandCompass(var Window);
 var View: TCompassStateView absolute Window;
 begin
-  UIBASE.PBitmapControlCallView(@TKompassform(@Window).CollapseButton)^.Enable(Pointer(View.Image));
+  TKompassform(@Window).CollapseButton.Enable(Pointer(View.Image));
   View.Buttons[0].Selected := 0;
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
