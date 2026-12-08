@@ -15220,9 +15220,9 @@ end;""",
 begin
   DataVal.TerrainGeneratorMode := 0;
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
         ),
@@ -15232,9 +15232,9 @@ end;""",
 begin
   DataVal.TerrainGeneratorMode := 1;
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
         ),
@@ -15244,9 +15244,9 @@ end;""",
 begin
   DataVal.TerrainGeneratorMode := 2;
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
         ),
@@ -15270,19 +15270,19 @@ end;""",
 begin
   SelectStartColor(1);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15292,19 +15292,19 @@ end;""",
 begin
   SelectStartColor(2);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15314,19 +15314,19 @@ end;""",
 begin
   SelectStartColor(3);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15336,19 +15336,19 @@ end;""",
 begin
   SelectStartColor(4);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15358,19 +15358,19 @@ end;""",
 begin
   SelectStartColor(5);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15380,19 +15380,19 @@ end;""",
 begin
   SelectStartColor(6);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15402,19 +15402,19 @@ end;""",
 begin
   SelectStartColor(7);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
@@ -15424,19 +15424,19 @@ end;""",
 begin
   SelectStartColor(8);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
         ),
