@@ -305,7 +305,7 @@ begin
  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
   if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then begin
    Dec(FirstVisibleRow);
-   PMenuControlDispatchView(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
+   UIBASE.PBitmapList(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
   end;
  end;
 end;
@@ -316,7 +316,7 @@ begin
  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
   if UIBASE.PBitmapList(@List[0])^.CanScrollForward then begin
    Inc(FirstVisibleRow);
-   PMenuControlDispatchView(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
+   UIBASE.PBitmapList(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
   end;
  end;
 end;
