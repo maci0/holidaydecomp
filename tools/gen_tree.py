@@ -4435,7 +4435,7 @@ end;""",
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
-    UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseDown(X, Y, Pointer(Bild)) then
+    CollapseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -4465,7 +4465,7 @@ end;""",
      or UpButton.HandleMouseUp(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 """,
-    ('TKompassform', 'BildMouseUp'): r"""  if UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
+    ('TKompassform', 'BildMouseUp'): r"""  if CollapseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (Drag.Active <> 0) and (Drag.Latched = 0) then

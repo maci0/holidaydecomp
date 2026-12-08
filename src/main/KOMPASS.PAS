@@ -241,7 +241,7 @@ begin
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
-    UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseDown(X, Y, Pointer(Bild)) then
+    CollapseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -286,7 +286,7 @@ end;
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if CollapseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (Drag.Active <> 0) and (Drag.Latched = 0) then
