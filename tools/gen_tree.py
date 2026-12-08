@@ -2960,17 +2960,17 @@ end;""",
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
+    if UIBASE.HandleSliderMouseDown(X,Y,Pointer(bild),ScrollBar) or
       PurchaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       LocateButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       DecreaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       IncreaseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
       CloseButton.HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) then
+        X,Y,Pointer(bild)) then
       bild.Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
@@ -2986,21 +2986,21 @@ end;""",
       TitleCollapsed := Byte(ssDouble in Shift);
     end;
   end;""",
-    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
+    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,Pointer(bild),ScrollBar) or
     PurchaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     LocateButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     DecreaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     IncreaseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
+        X,Y,Pointer(bild)) or
     CloseButton.HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) then
+        X,Y,Pointer(bild)) then
     bild.Refresh
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;""",
-    ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
+    ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,Pointer(bild),
     ScrollBar) then
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
