@@ -18989,8 +18989,8 @@ end;""",
 begin
   RestoreFinanceItemBackground(ItemIndex, @Window);
   case ItemIndex of
-    23: DrawFinanceText(32, 9, Window.ItemLabels^.TakeLoanLabel, Window);
-    24: DrawFinanceText(33, 9, Window.ItemLabels^.RepayLoanLabel, Window);
+    23: DrawFinanceText(32, 9, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(33, 9, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;""",
@@ -19013,8 +19013,8 @@ begin
     Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
     Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
-    23: DrawFinanceText(32, 8, Window.ItemLabels^.TakeLoanLabel, Window);
-    24: DrawFinanceText(33, 8, Window.ItemLabels^.RepayLoanLabel, Window);
+    23: DrawFinanceText(32, 8, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(33, 8, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;""",

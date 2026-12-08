@@ -23,19 +23,15 @@ type
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
-  TFinanceItemLabelView = packed record
-    Pad: array[0..1023] of Byte;
-    TakeLoanLabel: String;
-    RepayLoanLabel: String;
-  end;
-  PFinanceItemLabelView = ^TFinanceItemLabelView;
+  TFinanceWindowLabels = array[28..52] of String;
+  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceCloseLabelView = packed record
     CloseLabel: String;
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
     Pad: array[0..392] of Byte;
-    ItemLabels: PFinanceItemLabelView;
+    ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
     PadB: array[0..1280] of Byte;
     Items: PFinanceItemBoundsTable;
@@ -68,8 +64,10 @@ type
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
 
-{ Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
+  FinanceTakeLoanLabelIndex = 32;
+  FinanceRepayLoanLabelIndex = 33;
+  { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
   FinanceAccountArrayLow = $52;
   FinanceAccountPreviousTotal = $5E;
   FinanceAccountPeriodFirst = $5F;
@@ -92,8 +90,6 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
-  TFinanceWindowLabels = array[28..52] of String;
-  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -706,8 +702,8 @@ procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TFinanceItemTa
 begin
   RestoreFinanceItemBackground(ItemIndex, @Window);
   case ItemIndex of
-    23: DrawFinanceText(32, 9, Window.ItemLabels^.TakeLoanLabel, Window);
-    24: DrawFinanceText(33, 9, Window.ItemLabels^.RepayLoanLabel, Window);
+    23: DrawFinanceText(32, 9, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(33, 9, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
@@ -728,8 +724,8 @@ begin
     Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
     Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
-    23: DrawFinanceText(32, 8, Window.ItemLabels^.TakeLoanLabel, Window);
-    24: DrawFinanceText(33, 8, Window.ItemLabels^.RepayLoanLabel, Window);
+    23: DrawFinanceText(32, 8, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(33, 8, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;

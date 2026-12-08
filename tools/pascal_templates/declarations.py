@@ -1498,19 +1498,15 @@ type
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
-  TFinanceItemLabelView = packed record
-    Pad: array[0..1023] of Byte;
-    TakeLoanLabel: String;
-    RepayLoanLabel: String;
-  end;
-  PFinanceItemLabelView = ^TFinanceItemLabelView;
+  TFinanceWindowLabels = array[28..52] of String;
+  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceCloseLabelView = packed record
     CloseLabel: String;
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
     Pad: array[0..392] of Byte;
-    ItemLabels: PFinanceItemLabelView;
+    ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
     PadB: array[0..1280] of Byte;
     Items: PFinanceItemBoundsTable;
@@ -1543,8 +1539,10 @@ type
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
 
-{ Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
+  FinanceTakeLoanLabelIndex = 32;
+  FinanceRepayLoanLabelIndex = 33;
+  { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
   FinanceAccountArrayLow = $52;
   FinanceAccountPreviousTotal = $5E;
   FinanceAccountPeriodFirst = $5F;
@@ -1567,8 +1565,6 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
-  TFinanceWindowLabels = array[28..52] of String;
-  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
