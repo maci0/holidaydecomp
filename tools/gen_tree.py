@@ -5902,10 +5902,11 @@ begin
       DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
         MenuState.Scroll.FileNames^[Integer(MenuState.Scroll.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
-      PMenuControlDispatchView(@MenuState.Scroll)^.RestoreBackground(
-        Pointer(TDateimenue(@MenuState).Dateimenuebild), @MAP.FileMenuState.BackgroundBitmapPtr);
+      UIBASE.PBitmapList(@MenuState.Scroll)^.RestoreBackground(
+        Pointer(TDateimenue(@MenuState).Dateimenuebild),
+        UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList(@MenuState);
-      PMenuControlDispatchView(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
+      UIBASE.PBitmapList(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
       Screen.Cursor := 0;
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.RestoreBackground(
