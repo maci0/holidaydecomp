@@ -36,6 +36,17 @@ var RegionAccountingCursor:Pointer;
 """
 
 
+def add_accounting_probe_types(source):
+    map_source = (ROOT / 'src/main/MAP.PAS').read_text()
+    accounting_source = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
+    bounds = re.search(r'  TAccountingBoundValues =.*?\n  end;', map_source, re.S).group()
+    header = re.search(r'  TAccountingStateHeaderView =.*?\n  end;', accounting_source, re.S).group()
+    save_block = re.search(r'  TAccountingSaveBlock =[^\n]+', accounting_source).group()
+    text = source.read_text().replace('DATEN.AccountingScoreBytes', 'AccountingScoreBytes')
+    source.write_text(text.replace('\nimplementation\n',
+        '\nimplementation\ntype\n' + bounds + '\n' + header + '\n' + save_block + '\n', 1))
+
+
 def add_finance_constants(source):
     owner = (ROOT / 'src/main/GELDMENU.PAS').read_text()
     start = owner.index('const\n  FinanceAccountArrayLow')
@@ -1926,6 +1937,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'AccountingSaveBlockHead:Word;Gap4AF0:array[0..321]of Byte;\n'
                           'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;Anchor:Word;\n' + body.replace('DataVal.','') +
                           f'\nprocedure Run;var F:File;begin {symbol}(F);Anchor:=Ofs(ProgramAndAccountingStorage);end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, f'g10-stream-{offset:04x}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, offset, 289,
@@ -2256,6 +2268,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'Gap4C7E:array[0..$2F]of Byte;AccountingCategoryIndex:ShortInt;Gap4CB0:array[0..$131]of Byte;\n'
                           'GameDataPathHead:array[0..0]of Char;GameDataPathTail:array[0..143]of Byte;\nGameDataDirectory:string[144] absolute GameDataPathHead;Anchor:Word;\n' +
                           body + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-accounting-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         literal = b'\x0cabrechne.dat'
@@ -2487,6 +2500,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n'
                           'procedure LoadAccountingTablesFromFile;begin end;\n' + body +
                           '\nprocedure Run;begin InitializeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-bounds-allocation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x57DC, 83,
@@ -2501,6 +2515,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           body + '\nprocedure Run;begin FreeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-bounds-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x582F, 69,
@@ -2536,6 +2551,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run; var N:LongInt;\n' +
                           f'begin N:={call}; Anchor:=Ofs(RegionAccountingCursor); end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
