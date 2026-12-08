@@ -5242,8 +5242,6 @@ def unit_source(
 const
   FinanceItemBoundsCount = 118;
 type
-  TFinanceWindowLabels = array[28..52] of String;
-  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;

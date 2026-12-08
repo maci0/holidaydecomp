@@ -1567,6 +1567,8 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
+  TFinanceWindowLabels = array[28..52] of String;
+  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -1590,7 +1592,7 @@ type
   TFinanceWindowStateView = packed record
     Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
+    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; ShortLabel: Pointer;
     AccountValues: TFinanceAccountValues;
     PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;

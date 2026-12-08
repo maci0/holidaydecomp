@@ -19704,7 +19704,7 @@ begin
   Finance.Bitmaps[12].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
-    PFinanceWindowLabels(Finance.WindowLabels)^[31],
+    Finance.WindowLabels^[31],
     0, 9, 242, 124, 130, 18);
   DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],

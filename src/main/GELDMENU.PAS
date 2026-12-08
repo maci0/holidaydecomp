@@ -92,6 +92,8 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
+  TFinanceWindowLabels = array[28..52] of String;
+  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -115,7 +117,7 @@ type
   TFinanceWindowStateView = packed record
     Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
+    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; ShortLabel: Pointer;
     AccountValues: TFinanceAccountValues;
     PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;
@@ -202,8 +204,6 @@ uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, 
 const
   FinanceItemBoundsCount = 118;
 type
-  TFinanceWindowLabels = array[28..52] of String;
-  PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
@@ -1393,7 +1393,7 @@ begin
   Finance.Bitmaps[12].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
-    PFinanceWindowLabels(Finance.WindowLabels)^[31],
+    Finance.WindowLabels^[31],
     0, 9, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
