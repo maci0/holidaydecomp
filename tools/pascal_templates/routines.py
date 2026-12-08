@@ -29865,7 +29865,6 @@ var
   Coord, Next: TPlacementCoord;
   OutCoord: TPlacementCoord absolute OutputPosition;
   LastCoord: TPlacementCoord absolute MAP.AreaEffectCenterX;
-  CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
   for AttemptIndex := 0 to 1000 do
   begin
@@ -29900,7 +29899,7 @@ begin
   OutCoord := Coord;
   LastCoord := OutCoord;
   EventCompensationEnabled := DataVal.EndingFinanceColorState[2];
-  CompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
+  EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;""",
             "Native 456-byte walk candidate: consume the recovered LongInt return, divide by 100, then store it. Complete instructions and global bindings are covered by test_sound_wander_keeps_result_live_through_division; game callees resolve by unit-qualified map identity, while RTL calls remain compiler-intrinsic bindings.",
@@ -29914,8 +29913,8 @@ begin
   GFX.ScaleCoarseMapDiamondAndRedraw(AreaEffectCenterX, AreaEffectCenterY, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -29965,10 +29964,9 @@ end;""",
 var
   TileY, TileX, ActorIndex: Integer;
   Coord: Pointer absolute TileX;
-  CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
   EventCompensationEnabled := DataVal.EndingFinanceColorState[2];
-  CompensationAmount := 0;
+  EventCompensationAmount := 0;
   for TileX := 0 to 250 do
     for TileY := 0 to 250 do
       if not (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) then
@@ -29976,7 +29974,7 @@ begin
         if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
         begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
-            CompensationAmount := CompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
+            EventCompensationAmount := EventCompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
               ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
@@ -29999,8 +29997,8 @@ end;""",
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -30010,10 +30008,8 @@ end;""",
         (
             "procedure InitializeRandomTileDamageEvent;",
             r"""procedure InitializeRandomTileDamageEvent;
-var
-  CompensationAmount: LongInt absolute EventCompensationLowWord;
 begin
-  CompensationAmount := 0;
+  EventCompensationAmount := 0;
   EventCompensationEnabled := DataVal.EndingFinanceColorState[2];
 end;""",
             "hand-written: 19-byte far body, no params (leave; retf). xor ax,ax; mov [0x7050],ax; mov [0x7052],ax; mov al,[0x72]; mov [0x7054],al; LongInt absolute over EventCompensationLowWord covers EventCompensationLowWord/EventCompensationHighWord; DS:0x72 is DataVal.EndingFinanceColorState[2] (SPLITS 0x70,12)",
@@ -30025,7 +30021,6 @@ var
   SampleIndex: Word;
   TileY: Word;
   TileX: Word;
-  CompensationAmount: LongInt absolute EventCompensationLowWord;
   Coordinate: Pointer absolute TileX;
 begin
   for SampleIndex := 1 to 100 do
@@ -30035,7 +30030,7 @@ begin
     if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
-        CompensationAmount := CompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
+        EventCompensationAmount := EventCompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
           ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnKind37(TileY, TileX);
       DemolishTileOrBuilding(Coordinate, 0);
@@ -30050,8 +30045,8 @@ end;""",
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, PLongIntValue(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;

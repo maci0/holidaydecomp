@@ -808,6 +808,7 @@ var
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationLowWord: Word;
   EventCompensationHighWord: Word;
+  EventCompensationAmount: LongInt absolute EventCompensationLowWord;
   EventCompensationEnabled: Byte;
   UnresolvedByteAfterCompensationFlag: Byte;
   AreaEffectCenterX: Word;
