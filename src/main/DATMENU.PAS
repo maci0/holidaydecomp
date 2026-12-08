@@ -1166,7 +1166,7 @@ begin
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached:=0;
   PopulateFileMenuMapList(@PFileMenuControlView(Self)^);
-  PMenuControlDispatchView(@FileListState)^.Enable(Dateimenuebild);
+  UIBASE.PBitmapList(@FileListState)^.Enable(Dateimenuebild);
   FileListUpButton.Enable(Dateimenuebild);
   FileListDownButton.Enable(Dateimenuebild);
 
