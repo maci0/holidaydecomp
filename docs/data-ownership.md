@@ -76,9 +76,8 @@ as in the native body. Accounting views retain their offsets within ProgramAndAc
 
 ABRECHNE reads and writes 384 bytes at German DGROUP `$4AEE` through its
 `AccountingSaveBlockHead` view. The span ends at `$4C6E`. Its last 60 bytes
-overlap the start of the existing 76-byte `AccountingSaveTailAndBoundStorage`
-array at `$4C32`. That array ends with four far pointers at offsets 60, 64, 68
-and 72. Each points to a separate 152-byte bounds table allocated by ABRECHNE.
+overlap the start of the 76-byte `AccountingSaveTailAndBoundStorage` record at
+`$4C32`. The record ends with four far pointers at offsets 60, 64, 68 and 72. Each points to a separate 152-byte bounds table allocated by ABRECHNE.
 The bulk view preserves the existing backing declarations and overlaps.
 
 The accounting phase view places its 12-by-8 LongInt owner ledger at offset 104

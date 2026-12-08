@@ -416,7 +416,10 @@ var
   ProgramAndAccountingStorage: array[0..107] of Byte;
   { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
   AccountingSaveBlockHead: array[0..80] of LongInt;
-  AccountingSaveTailAndBoundStorage: array[0..75] of Byte;
+  AccountingSaveTailAndBoundStorage: packed record
+    SavedTail: array[0..59] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: Pointer;
+  end;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
   RegionScoreLinkCursor: Pointer;
