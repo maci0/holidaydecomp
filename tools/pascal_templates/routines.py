@@ -18882,15 +18882,15 @@ end;""",
             "hand-written: native 108-byte finance item hit test through GFX.PointWithinBounds; signed item-index extension and complete six-word argument packet preserved",
         ),
         (
-            "function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;",
-            r"""function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
+            "function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceWindowStateView): Pointer;",
+            r"""function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceWindowStateView): Pointer;
 begin
   if (ItemIndex >= 17) and (ItemIndex <= 117) then
-    Result := Window^.Image
+    Result := Pointer(Window^.Image)
   else if (ItemIndex >= 8) and (ItemIndex <= 16) then
-    Result := Window^.MenuImage
+    Result := Pointer(Window^.Menu)
   else if (ItemIndex >= 4) and (ItemIndex <= 7) then
-    Result := Window^.HeadingImage;
+    Result := Pointer(Window^.Heading);
 end;""",
             "Native finance item-image selection with the original index ranges and undefined result outside them. No stored byte verdict.",
         ),
@@ -18959,7 +18959,7 @@ begin
     4, 7, 5, 6:
       RestoreFinanceItemBackground(ItemIndex, @Window);
   end;
-  Image := SelectFinanceItemImage(ItemIndex, PFinanceImageView(@Window));
+  Image := SelectFinanceItemImage(ItemIndex, PFinanceWindowStateView(@Window));
   case Style of
     2, 6:
       GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
@@ -19281,7 +19281,7 @@ begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
   DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
     PFinanceItemTableView(@Window)^);
-  TImage(PFinanceImageView(@Window)^.Image).Refresh;
+  TImage(Window.Image).Refresh;
 end;""",
             "hand-written: native operand identities and parameter cleanup; measured in docs/findings.md",
         ),

@@ -1490,13 +1490,6 @@ type
   TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TFinanceImageView = record
-    Filler: array[0..379] of Byte;
-    HeadingImage: Pointer;
-    Image: Pointer;
-    MenuImage: Pointer;
-  end;
-  PFinanceImageView = ^TFinanceImageView;
   TFinanceItemBounds = packed record
     Left: Word;
     Top: Word;
