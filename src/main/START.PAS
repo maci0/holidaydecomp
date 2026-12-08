@@ -605,14 +605,11 @@ type
     TerrainSetting2Slider: TStartTerrainSetting2Slider;
     OpponentCountSlider: TStartOpponentCountSlider;
     TerrainIterationsSlider: TStartTerrainIterationsSlider;
-    StartGameButton: TStartControlDispatchView;
-    PadAfterStartGameButton: array[0..266] of Byte;
-    ScenarioModeButton: TStartControlDispatchView;
-    PadAfterScenarioModeButton: array[0..266] of Byte;
-    LoadGameButton: TStartControlDispatchView;
-    PadAfterLoadGameButton: array[0..266] of Byte;
-    ExitButton: TStartControlDispatchView;
-    PadAfterExitButton: array[0..6499] of Byte;
+    StartGameButton: TStartGameButton;
+    ScenarioModeButton: TStartScenarioModeButton;
+    LoadGameButton: TStartLoadButton;
+    ExitButton: TStartExitButton;
+    PadAfterExitButton: array[0..6232] of Byte;
     Mode0Toggle: TStartMode0Toggle;
     Mode2Toggle: TStartMode2Toggle;
     Mode1Toggle: TStartMode1Toggle;
@@ -639,8 +636,7 @@ type
     Scenario12Toggle:TStartScenario12Toggle;
     Scenario13Toggle:TStartScenario13Toggle;
 {$ENDIF}
-    AuxiliaryButton: TStartControlDispatchView;
-    PadAfterAuxiliaryButton: array[0..266] of Byte;
+    AuxiliaryButton: TStartAuxiliaryButton;
     TitleBackdropAnchor: TStartControlAnchor;
     PadAfterTitleBackdropAnchor: array[0..2] of Byte;
     GameTitleInput: TStartControlAnchor;
