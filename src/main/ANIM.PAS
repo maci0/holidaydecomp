@@ -1839,9 +1839,8 @@ begin
     begin
       ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
         (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) + (Integer(Slots
-        ^[Index].TileY) -
-        ViewportOriginYSigned);
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
       ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
@@ -1853,9 +1852,8 @@ begin
     begin
       ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
         (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) + (Integer(Slots
-        ^[Index].TileY) -
-        ViewportOriginYSigned);
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
       ProjectedTileColumn := 10 - ProjectedTileColumn;
       ProjectedTileRow := 26 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
@@ -1869,9 +1867,8 @@ begin
     begin
       ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
         (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) - (Integer(Slots
-        ^[Index].TileY) -
-        ViewportOriginYSigned);
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
       ProjectedTileColumn := 13 - ProjectedTileColumn;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
@@ -1884,9 +1881,8 @@ begin
     begin
       ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
         (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) - (Integer(Slots
-        ^[Index].TileY) -
-        ViewportOriginYSigned);
+      ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
+        (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
       ProjectedTileRow := 19 - ProjectedTileRow;
       ProjectedPixelY := ProjectedTileRow shl 4;
       ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
