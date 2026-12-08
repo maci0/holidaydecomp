@@ -25370,3 +25370,16 @@ loader's relocation and internal-far-call APIs establish the target identities;
 no SDK implementation was disassembled or changed. These four payloads have
 no independent unclassified difference. Graphics payload and fixup equality,
 and therefore complete-file equality, remain unproved.
+
+## Context hint receiver cast (2026-12-08)
+
+In `THauptschirm.AnimationsTimerTimer`, replacing the existing
+`TControl(@PTimerState(MAP.ContextHintFormSlot.FormPointer)^)` argument to
+`HELP.CollapseControlHeight` with
+`TControl(MAP.ContextHintFormSlot.FormPointer)` changed both complete packaged
+builds. Their SHA-256 values were `15f22fedbd7c3e403dded49090d10a37f97868969ae44ad319fa8e7b1fb9caa4`
+for main and `cbb521eb717d2268cfdd3876494cf90ea554f1b8667175bf0eb48a1c44033370`
+for English, neither matching the recorded original. The change was reverted;
+both subsequent complete builds matched their recorded original checksums.
+The checksum result establishes a whole-file difference but does not locate or
+explain it. Keep the existing expression until equivalent output is established.
