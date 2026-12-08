@@ -3041,8 +3041,7 @@ var
   AccountingSaveTailAndBoundStorage: array[0..75] of Byte;
   RegionAccountingCursorOffset: Word;
   RegionAccountingCursorSelector: Word;
-  FirstChildReferenceCursorOffset: Word;
-  FirstChildReferenceCursorSelector: Word;
+  FirstChildReferenceCursor: Pointer;
   RegionScoreLinkCursorOffset: Word;
   RegionScoreLinkCursorSelector: Word;
   FirstChildAccountingCursorOffset: Word;
