@@ -4892,6 +4892,9 @@ def class_block(
         elif cls == "THintergrund":
             decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
             published_open = False
+        elif cls == "TDummyForm":
+            decls.extend(("  private", "    CloseBitmap: Graphics.TBitmap;"))
+            published_open = False
         elif cls == "TEndeform":
             decls.extend(("  private", "    QuitInProgress: Byte;"))
             published_open = False

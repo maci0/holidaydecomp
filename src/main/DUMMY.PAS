@@ -24,8 +24,7 @@ type
   TDummyForm = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..3] of Byte;
+    CloseBitmap: Graphics.TBitmap;
   published
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
@@ -45,22 +44,15 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 
 { ADDRESS: MAIN 0x00003c01 }
 procedure InitializeDummyCloseImage(var FormStorage);
-type
-  PCloseImageSetupView = ^TCloseImageSetupView;
-  TCloseImageSetupView = packed record
-    Pad: array[0..379] of Byte;   { 0x00 .. 0x17b }
-    Image: Pointer;                   { 0x17c .. 0x17f }
-    CloseBitmap: TBitmap;                  { 0x180 .. 0x183 }
-  end;
 begin
-  PCloseImageSetupView(@FormStorage)^.CloseBitmap := TBitmap.Create;
-  PCloseImageSetupView(@FormStorage)^.CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-  with TImage(PCloseImageSetupView(@FormStorage)^.Image) do begin
+  TDummyForm(@FormStorage).CloseBitmap := TBitmap.Create;
+  TDummyForm(@FormStorage).CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+  with TDummyForm(@FormStorage).Bild do begin
     Height := 16;
     Width := 16;
     Top := 0;
     Left := 0;
-    Canvas.Draw(0, 0, PCloseImageSetupView(@FormStorage)^.CloseBitmap);
+    Canvas.Draw(0, 0, TDummyForm(@FormStorage).CloseBitmap);
   end;
   TForm(@FormStorage).Height := 0;
   TForm(@FormStorage).Width := 16;
@@ -70,14 +62,8 @@ begin
 end;
 { ADDRESS: MAIN 0x00003cec }
 procedure ReleaseDummyCloseImage(var FormStorage);
-type
-  TCloseBitmapReleaseView = packed record
-    Pad: array[0..383] of Byte;
-    CloseBitmap: TObject;
-  end;
-  PCloseBitmapReleaseView = ^TCloseBitmapReleaseView;
 begin
-  PCloseBitmapReleaseView(@FormStorage)^.CloseBitmap.Free;
+  TDummyForm(@FormStorage).CloseBitmap.Free;
   TForm(@FormStorage).Hide;
 end;
 { ADDRESS: MAIN 0x00003d0c }
