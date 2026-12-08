@@ -11820,7 +11820,7 @@ begin
   Reset(MessageFile);
   for MessageIndex := 0 to 3 do begin
     ReadLn(MessageFile, MessageText);
-    PProgressMessageTable(Window^.MessageBuffer)^[MessageIndex] := MessageText;
+    PProgressMessageTable(TWasNunForm(Window).ProgressMessageBuffer)^[MessageIndex] := MessageText;
   end;
   Close(MessageFile);
   {$I+}
@@ -11855,7 +11855,7 @@ end;""",
             "procedure FreeProgressMessageBuffer(Window: PProgressWindowView);",
             r"""procedure FreeProgressMessageBuffer(Window: PProgressWindowView);
 begin
-  FreeMem(Window^.MessageBuffer, SizeOf(TProgressMessageTable));
+  FreeMem(TWasNunForm(Window).ProgressMessageBuffer, SizeOf(TProgressMessageTable));
 end;""",
             "Native 28-byte label-buffer cleanup; real System FreeMem with the observed 1024-byte extent",
         ),
@@ -11863,7 +11863,7 @@ end;""",
             "procedure ShowProgressMessage(MessageIndex: ShortInt; Window: PProgressWindowView);",
             r"""procedure ShowProgressMessage(MessageIndex: ShortInt; Window: PProgressWindowView);
 begin
-  DrawProgressWindow(PProgressMessageTable(Window^.MessageBuffer)^[MessageIndex], 0, Window^);
+  DrawProgressWindow(PProgressMessageTable(TWasNunForm(Window).ProgressMessageBuffer)^[MessageIndex], 0, Window^);
 end;""",
             "Native 38-byte progress label selector; signed row index and record-reference redraw argument preserve native pointer loads",
         ),
