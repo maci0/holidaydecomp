@@ -1223,7 +1223,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1235,7 +1235,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1260,7 +1260,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[1])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[1])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1272,7 +1272,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[1])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[1])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1297,7 +1297,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[2])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[2])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1309,7 +1309,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[2])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[2])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1334,7 +1334,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[3])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[3])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1346,7 +1346,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[3])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[3])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1371,7 +1371,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[4])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[4])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1383,7 +1383,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[4])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[4])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1408,7 +1408,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[5])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[5])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1420,7 +1420,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[5])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[5])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1443,7 +1443,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[6])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[6])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1465,7 +1465,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[7])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[7])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1487,7 +1487,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[8])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[8])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1509,7 +1509,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[9])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[9])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1531,7 +1531,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[10])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[10])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
@@ -1553,7 +1553,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    PShortString(@ScenarioDescriptionTextBytes)^ := PShortString(@MAP.StartScenarioDescriptions[11])^;
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[11])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
