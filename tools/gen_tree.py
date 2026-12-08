@@ -4892,6 +4892,13 @@ def class_block(
         elif cls == "THintergrund":
             decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
             published_open = False
+        elif cls == "TFernseher":
+            decls.extend(("  private",
+                          "    TitleDragging: Byte;",
+                          "    TitleDragAnchor, TitleDragCursor: WinTypes.TPoint;",
+                          "    TitleExpandedHeight: Integer;",
+                          "    TitleCollapsed: Byte;"))
+            published_open = False
         elif cls == "TDummyForm":
             decls.extend(("  private", "    CloseBitmap: Graphics.TBitmap;"))
             published_open = False

@@ -102,8 +102,10 @@ type
     Panel1: TPanel;
     MediaPlayer2: TMediaPlayer;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..11] of Byte;
+    TitleDragging: Byte;
+    TitleDragAnchor, TitleDragCursor: WinTypes.TPoint;
+    TitleExpandedHeight: Integer;
+    TitleCollapsed: Byte;
   published
     procedure FormShow(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
