@@ -99,8 +99,6 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
-  TFinanceCurrentStats = packed record Pad: array[0..400] of Byte; Values: TFinanceAccountValues; end;
-  PFinanceCurrentStats = ^TFinanceCurrentStats;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -1171,20 +1169,24 @@ begin
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
       for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
-        if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
-          DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+        if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
+          DrawFinanceText(ItemIndex, 4,
+            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
     PFinanceItemTableView(@Window)^)
         else
-          DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+          DrawFinanceText(ItemIndex, 7,
+            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
     PFinanceItemTableView(@Window)^);
     end;
     1:
       for ItemIndex := FinanceAccountArrayLow to FinanceAccountNet do
-        if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
-          DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+        if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
+          DrawFinanceText(ItemIndex, 4,
+            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
     PFinanceItemTableView(@Window)^)
         else
-          DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+          DrawFinanceText(ItemIndex, 7,
+            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
     PFinanceItemTableView(@Window)^);
   end;
 end;

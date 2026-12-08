@@ -1574,8 +1574,6 @@ const
 
 type
   TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
-  TFinanceCurrentStats = packed record Pad: array[0..400] of Byte; Values: TFinanceAccountValues; end;
-  PFinanceCurrentStats = ^TFinanceCurrentStats;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
