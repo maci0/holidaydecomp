@@ -3054,7 +3054,7 @@ var
   AccountingLoopIndexStorage: Integer;
   AccountingFootprintXStorage: Integer;
   AccountingFootprintYStorage: Integer;
-  AccountingCategoryIndexStorage: ShortInt;
+  AccountingCategoryIndex: ShortInt;
   CategoryBandRemaindersStorage: array[0..2, 0..9] of LongInt;
   CategoryRemaindersStorage: array[3..9] of LongInt;
   AccountingTileRating: Integer;

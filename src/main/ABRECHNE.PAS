@@ -2109,7 +2109,6 @@ var
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-  CategoryIndex: ShortInt absolute AccountingCategoryIndexStorage;
   FilePath: String[144] absolute GameDataPathHead;
 {$I-}
 begin
@@ -2129,12 +2128,12 @@ begin
   ReadLn(DataFile, Arithmetic.BaseUpper);
   Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
   ReadLn(DataFile);
-  for CategoryIndex := 0 to 9 do
-    Read(DataFile, Arithmetic.CategoryLowerTargets[CategoryIndex]);
+  for AccountingCategoryIndex := 0 to 9 do
+    Read(DataFile, Arithmetic.CategoryLowerTargets[AccountingCategoryIndex]);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for CategoryIndex := 0 to 9 do
-    Read(DataFile, Arithmetic.CategoryUpperTargets[CategoryIndex]);
+  for AccountingCategoryIndex := 0 to 9 do
+    Read(DataFile, Arithmetic.CategoryUpperTargets[AccountingCategoryIndex]);
   Close(DataFile);
 end;
 {$I+}
