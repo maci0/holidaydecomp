@@ -609,7 +609,7 @@ begin
         (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
       ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
       ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-      ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+      Slots^[0].Visible := 1;
       DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
     8..21:
@@ -624,7 +624,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY;
-        ANIM.PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
+        Slots^[ActorIndex].Visible := 1;
         DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
       end;
     AfterLoop:
@@ -637,7 +637,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = 21 then
@@ -649,7 +649,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
     end;

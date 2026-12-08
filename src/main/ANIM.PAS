@@ -2155,7 +2155,7 @@ begin
           Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
         Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
           Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        PSignedActorSlots(Slots)^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
+        Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
         Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
           Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
@@ -2886,11 +2886,11 @@ begin
         for SlotIndex := 36 to 1600 do
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
              (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
-            case PSignedActorSlots(Slots)^[SlotIndex].Kind of
+            case Slots^[SlotIndex].Kind of
               7, 10, 8, 11, 9, 12:
-                if PSignedActorSlots(Slots)^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
+                if Slots^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
                 begin
-                  PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+                  Slots^[SlotIndex].Kind := 0;
                   PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
                     PSignedActorSlots(Slots)^[SlotIndex].TileY] := 255;
                   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
@@ -2898,7 +2898,7 @@ begin
                     255;
                 end;
               25, 37, 1: ;
-              else PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+              else Slots^[SlotIndex].Kind := 0;
             end;
       end;
   end;
@@ -2916,7 +2916,7 @@ begin
        (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
        (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PSignedActorSlots(Slots)^[SlotIndex].Kind = 38) then
+       (Slots^[SlotIndex].Kind = 38) then
       RemoveActorSlot(SlotIndex);
 end;
 
@@ -2939,7 +2939,7 @@ var
   PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to 35 do
-    PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+    Slots^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
 end;

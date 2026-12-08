@@ -24233,7 +24233,7 @@ begin
           Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
         Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
           Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        PSignedActorSlots(Slots)^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
+        Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
         Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
           Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
       end;
@@ -24867,11 +24867,11 @@ begin
         for SlotIndex := 36 to 1600 do
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
              (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
-            case PSignedActorSlots(Slots)^[SlotIndex].Kind of
+            case Slots^[SlotIndex].Kind of
               7, 10, 8, 11, 9, 12:
-                if PSignedActorSlots(Slots)^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
+                if Slots^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
                 begin
-                  PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+                  Slots^[SlotIndex].Kind := 0;
                   PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
                     PSignedActorSlots(Slots)^[SlotIndex].TileY] := 255;
                   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
@@ -24879,7 +24879,7 @@ begin
                     255;
                 end;
               25, 37, 1: ;
-              else PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+              else Slots^[SlotIndex].Kind := 0;
             end;
       end;
   end;
@@ -24899,7 +24899,7 @@ begin
        (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
        (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PSignedActorSlots(Slots)^[SlotIndex].Kind = 38) then
+       (Slots^[SlotIndex].Kind = 38) then
       RemoveActorSlot(SlotIndex);
 end;""",
             "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := 47 to 1400 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = 38) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the shared slot and cell views preserve signed coordinates: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
@@ -24926,7 +24926,7 @@ var
   PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to 35 do
-    PSignedActorSlots(Slots)^[SlotIndex].Kind := 0;
+    Slots^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
 end;""",
@@ -26214,7 +26214,7 @@ begin
         (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
       ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
       ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-      ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+      Slots^[0].Visible := 1;
       DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
     8..21:
@@ -26229,7 +26229,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY;
-        ANIM.PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
+        Slots^[ActorIndex].Visible := 1;
         DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
       end;
     AfterLoop:
@@ -26242,7 +26242,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = 21 then
@@ -26254,7 +26254,7 @@ begin
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
     end;
