@@ -1121,7 +1121,7 @@ var
   SavedPoint: MAP.TMapTilePoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
+  if IsValidPackedMapPoint(MAP.HoveredTilePosition) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;

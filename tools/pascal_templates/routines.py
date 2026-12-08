@@ -22043,7 +22043,7 @@ var
   SavedPoint: MAP.TMapTilePoint absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
+  if IsValidPackedMapPoint(MAP.HoveredTilePosition) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
@@ -25912,7 +25912,7 @@ begin
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < 255) and
          (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> 12) then
       begin
-        GFX.NormalizeMapPoint(MAP.PLongIntValue(@MAP.HoveredTileX)^, PMapPointStorage(@Origin)^);
+        GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;

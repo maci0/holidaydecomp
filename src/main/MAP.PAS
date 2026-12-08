@@ -572,6 +572,7 @@ var
   SelectedConstructionKindByte: Byte absolute SelectedConstructionKindStorage;
   HoveredTileX: Word;
   HoveredTileY: Word;
+  HoveredTilePosition: LongInt absolute HoveredTileX;
   UnknownMapSaveWord605E: Word;
   Pad6060: array[0..1] of Byte;
   ProjectedPixelX: Word;
