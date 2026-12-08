@@ -417,8 +417,7 @@ var
   { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
   AccountingSaveBlockHead: array[0..80] of LongInt;
   AccountingSaveTailAndBoundStorage: array[0..75] of Byte;
-  RegionAccountingCursorOffset: Word;
-  RegionAccountingCursorSelector: Word;
+  RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
   RegionScoreLinkCursor: Pointer;
   FirstChildAccountingCursor: Pointer;

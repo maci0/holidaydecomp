@@ -165,7 +165,7 @@ function ComputeWeightedRegionScore: LongInt;
 var
   WeightedSum, TotalWeight: LongInt;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   WeightedSum := 0;
   TotalWeight := 0;
@@ -190,7 +190,7 @@ function HasSingleRegionAtThreshold42: Boolean;
 var
   QualifyingRegions: Integer;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   QualifyingRegions := 0;
   RegionCursor := RegionHead;
@@ -233,7 +233,7 @@ var
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   for RegionIndex := 0 to 3000 do RegionClassZeroTotals[RegionIndex] := 0;
   ValueCursor := ValueHead;

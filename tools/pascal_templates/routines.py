@@ -768,7 +768,7 @@ end;""",
 var
   WeightedSum, TotalWeight: LongInt;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   WeightedSum := 0;
   TotalWeight := 0;
@@ -793,7 +793,7 @@ function HasSingleRegionAtThreshold42: Boolean;
 var
   QualifyingRegions: Integer;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   QualifyingRegions := 0;
   RegionCursor := RegionHead;
@@ -834,7 +834,7 @@ var
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   for RegionIndex := 0 to 3000 do RegionClassZeroTotals[RegionIndex] := 0;
   ValueCursor := ValueHead;
@@ -1203,7 +1203,7 @@ begin
       ((Score - Bounds.PercentLower^[BoundsIndex]) * MaximumPercent)
       div (Bounds.PercentUpper^[BoundsIndex] - Bounds.PercentLower^[BoundsIndex])));
 end;""",
-            "native 1:0d10: signed-index percentage normalization, direct clamp when PercentLower=0 and PercentUpper=100 else clamp((A0-PercentLower)*100 div(PercentUpper-PercentLower)); unguarded denominator native; complete217-byte probe F1 1.00; all bytes outside five DS operands and six direct far calls agree; percentage roots checked relative RegionAccountingCursorOffset; generated near binding and native arithmetic/clamp callees verified, near",
+            "native 1:0d10: signed-index percentage normalization, direct clamp when PercentLower=0 and PercentUpper=100 else clamp((A0-PercentLower)*100 div(PercentUpper-PercentLower)); unguarded denominator native; complete217-byte probe F1 1.00; all bytes outside five DS operands and six direct far calls agree; percentage roots checked relative RegionAccountingCursor; generated near binding and native arithmetic/clamp callees verified, near",
         ),
         (
             "function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;",
@@ -1217,7 +1217,7 @@ begin
     (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
       + ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
 end;""",
-            "native 1:0de9: signed index, clamp0..100 of (((Upper-Lower)*A0)+((Lower*A0*A1)div50))divUpper; preserve intermediate LongInt order and unguarded denominator; complete184-byte probe F1 1.00; all bytes outside four DS operands and seven far calls agree, both roots checked relative to RegionAccountingCursorOffset; native System arithmetic and GFX clamps resolved; generated near binding checked, near",
+            "native 1:0de9: signed index, clamp0..100 of (((Upper-Lower)*A0)+((Lower*A0*A1)div50))divUpper; preserve intermediate LongInt order and unguarded denominator; complete184-byte probe F1 1.00; all bytes outside four DS operands and seven far calls agree, both roots checked relative to RegionAccountingCursor; native System arithmetic and GFX clamps resolved; generated near binding checked, near",
         ),
         (
             "function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;",
@@ -1231,7 +1231,7 @@ begin
     CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2))
       div Bounds.Upper^[WeightIndex])));
 end;""",
-            "native 1:0ea1: signed index, rounded bounded interpolation A0+(((A1-A0)*Lower+Upper div2)divUpper), clamp0..100; complete150-byte probe F1 1.00, all bytes outside three DS operands and five far calls checked; Lower/Upper roots relative RegionAccountingCursorOffset; generated near ABI checked; native calls resolve to System33:14a4/14e1 and GFX6:0f53/0f19, near",
+            "native 1:0ea1: signed index, rounded bounded interpolation A0+(((A1-A0)*Lower+Upper div2)divUpper), clamp0..100; complete150-byte probe F1 1.00, all bytes outside three DS operands and five far calls checked; Lower/Upper roots relative RegionAccountingCursor; generated near ABI checked; native calls resolve to System33:14a4/14e1 and GFX6:0f53/0f19, near",
         ),
         (
             "procedure UpdateRegionCompositeScores(RegionState:Pointer);",
@@ -2747,7 +2747,7 @@ begin
   Init.DayMark := 0;
   Init.Tick := 0;
 end;""",
-            "native 1:57dc: allocate four152-byte bounds tables, invoke55ee loader, zero Word4a88 then LongInt4a84; preserve pointer store order and far noargs; complete83-byte probe F1 1.00; all bytes outside eleven DS operands and five direct far calls agree; all eleven fields checked relative RegionAccountingCursorOffset; native System0182 GetMem contract reviewed and55ee far noarg body inspected; generated far binding checked",
+            "native 1:57dc: allocate four152-byte bounds tables, invoke55ee loader, zero Word4a88 then LongInt4a84; preserve pointer store order and far noargs; complete83-byte probe F1 1.00; all bytes outside eleven DS operands and five direct far calls agree; all eleven fields checked relative RegionAccountingCursor; native System0182 GetMem contract reviewed and55ee far noarg body inspected; generated far binding checked",
         ),
         (
             "procedure FreeAccountingTables;",
@@ -2760,7 +2760,7 @@ begin
   FreeMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
   FreeMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
 end;""",
-            "native 1:582f: release four existing bounds pointers4c6e/72/76/7a in native order, each allocation extent152 bytes; complete69-byte probe F1 1.00; all bytes outside eight DS operands and four direct far calls agree; all eight root words checked relative RegionAccountingCursorOffset; native System019c FreeMem contract reviewed; generated far binding checked; far noargs",
+            "native 1:582f: release four existing bounds pointers4c6e/72/76/7a in native order, each allocation extent152 bytes; complete69-byte probe F1 1.00; all bytes outside eight DS operands and four direct far calls agree; all eight root words checked relative RegionAccountingCursor; native System019c FreeMem contract reviewed; generated far binding checked; far noargs",
         ),
     ],
     2: [

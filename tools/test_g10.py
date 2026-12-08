@@ -23,7 +23,7 @@ SLOPE_ROTATION_TYPES = 'type\n' + '\n'.join(
 ) + '\n'
 
 LIST_GLOBALS = """type TTileByteGrid=array[0..0,0..250] of Byte;PTileByteGrid=^TTileByteGrid;
-var RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;
+var RegionAccountingCursor:Pointer;
  FirstChildReferenceCursor:Pointer;
  RegionScoreLinkCursor:Pointer;
  FirstChildAccountingCursor:Pointer;
@@ -1754,7 +1754,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                    if re.match(r'(?:function|procedure)\s+(\w+)', decl)[1] in helper_names]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursor:Pointer;\n RegionScoreLinkCursor:Pointer;\n FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursor:Pointer;\n FirstChildReferenceCursor:Pointer;\n RegionScoreLinkCursor:Pointer;\n FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
@@ -2484,9 +2484,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadAccountingTablesFromFile;\nimplementation\n'
                           'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$143]of Byte;\n'
-                          'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursorOffset,Anchor:Word;\n'
+                          'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n'
                           'procedure LoadAccountingTablesFromFile;begin end;\n' + body +
-                          '\nprocedure Run;begin InitializeAccountingTables;Anchor:=Ofs(RegionAccountingCursorOffset);end;\nend.\n')
+                          '\nprocedure Run;begin InitializeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-bounds-allocation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x57DC, 83,
@@ -2499,8 +2499,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == declaration)
         source = ROOT / '.scratch/g10-bounds-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursorOffset,Anchor:Word;\n' +
-                          body + '\nprocedure Run;begin FreeAccountingTables;Anchor:=Ofs(RegionAccountingCursorOffset);end;\nend.\n')
+                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
+                          body + '\nprocedure Run;begin FreeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-bounds-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x582F, 69,
@@ -2532,10 +2532,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage: array[0..75]of Byte; RegionAccountingCursorOffset,Anchor:Word;\n' +
+                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage: array[0..75]of Byte; RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run; var N:LongInt;\n' +
-                          f'begin N:={call}; Anchor:=Ofs(RegionAccountingCursorOffset); end;\nend.\n')
+                          f'begin N:={call}; Anchor:=Ofs(RegionAccountingCursor); end;\nend.\n')
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
