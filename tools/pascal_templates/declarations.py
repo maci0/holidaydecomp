@@ -3096,12 +3096,8 @@ var
   CategoryRemaindersStorage: array[3..9] of LongInt;
   AccountingTileRatingStorage: Word;
   AccountingRatingChangedStorage: Word;
-  FirstWeightedScoreLowWord: Word;
-  FirstWeightedScoreHighWord: Word;
-  SecondWeightedScoreLowWord: Word;
-  SecondWeightedScoreHighWord: Word;
-  FirstWeightedScore: LongInt absolute FirstWeightedScoreLowWord;
-  SecondWeightedScore: LongInt absolute SecondWeightedScoreLowWord;
+  FirstWeightedScore: LongInt;
+  SecondWeightedScore: LongInt;
   InstallationDirectoryStorage: array[0..145] of Byte;
   InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
   GameDataPathHead: array[0..0] of Char;
