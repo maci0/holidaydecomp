@@ -5981,7 +5981,7 @@ begin
   Maximum := Window.VerticalMaximum;
   Position := Window.VerticalPosition;
   ArrowSize := ScrollArrowPixels;
-  TravelExtent := Window.VerticalScrollbarImage^.ImageHeight - ScrollArrowPixels - ThumbTravelInset;
+  TravelExtent := THauptschirm(@Window).NSScrollbild.Height - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   Result := ThumbPosition;
@@ -6078,7 +6078,7 @@ begin
   Maximum := Window.HorizontalMaximum;
   Position := Window.HorizontalPosition;
   ArrowSize := ScrollArrowPixels;
-  TravelExtent := Window.HorizontalScrollbarImage^.ImageWidth - ScrollArrowPixels - ThumbTravelInset;
+  TravelExtent := THauptschirm(@Window).WOScrollbild.Width - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   Result := ThumbPosition;
