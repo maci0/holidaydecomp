@@ -156,7 +156,6 @@ begin
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1,CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1,CategoryIndex].RecordedDateText := TempText;
         end;
-  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
   for CategoryIndex := 0 to 6 do
     for Pass := 0 to 9 do
@@ -180,8 +179,8 @@ begin
             PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText;
           PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText := TempText;
         end;
-  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0412 }
