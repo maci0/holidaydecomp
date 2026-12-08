@@ -25,14 +25,6 @@ type
   PTileByteGrid = ^TTileByteGrid;
   TTileWordGrid = array[0..125, 0..250] of Word;
   PTileWordGrid = ^TTileWordGrid;
-  TActorTileStateView = packed record
-    TileX, TileY: Word;
-    Pad: array[0..19] of Byte;
-    TileState: Word;
-    Rest: array[0..13] of Byte;
-  end;
-  TActorTiles = array[0..1600] of TActorTileStateView;
-  PActorTiles = ^TActorTiles;
   TObjectSlotView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
     ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
@@ -71,7 +63,7 @@ type
     case Byte of
       0: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
         ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-        { Set during setup and cleared during drawing; read with the next byte as TileState. }
+        { Set during actor setup and cleared during drawing; no direct reads are recovered. }
         UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
         KindSpecificState: Word; KindSpecificValue: LongInt;
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);

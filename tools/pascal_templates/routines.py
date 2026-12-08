@@ -25526,10 +25526,10 @@ end;
             r"""procedure ClearActorTileLayers(ActorIndex: Word);
 begin
   if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-    PActorTiles(Slots)^[ActorIndex].TileState then
+    PActorStates(Slots)^[ActorIndex].KindSpecificState then
     PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
   if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-    PActorTiles(Slots)^[ActorIndex].TileState then
+    PActorStates(Slots)^[ActorIndex].KindSpecificState then
     SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
   PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
   SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
