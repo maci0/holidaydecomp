@@ -709,7 +709,7 @@ end;""",
             r"""function SumActorKind109Value(ActorIndex: Byte): LongInt;
 var
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
+  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursor;
 begin
   AccountingTotal := 0;
   CategoryCursor := CategoryHead;
@@ -722,7 +722,7 @@ begin
   end;
   SumActorKind109Value := AccountingTotal;
 end;""",
-            "native 1:00a2: Byte selector and LongInt sum, list SecondRegionChildHeadOffset via cursor SecondChildAccountingCursorOffset, kind byte6d, board TileOwnerIdMap at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against AccountingTotal; near ret2, near",
+            "native 1:00a2: Byte selector and LongInt sum, list SecondRegionChildHeadOffset via cursor SecondChildAccountingCursor, kind byte6d, board TileOwnerIdMap at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against AccountingTotal; near ret2, near",
         ),
         (
             "function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;",
@@ -730,7 +730,7 @@ end;""",
 function SumActorKind0Value(Actor: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
+  ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
   ActorValueCursor := ActorValueHead;
@@ -747,7 +747,7 @@ end;
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
   ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
+  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
   ClassZeroCursor := ClassZeroHead;
@@ -760,7 +760,7 @@ begin
   end;
   SumActorClassZeroCountsAboveFee320 := AccountingTotal;
 end;""",
-            "native 1:0134: Byte board selector; head FirstRegionChildHeadOffset via FirstChildAccountingCursorOffset, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to AccountingTotal; near ret2, near",
+            "native 1:0134: Byte board selector; head FirstRegionChildHeadOffset via FirstChildAccountingCursor, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to AccountingTotal; near ret2, near",
         ),
         (
             "function ComputeWeightedRegionScore: LongInt;",
@@ -810,7 +810,7 @@ function HasNineScenario11Objects(Actor: Byte): Boolean;
 var
   QualifyingObjects: Integer;
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
+  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursor;
 begin
   QualifyingObjects := 0;
   CategoryCursor := CategoryHead;
@@ -832,7 +832,7 @@ var
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
   ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
+  ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursorOffset;
 begin
@@ -1135,8 +1135,8 @@ var
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
   PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
-  FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
-  SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
+  FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
+  SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
   PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
 begin
   AccountingTotal := 0;
@@ -1333,7 +1333,7 @@ end;
             r"""procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
+  Root: POriginActorAllocationView absolute SecondChildAccountingCursor;
 begin
   with Root^ do
   begin
@@ -1358,7 +1358,7 @@ end;""",
             r"""procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
+  Root: POriginActorAllocationView absolute SecondChildAccountingCursor;
 begin
   with Root^ do
   begin
@@ -1500,7 +1500,7 @@ type
   PKind36TileInsertionView = ^TKind36TileInsertionView;
 var
   NewTilePosition: LongInt;
-  Node: PKind36TileInsertionView absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileInsertionView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
@@ -1524,7 +1524,7 @@ type
   end;
   PKind36TileRemovalView = ^TKind36TileRemovalView;
 var
-  Node: PKind36TileRemovalView absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileRemovalView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
   begin
@@ -1546,7 +1546,7 @@ type
   end;
   PKind36TileVariantView = ^TKind36TileVariantView;
 var
-  Node: PKind36TileVariantView absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileVariantView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     with TilePositions[Random(TileCount) + 1] do
@@ -1555,7 +1555,7 @@ begin
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;""",
-            "native 1:1a81: randomly select one-based stored pair, assign random Byte to TileVisualVariantMap using Word at TileRenderDefinitionsPtr+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative FirstChildAccountingCursorOffset; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near",
+            "native 1:1a81: randomly select one-based stored pair, assign random Byte to TileVisualVariantMap using Word at TileRenderDefinitionsPtr+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative FirstChildAccountingCursor; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near",
         ),
         (
             "procedure AdjustStoredKind36TileCount(TargetCount: Byte);",
@@ -1567,7 +1567,7 @@ type
   end;
   PKind36TileCountView = ^TKind36TileCountView;
 var
-  Node: PKind36TileCountView absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileCountView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if TileCount < TargetCount then
@@ -1589,7 +1589,7 @@ end;""",
             r"""procedure UpdateClassZeroNodeKind36Tiles;
 var
   Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
+  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
 begin
   Cursor := Head;
   while Cursor <> nil do
@@ -1608,7 +1608,7 @@ begin
     Cursor := Cursor^.Next;
   end;
 end;""",
-            "native 1:1b4b: traverse FirstRegionChildHeadOffset through FirstChildAccountingCursorOffset, Random30 gate, signed field10 case ranges to pair counts0..5 through near1aea, next8 reloaded after callbacks; frame4 far noargs; complete172-byte applied-source probe agrees outside ten DS operands and one direct Random far call; all six near1aea displacements literal with actual predecessor bodies; four global words checked relative TerrainHeightMap; generated far binding checked",
+            "native 1:1b4b: traverse FirstRegionChildHeadOffset through FirstChildAccountingCursor, Random30 gate, signed field10 case ranges to pair counts0..5 through near1aea, next8 reloaded after callbacks; frame4 far noargs; complete172-byte applied-source probe agrees outside ten DS operands and one direct Random far call; all six near1aea displacements literal with actual predecessor bodies; four global words checked relative TerrainHeightMap; generated far binding checked",
         ),
         (
             "procedure ClearAccountingBoardTail(P: PAccountingBoard);",
@@ -2520,8 +2520,8 @@ type
 var
   Reserved:Word;
   RenovationPeriodView:TRenovationPeriodOwnerView absolute DataVal.PadData1200_00CA;
-  FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
-  SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
+  FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
+  SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
   FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead:SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
 begin

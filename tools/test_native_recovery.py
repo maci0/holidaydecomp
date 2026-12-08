@@ -648,12 +648,12 @@ _LINKED_DATA = {
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
     0x6EDC: ('MapFileCacheAndOptionsStorage', 8),
-    0x4C8A: ('FirstChildAccountingCursorOffset', 0),
+    0x4C8A: ('FirstChildAccountingCursor', 0),
     0x656E: ('AuctionStateStorage', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
     0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
-    0x4C8E: ('SecondChildAccountingCursorOffset', 0),
+    0x4C8E: ('SecondChildAccountingCursor', 0),
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
     0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
     0x6006: ('SharedBitmapStorage', 0x22), 0x600A: ('SharedBitmapStorage', 0x26),
@@ -4751,7 +4751,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        self.assertEqual(symbols['FirstChildAccountingCursorSelector'], (data_owner, symbols['FirstChildAccountingCursorOffset'][1] + 2))
+        self.assertEqual(symbols['SecondChildAccountingCursor'], (data_owner, symbols['FirstChildAccountingCursor'][1] + 4))
         providers = {(1, offset): 'ABRECHNE.' + _native_symbols()[1, offset]
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
         providers.update({(2, 0x11CD): 'SetTileKind36', (2, 0x122F): 'ClearMiddleTileAtPosition',

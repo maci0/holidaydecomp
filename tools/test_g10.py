@@ -26,8 +26,8 @@ LIST_GLOBALS = """type TTileByteGrid=array[0..0,0..250] of Byte;PTileByteGrid=^T
 var RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;
  FirstChildReferenceCursor:Pointer;
  RegionScoreLinkCursor:Pointer;
- FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;
- SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;
+ FirstChildAccountingCursor:Pointer;
+ SecondChildAccountingCursor:Pointer;
  PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;
  Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;
  Gap5518:array[0..$19EF]of Byte;
@@ -1298,7 +1298,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
             self.assertEqual(native.segments[segment].data[callee+size-3:callee+size],b'\xca'+pop.to_bytes(2,'little'))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure RunAnnualAccountingRollover;')
         source = ROOT/'.scratch/g10-accounting-expiry-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TFinanceInteractionView=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar GameFeatureFlags:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;\n SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure OpenFinanceView(A:Byte;var P:TFinanceInteractionView);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TFinanceInteractionView=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar GameFeatureFlags:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure OpenFinanceView(A:Byte;var P:TFinanceInteractionView);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RunAnnualAccountingRollover;Anchor:=Ofs(GameFeatureFlags);end;\nend.\n')
         add_finance_constants(source)
         probes = byte_match.compile_probe(source,'g10-accounting-expiry-test','Run;','-$S-')
@@ -1754,7 +1754,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                    if re.match(r'(?:function|procedure)\s+(\w+)', decl)[1] in helper_names]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursor:Pointer;\n RegionScoreLinkCursor:Pointer;\n FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;\n SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursor:Pointer;\n RegionScoreLinkCursor:Pointer;\n FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
@@ -2306,13 +2306,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function TrySpawnOriginLinkedActor(A0:LongInt;A1,A2,A3:Word):Boolean;\n'
                           'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;\nimplementation\nconst\n' + sentinel + '\n' +
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n Gap4C92:array[0..$889]of Byte;PrimaryActorTileStateMap:PTileByteGrid;Anchor,Marker:Word;\n' +
+                          'var SecondChildAccountingCursor:Pointer;\n Gap4C92:array[0..$889]of Byte;PrimaryActorTileStateMap:PTileByteGrid;Anchor,Marker:Word;\n' +
                           f'function {search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWordValue):Word;'
                           f'begin {search}:=0;end;\n' +
                           'function TrySpawnOriginLinkedActor(A0:LongInt;A1,A2,A3:Word):Boolean;begin Marker:=$2C04;TrySpawnOriginLinkedActor:=False;end;\n'
                           'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;begin RemoveFirstOriginLinkedActor:=False;end;\n{$F-}\n' +
                           body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin {symbol}(1);'
-                          'Anchor:=Ofs(SecondChildAccountingCursorOffset);end;\nend.\n')
+                          'Anchor:=Ofs(SecondChildAccountingCursor);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-copy-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, offset, 225,
@@ -2435,7 +2435,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function IsValidMapPoint(A,B:Integer):Boolean;\n'
                           'function GetRegionIdAtCell(A,B:Integer):Word;\nimplementation\n'
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;Gap4C8E:array[0..$863]of Byte;\n'
+                          'var FirstChildAccountingCursor:Pointer;Gap4C8E:array[0..$863]of Byte;\n'
                           'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..9]of Byte;\n'
                           'TerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap:PTileByteGrid;\n'
                           'Gap5518:array[0..$19EF]of Byte;\n'
@@ -2459,10 +2459,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\nimplementation\n'
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;Gap4C8E:array[0..$863]of Byte;\n'
+                          'var FirstChildAccountingCursor:Pointer;Gap4C8E:array[0..$863]of Byte;\n'
                           'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PTileByteGrid;Anchor:Word;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
-                          '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(FirstChildAccountingCursorOffset);end;\nend.\n')
+                          '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(FirstChildAccountingCursor);end;\nend.\n')
         footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;',
                               (ROOT / 'src/main/GFX.PAS').read_text(), re.S).group()
         probe_source = source.read_text().replace('GFX.PFootprintViews', 'PFootprintViews')
@@ -2762,10 +2762,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt);\nimplementation\n'
-                          'var FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector,Anchor: Word;\n'
+                          'var FirstChildAccountingCursor: Pointer; Anchor: Word;\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\n'
-                          'begin RemoveLastStoredKind36Tile; Anchor := Ofs(FirstChildAccountingCursorOffset); end;\nend.\n')
+                          'begin RemoveLastStoredKind36Tile; Anchor := Ofs(FirstChildAccountingCursor); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-pair-forward-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A52, 47, (0x4C8A,), 0x4C8A)

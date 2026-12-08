@@ -421,10 +421,8 @@ var
   RegionAccountingCursorSelector: Word;
   FirstChildReferenceCursor: Pointer;
   RegionScoreLinkCursor: Pointer;
-  FirstChildAccountingCursorOffset: Word;
-  FirstChildAccountingCursorSelector: Word;
-  SecondChildAccountingCursorOffset: Word;
-  SecondChildAccountingCursorSelector: Word;
+  FirstChildAccountingCursor: Pointer;
+  SecondChildAccountingCursor: Pointer;
   PlacementValueCursorStorage: array[0..3] of Byte;
   AccountingTotal: LongInt;
   Pad0DFC: array[0..3] of Byte;
