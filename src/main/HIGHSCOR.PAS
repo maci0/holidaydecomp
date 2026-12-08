@@ -271,7 +271,6 @@ end;
 { ADDRESS: MAIN 0x00081f38 }
 procedure THighScoreCategory1Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
@@ -284,6 +283,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -296,31 +296,15 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 1;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0961 }
 { ADDRESS: MAIN 0x00081ffd }
 procedure THighScoreCategory2Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
@@ -333,6 +317,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -345,31 +330,15 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 2;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0ad4 }
 { ADDRESS: MAIN 0x000820c2 }
 procedure THighScoreCategory3Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -382,6 +351,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -394,31 +364,15 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 3;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0c47 }
 { ADDRESS: MAIN 0x00082187 }
 procedure THighScoreCategory4Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -431,6 +385,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -443,31 +398,15 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 4;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0dba }
 { ADDRESS: MAIN 0x0008224c }
 procedure THighScoreCategory5Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -480,6 +419,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -492,31 +432,15 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 5;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d0f2d }
 { ADDRESS: MAIN 0x00082311 }
 procedure THighScoreCategory6Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -529,6 +453,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -541,24 +466,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 6;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 {$IFDEF ENGLISH}
@@ -753,7 +663,6 @@ end;
 { ADDRESS: MAIN 0x000823d6 }
 procedure THighScoreCategory0Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -766,6 +675,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -778,24 +688,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 0;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d1adf }

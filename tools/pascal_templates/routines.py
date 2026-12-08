@@ -11130,7 +11130,6 @@ end;""",
             "procedure THighScoreCategory1Toggle.Activate;",
             r"""procedure THighScoreCategory1Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
@@ -11143,6 +11142,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11155,24 +11155,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 1;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11180,7 +11165,6 @@ end;""",
             "procedure THighScoreCategory2Toggle.Activate;",
             r"""procedure THighScoreCategory2Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
@@ -11193,6 +11177,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11205,24 +11190,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 2;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11230,7 +11200,6 @@ end;""",
             "procedure THighScoreCategory3Toggle.Activate;",
             r"""procedure THighScoreCategory3Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -11243,6 +11212,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11255,24 +11225,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 3;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11280,7 +11235,6 @@ end;""",
             "procedure THighScoreCategory4Toggle.Activate;",
             r"""procedure THighScoreCategory4Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -11293,6 +11247,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11305,24 +11260,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 4;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11330,7 +11270,6 @@ end;""",
             "procedure THighScoreCategory5Toggle.Activate;",
             r"""procedure THighScoreCategory5Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -11343,6 +11282,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11355,24 +11295,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 5;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11380,7 +11305,6 @@ end;""",
             "procedure THighScoreCategory6Toggle.Activate;",
             r"""procedure THighScoreCategory6Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -11393,6 +11317,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11405,24 +11330,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 6;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
@@ -11430,7 +11340,6 @@ end;""",
             "procedure THighScoreCategory0Toggle.Activate;",
             r"""procedure THighScoreCategory0Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
@@ -11443,6 +11352,7 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+{$IFDEF ENGLISH}
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
@@ -11455,24 +11365,9 @@ begin
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
     ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
-{$ELSE}
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category1Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
-    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
+  SelectedHighScoreCategory := 0;
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;""",
             "Native score-category selection: preserve the unused four-byte receiver, six toggle clears, zero-based category wrap, and ES:DI redraw packet.",
         ),
