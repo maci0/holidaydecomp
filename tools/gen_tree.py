@@ -4875,6 +4875,14 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "THelpform":
+            decls.extend(("  private",
+                          "    HintBitmap: TBitmap;",
+                          "    HintKind: ShortInt;"))
+            published_open = False
+        elif cls == "TPauseform":
+            decls.extend(("  private", "    PauseBitmap: TBitmap;"))
+            published_open = False
         elif cls == "TWasNunForm":
             decls.extend(("  private",
                           "    ProgressPercent: Word;",

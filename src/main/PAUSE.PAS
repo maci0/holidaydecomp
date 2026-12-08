@@ -22,8 +22,7 @@ type
   TPauseform = class(TForm)
     Pausebild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..3] of Byte;
+    PauseBitmap: TBitmap;
   published
     procedure PausebildClick(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);

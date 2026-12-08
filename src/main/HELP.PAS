@@ -24,8 +24,8 @@ type
   THelpform = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..4] of Byte;
+    HintBitmap: TBitmap;
+    HintKind: ShortInt;
   end;
 
 implementation
