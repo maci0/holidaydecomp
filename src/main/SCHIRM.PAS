@@ -971,32 +971,24 @@ const
   StatusStripRow = 8;
   HorizontalScrollbarRow = 9;
   CompassButtonRow = 10;
-type
-  TMainLayoutView = packed record
-    Pad: array[0..379] of Byte;
-    HeadingImage, ButtonImage, MainMapImage: Pointer;
-    SkippedScrollbarImagesAndTimer: array[0..11] of Byte;
-    InfoStripControl, StatusStripControl, CompassButtonImage: Pointer;
-  end;
-  PMainLayoutView = ^TMainLayoutView;
 begin
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
   TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.HeadingImage, HeadingImageRow);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.InfoStripControl, InfoStripRow);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.ButtonImage, ButtonImageRow);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.MainMapImage, MainMapImageRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), HeadingImageRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).InfoImage), InfoStripRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).ButtonImage), ButtonImageRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Hauptbild), MainMapImageRow);
   InitializeVerticalMapScrollbar(MainControlLayoutRows[VerticalScrollbarRow].Left,
     MainControlLayoutRows[VerticalScrollbarRow].Top,
     MainControlLayoutRows[VerticalScrollbarRow].Width,
     MainControlLayoutRows[VerticalScrollbarRow].Height, @Window^);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.StatusStripControl, StatusStripRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Statusimage), StatusStripRow);
   InitializeHorizontalMapScrollbar(MainControlLayoutRows[HorizontalScrollbarRow].Left,
     MainControlLayoutRows[HorizontalScrollbarRow].Top,
     MainControlLayoutRows[HorizontalScrollbarRow].Width,
     MainControlLayoutRows[HorizontalScrollbarRow].Height, @Window^);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.CompassButtonImage, CompassButtonRow);
+  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).eckimage), CompassButtonRow);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
