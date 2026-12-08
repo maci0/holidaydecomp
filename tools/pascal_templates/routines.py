@@ -20839,14 +20839,14 @@ begin
   begin
     BitBlt(TImage(Menu^.Image).Canvas.Handle,SelectedMode*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Menu^.ScrollBar.Value := 0;
+    Tumenuform(Menu).ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
     BitBlt(TImage(Menu^.Image).Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
       SourceDC,SelectedMode*25+264,0,SRCCOPY);
-    Menu^.ScrollBar.Value := 0;
+    Tumenuform(Menu).ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end;
 end;""",
