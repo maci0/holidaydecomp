@@ -30,8 +30,8 @@ type
   private
     ProgressPercent: Word;
     ProgressMessageText: string;
-    ProgressMessageBuffer, ProgressBackgroundBitmap: Pointer;
-    ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
+    ProgressMessageBuffer: Pointer;
+    ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
     ProgressIndicator: TProgressIndicatorPrefix;
     ProgressIndicatorPercent: LongInt;
   end;

@@ -4866,8 +4866,8 @@ def class_block(
             decls.extend(("  private",
                           "    ProgressPercent: Word;",
                           "    ProgressMessageText: string;",
-                          "    ProgressMessageBuffer, ProgressBackgroundBitmap: Pointer;",
-                          "    ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;",
+                          "    ProgressMessageBuffer: Pointer;",
+                          "    ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;",
                           "    ProgressIndicator: TProgressIndicatorPrefix;",
                           "    ProgressIndicatorPercent: LongInt;"))
             published_open = False
