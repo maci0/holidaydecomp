@@ -541,51 +541,51 @@ begin
   GetMem(Texts,SizeOf(TMenuTextLines));
   GetMem(Entries,SizeOf(TMenuEntryTable));
   LoadMenuText(@State);
-  State.ScrollUpBitmap:=Graphics.TBitmap.Create;
-  State.ScrollUpPressedBitmap:=Graphics.TBitmap.Create;
-  State.ScrollDownBitmap:=Graphics.TBitmap.Create;
-  State.ScrollDownPressedBitmap:=Graphics.TBitmap.Create;
-  State.DecreaseBitmap:=Graphics.TBitmap.Create;
-  State.DecreasePressedBitmap:=Graphics.TBitmap.Create;
-  State.IncreaseBitmap:=Graphics.TBitmap.Create;
-  State.IncreasePressedBitmap:=Graphics.TBitmap.Create;
-  State.ScrollLeftBitmap:=Graphics.TBitmap.Create;
-  State.ScrollRightBitmap:=Graphics.TBitmap.Create;
-  State.MenuButtonBitmap:=Graphics.TBitmap.Create;
-  State.MenuButtonPressedBitmap:=Graphics.TBitmap.Create;
-  State.CloseBitmap:=Graphics.TBitmap.Create;
-  State.ClosePressedBitmap:=Graphics.TBitmap.Create;
-  State.MenuOffBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollUpBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollUpPressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollDownBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollDownPressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).DecreaseBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).DecreasePressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).IncreaseBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).IncreasePressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollLeftBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollRightBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuButtonBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuButtonPressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).CloseBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ClosePressedBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuOffBitmap:=Graphics.TBitmap.Create;
   State.BackgroundBitmap:=Graphics.TBitmap.Create;
   State.BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
-  State.ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
-  State.ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
-  State.ScrollDownBitmap.LoadFromFile(BitmapDirectory+'menuscd.bmp');
-  State.ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory+'menuscdp.bmp');
-  State.DecreaseBitmap.LoadFromFile(BitmapDirectory+'ibblnk.bmp');
-  State.DecreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibblnkpr.bmp');
-  State.IncreaseBitmap.LoadFromFile(BitmapDirectory+'ibbrts.bmp');
-  State.IncreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibbrtspr.bmp');
-  State.ScrollLeftBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
-  State.ScrollRightBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
-  State.MenuButtonBitmap.LoadFromFile(BitmapDirectory+'menubu.bmp');
-  State.MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory+'menubupr.bmp');
-  State.CloseBitmap.LoadFromFile(BitmapDirectory+'menuexit.bmp');
-  State.ClosePressedBitmap.LoadFromFile(BitmapDirectory+'menuexpr.bmp');
-  State.MenuOffBitmap.LoadFromFile(BitmapDirectory+'menuaus.bmp');
-  PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
-    @State.ScrollUpPressedBitmap,@State.ScrollDownPressedBitmap,
-    @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197);
+  Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
+  Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
+  Tumenuform(@State).ScrollDownBitmap.LoadFromFile(BitmapDirectory+'menuscd.bmp');
+  Tumenuform(@State).ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory+'menuscdp.bmp');
+  Tumenuform(@State).DecreaseBitmap.LoadFromFile(BitmapDirectory+'ibblnk.bmp');
+  Tumenuform(@State).DecreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibblnkpr.bmp');
+  Tumenuform(@State).IncreaseBitmap.LoadFromFile(BitmapDirectory+'ibbrts.bmp');
+  Tumenuform(@State).IncreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibbrtspr.bmp');
+  Tumenuform(@State).ScrollLeftBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
+  Tumenuform(@State).ScrollRightBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
+  Tumenuform(@State).MenuButtonBitmap.LoadFromFile(BitmapDirectory+'menubu.bmp');
+  Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory+'menubupr.bmp');
+  Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory+'menuexit.bmp');
+  Tumenuform(@State).ClosePressedBitmap.LoadFromFile(BitmapDirectory+'menuexpr.bmp');
+  Tumenuform(@State).MenuOffBitmap.LoadFromFile(BitmapDirectory+'menuaus.bmp');
+  PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap,@Tumenuform(@State).ScrollDownBitmap,
+    @Tumenuform(@State).ScrollUpPressedBitmap,@Tumenuform(@State).ScrollDownPressedBitmap,
+    @Tumenuform(@State).ScrollLeftBitmap,@Tumenuform(@State).ScrollRightBitmap,299,49,16,197);
   State.ScrollBar.Minimum:=0;
   State.ScrollBar.Value:=0;
   PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
-    @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
+    @Tumenuform(@State).MenuButtonBitmap,@Tumenuform(@State).MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
   PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
-    @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20);
+    @Tumenuform(@State).MenuButtonBitmap,@Tumenuform(@State).MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20);
   PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
-    @State.DecreaseBitmap,@State.DecreasePressedBitmap,'',9,182,265,16,16);
+    @Tumenuform(@State).DecreaseBitmap,@Tumenuform(@State).DecreasePressedBitmap,'',9,182,265,16,16);
   PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
-    @State.IncreaseBitmap,@State.IncreasePressedBitmap,'',9,267,265,16,16);
+    @Tumenuform(@State).IncreaseBitmap,@Tumenuform(@State).IncreasePressedBitmap,'',9,267,265,16,16);
   PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
     @ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16);
   MenuControlNoOp(@State);
