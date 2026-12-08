@@ -2866,7 +2866,7 @@ end;""",
       27,32: HideMenu(@PMenuWindowState(Self)^);
       82: begin
         PurchaseButton.Activate;
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       37: begin
         if Mode=0 then Mode:=11 else Dec(Mode);
@@ -2876,7 +2876,7 @@ end;""",
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       39: begin
         if Mode=11 then Mode:=0 else Inc(Mode);
@@ -2886,7 +2886,7 @@ end;""",
         Index:=0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       38: begin
         if Index>0 then Dec(Index);
@@ -2901,7 +2901,7 @@ end;""",
           Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       40: begin
         if Index<Limit then Inc(Index);
@@ -2916,21 +2916,21 @@ end;""",
           Tumenuform(Menu).ScrollBar.Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       187,107: begin
         IncreaseButton.Activate;
         DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       189,109: begin
         DecreaseButton.Activate;
         DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
       13: begin
         LocateButton.Activate;
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
+        bild.Refresh;
       end;
     end
   else if (Shift=[ssAlt]) and (Key=115) then
@@ -2952,13 +2952,13 @@ end;""",
       if PreviousMode<>Mode then Index:=0;
 {$ENDIF}
       DrawMenuModeHeader(Mode);
-      TControl(PMenuWindowState(Self)^.Image).Refresh;
+      bild.Refresh;
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
       Index := ((Y-48) div 16)+ScrollBar.Value;
       DrawMenuRows(Mode);
-      TControl(PMenuWindowState(Self)^.Image).Refresh;
+      bild.Refresh;
     end;
     if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
       PurchaseButton.HandleMouseDown(
@@ -2971,7 +2971,7 @@ end;""",
         X,Y,PMenuWindowState(Self)^.Image) or
       CloseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) then
-      TControl(PMenuWindowState(Self)^.Image).Refresh
+      bild.Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
       TitleDragging := 1;
@@ -2997,12 +2997,12 @@ end;""",
         X,Y,PMenuWindowState(Self)^.Image) or
     CloseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) then
-    TControl(PMenuWindowState(Self)^.Image).Refresh
+    bild.Refresh
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;""",
     ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
     ScrollBar) then
-    TControl(PMenuWindowState(Self)^.Image).Refresh;
+    bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(TitleDragPosition);
