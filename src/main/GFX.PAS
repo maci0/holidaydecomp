@@ -666,8 +666,9 @@ end;
 function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
+  PackedTile: LongInt absolute TileX;
 begin
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
+  if IsValidPackedMapPoint(PackedTile) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
     if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index)

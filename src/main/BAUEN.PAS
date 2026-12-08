@@ -297,8 +297,9 @@ end;
 function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
   TileClass: Byte;
+  PackedTile: LongInt absolute TileX;
 begin
-  if not IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
+  if not IsValidPackedMapPoint(PackedTile) then
     TileClass := 6
   else if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
     TileClass := 3

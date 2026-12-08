@@ -7940,8 +7940,9 @@ end;""",
             r"""function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
+  PackedTile: LongInt absolute TileX;
 begin
-  if IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
+  if IsValidPackedMapPoint(PackedTile) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
     if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index)
@@ -31025,8 +31026,9 @@ end;""",
             r"""function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
   TileClass: Byte;
+  PackedTile: LongInt absolute TileX;
 begin
-  if not IsValidPackedMapPoint(MAP.PLongIntValue(@TileX)^) then
+  if not IsValidPackedMapPoint(PackedTile) then
     TileClass := 6
   else if not (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) then
     TileClass := 3
