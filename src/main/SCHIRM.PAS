@@ -1521,9 +1521,8 @@ end;
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, PMainWindowStateView(
-    Self)^.CompassToggleStorage) <> 0 then
-    TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;
+  if ToggleSelectionAtPoint(X, Y, Pointer(eckimage), MainCompassToggle) <> 0 then
+    eckimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004324c }

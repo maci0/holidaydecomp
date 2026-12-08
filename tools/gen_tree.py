@@ -2558,9 +2558,8 @@ end;""",
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   BAUMENU.ClearMouseHistoryHold;""",
-    ("THauptschirm", "eckimageMouseDown"): r"""  if ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, PMainWindowStateView(
-    Self)^.CompassToggleStorage) <> 0 then
-    TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;""",
+    ("THauptschirm", "eckimageMouseDown"): r"""  if ToggleSelectionAtPoint(X, Y, Pointer(eckimage), MainCompassToggle) <> 0 then
+    eckimage.Refresh;""",
     ("THauptschirm", "CloseBildMouseUp"): "  if MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
     ("THauptschirm", "CloseBildMouseDown"): "  if MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
     ("THauptschirm", "KleinbildMouseUp"): "  if MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild)) then\n    Kleinbild.Refresh;",

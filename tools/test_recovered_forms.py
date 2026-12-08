@@ -320,13 +320,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(body.index(".PreviousMouseY :="), body.index(".MouseY := Y;"))
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
-    def test_corner_press_borrows_existing_inline_record(self) -> None:
+    def test_corner_press_uses_compass_toggle_and_image(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        expression = ("ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, "
-                      "PMainWindowStateView(Self)^.CompassToggleStorage) <> 0")
+        expression = "ToggleSelectionAtPoint(X, Y, Pointer(eckimage), MainCompassToggle) <> 0"
         self.assertIn("".join(expression.split()), "".join(body.split()))
-        self.assertIn("TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;", body)
+        self.assertIn("eckimage.Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
