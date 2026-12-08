@@ -5908,10 +5908,9 @@ begin
       PMenuControlDispatchView(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
       Screen.Cursor := 0;
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
-      PMenuControlDispatchView(@TDateimenue(
-        PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)^.RestoreBackground(
+      TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.RestoreBackground(
         Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
-        @MAP.FileMenuState.BackgroundBitmapPtr);
+        UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       TDateimenue(@MenuState).Dateimenuebild.Refresh;
     end;
   end;
