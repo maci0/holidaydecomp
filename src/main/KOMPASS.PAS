@@ -37,7 +37,7 @@ type
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
     ModeButtons: array[0..3] of UIBASE.TBitmapToggle;
-    CollapseButton: array[0..277] of Byte;
+    CollapseButton: TCompassCollapseButton;
     Drag: TCompassDragState;
   public
     { GFX calls this receiver helper too. }
@@ -119,6 +119,8 @@ end;
 
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
+const
+  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278);
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;

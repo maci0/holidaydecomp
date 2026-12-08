@@ -10135,6 +10135,8 @@ end;""",
         (
             "procedure TKompassform.InitializeCompass;",
             r"""procedure TKompassform.InitializeCompass;
+const
+  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278);
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;

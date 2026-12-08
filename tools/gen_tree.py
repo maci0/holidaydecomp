@@ -4811,7 +4811,7 @@ def class_block(
             decls.extend(("  private",
                           "    Bitmaps: array[0..8] of Graphics.TBitmap;",
                           '    ModeButtons: array[0..3] of UIBASE.TBitmapToggle;',
-                          "    CollapseButton: array[0..277] of Byte;",
+                          "    CollapseButton: TCompassCollapseButton;",
                           "    Drag: TCompassDragState;",
                           "  public",
                           "    { GFX calls this receiver helper too. }",
