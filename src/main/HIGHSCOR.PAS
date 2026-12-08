@@ -1366,51 +1366,49 @@ end;
 { ADDRESS: ENGLISH 0x000d328b }
 { ADDRESS: MAIN 0x000831bc }
 procedure Thighscoreform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PCustomBitmapButton = ^TBitmapButton;
 begin
 {$IFDEF ENGLISH}
   if (ssLeft in Shift) and
-    (PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category1Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category2Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category3Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category4Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category5Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category6Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category8Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category9Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category10Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category11Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category12Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category13Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category0Toggle)) then
-    TImage(PMenuImageView(Self)^.Image).Refresh;
+    (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category1Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category2Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category3Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category8Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
+    Bild.Refresh;
 {$ELSE}
   if (ssLeft in Shift) and
-    (PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category1Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category2Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category3Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category4Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category5Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category6Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category0Toggle)) then
-    TImage(PMenuImageView(Self)^.Image).Refresh;
+    (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category1Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category2Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category3Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
+    Bild.Refresh;
 {$ENDIF}
 end;
 
 { ADDRESS: ENGLISH 0x000d34f4 }
 { ADDRESS: MAIN 0x00083347 }
 procedure Thighscoreform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PCustomBitmapButton = ^TBitmapButton;
 begin
-  if PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) then
-    TImage(PMenuImageView(Self)^.Image).Refresh;
+  if CloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
+     BackButton.HandleMouseUp(X, Y, Pointer(Bild)) or
+     ClearButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+    Bild.Refresh;
 end;
 end.
