@@ -938,10 +938,10 @@ begin
    Screen.Cursor:=-11;
    MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
    MAP.FileMenuState.MapListCached:=0;
-   PMenuControlDispatchView(@Window.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
-     @MAP.FileMenuState.BackgroundBitmapPtr);
+   UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
+     UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
    PopulateFileMenuMapList(@Window);
-   PMenuControlDispatchView(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
+   UIBASE.PBitmapList(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
    Screen.Cursor:=0;
 {$IFDEF ENGLISH}
   end else
