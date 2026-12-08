@@ -11929,14 +11929,14 @@ begin
  TForm(PauseWindow).ClientWidth:=350;
  TForm(PauseWindow).Top:=Integer(MAP.DisplayHeight) div 2-105;
  TForm(PauseWindow).Left:=Integer(MAP.DisplayWidth) div 2-175;
- PImageBitmapFormView(PauseWindow)^.Image.Top:=0;
- PImageBitmapFormView(PauseWindow)^.Image.Left:=0;
- PImageBitmapFormView(PauseWindow)^.Image.Height:=210;
- PImageBitmapFormView(PauseWindow)^.Image.Width:=350;
- PImageBitmapFormView(PauseWindow)^.Bitmap:=TBitmap.Create;
- PImageBitmapFormView(PauseWindow)^.Bitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
- SourceDC:=PImageBitmapFormView(PauseWindow)^.Bitmap.Canvas.Handle;
- DestDC:=PImageBitmapFormView(PauseWindow)^.Image.Canvas.Handle;
+ TPauseform(PauseWindow).Pausebild.Top:=0;
+ TPauseform(PauseWindow).Pausebild.Left:=0;
+ TPauseform(PauseWindow).Pausebild.Height:=210;
+ TPauseform(PauseWindow).Pausebild.Width:=350;
+ TPauseform(PauseWindow).PauseBitmap:=TBitmap.Create;
+ TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
+ SourceDC:=TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
+ DestDC:=TPauseform(PauseWindow).Pausebild.Canvas.Handle;
  WinProcs.BitBlt(DestDC,0,0,TForm(PauseWindow).ClientWidth,TForm(PauseWindow).ClientHeight,SourceDC,0,0,SRCCOPY);
  TForm(PauseWindow).Show;
 end;""",
@@ -11949,7 +11949,7 @@ begin
   TForm(PauseWindow).Hide;
   DATEN.DeactivateModeButton(1);
   DATEN.RestoreWindowEnabledStates;
-  TObject(PScoreBitmapView(PauseWindow)^.PrimaryBitmap).Free;
+  TPauseform(PauseWindow).PauseBitmap.Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;
   SCHIRM.ResumeMainAnimationTimer;
   TForm(PauseWindow).Close;
