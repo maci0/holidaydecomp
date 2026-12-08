@@ -42,6 +42,14 @@ type
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
   TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TKind36TileStorageView = packed record
+    Pad0: array[0..2]of Byte;
+    AnchorTileX,AnchorTileY: Integer;
+    Pad7: array[7..18]of Byte;
+    TilePositions: array[0..5]of LongInt;
+    TileCount: Byte;
+  end;
+  PKind36TileStorageView = ^TKind36TileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
   TAccountingClassZeroNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
@@ -897,18 +905,9 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000119ea }
 procedure AddKind36TileNearNode;
-type
-  TKind36TileInsertionView = packed record
-    Pad0: array[0..2]of Byte;
-    AnchorTileX,AnchorTileY: Integer;
-    Pad7: array[7..18]of Byte;
-    TilePositions: array[0..5]of LongInt;
-    TileCount: Byte;
-  end;
-  PKind36TileInsertionView = ^TKind36TileInsertionView;
 var
   NewTilePosition: LongInt;
-  Node: PKind36TileInsertionView absolute FirstChildAccountingCursor;
+  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
@@ -924,15 +923,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredKind36Tile;
-type
-  TKind36TileRemovalView = packed record
-    Pad: array[0..18] of Byte;
-    TilePositions: array[0..5] of LongInt;
-    TileCount: Byte;
-  end;
-  PKind36TileRemovalView = ^TKind36TileRemovalView;
 var
-  Node: PKind36TileRemovalView absolute FirstChildAccountingCursor;
+  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
   begin
@@ -967,14 +959,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredKind36TileCount(TargetCount: Byte);
-type
-  TKind36TileCountView = packed record
-    Pad: array[0..42]of Byte;
-    TileCount: Byte;
-  end;
-  PKind36TileCountView = ^TKind36TileCountView;
 var
-  Node: PKind36TileCountView absolute FirstChildAccountingCursor;
+  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if TileCount < TargetCount then

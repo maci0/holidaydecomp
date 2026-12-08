@@ -5349,6 +5349,14 @@ type
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
   TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TKind36TileStorageView = packed record
+    Pad0: array[0..2]of Byte;
+    AnchorTileX,AnchorTileY: Integer;
+    Pad7: array[7..18]of Byte;
+    TilePositions: array[0..5]of LongInt;
+    TileCount: Byte;
+  end;
+  PKind36TileStorageView = ^TKind36TileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
   TAccountingClassZeroNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;

@@ -53,13 +53,19 @@ def add_kind36_probe_types(source):
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
     node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
     position = re.search(r'  TKind36TilePosition =[^\n]+', accounting).group()
+    storage = re.search(r'  TKind36TileStorageView =.*?\n  PKind36TileStorageView =[^\n]+', accounting, re.S).group()
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
     text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
-    source.write_text(text.replace('implementation\ntype ',
-        'implementation\ntype\n' + footprint + '\n' + node + '\n' + position + '\n'
+    declarations = (footprint + '\n' + node + '\n' + position + '\n' + storage + '\n'
         '  TByteIndexedFootprints = array[0..255] of TMultiTileFootprintView;\n'
         '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
-        '  PFootprintViews = ^TFootprintViews;\n', 1))
+        '  PFootprintViews = ^TFootprintViews;\n')
+    if 'implementation\ntype ' in text:
+        source.write_text(text.replace('implementation\ntype ',
+                                       'implementation\ntype\n' + declarations, 1))
+    else:
+        source.write_text(text.replace('implementation\nvar ',
+                                       'implementation\ntype\n' + declarations + 'var ', 1))
 
 
 def add_finance_constants(source):
@@ -2805,6 +2811,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure ClearMiddleTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\n'
                           'begin RemoveLastStoredKind36Tile; Anchor := Ofs(FirstChildAccountingCursor); end;\nend.\n')
+        add_kind36_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-pair-forward-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A52, 47, (0x4C8A,), 0x4C8A)
