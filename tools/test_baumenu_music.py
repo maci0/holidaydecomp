@@ -53,8 +53,11 @@ class BaumenuMusicTest(unittest.TestCase):
         form = background[start:background.index("\n  private", start)] + "\nend;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                            + form + "implementation\nend.\n")
+        playlist = re.search(r"(?ms)^  TMidiPlaylistNamesView = packed record.*?^  end;",
+                             (ROOT / "src/main/SCHLUSS.PAS").read_text())[0]
+        (work / "SCHLUSS.PAS").write_text("unit SCHLUSS;interface\ntype\n" + playlist + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure StartMusicPlayback;procedure UpdateMidiPlayback;\n"
-                                          "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,BACKGROU;\n"
+                                          "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,BACKGROU,SCHLUSS;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"

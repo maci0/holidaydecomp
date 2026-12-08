@@ -1,5 +1,6 @@
 """Check the nested preview blitter in its original captured stack slots."""
 
+import re
 import shutil
 import tomllib
 import unittest
@@ -31,13 +32,16 @@ class BaumenuPreviewTest(unittest.TestCase):
             + "var ProbeObj:TBuildMenuHit;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage")
+        names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        canvases = re.search(r"(?ms)^  TBitmapCanvasHandles = packed record.*?^  end;", map_source)[0]
+        declarations.append(next(line for line in map_source.splitlines() if line.startswith("  BitmapCanvases:")))
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + canvases + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + clamp.splitlines()[0]
+        sprites = gfx[gfx.index("  TMultiTileFootprintView = "):gfx.index("const\n  BuildingSpritePositionSizeCheck")]
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + sprites + clamp.splitlines()[0]
                                       + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
         record_start = draw.index("  TTileKindView = packed record")

@@ -106,8 +106,9 @@ class OverviewInterpolationTest(unittest.TestCase):
         for unit, name in (("DATEN", "DeactivateModeButton"), ("SOUND", "PlaySoundEffect")):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
+            captions = dependency[dependency.index("const\n{$IFDEF ENGLISH}"):dependency.index("  TContextHintRows =")] if unit == "DATEN" else ""
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
-                                                 + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
+                                                 + captions + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nGetOverviewVerticalThumbY(ProbeObj);\n"
                            "OverviewVerticalThumbYToScrollValue(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"

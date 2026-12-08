@@ -43,7 +43,7 @@ class ObjektDispatchTest(unittest.TestCase):
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
-            "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
+            "uses MAP,DataVal,SOUND,ANIM;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
             + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
             '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'
@@ -79,6 +79,8 @@ class ObjektDispatchTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
+        views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + views + "\nimplementation\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
         declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration

@@ -59,7 +59,7 @@ class Seg15ViewTest(unittest.TestCase):
         anchor = next(decompile.engine().disasm(native.segments[6].at(0x1ED7, 4), 0x1ED7))
         self.assertEqual(anchor.mnemonic, "les")
         self.assertEqual(anchor.disp, 0x550C)
-        self.assertIn("case TerrainSlopeKindMap^[Row, Col]", (ROOT / "src/main/GFX.PAS").read_text())
+        self.assertIn("case TerrainSlopeKindMap^[TileX, TileY]", (ROOT / "src/main/GFX.PAS").read_text())
         gate = list(decompile.engine().disasm(native.segments[15].at(0x273A, 53), 0x273A))
         slot = next(i.disp for i in gate if i.mnemonic == "les")
         self.assertEqual(anchor.disp - 4 * (names.index("TerrainSlopeKindMap") - names.index(used)), slot)
@@ -86,7 +86,7 @@ class Seg15ViewTest(unittest.TestCase):
         cases = ((0x01E7, 639, "procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);",
                   {(6, 1), (8, 2), (10, 2)}, 6),
                  (0x1D21, 200,
-                  "procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);",
+                  "procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);",
                   {(6, 2), (8, 2), (10, 1), (12, 1), (14, 1), (16, 2), (18, 2)}, 14))
         for start, size, declaration, expected, cleanup in cases:
             with self.subTest(start=start):

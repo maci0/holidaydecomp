@@ -17,10 +17,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Isolated dispatch probes need storage views without constructed menu types.
 MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + gen_tree._MEASURED_TYPES[16].split('  TMenuButtonState', 1)[1]
-SLOPE_ROTATION_TYPES = 'type\n' + '\n'.join(
-    line for line in gen_tree._MEASURED_TYPES[10].splitlines()
-    if line.strip().startswith(('TSlopeRotationRows =', 'PSlopeRotationRows ='))
-) + '\n'
 
 LIST_GLOBALS = """type TTileByteGrid=array[0..0,0..250] of Byte;PTileByteGrid=^TTileByteGrid;
 var RegionAccountingCursor:Pointer;
@@ -70,7 +66,7 @@ def add_kind36_probe_types(source):
 
 def add_finance_constants(source):
     owner = (ROOT / 'src/main/GELDMENU.PAS').read_text()
-    start = owner.index('const\n  FinanceAccountArrayLow')
+    start = owner.index('const\n  FinanceTakeLoanLabelIndex')
     constants = owner[start:owner.index('\ntype\n', start)]
     source.write_text(source.read_text().replace('\nimplementation\n', '\nimplementation\n' + constants + '\n', 1))
 
@@ -101,6 +97,79 @@ def add_actor_finance_views(source):
     probe_source = probe_source.replace('FinanceParametersStorage:array[0..23]of Byte;',
         'FinanceParametersStorage:array[0..23]of Byte;\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1)
     source.write_text(probe_source)
+
+
+def source_types(unit, *names):
+    """Slice each named type declaration, single-line or record/class/object, from a unit."""
+    text = (ROOT / 'src/main' / (unit if '.' in unit else unit + '.PAS')).read_text()
+    parts = []
+    for name in names:
+        match = re.search(rf'(?m)^  {name} =[^\n]*\n', text)
+        assert match, f'{unit}.{name}'
+        end = match.end()
+        if re.search(r'\b(record|class|object)\b', match.group()) and not match.group().rstrip().endswith('end;'):
+            end = text.index('\n  end;\n', end) + len('\n  end;\n')
+        parts.append(text[match.start():end])
+    return ''.join(parts)
+
+
+def add_types(source, declarations):
+    text = source.read_text()
+    assert text.count('\nimplementation\n') == 1
+    source.write_text(text.replace('\nimplementation\n', '\nimplementation\n' + declarations, 1))
+
+
+RENDER_TABLE_TYPES = 'type\n' + '\n'.join(
+    line for line in gen_tree._MEASURED_TYPES[10].splitlines()
+    if line.strip().startswith(('TSlopeRotationRows =', 'PSlopeRotationRows =',
+                                'TUpperGroundRotations =', 'TLowerGroundRotations =',
+                                'TDamageRectangleTableWords =', 'TOwnerMarkRectangleTableWords ='))
+) + '\n' + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
+# Unit-level ABRECHNE, SCHLUSS and UBERMENU types that recovered bodies name.
+ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlacementTileRuleView',
+                                            'TPlacementTileRuleTable', 'TAllocatedPlacementRuleTable',
+                                            'TBuildingPriceView', 'TByteIndexedBuildingPrices') +
+                               source_types('ABRECHNE', 'TAccountingKind', 'TAccountingKinds', 'PAccountingKinds',
+                                            'TBuildingBasePrices', 'PBuildingBasePrices',
+                                            'PAccountingClassZeroNode', 'TAccountingClassZeroNode',
+                                            'PAccountingCategoryNode', 'TAccountingCategoryNode',
+                                            'TOriginActorAllocationView', 'POriginActorAllocationView')
+                               ).replace('GFX.', '')
+REGION_TYPES = 'type\n' + (source_types('DATEN', 'TRegionStatisticsRow', 'TRegionStatistics') +
+                           source_types('SCHLUSS', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
+                                        'PRegionChildReference', 'TRegionChildReference', 'PPlacementNode',
+                                        'TPlacementNode', 'PRegionState', 'TRegionState')
+                           ).replace('DATEN.', '')
+MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
+                                           'PMenuEntryTable', 'TMenuTextLines', 'PMenuTextLines')
+# Field view of the menu form: each control object becomes its equal-size state record,
+# so fields keep the native TMenuWindowState offsets without the control VMTs.
+MENU_FORM_VIEW = re.sub(r'(?s)  published\n.*?(?=  end;)', '', source_types('UBERMENU', 'Tumenuform'))
+MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Purchase|Locate|Decrease|Increase|Close)Button\b', 'TMenuButtonState',
+                        MENU_FORM_VIEW).replace('TMenuScrollBar', 'TMenuScrollState')
+MENU_WINDOW_VIEWS = MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]
+MENU_FORM_USES = 'uses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'
+
+
+def add_region_types(source):
+    source.write_text(source.read_text().replace('SCHLUSS.', ''))
+    add_types(source, REGION_TYPES)
+
+
+def add_finance_terms(source):
+    text = source.read_text().replace('MAP.FinanceTerms', 'FinanceTerms')
+    storage = re.search(r'FinanceParametersStorage\s*:\s*array\[0\.\.23\]\s*of Byte;', text).group()
+    assert text.count(storage) == 1
+    source.write_text(text.replace(storage, storage +
+                                   '\n FinanceTerms:TFinanceTerms absolute FinanceParametersStorage;\n', 1))
+    add_types(source, 'type\n' + source_types('MAP', 'TFinanceTerms'))
+
+
+def add_menu_form_view(source):
+    text = source.read_text()
+    anchor = '  PMenuWindowState = ^TMenuWindowState;\n'
+    assert text.count(anchor) == 1
+    source.write_text(text.replace(anchor, anchor + MENU_FORM_VIEW, 1))
 
 
 @unittest.skipUnless((ROOT / 'original/holiday.exe').is_file() and
@@ -222,6 +291,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+body+
                           '\nprocedure Run;var State:TMenuWindowState;begin ShowMenu(State);Anchor:=Ofs(DisplayWidth);end;\nend.\n')
         add_shared_text_pointers(source)
+        add_menu_form_view(source)
         probes = self.compile_widget_probe(source,'g10-menu-presentation-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -290,7 +360,7 @@ class LaneBodiesTest(unittest.TestCase):
         declaration = f'procedure {name}(var StateFile:File);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n' + SLOPE_ROTATION_TYPES +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n' + RENDER_TABLE_TYPES +
                           'var SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
@@ -299,7 +369,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '  RenderLimitY,RenderWorldX,RenderWorldY:Word;\n'
                           'RenderGroundMaskPending,RenderTerrainElevation,RenderSlopeKind,\n'
                           '  RenderGroundKind,RenderStructureKind,RenderTileVariant:Byte;\n'
-                          '  RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'+body+
+                          '  RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'+body.replace('MAP.','')+
                           f'\nprocedure Run;var F:File;begin {name}(F);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-render-stream-{offset:04x}','Run;','-$S-')
         self.assertTrue(probes)
@@ -334,6 +404,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
                           'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
                           '\nprocedure Run;begin LoadMenuText(nil);Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x1137:0x1141]
@@ -818,15 +889,7 @@ type
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
-  TTileRenderDefinitionView = packed record
-    VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
-      UnresolvedKindByte5: Byte;
-    FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
-    UnresolvedBeforeFramePeriod: array[0..1] of Byte;
-    FramePeriod: Integer;
-    Rest: array[0..1] of Byte;
-  end;
-  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
+"""+source_types('DARSTELL', 'TTileRenderDefinitionView')+r"""  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
 procedure Run;
 implementation
@@ -889,6 +952,7 @@ ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
 OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
 LowTerrainDamageActive:ShortInt absolute TerrainEventFlagBytes;
 MapFacing:ShortInt absolute MapFacingStorage;
+TerrainSlopeHeights:TTerrainSlopeHeightView absolute RenderOptionStorage;
 ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;
 procedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;
 function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;
@@ -897,8 +961,16 @@ function GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight
 function MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;
 function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
 {$F-}
-"""+body.replace('DataVal.','')+
+"""+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
+        add_types(source, RENDER_TABLE_TYPES + 'type\n' +
+                  source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions') +
+                  source_types('DARSTELL', 'TGroundSpritePosition', 'TGroupSpritePositions', 'PGroupSpritePositions',
+                               'TRoadSpritePositions', 'PRoadSpritePositions',
+                               'TRiverSpritePositions', 'PRiverSpritePositions') +
+                  source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'TGroupPositionTable',
+                               'TRoadPositionTable', 'TRiverPositionTable') +
+                  source_types('DATEN.INC', 'TTerrainSlopeHeightTable', 'TTerrainSlopeHeightView'))
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
         fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)
@@ -1027,6 +1099,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         probe_source = source.read_text().replace('BuildingShortNamesPtr:Pointer;', 'BuildingShortNamesPtr:PBuildingNameRows;')
         probe_source = probe_source.replace('type TTileByteGrid=', 'type\n' + name_types + '\n' + rule_types + '\n' + entry_types + '\n TTileByteGrid=', 1)
         source.write_text(probe_source)
+        add_menu_form_view(source)
         probes = self.compile_widget_probe(source,'g10-menu-rows-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1266,8 +1339,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         instructions = list(decompile.engine().disasm(raw,0))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure UpdateRegionCompositeScores(RegionState:Pointer);')
         source = ROOT/'.scratch/g10-weighted-state-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype\n  TAccountingBandRow = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n  end;\n  TAccountingBoard = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n    CategoryRows: array[0..2] of TAccountingBandRow;\n    CategoryValues: array[3..9] of LongInt;\n  end;\n  PAccountingBoard = ^TAccountingBoard;\nvar PadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\n Gap134A:array[0..$393B]of Byte;RegionScoreLinkCursor:Pointer;\n Gap4C8A:array[0..$26E7]of Byte;BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\n{$F+}\nprocedure TransformStatisticsVector(A:Pointer);begin Marker:=$780;end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\n{$F-}\nfunction ApplyWeightedScoreFactor(A,B:LongInt;C:ShortInt):LongInt;begin Marker:=$DE9;ApplyWeightedScoreFactor:=0;end;\nfunction NormalizeScorePercent(A:LongInt;B:ShortInt):LongInt;begin Marker:=$D10;NormalizeScorePercent:=0;end;\n'+body.replace('DataVal.','').replace('WORLDOBJ.','').replace('ClassCategories[','ClassCategoryView.Categories[')+
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype\n' +
+                          source_types('ABRECHNE', 'TAccountingBandRow', 'TAccountingBoard', 'PAccountingBoard').replace('DATEN.', '') +
+                          'var PadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\n Gap134A:array[0..$393B]of Byte;RegionScoreLinkCursor:Pointer;\n Gap4C8A:array[0..$26E7]of Byte;BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\n{$F+}\nprocedure TransformStatisticsVector(A:Pointer);begin Marker:=$780;end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\n{$F-}\nfunction ApplyWeightedScoreFactor(A,B:LongInt;C:ShortInt):LongInt;begin Marker:=$DE9;ApplyWeightedScoreFactor:=0;end;\nfunction NormalizeScorePercent(A:LongInt;B:ShortInt):LongInt;begin Marker:=$D10;NormalizeScorePercent:=0;end;\n'+body.replace('DataVal.','').replace('WORLDOBJ.','').replace('ClassCategories[','ClassCategoryView.Categories[')+
                           '\n{$F+}\nprocedure Run;begin UpdateRegionCompositeScores(nil);Anchor:=Ofs(RegionScoreLinkCursor);end;\nend.\n')
+        add_region_types(source)
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source,'g10-weighted-state-test','Run;','-$S-')
         self.assertTrue(probes)
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
@@ -1344,6 +1421,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TFinanceInteractionView=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar GameFeatureFlags:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure OpenFinanceView(A:Byte;var P:TFinanceInteractionView);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RunAnnualAccountingRollover;Anchor:=Ofs(GameFeatureFlags);end;\nend.\n')
         add_finance_constants(source)
+        add_region_types(source)
+        add_finance_terms(source)
         probes = byte_match.compile_probe(source,'g10-accounting-expiry-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1418,8 +1497,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure HideInfoBox(A0:Pointer);begin end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           'procedure TestCountdowns;\n{$F-}\n'+
-                          body.replace('INFOBOXU.','').replace('WORLDOBJ.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(PlacementHeadOffset);end;\n'
+                          body.replace('INFOBOXU.','').replace('WORLDOBJ.','').replace('GFX.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(PlacementHeadOffset);end;\n'
                           'procedure Run;begin TestCountdowns;end;\nend.\n')
+        add_region_types(source)
+        add_types(source, 'type\n' + source_types('GFX', 'TMultiTileFootprintView', 'TFootprintView',
+                                                  'TFootprintViews', 'PFootprintViews'))
         probes = byte_match.compile_probe(source,'g10-expiry-loop-test','Run;','-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native,probes,0x5212,245,(0x54F2,0x65FC,0x6F08,0x6F0A),0x6F08)
@@ -1542,6 +1624,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'+body.replace('GFX.','')+
                           '\n{$F+}\nprocedure Run;begin DrawMenuModeHeader(0);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
         add_shared_text_pointers(source)
+        add_menu_form_view(source)
         probes = byte_match.compile_probe(source,'g10-menu-repaint-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1982,12 +2065,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == 'procedure LoadRenderTablesFromFile;')
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
-                          'implementation\n' + SLOPE_ROTATION_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
+                          'implementation\n' + RENDER_TABLE_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
                           'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
-                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body +
+                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
                           '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-render-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2048,12 +2131,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == declaration)
         source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure LoadRenderTablesFromFile;\nimplementation\n' + SLOPE_ROTATION_TYPES + 'var '
+                          '\nprocedure LoadRenderTablesFromFile;\nimplementation\n' + RENDER_TABLE_TYPES + 'var '
                           'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
                           'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'
-                          'procedure LoadRenderTablesFromFile;begin end;\n' + body +
+                          'procedure LoadRenderTablesFromFile;begin end;\n' + body.replace('MAP.', '') +
                           f'\nprocedure Run;begin {name};Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-render-memory-{offset:04x}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2077,6 +2160,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function StepPriceUp(N:LongInt;K:Byte):LongInt;begin StepPriceUp:=N;end;\n'
                           'function StepFeeUp(N:LongInt):LongInt;begin StepFeeUp:=N;end;\n' + body.replace('DATEN.','') +
                           '\nprocedure Run;begin IncreaseSelectedMenuValue(0,0);Anchor:=Ofs(MenuMode);end;\nend.\n')
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x235, 135,
@@ -2088,11 +2172,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                     if decl == 'procedure RefreshMenu;')
         source = ROOT / '.scratch/g10-menu-gate-test.pas'
         source.parent.mkdir(exist_ok=True)
-        source.write_text('unit BMATCHU;\ninterface\nuses Controls;\nprocedure Run;\n'
+        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n'
                           'implementation\nvar MenuWindowOffset: Pointer; MenuMode: Word;\n'
                           'procedure DrawMenuRows(A0: Word); far;\nbegin end;\n' +
                           body.replace('procedure RefreshMenu;', 'procedure Run;') +
                           '\nend.\n')
+        add_menu_form_view(source)
         probes = byte_match.compile_probe(source, 'g10-menu-gate-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assertTrue(any(self.body_matches(native, decompile.Image(p), 16, 0x123, 41)
@@ -2154,6 +2239,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'var BuildingPricesPtr, BuildingAttributesPtr: Pointer; Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt; R: array[0..7] of Byte;\n'
                           'begin N := ComputeBuildingCurrentValue(@R); Anchor := Ofs(BuildingPricesPtr); end;\nend.\n')
+        add_region_types(source)
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, 'g10-record-accounting-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0xA56, 181, (0x736E, 0x7372), 0x736E)
@@ -2196,6 +2283,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '{$F-}\n' + helper + '\n{$F+}\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := ComputeActorPropertyValue(1); Anchor := Ofs(AccountingTotal); end;\nend.\n')
+        add_region_types(source)
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, 'g10-list-total-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         fields = (0x4C8A, 0x4C8C, 0x4C8E, 0x4C90, 0x4C92, 0x4C94, 0x4C96, 0x4C98,
@@ -2214,6 +2303,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'Gap64DA: array[0..$E93] of Byte; BuildingPricesPtr: Pointer; Anchor: Word;\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := ComputeBuildingRepairCost(1, 2); Anchor := Ofs(BuildingPricesPtr); end;\nend.\n')
+        add_finance_terms(source)
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, 'g10-byte-difference-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x660, 86, (0x64C2, 0x64C4, 0x736E), 0x736E)
@@ -2262,6 +2353,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           LIST_GLOBALS + '{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n' +
                           f'begin N := {call}; Anchor := Ofs(AccountingTotal); end;\nend.\n')
+        add_region_types(source)
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
@@ -2285,6 +2378,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure DrawMenuRows(A0: Word); begin end;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n' + body +
                           '\nprocedure Run;\nbegin DecreaseSelectedMenuValue(0, 0); Anchor := Ofs(MenuMode); end;\nend.\n')
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-entry-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
@@ -2360,6 +2454,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;begin RemoveFirstOriginLinkedActor:=False;end;\n{$F-}\n' +
                           body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin {symbol}(1);'
                           'Anchor:=Ofs(SecondChildAccountingCursor);end;\nend.\n')
+        add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, f'g10-copy-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, offset, 225,
@@ -2662,10 +2757,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-release-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n' + declaration +
                           '\nimplementation\nvar MenuTextTablePointer: array[0..3]of Byte; MenuSelectedIndex: Word;\n'
                           'MenuEntriesOffset: Word; Anchor: Word;\n' + body +
                           '\nprocedure Run; begin ReleaseMenuResources(nil); Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
+        add_menu_form_view(source)
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B24, 279,
@@ -2714,14 +2811,14 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\nprocedure UpdateHoveredMapTile;\nfunction IsValidPackedMapPoint(Position:LongInt):Boolean;\n'
                           'function ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;\n'
                           'function ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;\nimplementation\n'
-                          'type PLongIntValue=^LongInt;\nvar HoveredTileX,HoveredTileY:Word;Gap605E:array[0..$2E5]of Byte;\n'
+                          'type PLongIntValue=^LongInt;\nvar HoveredTileX,HoveredTileY:Word;HoveredTilePosition:LongInt absolute HoveredTileX;Gap605E:array[0..$2E5]of Byte;\n'
                           'DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEnd:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;\nGap634E:array[0..$67A]of Word;\n'
                           'PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\nAnchor:Word;\n'
                           'procedure UpdateHoveredMapTile;begin end;\n'
                           'function IsValidPackedMapPoint(Position:LongInt):Boolean;begin IsValidPackedMapPoint:=True;end;\n'
                           'function ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;begin ReadBoundedTerrainBaseKind:=0;end;\n'
                           'function ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;begin ReadBoundedTerrainSlopeKind:=0;end;\n' +
-                          body.replace('MAP.PLongIntValue', 'PLongIntValue') + '\nprocedure Run;begin BeginConstructionLineDrag;Anchor:=Ofs(HoveredTileX);end;\nend.\n')
+                          body.replace('MAP.', '') + '\nprocedure Run;begin BeginConstructionLineDrag;Anchor:=Ofs(HoveredTileX);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-selection-snapshot-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x3195, 88,
@@ -2762,6 +2859,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
                           'procedure RecenterMainMapViewport(MapX,MapY:Integer;Window:Pointer);begin end;\n' + body.replace('SCHIRM.TMainWindowStateView', 'Byte') +
                           '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(MainScreenFormPtr);end;\nend.\n')
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0x17F:0x1B2]
@@ -2787,6 +2885,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure DrawMenuRows(A0: Word); begin end;\n'
                           'procedure PurchaseItem(A0: Pointer; A1: Byte); begin end;\n' + body +
                           '\nprocedure Run;\nbegin PurchaseSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
+        add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assertEqual(native.segments[16].data[0x14C:0x14F], bytes.fromhex('5589e5'))

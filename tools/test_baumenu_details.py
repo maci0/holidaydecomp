@@ -34,7 +34,7 @@ class BaumenuDetailsTest(unittest.TestCase):
             + "\n".join(h + "begin end;" for h in helpers) + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("SelectedConstructionKindStorage", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
+                    for name in ("SelectedConstructionKindStorage", "SelectedConstructionKindWord", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
         name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingCategoryNameRows = \^TBuildingCategoryNameRows;", maps)
         self.assertIsNotNone(name_types)
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + name_types[0] +

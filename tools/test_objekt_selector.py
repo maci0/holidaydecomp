@@ -27,6 +27,7 @@ class ObjektSelectorTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TActorRuntimeStateView = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
+        slot_views = maps[maps.index("  TObjectSlotView = packed record"):maps.index("  TCoarseMapValues =")]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
         # Isolated probe reads only these byte views, never VMTs.
@@ -35,11 +36,11 @@ class ObjektSelectorTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + record
+            "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + slot_views + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
             + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
-            + "procedure Inspect(var A,B);\nvar Slots:Pointer;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
+            + "procedure Inspect(var A,B);\nvar Slots:PObjectSlotViews;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
             + "function IsActorNavigationTileClear;begin IsActorNavigationTileClear:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
             + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"

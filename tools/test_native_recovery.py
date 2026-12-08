@@ -458,7 +458,7 @@ def _linked_symbols():
         for name in names:
             declaration = re.search(rf'^[ \t]*(?:procedure|function|constructor|destructor) {re.escape(name)}\b', source[implementation:], re.M)
             assert declaration is not None
-            prefix = '\nbegin\n  if (Player >=' if name == 'ComputeActorAuctionBidLimit' else '\nbegin\n'
+            prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else '\nbegin\n'
             if name == 'DispatchAccountingTick':
                 prefix = '\nbegin\n  if GetCalendarDay('
             if name == 'SkipEndingTextLines':
@@ -689,7 +689,7 @@ _LINKED_DATA = {
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
     0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),
-    0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
+    0x6FDA: ('ActorFrameTable', 0), 0x6FDC: ('ActorFrameTable', 2),
     0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
     0x6FEE: ('SpawnedKind2Count', 0), 0x6FF0: ('SpawnedKind3Count', 0),
@@ -4129,7 +4129,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
-            (0x6338, 'NewsVolumePointerView'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'Pad552E'),
+            (0x6338, 'NewsVolume'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'Pad552E'),
             (0x5536, 'IsometricGridHead'), (0x5FB2, 'UnknownMapSaveWord5FB2'), (0x5FB4, 'UnknownMapSaveWord5FB4'),
             (0x5FB6, 'UnknownMapSaveWord5FB6'), (0x5FB8, 'UnknownMapSaveWord5FB8'), (0x5FBA, 'UnknownMapSaveWord5FBA'), (0x5FBC, 'UnknownMapSaveWord5FBC'),
             (0x604C, 'SavedMapPointBits'), (0x6050, 'UnknownMapSaveCell6050'), (0x6054, 'HoldMouseHistory'),
@@ -6369,8 +6369,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TActorStateGrid) = $F619);', source)
-        self.assertIn('PActorStateGrid(MAP.PrimaryActorTileStateMap)', source)
+        self.assertIn('GridSize18 = 1 div Ord(SizeOf(MAP.TTileByteGrid) = $F619);', source)
+        self.assertIn('MAP.PrimaryActorTileStateMap^[', source)
 
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
@@ -6560,10 +6560,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Headers: TMonitorMapHeaders absolute DataVal.Data2E00;', body)
         self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
         self.assertEqual(0x2FD6 + 256, 0x30D6)
-        operations = ['Assign(F, FileName);', 'Rewrite(F, 1);',
-                      'BlockWrite(F, Headers.BeforeMap, SizeOf(TMonitorMapHeader));',
-                      'STATEIO.WriteTerrainSnapshot(F);',
-                      'BlockWrite(F, Headers.AfterMap, SizeOf(TMonitorMapHeader));', 'Close(F);']
+        operations = ['Assign(StateFile, FileName);', 'Rewrite(StateFile, 1);',
+                      'BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));',
+                      'STATEIO.WriteTerrainSnapshot(StateFile);',
+                      'BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));', 'Close(StateFile);']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         self.assertIn('{$I-}', body)
         original = _image().data_segment().data
@@ -6615,7 +6615,10 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure UpdateNewsMonitorPlayback;')
-        self.assertIn('Image, Video, Sound: string[12]', body)
+        self.assertIn('Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', body)
+        self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
+                      '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
+                      (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000', body)
         self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000', body)
         self.assertEqual(body.count(".Video <> 'kein'"), 2)
@@ -6689,8 +6692,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Photo := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
         self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
-        self.assertIn('array[0..89] of TMonitorMediaName;', body)
-        self.assertIn('Image, Video, Sound: string[12];', body)
+        self.assertIn('Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', body)
+        self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
+                      '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
+                      (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
         self.assertIn('Queue^[Index].DateText);', ' '.join(body.split()).replace('] .', '].'))
@@ -7497,27 +7502,27 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveGameToFile('))
-        self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.GameSaveVersionBytes, 6);', body)
-        self.assertIn('STATEIO.WriteCoreGameState(F);', body)
-        self.assertIn('SCHLUSS.WriteRegionState(F);', body)
-        self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
-        self.assertIn('MONITOR.WriteNewsMonitorState(F);', body)
-        self.assertIn('SCHIRM.WriteMainWindowState(F, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
-        self.assertEqual(body.count('Close(F);'), 2)
-        self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('MONITOR.WriteNewsMonitorState(F);'))
+        self.assertIn('Rewrite(StateFile, 1);\n  BlockWrite(StateFile, DataVal.GameSaveVersionBytes, 6);', body)
+        self.assertIn('STATEIO.WriteCoreGameState(StateFile);', body)
+        self.assertIn('SCHLUSS.WriteRegionState(StateFile);', body)
+        self.assertIn('Close(StateFile);\n  Reset(StateFile, 1);\n  Seek(StateFile, FileSize(StateFile));', body)
+        self.assertIn('MONITOR.WriteNewsMonitorState(StateFile);', body)
+        self.assertIn('SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
+        self.assertEqual(body.count('Close(StateFile);'), 2)
+        self.assertLess(body.index('Seek(StateFile, FileSize(StateFile));'), body.index('MONITOR.WriteNewsMonitorState(StateFile);'))
         self.assertNotIn('BlockRead', body)
 
     def test_house_load_sequence_keeps_header_and_file_receiver_order(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure LoadSavedGame('))
         self.assertIn('FileName: string', body)
-        self.assertIn('Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);', body)
-        self.assertIn('STATEIO.ReadCoreGameState(F);', body)
-        self.assertIn('SCHLUSS.ReadRegionState(F);', body)
-        self.assertIn('MONITOR.ReadNewsMonitorState(F);', body)
-        self.assertIn('SCHIRM.ReadMainWindowState(F, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
-        self.assertEqual(body.count('Close(F);'), 1)
-        self.assertLess(body.index('MONITOR.ReadNewsMonitorState(F);'), body.index('SCHIRM.ReadMainWindowState'))
+        self.assertIn('Assign(StateFile, FileName);\n  Reset(StateFile, 1);\n  BlockRead(StateFile, Header, 6);', body)
+        self.assertIn('STATEIO.ReadCoreGameState(StateFile);', body)
+        self.assertIn('SCHLUSS.ReadRegionState(StateFile);', body)
+        self.assertIn('MONITOR.ReadNewsMonitorState(StateFile);', body)
+        self.assertIn('SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
+        self.assertEqual(body.count('Close(StateFile);'), 1)
+        self.assertLess(body.index('MONITOR.ReadNewsMonitorState(StateFile);'), body.index('SCHIRM.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 
@@ -7792,11 +7797,11 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(body.count(clamp), 1)
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
-        view = gen_tree._MEASURED_TYPES[9]
-        self.assertIn('UnknownControlFields: array[0..361] of Byte;', view)
-        self.assertIn('Anchor, Cursor: TPoint;', view)
-        self.assertIn('ExpandedHeight: Integer;', view)
-        self.assertIn('Collapsed: Byte;', view)
+        form = (ROOT / 'src/main/MONITOR.PAS').read_text()
+        self.assertIn('    TitleDragging: Byte;\n'
+                      '    TitleDragAnchor, TitleDragCursor: WinTypes.TPoint;\n'
+                      '    TitleExpandedHeight: Integer;\n'
+                      '    TitleCollapsed: Byte;\n', form)
         gfx = {f.offset: f for f in decompile.discover(image.segments[6])}
         for offset in (0xf19, 0xf53):
             callee = decompile.procedure_body(image.segments[6], gfx[offset])
@@ -7816,9 +7821,12 @@ class NativeRecoveryTest(unittest.TestCase):
         decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
-        self.assertIn('Pad: array[0..81] of Byte;', body)
-        self.assertIn('Rows: array[0..6] of TMonitorBounds;', body)
-        self.assertIn('AMin, BMin, AMax, BMax: Integer;', body)
+        self.assertIn('= TSharedMonitorControlBounds;', body)
+        shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
+        self.assertIn('  TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;\n'
+                      '  TSharedMonitorControlBounds = packed record\n'
+                      '    Pad: array[0..81] of Byte;\n'
+                      '    Rows: array[0..6] of TSharedMonitorBounds;\n', shared)
         self.assertIn('absolute DataVal.Data1A00_0000;', body)
         self.assertLessEqual(82 + 7 * 8, 142)
 
@@ -8004,8 +8012,8 @@ class NativeRecoveryTest(unittest.TestCase):
                       if ins.mnemonic == 'push' and (ins.op_str.isdigit() or ins.op_str.startswith('0x'))]
             self.assertEqual(counts, [2, 1, 2, 0x1cd8, 4, 1, 1, 1, 1])
             self.assertEqual([ins.op_str.split(', ')[-1] for ins in instructions if ins.mnemonic == 'lcall'], [target] * 9)
-            self.assertIn('(var F: file);', decl)
-            operands = re.findall(operation + r'\(F, .*, (\d+|SizeOf\(TNewsQueueStorage\))\);', body)
+            self.assertIn('(var StateFile: file);', decl)
+            operands = re.findall(operation + r'\(StateFile,.*, (\d+|SizeOf\(TNewsQueueStorage\))\);', body)
             self.assertEqual(operands, ['2', '1', '2', 'SizeOf(TNewsQueueStorage)', '4', '1', '1', '1', '1'])
         self.assertEqual(image.segments[33].data[0xcb7:0xcb9], bytes.fromhex('b33f'))
         self.assertEqual(image.segments[33].data[0xcbe:0xcc0], bytes.fromhex('b340'))
@@ -8022,7 +8030,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sizes, [0x5a00, 0xdb6, 0x1cd8, 0x1f])
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
                     if decl == 'procedure FreeNewsMonitorResources;')
-        self.assertIn('for I := 0 to 2 do', body)
+        self.assertIn('for TemplateIndex := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
                          ['TSharedMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TSharedMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),

@@ -25,7 +25,7 @@ class BaumenuPickerTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;interface\nprocedure KeepPicker;\nimplementation\n"
-            "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL;\n{$F-}\n" + body
+            "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL,DATEN;\n{$F-}\n" + body
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin ScreenPointToMapCell(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
@@ -34,8 +34,9 @@ class BaumenuPickerTest(unittest.TestCase):
         resource_type = re.search(r"(?ms)^  TGraphicResourceStateView = packed record\n.*?^  end;", maps)
         self.assertIsNotNone(resource_type)
         variables.append(next(line for line in maps.splitlines() if line.startswith("  GraphicResources:")))
+        positions = re.search(r"(?m)^  TViewportColumnOffsets = (?:.*\n)*?  PGraphicPositionTable = .*$", maps)[0]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
-                                      + resource_type[0] + "\nvar\n" + "\n".join(variables) + '\n'
+                                      + positions + "\n" + resource_type[0] + "\nvar\n" + "\n".join(variables) + '\n'
             'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
             'implementation\n'
@@ -44,6 +45,11 @@ class BaumenuPickerTest(unittest.TestCase):
         constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("RenderOptionStorage", "MapFacingStorage")]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\nimplementation\nend.\n")
+        daten = (ROOT / "src/data/DATEN.INC").read_text()
+        heights = daten[daten.index("  TTerrainSlopeHeightTable ="):daten.index("const\n  TerrainSlopeHeightViewSizeCheck")]
+        (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses DataVal;\ntype\n" + heights
+                                        + "var\n  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;\n"
+                                        "implementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         math = []
         for name in ("MaxInt32", "MinInt32"):
@@ -55,7 +61,7 @@ class BaumenuPickerTest(unittest.TestCase):
         renderer = (ROOT / "src/main/DARSTELL.PAS").read_text()
         declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure GetViewCornerHeight(", "function GetViewCornerHeight(")))
         slope_types = "type\n" + "\n".join(line for line in renderer.splitlines()
-                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n"
+                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + re.search(r"(?ms)^  TGroundSpritePosition = packed record.*?^  end;", renderer)[0] + "\n"
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")

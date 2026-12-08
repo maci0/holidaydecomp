@@ -30,7 +30,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
                                           + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildMenuHit;\n"
-                                          "implementation\nuses MAP,DataVal;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
+                                          "implementation\nuses MAP,DataVal,GFX;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
         data = flat_data_source()
         constant = re.search(r"^  RenderOptionStorage:.*?\);", data, re.M | re.S)[0]
@@ -39,6 +39,9 @@ class BaumenuChoicesTest(unittest.TestCase):
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("BuildingAttributesPtr", "TileRenderDefinitionsPtr")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
+        graphics = (ROOT / "src/main/GFX.PAS").read_text()
+        rules = graphics[graphics.index("  TMultiTileFootprintView = "):graphics.index("  { The 16-byte record behind MAP.BuildingPricesPtr")]
+        (work / "GFX.PAS").write_text("unit GFX;interface\ntype\n" + rules + "implementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
                            "Inspect(DataVal.RenderOptionStorage,DataVal.RenderOptionStorage[$46],MAP.BuildingAttributesPtr,\n  MAP.TileRenderDefinitionsPtr,DataVal.RenderOptionStorage[93]);\n"
