@@ -113,7 +113,7 @@ type
   TFinanceWindowStateView = packed record
     Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; ShortLabel: Pointer;
+    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; CloseLabelBank: PFinanceCloseLabelView;
     AccountValues: TFinanceAccountValues;
     PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;
@@ -1313,7 +1313,7 @@ begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
-  GetMem(Finance.ShortLabel, SizeOf(String));
+  GetMem(Finance.CloseLabelBank, SizeOf(String));
   GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   for GraphIndex := 2 to 5 do
     case GraphIndex of
@@ -1428,7 +1428,7 @@ procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
-  FreeMem(Window.ShortLabel, SizeOf(String));
+  FreeMem(Window.CloseLabelBank, SizeOf(String));
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));

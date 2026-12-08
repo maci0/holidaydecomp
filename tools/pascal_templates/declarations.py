@@ -1588,7 +1588,7 @@ type
   TFinanceWindowStateView = packed record
     Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; ShortLabel: Pointer;
+    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; CloseLabelBank: PFinanceCloseLabelView;
     AccountValues: TFinanceAccountValues;
     PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;
