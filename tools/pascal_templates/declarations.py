@@ -1498,8 +1498,9 @@ type
       False: (Left, Top, Right, Bottom: Word);
       True: (Coordinates: array[0..3] of Word);
   end;
-  PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
-  TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
+  { Byte-indexed access view; only FinanceItemBoundsCount entries are allocated. }
+  PFinanceByteIndexedItemBounds = ^TFinanceByteIndexedItemBounds;
+  TFinanceByteIndexedItemBounds = array[0..255] of TFinanceItemBounds;
   TFinanceWindowLabels = array[FinanceFirstLabelIndex..FinanceLastLabelIndex] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceCloseLabelView = packed record
@@ -1511,7 +1512,7 @@ type
     ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
     PadB: array[0..1280] of Byte;
-    Items: PFinanceItemBoundsTable;
+    Items: PFinanceByteIndexedItemBounds;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
@@ -1597,7 +1598,7 @@ type
     HistoryGraphs: PFinanceHistoryTable;
     MenuButton: TFinanceMenuButton;
     PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
-    ItemBounds: PFinanceItemBoundsTable; TitleDoubleClick: Byte; ValueToggle: TFinanceValueToggle;
+    ItemBounds: PFinanceByteIndexedItemBounds; TitleDoubleClick: Byte; ValueToggle: TFinanceValueToggle;
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
