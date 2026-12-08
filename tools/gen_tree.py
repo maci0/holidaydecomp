@@ -4452,17 +4452,17 @@ end;""",
     Drag.Latched := Ord(ssDouble in Shift);
   end;
 """,
-    ('TLadenForm', 'BildMouseDown'): r"""  if UIBASE.PBitmapListCallView(@Selector)^.HandlePointerEvent(X,Y,Byte(Shift),Pointer(Bild))
-     or UIBASE.PBitmapButton(@CancelButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@LoadButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@DownButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@UpButton)^.HandleMouseDown(X,Y,Pointer(Bild)) then
+    ('TLadenForm', 'BildMouseDown'): r"""  if Selector.HandlePointerEvent(X,Y,Byte(Shift),Pointer(Bild))
+     or CancelButton.HandleMouseDown(X,Y,Pointer(Bild))
+     or LoadButton.HandleMouseDown(X,Y,Pointer(Bild))
+     or DownButton.HandleMouseDown(X,Y,Pointer(Bild))
+     or UpButton.HandleMouseDown(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 """,
-    ('TLadenForm', 'BildMouseUp'): r"""  if UIBASE.PBitmapButton(@LoadButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@CancelButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@DownButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or UIBASE.PBitmapButton(@UpButton)^.HandleMouseUp(X,Y,Pointer(Bild)) then
+    ('TLadenForm', 'BildMouseUp'): r"""  if LoadButton.HandleMouseUp(X,Y,Pointer(Bild))
+     or CancelButton.HandleMouseUp(X,Y,Pointer(Bild))
+     or DownButton.HandleMouseUp(X,Y,Pointer(Bild))
+     or UpButton.HandleMouseUp(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 """,
     ('TKompassform', 'BildMouseUp'): r"""  if UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
