@@ -91,11 +91,7 @@ type
     VerticalScrollbarImage: PVerticalScrollbarImageView;                  { 0x188 .. 0x18b }
     HorizontalScrollbarImage: PHorizontalScrollbarImageView;                  { 0x18c .. 0x18f }
     AnimationTimer: PAnimationTimerIntervalView;               { 0x190 .. 0x193 }
-    SkippedInfoAndStatusImages: array[0..7] of Byte;      { 0x194 .. 0x19b }
-    CompassButtonImage: Pointer;                  { 0x19c .. 0x19f }
-    CloseButtonImage: Pointer;                  { 0x1a0 .. 0x1a3 }
-    MinimizeButtonImage: Pointer;                  { 0x1a4 .. 0x1a7 }
-    ButtonBitmapBytes: array[0..15] of Byte;     { 0x1a8 .. 0x1b7 }
+    SkippedBeforeScrollState: array[0..35] of Byte; { 0x194 .. 0x1b7 }
     HorizontalThumbGrabOffset: Integer;                    { 0x1b8 .. 0x1b9 }
     VerticalThumbGrabOffset: Integer;                    { 0x1ba .. 0x1bb }
     VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;        { 0x1bc .. 0x1c1 }
