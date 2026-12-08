@@ -51,8 +51,9 @@ type
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
     as MAP's TMapTilePoint, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
-    X: Word;
-    Y: Word;
+    case Boolean of
+      False: (X, Y: Word);
+      True: (PackedPosition: LongInt);
   end;
   { The cell GetEarlierCalendarMonthName walks: Ptr at +0 is loaded with les di, and B4/B5/W6
     sit at +4/+5/+6 exactly as in TCalendarFieldsView. The grid is 16-byte stride: the

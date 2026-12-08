@@ -1043,7 +1043,7 @@ begin
             if (NodeX = TileX) and (NodeY = TileY) then
             begin
               for TileIndex := 1 to AuxiliaryTileCount do
-                DATEN.ClearMiddleTileAtPosition(MAP.PLongIntValue(@AuxiliaryTilePositions[TileIndex].X)^);
+                DATEN.ClearMiddleTileAtPosition(AuxiliaryTilePositions[TileIndex].PackedPosition);
               Current := nil;
             end
             else
