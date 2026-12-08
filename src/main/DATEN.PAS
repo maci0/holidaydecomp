@@ -1794,14 +1794,13 @@ var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
   Events: MAP.PTimedEventRows absolute MAP.TimedEventTableStorage;
-  CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
- Inc(CurrentTick);
+ Inc(MAP.EventClockStorage);
  for Index := 0 to MAP.TimedEventCount - 1 do
   if Events^[Index].ElapsedTicks = 0 then
   begin
-   if (Events^[Index].FirstStartTick <= CurrentTick) and
-      (Events^[Index].LastStartTick >= CurrentTick)then
+   if (Events^[Index].FirstStartTick <= MAP.EventClockStorage) and
+      (Events^[Index].LastStartTick >= MAP.EventClockStorage)then
     if DUMMY.RandomRollBelowThreshold(Events^[Index].StartThreshold) = True then
     begin
      Events^[Index].StartThreshold := 0;
