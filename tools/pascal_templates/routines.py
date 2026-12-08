@@ -15974,9 +15974,6 @@ end;""",
         (
             "procedure InitializeStartWindow(var Window: TStartWindowStateView);",
             r"""procedure InitializeStartWindow(var Window: TStartWindowStateView);
-type
-  TStartSlider = UIBASE.TBitmapSlider;
-  PStartSlider = ^TStartSlider;
 var SessionLabel: DATEN.TSessionLabelView absolute DataVal.Data0A00;
 begin
   Window.BackgroundBitmap := TBitmap.Create;
@@ -16184,31 +16181,31 @@ begin
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
   UIBASE.PBitmapButton(@Window.ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
-  with PStartSlider(@Window.EconomyLevelSlider)^ do
+  with TStartform(@Window).EconomyLevelSlider do
   begin
     Minimum := 0;
     Maximum := 2;
     Value := DataVal.EconomyDifficulty;
   end;
-  with PStartSlider(@Window.TerrainIterationsSlider)^ do
+  with TStartform(@Window).TerrainIterationsSlider do
   begin
     Minimum := 0;
     Maximum := 10;
     Value := DataVal.GeneratedRiverCount;
   end;
-  with PStartSlider(@Window.TerrainSetting2Slider)^ do
+  with TStartform(@Window).TerrainSetting2Slider do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DataVal.TerrainPresetColumn;
   end;
-  with PStartSlider(@Window.TerrainSetting1Slider)^ do
+  with TStartform(@Window).TerrainSetting1Slider do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DataVal.TerrainPresetRow;
   end;
-  with PStartSlider(@Window.OpponentCountSlider)^ do
+  with TStartform(@Window).OpponentCountSlider do
   begin
     Minimum := 0;
     Maximum := 7;
