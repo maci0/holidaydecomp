@@ -204,7 +204,7 @@ begin
   if State^.RefreshGateByte <> 0 then
   begin
     DrawMenuRows(MenuMode);
-    TControl(State^.Image).Refresh;
+    Tumenuform(State).bild.Refresh;
   end;
 end;
 
