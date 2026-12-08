@@ -11108,19 +11108,19 @@ end;""",
             r"""procedure RedrawHighScoreRows(Window:Pointer);
 var ReservedDC:Word; RowIndex:Integer;
 begin
- WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,48,640,160,
-  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,48,SRCCOPY);
+ WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle,0,48,640,160,
+  Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle,0,48,SRCCOPY);
  for RowIndex:=0 to 9 do begin
-  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,128,0,1,IntToStr(RowIndex+1))
-  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,128,0,1,'...');
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,128,RowIndex*16+48,128,0,1,
+  if RowIndex<>9 then GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,0,RowIndex*16+48,128,0,1,IntToStr(RowIndex+1))
+  else GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,0,RowIndex*16+48,128,0,1,'...');
+  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,128,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,256,RowIndex*16+48,128,0,1,
+  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,256,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,384,RowIndex*16+48,128,0,1,
+  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,384,RowIndex*16+48,128,0,1,
    IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
      ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,512,RowIndex*16+48,128,0,1,
+  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,512,RowIndex*16+48,128,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
  end;
 end;""",
