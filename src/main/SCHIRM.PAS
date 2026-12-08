@@ -612,24 +612,24 @@ end;
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Src, Dest: Word;
 begin
-  if PMainWindowStateView(Self)^.DownArrowPressed <> 0 then
+  if DownArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
       Src, 0, NSScrollbild.Height - 16, SRCCOPY);
-    PMainWindowStateView(Self)^.DownArrowPressed := 0;
+    DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  if PMainWindowStateView(Self)^.UpArrowPressed <> 0 then
+  if UpArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.UpArrowPressed := 0;
+    UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  PMainWindowStateView(Self)^.VerticalThumbDragging := 0;
+  VerticalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
 end;
 
@@ -787,24 +787,24 @@ end;
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Src, Dest: Word;
 begin
-  if PMainWindowStateView(Self)^.RightArrowPressed <> 0 then
+  if RightArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
       Src, WOScrollbild.Width - 16, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.RightArrowPressed := 0;
+    RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  if PMainWindowStateView(Self)^.LeftArrowPressed <> 0 then
+  if LeftArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.LeftArrowPressed := 0;
+    LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  PMainWindowStateView(Self)^.HorizontalThumbDragging := 0;
+  HorizontalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
 end;
 

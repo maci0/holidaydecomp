@@ -2345,43 +2345,43 @@ end;""",
       PMainWindowStateView(Self)^.PreviousThumbOffset := Y - PMainWindowStateView(Self)^.VerticalThumbGrabOffset;
     end;
   end;""",
-    ('THauptschirm', 'WOScrollBildMouseUp'): r"""  if PMainWindowStateView(Self)^.RightArrowPressed <> 0 then
+    ('THauptschirm', 'WOScrollBildMouseUp'): r"""  if RightArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
       Src, WOScrollbild.Width - 16, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.RightArrowPressed := 0;
+    RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  if PMainWindowStateView(Self)^.LeftArrowPressed <> 0 then
+  if LeftArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.LeftArrowPressed := 0;
+    LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  PMainWindowStateView(Self)^.HorizontalThumbDragging := 0;
+  HorizontalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;""",
-    ('THauptschirm', 'NSScrollBildMouseUp'): r"""  if PMainWindowStateView(Self)^.DownArrowPressed <> 0 then
+    ('THauptschirm', 'NSScrollBildMouseUp'): r"""  if DownArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
       Src, 0, NSScrollbild.Height - 16, SRCCOPY);
-    PMainWindowStateView(Self)^.DownArrowPressed := 0;
+    DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  if PMainWindowStateView(Self)^.UpArrowPressed <> 0 then
+  if UpArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-    PMainWindowStateView(Self)^.UpArrowPressed := 0;
+    UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  PMainWindowStateView(Self)^.VerticalThumbDragging := 0;
+  VerticalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;""",
     ("THauptschirm", "HauptbildMouseUp"): r"""  if Shift = [] then
     PMainWindowStateView(Self)^.HasPointerShiftState := 0
