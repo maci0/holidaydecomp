@@ -427,7 +427,7 @@ var
   Pad0DFC: array[0..3] of Byte;
   AccountingRemainder: LongInt;
   Pad0E04: array[0..3] of Byte;
-  AccountingValueBandStorage: Byte;
+  AccountingValueBandIndex: Byte;
   Pad0E09: Byte;
   AccountingLoopIndex: Integer;
   AccountingFootprintX: Integer;
