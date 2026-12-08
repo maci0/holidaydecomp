@@ -19296,37 +19296,25 @@ end;""",
         (
             "procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);",
             r"""procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
-type
-  PFinanceSelectionPaint = ^TFinanceSelectionPaint;
-  TFinanceSelectionPaint = packed record
-    Pad0: array[0..387] of Byte;
-    MenuImage: TImage;
-    Mode: ShortInt;
-    Pad189: array[0..157] of Byte;
-    Bitmap227: Graphics.TBitmap;
-    Pad22B: array[0..35] of Byte;
-    Dispatch: OPTIONEN.TControlDispatchView;
-    Pad25A: array[0..1079] of Byte;
-    Items: PFinanceItemBoundsTable;
-  end;
 const
-  PaintViewSize14 = 1 div Ord(SizeOf(TFinanceSelectionPaint) = 1686);
-var Src, Dst: Word; N: ShortInt;
+  PaintViewSize14 = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
+var
+  Src, Dst: Word; N: ShortInt;
+  Finance: TFinanceWindowStateView absolute Window;
 begin
-  RestoreFinanceItemBackground(8, PFinanceItemTableView(@PFinanceSelectionPaint(@Window)^));
-  Src := PFinanceSelectionPaint(@Window)^.Bitmap227.Canvas.Handle;
-  Dst := PFinanceSelectionPaint(@Window)^.MenuImage.Canvas.Handle;
-  N := FinanceModeTables.SelectedItem[PFinanceSelectionPaint(@Window)^.Mode];
+  RestoreFinanceItemBackground(8, PFinanceItemTableView(@Window));
+  Src := Finance.Bitmaps[6].Canvas.Handle;
+  Dst := Finance.Menu.Canvas.Handle;
+  N := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];
   WinProcs.BitBlt(Dst,
-    PFinanceSelectionPaint(@Window)^.Items^[N].Left, PFinanceSelectionPaint(@Window)^.Items^[N].Top,
-    PFinanceSelectionPaint(@Window)^.Items^[N].Right - PFinanceSelectionPaint(@Window)^.Items^[N].Left + 1,
-    PFinanceSelectionPaint(@Window)^.Items^[N].Bottom - PFinanceSelectionPaint(@Window)^.Items^[N].Top + 1,
-    Src, PFinanceSelectionPaint(@Window)^.Items^[N].Left - PFinanceSelectionPaint(@Window)^.Items^[9].Left,
-    PFinanceSelectionPaint(@Window)^.Items^[N].Top - PFinanceSelectionPaint(@Window)^.Items^[9].Top, SRCCOPY);
+    Finance.ItemBounds^[N].Left, Finance.ItemBounds^[N].Top,
+    Finance.ItemBounds^[N].Right - Finance.ItemBounds^[N].Left + 1,
+    Finance.ItemBounds^[N].Bottom - Finance.ItemBounds^[N].Top + 1,
+    Src, Finance.ItemBounds^[N].Left - Finance.ItemBounds^[9].Left,
+    Finance.ItemBounds^[N].Top - Finance.ItemBounds^[9].Top, SRCCOPY);
   RestoreFinanceReleasedItem(15, Window);
-  OPTIONEN.PControlDispatchView(@PFinanceSelectionPaint(@Window)^.Dispatch)^.Draw(PFinanceSelectionPaint(@Window)
-    ^.MenuImage);
-  PFinanceSelectionPaint(@Window)^.MenuImage.Repaint;
+  OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Draw(Finance.Menu);
+  Finance.Menu.Repaint;
 end;""",
             "hand-written: native selection literal, inclusive bitmap rectangle, slot-14 callback and virtual repaint; complete comparison in docs/findings.md",
         ),
