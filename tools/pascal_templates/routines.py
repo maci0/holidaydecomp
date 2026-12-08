@@ -26108,27 +26108,27 @@ begin
     6, 7:
     begin
       ReadCursorMapCellAbovePointer(HoveredTileX);
-      ANIM.PSignedActorSlots(Slots)^[0].Kind := 0;
+      Slots^[0].Kind := 0;
       ToolPreviewState.ActorCount := 0;
       ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
       ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
-      ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetX := 25;
-      ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetY := 6;
-      ANIM.PSignedActorSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
-      ANIM.PSignedActorSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
+      Slots^[0].PixelOffsetX := 25;
+      Slots^[0].PixelOffsetY := 6;
+      Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+      Slots^[0].SkipOcclusionAndTileCleanup := 1;
       Inc(ToolPreviewState.AnimationFrame);
       if ToolPreviewState.AnimationFrame > 7 then
         ToolPreviewState.AnimationFrame := 0;
       case ActiveMapToolMode of
         6:
         begin
-          ANIM.PSignedActorSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
-          ANIM.PSignedActorSlots(Slots)^[0].Kind := 14;
+          Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
+          Slots^[0].Kind := 14;
         end;
         7:
         begin
-          ANIM.PSignedActorSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
-          ANIM.PSignedActorSlots(Slots)^[0].Kind := 15;
+          Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
+          Slots^[0].Kind := 15;
         end;
       end;
       ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
@@ -26137,57 +26137,57 @@ begin
         (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
       ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
       ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-      ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+      Slots^[0].Visible := 1;
       SaveActorBackgroundForDrawing(0);
     end;
     8..21:
     begin
       ReadCursorMapCell(HoveredTileX);
-      ANIM.PSignedActorSlots(Slots)^[0].Kind := 0;
+      Slots^[0].Kind := 0;
       ToolPreviewState.ActorCount := 0;
       UpdateConstructionPreview;
       if ActiveMapToolMode = 8 then
       begin
-        ANIM.PSignedActorSlots(Slots)^[0].Kind := 13;
+        Slots^[0].Kind := 13;
         ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
         ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
-        ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetX := 16;
-        ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetY := 0;
-        ANIM.PSignedActorSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
-        ANIM.PSignedActorSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
+        Slots^[0].PixelOffsetX := 16;
+        Slots^[0].PixelOffsetY := 0;
+        Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+        Slots^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
           ToolPreviewState.AnimationFrame := 0;
-        ANIM.PSignedActorSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
+        Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
         ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
         ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
       if ActiveMapToolMode = 21 then
       begin
-        ANIM.PSignedActorSlots(Slots)^[0].Kind := 16;
+        Slots^[0].Kind := 16;
         ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
         ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
-        ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetX := 22;
-        ANIM.PSignedActorSlots(Slots)^[0].PixelOffsetY := 0;
-        ANIM.PSignedActorSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
-        ANIM.PSignedActorSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
+        Slots^[0].PixelOffsetX := 22;
+        Slots^[0].PixelOffsetY := 0;
+        Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+        Slots^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
           ToolPreviewState.AnimationFrame := 0;
-        ANIM.PSignedActorSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 68;
+        Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 68;
         ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) - 1000) div 2 - 500;
         ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
         ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[0].TileX;
         ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[0].TileY;
-        ANIM.PSignedActorSlots(Slots)^[0].Visible := 1;
+        Slots^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
     end;
