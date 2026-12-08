@@ -116,8 +116,8 @@ type
     HasPointerShiftState: Byte;                       { 0x407 }
     ScrollCoordinateX: Integer;                    { 0x408 .. 0x409 }
     ScrollCoordinateY: Integer;                    { 0x40a .. 0x40b }
-    CompassToggleStorage: array[0..270] of Byte;    { 0x40c .. 0x51a }
-    UnresolvedSavedTailByte: Byte;                       { 0x51b }
+    SkippedCompassTogglePrefix: array[0..270] of Byte; { 0x40c .. 0x51a }
+    CompassToggleSelected: Byte;                    { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
 

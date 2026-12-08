@@ -73,7 +73,7 @@ def probe_source(root: Path) -> str:
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
         "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
         "  View.MapPanAnchor.Bits:=$12345678;View.MapPanAnchor.X:=$1234;View.MapPanAnchor.Y:=$5678;\n"
-        "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;\n  View.PreviousThumbOffset:=9;View.UnresolvedSavedTailByte:=$DD;\nend;\n"
+        "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;\n  View.PreviousThumbOffset:=9;View.CompassToggleSelected:=$DD;\nend;\n"
         "begin\n"
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"
         "  StateSize:=SizeOf(TMainWindowStateView);\n"
