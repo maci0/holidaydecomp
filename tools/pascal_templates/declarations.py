@@ -2336,7 +2336,6 @@ type
       1: (Position: LongInt);
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
-      4: (FramePrefix: array[0..23] of Byte; FrameRow, FrameIndex: Word);
   end;
   TActorStates = array[0..1600] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;

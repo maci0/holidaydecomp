@@ -2629,15 +2629,16 @@ end;
 { ADDRESS: MAIN 0x00115841 }
 procedure ClearActorTransitionTileLayers(ActorIndex: Word);
 begin
-  case ActorFrameTable^[PActorStates(Slots)^[ActorIndex].FrameRow, PActorStates(Slots)^[ActorIndex].FrameIndex].StepAction of
+  case ActorFrameTable^[PActorStates(Slots)^[ActorIndex].KindSpecificState,
+    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].StepAction of
     10:
       begin
         if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX + 1, Slots^[ActorIndex].TileY] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX + 1,
             Slots^[ActorIndex].TileY] := 255;
         if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX + 1, Slots^[ActorIndex].TileY] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX + 1,
             Slots^[ActorIndex].TileY] := 255;
         PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX + 1, Slots^[ActorIndex].TileY] := 255;
@@ -2647,11 +2648,11 @@ begin
     11:
       begin
         if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX - 1, Slots^[ActorIndex].TileY] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX - 1,
             Slots^[ActorIndex].TileY] := 255;
         if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX - 1, Slots^[ActorIndex].TileY] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX - 1,
             Slots^[ActorIndex].TileY] := 255;
         PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX - 1, Slots^[ActorIndex].TileY] := 255;
@@ -2661,11 +2662,11 @@ begin
     12:
       begin
         if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY - 1] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX,
             Slots^[ActorIndex].TileY - 1] := 255;
         if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY - 1] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX,
             Slots^[ActorIndex].TileY - 1] := 255;
         PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY - 1] := 255;
@@ -2675,11 +2676,11 @@ begin
     13:
       begin
         if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY + 1] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX,
             Slots^[ActorIndex].TileY + 1] := 255;
         if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY + 1] =
-          PActorStates(Slots)^[ActorIndex].FrameRow then
+          PActorStates(Slots)^[ActorIndex].KindSpecificState then
           SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX,
             Slots^[ActorIndex].TileY + 1] := 255;
         PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY + 1] := 255;
@@ -2689,10 +2690,10 @@ begin
   else
     begin
       if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-        PActorStates(Slots)^[ActorIndex].FrameRow then
+        PActorStates(Slots)^[ActorIndex].KindSpecificState then
         PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
       if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-        PActorStates(Slots)^[ActorIndex].FrameRow then
+        PActorStates(Slots)^[ActorIndex].KindSpecificState then
         SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
       PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
       SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
