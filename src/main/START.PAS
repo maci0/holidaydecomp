@@ -342,9 +342,7 @@ type
     StartGameButton: Pointer;
     PadAfterStartGameButton: array[0..273] of Byte;
     ScenarioModeButton: Pointer;
-    PadAfterScenarioModeButton: array[0..15] of Byte;
-    ScenarioModeCaptionStorage: Pointer;
-    PadAfterScenarioModeCaptionStorage: array[0..253] of Byte;
+    PadAfterScenarioModeButton: array[0..273] of Byte;
     LoadGameButton: Pointer;
     PadAfterLoadGameButton: array[0..273] of Byte;
     ExitButton: Pointer;
@@ -426,9 +424,7 @@ type
     GreenToggle: Pointer;
     PadAfterGreenToggle: array[0..275] of Byte;
     ScenarioDescriptionLabel: Pointer;
-    PadAfterScenarioDescriptionLabel: array[0..6] of Byte;
-    ScenarioDescriptionTextStorage: Pointer;
-    PadAfterScenarioDescriptionTextStorage: array[0..255] of Byte;
+    PadAfterScenarioDescriptionLabel: array[0..266] of Byte;
     Scenario1Toggle: Pointer;
     PadAfterScenario1Toggle: array[0..266] of Byte;
     Scenario1ToggleSelected: Byte;
@@ -477,9 +473,7 @@ type
     StartGameButton: TStartControlDispatchView;
     PadAfterStartGameButton: array[0..266] of Byte;
     ScenarioModeButton: TStartControlDispatchView;
-    PadAfterScenarioModeButton: array[0..8] of Byte;
-    ScenarioModeCaptionStorage: Byte;
-    PadAfterScenarioModeCaptionStorage: array[0..256] of Byte;
+    PadAfterScenarioModeButton: array[0..266] of Byte;
     LoadGameButton: TStartControlDispatchView;
     PadAfterLoadGameButton: array[0..266] of Byte;
     ExitButton: TStartControlDispatchView;
