@@ -1073,13 +1073,13 @@ end;
 procedure InitializeHighScoreWindow(var Window:TScoreBitmapView);
 var ReservedFrameWords:array[0..2]of Word;
 begin
-{$IFDEF ENGLISH}
  SortHighScoreTables(@Window);
  Thighscoreform(@Window).HighScoreBackgroundBitmap:=TBitmap.Create;
  Thighscoreform(@Window).PrimaryBitmap:=TBitmap.Create;
  Thighscoreform(@Window).PressedActionButtonBitmap:=TBitmap.Create;
  Thighscoreform(@Window).CategoryToggleBitmap:=TBitmap.Create;
  Thighscoreform(@Window).SelectedCategoryToggleBitmap:=TBitmap.Create;
+{$IFDEF ENGLISH}
  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(
   PShortString(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
  Thighscoreform(@Window).PrimaryBitmap.LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
@@ -1152,12 +1152,6 @@ begin
   421,230,126,13);
 
 {$ELSE}
- SortHighScoreTables(@Window);
- Thighscoreform(@Window).HighScoreBackgroundBitmap:=TBitmap.Create;
- Thighscoreform(@Window).PrimaryBitmap:=TBitmap.Create;
- Thighscoreform(@Window).PressedActionButtonBitmap:=TBitmap.Create;
- Thighscoreform(@Window).CategoryToggleBitmap:=TBitmap.Create;
- Thighscoreform(@Window).SelectedCategoryToggleBitmap:=TBitmap.Create;
  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory+'highscor.bmp');
  Thighscoreform(@Window).PrimaryBitmap.LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
