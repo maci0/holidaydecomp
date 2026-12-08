@@ -4140,7 +4140,7 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x607A, 'UnknownMapSaveWord607A'), (0x607C, 'UnknownMapSaveWord607C'), (0x607E, 'UnknownMapSaveWord607E'),
             (0x6082, 'Pad6082'), (0x6086, 'RenderedTileImageHeightStorage'), (0x6088, 'RenderedObjectSheet'),
             (0x608A, 'RenderedTilePaintedStorage'), (0x608C, 'Pad608C'), (0x608E, 'UnknownMapSaveWord608E'),
-            (0x6090, 'UnknownMapSaveSpan6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEndCoordBits'), (0x634C, 'DragPreviewActiveFlag'))})
+            (0x6090, 'UnknownMapSaveSpan6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEnd'), (0x634C, 'DragPreviewActiveFlag'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
         for name, offset, runtime in (('WriteCoreGameState', 0x032E, 0x0CBE),
@@ -6824,7 +6824,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6540: ('AuctionStateStorage', 2), 0x6542: ('AuctionStateStorage', 4)})
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
-                         0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
+                         0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
                          0x65BA: ('AuctionStateStorage', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),

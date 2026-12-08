@@ -2670,7 +2670,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;\n'
                           'function ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;\nimplementation\n'
                           'type PLongIntValue=^LongInt;\nvar HoveredTileX,HoveredTileY:Word;Gap605E:array[0..$2E5]of Byte;\n'
-                          'DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEndCoordBits:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;\nGap634E:array[0..$67A]of Word;\n'
+                          'DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEnd:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;\nGap634E:array[0..$67A]of Word;\n'
                           'PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\nAnchor:Word;\n'
                           'procedure UpdateHoveredMapTile;begin end;\n'
                           'function IsValidPackedMapPoint(Position:LongInt):Boolean;begin IsValidPackedMapPoint:=True;end;\n'
@@ -2692,7 +2692,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\ntype TConstructionPoint=packed record X,Y:SmallInt;end;\n'
                           'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;\nimplementation\n'
-                          'var DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEndCoordBits:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;Anchor:Word;\n'
+                          'var DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEnd:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;Anchor:Word;\n'
                           'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;begin end;\n' +
                           body.replace('WORLDOBJ.', '') +
                           '\nprocedure Run;begin PlaceSelectedConstructionLine;Anchor:=Ofs(DragPreviewStartX);end;\nend.\n')

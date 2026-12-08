@@ -149,7 +149,7 @@ begin
   BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
   BlockWrite(StateFile, DATEN.EconomyDifficulty, 2);
   BlockWrite(StateFile, DragPreviewStartX, 4);
-  BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
+  BlockWrite(StateFile, DragPreviewEnd, 4);
   BlockWrite(StateFile, DragPreviewActiveFlag, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
@@ -270,7 +270,7 @@ begin
  BlockRead(StateFile,DATEN.MapImageHeightWord,2);
  BlockRead(StateFile,DATEN.EconomyDifficulty,2);
  BlockRead(StateFile,MAP.DragPreviewStartX,4);
- BlockRead(StateFile,MAP.DragPreviewEndCoordBits,4);
+ BlockRead(StateFile,MAP.DragPreviewEnd,4);
  BlockRead(StateFile,MAP.DragPreviewActiveFlag,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);

@@ -135,7 +135,7 @@ begin
   BlockWrite(StateFile, DataVal.MapImageHeightWord, 2);
   BlockWrite(StateFile, DataVal.EconomyDifficulty, 2);
   BlockWrite(StateFile, DragPreviewStartX, 4);
-  BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
+  BlockWrite(StateFile, DragPreviewEnd, 4);
   BlockWrite(StateFile, DragPreviewActiveFlag, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
@@ -259,7 +259,7 @@ begin
  BlockRead(StateFile,DataVal.MapImageHeightWord,2);
  BlockRead(StateFile,DataVal.EconomyDifficulty,2);
  BlockRead(StateFile,MAP.DragPreviewStartX,4);
- BlockRead(StateFile,MAP.DragPreviewEndCoordBits,4);
+ BlockRead(StateFile,MAP.DragPreviewEnd,4);
  BlockRead(StateFile,MAP.DragPreviewActiveFlag,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);
@@ -4294,8 +4294,8 @@ end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-MAP.DragPreviewEndCoordBits.X:=MAP.HoveredTileX;
-MAP.DragPreviewEndCoordBits.Y:=MAP.HoveredTileY;
+MAP.DragPreviewEnd.X:=MAP.HoveredTileX;
+MAP.DragPreviewEnd.Y:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
@@ -22048,8 +22048,8 @@ begin
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
-    DragPreviewEndCoordBits.X := HoveredTileX;
-    DragPreviewEndCoordBits.Y := HoveredTileY;
+    DragPreviewEnd.X := HoveredTileX;
+    DragPreviewEnd.Y := HoveredTileY;
     DragPreviewActiveFlag := 1;
     PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
     PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
@@ -22064,8 +22064,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndCoordBits.Y,
-      DragPreviewEndCoordBits.X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y,
+      DragPreviewEnd.X, Point, 1);
 end;""",
             "native 16:31ed: active flag634c gates2396 on two stored pairs and four-byte local var output, mode1; candidate41/native41, Seg/Ofs spells PUSH SS before LEA DI instead of after; identical outgoing payload and frame4; all41 candidate bytes checked against native with exactly four bytes reordered, all other bytes agree outside five DS operands and one direct far call; all five globals checked relative DragPreviewStartX; frame4/DI/BP output address and complete fourteen-byte payload preserved; generated far binding checked",
         ),
@@ -25666,7 +25666,7 @@ var
   AllowedKindIndex: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
-  Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
+  Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEnd;
   Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;

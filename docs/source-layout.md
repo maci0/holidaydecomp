@@ -234,7 +234,7 @@ Map data names distinguish terrain layers, viewport coordinates, form pointers,
 audio volumes and building-state tables. ViewportOriginXSigned and
 ViewportOriginYSigned remain signed aliases of the corresponding unsigned
 words. MidiVolumePercent is a 32-bit integer volume value, and
-DragPreviewEndCoordBits is a packed pair of tile coordinates. A fresh compiler map
+DragPreviewEnd is a packed pair of tile coordinates. A fresh compiler map
 confirms all 47 reviewed data names at their existing DS offsets; the raw and
 packaged executable hashes remain unchanged.
 

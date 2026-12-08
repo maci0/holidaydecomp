@@ -74,7 +74,7 @@ var
   AllowedKindIndex: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
-  Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
+  Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEnd;
   Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;

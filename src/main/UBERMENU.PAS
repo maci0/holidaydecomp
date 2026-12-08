@@ -1123,8 +1123,8 @@ begin
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
-    DragPreviewEndCoordBits.X := HoveredTileX;
-    DragPreviewEndCoordBits.Y := HoveredTileY;
+    DragPreviewEnd.X := HoveredTileX;
+    DragPreviewEnd.Y := HoveredTileY;
     DragPreviewActiveFlag := 1;
     PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
     PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
@@ -1137,8 +1137,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndCoordBits.Y,
-      DragPreviewEndCoordBits.X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y,
+      DragPreviewEnd.X, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

@@ -3230,7 +3230,7 @@ var
   WaveOutputState: TWaveOutputStateView absolute WaveOutputStateStorage;
   DragPreviewStartX: Word;
   DragPreviewStartY: Word;
-  DragPreviewEndCoordBits: TMapTilePoint;
+  DragPreviewEnd: TMapTilePoint;
   DragPreviewActiveFlag: Byte;
   PlayerSetupSnapshotStorage: array[0..263] of Byte;
   PlayerSetupSnapshot: TPlayerSetupSnapshotView absolute PlayerSetupSnapshotStorage;
