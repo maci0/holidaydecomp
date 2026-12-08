@@ -11799,14 +11799,12 @@ begin
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
-  LoadHighScoreCaptions(@PByteValue(Window)^);
-  ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
   GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
   GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
+{$ENDIF}
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
-{$ENDIF}
 end;""",
             "shape only: 20 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
