@@ -50,11 +50,6 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
 {$ENDIF}
 
 type
-  TEndMenuImageView = packed record
-    SkippedBeforeImage: array[0..379] of Byte;
-    Image: TImage;
-  end;
-  PEndMenuImageView = ^TEndMenuImageView;
   TEndMenuBounds = packed record
     Left, Top, Right, Bottom: Integer;
   end;
