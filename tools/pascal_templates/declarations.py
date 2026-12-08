@@ -1494,10 +1494,9 @@ type
     procedure Activate;virtual;
   end;
   TFinanceItemBounds = packed record
-    Left: Word;
-    Top: Word;
-    Right: Word;
-    Bottom: Word;
+    case Boolean of
+      False: (Left, Top, Right, Bottom: Word);
+      True: (Coordinates: array[0..3] of Word);
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;

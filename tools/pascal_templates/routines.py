@@ -19583,8 +19583,6 @@ end;""",
             r"""procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
 type
   PFinancePathString = ^String;
-  TFinanceBoundsWords = array[0..FinanceItemBoundsCount - 1, 0..3] of Word;
-  PFinanceBoundsWords = ^TFinanceBoundsWords;
 var
   ItemIndex, CoordinateIndex: ShortInt;
   InputFile: Text;
@@ -19609,7 +19607,7 @@ begin
     if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);
     for CoordinateIndex := 0 to 3 do
     begin
-      Read(InputFile, PFinanceBoundsWords(Finance.Items)^[ItemIndex, CoordinateIndex]);
+      Read(InputFile, Finance.Items^[ItemIndex].Coordinates[CoordinateIndex]);
     end;
   end;
   Close(InputFile);
