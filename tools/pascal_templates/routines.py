@@ -24835,6 +24835,8 @@ var
   Spot: GFX.TMapPoint;
   CellY, CellX: Integer;
   OffsetX, OffsetY: Integer;
+  PackedTile: LongInt absolute TileX;
+  PackedCell: LongInt absolute CellX;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 36 to 1600 do
@@ -24843,14 +24845,14 @@ begin
       RemoveActorSlot(SlotIndex);
   if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and (ReadBoundedStructureTileKind(TileX, TileY) <> 12) then
   begin
-    GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
+    GFX.NormalizeMapPoint(PackedTile, Spot);
     PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
     for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
       for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
         CellX := Integer(Spot.X) + OffsetX;
         CellY := Integer(Spot.Y) + OffsetY;
-        SpawnActorAtPosition(MAP.PLongIntValue(@CellX)^, 37);
+        SpawnActorAtPosition(PackedCell, 37);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
         for SlotIndex := 36 to 1600 do
