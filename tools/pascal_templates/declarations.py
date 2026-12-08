@@ -3036,8 +3036,7 @@ var
   ModuleHandleWord: Word;
 {$ENDIF}
   ProgramAndAccountingStorage: array[0..107] of Byte;
-  AccountingSaveBlockHead: Word;
-  OwnerLedgerRow0Actor1HighWord: Word;
+  AccountingSaveBlockHead: LongInt;
   Pad0C54: array[0..27] of Byte;
   OwnerLedgerRow1Actor1: LongInt;
   Pad0C74: array[0..27] of Byte;
