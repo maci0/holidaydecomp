@@ -2938,7 +2938,7 @@ end;""",
     Key:=255;
     HideMenu(@PMenuWindowState(Self)^);
   end;""",
-    ("Tumenuform", "BildMouseDown"): r"""  PMenuWindowState(Self)^.Dragging := 0;
+    ("Tumenuform", "BildMouseDown"): r"""  TitleDragging := 0;
   if ssLeft in Shift then
   begin
     if (X >= 8) and (X <= {$IFDEF ENGLISH}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
@@ -2974,16 +2974,16 @@ end;""",
       TControl(PMenuWindowState(Self)^.Image).Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
-      PMenuWindowState(Self)^.Dragging := 1;
-      GetCursorPos(PMenuWindowState(Self)^.DragOffset);
-      PMenuWindowState(Self)^.DragOffset.X := PMenuWindowState(Self)^.DragOffset.X-Left;
-      PMenuWindowState(Self)^.DragOffset.Y := PMenuWindowState(Self)^.DragOffset.Y-Top;
-      if PMenuWindowState(Self)^.Collapsed = 0 then
+      TitleDragging := 1;
+      GetCursorPos(TitleDragOffset);
+      TitleDragOffset.X := TitleDragOffset.X-Left;
+      TitleDragOffset.Y := TitleDragOffset.Y-Top;
+      if TitleCollapsed = 0 then
       begin
-        PMenuWindowState(Self)^.ExpandedHeight := Height;
+        TitleExpandedHeight := Height;
         Height := 16;
       end;
-      PMenuWindowState(Self)^.Collapsed := Byte(ssDouble in Shift);
+      TitleCollapsed := Byte(ssDouble in Shift);
     end;
   end;""",
     ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
@@ -2998,18 +2998,18 @@ end;""",
     CloseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) then
     TControl(PMenuWindowState(Self)^.Image).Refresh
-  else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
-    Height := PMenuWindowState(Self)^.ExpandedHeight;""",
+  else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
+    Height := TitleExpandedHeight;""",
     ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
     PMenuWindowState(Self)^.ScrollBar) then
     TControl(PMenuWindowState(Self)^.Image).Refresh;
-  if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
+  if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(PMenuWindowState(Self)^.DragPosition);
+    GetCursorPos(TitleDragPosition);
     Left := MinInt32(Integer(DisplayWidth)-Width,
-      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.X-PMenuWindowState(Self)^.DragOffset.X));
+      MaxInt32(0,TitleDragPosition.X-TitleDragOffset.X));
     Top := MinInt32(Integer(DisplayHeight)-Height,
-      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
+      MaxInt32(0,TitleDragPosition.Y-TitleDragOffset.Y));
   end;""",
     ('TBaumenue', 'CollapseBuildMenu'): r"""  SOUND.PlaySoundEffect(14);
   Height := 0;
