@@ -2287,6 +2287,8 @@ type
     Y: Word;
   end;
   PMapTilePoint = ^TMapTilePoint;
+  TAccountingBoundValues = array[0..37] of LongInt;
+  PAccountingBoundValues = ^TAccountingBoundValues;
   TMapByteValues = array[0..$88B8] of Byte;
   PMapByteValues = ^TMapByteValues;
   TTileByteGrid = array[0..250, 0..250] of Byte;
@@ -3040,7 +3042,7 @@ var
   AccountingSaveBlockHead: array[0..80] of LongInt;
   AccountingSaveTailAndBoundStorage: packed record
     SavedTail: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: Pointer;
+    Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
