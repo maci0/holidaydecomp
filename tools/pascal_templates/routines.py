@@ -11295,13 +11295,17 @@ var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
 var ScoreFile: file; IoStatus: Integer;
 {$ENDIF}
 begin
-{$IFDEF ENGLISH}
   {$I-}
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Reset(ScoreFile, 1);
+{$IFDEF ENGLISH}
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+{$ELSE}
+  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
+{$ENDIF}
   IoStatus := IOResult;
   Close(ScoreFile);
+{$IFDEF ENGLISH}
   for RowIndex := 0 to 9 do begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,0] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,0];
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,1] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,1];
@@ -11328,16 +11332,8 @@ begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,13] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)
       ^[RowIndex,6];
   end;
-  {$I+}
-{$ELSE}
-  {$I-}
-  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
-  Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
-  IoStatus := IOResult;
-  Close(ScoreFile);
-  {$I+}
 {$ENDIF}
+  {$I+}
 end;""",
             "shape only: 40 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
