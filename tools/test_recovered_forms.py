@@ -66,7 +66,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
         self.assertIn("DataVal.RestoreGameWindowsOnActivate := 1;", body)
-        self.assertIn("TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;", body)
+        self.assertIn("THauptschirm(Window).AnimationsTimer.Enabled := True;", body)
         self.assertIn("TControl(Window).Height := MainControlLayoutRows[0].Height;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
 

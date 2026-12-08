@@ -912,12 +912,6 @@ type
     RefreshControl: POverviewRefreshTarget;                 { 0x18c .. 0x18f }
   end;
   POverviewRefreshTargetView = ^TOverviewRefreshTargetView;
-  { Borrowed main-form view for the observed timer reference at +0x190. }
-  TMainWindowTimerView = packed record
-    Pad: array[0..399] of Byte;      { 0x000 .. 0x18f }
-    AnimationTimer: Pointer;                   { 0x190 .. 0x193 }
-  end;
-  PMainWindowTimerView = ^TMainWindowTimerView;
   TMapPanAnchor = packed record
     case Byte of
       0: (Bits: LongInt);

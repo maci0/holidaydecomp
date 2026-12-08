@@ -6289,7 +6289,7 @@ end;""",
             """procedure ActivateMainWindowAfterStartup(Window: Pointer);
 begin
   DataVal.RestoreGameWindowsOnActivate := 1;
-  TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;
+  THauptschirm(Window).AnimationsTimer.Enabled := True;
   TControl(Window).Height := MainControlLayoutRows[0].Height;
 end;""",
             "shape only: 16 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
