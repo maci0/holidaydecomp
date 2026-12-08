@@ -24829,7 +24829,7 @@ end;""",
 begin
   if Random(100) = 1 then
     RemoveActorSlot(ActorIndex);
-  case PActorStates(Slots)^[ActorIndex].Kind of
+  case Slots^[ActorIndex].Kind of
     21, 22:
       case Random(3) of
         0: PlaySoundEffect(2);
@@ -29691,11 +29691,11 @@ begin
   case Kind of
     111:
       for ActorIndex := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [77..80] then
+        if Slots^[ActorIndex].Kind in [77..80] then
           ANIM.RemoveActorSlot(ActorIndex);
     122, 121:
       for ActorIndex := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [65] then
+        if Slots^[ActorIndex].Kind in [65] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));

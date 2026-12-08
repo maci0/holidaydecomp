@@ -170,11 +170,11 @@ begin
   case Kind of
     111:
       for ActorIndex := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [77..80] then
+        if Slots^[ActorIndex].Kind in [77..80] then
           ANIM.RemoveActorSlot(ActorIndex);
     122, 121:
       for ActorIndex := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PActorStates(Slots)^[ActorIndex].Kind in [65] then
+        if Slots^[ActorIndex].Kind in [65] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));

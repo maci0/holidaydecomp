@@ -359,7 +359,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
         self.assertIn("if Random(100) = 1 then", body)
-        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PActorStates(Slots)^[ActorIndex].Kind of"))
+        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case Slots^[ActorIndex].Kind of"))
         for arm in ("21, 22:", "17: PlaySoundEffect(4);", "18: PlaySoundEffect(43);", "19, 20: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 

@@ -2849,7 +2849,7 @@ procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
 begin
   if Random(100) = 1 then
     RemoveActorSlot(ActorIndex);
-  case PActorStates(Slots)^[ActorIndex].Kind of
+  case Slots^[ActorIndex].Kind of
     21, 22:
       case Random(3) of
         0: PlaySoundEffect(2);
