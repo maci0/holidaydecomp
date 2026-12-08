@@ -826,7 +826,7 @@ begin
     TerrainSetting2Slider.Disable(StartImage, @BackgroundBitmap);
     OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
     TerrainIterationsSlider.Disable(StartImage, @BackgroundBitmap);
-    PShortString(@ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartScenarioModeCaption)^;
+    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'startsz1.bmp');
@@ -883,7 +883,7 @@ begin
     TerrainSetting2Slider.Enable(StartImage);
     OpponentCountSlider.Enable(StartImage);
     TerrainIterationsSlider.Enable(StartImage);
-    PShortString(@ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartNormalModeCaption)^;
+    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
   end;
     StartGameButton.Draw(StartImage);
     ScenarioModeButton.Draw(StartImage);
@@ -932,7 +932,7 @@ begin
     TerrainSetting2Slider.Disable(StartImage, @BackgroundBitmap);
     OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
     TerrainIterationsSlider.Disable(StartImage, @BackgroundBitmap);
-    PShortString(@ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartScenarioModeCaption)^;
+    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
@@ -977,7 +977,7 @@ begin
     TerrainSetting2Slider.Enable(StartImage);
     OpponentCountSlider.Enable(StartImage);
     TerrainIterationsSlider.Enable(StartImage);
-    PShortString(@ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartNormalModeCaption)^;
+    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
   end;
     StartGameButton.Draw(StartImage);
     ScenarioModeButton.Draw(StartImage);
