@@ -52,7 +52,7 @@ begin
   BlockWrite(StateFile, ScheduledEventPhase, 2);
   BlockWrite(StateFile, MidiVolumePercent, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
-  BlockWrite(StateFile, NewsVolumePointerView, 4);
+  BlockWrite(StateFile, NewsVolume, 4);
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);

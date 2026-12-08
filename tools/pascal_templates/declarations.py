@@ -3226,7 +3226,6 @@ var
   MidiVolumePercent: LongInt;
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
-  NewsVolumePointerView: Pointer absolute NewsVolume;
   WaveOutputStateStorage: array[0..7] of Byte;
   WaveOutputState: TWaveOutputStateView absolute WaveOutputStateStorage;
   DragPreviewStartX: Word;

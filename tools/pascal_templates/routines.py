@@ -38,7 +38,7 @@ begin
   BlockWrite(StateFile, ScheduledEventPhase, 2);
   BlockWrite(StateFile, MidiVolumePercent, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
-  BlockWrite(StateFile, NewsVolumePointerView, 4);
+  BlockWrite(StateFile, NewsVolume, 4);
   BlockWrite(StateFile, DataVal.ActorProcessingOptions.ActorUpdatesEnabled, 1);
   BlockWrite(StateFile, DataVal.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
@@ -16875,7 +16875,7 @@ end;""",
 begin
   MAP.NewsVolume := Value;
 end;""",
-            "hand-written: shape 9/9 retf4 per native, LongInt at +0x2C copied to MAP.NewsVolume LongInt at 0x6338 (Pointer absolute view kept only for 4-byte BlockWrite), receiver LongInt at +0x2C carved from P24, zero raw-exact claim",
+            "hand-written: shape 9/9 retf4 per native, LongInt at +0x2C copied to MAP.NewsVolume LongInt at 0x6338 (also saved as four bytes), receiver LongInt at +0x2C carved from P24, zero raw-exact claim",
         ),
         (
             "procedure TOptionsNewsCategory0EnabledToggle.Activate;",
