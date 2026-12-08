@@ -3224,7 +3224,7 @@ var
   UnknownMapSaveWord608E: Word;
   UnknownMapSaveSpan6090: array[0..670] of Byte;
   UnresolvedByteAfterMapSaveSpan: Byte;
-  MidiVolumeBits: Pointer;
+  MidiVolumeBits: LongInt;
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
   NewsVolumePointerView: Pointer absolute NewsVolume;
