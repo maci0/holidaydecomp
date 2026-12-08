@@ -1161,67 +1161,7 @@ begin
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10],0,
     9,10,
   421,230,126,13);
- TForm(@Window).Height:=300;TForm(@Window).Width:=640;
- TImage(PMenuImageView(@Window)^.Image).Height:=300;
- TImage(PMenuImageView(@Window)^.Image).Width:=640;
- TImage(PMenuImageView(@Window)^.Image).Top:=0;
- TImage(PMenuImageView(@Window)^.Image).Left:=0;
- TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
- case DATEN.ScenarioIndex of
-  0:begin
-   Thighscoreform(@Window).Category0Toggle.Selected:=1;
-   Thighscoreform(@Window).Category0Toggle.Activate;
-  end;
-  1:begin
-   Thighscoreform(@Window).Category1Toggle.Selected:=1;
-   Thighscoreform(@Window).Category1Toggle.Activate;
-  end;
-  2:begin
-   Thighscoreform(@Window).Category2Toggle.Selected:=1;
-   Thighscoreform(@Window).Category2Toggle.Activate;
-  end;
-  3:begin
-   Thighscoreform(@Window).Category3Toggle.Selected:=1;
-   Thighscoreform(@Window).Category3Toggle.Activate;
-  end;
-  4:begin
-   Thighscoreform(@Window).Category4Toggle.Selected:=1;
-   Thighscoreform(@Window).Category4Toggle.Activate;
-  end;
-  5:begin
-   Thighscoreform(@Window).Category5Toggle.Selected:=1;
-   Thighscoreform(@Window).Category5Toggle.Activate;
-  end;
-  6:begin
-   Thighscoreform(@Window).Category6Toggle.Selected:=1;
-   Thighscoreform(@Window).Category6Toggle.Activate;
-  end;
-  8:begin
-   Thighscoreform(@Window).Category8Toggle.Selected:=1;
-   Thighscoreform(@Window).Category8Toggle.Activate;
-  end;
-  9:begin
-   Thighscoreform(@Window).Category9Toggle.Selected:=1;
-   Thighscoreform(@Window).Category9Toggle.Activate;
-  end;
-  10:begin
-   Thighscoreform(@Window).Category10Toggle.Selected:=1;
-   Thighscoreform(@Window).Category10Toggle.Activate;
-  end;
-  11:begin
-   Thighscoreform(@Window).Category11Toggle.Selected:=1;
-   Thighscoreform(@Window).Category11Toggle.Activate;
-  end;
-  12:begin
-   Thighscoreform(@Window).Category12Toggle.Selected:=1;
-   Thighscoreform(@Window).Category12Toggle.Activate;
-  end;
-  13:begin
-   Thighscoreform(@Window).Category13Toggle.Selected:=1;
-   Thighscoreform(@Window).Category13Toggle.Activate;
-  end;
- end;
+
 {$ELSE}
  SortHighScoreTables(@Window);
  Window.HighScoreBackgroundBitmap:=TBitmap.Create;
@@ -1278,6 +1218,8 @@ begin
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10]
     ,0,9,10,
   392,237,160,16);
+
+{$ENDIF}
  TForm(@Window).Height:=300;TForm(@Window).Width:=640;
  TImage(PMenuImageView(@Window)^.Image).Height:=300;
  TImage(PMenuImageView(@Window)^.Image).Width:=640;
@@ -1314,8 +1256,33 @@ begin
    Thighscoreform(@Window).Category6Toggle.Selected:=1;
    Thighscoreform(@Window).Category6Toggle.Activate;
   end;
- end;
+{$IFDEF ENGLISH}
+  8:begin
+   Thighscoreform(@Window).Category8Toggle.Selected:=1;
+   Thighscoreform(@Window).Category8Toggle.Activate;
+  end;
+  9:begin
+   Thighscoreform(@Window).Category9Toggle.Selected:=1;
+   Thighscoreform(@Window).Category9Toggle.Activate;
+  end;
+  10:begin
+   Thighscoreform(@Window).Category10Toggle.Selected:=1;
+   Thighscoreform(@Window).Category10Toggle.Activate;
+  end;
+  11:begin
+   Thighscoreform(@Window).Category11Toggle.Selected:=1;
+   Thighscoreform(@Window).Category11Toggle.Activate;
+  end;
+  12:begin
+   Thighscoreform(@Window).Category12Toggle.Selected:=1;
+   Thighscoreform(@Window).Category12Toggle.Activate;
+  end;
+  13:begin
+   Thighscoreform(@Window).Category13Toggle.Selected:=1;
+   Thighscoreform(@Window).Category13Toggle.Activate;
+  end;
 {$ENDIF}
+ end;
 end;
 
 { ADDRESS: ENGLISH 0x000d319b }
