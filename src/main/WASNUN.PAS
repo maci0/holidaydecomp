@@ -103,7 +103,7 @@ procedure UpdateProgressPercent(Percent: Word; Window: Pointer);
 var
   SavedTimerTag: LongInt;
 begin
-  DrawProgressWindow(PProgressWindowView(Window)^.MessageText, Percent, PProgressWindowView(Window)^);
+  DrawProgressWindow(TWasNunForm(Window).ProgressMessageText, Percent, PProgressWindowView(Window)^);
   SavedTimerTag := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
   Application.ProcessMessages;
@@ -113,21 +113,22 @@ end;
 { ADDRESS: MAIN 0x000837d8 }
 procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TProgressWindowView);
 begin
-  Window.Percent := Percent;
-  Window.MessageText := MessageText;
-  TImage(Window.Image).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
-  Window.IndicatorPercent := Integer(Window.Percent);
-  PMenuControlDispatchView(@Window.PercentIndicator)^.Draw(Window.Image);
-  DrawBitmapText(Window.Image, 9, 0, 21, Window.MessageDrawWidth, 1, 1, Window.MessageText);
-  TImage(Window.Image).Refresh;
+  TWasNunForm(@Window).ProgressPercent := Percent;
+  TWasNunForm(@Window).ProgressMessageText := MessageText;
+  TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TBitmap(TWasNunForm(@Window).ProgressBackgroundBitmap));
+  TWasNunForm(@Window).ProgressIndicatorPercent := Integer(TWasNunForm(@Window).ProgressPercent);
+  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(Pointer(TWasNunForm(@Window).Bild));
+  DrawBitmapText(Pointer(TWasNunForm(@Window).Bild), 9, 0, 21, Window.MessageDrawWidth, 1, 1,
+    TWasNunForm(@Window).ProgressMessageText);
+  TWasNunForm(@Window).Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000838a1 }
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
  InitializeProgressWindow(Window);
- TImage(Window.Image).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
- PMenuControlDispatchView(@Window.PercentIndicator)^.Enable(Pointer(Window.Image));
+ TWasNunForm(@Window).Bild.Canvas.Draw(0,0,TBitmap(TWasNunForm(@Window).ProgressBackgroundBitmap));
+ PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(Pointer(TWasNunForm(@Window).Bild));
  DrawProgressWindow('',0,Window);
  TForm(@Window).Show;
 end;
