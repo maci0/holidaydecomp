@@ -4294,8 +4294,8 @@ end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.X:=MAP.HoveredTileX;
-MAP.PMapTilePoint(@MAP.DragPreviewEndCoordBits)^.Y:=MAP.HoveredTileY;
+MAP.DragPreviewEndCoordBits.X:=MAP.HoveredTileX;
+MAP.DragPreviewEndCoordBits.Y:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
@@ -22066,8 +22066,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, MAP.TMapTilePoint(DragPreviewEndCoordBits).Y,
-      MAP.TMapTilePoint(DragPreviewEndCoordBits).X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndCoordBits.Y,
+      DragPreviewEndCoordBits.X, Point, 1);
 end;""",
             "native 16:31ed: active flag634c gates2396 on two stored pairs and four-byte local var output, mode1; candidate41/native41, Seg/Ofs spells PUSH SS before LEA DI instead of after; identical outgoing payload and frame4; all41 candidate bytes checked against native with exactly four bytes reordered, all other bytes agree outside five DS operands and one direct far call; all five globals checked relative DragPreviewStartX; frame4/DI/BP output address and complete fourteen-byte payload preserved; generated far binding checked",
         ),

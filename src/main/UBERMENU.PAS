@@ -1139,8 +1139,8 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, MAP.TMapTilePoint(DragPreviewEndCoordBits).Y,
-      MAP.TMapTilePoint(DragPreviewEndCoordBits).X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndCoordBits.Y,
+      DragPreviewEndCoordBits.X, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }
