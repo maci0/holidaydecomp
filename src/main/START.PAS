@@ -755,13 +755,13 @@ begin
  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=Byte(Value);
  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
- PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountLabel.RestoreBackground(
-  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage,
-  @PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.BackgroundBitmap);
+ TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
+  Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).StartBackgroundBitmap);
  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
- PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.OpponentCountLabel.Draw(PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage);
+ TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
+   Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }

@@ -14935,13 +14935,13 @@ begin
  DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=Byte(Value);
  DataVal.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
   DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
- PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountLabel.RestoreBackground(
-  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage,
-  @PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.BackgroundBitmap);
+ TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
+  Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).StartBackgroundBitmap);
  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
    IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
- PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.OpponentCountLabel.Draw(PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage);
+ TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
+   Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;""",
             "native start control callback: receiver, owning family and preserved complete body reviewed; no stored verdict",
         ),
