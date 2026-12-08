@@ -785,7 +785,6 @@ procedure TStartScenarioModeButton.Activate;
 var
   ReservedStackLong: LongInt;
 begin
-{$IFDEF ENGLISH}
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
   begin
     if MAP.StartScenarioModeActive = 0 then begin
@@ -813,6 +812,7 @@ begin
     UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
+{$IFDEF ENGLISH}
     BackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'startsz1.bmp');
     TImage(StartImage).Canvas.Draw(0, 0, BackgroundBitmap);
     ScenarioDescriptionLabel.Enable(StartImage);
@@ -844,81 +844,7 @@ begin
     Scenario11Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario12Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario13Toggle.Disable(StartImage, @BackgroundBitmap);
-    BackgroundBitmap.Free;
-    BackgroundBitmap := TBitmap.Create;
-    BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
-    TImage(StartImage).Canvas.Draw(0, 0, BackgroundBitmap);
-    OpponentCountRowMiddleLabel.Enable(StartImage);
-    OpponentCountLabel.Enable(StartImage);
-    TerrainPresetRowLeftLabel.Enable(StartImage);
-    TerrainPresetRowCenterLabel.Enable(StartImage);
-    TerrainPresetRowRightLabel.Enable(StartImage);
-    TerrainPresetColumnLeftLabel.Enable(StartImage);
-    TerrainPresetColumnCenterLabel.Enable(StartImage);
-    TerrainPresetColumnRightLabel.Enable(StartImage);
-    RiverCountLeftLabel.Enable(StartImage);
-    RiverCountCenterLabel.Enable(StartImage);
-    RiverCountRightLabel.Enable(StartImage);
-    OpponentCountLeftLabel.Enable(StartImage);
-    Mode0Toggle.Enable(StartImage);
-    Mode2Toggle.Enable(StartImage);
-    Mode1Toggle.Enable(StartImage);
-    TerrainSetting1Slider.Enable(StartImage);
-    TerrainSetting2Slider.Enable(StartImage);
-    OpponentCountSlider.Enable(StartImage);
-    TerrainIterationsSlider.Enable(StartImage);
-    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
-  end;
-    StartGameButton.Draw(StartImage);
-    ScenarioModeButton.Draw(StartImage);
-    LoadGameButton.Draw(StartImage);
-    ExitButton.Draw(StartImage);
-    FullWidthLabel.Draw(StartImage);
-    UpperLeftLabel.Draw(StartImage);
-    ColorRowLeftLabel.Draw(StartImage);
-    GameTitleRowLeftLabel.Draw(StartImage);
-    GameTitleInput.Draw(StartImage);
-    EconomyLevelSlider.Draw(StartImage);
-    GameTitleRowRightLabel.Draw(StartImage);
-    ColorRowCenterLabel.Draw(StartImage);
-    ColorRowRightLabel.Draw(StartImage);
-    YellowToggle.Draw(StartImage);
-    OrangeToggle.Draw(StartImage);
-    RedToggle.Draw(StartImage);
-    PurpleToggle.Draw(StartImage);
-    PinkToggle.Draw(StartImage);
-    CyanToggle.Draw(StartImage);
-    BlueToggle.Draw(StartImage);
-    GreenToggle.Draw(StartImage);
-  end;
 {$ELSE}
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
-  begin
-    if MAP.StartScenarioModeActive = 0 then begin
-    MAP.StartScenarioModeActive := 1;
-    DATEN.ScenarioIndex := 1;
-    OpponentCountRowMiddleLabel.Disable(StartImage, @BackgroundBitmap);
-    OpponentCountLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetRowLeftLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetRowCenterLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetRowRightLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetColumnLeftLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetColumnCenterLabel.Disable(StartImage, @BackgroundBitmap);
-    TerrainPresetColumnRightLabel.Disable(StartImage, @BackgroundBitmap);
-    RiverCountLeftLabel.Disable(StartImage, @BackgroundBitmap);
-    RiverCountCenterLabel.Disable(StartImage, @BackgroundBitmap);
-    RiverCountRightLabel.Disable(StartImage, @BackgroundBitmap);
-    OpponentCountLeftLabel.Disable(StartImage, @BackgroundBitmap);
-    Mode0Toggle.Disable(StartImage, @BackgroundBitmap);
-    Mode2Toggle.Disable(StartImage, @BackgroundBitmap);
-    Mode1Toggle.Disable(StartImage, @BackgroundBitmap);
-    TerrainSetting1Slider.Disable(StartImage, @BackgroundBitmap);
-    TerrainSetting2Slider.Disable(StartImage, @BackgroundBitmap);
-    OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
-    TerrainIterationsSlider.Disable(StartImage, @BackgroundBitmap);
-    UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
-    BackgroundBitmap.Free;
-    BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
     TImage(StartImage).Canvas.Draw(0, 0, BackgroundBitmap);
     ScenarioDescriptionLabel.Enable(StartImage);
@@ -938,6 +864,7 @@ begin
     Scenario4Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario5Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario6Toggle.Disable(StartImage, @BackgroundBitmap);
+{$ENDIF}
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
@@ -985,7 +912,6 @@ begin
     BlueToggle.Draw(StartImage);
     GreenToggle.Draw(StartImage);
   end;
-{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000b0c7d }
