@@ -4237,7 +4237,7 @@ end;""",
     GFX.ReleaseGameResources;
     Application.Terminate;
   end
-  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Obj, TitleBackdropAnchor, GameTitleInput) then
+  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Obj, StartBackgroundBitmap, GameTitleInput) then
     TControl(@Obj^).Refresh;
 end;""",
     ("TKompassform", "FormKeyDown"): '  SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);',
@@ -4288,7 +4288,7 @@ end;""",
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario11Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario12Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario13Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, Obj, TitleBackdropAnchor, GameTitleInput)
+      UIBASE.HandleTextInputPointer(X, Y, Obj, StartBackgroundBitmap, GameTitleInput)
   then
     TControl(@Obj^).Refresh;
 {$ELSE}
@@ -4312,7 +4312,7 @@ end;""",
         Scenario2Toggle) or UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario3Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario4Toggle) or UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj,
         Scenario5Toggle) or UIBASE.SelectBitmapToggleAtPoint(X, Y, Obj, Scenario6Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, Obj, TitleBackdropAnchor, GameTitleInput)
+      UIBASE.HandleTextInputPointer(X, Y, Obj, StartBackgroundBitmap, GameTitleInput)
   then
     TControl(@Obj^).Refresh;
 {$ENDIF}""",
@@ -4715,10 +4715,8 @@ def class_block(
     Scenario13Toggle:TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;""",
-                '    TitleBackdropAnchor: TStartControlAnchor;',
-                "    PadAfterTitleBackdropAnchor: array[0..2] of Byte;",
-                '    GameTitleInput: TStartControlAnchor;',
-                "    PadAfterGameTitleInput: array[0..273] of Byte;",
+                '    StartBackgroundBitmap: Graphics.TBitmap;',
+                '    GameTitleInput: DATEN.TTextInputCallbacks;',
                 '    EconomyLevelSlider: TStartEconomyLevelSlider;',
             ])
             decls.append("  published")

@@ -637,10 +637,8 @@ type
     Scenario13Toggle:TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;
-    TitleBackdropAnchor: TStartControlAnchor;
-    PadAfterTitleBackdropAnchor: array[0..2] of Byte;
-    GameTitleInput: TStartControlAnchor;
-    PadAfterGameTitleInput: array[0..273] of Byte;
+    StartBackgroundBitmap: Graphics.TBitmap;
+    GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartEconomyLevelSlider;
   published
     procedure MaperstButtonClick(Sender: TObject);
@@ -2268,7 +2266,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput)
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput)
   then
     TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
@@ -2301,7 +2299,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
         Scenario5Toggle) or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput)
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput)
   then
     TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
@@ -2357,7 +2355,7 @@ GFX.ReleaseGameResources
 ;
     Application.Terminate;
   end
-  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput) then
+  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 end;
