@@ -592,10 +592,11 @@ var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+  PackedTile: LongInt absolute TileX;
 begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
+  GFX.NormalizeMapPoint(PackedTile, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
@@ -663,11 +664,12 @@ var
   SecondChild: PSecondRegionChildView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+  PackedTile: LongInt absolute TileX;
   First: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
   Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
- GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^,Point);
+ GFX.NormalizeMapPoint(PackedTile,Point);
  CountOrPercent:=0;
  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
@@ -753,9 +755,10 @@ var
   FirstChild, SecondChild: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+  PackedTile: LongInt absolute TileX;
 begin
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
+  GFX.NormalizeMapPoint(PackedTile, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
