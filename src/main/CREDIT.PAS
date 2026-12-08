@@ -94,9 +94,9 @@ procedure CloseCredits;
 begin
   TCreditform(CreditWindowPtr).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
-  TObject(PCreditWindowStateView(CreditWindowPtr)^.BackgroundBitmap).Free;
-  TObject(PCreditWindowStateView(CreditWindowPtr)^.ButtonBitmap).Free;
-  TObject(PCreditWindowStateView(CreditWindowPtr)^.PressedButtonBitmap).Free;
+  TCreditform(CreditWindowPtr).CreditBackgroundBitmap.Free;
+  TCreditform(CreditWindowPtr).CreditButtonBitmap.Free;
+  TCreditform(CreditWindowPtr).CreditPressedButtonBitmap.Free;
   TCreditform(CreditWindowPtr).Close;
 end;
 
