@@ -3057,8 +3057,9 @@ var
   AccountingCategoryIndexStorage: Byte;
   CategoryBandRemaindersStorage: array[0..2, 0..9] of LongInt;
   CategoryRemaindersStorage: array[3..9] of LongInt;
-  AccountingTileRatingStorage: Word;
-  AccountingRatingChangedStorage: Word;
+  AccountingTileRating: Integer;
+  AccountingRatingBandChanged: Boolean;
+  AccountingRatingBandReserved: Byte;
   FirstWeightedScore: LongInt;
   SecondWeightedScore: LongInt;
   InstallationDirectoryStorage: array[0..145] of Byte;
