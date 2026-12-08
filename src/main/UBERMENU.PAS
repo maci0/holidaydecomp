@@ -129,8 +129,14 @@ type
   Tumenuform = class(TForm)
     bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..1527] of Byte;
+    ScrollUpBitmap, ScrollUpPressedBitmap: Graphics.TBitmap;
+    ScrollDownBitmap, ScrollDownPressedBitmap: Graphics.TBitmap;
+    DecreaseBitmap, DecreasePressedBitmap: Graphics.TBitmap;
+    IncreaseBitmap, IncreasePressedBitmap: Graphics.TBitmap;
+    ScrollLeftBitmap, ScrollRightBitmap: Graphics.TBitmap;
+    MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;
+    CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;
+    UnrecoveredAfterBitmaps: array[0..1467] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);

@@ -4892,6 +4892,17 @@ def class_block(
         elif cls == "THintergrund":
             decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
             published_open = False
+        elif cls == "Tumenuform":
+            decls.extend(("  private",
+                          "    ScrollUpBitmap, ScrollUpPressedBitmap: Graphics.TBitmap;",
+                          "    ScrollDownBitmap, ScrollDownPressedBitmap: Graphics.TBitmap;",
+                          "    DecreaseBitmap, DecreasePressedBitmap: Graphics.TBitmap;",
+                          "    IncreaseBitmap, IncreasePressedBitmap: Graphics.TBitmap;",
+                          "    ScrollLeftBitmap, ScrollRightBitmap: Graphics.TBitmap;",
+                          "    MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;",
+                          "    CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;",
+                          "    UnrecoveredAfterBitmaps: array[0..1467] of Byte;"))
+            published_open = False
         elif cls == "TFernseher":
             decls.extend(("  private",
                           "    TitleDragging: Byte;",
