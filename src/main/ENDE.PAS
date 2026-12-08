@@ -26,8 +26,7 @@ type
   TEndeform = class(TForm)
     EndeImage: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..0] of Byte;
+    QuitInProgress: Byte;
   published
     procedure FormShow(Sender: TObject);
     procedure FormHide(Sender: TObject);
@@ -286,11 +285,11 @@ SOUND.PlaySoundEffect
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;
-        PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
+        QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
-        PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
+        QuitInProgress := 0;
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
@@ -369,7 +368,7 @@ type
 begin
   case Key of
   32, 27:
-    if PEndMenuQuitStateView(Self)^.QuitInProgress = 0 then
+    if QuitInProgress = 0 then
     begin
       Hide;
       ResumeMainAnimationTimer;
@@ -377,11 +376,11 @@ begin
   13:
     begin
       Hide;
-      PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
+      QuitInProgress := 1;
       Application.ProcessMessages;
       MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
       SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
-      PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
+      QuitInProgress := 0;
     end;
   end;
 end;

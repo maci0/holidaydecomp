@@ -2443,11 +2443,11 @@ end;""",
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;
-        PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
+        QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
-        PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
+        QuitInProgress := 0;
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
@@ -2456,7 +2456,7 @@ end;""",
   end;""",
     ("TEndeform", "FormKeyDown"): r"""  case Key of
   32, 27:
-    if PEndMenuQuitStateView(Self)^.QuitInProgress = 0 then
+    if QuitInProgress = 0 then
     begin
       Hide;
       ResumeMainAnimationTimer;
@@ -2464,11 +2464,11 @@ end;""",
   13:
     begin
       Hide;
-      PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
+      QuitInProgress := 1;
       Application.ProcessMessages;
       MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
       SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
-      PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
+      QuitInProgress := 0;
     end;
   end;""",
     ("TEndeform", "EndeImageMouseDown"): r"""  if Button = mbLeft then
@@ -4891,6 +4891,9 @@ def class_block(
             published_open = False
         elif cls == "THintergrund":
             decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
+            published_open = False
+        elif cls == "TEndeform":
+            decls.extend(("  private", "    QuitInProgress: Byte;"))
             published_open = False
         elif cls == "THauptschirm":
             decls.extend(("  private",
