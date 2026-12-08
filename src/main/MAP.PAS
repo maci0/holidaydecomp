@@ -461,8 +461,7 @@ var
   AccountingTotalLowWord: Word;
   AccountingTotalHighWord: Word;
   Pad0DFC: array[0..3] of Byte;
-  AccountingRemainderLowWord: Word;
-  AccountingRemainderHighWord: Word;
+  AccountingRemainder: LongInt;
   Pad0E04: array[0..3] of Byte;
   AccountingValueBandStorage: Byte;
   Pad0E09: Byte;
