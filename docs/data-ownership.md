@@ -81,6 +81,15 @@ array at `$4C32`. That array ends with four far pointers at offsets 60, 64, 68
 and 72. Each points to a separate 152-byte bounds table allocated by ABRECHNE.
 The bulk view preserves the existing backing declarations and overlaps.
 
+The accounting phase view places its 12-by-8 LongInt owner ledger at offset 104
+from `ProgramAndAccountingStorage`, four bytes before the save-block anchor.
+Its first value therefore shares the last four bytes of the accounting header
+view. The saved 384-byte span begins with the next ledger value: it includes the
+remaining 95 ledger values and the following four bytes. Its first 81 values
+are backed by `AccountingSaveBlockHead`; the remaining 60 saved bytes overlap
+`AccountingSaveTailAndBoundStorage`. Preserve these boundaries and both views
+when changing the declarations or save routines.
+
 The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
 does not change its extent. These are game-format strings, not release versions.
