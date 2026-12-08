@@ -591,8 +591,8 @@ begin
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap,@Tumenuform(@State).ScrollDownBitmap,
     @Tumenuform(@State).ScrollUpPressedBitmap,@Tumenuform(@State).ScrollDownPressedBitmap,
     @Tumenuform(@State).ScrollLeftBitmap,@Tumenuform(@State).ScrollRightBitmap,299,49,16,197);
-  State.ScrollBar.Minimum:=0;
-  State.ScrollBar.Value:=0;
+  Tumenuform(@State).ScrollBar.Minimum:=0;
+  Tumenuform(@State).ScrollBar.Value:=0;
   PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
     @Tumenuform(@State).MenuButtonBitmap,@Tumenuform(@State).MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
   PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
