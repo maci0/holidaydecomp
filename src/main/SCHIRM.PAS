@@ -1120,9 +1120,9 @@ begin
   end;
   if DATEN.NewsAudioAndPauseFlags[1] = 0 then
   begin
-    Inc(PTimerState(Self)^.AccountingTicks);
-    Inc(PTimerState(Self)^.CalendarTicks);
-    case PTimerState(Self)^.CalendarTicks of
+    Inc(AccountingTicks);
+    Inc(CalendarTicks);
+    case CalendarTicks of
       1:
 {$IFDEF ENGLISH}
 TIMEEVNT.AdvanceTimedEvents
@@ -1134,9 +1134,9 @@ DATEN.AdvanceTimedEvents
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.UpdateClassZeroNodeKind36Tiles;
     end;
-    if LongInt(PTimerState(Self)^.CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
+    if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
     begin
-      PTimerState(Self)^.CalendarTicks := 0;
+      CalendarTicks := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
 
@@ -1147,9 +1147,9 @@ BAUMENU.UpdateMidiPlayback
 {$ENDIF}
 ;
     end;
-    if LongInt(PTimerState(Self)^.AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
+    if LongInt(AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
     begin
-      PTimerState(Self)^.AccountingTicks := 0;
+      AccountingTicks := 0;
       ABRECHNE.DispatchAccountingTick;
     end;
   end;
@@ -1172,7 +1172,7 @@ BAUMENU.UpdateMidiPlayback
     TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) +
       LongInt(Word(Random(7))) - 3;
     TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Word(Random(7))) - 3;
-    if PTimerState(Self)^.AccountingTicks = 1 then SOUND.ApplyRandomTileDamageBatch;
+    if AccountingTicks = 1 then SOUND.ApplyRandomTileDamageBatch;
   end;
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then MONITOR.UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
