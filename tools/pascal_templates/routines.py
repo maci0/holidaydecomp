@@ -6245,8 +6245,6 @@ end;""",
         (
             "procedure InitializeMainWindowControls(var Window: TMainWindowStateView);",
             r"""procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
-type
-  PMainWindowBitmaps = ^TMainWindowBitmapView;
 const
   MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
   MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
@@ -6269,12 +6267,12 @@ begin
   SetVerticalMapScrollbarRange(0, 476, Window.ScrollCoordinateY, Window);
   SetHorizontalMapScrollbarRange(0, 481, Window.ScrollCoordinateX, Window);
   DATEN.RedrawModeButtons;
-  PMainWindowBitmaps(@Window)^.CompassBitmap := Graphics.TBitmap.Create;
-  PMainWindowBitmaps(@Window)^.PressedCompassBitmap := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
+  THauptschirm(@Window).CompassBitmap := Graphics.TBitmap.Create;
+  THauptschirm(@Window).PressedCompassBitmap := Graphics.TBitmap.Create;
+  Graphics.TBitmap(THauptschirm(@Window).CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
+  Graphics.TBitmap(THauptschirm(@Window).PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
   THauptschirm(@Window).MainCompassToggle.Initialize(
-    @PMainWindowBitmaps(@Window)^.CompassBitmap, @PMainWindowBitmaps(@Window)^.PressedCompassBitmap, '', 0, 9, 0, 0, 16,
+    @THauptschirm(@Window).CompassBitmap, @THauptschirm(@Window).PressedCompassBitmap, '', 0, 9, 0, 0, 16,
       16);
   THauptschirm(@Window).MainCompassToggle.Enable(Window.CompassButtonImage);
   with TControl(Window.CloseButtonImage) do
@@ -6291,15 +6289,15 @@ begin
     Left := 624;
     Top := 0;
   end;
-  PMainWindowBitmaps(@Window)^.MinimizeBitmap := Graphics.TBitmap.Create;
-  PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
+  THauptschirm(@Window).MinimizeBitmap := Graphics.TBitmap.Create;
+  THauptschirm(@Window).PressedMinimizeBitmap := Graphics.TBitmap.Create;
+  Graphics.TBitmap(THauptschirm(@Window).MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
+  Graphics.TBitmap(THauptschirm(@Window).PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   THauptschirm(@Window).MainCloseButton.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainCloseButton.Enable(Window.CloseButtonImage);
   THauptschirm(@Window).MainMinimizeButton.Initialize(
-    @PMainWindowBitmaps(@Window)^.MinimizeBitmap, @PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap, '', 9, 0, 0, 16,
+    @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16,
       16);
   THauptschirm(@Window).MainMinimizeButton.Enable(Window.MinimizeButtonImage);
   TForm(@Window).Show;
