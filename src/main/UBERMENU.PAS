@@ -346,11 +346,11 @@ begin
     end;
   end;
   Last:=Count-1;
-  Menu^.ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
-  PMenuControlCalls(@Menu^.ScrollBar)^.Draw(Menu^.Image);
+  Tumenuform(Menu).ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
+  PMenuControlCalls(@Tumenuform(Menu).ScrollBar)^.Draw(Menu^.Image);
   for Count:=0 to 11 do
   begin
-    Index:=Count+Menu^.ScrollBar.Value;
+    Index:=Count+Tumenuform(Menu).ScrollBar.Value;
     if Index<=Last then
       case Mode of
         0,1:with Entries^[Index]^ do
