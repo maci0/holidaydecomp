@@ -3708,9 +3708,9 @@ end;""",
       13:
         begin
           FileNameInput.Focused := 1;
-          PMenuControlDispatchView(@FileNameInput)
-            ^.RestoreBackground(Dateimenuebild, @MAP.FileMenuState.BackgroundBitmapPtr);
-          PMenuControlDispatchView(@FileNameInput)^.Draw(Dateimenuebild);
+          FileNameInput.RestoreBackground(Dateimenuebild,
+            UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+          FileNameInput.Draw(Dateimenuebild);
         end;
       76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
