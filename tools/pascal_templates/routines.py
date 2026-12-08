@@ -6298,6 +6298,9 @@ end;""",
             r"""procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 type
   PMainWindowBitmaps = ^TMainWindowBitmapView;
+const
+  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
+  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
 
 begin
   Window.HorizontalThumbDragging := 0;

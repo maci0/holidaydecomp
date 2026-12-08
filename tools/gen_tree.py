@@ -4895,6 +4895,13 @@ def class_block(
         elif cls == "THintergrund":
             decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
             published_open = False
+        elif cls == "THauptschirm":
+            decls.extend(("  private",
+                          "    UnrecoveredBeforeMainButtons: array[0..34] of Byte;",
+                          "    MainMinimizeButton: TMainMinimizeButton;",
+                          "    MainCloseButton: TMainCloseButton;",
+                          "    UnrecoveredAfterMainButtons: array[0..284] of Byte;"))
+            published_open = False
         elif tail:
             if cls == "TSchlussform":
                 decls.extend(("  private",

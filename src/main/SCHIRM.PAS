@@ -210,8 +210,10 @@ type
     { Observed private references; original field names and subclasses are unresolved. }
     CloseObjects: array[0..3] of TObject;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..875] of Byte;
+    UnrecoveredBeforeMainButtons: array[0..34] of Byte;
+    MainMinimizeButton: TMainMinimizeButton;
+    MainCloseButton: TMainCloseButton;
+    UnrecoveredAfterMainButtons: array[0..284] of Byte;
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
     procedure InfoboxInselbuttonClick(Sender: TObject);
@@ -1299,6 +1301,9 @@ end;
 procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 type
   PMainWindowBitmaps = ^TMainWindowBitmapView;
+const
+  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
+  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
 
 begin
   Window.HorizontalThumbDragging := 0;
