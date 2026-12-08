@@ -32539,6 +32539,8 @@ var
   EditResult: Word;
   PosY: Word;
   PosX: Word;
+  PackedPosition: LongInt absolute PosX;
+  PackedBlockedTile: LongInt absolute BlockedTileX;
   RaisedCells: PWordValue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
@@ -32714,8 +32716,8 @@ begin
     EditResult := 13;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
-    PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
+    SpawnActorAtPosition(PackedPosition, 42);
+    PackedBlockedTile := PackedPosition;
   end;
   RaiseTerrainVertexWithCost := EditResult;
   FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
@@ -32883,6 +32885,8 @@ var
   EditResult: Word;
   PosY: Word;
   PosX: Word;
+  PackedPosition: LongInt absolute PosX;
+  PackedBlockedTile: LongInt absolute BlockedTileX;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;
@@ -33067,8 +33071,8 @@ begin
     EditResult := 3;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
-    PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
+    SpawnActorAtPosition(PackedPosition, 42);
+    PackedBlockedTile := PackedPosition;
   end;
   LowerTerrainVertexWithCost := EditResult;
 end;""",
