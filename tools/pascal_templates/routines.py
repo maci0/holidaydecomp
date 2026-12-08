@@ -11590,7 +11590,6 @@ end;""",
             "procedure ShowHighScoreWindow(var Window:TScoreBitmapView);",
             r"""procedure ShowHighScoreWindow(var Window:TScoreBitmapView);
 begin
-{$IFDEF ENGLISH}
  InitializeHighScoreWindow(Window);
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
@@ -11605,6 +11604,7 @@ begin
  Thighscoreform(@Window).Category5Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category6Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category0Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
+{$IFDEF ENGLISH}
  Thighscoreform(@Window).Category8Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category9Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category10Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
@@ -11619,26 +11619,7 @@ begin
  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,256,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,384,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,512,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
- RedrawHighScoreRows(@Window);
- Thighscoreform(@Window).Bild.Refresh;
- TForm(MAP.HighscoreFormPtr).Show;
- TForm(@Window).Enabled:=True;
- Thighscoreform(@Window).ReturnToOptions:=0;
 {$ELSE}
- InitializeHighScoreWindow(Window);
- TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
- Thighscoreform(@Window).Bild.Canvas.Draw(0,0,Thighscoreform(@Window).HighScoreBackgroundBitmap);
- Thighscoreform(@Window).CloseButton.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).BackButton.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).ClearButton.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category1Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category2Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category3Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category4Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category5Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category6Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- Thighscoreform(@Window).Category0Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),1,16,0,624,0,1,
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
    ^)^[0]);
@@ -11654,12 +11635,12 @@ begin
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14]);
  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,512,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15]);
+{$ENDIF}
  RedrawHighScoreRows(@Window);
  Thighscoreform(@Window).Bild.Refresh;
  TForm(MAP.HighscoreFormPtr).Show;
  TForm(@Window).Enabled:=True;
  Thighscoreform(@Window).ReturnToOptions:=0;
-{$ENDIF}
 end;""",
             "shape only: 239 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
