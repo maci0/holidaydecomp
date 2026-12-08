@@ -4875,6 +4875,23 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "TGeldmenuform":
+            decls.extend(("  private",
+                          "    FinanceViewMode: Byte;",
+                          "    FinanceWindowLabels: PFinanceWindowLabels;",
+                          "    FinanceCloseLabelBank: PFinanceCloseLabelView;",
+                          "    FinanceAccountValues: TFinanceAccountValues;",
+                          "    FinancePressedButton: Byte;",
+                          "    FinanceDragOffset, FinanceDragPosition: WinTypes.TPoint;",
+                          "    FinanceSavedMainMenuItemIndex: Byte;",
+                          "    FinanceBitmaps: array[0..14] of Graphics.TBitmap;",
+                          "    FinanceHistoryGraphs: PFinanceHistoryTable;",
+                          "    FinanceMenuButton: TFinanceMenuButton;",
+                          "    FinancePrimaryCaption, FinanceSecondaryCaption, FinanceValueCaption: DATEN.TLabelCallbacks;",
+                          "    FinanceItemBounds: PFinanceByteIndexedItemBounds;",
+                          "    FinanceTitleDoubleClick: Byte;",
+                          "    FinanceValueToggle: TFinanceValueToggle;"))
+            published_open = False
         elif cls == "TBaumenue":
             decls.extend(("  private",
                           "    { TBuildMenuHit exposes the named fields over this same storage. }",

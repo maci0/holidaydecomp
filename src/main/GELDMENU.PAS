@@ -187,8 +187,20 @@ type
     BildImage: TImage;
     MenuImage: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..1574] of Byte;
+    FinanceViewMode: Byte;
+    FinanceWindowLabels: PFinanceWindowLabels;
+    FinanceCloseLabelBank: PFinanceCloseLabelView;
+    FinanceAccountValues: TFinanceAccountValues;
+    FinancePressedButton: Byte;
+    FinanceDragOffset, FinanceDragPosition: WinTypes.TPoint;
+    FinanceSavedMainMenuItemIndex: Byte;
+    FinanceBitmaps: array[0..14] of Graphics.TBitmap;
+    FinanceHistoryGraphs: PFinanceHistoryTable;
+    FinanceMenuButton: TFinanceMenuButton;
+    FinancePrimaryCaption, FinanceSecondaryCaption, FinanceValueCaption: DATEN.TLabelCallbacks;
+    FinanceItemBounds: PFinanceByteIndexedItemBounds;
+    FinanceTitleDoubleClick: Byte;
+    FinanceValueToggle: TFinanceValueToggle;
   published
     procedure BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
