@@ -62,10 +62,7 @@ type
   { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }
   { Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
-    SkippedBeforeUnresolvedFormByte: array[0..270] of Byte;      { 0x000 .. 0x10e }
-    UnresolvedFormByte: Byte;                       { 0x10f }
-    SkippedBeforeScrollImages: array[0..119] of Byte;    { 0x110 .. 0x187 }
-    SkippedBeforeScrollState: array[0..47] of Byte; { 0x188 .. 0x1b7 }
+    SkippedBeforeScrollState: array[0..439] of Byte; { 0x000 .. 0x1b7 }
     HorizontalThumbGrabOffset: Integer;                    { 0x1b8 .. 0x1b9 }
     VerticalThumbGrabOffset: Integer;                    { 0x1ba .. 0x1bb }
     VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;        { 0x1bc .. 0x1c1 }
