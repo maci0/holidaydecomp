@@ -985,7 +985,7 @@ begin
   BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   FillChar(Padding, SizeOf(Padding), 0);
   BlockWrite(StateFile, Padding, SizeOf(Padding));
-  BlockWrite(StateFile, EventCompensationLowWord, 4);
+  BlockWrite(StateFile, EventCompensationAmount, 4);
   BlockWrite(StateFile, EventCompensationEnabled, 1);
   BlockWrite(StateFile, AreaEffectCenterX, 4);
   BlockWrite(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
@@ -1002,7 +1002,7 @@ var
 begin
   BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   BlockRead(StateFile, Padding, SizeOf(Padding));
-  BlockRead(StateFile, EventCompensationLowWord, 4);
+  BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
   BlockRead(StateFile, AreaEffectCenterX, 4);
   BlockRead(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
