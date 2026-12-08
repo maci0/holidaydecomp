@@ -178,7 +178,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
-        key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
+        key_body = gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")]
+        guarded_delete = "{$IFDEF ENGLISH}\n      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);\n{$ENDIF}"
+        self.assertEqual(key_body.count(guarded_delete), 1)
+        key = key_body.replace(guarded_delete, "      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);")
+        main_key = key_body.replace(guarded_delete, "")
         self.assertIn("68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
         self.assertLess(key.index("81:"), key.index("68:"))
         self.assertLess(key.index("68:"), key.index("78:"))

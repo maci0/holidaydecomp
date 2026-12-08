@@ -1213,109 +1213,59 @@ end;
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
+    FileNameInput) then
+    TImage(Dateimenuebild).Refresh
+  else if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      27, 32:
+        begin
+          Hide;
+          SCHIRM.ResumeMainAnimationTimer;
+        end;
+      13:
+        begin
+          FileNameInput.Focused := 1;
+          PMenuControlDispatchView(@FileNameInput)
+            ^.RestoreBackground(Dateimenuebild, @MAP.FileMenuState.BackgroundBitmapPtr);
+          PMenuControlDispatchView(@FileNameInput)^.Draw(Dateimenuebild);
+        end;
+      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      81:
+        begin
+          Hide;
+          TForm(MAP.EndFormPtr).Show;
+        end;
 {$IFDEF ENGLISH}
-  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
-    FileNameInput) then
-    TImage(Dateimenuebild).Refresh
-  else if (Shift = []) or (Shift = [ssShift]) then
-    case Key of
-      27, 32:
-        begin
-          Hide;
-          SCHIRM.ResumeMainAnimationTimer;
-        end;
-      13:
-        begin
-          FileNameInput.Focused := 1;
-          PMenuControlDispatchView(@FileNameInput)
-            ^.RestoreBackground(Dateimenuebild, @MAP.FileMenuState.BackgroundBitmapPtr);
-          PMenuControlDispatchView(@FileNameInput)^.Draw(Dateimenuebild);
-        end;
-      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
-      81:
-        begin
-          Hide;
-          TForm(MAP.EndFormPtr).Show;
-        end;
       68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
-      78: DATEN.ReturnToStartMenu;
-      38:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
-          if Integer(SelectedRowIndex) > 1 then
-          begin
-            Dec(SelectedRowIndex);
-            if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
-          end;
-      40:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
-          if Integer(SelectedRowIndex) < RowCount then
-          begin
-            Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
-              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
-          end;
-    end
-  else if (Shift = [ssAlt]) and (Key = 115) then
-  begin
-    Key := 255;
-    Hide;
-    SCHIRM.ResumeMainAnimationTimer;
-  end;
-  TImage(Dateimenuebild).Refresh;
-{$ELSE}
-  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
-    FileNameInput) then
-    TImage(Dateimenuebild).Refresh
-  else if (Shift = []) or (Shift = [ssShift]) then
-    case Key of
-      27, 32:
-        begin
-          Hide;
-          SCHIRM.ResumeMainAnimationTimer;
-        end;
-      13:
-        begin
-          FileNameInput.Focused := 1;
-          PMenuControlDispatchView(@FileNameInput)
-            ^.RestoreBackground(Dateimenuebild, @MAP.FileMenuState.BackgroundBitmapPtr);
-          PMenuControlDispatchView(@FileNameInput)^.Draw(Dateimenuebild);
-        end;
-      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
-      81:
-        begin
-          Hide;
-          TForm(MAP.EndFormPtr).Show;
-        end;
-      78: DATEN.ReturnToStartMenu;
-      38:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
-          if Integer(SelectedRowIndex) > 1 then
-          begin
-            Dec(SelectedRowIndex);
-            if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
-          end;
-      40:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
-          if Integer(SelectedRowIndex) < RowCount then
-          begin
-            Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
-              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
-          end;
-    end
-  else if (Shift = [ssAlt]) and (Key = 115) then
-  begin
-    Key := 255;
-    Hide;
-    SCHIRM.ResumeMainAnimationTimer;
-  end;
-  TImage(Dateimenuebild).Refresh;
 {$ENDIF}
+      78: DATEN.ReturnToStartMenu;
+      38:
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+          if Integer(SelectedRowIndex) > 1 then
+          begin
+            Dec(SelectedRowIndex);
+            if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+          end;
+      40:
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+          if Integer(SelectedRowIndex) < RowCount then
+          begin
+            Inc(SelectedRowIndex);
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
+              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
+            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+          end;
+    end
+  else if (Shift = [ssAlt]) and (Key = 115) then
+  begin
+    Key := 255;
+    Hide;
+    SCHIRM.ResumeMainAnimationTimer;
+  end;
+  TImage(Dateimenuebild).Refresh;
+
 end;
 end.
