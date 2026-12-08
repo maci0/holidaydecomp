@@ -95,8 +95,8 @@ Those experiments preserve the compiler pins and do not replace stock libraries.
 
 ## Runtime scope
 
-Both packaged executables reproduce their references byte for byte. A [Wine smoke test](findings.md#wine-runtime-smoke-test-2026-12-09)
-reached the play screen with sound off; gameplay has not been validated. The program excludes synthetic retention
+Both packaged executables reproduce their references byte for byte. Under 32-bit Wine 8.0 both run a game; Wine 11 (new WoW64) corrupts DGROUP at
+startup ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)). The program excludes synthetic retention
 initializers and does not link REACH, POOLS or TABLES. `LoadData` belongs to a
 compiler calibration probe. Keep retention probes in private compile-only
 artifacts. The [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01)

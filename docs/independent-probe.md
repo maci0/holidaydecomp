@@ -54,12 +54,10 @@ the same getters wrote the expected `0f01cc07` (15 January 1996).
 The constructor, getters, Self/stream stack slots, field offsets and RTL write
 callee were checked. The complete shared BlockRead/BlockWrite body matched
 outside verified `InOutRes` addresses. No source-level mismatch was found.
-A Wine selector/context problem at `int 21h` is a hypothesis, not an established
-root cause. Reading the already-zero output is not an independent read test.
-
-Next controls: write the existing global calendar through its unchanged
-three-transfer method, then read a known-good date into the heap calendar.
-Trace DS:DX and Wine's translated buffer at the interrupt if that still isolates
-the heap. Keep the recovered Pascal unchanged; copying through globals would
-conceal the failing boundary. Gameplay, rendering and native Windows 3.1 runtime
-execution remain unverified.
+The game showed the cause: under Wine 11.23 (new WoW64) a DOS transfer into a
+heap buffer reaches the `int 21h` handler with DS set to the program's DGROUP
+selector instead of the buffer's, so the RTL reads from or writes to DGROUP at
+the buffer offset ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)).
+A traced heap read overwrote DGROUP; the zero bytes from the heap writes above
+are consistent with the same substitution, but the write path was not traced. 32-bit Wine 8.0 runs the game correctly; this probe was not
+repeated there. Keep the recovered Pascal unchanged.

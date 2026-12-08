@@ -25414,20 +25414,34 @@ each one to a procedural variable of the expected type, which compiles under
 the pinned DCC 1.0; changing `IsStoredProp`'s result to `Integer` fails with
 Error 26 (type mismatch). No byte verdict is claimed.
 
-## Wine runtime smoke test (2026-12-09)
+## Wine runtime validation (2026-12-09)
 
-The rebuilt German `HOLIDAY.EXE` (SHA-256 `dfdfe07f…dd07`, byte-identical to the reference, so every result applies to the original too) was installed with `tools/install_game.py` from the German CD assets and run under Wine 11.23 (winevdm) on a headless Xvfb screen, 1280x1024x16, driven with `xdotool`.
+Both rebuilt executables are byte-identical to their references (German `dfdfe07f…dd07`, English `cfdda08c…d7f9`), so every result here applies to the originals too. Runs used a headless Xvfb screen (1280x1024x16) driven with `xdotool`; without a window manager, Wine needs `HKCU\Software\Wine\X11 Driver` `Managed=N` or every game form stays 1x1.
 
-- The intro and start menu render. A click on Start needs `xdotool windowfocus` on the window under the pointer first; without a window manager bare clicks are ignored.
-- With wave audio on (`setup.dat` sound field `H`), Start crashes with `Unhandled page fault on read access to 00000DB0 at address 00000E57`. Low-quality films do not avoid it. With sound off (`N`) the game continues. The fault was not traced further.
-- After Start the game creates its play forms (Hauptschirm, Baumenue, Geldmenuform, Kompassform, Uebersichtsmap2, Infobox2, Helpform). With Wine's default managed X11 windows every form stays 1x1. With `HKCU\Software\Wine\X11 Driver` `Managed=N`, Hauptschirm maps at 640x479 and shows the title bar, the toolbar and the water map.
-- The toolbar money button opens Geldmenuform (441x385, "Finanzen") with live values: balance 10.000.000 DM, debt -10.000.000 DM, advertising and renovation set to "keine".
+### Wine 11.23 (new WoW64) corrupts the data segment at startup
 
-A second round drove one session step by step:
+The host Wine 11.23 ships only `x86_64-unix`, so 16-bit code runs through `syswow64\winevdm.exe` in a 64-bit process. Under it the main map draws one periodic tile pattern regardless of map content. The cause, traced in a running game:
 
-- After Start an intro film plays in a window, then the play screen appears. Film playback works with sound off.
-- The overview toolbar button opens Uebersichtsmap2 ("Übersichtskarte", 421x348), which draws a generated island group. Each new game drew a different one.
-- Clicking an island on the overview moves the main view, which then fills with tiles. The main view is wrong: every column repeats one periodic water and grass pattern, and that pattern was the same for three different generated maps at 16 and 24 bits per pixel, so it does not show map content. An 8-bit Xvfb screen stays black under Wine. `RenderMapColumns` (`src/main/DARSTELL.PAS`) draws each tile with a `SRCAND` mask blit then a `SRCPAINT` image blit from memory DCs. Its row tables come from a text read of `DATA/DARSTELL.DAT`, which is present and well formed. The cause was not established.
-- The house toolbar button opens Baumenue ("Häuser", 422x186) with the five house types and their figures (Zeltplatz: 8.000 DM price, 2 days to build, 800 DM/M upkeep, capacity 15 Url./M, 160 DM/M rent). Pressing Bauen and clicking the main view did not change the balance; with the view garbled, the clicked tile is unknown.
+- `ReadHighScoreFiles` (`src/main/HIGHSCOR.PAS`) reads 4,690 bytes from `SOUND\highscor.wav` with `BlockRead` into `HighScoreTablePtr^`. winedbg read `HighScoreTablePtr` (DS:`0x6EE4`) as `0DDF:0000`, a heap block from `GetMem`.
+- The RTL transfer (System `0x0CB7`) loads that pointer with `lds dx, [bp+0Ch]` before `int 21h`. The `trace+int21` log shows the call arriving as `READ from 5 to 03FF:0000 for 4690 bytes`: DS is the program's DGROUP selector, not `0DDF`.
+- The highscore records (player names, dates, scores such as `24,616,000`) therefore overwrite DGROUP `0x0000..0x1251`. `MapFacing` at DS:`0x7C` became `0x1B` instead of 0..3. Every facing-indexed table (render tables, overview geometry) then reads out of range; the viewport ended at origin (-467, -490) with `ViewportParityBias` -1. Before Start the same bytes were intact.
 
-Not checked: completing a build, simulation over time, save/load, other dialogs, audio, the English build. Validating gameplay needs a runtime that draws the main view correctly (Windows 3.1x or 95); none is available on the build host. This is a boot and UI smoke test, not gameplay validation.
+This is the heap-buffer failure the [file-I/O diagnostic](independent-probe.md#win16-file-io-diagnostic) recorded. Which Wine component substitutes DGROUP for the caller's DS was not traced. Start with wave audio on also faulted under this Wine (`Unhandled page fault on read access to 00000DB0 at address 00000E57`); whether that has the same cause was not checked.
+
+### Wine 8.0 (32-bit) runs both editions
+
+The `rebrew/delphi:1.0-win16` image carries Debian Wine 8.0 with `i386-unix`. Running the installed game from it against the host Xvfb needs `--security-opt seccomp=unconfined` (32-bit Wine fails to load `kernel32.dll` under Docker's default seccomp profile) and `--ipc=host` (otherwise XShm fails with `BadValue` on `X_ShmPutImage` and wineboot leaves a broken prefix); the container ran with `--network none`.
+
+German build, checked:
+
+- Intro films play; a click skips them. Start creates a new island game.
+- The main view draws the island correctly (sand, palms, water, grass).
+- Time advances (11 Januar to 29 Februar 1996 within minutes) and the balance changes at month end (9.948.010 to 9.896.020 DM).
+- Building: the Häuser menu lists five house types with figures (Zeltplatz 8.000 DM). Placing on sand shows `Nur auf Gras baubar!`; placing on grass draws the tents and lowers the balance by exactly 8.000 DM.
+- Save: Dateimenü, Speichern, name `TEST`, Return writes `MAPS\TEST.map` (781,681 bytes), which then appears in the file list.
+- Load: after the date reached 29 Februar, loading `TEST` restored 21 Februar 1996 and the campsite.
+- With wave audio on (`setup.dat` field `H`) and the container's ALSA default set to a null PCM, Start reaches the play screen without a fault.
+
+English build, checked with the English CD-ROM rip's data and `dist/HOLIDAYE.EXE`: the English start menu renders, Start reaches the play screen (3,979,204 £, 9th January 1996) and the map draws correctly.
+
+Not checked: audible sound or music, a long simulation (guest arrivals, events, endings), scenarios, every dialog, highscore entry, and native Windows 3.1x or 95.

@@ -57,9 +57,10 @@ Python, Rebrew and supporting package versions are pinned in
 Do not update those pins to troubleshoot a different output hash.
 
 Building does not require the original EXEs. Running the game still requires
-its external media and data files; they are not included here. A [Wine smoke test](docs/findings.md#wine-runtime-smoke-test-2026-12-09)
-reached the play screen and the finance window; gameplay itself has not been
-validated.
+its external media and data files; they are not included here. Under 32-bit Wine 8.0 both editions start a game, and the German build was
+checked through building, time passing, saving and loading. Wine 11 (new WoW64)
+corrupts the game at startup. Details and what remains unchecked are in the
+[runtime validation](docs/findings.md#wine-runtime-validation-2026-12-09).
 
 ## Assemble the German game directory
 
