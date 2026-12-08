@@ -15269,19 +15269,19 @@ end;""",
             r"""procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15291,19 +15291,19 @@ end;""",
             r"""procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15313,19 +15313,19 @@ end;""",
             r"""procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15335,19 +15335,19 @@ end;""",
             r"""procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15357,19 +15357,19 @@ end;""",
             r"""procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15379,19 +15379,19 @@ end;""",
             r"""procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15401,19 +15401,19 @@ end;""",
             r"""procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
@@ -15423,19 +15423,19 @@ end;""",
             r"""procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start color callback: receiver and VMT family reviewed against color assets and selection code; no stored verdict",
