@@ -78,7 +78,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
-        self.assertIn(".TitleDoubleClick := Byte(ssDouble in Shift);", body)
+        self.assertIn("TitleDoubleClick := Byte(ssDouble in Shift);", body)
         self.assertIn("WinProcs.GetCursorPos(PDragOffsetPoint(@MAP.WindowDragOffset)^);", body)
         normalized = " ".join(body.split())
         self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
@@ -356,7 +356,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
-        self.assertIn("if PMainWindowStateView(Self)^.TitleDoubleClick = 0 then", body)
+        self.assertIn("if TitleDoubleClick = 0 then", body)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:

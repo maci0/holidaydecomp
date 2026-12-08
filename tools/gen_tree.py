@@ -2226,14 +2226,14 @@ end;""",
   end
   else if Shift = [ssRight] then
   begin
-    PMainWindowStateView(Self)^.MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
+    MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
       Hauptbild.Width div 2;
-    PMainWindowStateView(Self)^.MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
+    MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
       Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    ScrollMainMapViewport((-PMainWindowStateView(Self)^.MapPanAnchor.X + Cursor.X) div 32,
-      (-PMainWindowStateView(Self)^.MapPanAnchor.Y + Cursor.Y) div 18, PMainWindowStateView(Self)^);
+    ScrollMainMapViewport((-MapPanAnchor.X + Cursor.X) div 32,
+      (-MapPanAnchor.Y + Cursor.Y) div 18, PMainWindowStateView(Self)^);
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
@@ -2524,7 +2524,7 @@ end;""",
       LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height),
       GFX.MaxInt32(0, LongInt(PDragPoint(@MAP.WindowDragCursor)^.Y - PDragPoint(@MAP.WindowDragOffset)^.Y))));
   end;""",
-    ("THauptschirm", "UeberschriftbildMouseDown"): r"""  PMainWindowStateView(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
+    ("THauptschirm", "UeberschriftbildMouseDown"): r"""  TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(PDragOffsetPoint(@MAP.WindowDragOffset)^);
   PDragOffsetPoint(@MAP.WindowDragOffset)^.X := PDragOffsetPoint(@MAP.WindowDragOffset)^.X -
     TControl(MAP.MainScreenFormPtr).Left;
@@ -2564,7 +2564,7 @@ end;""",
     ("THauptschirm", "CloseBildMouseUp"): "  if MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
     ("THauptschirm", "CloseBildMouseDown"): "  if MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
     ("THauptschirm", "KleinbildMouseUp"): "  if MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild)) then\n    Kleinbild.Refresh;",
-    ("THauptschirm", "UeberschriftbildMouseUp"): r"""  if PMainWindowStateView(Self)^.TitleDoubleClick = 0 then
+    ("THauptschirm", "UeberschriftbildMouseUp"): r"""  if TitleDoubleClick = 0 then
     TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;""",
     ("TEndeform", "FormHide"): r"""  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;
   PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.Free;
