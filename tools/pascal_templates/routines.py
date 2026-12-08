@@ -25643,7 +25643,11 @@ end;""",
             r"""procedure UpdateConstructionPreview;
 label CheckFootprint;
 type
-  TConstructionPreviewPoint = packed record X, Y: Integer; end;
+  TConstructionPreviewPoint = packed record
+    case Boolean of
+      False: (X, Y: Integer);
+      True: (PackedPosition: LongInt);
+  end;
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
@@ -25924,7 +25928,7 @@ begin
     else if MAP.ActiveMapToolMode = 16 then
     begin
       PreviewKind := 0;
-      if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(Origin.PackedPosition) then
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
@@ -25943,7 +25947,7 @@ begin
     else if MAP.ActiveMapToolMode = 21 then
     begin
       PreviewInvalid := True;
-      if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(Origin.PackedPosition) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
