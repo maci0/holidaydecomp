@@ -5385,8 +5385,6 @@ type
     CategoryLowerTargets,CategoryUpperTargets: array[0..10]of LongInt;
   end;
   TAccountingSaveBlock = array[0..383]of Byte;
-  TAccountingBoundValues = MAP.TAccountingBoundValues;
-  PAccountingBoundValues = MAP.PAccountingBoundValues;
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
