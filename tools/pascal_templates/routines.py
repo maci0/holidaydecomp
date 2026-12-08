@@ -19004,10 +19004,10 @@ begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
   case ItemIndex of
     5: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    23, 24: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[7].Canvas.Handle;
+    23, 24: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     20, 18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
     21, 19: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
-    15: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[9].Canvas.Handle;
+    15: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedCloseBitmap].Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
     Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
@@ -19078,7 +19078,7 @@ end;""",
 var DestDC, SourceDC: Word;
 begin
   DestDC := Window.Image.Canvas.Handle;
-  SourceDC := Window.Bitmaps[0].Canvas.Handle;
+  SourceDC := Window.Bitmaps[FinanceGraphColorsBitmap].Canvas.Handle;
   WinProcs.BitBlt(DestDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 end;""",
             "hand-written: native 103-byte graph point painter with VCL image/bitmap canvas access and GDI BitBlt; native field offsets and complete receiver packet checked against the linked image",
@@ -19672,42 +19672,42 @@ begin
   Finance.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
   Finance.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
   Finance.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
-  Finance.Bitmaps[0] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinanceGraphColorsBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceMode0Bitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceMode1Bitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceOtherModeBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceMenuBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceHeadingBitmap] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[7] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinancePressedLoanBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[8] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[9] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinancePressedCloseBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[10] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinancePressedMenuBitmap] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'spieler.bmp');
+  Finance.Bitmaps[FinanceGraphColorsBitmap].LoadFromFile(MAP.BitmapDirectory + 'spieler.bmp');
   Finance.Bitmaps[FinanceMode0Bitmap].LoadFromFile(MAP.BitmapDirectory + 'geldfin.bmp');
   Finance.Bitmaps[FinanceMode1Bitmap].LoadFromFile(MAP.BitmapDirectory + 'geldbil.bmp');
   Finance.Bitmaps[FinanceOtherModeBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldstat.bmp');
   Finance.Bitmaps[FinanceMenuBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldmenu.BMP');
   Finance.Bitmaps[FinanceHeadingBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldueb.BMP');
-  Finance.Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'geldb1pr.BMP');
+  Finance.Bitmaps[FinancePressedLoanBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb1pr.BMP');
   Finance.Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'geldb7pr.BMP');
-  Finance.Bitmaps[9].LoadFromFile(MAP.BitmapDirectory + 'geldb3pr.BMP');
+  Finance.Bitmaps[FinancePressedCloseBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb3pr.BMP');
   Finance.Bitmaps[10].LoadFromFile(MAP.BitmapDirectory + 'geldb2pr.BMP');
   Finance.Bitmaps[FinancePressedMenuBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldmepr.BMP');
-  Finance.Bitmaps[13] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[14] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[13].LoadFromFile(MAP.BitmapDirectory + 'geldb5.BMP');
-  Finance.Bitmaps[14].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
+  Finance.Bitmaps[FinanceMenuButtonBitmap] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinancePressedMenuButtonBitmap] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinanceMenuButtonBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb5.BMP');
+  Finance.Bitmaps[FinancePressedMenuButtonBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
-    @Finance.Bitmaps[13], @Finance.Bitmaps[14],
+    @Finance.Bitmaps[FinanceMenuButtonBitmap], @Finance.Bitmaps[FinancePressedMenuButtonBitmap],
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
     9, 8, 5, 112, 32);
-  Finance.Bitmaps[11] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[12] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[11].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
-  Finance.Bitmaps[12].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
+  Finance.Bitmaps[FinanceValueToggleBitmap] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinancePressedValueToggleBitmap] := Graphics.TBitmap.Create;
+  Finance.Bitmaps[FinanceValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
+  Finance.Bitmaps[FinancePressedValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
-    @Finance.Bitmaps[11], @Finance.Bitmaps[12],
+    @Finance.Bitmaps[FinanceValueToggleBitmap], @Finance.Bitmaps[FinancePressedValueToggleBitmap],
     Finance.WindowLabels^[31],
     0, 9, 242, 124, 130, 18);
   DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
@@ -19753,14 +19753,14 @@ begin
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
-  Window.Bitmaps[0].Free;
+  Window.Bitmaps[FinanceGraphColorsBitmap].Free;
   Window.Bitmaps[FinanceMode0Bitmap].Free;
   Window.Bitmaps[FinanceMode1Bitmap].Free;
   Window.Bitmaps[FinanceOtherModeBitmap].Free;
   Window.Bitmaps[FinancePressedMenuBitmap].Free;
-  Window.Bitmaps[7].Free;
+  Window.Bitmaps[FinancePressedLoanBitmap].Free;
   Window.Bitmaps[8].Free;
-  Window.Bitmaps[9].Free;
+  Window.Bitmaps[FinancePressedCloseBitmap].Free;
   Window.Bitmaps[10].Free;
 end;""",
             "Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.",

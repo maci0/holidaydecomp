@@ -1492,6 +1492,13 @@ type
   FinanceMenuBitmap = 4;
   FinanceHeadingBitmap = 5;
   FinancePressedMenuBitmap = 6;
+  FinanceGraphColorsBitmap = 0;
+  FinancePressedLoanBitmap = 7;
+  FinancePressedCloseBitmap = 9;
+  FinanceValueToggleBitmap = 11;
+  FinancePressedValueToggleBitmap = 12;
+  FinanceMenuButtonBitmap = 13;
+  FinancePressedMenuButtonBitmap = 14;
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
