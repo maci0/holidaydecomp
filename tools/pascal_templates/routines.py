@@ -5995,12 +5995,12 @@ var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
-  Dest := TImage(Window.VerticalScrollbarImage).Canvas.Handle;
+  Dest := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
     Src, 0, 16, SRCAND);
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
     Src, 16, 16, SRCINVERT);
-  TImage(Window.VerticalScrollbarImage).Refresh;
+  THauptschirm(@Window).NSScrollbild.Refresh;
 end;""",
             "hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed",
         ),
@@ -6011,7 +6011,7 @@ var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
+  Dest := THauptschirm(Window).NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
     Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), SRCCOPY);
 end;""",
@@ -6092,12 +6092,12 @@ var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
-  Dest := TImage(Window.HorizontalScrollbarImage).Canvas.Handle;
+  Dest := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
     Src, 0, 0, SRCAND);
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
     Src, 20, 0, SRCINVERT);
-  TImage(Window.HorizontalScrollbarImage).Refresh;
+  THauptschirm(@Window).WOScrollbild.Refresh;
 end;""",
             "hand-written: horizontal thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed",
         ),
@@ -6108,7 +6108,7 @@ var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
+  Dest := THauptschirm(Window).WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
     Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, SRCCOPY);
 end;""",
