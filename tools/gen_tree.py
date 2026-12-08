@@ -4926,12 +4926,37 @@ def class_block(
                               '    SummaryButtons: array[1..5] of TEndingSummaryButtonView;',
                               f"    UnrecoveredState: array[0..{tail - 1406 - 1}] of Byte;"))
             else:
-                decls.extend(("  private",
-                              "    { shortcut: opaque private storage; name fields as accesses are recovered. }"))
+                decls.append("  private")
                 if cls == "Thighscoreform":
-                    decls.extend(("{$IFDEF ENGLISH}", "    UnrecoveredState: array[0..4520] of Byte;",
-                                  "{$ELSE}", f"    UnrecoveredState: array[0..{tail - 1}] of Byte;", "{$ENDIF}"))
+                    decls.append("    { Observed private fields; original field names are unresolved. }")
+                    decls.extend((
+                        '    PrimaryBitmap: Graphics.TBitmap;',
+                        '    PressedActionButtonBitmap: Graphics.TBitmap;',
+                        '    CategoryToggleBitmap: Graphics.TBitmap;',
+                        '    SelectedCategoryToggleBitmap: Graphics.TBitmap;',
+                        '    CloseButton: THighScoreCloseButton;',
+                        '    BackButton: THighScoreBackButton;',
+                        '    ClearButton: THighScoreClearButton;',
+                        '    Category1Toggle: THighScoreCategory1Toggle;',
+                        '    Category2Toggle: THighScoreCategory2Toggle;',
+                        '    Category3Toggle: THighScoreCategory3Toggle;',
+                        '    Category4Toggle: THighScoreCategory4Toggle;',
+                        '    Category5Toggle: THighScoreCategory5Toggle;',
+                        '    Category6Toggle: THighScoreCategory6Toggle;',
+                        '    Category0Toggle: THighScoreCategory0Toggle;',
+                        '{$IFDEF ENGLISH}',
+                        '    Category8Toggle: THighScoreCategory8Toggle;',
+                        '    Category9Toggle: THighScoreCategory9Toggle;',
+                        '    Category10Toggle: THighScoreCategory10Toggle;',
+                        '    Category11Toggle: THighScoreCategory11Toggle;',
+                        '    Category12Toggle: THighScoreCategory12Toggle;',
+                        '    Category13Toggle: THighScoreCategory13Toggle;',
+                        '{$ENDIF}',
+                        '    HighScoreBackgroundBitmap: Graphics.TBitmap;',
+                        '    ReturnToOptions: Byte;',
+                    ))
                 else:
+                    decls.append("    { shortcut: opaque private storage; name fields as accesses are recovered. }")
                     decls.append(f"    UnrecoveredState: array[0..{tail - 1}] of Byte;")
             published_open = False
         class_handlers = dict(handlers.get(cls, {}))

@@ -85,12 +85,31 @@ type
   Thighscoreform = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
+    { Observed private fields; original field names are unresolved. }
+    PrimaryBitmap: Graphics.TBitmap;
+    PressedActionButtonBitmap: Graphics.TBitmap;
+    CategoryToggleBitmap: Graphics.TBitmap;
+    SelectedCategoryToggleBitmap: Graphics.TBitmap;
+    CloseButton: THighScoreCloseButton;
+    BackButton: THighScoreBackButton;
+    ClearButton: THighScoreClearButton;
+    Category1Toggle: THighScoreCategory1Toggle;
+    Category2Toggle: THighScoreCategory2Toggle;
+    Category3Toggle: THighScoreCategory3Toggle;
+    Category4Toggle: THighScoreCategory4Toggle;
+    Category5Toggle: THighScoreCategory5Toggle;
+    Category6Toggle: THighScoreCategory6Toggle;
+    Category0Toggle: THighScoreCategory0Toggle;
 {$IFDEF ENGLISH}
-    UnrecoveredState: array[0..4520] of Byte;
-{$ELSE}
-    UnrecoveredState: array[0..2828] of Byte;
+    Category8Toggle: THighScoreCategory8Toggle;
+    Category9Toggle: THighScoreCategory9Toggle;
+    Category10Toggle: THighScoreCategory10Toggle;
+    Category11Toggle: THighScoreCategory11Toggle;
+    Category12Toggle: THighScoreCategory12Toggle;
+    Category13Toggle: THighScoreCategory13Toggle;
 {$ENDIF}
+    HighScoreBackgroundBitmap: Graphics.TBitmap;
+    ReturnToOptions: Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
