@@ -2010,12 +2010,12 @@ begin
     Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DATEN.TerrainGeneratorMode of
-    0: Window.Mode0ToggleSelected := 1;
-    1: Window.Mode1ToggleSelected := 1;
-    2: Window.Mode2ToggleSelected := 1;
+    0: TStartform(@Window).Mode0Toggle.Selected := 1;
+    1: TStartform(@Window).Mode1Toggle.Selected := 1;
+    2: TStartform(@Window).Mode2Toggle.Selected := 1;
   end;
-  Window.YellowToggleSelected := 1;
-  Window.Scenario1ToggleSelected := 1;
+  TStartform(@Window).YellowToggle.Selected := 1;
+  TStartform(@Window).Scenario1Toggle.Selected := 1;
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
 end;
 

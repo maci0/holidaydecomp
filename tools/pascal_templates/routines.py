@@ -16212,12 +16212,12 @@ begin
     Value := DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DataVal.TerrainGeneratorMode of
-    0: Window.Mode0ToggleSelected := 1;
-    1: Window.Mode1ToggleSelected := 1;
-    2: Window.Mode2ToggleSelected := 1;
+    0: TStartform(@Window).Mode0Toggle.Selected := 1;
+    1: TStartform(@Window).Mode1Toggle.Selected := 1;
+    2: TStartform(@Window).Mode2Toggle.Selected := 1;
   end;
-  Window.YellowToggleSelected := 1;
-  Window.Scenario1ToggleSelected := 1;
+  TStartform(@Window).YellowToggle.Selected := 1;
+  TStartform(@Window).Scenario1Toggle.Selected := 1;
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
 end;""",
             "hand-written: native 11:0x27E6 has 4,987 bytes. All twenty-seven bitmap fields and loads now use TBitmap.Create and LoadFromFile with native Pascal string concatenation. Retained tests verify the first 1,948 bytes, including the 0x100 frame, field offsets, constructor and class fixups, virtual slot 0x30, every filename and the MAP.BitmapPathHead path owner. The numeric caption uses IntToStr(DataVal.Data1400[120]) and shares the implicit string temporary; its native 20-byte preparation/call sequence is checked. Later widget constructors still carry unresolved per-instance VMT values and receiver differences; the rebuilt whole body is 4,930 bytes. Address-masked sequence agreement is not raw linked equality.",
