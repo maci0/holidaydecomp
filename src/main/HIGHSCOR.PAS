@@ -272,45 +272,45 @@ end;
 procedure THighScoreCategory1Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category8Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category9Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category10Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category11Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category12Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category13Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   SelectedHighScoreCategory := 1;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
-    ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category2Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category3Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category4Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category5Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category6Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  UIBASE.PBitmapToggle(@Thighscoreform(HighscoreFormPtr).Category0Toggle)
+    ^.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
   SelectedHighScoreCategory := 1;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
