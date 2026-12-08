@@ -1005,9 +1005,9 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 0;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;
 
@@ -1015,9 +1015,9 @@ end;
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 1;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;
 
@@ -1025,9 +1025,9 @@ end;
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 2;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;
 

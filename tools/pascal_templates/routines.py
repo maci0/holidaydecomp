@@ -15219,9 +15219,9 @@ end;""",
             r"""procedure TStartMode0Toggle.Activate;
 begin
   DataVal.TerrainGeneratorMode := 0;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
@@ -15231,9 +15231,9 @@ end;""",
             r"""procedure TStartMode1Toggle.Activate;
 begin
   DataVal.TerrainGeneratorMode := 1;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
@@ -15243,9 +15243,9 @@ end;""",
             r"""procedure TStartMode2Toggle.Activate;
 begin
   DataVal.TerrainGeneratorMode := 2;
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
-  UIBASE.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
 end;""",
             "native start selection callback: mode or scenario code, receiver and extended-toggle VMT family reviewed; no stored verdict",
