@@ -1167,8 +1167,8 @@ begin
   MAP.FileMenuState.MapListCached:=0;
   PopulateFileMenuMapList(@PFileMenuControlView(Self)^);
   PMenuControlDispatchView(@FileListState)^.Enable(Dateimenuebild);
-  PMenuControlDispatchView(@FileListUpButton)^.Enable(Dateimenuebild);
-  PMenuControlDispatchView(@FileListDownButton)^.Enable(Dateimenuebild);
+  FileListUpButton.Enable(Dateimenuebild);
+  FileListDownButton.Enable(Dateimenuebild);
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeButton

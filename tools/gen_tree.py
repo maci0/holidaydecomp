@@ -2858,8 +2858,8 @@ end;""",
   MAP.FileMenuState.MapListCached:=0;
   PopulateFileMenuMapList(@PFileMenuControlView(Self)^);
   PMenuControlDispatchView(@FileListState)^.Enable(Dateimenuebild);
-  PMenuControlDispatchView(@FileListUpButton)^.Enable(Dateimenuebild);
-  PMenuControlDispatchView(@FileListDownButton)^.Enable(Dateimenuebild);
+  FileListUpButton.Enable(Dateimenuebild);
+  FileListDownButton.Enable(Dateimenuebild);
   DATEN.DeactivateModeButton(0);
   TImage(Dateimenuebild).Refresh;""",
     ('TSchlussform', 'Timer1Timer'): r""" if (PEndingWindowView(Self)^.FilmPlaying<>0) and (Filmplayer.Length=Filmplayer.Position) then
