@@ -1390,8 +1390,6 @@ end;
 { ADDRESS: MAIN 0x00092a19 }
 procedure LoadSavedGame(FileName: string);
 {$I-}
-type
-  PMonitorStateFile = ^TMainWindowStateView;
 var
   StateFile: file;
   Header: array[0..255] of Byte;
@@ -1454,7 +1452,7 @@ SESSION.ReadStateHook
 BACKGROU.ReadStateHook
 {$ENDIF}
 (StateFile);
-  SCHIRM.ReadMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.ReadStateHook
@@ -1480,8 +1478,6 @@ end;
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
 {$I-}
-type
-  PMonitorStateFile = ^TMainWindowStateView;
 var
   StateFile: file;
 begin
@@ -1546,7 +1542,7 @@ SESSION.WriteStateHook
 BACKGROU.WriteStateHook
 {$ENDIF}
 (StateFile);
-  SCHIRM.WriteMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.WriteStateHook

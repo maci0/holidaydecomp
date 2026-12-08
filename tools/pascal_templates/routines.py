@@ -12895,8 +12895,6 @@ end;""",
             "procedure LoadSavedGame(FileName: string);",
             r"""procedure LoadSavedGame(FileName: string);
 {$I-}
-type
-  PMonitorStateFile = ^TMainWindowStateView;
 var
   StateFile: file;
   Header: array[0..255] of Byte;
@@ -12923,7 +12921,7 @@ begin
   BAUMENU.ReadStateHook(StateFile);
   MONITOR.ReadNewsMonitorState(StateFile);
   BACKGROU.ReadStateHook(StateFile);
-  SCHIRM.ReadMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
   SOUND.ReadStateHook(StateFile);
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
@@ -12939,8 +12937,6 @@ end;
             "procedure SaveGameToFile(FileName: string);",
             r"""procedure SaveGameToFile(FileName: string);
 {$I-}
-type
-  PMonitorStateFile = ^TMainWindowStateView;
 var
   StateFile: file;
 begin
@@ -12969,7 +12965,7 @@ begin
   BAUMENU.WriteStateHook(StateFile);
   MONITOR.WriteNewsMonitorState(StateFile);
   BACKGROU.WriteStateHook(StateFile);
-  SCHIRM.WriteMainWindowState(StateFile, PMonitorStateFile(MAP.MainScreenFormPtr)^);
+  SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
   SOUND.WriteStateHook(StateFile);
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);
