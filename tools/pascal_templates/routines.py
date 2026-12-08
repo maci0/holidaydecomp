@@ -26809,7 +26809,7 @@ begin
     StructureKind := DUMMY.ReadBoundedStructureTileKind(OriginTileX, OriginTileY);
     if (StructureKind >= 40) and (StructureKind <= 51) then
     begin
-      GFX.NormalizeMapPoint(MAP.PLongIntValue(@OriginTileX)^, BuildingOrigin);
+      GFX.NormalizeMapPoint(SpawnOriginPosition, BuildingOrigin);
       if ((EventSites[StructureKind - 40].X + BuildingOrigin.X = OriginTileX) and
           (EventSites[StructureKind - 40].Y + BuildingOrigin.Y = OriginTileY)) or
          (EventSites[StructureKind - 40].AltX + BuildingOrigin.X = OriginTileX) or
