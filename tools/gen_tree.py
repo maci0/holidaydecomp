@@ -3724,7 +3724,7 @@ end;""",
 {$ENDIF}
       78: DATEN.ReturnToStartMenu;
       38:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
           if Integer(SelectedRowIndex) > 1 then
           begin
             Dec(SelectedRowIndex);
@@ -3732,7 +3732,7 @@ end;""",
             PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       40:
-        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
