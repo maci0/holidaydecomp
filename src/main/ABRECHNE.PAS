@@ -106,18 +106,17 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 var
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
-  AllocatedTotal: LongInt absolute AccountingTotal;
 begin
-  AllocatedTotal := 0;
+  AccountingTotal := 0;
   CategoryCursor := CategoryHead;
   while CategoryCursor <> nil do
   begin
     with CategoryCursor^ do
       if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
-        AllocatedTotal := AllocatedTotal + AllocatedQuantity;
+        AccountingTotal := AccountingTotal + AllocatedQuantity;
     CategoryCursor := CategoryCursor^.Next;
   end;
-  SumActorKind109Value := AllocatedTotal;
+  SumActorKind109Value := AccountingTotal;
 end;
 {$F+}
 
@@ -128,18 +127,17 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ActorValueTotal: LongInt absolute AccountingTotal;
 begin
-  ActorValueTotal := 0;
+  AccountingTotal := 0;
   ActorValueCursor := ActorValueHead;
   while ActorValueCursor <> nil do
   begin
     with ActorValueCursor^ do
       if (Kind = 0) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
-        ActorValueTotal := LongInt(ClassZeroCount) + ActorValueTotal;
+        AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
     ActorValueCursor := ActorValueCursor^.Next;
   end;
-  SumActorKind0Value := ActorValueTotal;
+  SumActorKind0Value := AccountingTotal;
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
@@ -147,18 +145,17 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
   ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ClassZeroTotal: LongInt absolute AccountingTotal;
 begin
-  ClassZeroTotal := 0;
+  AccountingTotal := 0;
   ClassZeroCursor := ClassZeroHead;
   while ClassZeroCursor <> nil do
   begin
     with ClassZeroCursor^ do
       if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
-        ClassZeroTotal := LongInt(ClassZeroCount) + ClassZeroTotal;
+        AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
     ClassZeroCursor := ClassZeroCursor^.Next;
   end;
-  SumActorClassZeroCountsAboveFee320 := ClassZeroTotal;
+  SumActorClassZeroCountsAboveFee320 := AccountingTotal;
 end;
 {$F+}
 
@@ -557,15 +554,14 @@ var
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
-  PropertyTotal: LongInt absolute AccountingTotal;
 begin
-  PropertyTotal := 0;
+  AccountingTotal := 0;
   FirstChildCursor := FirstChildHead;
   while FirstChildCursor <> nil do
   begin
     with FirstChildCursor^ do
       if TileOwnerIdMap^[Row, Col] = ActorIndex then
-        PropertyTotal := ComputeBuildingCurrentValue(FirstChildCursor) + PropertyTotal;
+        AccountingTotal := ComputeBuildingCurrentValue(FirstChildCursor) + AccountingTotal;
     FirstChildCursor := FirstChildCursor^.Next;
   end;
   SecondChildCursor := SecondChildHead;
@@ -573,7 +569,7 @@ begin
   begin
     with SecondChildCursor^ do
       if TileOwnerIdMap^[Row, Col] = ActorIndex then
-        PropertyTotal := ComputeBuildingCurrentValue(SecondChildCursor) + PropertyTotal;
+        AccountingTotal := ComputeBuildingCurrentValue(SecondChildCursor) + AccountingTotal;
     SecondChildCursor := SecondChildCursor^.Next;
   end;
   PlacementCursor := PlacementHead;
@@ -581,10 +577,10 @@ begin
   begin
     with PlacementCursor^ do
       if TileOwnerIdMap^[CellX, CellY] = ActorIndex then
-        PropertyTotal := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + PropertyTotal;
+        AccountingTotal := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + AccountingTotal;
     PlacementCursor := PlacementCursor^.Next;
   end;
-  ComputeActorPropertyValue := PropertyTotal;
+  ComputeActorPropertyValue := AccountingTotal;
 end;
 
 { ADDRESS: MAIN 0x00010c6e }
