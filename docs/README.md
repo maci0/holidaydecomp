@@ -26,6 +26,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Compilation, matching and metrics | [Measurement](measurement.md) |
 | Independent Pascal checks and runtime limits | [Probe evidence](independent-probe.md) |
 | Tools and managed metadata | [Rebrew workflow](workflow.md) |
+| Focused reconstruction reviews | [Review prompts](gauntlet-prompts/README.md) |
 | Decisions and corrections | [Provenance ledger](provenance.md) |
 | Repeated process mistakes | [Workflow traps](workflow-traps.md) |
 | Historical notebooks | [Research history](research-history.md) |

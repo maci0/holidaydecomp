@@ -1,0 +1,6 @@
+Summary: review original Delphi unit boundaries and edition sharing
+Signals: `src/main/HOLIDAY.DPR`, `src/main/*.PAS`, `docs/source-layout.md`, generator templates
+
+Investigate whether related routines, private data and types belong in the same original unit, and whether edition-specific copies can share an evidenced implementation. Use native unit and form RTTI, procedure and data ordering, initialization, cross-references, linker maps, resource ownership and edition differences. Separate confirmed boundaries from reconstruction choices. Do not merge unrelated units simply to reduce file count or add an implementation include as an artificial merge.
+
+For each candidate, identify affected unit interfaces, `uses` dependencies, form resources, initialization/finalization, code placement and metadata bindings. Preserve the Delphi 1 compiler and build order. Preview applicable source-organization and metadata operations, then make a bounded change through the generator owner. Compare reference layouts and imports if available and verify both complete edition builds as required by the [review index](README.md). If exact output changes, investigate or revert the candidate; retain the uncertainty in the findings.
