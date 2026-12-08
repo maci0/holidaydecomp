@@ -940,41 +940,32 @@ end;
 
 { ADDRESS: MAIN 0x000e1d1f }
 procedure RefreshFinanceValueCaptions(var Window: TFinanceInteractionView);
-type
-  TFinanceValueControlsView = packed record
-    Pad0: array[0..383] of Byte; Image: TImage;
-    Pad184: array[0..3] of Byte; Mode: Byte;
-    Pad189: array[0..137] of Byte; BackgroundBitmap: Graphics.TBitmap;
-    Pad217: array[0..333] of Byte;
-    PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
-    Pad692: array[0..4] of Byte; ValueToggle: TFinanceValueToggle;
-  end;
 const
   CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
   ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280);
-  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceValueControlsView) = 1967);
-var Finance: TFinanceValueControlsView absolute Window;
+  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
+var Finance: TFinanceWindowStateView absolute Window;
 begin
-  case Finance.Mode of
+  case Finance.ViewMode of
     0:
     begin
       if Finance.ValueToggle.Enabled = 0 then
         Finance.ValueToggle.Enable(Finance.Image);
-      Finance.ValueToggle.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.ValueToggle.RestoreBackground(Finance.Image, Finance.Bitmaps[1]);
       Finance.ValueToggle.Draw(Finance.Image);
       if Finance.PrimaryCaption.Enabled = 0 then
         Finance.PrimaryCaption.Enable(Finance.Image);
-      Finance.PrimaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.PrimaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[1]);
       Finance.PrimaryCaption.Draw(Finance.Image);
       if Finance.SecondaryCaption.Enabled = 0 then
         Finance.SecondaryCaption.Enable(Finance.Image);
-      Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[1]);
       Finance.SecondaryCaption.Draw(Finance.Image);
       Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
       if Finance.ValueCaption.Enabled = 0 then
         Finance.ValueCaption.Enable(Finance.Image);
-      Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[1]);
       Finance.ValueCaption.Draw(Finance.Image);
     end;
   end;
