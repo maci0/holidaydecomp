@@ -54,11 +54,7 @@ uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS
 procedure UpdateConstructionPreview;
 label CheckFootprint;
 type
-  TConstructionPreviewPoint = packed record
-    case Boolean of
-      False: (X, Y: Integer);
-      True: (PackedPosition: LongInt);
-  end;
+  TConstructionPreviewPoint = packed record X, Y: Integer; end;
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
@@ -339,7 +335,7 @@ begin
     else if MAP.ActiveMapToolMode = 16 then
     begin
       PreviewKind := 0;
-      if GFX.IsValidPackedMapPoint(Origin.PackedPosition) then
+      if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
@@ -358,7 +354,7 @@ begin
     else if MAP.ActiveMapToolMode = 21 then
     begin
       PreviewInvalid := True;
-      if GFX.IsValidPackedMapPoint(Origin.PackedPosition) then
+      if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
