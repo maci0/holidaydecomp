@@ -6900,9 +6900,14 @@ updated_at = "2026-12-03T06:57:14+00:00"
 
 ["MAIN.0x0009392d"]
 size = 21
-note = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:06:00+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_GetTypeData"
+symbol = "TypInfo.GetTypeData"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x0009392d".binding_history]]
 action = "retire"
@@ -6918,6 +6923,21 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_392D"
 
 ["MAIN.0x0009392d".binding_history.replacement]
+
+[["MAIN.0x0009392d".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.643672+00:00"
+counterpart_va = 0
+
+["MAIN.0x0009392d".binding_history.previous]
+size = 21
+
+["MAIN.0x0009392d".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_GetTypeData"
+symbol = "TypInfo.GetTypeData"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093942"]
 size = 44
 note = "No reconstructed definition bound."
@@ -7036,9 +7056,14 @@ name = "TypInfo_GetPropInfos"
 symbol = "TypInfo.GetPropInfos"
 ["MAIN.0x00093a96"]
 size = 75
-note = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:06:16+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_IsStoredProp"
+symbol = "TypInfo.IsStoredProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093a96".binding_history]]
 action = "retire"
@@ -7054,11 +7079,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3A96"
 
 ["MAIN.0x00093a96".binding_history.replacement]
+
+[["MAIN.0x00093a96".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.645695+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093a96".binding_history.previous]
+size = 75
+
+["MAIN.0x00093a96".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_IsStoredProp"
+symbol = "TypInfo.IsStoredProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093ae1"]
 size = 144
-note = "Stock Delphi 1 TypInfo.GetOrdProp: complete 144-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:06:35+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_GetOrdProp"
+symbol = "TypInfo.GetOrdProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.GetOrdProp: complete 144-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093ae1".binding_history]]
 action = "retire"
@@ -7074,11 +7119,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3AE1"
 
 ["MAIN.0x00093ae1".binding_history.replacement]
+
+[["MAIN.0x00093ae1".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetOrdProp: complete 144-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.647500+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093ae1".binding_history.previous]
+size = 144
+
+["MAIN.0x00093ae1".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_GetOrdProp"
+symbol = "TypInfo.GetOrdProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093b71"]
 size = 128
-note = "Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:06:52+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_SetOrdProp"
+symbol = "TypInfo.SetOrdProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093b71".binding_history]]
 action = "retire"
@@ -7094,11 +7159,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3B71"
 
 ["MAIN.0x00093b71".binding_history.replacement]
+
+[["MAIN.0x00093b71".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.649286+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093b71".binding_history.previous]
+size = 128
+
+["MAIN.0x00093b71".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_SetOrdProp"
+symbol = "TypInfo.SetOrdProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093bf1"]
 size = 90
-note = "Stock Delphi 1 TypInfo.GetStrProp: complete 90-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:07:07+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_GetStrProp"
+symbol = "TypInfo.GetStrProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.GetStrProp: complete 90-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093bf1".binding_history]]
 action = "retire"
@@ -7114,11 +7199,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3BF1"
 
 ["MAIN.0x00093bf1".binding_history.replacement]
+
+[["MAIN.0x00093bf1".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetStrProp: complete 90-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.651078+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093bf1".binding_history.previous]
+size = 90
+
+["MAIN.0x00093bf1".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_GetStrProp"
+symbol = "TypInfo.GetStrProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093c4b"]
 size = 111
-note = "Stock Delphi 1 TypInfo.SetStrProp: complete 111-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:07:23+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_SetStrProp"
+symbol = "TypInfo.SetStrProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.SetStrProp: complete 111-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093c4b".binding_history]]
 action = "retire"
@@ -7134,11 +7239,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3C4B"
 
 ["MAIN.0x00093c4b".binding_history.replacement]
+
+[["MAIN.0x00093c4b".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.SetStrProp: complete 111-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.652845+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093c4b".binding_history.previous]
+size = 111
+
+["MAIN.0x00093c4b".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_SetStrProp"
+symbol = "TypInfo.SetStrProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093cba"]
 size = 120
-note = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:07:38+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_GetFloatProp"
+symbol = "TypInfo.GetFloatProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093cba".binding_history]]
 action = "retire"
@@ -7154,11 +7279,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3CBA"
 
 ["MAIN.0x00093cba".binding_history.replacement]
+
+[["MAIN.0x00093cba".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.654729+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093cba".binding_history.previous]
+size = 120
+
+["MAIN.0x00093cba".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_GetFloatProp"
+symbol = "TypInfo.GetFloatProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093d32"]
 size = 152
-note = "Stock Delphi 1 TypInfo.SetFloatProp: complete 152-byte SDK body equals native after adjusting only evidenced intra-body code addresses."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:07:55+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_SetFloatProp"
+symbol = "TypInfo.SetFloatProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.SetFloatProp: complete 152-byte SDK body equals native after adjusting only evidenced intra-body code addresses. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093d32".binding_history]]
 action = "retire"
@@ -7174,11 +7319,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3D32"
 
 ["MAIN.0x00093d32".binding_history.replacement]
+
+[["MAIN.0x00093d32".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.SetFloatProp: complete 152-byte SDK body equals native after adjusting only evidenced intra-body code addresses. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.656484+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093d32".binding_history.previous]
+size = 152
+
+["MAIN.0x00093d32".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_SetFloatProp"
+symbol = "TypInfo.SetFloatProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093dca"]
 size = 96
-note = "Stock Delphi 1 TypInfo.GetMethodProp: complete 96-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:08:12+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_GetMethodProp"
+symbol = "TypInfo.GetMethodProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.GetMethodProp: complete 96-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093dca".binding_history]]
 action = "retire"
@@ -7194,11 +7359,31 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3DCA"
 
 ["MAIN.0x00093dca".binding_history.replacement]
+
+[["MAIN.0x00093dca".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetMethodProp: complete 96-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.658234+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093dca".binding_history.previous]
+size = 96
+
+["MAIN.0x00093dca".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_GetMethodProp"
+symbol = "TypInfo.GetMethodProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x00093e2a"]
 size = 102
-note = "Stock Delphi 1 TypInfo.SetMethodProp: complete 102-byte SDK body equals native raw bytes."
-updated_by = "rehome"
-updated_at = "2026-11-12T15:08:27+00:00"
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-08T20:07:51+00:00"
+kind = "LIBRARY"
+name = "TypInfo_SetMethodProp"
+symbol = "TypInfo.SetMethodProp"
+file = "library_delphi16_typinfo.h"
+analysis = "Stock Delphi 1 TypInfo.SetMethodProp: complete 102-byte SDK body equals native raw bytes. Signature checked by a DCC 1.0 procedural-variable assignment probe. Linked stock provider: TypInfo. No byte verdict recorded."
 
 [["MAIN.0x00093e2a".binding_history]]
 action = "retire"
@@ -7214,6 +7399,21 @@ file = "src/main/HAUS.PAS"
 symbol = "Proc9_3E2A"
 
 ["MAIN.0x00093e2a".binding_history.replacement]
+
+[["MAIN.0x00093e2a".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.SetMethodProp: complete 102-byte SDK body equals native raw bytes. The retired HAUS stand-in left the row without an identity; bind the stock routine like the other TypInfo rows. Signature checked by a DCC 1.0 procedural-variable assignment probe."
+changed_at = "2026-12-08T20:07:50.660006+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093e2a".binding_history.previous]
+size = 102
+
+["MAIN.0x00093e2a".binding_history.replacement]
+kind = "LIBRARY"
+name = "TypInfo_SetMethodProp"
+symbol = "TypInfo.SetMethodProp"
+file = "library_delphi16_typinfo.h"
 ["MAIN.0x000a0002"]
 size = 114
 note = "Source body: candidate; not a byte-match verdict."

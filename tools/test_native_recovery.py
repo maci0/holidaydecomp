@@ -1242,10 +1242,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(rebuilt.segments[owner].data[-3:], b'\xca\x0c\x00')
         rows = [row for (module, va), row in load_metadata(ROOT).items()
                 if module == 'MAIN' and va >> 16 == 9 and row.get('file')]
-        self.assertEqual(len(rows), 47)
+        self.assertEqual(len(rows), 57)
         game_rows = [row for row in rows if row['file'] == 'src/main/MONITOR.PAS']
         stock_rows = [row for row in rows if row['file'] == 'library_delphi16_typinfo.h']
-        self.assertEqual((len(game_rows), len(stock_rows)), (43, 4))
+        self.assertEqual((len(game_rows), len(stock_rows)), (43, 14))
         self.assertTrue(all(row['kind'] == 'LIBRARY' for row in stock_rows))
         self.assertFalse((ROOT / 'src/main/HAUS.PAS').exists())
 

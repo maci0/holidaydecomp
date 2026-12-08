@@ -25396,3 +25396,20 @@ reverted, after which both builds matched their recorded original checksums.
 This experiment does not identify which individual substitution caused the
 differences or establish their location; retain the existing constructor views
 until equivalent output is demonstrated.
+
+## Stock TypInfo library identities (2026-12-09)
+
+The ten retired TypInfo rows (`MAIN.0x0009392D` to `MAIN.0x00093E2A`, see
+[Stock TypInfo.GetTypeData](#stock-typinfogettypedata-at-9392d) and the
+entries after it) had no identity, so status counted them as game procedures
+with no source definition. They are now `LIBRARY` rows on the same identity
+as the four other TypInfo rows in segment 9 (`file =
+"library_delphi16_typinfo.h"`, name `TypInfo_GetTypeData`, symbol
+`TypInfo.GetTypeData`, and so on), rebound through
+`change_source_bindings_batch` with the reviewed preview digest. Stock
+`TYPINFO.DCU` stays linked.
+
+The routines' Delphi 1 signatures were checked by a probe program assigning
+each one to a procedural variable of the expected type, which compiles under
+the pinned DCC 1.0; changing `IsStoredProp`'s result to `Integer` fails with
+Error 26 (type mismatch). No byte verdict is claimed.

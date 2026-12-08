@@ -215,7 +215,9 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
                 if row["file"] in ("library_delphi16_typinfo.h", "library_delphi16_printers.h"):
                     self.assertEqual(row["kind"], "LIBRARY")
                     self.assertEqual(row["binding_history"][-1]["action"], "rebind")
-                    self.assertTrue(row["binding_history"][-1]["previous"]["file"].endswith(".PAS"))
+                    # The replaced stand-in sits on the rebind itself or on an earlier retire.
+                    self.assertTrue(any(event["previous"].get("file", "").endswith(".PAS")
+                                        for event in row["binding_history"]))
                     self.assertGreater(row["size"], 0)
                     continue
                 self.assertTrue(path.is_file())

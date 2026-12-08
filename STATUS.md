@@ -10,8 +10,8 @@ Main tracks **47 Pascal/project files** and **1304 native procedures**.
 | --- | ---: |
 | Non-empty source candidates | 1237 |
 | Empty source bodies | 31 |
-| No source definition bound | 10 |
-| Library-derived procedures | 26 |
+| No source definition bound | 0 |
+| Library-derived procedures | 36 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
 
