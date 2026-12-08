@@ -722,19 +722,9 @@ var
     ("TGeldmenuform", "FormKeyDown"): '',
     ("TGeldmenuform", "MenuImageMouseDown"): 'var ItemIndex: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): r"""type
-  TFinanceDrag = packed record
-    Pad0: array[0..517] of Byte;
-    X0, Y0, X1, Y1: Integer;
-  end;
-  PFinanceDrag = ^TFinanceDrag;
   PPoint = ^TPoint;
 """,
     ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""type
-  TFinanceDrag = packed record
-    Pad0: array[0..517] of Byte;
-    X0, Y0, X1, Y1: Integer;
-  end;
-  PFinanceDrag = ^TFinanceDrag;
   PPoint = ^TPoint;
 """,
     ("TDateimenue", "FormKeyDown"): "",
@@ -2793,19 +2783,21 @@ end;""",
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
     PFinanceInteractionView(Self)^.PressedButton := 6;
-    WinProcs.GetCursorPos(PPoint(@PFinanceDrag(Self)^.X0)^);
-    PFinanceDrag(Self)^.X0 := PFinanceDrag(Self)^.X0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
-    PFinanceDrag(Self)^.Y0 := PFinanceDrag(Self)^.Y0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
+    WinProcs.GetCursorPos(PPoint(@PFinanceWindowStateView(Self)^.DragOffset.X)^);
+    PFinanceWindowStateView(Self)^.DragOffset.X := PFinanceWindowStateView(Self)^.DragOffset.X -
+      TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
+    PFinanceWindowStateView(Self)^.DragOffset.Y := PFinanceWindowStateView(Self)^.DragOffset.Y -
+      TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
     PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;""",
     ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(PPoint(@PFinanceDrag(Self)^.X1)^);
+    WinProcs.GetCursorPos(PPoint(@PFinanceWindowStateView(Self)^.DragPosition.X)^);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
-      GFX.MaxInt32(0, PFinanceDrag(Self)^.X1 - PFinanceDrag(Self)^.X0));
+      GFX.MaxInt32(0, PFinanceWindowStateView(Self)^.DragPosition.X - PFinanceWindowStateView(Self)^.DragOffset.X));
     Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
-      GFX.MaxInt32(0, PFinanceDrag(Self)^.Y1 - PFinanceDrag(Self)^.Y0));
+      GFX.MaxInt32(0, PFinanceWindowStateView(Self)^.DragPosition.Y - PFinanceWindowStateView(Self)^.DragOffset.Y));
   end;""",
     ("TGeldmenuform", "MenuImageMouseUp"): r"""  if Button = mbLeft then
   begin
