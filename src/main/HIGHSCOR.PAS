@@ -914,7 +914,7 @@ begin
  InitializeHighScoreWindow(Window);
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
- TImage(PMenuImageView(@Window)^.Image).Canvas.Draw(0,0,TBitmap(Window.HighScoreBackgroundBitmap));
+ Thighscoreform(@Window).Bild.Canvas.Draw(0,0,Thighscoreform(@Window).HighScoreBackgroundBitmap);
  Thighscoreform(@Window).CloseButton.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).BackButton.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).ClearButton.Enable(Pointer(Thighscoreform(@Window).Bild));
@@ -931,23 +931,24 @@ begin
  Thighscoreform(@Window).Category11Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category12Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category13Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,9,0,214,640,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,0,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,128,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,256,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,384,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,512,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
- RedrawHighScoreRows(@PMenuImageView(@Window)^);
- TImage(PMenuImageView(@Window)^.Image).Refresh;
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),1,16,0,624,0,1,
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),9,0,214,640,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,0,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,128,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,256,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,384,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,512,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
+ RedrawHighScoreRows(@Window);
+ Thighscoreform(@Window).Bild.Refresh;
  TForm(MAP.HighscoreFormPtr).Show;
  TForm(@Window).Enabled:=True;
- Window.ReturnToOptions:=0;
+ Thighscoreform(@Window).ReturnToOptions:=0;
 {$ELSE}
  InitializeHighScoreWindow(Window);
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
- TImage(PMenuImageView(@Window)^.Image).Canvas.Draw(0,0,TBitmap(Window.HighScoreBackgroundBitmap));
+ Thighscoreform(@Window).Bild.Canvas.Draw(0,0,Thighscoreform(@Window).HighScoreBackgroundBitmap);
  Thighscoreform(@Window).CloseButton.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).BackButton.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).ClearButton.Enable(Pointer(Thighscoreform(@Window).Bild));
@@ -958,25 +959,26 @@ begin
  Thighscoreform(@Window).Category5Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category6Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).Category0Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),1,16,0,624,0,1,
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
    ^)^[0]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,9,0,220,640,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),9,0,220,640,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,0,32,128,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,0,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[11]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,128,32,128,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,128,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[12]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,256,32,128,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,256,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[13]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,384,32,128,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,384,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14]);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,512,32,128,0,1,
+ GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild),11,512,32,128,0,1,
    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15]);
- RedrawHighScoreRows(@PMenuImageView(@Window)^);
- TImage(PMenuImageView(@Window)^.Image).Refresh;
+ RedrawHighScoreRows(@Window);
+ Thighscoreform(@Window).Bild.Refresh;
  TForm(MAP.HighscoreFormPtr).Show;
  TForm(@Window).Enabled:=True;
- Window.ReturnToOptions:=0;
+ Thighscoreform(@Window).ReturnToOptions:=0;
 {$ENDIF}
 end;
 
