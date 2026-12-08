@@ -10469,6 +10469,11 @@ end;""",
         (
             "procedure TLadenForm.InitializeMapLoader;",
             r"""procedure TLadenForm.InitializeMapLoader;
+const
+  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = 278);
+  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = 278);
+  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = 278);
+  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = 278);
 var
   Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
