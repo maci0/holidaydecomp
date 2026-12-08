@@ -4875,6 +4875,11 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "TCreditform":
+            decls.extend(("  private",
+                          "    CreditBackgroundBitmap, CreditButtonBitmap, CreditPressedButtonBitmap: Graphics.TBitmap;",
+                          "    CreditCloseButton, CreditCornerCloseButton: TCreditCloseButton;"))
+            published_open = False
         elif cls == "TGeldmenuform":
             decls.extend(("  private",
                           "    FinanceViewMode: Byte;",

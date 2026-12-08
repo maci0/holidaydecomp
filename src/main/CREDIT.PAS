@@ -28,8 +28,8 @@ type
   TCreditform = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..567] of Byte;
+    CreditBackgroundBitmap, CreditButtonBitmap, CreditPressedButtonBitmap: Graphics.TBitmap;
+    CreditCloseButton, CreditCornerCloseButton: TCreditCloseButton;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
