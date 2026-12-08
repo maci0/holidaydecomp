@@ -94,7 +94,7 @@ begin
     if not CanScrollBackward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollForward then
-      UIBASE.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).DownButton)^.Enable(
+      TLadenForm(LoadGameFormPtr).DownButton.Enable(
         Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
@@ -112,7 +112,7 @@ begin
     if not CanScrollForward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollBackward then
-      UIBASE.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).UpButton)^.Enable(
+      TLadenForm(LoadGameFormPtr).UpButton.Enable(
         Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
@@ -286,13 +286,13 @@ begin
   Top := Integer(MAP.DisplayHeight) - Height;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  UIBASE.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
+  Selector.Enable(Pointer(Bild));
   if Selector.CanScrollBackward then
-    UIBASE.PBitmapControlCallView(@UpButton)^.Enable(Pointer(Bild));
+    UpButton.Enable(Pointer(Bild));
   if Selector.CanScrollForward then
-    UIBASE.PBitmapControlCallView(@DownButton)^.Enable(Pointer(Bild));
-  UIBASE.PBitmapControlCallView(@LoadButton)^.Enable(Pointer(Bild));
-  UIBASE.PBitmapControlCallView(@CancelButton)^.Enable(Pointer(Bild));
+    DownButton.Enable(Pointer(Bild));
+  LoadButton.Enable(Pointer(Bild));
+  CancelButton.Enable(Pointer(Bild));
   Bild.Refresh;
   Show;
   BringToFront;
