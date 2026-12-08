@@ -472,9 +472,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_tvleiimage_mouse_up_outer_else_truth_table(self) -> None:
         # Native 9:2922: cmp Self+0x190, je XY; cmp Self+0x19B, jne done; SetHeight(saved word); jmp done; XY. OUTER false => XY, OUTER true + INNER false => Height restore, OUTER true + INNER true => nothing. else must bind outer, so generator emits outer begin/end. Height:= is TControl.SetHeight proven lane03 (34B13, virtual, retf 6), replacing old Far17E1 proxy.
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseUp",)}, {})
-        self.assertIn("if PTVDragStateView(Self)^.Dragging <> 0 then\n  begin", bodies)
-        self.assertIn("if PTVDragStateView(Self)^.Collapsed = 0 then", bodies)
-        self.assertIn("Height := PTVDragStateView(Self)^.ExpandedHeight;", bodies)
+        self.assertIn("if TitleDragging <> 0 then\n  begin", bodies)
+        self.assertIn("if TitleCollapsed = 0 then", bodies)
+        self.assertIn("Height := TitleExpandedHeight;", bodies)
         self.assertNotIn("Far17E1", bodies)
         self.assertIn("end\n  else\n    HandleMonitorTitleMouseUp(X, Y);", bodies)
 
@@ -482,11 +482,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         # Native 9:288F: Self+190:=0; signed X>=16, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded save Self+24 to Self+199 then Height:=16, Shift 0x40 (ssDouble) sets Self+19B; else HandleMonitorTitleMouseDown(X,Y). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseDown",)}, {})
         self.assertIn("if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then", bodies)
-        self.assertIn("WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);", bodies)
-        self.assertIn("PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);", bodies)
+        self.assertIn("WinProcs.GetCursorPos(TitleDragAnchor);", bodies)
+        self.assertIn("TitleCollapsed := Byte(ssDouble in Shift);", bodies)
         self.assertIn("end\n  else\n    HandleMonitorTitleMouseDown(X, Y);", bodies)
         self.assertIn("Height := 16;", bodies)
-        self.assertIn("PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;", bodies)
+        self.assertIn("TitleExpandedHeight := PTVDragStateView(Self)^.WindowHeight;", bodies)
 
     def test_global_info_click_calls_native_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},

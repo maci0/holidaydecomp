@@ -7784,7 +7784,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
         body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'tvleiimageMouseMove')]
         self.assertIn('ssLeft in Shift', body)
-        self.assertIn('WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);', body)
+        self.assertIn('WinProcs.GetCursorPos(TitleDragCursor);', body)
         self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
         for axis, extent, dimension in (('Left', 'DisplayWidth', 'Width'),
                                          ('Top', 'DisplayHeight', 'Height')):

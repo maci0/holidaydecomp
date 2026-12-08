@@ -4054,40 +4054,40 @@ end;""",
     ("THauptschirm", "ButtonImageClick"): "  HandleModeButtonClick;",
     ("THauptschirm", "InselboxOkbuttonClick"): "",
     ("THauptschirm", "GlobalboxOkbuttonClick"): "",
-    ("TFernseher", "tvleiimageMouseMove"): r"""  if PTVDragStateView(Self)^.Dragging <> 0 then
+    ("TFernseher", "tvleiimageMouseMove"): r"""  if TitleDragging <> 0 then
     if ssLeft in Shift then
     begin
-      WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);
+      WinProcs.GetCursorPos(TitleDragCursor);
       Left := Integer(MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.X - PTVDragStateView(Self)^.Anchor.X))));
+        MaxInt32(0, LongInt(TitleDragCursor.X - TitleDragAnchor.X))));
       Top := Integer(MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.Y - PTVDragStateView(Self)^.Anchor.Y))));
+        MaxInt32(0, LongInt(TitleDragCursor.Y - TitleDragAnchor.Y))));
     end;""",
     ("TFernseher", "FormHide"): r"""  if MAP.NewsVideoPlaying <> 0 then StopMonitorVideo;
   ActivateWaveMixer;
   SetWaveOutputVolume(MAP.WaveEffectsVolume);""",
     ("TFernseher", "tvimageMouseDown"): '  HandleMonitorImageMouseDown(X, Y);',
     ("TFernseher", "tvimageMouseUp"): '  HandleMonitorImageMouseUp(X, Y);',
-    ("TFernseher", "tvleiimageMouseDown"): r"""  PTVDragStateView(Self)^.Dragging := 0;
+    ("TFernseher", "tvleiimageMouseDown"): r"""  TitleDragging := 0;
   if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then
   begin
-    PTVDragStateView(Self)^.Dragging := 1;
-    WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);
-    PTVDragStateView(Self)^.Anchor.X := PTVDragStateView(Self)^.Anchor.X - PTVDragStateView(Self)^.WindowLeft;
-    PTVDragStateView(Self)^.Anchor.Y := PTVDragStateView(Self)^.Anchor.Y - PTVDragStateView(Self)^.WindowTop;
-    if PTVDragStateView(Self)^.Collapsed = 0 then
+    TitleDragging := 1;
+    WinProcs.GetCursorPos(TitleDragAnchor);
+    TitleDragAnchor.X := TitleDragAnchor.X - PTVDragStateView(Self)^.WindowLeft;
+    TitleDragAnchor.Y := TitleDragAnchor.Y - PTVDragStateView(Self)^.WindowTop;
+    if TitleCollapsed = 0 then
     begin
-      PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
+      TitleExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
       Height := 16;
     end;
-    PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);
+    TitleCollapsed := Byte(ssDouble in Shift);
   end
   else
     HandleMonitorTitleMouseDown(X, Y);""",
-    ("TFernseher", "tvleiimageMouseUp"): r"""  if PTVDragStateView(Self)^.Dragging <> 0 then
+    ("TFernseher", "tvleiimageMouseUp"): r"""  if TitleDragging <> 0 then
   begin
-    if PTVDragStateView(Self)^.Collapsed = 0 then
-      Height := PTVDragStateView(Self)^.ExpandedHeight;
+    if TitleCollapsed = 0 then
+      Height := TitleExpandedHeight;
   end
   else
     HandleMonitorTitleMouseUp(X, Y);""",
