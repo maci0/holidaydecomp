@@ -1709,10 +1709,10 @@ end;
 
 { ADDRESS: MAIN 0x00112c04 }
 function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;
-type
-  PLongIntValue = ^LongInt;
+var
+  SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
-  PLongIntValue(@SpawnOriginLowWord)^ := OriginPosition;
+  SpawnOriginPosition := OriginPosition;
   SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);
   if SpawnOriginLowWord = UnassignedSpawnOrigin then
     TrySpawnOriginLinkedActor := True
