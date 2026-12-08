@@ -2035,3 +2035,7 @@ Rebound the ten stock TypInfo routines at `MAIN.0x0009392D..0x00093E2A`, retired
 ## 2026-12-09: Wine runtime smoke test
 
 Added a [findings section](findings.md#wine-runtime-smoke-test-2026-12-09) recording that the rebuilt German executable boots, reaches the play screen and opens the finance window under Wine 11.23 with sound off and unmanaged X11 windows, and that Start with wave audio on faults at `0xE57`. README, build runtime scope and TODO item 7 now point to it and still call gameplay unvalidated. Asked by the project owner ("finish this project"). Evidence: headless Xvfb runs driven by `xdotool`, window lists from `xdotool getwindowgeometry`, screenshots kept out of the repo. Verified with `make docs-check`.
+
+## 2026-12-09: Wine smoke test, second round
+
+Extended the [smoke-test finding](findings.md#wine-runtime-smoke-test-2026-12-09): film playback, the overview map and the house build menu work under Wine; the main map view draws a fixed periodic pattern that ignores map content at 16 and 24 bits per pixel (8-bit stays black), and a build click left the balance unchanged. The render tables' source file `DATA/DARSTELL.DAT` was checked present and well formed; the cause is not established. Asked by the project owner ("finish this project"). Evidence: one stepwise Xvfb/`xdotool` session per depth, three generated maps, window geometry from `xdotool`. Verified with `make docs-check`.

@@ -25423,4 +25423,11 @@ The rebuilt German `HOLIDAY.EXE` (SHA-256 `dfdfe07f…dd07`, byte-identical to t
 - After Start the game creates its play forms (Hauptschirm, Baumenue, Geldmenuform, Kompassform, Uebersichtsmap2, Infobox2, Helpform). With Wine's default managed X11 windows every form stays 1x1. With `HKCU\Software\Wine\X11 Driver` `Managed=N`, Hauptschirm maps at 640x479 and shows the title bar, the toolbar and the water map.
 - The toolbar money button opens Geldmenuform (441x385, "Finanzen") with live values: balance 10.000.000 DM, debt -10.000.000 DM, advertising and renovation set to "keine".
 
-Not checked: building, simulation over time, save/load, other dialogs, audio, films, the English build. The black strips seen on the map in one capture were not investigated. This is a boot and UI smoke test, not gameplay validation.
+A second round drove one session step by step:
+
+- After Start an intro film plays in a window, then the play screen appears. Film playback works with sound off.
+- The overview toolbar button opens Uebersichtsmap2 ("Übersichtskarte", 421x348), which draws a generated island group. Each new game drew a different one.
+- Clicking an island on the overview moves the main view, which then fills with tiles. The main view is wrong: every column repeats one periodic water and grass pattern, and that pattern was the same for three different generated maps at 16 and 24 bits per pixel, so it does not show map content. An 8-bit Xvfb screen stays black under Wine. `RenderMapColumns` (`src/main/DARSTELL.PAS`) draws each tile with a `SRCAND` mask blit then a `SRCPAINT` image blit from memory DCs. Its row tables come from a text read of `DATA/DARSTELL.DAT`, which is present and well formed. The cause was not established.
+- The house toolbar button opens Baumenue ("Häuser", 422x186) with the five house types and their figures (Zeltplatz: 8.000 DM price, 2 days to build, 800 DM/M upkeep, capacity 15 Url./M, 160 DM/M rent). Pressing Bauen and clicking the main view did not change the balance; with the view garbled, the clicked tile is unknown.
+
+Not checked: completing a build, simulation over time, save/load, other dialogs, audio, the English build. Validating gameplay needs a runtime that draws the main view correctly (Windows 3.1x or 95); none is available on the build host. This is a boot and UI smoke test, not gameplay validation.
