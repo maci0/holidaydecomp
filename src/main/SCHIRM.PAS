@@ -1271,15 +1271,15 @@ DATEN.RedrawModeButtons
   THauptschirm(@Window).MainCompassToggle.Initialize(
     @THauptschirm(@Window).CompassBitmap, @THauptschirm(@Window).PressedCompassBitmap, '', 0, 9, 0, 0, 16,
       16);
-  THauptschirm(@Window).MainCompassToggle.Enable(Window.CompassButtonImage);
-  with TControl(Window.CloseButtonImage) do
+  THauptschirm(@Window).MainCompassToggle.Enable(Pointer(THauptschirm(@Window).eckimage));
+  with TControl(Pointer(THauptschirm(@Window).CloseBild)) do
   begin
     Height := 16;
     Width := 16;
     Left := 0;
     Top := 0;
   end;
-  with TControl(Window.MinimizeButtonImage) do
+  with TControl(Pointer(THauptschirm(@Window).Kleinbild)) do
   begin
     Height := 16;
     Width := 16;
@@ -1292,11 +1292,11 @@ DATEN.RedrawModeButtons
   Graphics.TBitmap(THauptschirm(@Window).PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   THauptschirm(@Window).MainCloseButton.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  THauptschirm(@Window).MainCloseButton.Enable(Window.CloseButtonImage);
+  THauptschirm(@Window).MainCloseButton.Enable(Pointer(THauptschirm(@Window).CloseBild));
   THauptschirm(@Window).MainMinimizeButton.Initialize(
     @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16,
       16);
-  THauptschirm(@Window).MainMinimizeButton.Enable(Window.MinimizeButtonImage);
+  THauptschirm(@Window).MainMinimizeButton.Enable(Pointer(THauptschirm(@Window).Kleinbild));
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
