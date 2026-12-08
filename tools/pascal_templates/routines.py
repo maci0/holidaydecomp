@@ -6299,26 +6299,26 @@ end;""",
             r"""procedure WriteMainWindowState(var Stream: File; var Window: TMainWindowStateView);
 begin
   {$I-}
-  BlockWrite(Stream, Window.ScrollCoordinateX, 4);
-  BlockWrite(Stream, Window.HorizontalThumbGrabOffset, 2);
-  BlockWrite(Stream, Window.VerticalThumbGrabOffset, 2);
-  BlockWrite(Stream, Window.VerticalMaximum, 2);
-  BlockWrite(Stream, Window.VerticalMinimum, 2);
-  BlockWrite(Stream, Window.VerticalPosition, 2);
-  BlockWrite(Stream, Window.HorizontalMaximum, 2);
-  BlockWrite(Stream, Window.HorizontalMinimum, 2);
-  BlockWrite(Stream, Window.HorizontalPosition, 2);
-  BlockWrite(Stream, Window.PreviousThumbOffset, 4);
-  BlockWrite(Stream, Window.HorizontalThumbDragging, 1);
-  BlockWrite(Stream, Window.VerticalThumbDragging, 1);
-  BlockWrite(Stream, Window.LeftArrowPressed, 1);
-  BlockWrite(Stream, Window.RightArrowPressed, 1);
-  BlockWrite(Stream, Window.UpArrowPressed, 1);
-  BlockWrite(Stream, Window.DownArrowPressed, 1);
-  BlockWrite(Stream, Window.MapPanAnchor.Bits, 4);
-  BlockWrite(Stream, Window.AccountingTicks, 2);
-  BlockWrite(Stream, Window.CalendarTicks, 2);
-  BlockWrite(Stream, Window.TitleDoubleClick, 1);
+  BlockWrite(Stream, THauptschirm(@Window).ScrollCoordinateX, 4);
+  BlockWrite(Stream, THauptschirm(@Window).HorizontalThumbGrabOffset, 2);
+  BlockWrite(Stream, THauptschirm(@Window).VerticalThumbGrabOffset, 2);
+  BlockWrite(Stream, THauptschirm(@Window).VerticalMaximum, 2);
+  BlockWrite(Stream, THauptschirm(@Window).VerticalMinimum, 2);
+  BlockWrite(Stream, THauptschirm(@Window).VerticalPosition, 2);
+  BlockWrite(Stream, THauptschirm(@Window).HorizontalMaximum, 2);
+  BlockWrite(Stream, THauptschirm(@Window).HorizontalMinimum, 2);
+  BlockWrite(Stream, THauptschirm(@Window).HorizontalPosition, 2);
+  BlockWrite(Stream, THauptschirm(@Window).PreviousThumbOffset, 4);
+  BlockWrite(Stream, THauptschirm(@Window).HorizontalThumbDragging, 1);
+  BlockWrite(Stream, THauptschirm(@Window).VerticalThumbDragging, 1);
+  BlockWrite(Stream, THauptschirm(@Window).LeftArrowPressed, 1);
+  BlockWrite(Stream, THauptschirm(@Window).RightArrowPressed, 1);
+  BlockWrite(Stream, THauptschirm(@Window).UpArrowPressed, 1);
+  BlockWrite(Stream, THauptschirm(@Window).DownArrowPressed, 1);
+  BlockWrite(Stream, THauptschirm(@Window).MapPanAnchor.Bits, 4);
+  BlockWrite(Stream, THauptschirm(@Window).AccountingTicks, 2);
+  BlockWrite(Stream, THauptschirm(@Window).CalendarTicks, 2);
+  BlockWrite(Stream, THauptschirm(@Window).TitleDoubleClick, 1);
   BlockWrite(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;""",
@@ -6329,26 +6329,26 @@ end;""",
             r"""procedure ReadMainWindowState(var Stream: File; var Window: TMainWindowStateView);
 begin
   {$I-}
-  BlockRead(Stream, Window.ScrollCoordinateX, 4);
-  BlockRead(Stream, Window.HorizontalThumbGrabOffset, 2);
-  BlockRead(Stream, Window.VerticalThumbGrabOffset, 2);
-  BlockRead(Stream, Window.VerticalMaximum, 2);
-  BlockRead(Stream, Window.VerticalMinimum, 2);
-  BlockRead(Stream, Window.VerticalPosition, 2);
-  BlockRead(Stream, Window.HorizontalMaximum, 2);
-  BlockRead(Stream, Window.HorizontalMinimum, 2);
-  BlockRead(Stream, Window.HorizontalPosition, 2);
-  BlockRead(Stream, Window.PreviousThumbOffset, 4);
-  BlockRead(Stream, Window.HorizontalThumbDragging, 1);
-  BlockRead(Stream, Window.VerticalThumbDragging, 1);
-  BlockRead(Stream, Window.LeftArrowPressed, 1);
-  BlockRead(Stream, Window.RightArrowPressed, 1);
-  BlockRead(Stream, Window.UpArrowPressed, 1);
-  BlockRead(Stream, Window.DownArrowPressed, 1);
-  BlockRead(Stream, Window.MapPanAnchor.Bits, 4);
-  BlockRead(Stream, Window.AccountingTicks, 2);
-  BlockRead(Stream, Window.CalendarTicks, 2);
-  BlockRead(Stream, Window.TitleDoubleClick, 1);
+  BlockRead(Stream, THauptschirm(@Window).ScrollCoordinateX, 4);
+  BlockRead(Stream, THauptschirm(@Window).HorizontalThumbGrabOffset, 2);
+  BlockRead(Stream, THauptschirm(@Window).VerticalThumbGrabOffset, 2);
+  BlockRead(Stream, THauptschirm(@Window).VerticalMaximum, 2);
+  BlockRead(Stream, THauptschirm(@Window).VerticalMinimum, 2);
+  BlockRead(Stream, THauptschirm(@Window).VerticalPosition, 2);
+  BlockRead(Stream, THauptschirm(@Window).HorizontalMaximum, 2);
+  BlockRead(Stream, THauptschirm(@Window).HorizontalMinimum, 2);
+  BlockRead(Stream, THauptschirm(@Window).HorizontalPosition, 2);
+  BlockRead(Stream, THauptschirm(@Window).PreviousThumbOffset, 4);
+  BlockRead(Stream, THauptschirm(@Window).HorizontalThumbDragging, 1);
+  BlockRead(Stream, THauptschirm(@Window).VerticalThumbDragging, 1);
+  BlockRead(Stream, THauptschirm(@Window).LeftArrowPressed, 1);
+  BlockRead(Stream, THauptschirm(@Window).RightArrowPressed, 1);
+  BlockRead(Stream, THauptschirm(@Window).UpArrowPressed, 1);
+  BlockRead(Stream, THauptschirm(@Window).DownArrowPressed, 1);
+  BlockRead(Stream, THauptschirm(@Window).MapPanAnchor.Bits, 4);
+  BlockRead(Stream, THauptschirm(@Window).AccountingTicks, 2);
+  BlockRead(Stream, THauptschirm(@Window).CalendarTicks, 2);
+  BlockRead(Stream, THauptschirm(@Window).TitleDoubleClick, 1);
   BlockRead(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;""",
