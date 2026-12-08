@@ -33,7 +33,7 @@ uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 { ADDRESS: MAIN 0x00130002 }
 function ResolveAdjacentKind88To107Heading(ActorIndex: Word): Word;
 begin
-  with PActorStates(Slots)^[ActorIndex] do
+  with Slots^[ActorIndex] do
     if (ReadBoundedStructureTileKind(TileX + 1, TileY) >= 88) and (ReadBoundedStructureTileKind(TileX + 1, TileY) <=
     107) then
       ResolveAdjacentKind88To107Heading := 2
