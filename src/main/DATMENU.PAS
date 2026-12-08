@@ -955,9 +955,9 @@ begin
 {$ENDIF}
  end else begin
   Window.NameInput.Focused:=1;
-  PMenuControlDispatchView(@Window.NameInput)^.RestoreBackground(PMenuImageView(@Window)^.Image,
-    @MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@Window.NameInput)^.Draw(PMenuImageView(@Window)^.Image);
+  Window.NameInput.RestoreBackground(PMenuImageView(@Window)^.Image,
+    UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+  Window.NameInput.Draw(PMenuImageView(@Window)^.Image);
  end;
  TImage(PMenuImageView(@Window)^.Image).Refresh;
 end;
