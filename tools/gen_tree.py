@@ -866,8 +866,7 @@ var
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
-    ('Thighscoreform', 'BildMouseDown'): r"""{$IFDEF ENGLISH}
-  if (ssLeft in Shift) and
+    ('Thighscoreform', 'BildMouseDown'): r"""  if (ssLeft in Shift) and
     (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
      BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
      ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
@@ -877,28 +876,17 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
+{$IFDEF ENGLISH}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category8Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
+{$ENDIF}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
     Bild.Refresh;
-{$ELSE}
-  if (ssLeft in Shift) and
-    (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category1Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category2Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category3Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
-    Bild.Refresh;
-{$ENDIF}""",
+""",
     ('Thighscoreform', 'BildMouseUp'): r"""  if CloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
      BackButton.HandleMouseUp(X, Y, Pointer(Bild)) or
      ClearButton.HandleMouseUp(X, Y, Pointer(Bild)) then

@@ -1367,7 +1367,6 @@ end;
 { ADDRESS: MAIN 0x000831bc }
 procedure Thighscoreform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-{$IFDEF ENGLISH}
   if (ssLeft in Shift) and
     (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
      BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
@@ -1378,28 +1377,17 @@ begin
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
+{$IFDEF ENGLISH}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category8Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
-    Bild.Refresh;
-{$ELSE}
-  if (ssLeft in Shift) and
-    (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category1Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category2Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category3Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
-    Bild.Refresh;
 {$ENDIF}
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
+    Bild.Refresh;
+
 end;
 
 { ADDRESS: ENGLISH 0x000d34f4 }
