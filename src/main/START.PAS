@@ -1987,7 +1987,7 @@ begin
   TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
-  PShortString(@Window.ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartNormalModeCaption)^;
+  UIBASE.PBitmapButton(@Window.ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
   with PStartSlider(@Window.EconomyLevelSlider)^ do
   begin
     Minimum := 0;
@@ -2025,7 +2025,7 @@ begin
   end;
   Window.YellowToggleSelected := 1;
   Window.Scenario1ToggleSelected := 1;
-  PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
+  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
 end;
 
 { ADDRESS: ENGLISH 0x000b4ce9 }
