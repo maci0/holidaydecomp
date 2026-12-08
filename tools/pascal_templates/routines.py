@@ -710,7 +710,7 @@ end;""",
 var
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
-  AllocatedTotal: LongInt absolute AccountingTotalLowWord;
+  AllocatedTotal: LongInt absolute AccountingTotal;
 begin
   AllocatedTotal := 0;
   CategoryCursor := CategoryHead;
@@ -723,7 +723,7 @@ begin
   end;
   SumActorKind109Value := AllocatedTotal;
 end;""",
-            "native 1:00a2: Byte selector and LongInt sum, list SecondRegionChildHeadOffset via cursor SecondChildAccountingCursorOffset, kind byte6d, board TileOwnerIdMap at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against AccountingTotalLowWord; near ret2, near",
+            "native 1:00a2: Byte selector and LongInt sum, list SecondRegionChildHeadOffset via cursor SecondChildAccountingCursorOffset, kind byte6d, board TileOwnerIdMap at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against AccountingTotal; near ret2, near",
         ),
         (
             "function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;",
@@ -732,7 +732,7 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ActorValueTotal: LongInt absolute AccountingTotalLowWord;
+  ActorValueTotal: LongInt absolute AccountingTotal;
 begin
   ActorValueTotal := 0;
   ActorValueCursor := ActorValueHead;
@@ -750,7 +750,7 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
   ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ClassZeroTotal: LongInt absolute AccountingTotalLowWord;
+  ClassZeroTotal: LongInt absolute AccountingTotal;
 begin
   ClassZeroTotal := 0;
   ClassZeroCursor := ClassZeroHead;
@@ -763,7 +763,7 @@ begin
   end;
   SumActorClassZeroCountsAboveFee320 := ClassZeroTotal;
 end;""",
-            "native 1:0134: Byte board selector; head FirstRegionChildHeadOffset via FirstChildAccountingCursorOffset, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to AccountingTotalLowWord; near ret2, near",
+            "native 1:0134: Byte board selector; head FirstRegionChildHeadOffset via FirstChildAccountingCursorOffset, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to AccountingTotal; near ret2, near",
         ),
         (
             "function ComputeWeightedRegionScore: LongInt;",
@@ -787,7 +787,7 @@ begin
   end;
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;""",
-            "native 1:01d2: weighted ByteCount4 by WordValue352 across Next360 list, rounded division by sumValue352, no zero guard; executable181 bytes, catalog197 also contains16-byte jump table owned by following0297; executable181-byte probe F1 1.00; all executable bytes outside ten DS operands and three far calls agree, four distinct global words checked relative AccountingTotalLowWord; following table has eight valid0297 instruction targets and explicit CS jump owner; generated near exposure checked, near",
+            "native 1:01d2: weighted ByteCount4 by WordValue352 across Next360 list, rounded division by sumValue352, no zero guard; executable181 bytes, catalog197 also contains16-byte jump table owned by following0297; executable181-byte probe F1 1.00; all executable bytes outside ten DS operands and three far calls agree, four distinct global words checked relative AccountingTotal; following table has eight valid0297 instruction targets and explicit CS jump owner; generated near exposure checked, near",
         ),
         (
             "function HasPlayerWonScenario: Boolean;",
@@ -1141,7 +1141,7 @@ var
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
-  PropertyTotal: LongInt absolute AccountingTotalLowWord;
+  PropertyTotal: LongInt absolute AccountingTotal;
 begin
   PropertyTotal := 0;
   FirstChildCursor := FirstChildHead;
@@ -1170,7 +1170,7 @@ begin
   end;
   ComputeActorPropertyValue := PropertyTotal;
 end;""",
-            "native 1:0b0b: Byte selector, LongInt total; three pointer lists, Next at +8/+8/+9; first two call near 0a56 by pointer value, third adds stride16 factor at byte+7; full 355-byte probe agrees except DS operands, with all 16 unique DS addresses verified relative to AccountingTotalLowWord; near call operands preserved; far ret2",
+            "native 1:0b0b: Byte selector, LongInt total; three pointer lists, Next at +8/+8/+9; first two call near 0a56 by pointer value, third adds stride16 factor at byte+7; full 355-byte probe agrees except DS operands, with all 16 unique DS addresses verified relative to AccountingTotal; near call operands preserved; far ret2",
         ),
         (
             "function ComputeActorNetWorth(ActorIndex: Byte): LongInt;",

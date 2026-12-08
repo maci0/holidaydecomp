@@ -106,7 +106,7 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 var
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursorOffset;
-  AllocatedTotal: LongInt absolute AccountingTotalLowWord;
+  AllocatedTotal: LongInt absolute AccountingTotal;
 begin
   AllocatedTotal := 0;
   CategoryCursor := CategoryHead;
@@ -128,7 +128,7 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ActorValueTotal: LongInt absolute AccountingTotalLowWord;
+  ActorValueTotal: LongInt absolute AccountingTotal;
 begin
   ActorValueTotal := 0;
   ActorValueCursor := ActorValueHead;
@@ -147,7 +147,7 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
   ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursorOffset;
-  ClassZeroTotal: LongInt absolute AccountingTotalLowWord;
+  ClassZeroTotal: LongInt absolute AccountingTotal;
 begin
   ClassZeroTotal := 0;
   ClassZeroCursor := ClassZeroHead;
@@ -557,7 +557,7 @@ var
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursorOffset;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursorOffset;
   PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursorStorage;
-  PropertyTotal: LongInt absolute AccountingTotalLowWord;
+  PropertyTotal: LongInt absolute AccountingTotal;
 begin
   PropertyTotal := 0;
   FirstChildCursor := FirstChildHead;

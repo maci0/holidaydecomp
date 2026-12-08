@@ -3080,8 +3080,7 @@ var
   SecondChildAccountingCursorOffset: Word;
   SecondChildAccountingCursorSelector: Word;
   PlacementValueCursorStorage: array[0..3] of Byte;
-  AccountingTotalLowWord: Word;
-  AccountingTotalHighWord: Word;
+  AccountingTotal: LongInt;
   Pad0DFC: array[0..3] of Byte;
   AccountingRemainder: LongInt;
   Pad0E04: array[0..3] of Byte;

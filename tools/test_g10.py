@@ -28,7 +28,7 @@ var RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;
  RegionScoreLinkCursorOffset,RegionScoreLinkCursorSelector:Word;
  FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;
  SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;
- PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotalLowWord,AccountingTotalHighWord:Word;
+ PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;
  Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;
  Gap5518:array[0..$19EF]of Byte;
  PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;
@@ -1754,7 +1754,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                    if re.match(r'(?:function|procedure)\s+(\w+)', decl)[1] in helper_names]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursorOffset,FirstChildReferenceCursorSelector:Word;\n RegionScoreLinkCursorOffset,RegionScoreLinkCursorSelector:Word;\n FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;\n SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotalLowWord,AccountingTotalHighWord:Word;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursorOffset,RegionAccountingCursorSelector:Word;\n FirstChildReferenceCursorOffset,FirstChildReferenceCursorSelector:Word;\n RegionScoreLinkCursorOffset,RegionScoreLinkCursorSelector:Word;\n FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;\n SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n PlacementValueCursorStorage:array[0..3]of Byte;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
@@ -2149,7 +2149,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           + LIST_GLOBALS +
                           '{$F-}\n' + helper + '\n{$F+}\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
-                          'begin N := ComputeActorPropertyValue(1); Anchor := Ofs(AccountingTotalLowWord); end;\nend.\n')
+                          'begin N := ComputeActorPropertyValue(1); Anchor := Ofs(AccountingTotal); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-list-total-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         fields = (0x4C8A, 0x4C8C, 0x4C8E, 0x4C90, 0x4C92, 0x4C94, 0x4C96, 0x4C98,
@@ -2215,7 +2215,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n' +
                           LIST_GLOBALS + '{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n' +
-                          f'begin N := {call}; Anchor := Ofs(AccountingTotalLowWord); end;\nend.\n')
+                          f'begin N := {call}; Anchor := Ofs(AccountingTotal); end;\nend.\n')
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes

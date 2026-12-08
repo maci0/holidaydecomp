@@ -20,7 +20,7 @@ REFERENCE = ROOT / "original/holiday_en.exe"
 DATA_VIEWS = {
     0x006E: "DATEN.ScenarioStateFlags", 0x1438: "DATEN.ScenarioKindSets", 0x1458: "DATEN.ScenarioKindSets.Scenario11Objects",
     0x4E10: "MAP.RegionAccountingCursorOffset", 0x4E1C: "MAP.FirstChildAccountingCursorOffset", 0x4E20: "MAP.SecondChildAccountingCursorOffset",
-    0x4E28: "MAP.AccountingTotalLowWord", 0x5730: "MAP.TerrainSlopeKindMap",
+    0x4E28: "MAP.AccountingTotal", 0x5730: "MAP.TerrainSlopeKindMap",
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",
     0x67FA: "MAP.GameCalendar", 0x7730: "MAP.FinanceMenuFormPtr",
     0x7738: "MAP.RegionHeadOffset", 0x773C: "MAP.FirstRegionChildHeadOffset", 0x7740: "MAP.SecondRegionChildHeadOffset",
