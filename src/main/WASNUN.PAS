@@ -28,8 +28,12 @@ type
   TWasNunForm = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..296] of Byte;
+    ProgressPercent: Word;
+    ProgressMessageText: string;
+    ProgressMessageBuffer, ProgressBackgroundBitmap: Pointer;
+    ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
+    ProgressIndicator: TProgressIndicatorPrefix;
+    ProgressIndicatorPercent: LongInt;
   end;
 
 implementation

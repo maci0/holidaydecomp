@@ -4875,6 +4875,15 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "TWasNunForm":
+            decls.extend(("  private",
+                          "    ProgressPercent: Word;",
+                          "    ProgressMessageText: string;",
+                          "    ProgressMessageBuffer, ProgressBackgroundBitmap: Pointer;",
+                          "    ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;",
+                          "    ProgressIndicator: TProgressIndicatorPrefix;",
+                          "    ProgressIndicatorPercent: LongInt;"))
+            published_open = False
         elif cls == "TCreditform":
             decls.extend(("  private",
                           "    CreditBackgroundBitmap, CreditButtonBitmap, CreditPressedButtonBitmap: Graphics.TBitmap;",
