@@ -261,23 +261,14 @@ end;
 
 { ADDRESS: MAIN 0x0007346f }
 procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PCompassMouseDragView = ^TCompassMouseDragView;
-  TCompassMouseDragView = packed record
-    Pad: array[0..1817] of Byte;
-    Dragging: Byte;
-    PointerOffset, ScreenCursor: TPoint;
-  end;
-var
-  DragView: PCompassMouseDragView absolute Self;
 begin
-  if (DragView^.Dragging <> 0) and (ssLeft in Shift) then
+  if (Drag.Active <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(DragView^.ScreenCursor);
+    GetCursorPos(PPoint(@Drag.CurrentX)^);
     Left := MinInt32(Integer(MAP.DisplayWidth) - Width,
-      MaxInt32(0, DragView^.ScreenCursor.X - DragView^.PointerOffset.X));
+      MaxInt32(0, Drag.CurrentX - Drag.OriginX));
     Top := MinInt32(Integer(MAP.DisplayHeight) - Height,
-      MaxInt32(0, DragView^.ScreenCursor.Y - DragView^.PointerOffset.Y));
+      MaxInt32(0, Drag.CurrentY - Drag.OriginY));
   end;
 
 end;

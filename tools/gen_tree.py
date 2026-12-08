@@ -838,16 +838,7 @@ var Reserved: Integer;
     ('TLadenForm', 'BildMouseDown'): '',
     ('TLadenForm', 'BildMouseUp'): '',
     ('TKompassform', 'BildMouseUp'): '',
-    ('TKompassform', 'BildMouseMove'): r"""type
-  PCompassMouseDragView = ^TCompassMouseDragView;
-  TCompassMouseDragView = packed record
-    Pad: array[0..1817] of Byte;
-    Dragging: Byte;
-    PointerOffset, ScreenCursor: TPoint;
-  end;
-var
-  DragView: PCompassMouseDragView absolute Self;
-""",
+    ('TKompassform', 'BildMouseMove'): '',
     ('TInfobox2', 'InfoimageMouseUp'): r"""type
   PInfoBoxState = ^TInfoBoxState;
 var
@@ -4471,13 +4462,13 @@ end;""",
   if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
 """,
-    ('TKompassform', 'BildMouseMove'): r"""  if (DragView^.Dragging <> 0) and (ssLeft in Shift) then
+    ('TKompassform', 'BildMouseMove'): r"""  if (Drag.Active <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(DragView^.ScreenCursor);
+    GetCursorPos(PPoint(@Drag.CurrentX)^);
     Left := MinInt32(Integer(MAP.DisplayWidth) - Width,
-      MaxInt32(0, DragView^.ScreenCursor.X - DragView^.PointerOffset.X));
+      MaxInt32(0, Drag.CurrentX - Drag.OriginX));
     Top := MinInt32(Integer(MAP.DisplayHeight) - Height,
-      MaxInt32(0, DragView^.ScreenCursor.Y - DragView^.PointerOffset.Y));
+      MaxInt32(0, Drag.CurrentY - Drag.OriginY));
   end;
 """,
     ('TInfobox2', 'InfoimageMouseUp'): r"""  for ButtonIndex := 0 to 8 do
