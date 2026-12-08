@@ -554,7 +554,7 @@ begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-      PMainWindowStateView(Self)^.UpArrowPressed := 1;
+      UpArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
@@ -564,7 +564,7 @@ begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
-      PMainWindowStateView(Self)^.DownArrowPressed := 1;
+      DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 4;
@@ -581,10 +581,10 @@ begin
     end
     else
     begin
-      PMainWindowStateView(Self)^.VerticalThumbGrabOffset := LongInt(Y) - VerticalMapScrollbarThumbY(
+      VerticalThumbGrabOffset := LongInt(Y) - VerticalMapScrollbarThumbY(
         PMainWindowStateView(Self)^);
-      PMainWindowStateView(Self)^.VerticalThumbDragging := 1;
-      PMainWindowStateView(Self)^.PreviousThumbOffset := Y - PMainWindowStateView(Self)^.VerticalThumbGrabOffset;
+      VerticalThumbDragging := 1;
+      PreviousThumbOffset := Y - VerticalThumbGrabOffset;
     end;
   end;
 end;
@@ -593,18 +593,18 @@ end;
 procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var ThumbOffset: LongInt;
 begin
-  if (ssLeft in Shift) and (PMainWindowStateView(Self)^.VerticalThumbDragging <> 0) and
+  if (ssLeft in Shift) and (VerticalThumbDragging <> 0) and
      (Y > 16) and (NSScrollbild.Height - 16 > Y) then
   begin
-    ThumbOffset := Y - PMainWindowStateView(Self)^.VerticalThumbGrabOffset;
+    ThumbOffset := Y - VerticalThumbGrabOffset;
     if ThumbOffset < 0 then
       ThumbOffset := 0
     else if ThumbOffset > NSScrollbild.Height - 14 then
       ThumbOffset := NSScrollbild.Height - 14;
-    StepVerticalMapScrollbar(Integer(((ThumbOffset - PMainWindowStateView(Self)^.PreviousThumbOffset) *
-      LongInt(PMainWindowStateView(Self)^.VerticalMaximum - PMainWindowStateView(Self)^.VerticalMinimum) +
+    StepVerticalMapScrollbar(Integer(((ThumbOffset - PreviousThumbOffset) *
+      LongInt(VerticalMaximum - VerticalMinimum) +
       LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PMainWindowStateView(Self)^);
-    PMainWindowStateView(Self)^.PreviousThumbOffset := ThumbOffset;
+    PreviousThumbOffset := ThumbOffset;
   end;
 end;
 
@@ -729,7 +729,7 @@ begin
       Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
-      PMainWindowStateView(Self)^.LeftArrowPressed := 1;
+      LeftArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
@@ -739,7 +739,7 @@ begin
       Src := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, SRCCOPY);
-      PMainWindowStateView(Self)^.RightArrowPressed := 1;
+      RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 8;
@@ -756,10 +756,10 @@ begin
     end
     else
     begin
-      PMainWindowStateView(Self)^.HorizontalThumbGrabOffset := LongInt(X) - HorizontalMapScrollbarThumbX(
+      HorizontalThumbGrabOffset := LongInt(X) - HorizontalMapScrollbarThumbX(
         PMainWindowStateView(Self)^);
-      PMainWindowStateView(Self)^.HorizontalThumbDragging := 1;
-      PMainWindowStateView(Self)^.PreviousThumbOffset := X - PMainWindowStateView(Self)^.HorizontalThumbGrabOffset;
+      HorizontalThumbDragging := 1;
+      PreviousThumbOffset := X - HorizontalThumbGrabOffset;
     end;
   end;
 end;
@@ -768,18 +768,18 @@ end;
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var ThumbOffset: Integer; Reserved: Word;
 begin
-  if (ssLeft in Shift) and (PMainWindowStateView(Self)^.HorizontalThumbDragging <> 0) and
+  if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and
      (X > 16) and (WOScrollbild.Width - 16 > X) then
   begin
-    ThumbOffset := X - PMainWindowStateView(Self)^.HorizontalThumbGrabOffset;
+    ThumbOffset := X - HorizontalThumbGrabOffset;
     if ThumbOffset < 0 then
       ThumbOffset := 0
     else if ThumbOffset > WOScrollbild.Width - 14 then
       ThumbOffset := WOScrollbild.Width - 14;
-    StepHorizontalMapScrollbar(Integer(((LongInt(ThumbOffset) - PMainWindowStateView(Self)^.PreviousThumbOffset) *
-      LongInt(PMainWindowStateView(Self)^.HorizontalMaximum - PMainWindowStateView(Self)^.HorizontalMinimum) +
+    StepHorizontalMapScrollbar(Integer(((LongInt(ThumbOffset) - PreviousThumbOffset) *
+      LongInt(HorizontalMaximum - HorizontalMinimum) +
       LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PMainWindowStateView(Self)^);
-    PMainWindowStateView(Self)^.PreviousThumbOffset := ThumbOffset;
+    PreviousThumbOffset := ThumbOffset;
   end;
 end;
 
