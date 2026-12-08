@@ -569,6 +569,7 @@ var
   ActiveMapToolMode: Word;
   SelectedConstructionKindStorage: array[0..1] of Byte;
   SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
+  SelectedConstructionKindByte: Byte absolute SelectedConstructionKindStorage;
   HoveredTileX: Word;
   HoveredTileY: Word;
   UnknownMapSaveWord605E: Word;

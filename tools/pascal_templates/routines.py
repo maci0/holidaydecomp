@@ -4764,12 +4764,11 @@ var
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
-  Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 { PREVIEW DRAW HELPER }
 begin
   GFX.CacheBitmapCanvasHandles;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
-  Kind := Selection;
+  Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
   VariantSpan := Word(Defs^[Kind].VariantSpan);
@@ -7352,13 +7351,12 @@ end;""",
 var CursorCell:TPoint;
 PlacementResult:Word;
 Cost:LongInt;
-SelectedConstructionKind:Byte absolute MAP.SelectedConstructionKindStorage;
 begin
 BAUMENU.ReadCursorMapCell(CursorCell);
-PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,SelectedConstructionKind,Actor,Cost);
+PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,MAP.SelectedConstructionKindByte,Actor,Cost);
 if PlacementResult = 0 then begin
  SOUND.PlaySoundEffect(31);
- WORLDOBJ.PlaceConstruction(LongInt(CursorCell),SelectedConstructionKind,Actor,11,Cost);
+ WORLDOBJ.PlaceConstruction(LongInt(CursorCell),MAP.SelectedConstructionKindByte,Actor,11,Cost);
 end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(PlacementResult);
 end;""",

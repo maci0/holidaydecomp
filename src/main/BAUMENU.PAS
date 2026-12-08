@@ -499,7 +499,6 @@ var
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
-  Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 {$F-}
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
@@ -540,7 +539,7 @@ end;
 begin
   GFX.CacheBitmapCanvasHandles;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
-  Kind := Selection;
+  Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
   VariantSpan := Word(Defs^[Kind].VariantSpan);
