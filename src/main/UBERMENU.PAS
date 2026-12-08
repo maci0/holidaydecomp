@@ -483,12 +483,12 @@ begin
   TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
   TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
   TImage(State.Image).Canvas.Draw(0,0,Tumenuform(@State).BackgroundBitmap);
-  PMenuControlCalls(@State.ScrollBar)^.Enable(State.Image);
-  PMenuControlCalls(@State.PurchaseButton)^.Enable(State.Image);
-  PMenuControlCalls(@State.LocateButton)^.Enable(State.Image);
-  PMenuControlCalls(@State.DecreaseButton)^.Enable(State.Image);
-  PMenuControlCalls(@State.IncreaseButton)^.Enable(State.Image);
-  PMenuControlCalls(@State.CloseButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).PurchaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).LocateButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).DecreaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).IncreaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).CloseButton)^.Enable(State.Image);
   DrawMenuModeHeader(Mode);
   DrawBitmapText(State.Image,1,16,1,320,0,1,Texts^[0]);
   DrawBitmapText(State.Image,9,8,32,100,0,0,Texts^[1]);
