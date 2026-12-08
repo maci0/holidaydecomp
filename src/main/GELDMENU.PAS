@@ -1167,28 +1167,28 @@ begin
     0:
     begin
       for ItemIndex := 28 to 28 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 30 to 30 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 29 to 29 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 51 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 79 to 81 do
         DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 32 to 33 do
-        DrawFinanceText(ItemIndex, 1, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 1, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
     end;
     1:
     begin
       for ItemIndex := 34 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
+        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 53 to 81 do
         DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
@@ -1288,7 +1288,7 @@ begin
   for ItemIndex := 28 to 52 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-    PFinanceWindowLabels(Finance.ItemLabels)^[ItemIndex] := LineText;
+    PFinanceWindowStateView(@Finance)^.WindowLabels^[ItemIndex] := LineText;
   end;
   ReadLn(InputFile, LineText);
   Finance.CloseLabelBank^.CloseLabel := LineText;
