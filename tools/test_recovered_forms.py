@@ -307,8 +307,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("HauptbildMouseMove",)}, {})
         self.assertIn("if Byte(Shift) = 0 then", body)
-        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState := 0", body)
-        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState := 1", body)
+        self.assertIn("HasPointerShiftState := 0", body)
+        self.assertIn("HasPointerShiftState := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 

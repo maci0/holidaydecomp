@@ -2200,8 +2200,8 @@ end;""",
       77: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
 {$ENDIF}
     end;""",
-    ('THauptschirm', 'HauptbildMouseDown'): r"""  if Shift = [] then PMainWindowStateView(Self)^.HasPointerShiftState := 0
-  else PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+    ('THauptschirm', 'HauptbildMouseDown'): r"""  if Shift = [] then HasPointerShiftState := 0
+  else HasPointerShiftState := 1;
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
@@ -2384,9 +2384,9 @@ end;""",
   VerticalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;""",
     ("THauptschirm", "HauptbildMouseUp"): r"""  if Shift = [] then
-    PMainWindowStateView(Self)^.HasPointerShiftState := 0
+    HasPointerShiftState := 0
   else
-    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+    HasPointerShiftState := 1;
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then PlaceSelectedConstructionLine;
@@ -2537,9 +2537,9 @@ end;""",
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
   DARSTELL.RenderFullMapView;""",
     ("THauptschirm", "HauptbildMouseMove"): r"""  if Byte(Shift) = 0 then
-    PMainWindowStateView(Self)^.HasPointerShiftState := 0
+    HasPointerShiftState := 0
   else
-    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+    HasPointerShiftState := 1;
   MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.HoldMouseHistory = 0 then
   begin

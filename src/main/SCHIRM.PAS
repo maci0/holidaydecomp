@@ -835,8 +835,8 @@ end;
 procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Cursor: TPoint;
 begin
-  if Shift = [] then PMainWindowStateView(Self)^.HasPointerShiftState := 0
-  else PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+  if Shift = [] then HasPointerShiftState := 0
+  else HasPointerShiftState := 1;
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
@@ -886,9 +886,9 @@ end;
 procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Byte(Shift) = 0 then
-    PMainWindowStateView(Self)^.HasPointerShiftState := 0
+    HasPointerShiftState := 0
   else
-    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+    HasPointerShiftState := 1;
   MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.HoldMouseHistory = 0 then
   begin
@@ -904,9 +904,9 @@ end;
 procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [] then
-    PMainWindowStateView(Self)^.HasPointerShiftState := 0
+    HasPointerShiftState := 0
   else
-    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
+    HasPointerShiftState := 1;
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then PlaceSelectedConstructionLine;
