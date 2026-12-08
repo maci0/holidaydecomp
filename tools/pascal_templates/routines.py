@@ -10569,11 +10569,10 @@ begin
   if (Integer(Selection.SelectedRowIndex)<=Selection.RowCount) and (Integer(Selection.SelectedRowIndex)>=1) then
    TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text:=
     Selection.FileNames^[Integer(Selection.SelectedRowIndex)];
-  PMenuControlDispatchView(@TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)
-    ^.RestoreBackground(
-   Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),@MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)
-    ^.Draw(
+  TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.RestoreBackground(
+   Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
+   UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+  TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Draw(
    Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
  end else HandlePointerEvent:=False;
 end;""",
