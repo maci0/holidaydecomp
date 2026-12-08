@@ -20878,7 +20878,7 @@ begin
   InitializeMenu(State);
   TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
   TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
-  TImage(State.Image).Canvas.Draw(0,0,State.BackgroundBitmap);
+  TImage(State.Image).Canvas.Draw(0,0,Tumenuform(@State).BackgroundBitmap);
   PMenuControlCalls(@State.ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@State.PurchaseButton)^.Enable(State.Image);
   PMenuControlCalls(@State.LocateButton)^.Enable(State.Image);
@@ -20971,8 +20971,8 @@ begin
   Tumenuform(@State).CloseBitmap:=Graphics.TBitmap.Create;
   Tumenuform(@State).ClosePressedBitmap:=Graphics.TBitmap.Create;
   Tumenuform(@State).MenuOffBitmap:=Graphics.TBitmap.Create;
-  State.BackgroundBitmap:=Graphics.TBitmap.Create;
-  State.BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
+  Tumenuform(@State).BackgroundBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
   Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
   Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
   Tumenuform(@State).ScrollDownBitmap.LoadFromFile(BitmapDirectory+'menuscd.bmp');
@@ -21039,7 +21039,7 @@ begin
   Tumenuform(Window).CloseBitmap.Free;
   Tumenuform(Window).ClosePressedBitmap.Free;
   Tumenuform(Window).MenuOffBitmap.Free;
-  PMenuWindowState(Window)^.BackgroundBitmap.Free;
+  Tumenuform(Window).BackgroundBitmap.Free;
 end;""",
             "native 16:1b24: two FreeMem blocks b00/7d4 followed by fifteen TObject.Free component fields180..1b8 and field736, explicit unrolled order, pointer receiver and far ret4; complete279-byte applied-source probe agrees outside four DS operands and eighteen direct far calls; four global words checked relative to G6FBA; native27-byte TObject.Free literally present in probes; generated far binding checked",
         ),
