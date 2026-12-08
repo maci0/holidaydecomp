@@ -5907,10 +5907,11 @@ begin
       PopulateFileMenuMapList(@MenuState);
       PMenuControlDispatchView(@MenuState.Scroll)^.Draw(PMenuImageView(@MenuState)^.Image);
       Screen.Cursor := 0;
-      PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text := '';
-      PMenuControlDispatchView(@PFileMenuControlView(
-        PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)^.RestoreBackground(
-        PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
+      TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
+      PMenuControlDispatchView(@TDateimenue(
+        PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)^.RestoreBackground(
+        Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
+        @MAP.FileMenuState.BackgroundBitmapPtr);
       TImage(PMenuImageView(@MenuState)^.Image).Refresh;
     end;
   end;
