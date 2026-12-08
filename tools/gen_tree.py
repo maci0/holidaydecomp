@@ -488,7 +488,6 @@ def _near(note: str) -> bool:
 
 
 _SHUTDOWN_OBJECT_COUNT = 9
-_MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 
 
 
@@ -3650,7 +3649,7 @@ end;""",
     end;
 """,
     ("THauptschirm", "FormClose"): "\n".join(
-        f"  CloseObjects[{index}].Free;" for index in range(_MAIN_FORM_CLOSE_OBJECT_COUNT)
+        f"  {name}.Free;" for name in ("CompassBitmap", "PressedCompassBitmap", "MinimizeBitmap", "PressedMinimizeBitmap")
     ) + "\n  Action := caFree;",
     ("THintergrund", "FormClose"): "\n".join(
         f"  ShutdownObjects[{index}].Free;" for index in range(_SHUTDOWN_OBJECT_COUNT)
@@ -4789,8 +4788,7 @@ def class_block(
         if cls == "THauptschirm":
             decls.extend([
                 "  private",
-                "    { Observed private references; original field names and subclasses are unresolved. }",
-                f"    CloseObjects: array[0..{_MAIN_FORM_CLOSE_OBJECT_COUNT - 1}] of TObject;",
+                "    CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;",
             ])
         if cls == "TBaumenue":
             decls.extend(("  public", "    { Called by menu handlers and other units when the build menu must collapse. }", "    procedure CollapseBuildMenu;"))

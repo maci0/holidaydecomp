@@ -48,11 +48,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         declarations, bodies = gen_tree.class_block(("THauptschirm",), fields,
                                                    {"THauptschirm": ("FormClose",)},
                                                    {"THauptschirm": {"FormClose": "OnClose"}})
-        self.assertEqual(declarations.count("CloseObjects: array[0..3] of TObject;"), 1)
-        self.assertLess(declarations.index("AnimationsTimer: TTimer;"), declarations.index("CloseObjects:"))
-        self.assertLess(declarations.index("CloseObjects:"), declarations.index("published"))
-        for index in range(4):
-            self.assertIn(f"  CloseObjects[{index}].Free;", bodies)
+        names = ("CompassBitmap", "PressedCompassBitmap", "MinimizeBitmap", "PressedMinimizeBitmap")
+        self.assertEqual(declarations.count(", ".join(names) + ": TObject;"), 1)
+        self.assertLess(declarations.index("AnimationsTimer: TTimer;"), declarations.index("CompassBitmap,"))
+        self.assertLess(declarations.index("CompassBitmap,"), declarations.index("published"))
+        positions = [bodies.index(f"  {name}.Free;") for name in names]
+        self.assertEqual(positions, sorted(positions))
         self.assertIn("  Action := caFree;", bodies)
 
     def test_main_form_minimize_uses_application_with_sender(self) -> None:

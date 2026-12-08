@@ -170,8 +170,7 @@ type
     CloseBild: TImage;
     Kleinbild: TImage;
   private
-    { Observed private references; original field names and subclasses are unresolved. }
-    CloseObjects: array[0..3] of TObject;
+    CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;
   private
     HorizontalThumbGrabOffset, VerticalThumbGrabOffset: Integer;
     VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;
@@ -1332,10 +1331,10 @@ end;
 { ADDRESS: MAIN 0x000428bf }
 procedure THauptschirm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
-  CloseObjects[0].Free;
-  CloseObjects[1].Free;
-  CloseObjects[2].Free;
-  CloseObjects[3].Free;
+  CompassBitmap.Free;
+  PressedCompassBitmap.Free;
+  MinimizeBitmap.Free;
+  PressedMinimizeBitmap.Free;
   Action := caFree;
 end;
 
