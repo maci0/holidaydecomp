@@ -6343,7 +6343,7 @@ begin
   BlockWrite(Stream, Window.AccountingTicks, 2);
   BlockWrite(Stream, Window.CalendarTicks, 2);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
-  BlockWrite(Stream, Window.UnresolvedSavedTailByte, 1);
+  BlockWrite(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;""",
             "hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native",
@@ -6373,7 +6373,7 @@ begin
   BlockRead(Stream, Window.AccountingTicks, 2);
   BlockRead(Stream, Window.CalendarTicks, 2);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
-  BlockRead(Stream, Window.UnresolvedSavedTailByte, 1);
+  BlockRead(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;""",
             "hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native",

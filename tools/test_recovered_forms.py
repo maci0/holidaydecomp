@@ -327,6 +327,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("".join(expression.split()), "".join(body.split()))
         self.assertIn("eckimage.Refresh;", body)
 
+    def test_main_window_save_and_load_include_compass_selection(self) -> None:
+        for operation in ("Write", "Read"):
+            declaration = f"procedure {operation}MainWindowState(var Stream: File; var Window: TMainWindowStateView);"
+            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4] if decl == declaration)
+            self.assertIn(f"Block{operation}(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);", body)
+
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseUp",)}, {})

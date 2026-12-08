@@ -1363,7 +1363,7 @@ begin
   BlockWrite(Stream, Window.AccountingTicks, 2);
   BlockWrite(Stream, Window.CalendarTicks, 2);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
-  BlockWrite(Stream, Window.UnresolvedSavedTailByte, 1);
+  BlockWrite(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;
 
@@ -1391,7 +1391,7 @@ begin
   BlockRead(Stream, Window.AccountingTicks, 2);
   BlockRead(Stream, Window.CalendarTicks, 2);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
-  BlockRead(Stream, Window.UnresolvedSavedTailByte, 1);
+  BlockRead(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);
   {$I+}
 end;
 
