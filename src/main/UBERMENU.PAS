@@ -310,9 +310,9 @@ var
   SecondChildHead:PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
+  BitBlt(Tumenuform(Menu).bild.Canvas.Handle,0,47,290,201,
     Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
-  BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
+  BitBlt(Tumenuform(Menu).bild.Canvas.Handle,200,265,67,16,
     Tumenuform(Menu).BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
@@ -357,7 +357,7 @@ begin
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
+          BitBlt(Tumenuform(Menu).bild.Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(ClassZeroCount)*100 div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
@@ -366,7 +366,7 @@ begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(ClassZeroCount)*100 div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
+          BitBlt(Tumenuform(Menu).bild.Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
@@ -380,12 +380,12 @@ begin
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
+          BitBlt(Tumenuform(Menu).bild.Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(AllocatedPercent)));
-          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
+          BitBlt(Tumenuform(Menu).bild.Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
