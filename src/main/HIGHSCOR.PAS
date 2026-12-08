@@ -595,8 +595,8 @@ var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
 var ScoreFile: file; IoStatus: Integer;
 {$ENDIF}
 begin
-{$IFDEF ENGLISH}
   {$I-}
+{$IFDEF ENGLISH}
   for RowIndex := 0 to 9 do begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,0] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,0];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,1] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,1];
@@ -606,11 +606,17 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,5] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,5];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,6];
   end;
+{$ENDIF}
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Rewrite(ScoreFile, 1);
+{$IFDEF ENGLISH}
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+{$ELSE}
+  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
+{$ENDIF}
   IoStatus := IOResult;
   Close(ScoreFile);
+{$IFDEF ENGLISH}
   for RowIndex := 0 to 9 do begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,1] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,8];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,2] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,9];
@@ -628,16 +634,8 @@ begin
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
-  {$I+}
-{$ELSE}
-  {$I-}
-  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
-  Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
-  IoStatus := IOResult;
-  Close(ScoreFile);
-  {$I+}
 {$ENDIF}
+  {$I+}
 end;
 
 { ADDRESS: ENGLISH 0x000d2117 }
