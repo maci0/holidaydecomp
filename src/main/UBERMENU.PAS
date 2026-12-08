@@ -141,7 +141,12 @@ type
     DecreaseButton: TMenuDecreaseButton;
     IncreaseButton: TMenuIncreaseButton;
     CloseButton: TMenuCloseButton;
-    UnrecoveredAfterButtons: array[0..77] of Byte;
+    TitleDragging: Byte;
+    TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
+    TitleExpandedHeight: Word;
+    TitleCollapsed: Byte;
+    BackgroundBitmap: Graphics.TBitmap;
+    ScrollBar: TMenuScrollBar;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -539,6 +544,7 @@ const
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
     (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
     (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
+  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
   Entries:Pointer absolute MenuEntriesOffset;

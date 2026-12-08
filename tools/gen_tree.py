@@ -4906,7 +4906,12 @@ def class_block(
                           "    DecreaseButton: TMenuDecreaseButton;",
                           "    IncreaseButton: TMenuIncreaseButton;",
                           "    CloseButton: TMenuCloseButton;",
-                          "    UnrecoveredAfterButtons: array[0..77] of Byte;"))
+                          "    TitleDragging: Byte;",
+                          "    TitleDragOffset, TitleDragPosition: WinTypes.TPoint;",
+                          "    TitleExpandedHeight: Word;",
+                          "    TitleCollapsed: Byte;",
+                          "    BackgroundBitmap: Graphics.TBitmap;",
+                          "    ScrollBar: TMenuScrollBar;"))
             published_open = False
         elif cls == "TFernseher":
             decls.extend(("  private",
