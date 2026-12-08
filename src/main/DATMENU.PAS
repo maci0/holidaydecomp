@@ -1163,7 +1163,7 @@ begin
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
    @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);
   PNativeFileNameInput(@FileNameInput)^.Initialize(8,'',9,11,8,90,79,19);
-  PMenuControlDispatchView(@FileNameInput)^.Enable(Dateimenuebild);
+  FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached:=0;
   PopulateFileMenuMapList(@PFileMenuControlView(Self)^);
   PMenuControlDispatchView(@FileListState)^.Enable(Dateimenuebild);
