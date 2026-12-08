@@ -289,14 +289,14 @@ begin
  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,Image) then begin
   HandlePointerEvent:=True;
   if (Integer(Selection.SelectedRowIndex)<=Selection.RowCount) and (Integer(Selection.SelectedRowIndex)>=1) then
-   PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text:=
+   TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text:=
     Selection.FileNames^[Integer(Selection.SelectedRowIndex)];
-  PMenuControlDispatchView(@PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
+  PMenuControlDispatchView(@TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)
     ^.RestoreBackground(
-   PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image,@MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
+   Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),@MAP.FileMenuState.BackgroundBitmapPtr);
+  PMenuControlDispatchView(@TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)
     ^.Draw(
-   PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+   Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
  end else HandlePointerEvent:=False;
 end;
 
