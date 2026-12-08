@@ -1298,10 +1298,10 @@ DATEN.RedrawModeButtons
   PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
-  PNativeMainCloseButton(@THauptschirm(@Window).MainCloseButton)^.Initialize(
+  THauptschirm(@Window).MainCloseButton.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainCloseButton.Enable(Window.CloseButtonImage);
-  PNativeMainMinimizeButton(@THauptschirm(@Window).MainMinimizeButton)^.Initialize(
+  THauptschirm(@Window).MainMinimizeButton.Initialize(
     @PMainWindowBitmaps(@Window)^.MinimizeBitmap, @PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap, '', 9, 0, 0, 16,
       16);
   THauptschirm(@Window).MainMinimizeButton.Enable(Window.MinimizeButtonImage);
