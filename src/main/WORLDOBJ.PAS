@@ -961,11 +961,12 @@ function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TCo
 type
  PByte=^Byte;
 var LastX,LastY:Byte;Cost,Count:LongInt;
- { EndY was pushed above EndX, so their word pair is the native coordinate LongInt. }
+ { Each Y word was pushed above its X word, forming a packed coordinate. }
+ PackedStart:LongInt absolute StartX;
  PackedEnd:LongInt absolute EndX;
 begin
  TryPlaceConstructionLine:=False;
- if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@StartX)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@EndX)^) then
+ if GFX.IsValidPackedMapPoint(PackedStart) and GFX.IsValidPackedMapPoint(PackedEnd) then
  begin
   if (Actor=1) and
    (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(StartY,
