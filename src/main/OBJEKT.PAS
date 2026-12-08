@@ -222,7 +222,6 @@ type
       0: (TileX, TileY: Word);
       1: (Value: LongInt);
   end;
-  PLongIntValue = ^LongInt;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
     Rows: array[0..7, 0..5] of Integer;
@@ -270,7 +269,7 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      Coords.Value := PLongIntValue(@Slots^[ActorIndex].TileX)^;
+      Coords.Value := PActorStates(Slots)^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
         Permutations.Rows[RandomRow, ChoiceIndex]);

@@ -24073,7 +24073,7 @@ begin
   VisibleActorCount := 0;
   for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
     if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].Visible = 1) then
-      if IsPackedPositionVisible(MAP.PLongIntValue(@Slots^[ActorIndex].TileX)^) = 1 then
+      if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) = 1 then
       begin
         Inc(VisibleActorCount);
         SaveActorBackgroundForDrawing(ActorIndex);
@@ -27677,7 +27677,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PActorStates(MAP.Slots)^[Index].Position) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -27687,7 +27687,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PActorStates(MAP.Slots)^[Index].Position) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -27697,7 +27697,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PActorStates(MAP.Slots)^[Index].Position) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -27707,7 +27707,7 @@ begin
                   else if MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
                     Dec(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^) <> 0
+                    if ANIM.IsPackedPositionVisible(MAP.PActorStates(MAP.Slots)^[Index].Position) <> 0
                       then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
@@ -27797,7 +27797,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -27814,7 +27814,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -27831,7 +27831,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -27848,7 +27848,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@MAP.Slots^[Index].TileX)^, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -28145,7 +28145,6 @@ type
       0: (TileX, TileY: Word);
       1: (Value: LongInt);
   end;
-  PLongIntValue = ^LongInt;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
     Rows: array[0..7, 0..5] of Integer;
@@ -28193,7 +28192,7 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      Coords.Value := PLongIntValue(@Slots^[ActorIndex].TileX)^;
+      Coords.Value := PActorStates(Slots)^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
         Permutations.Rows[RandomRow, ChoiceIndex]);

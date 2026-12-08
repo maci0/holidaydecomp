@@ -1999,7 +1999,7 @@ begin
   VisibleActorCount := 0;
   for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
     if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].Visible = 1) then
-      if IsPackedPositionVisible(MAP.PLongIntValue(@Slots^[ActorIndex].TileX)^) = 1 then
+      if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) = 1 then
       begin
         Inc(VisibleActorCount);
         SaveActorBackgroundForDrawing(ActorIndex);
