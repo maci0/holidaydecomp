@@ -755,8 +755,8 @@ end;
 procedure TStartGameButton.Activate;
 var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
- DATEN.PlayerNames[0]:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
- SessionLabel.Text:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
+ DATEN.PlayerNames[0]:=TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
+ SessionLabel.Text:=TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
