@@ -11831,21 +11831,22 @@ end;""",
             "procedure InitializeProgressWindow(var Window: TProgressWindowView);",
             r"""procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
- GetMem(Window.MessageBuffer,SizeOf(TProgressMessageTable));
+ GetMem(TWasNunForm(@Window).ProgressMessageBuffer,SizeOf(TProgressMessageTable));
  LoadProgressMessages(@Window);
- Window.BackgroundBitmap:=TBitmap.Create;
- Window.PercentBaseBitmap:=TBitmap.Create;
- Window.PercentOverlayBitmap:=TBitmap.Create;
- TBitmap(Window.BackgroundBitmap).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
- TBitmap(Window.PercentBaseBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
- TBitmap(Window.PercentOverlayBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
- DataVal.PNativeProgressPercentIndicator(@Window.PercentIndicator)^.Initialize(@Window.PercentBaseBitmap,
-    @Window.PercentOverlayBitmap,50,60,100,20);
- Window.MessageText:='';
- Window.Percent:=0;
- with TImage(Window.Image) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
- TForm(@Window).Height:=TImage(Window.Image).Height;
- TForm(@Window).Width:=TImage(Window.Image).Width;
+ TWasNunForm(@Window).ProgressBackgroundBitmap:=TBitmap.Create;
+ TWasNunForm(@Window).ProgressPercentBaseBitmap:=TBitmap.Create;
+ TWasNunForm(@Window).ProgressPercentOverlayBitmap:=TBitmap.Create;
+ TBitmap(TWasNunForm(@Window).ProgressBackgroundBitmap).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
+ TBitmap(TWasNunForm(@Window).ProgressPercentBaseBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
+ TBitmap(TWasNunForm(@Window).ProgressPercentOverlayBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
+ DataVal.PNativeProgressPercentIndicator(@TWasNunForm(@Window).ProgressIndicator)^.Initialize(
+    @TWasNunForm(@Window).ProgressPercentBaseBitmap,
+    @TWasNunForm(@Window).ProgressPercentOverlayBitmap,50,60,100,20);
+ TWasNunForm(@Window).ProgressMessageText:='';
+ TWasNunForm(@Window).ProgressPercent:=0;
+ with TWasNunForm(@Window).Bild do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
+ TForm(@Window).Height:=TWasNunForm(@Window).Bild.Height;
+ TForm(@Window).Width:=TWasNunForm(@Window).Bild.Width;
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
 end;""",
