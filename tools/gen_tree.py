@@ -4875,6 +4875,28 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "TInfobox2":
+            decls.extend(("  private",
+                          "    InfoUseStoredScreenPosition: Byte;",
+                          "    InfoRowVisibilityMasks: Pointer;",
+                          "    InfoTextRows: PInfoBoxTextRowLayouts;",
+                          "    InfoWidthRef, InfoHeightRef: PIntegerValue;",
+                          "    InfoTextPairs: PInfoBoxRowTextPairs;",
+                          "    InfoTextAlignments: PInfoBoxTextAlignments;",
+                          "    InfoLabels: PInfoBoxTerrainLabels;",
+                          "    InfoStoredHeight, InfoStoredWidth: Integer;",
+                          "    InfoKind, InfoTerrain, InfoTerrainGroup, InfoDisplayMode, InfoUnreadDisplayByte, InfoRate: Byte;",
+                          "    InfoMoney: LongInt;",
+                          "    InfoUnreadAfterMoney: array[0..3] of Byte;",
+                          "    InfoCapacity: Integer;",
+                          "    InfoUnreadBeforePlacement: Byte;",
+                          "    InfoSpecial: PInfoBoxPlacementView;",
+                          "    InfoBuilding: PInfoBoxBuildingView;",
+                          "    InfoRegion: PInfoBoxRegionView;",
+                          "    InfoBitmaps: array[0..8] of Graphics.TBitmap;",
+                          "    InfoPackedMapPoint: LongInt;",
+                          "    InfoBoxActive: Byte;"))
+            published_open = False
         elif cls == "TDateimenue":
             decls.extend(("  private",
                           "    FileNameInput: UIBASE.TTextInput;",

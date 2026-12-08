@@ -187,8 +187,25 @@ type
   TInfobox2 = class(TForm)
     Infoimage: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..102] of Byte;
+    InfoUseStoredScreenPosition: Byte;
+    InfoRowVisibilityMasks: Pointer;
+    InfoTextRows: PInfoBoxTextRowLayouts;
+    InfoWidthRef, InfoHeightRef: PIntegerValue;
+    InfoTextPairs: PInfoBoxRowTextPairs;
+    InfoTextAlignments: PInfoBoxTextAlignments;
+    InfoLabels: PInfoBoxTerrainLabels;
+    InfoStoredHeight, InfoStoredWidth: Integer;
+    InfoKind, InfoTerrain, InfoTerrainGroup, InfoDisplayMode, InfoUnreadDisplayByte, InfoRate: Byte;
+    InfoMoney: LongInt;
+    InfoUnreadAfterMoney: array[0..3] of Byte;
+    InfoCapacity: Integer;
+    InfoUnreadBeforePlacement: Byte;
+    InfoSpecial: PInfoBoxPlacementView;
+    InfoBuilding: PInfoBoxBuildingView;
+    InfoRegion: PInfoBoxRegionView;
+    InfoBitmaps: array[0..8] of Graphics.TBitmap;
+    InfoPackedMapPoint: LongInt;
+    InfoBoxActive: Byte;
   published
     procedure InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
