@@ -5903,16 +5903,16 @@ begin
         MenuState.Scroll.FileNames^[Integer(MenuState.Scroll.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
       PMenuControlDispatchView(@MenuState.Scroll)^.RestoreBackground(
-        PMenuImageView(@MenuState)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
+        Pointer(TDateimenue(@MenuState).Dateimenuebild), @MAP.FileMenuState.BackgroundBitmapPtr);
       PopulateFileMenuMapList(@MenuState);
-      PMenuControlDispatchView(@MenuState.Scroll)^.Draw(PMenuImageView(@MenuState)^.Image);
+      PMenuControlDispatchView(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
       Screen.Cursor := 0;
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
       PMenuControlDispatchView(@TDateimenue(
         PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput)^.RestoreBackground(
         Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
         @MAP.FileMenuState.BackgroundBitmapPtr);
-      TImage(PMenuImageView(@MenuState)^.Image).Refresh;
+      TDateimenue(@MenuState).Dateimenuebild.Refresh;
     end;
   end;
 end;
