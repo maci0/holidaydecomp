@@ -21,6 +21,10 @@ type
   PMapTilePoint = ^TMapTilePoint;
   TAccountingBoundValues = array[0..37] of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
+  TAccountingBoundStorageView = packed record
+    SavedTail: array[0..59] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
+  end;
   TMapByteValues = array[0..$88B8] of Byte;
   PMapByteValues = ^TMapByteValues;
   TTileByteGrid = array[0..250, 0..250] of Byte;
@@ -418,10 +422,7 @@ var
   ProgramAndAccountingStorage: array[0..107] of Byte;
   { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
   AccountingSaveBlockHead: array[0..80] of LongInt;
-  AccountingSaveTailAndBoundStorage: packed record
-    SavedTail: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
-  end;
+  AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
   RegionScoreLinkCursor: Pointer;
