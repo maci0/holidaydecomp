@@ -3042,8 +3042,7 @@ var
   RegionAccountingCursorOffset: Word;
   RegionAccountingCursorSelector: Word;
   FirstChildReferenceCursor: Pointer;
-  RegionScoreLinkCursorOffset: Word;
-  RegionScoreLinkCursorSelector: Word;
+  RegionScoreLinkCursor: Pointer;
   FirstChildAccountingCursorOffset: Word;
   FirstChildAccountingCursorSelector: Word;
   SecondChildAccountingCursorOffset: Word;

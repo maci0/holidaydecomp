@@ -655,7 +655,7 @@ var
   CategoryIndex:ShortInt;
   WeightedScoreSums,CapacitySums:TAccountingBandRow;
   BandIndex:Integer;
-  CategoryLink:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursorOffset;
+  CategoryLink:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursor;
 begin
   if RegionState<>nil then
     with SCHLUSS.PRegionState(RegionState)^ do
