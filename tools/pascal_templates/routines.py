@@ -11042,8 +11042,8 @@ end;""",
             r"""procedure HideHighScoreWindow(var Window: TScoreBitmapView);
 begin
   TControl(MAP.EndingFormPtr).Enabled := True;
-  if Window.ReturnToOptions <> 0 then begin
-    Window.ReturnToOptions := 0;
+  if Thighscoreform(@Window).ReturnToOptions <> 0 then begin
+    Thighscoreform(@Window).ReturnToOptions := 0;
     TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
   end;
   TControl(HighscoreFormPtr).Enabled := False;
@@ -11897,10 +11897,10 @@ begin
 
 {$ENDIF}
  TForm(@Window).Height:=300;TForm(@Window).Width:=640;
- TImage(PMenuImageView(@Window)^.Image).Height:=300;
- TImage(PMenuImageView(@Window)^.Image).Width:=640;
- TImage(PMenuImageView(@Window)^.Image).Top:=0;
- TImage(PMenuImageView(@Window)^.Image).Left:=0;
+ Thighscoreform(@Window).Bild.Height:=300;
+ Thighscoreform(@Window).Bild.Width:=640;
+ Thighscoreform(@Window).Bild.Top:=0;
+ Thighscoreform(@Window).Bild.Left:=0;
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DataVal.ScenarioIndex of
