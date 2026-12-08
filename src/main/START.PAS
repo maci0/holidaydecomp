@@ -491,7 +491,7 @@ type
     OpponentCountRowMiddleLabel: TStartControlDispatchView;
     PadAfterOpponentCountRowMiddleLabel: array[0..259] of Byte;
     OpponentCountLabel: TStartControlDispatchView;
-    OpponentCountTextBytes: array[0..259] of Byte;
+    PadAfterOpponentCountLabel: array[0..259] of Byte;
     TerrainPresetRowLeftLabel: TStartControlDispatchView;
     PadAfterTerrainPresetRowLeftLabel: array[0..259] of Byte;
     TerrainPresetRowCenterLabel: TStartControlDispatchView;
@@ -545,7 +545,7 @@ type
     GreenToggle: TStartControlDispatchView;
     PadAfterGreenToggle: array[0..268] of Byte;
     ScenarioDescriptionLabel: TStartControlDispatchView;
-    ScenarioDescriptionTextBytes: array[0..259] of Byte;
+    PadAfterScenarioDescriptionLabel: array[0..259] of Byte;
     Scenario1Toggle: TStartControlDispatchView;
     PadAfterScenario1Toggle: array[0..270] of Byte;
     Scenario2Toggle: TStartControlDispatchView;
