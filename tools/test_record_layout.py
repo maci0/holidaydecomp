@@ -36,13 +36,10 @@ def probe_source(root: Path) -> str:
     inners = "".join(
         _extract(datwin, name) + "\n"
         for name in (
-            "TVerticalScrollbarImageView = packed record",
-            "THorizontalScrollbarImageView = packed record",
-            "TAnimationTimerIntervalView = packed record",
             "TMapPanAnchor = packed record",
         )
     )
-    aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
+    aliases = ""
     state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
         'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU,MAP;\ntype\n'

@@ -860,23 +860,6 @@ var
     procedure Activate;virtual;
   end;
 type
-  TVerticalScrollbarImageView = packed record
-    Pad: array[0..35] of Byte;      { 0x00 .. 0x23 }
-    ImageHeight: Integer;                   { 0x24 .. 0x25 }
-  end;
-  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;
-  THorizontalScrollbarImageView = packed record
-    Pad: array[0..33] of Byte;      { 0x00 .. 0x21 }
-    ImageWidth: Integer;                   { 0x22 .. 0x23 }
-  end;
-  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;
-  { What TMainWindowStateView.AnimationTimer points at: only the word at +0x1c is read, by
-    4:0x2e09 before its MaxInt32 and MinInt32 calls; extent unknown. }
-  TAnimationTimerIntervalView = packed record
-    Pad: array[0..27] of Byte;      { 0x00 .. 0x1b }
-    IntervalWord: Word;                      { 0x1c .. 0x1d }
-  end;
-  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;
   { Pointer-sized tag bits are saved across message processing. }
   TBackgroundStartupTimerView = packed record
     SkippedBeforeStartupTimer: array[0..387] of Byte;
@@ -923,10 +906,7 @@ type
     SkippedBeforeUnresolvedFormByte: array[0..270] of Byte;      { 0x000 .. 0x10e }
     UnresolvedFormByte: Byte;                       { 0x10f }
     SkippedBeforeScrollImages: array[0..119] of Byte;    { 0x110 .. 0x187 }
-    VerticalScrollbarImage: PVerticalScrollbarImageView;                  { 0x188 .. 0x18b }
-    HorizontalScrollbarImage: PHorizontalScrollbarImageView;                  { 0x18c .. 0x18f }
-    AnimationTimer: PAnimationTimerIntervalView;               { 0x190 .. 0x193 }
-    SkippedBeforeScrollState: array[0..35] of Byte; { 0x194 .. 0x1b7 }
+    SkippedBeforeScrollState: array[0..47] of Byte; { 0x188 .. 0x1b7 }
     HorizontalThumbGrabOffset: Integer;                    { 0x1b8 .. 0x1b9 }
     VerticalThumbGrabOffset: Integer;                    { 0x1ba .. 0x1bb }
     VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;        { 0x1bc .. 0x1c1 }

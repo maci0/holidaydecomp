@@ -70,7 +70,7 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
         datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
         state_types = []
-        for name in ("TVerticalScrollbarImageView", "THorizontalScrollbarImageView", "TAnimationTimerIntervalView", "TMapPanAnchor", "TMainWindowStateView"):
+        for name in ("TMapPanAnchor", "TMainWindowStateView"):
             start = datwin.index("  " + name + " = packed record")
             state_types.append(datwin[start:datwin.index("\n  end;", start) + 7])
             if name != "TMainWindowStateView":
