@@ -228,8 +228,9 @@ type
   TDateimenue = class(TForm)
     Dateimenuebild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..863] of Byte;
+    FileNameInput: UIBASE.TTextInput;
+    FileListState: TFileListSelectionView;
+    FileListUpButton, FileListDownButton: UIBASE.TBitmapButton;
   published
     procedure FormShow(Sender: TObject);
     procedure FormHide(Sender: TObject);

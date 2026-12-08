@@ -4875,6 +4875,12 @@ def class_block(
                           "    { START calls this receiver helper too. }",
                           "    procedure InitializeMapLoader;"))
             published_open = False
+        elif cls == "TDateimenue":
+            decls.extend(("  private",
+                          "    FileNameInput: UIBASE.TTextInput;",
+                          "    FileListState: TFileListSelectionView;",
+                          "    FileListUpButton, FileListDownButton: UIBASE.TBitmapButton;"))
+            published_open = False
         elif cls == "THelpform":
             decls.extend(("  private",
                           "    HintBitmap: TBitmap;",
