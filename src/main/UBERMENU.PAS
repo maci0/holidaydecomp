@@ -668,11 +668,11 @@ begin
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Index := ((Y-48) div 16)+PMenuWindowState(Self)^.ScrollBar.Value;
+      Index := ((Y-48) div 16)+ScrollBar.Value;
       DrawMenuRows(Mode);
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
       PurchaseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
       LocateButton.HandleMouseDown(
@@ -705,7 +705,7 @@ end;
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
-    PMenuWindowState(Self)^.ScrollBar) then
+    ScrollBar) then
     TControl(PMenuWindowState(Self)^.Image).Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
@@ -721,7 +721,7 @@ end;
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
     PurchaseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
     LocateButton.HandleMouseUp(

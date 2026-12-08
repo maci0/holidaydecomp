@@ -2956,11 +2956,11 @@ end;""",
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Index := ((Y-48) div 16)+PMenuWindowState(Self)^.ScrollBar.Value;
+      Index := ((Y-48) div 16)+ScrollBar.Value;
       DrawMenuRows(Mode);
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
       PurchaseButton.HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
       LocateButton.HandleMouseDown(
@@ -2986,7 +2986,7 @@ end;""",
       TitleCollapsed := Byte(ssDouble in Shift);
     end;
   end;""",
-    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    ("Tumenuform", "BildMouseUp"): r"""  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,ScrollBar) or
     PurchaseButton.HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
     LocateButton.HandleMouseUp(
@@ -3001,7 +3001,7 @@ end;""",
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;""",
     ("Tumenuform", "BildMouseMove"): r"""  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
-    PMenuWindowState(Self)^.ScrollBar) then
+    ScrollBar) then
     TControl(PMenuWindowState(Self)^.Image).Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
