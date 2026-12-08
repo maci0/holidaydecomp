@@ -10204,25 +10204,24 @@ end;""",
         (
             "procedure ExpandCompass(var Window);",
             r"""procedure ExpandCompass(var Window);
-var View: TCompassStateView absolute Window;
 begin
-  TKompassform(@Window).CollapseButton.Enable(Pointer(View.Image));
-  View.Buttons[0].Selected := 0;
-  View.Buttons[1].Selected := 0;
-  View.Buttons[2].Selected := 0;
-  View.Buttons[3].Selected := 0;
+  TKompassform(@Window).CollapseButton.Enable(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).ModeButtons[0].Selected := 0;
+  TKompassform(@Window).ModeButtons[1].Selected := 0;
+  TKompassform(@Window).ModeButtons[2].Selected := 0;
+  TKompassform(@Window).ModeButtons[3].Selected := 0;
   case DataVal.MapFacing of
-    0: View.Buttons[0].Selected := 1;
-    3: View.Buttons[1].Selected := 1;
-    2: View.Buttons[2].Selected := 1;
-    1: View.Buttons[3].Selected := 1;
+    0: TKompassform(@Window).ModeButtons[0].Selected := 1;
+    3: TKompassform(@Window).ModeButtons[1].Selected := 1;
+    2: TKompassform(@Window).ModeButtons[2].Selected := 1;
+    1: TKompassform(@Window).ModeButtons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  UIBASE.PBitmapControlCallView(@View.Buttons[0])^.Draw(Pointer(View.Image));
-  UIBASE.PBitmapControlCallView(@View.Buttons[1])^.Draw(Pointer(View.Image));
-  UIBASE.PBitmapControlCallView(@View.Buttons[2])^.Draw(Pointer(View.Image));
-  UIBASE.PBitmapControlCallView(@View.Buttons[3])^.Draw(Pointer(View.Image));
-  TForm(@Window).Height := View.Image.Height;
+  TKompassform(@Window).ModeButtons[0].Draw(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).ModeButtons[1].Draw(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).ModeButtons[2].Draw(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).ModeButtons[3].Draw(Pointer(TKompassform(@Window).Bild));
+  TForm(@Window).Height := TKompassform(@Window).Bild.Height;
 end;""",
             "Native compass virtual dispatch is expressed in ordinary Pascal through the existing control call view. The original selection order, DS-relative VMT slots, pointer packets and complete compiled routine remain unchanged; no stored byte verdict.",
         ),
@@ -10238,22 +10237,22 @@ end;""",
             "procedure RefreshCompassModeSelection(var Compass: TCompassStateView);",
             r"""procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
 begin
-  Compass.Buttons[0].Selected := 0;
-  Compass.Buttons[1].Selected := 0;
-  Compass.Buttons[2].Selected := 0;
-  Compass.Buttons[3].Selected := 0;
+  TKompassform(@Compass).ModeButtons[0].Selected := 0;
+  TKompassform(@Compass).ModeButtons[1].Selected := 0;
+  TKompassform(@Compass).ModeButtons[2].Selected := 0;
+  TKompassform(@Compass).ModeButtons[3].Selected := 0;
   case DataVal.MapFacing of
-    0: Compass.Buttons[0].Selected := 1;
-    3: Compass.Buttons[1].Selected := 1;
-    2: Compass.Buttons[2].Selected := 1;
-    1: Compass.Buttons[3].Selected := 1;
+    0: TKompassform(@Compass).ModeButtons[0].Selected := 1;
+    3: TKompassform(@Compass).ModeButtons[1].Selected := 1;
+    2: TKompassform(@Compass).ModeButtons[2].Selected := 1;
+    1: TKompassform(@Compass).ModeButtons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  UIBASE.PBitmapControlCallView(@Compass.Buttons[0])^.Draw(Pointer(Compass.Image));
-  UIBASE.PBitmapControlCallView(@Compass.Buttons[1])^.Draw(Pointer(Compass.Image));
-  UIBASE.PBitmapControlCallView(@Compass.Buttons[2])^.Draw(Pointer(Compass.Image));
-  UIBASE.PBitmapControlCallView(@Compass.Buttons[3])^.Draw(Pointer(Compass.Image));
-  Compass.Image.Refresh;
+  TKompassform(@Compass).ModeButtons[0].Draw(Pointer(TKompassform(@Compass).Bild));
+  TKompassform(@Compass).ModeButtons[1].Draw(Pointer(TKompassform(@Compass).Bild));
+  TKompassform(@Compass).ModeButtons[2].Draw(Pointer(TKompassform(@Compass).Bild));
+  TKompassform(@Compass).ModeButtons[3].Draw(Pointer(TKompassform(@Compass).Bild));
+  TKompassform(@Compass).Bild.Refresh;
 end;""",
             "Native compass virtual dispatch is expressed in ordinary Pascal through the existing control call view. The original selection order, DS-relative VMT slots, pointer packets and complete compiled routine remain unchanged; no stored byte verdict.",
         ),
