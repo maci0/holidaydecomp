@@ -41,7 +41,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TPackedTilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileStorageView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
@@ -818,9 +818,6 @@ function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position:
 type
   TFootprintDimensionTable = GFX.TByteIndexedFootprints;
   PFootprintDimensionTable = ^TFootprintDimensionTable;
-  TPackedSearchPosition = packed record
-    TileX, TileY: Integer;
-  end;
 const
   MaximumSearchRadius = 6;
 var
@@ -895,8 +892,8 @@ begin
     FindClearGroundAroundFootprint := False
   else
   begin
-    TPackedSearchPosition(Position).TileX := X;
-    TPackedSearchPosition(Position).TileY := Y;
+    TPackedTilePosition(Position).TileX := X;
+    TPackedTilePosition(Position).TileY := Y;
   end;
 end;
 
@@ -912,7 +909,7 @@ begin
   with Node^ do
     if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
     begin
-      SetTileKind36(TKind36TilePosition(NewTilePosition).TileY, TKind36TilePosition(NewTilePosition).TileX,
+      SetTileKind36(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
         TileOwnerIdMap^[AnchorTileX,AnchorTileY]);
       Inc(TileCount);
       TilePositions[TileCount] := NewTilePosition;
@@ -940,7 +937,7 @@ procedure RandomizeStoredKind36TileVariant;
 type
   TKind36TileVariantView = packed record
     Pad0: array[0..18]of Byte;
-    TilePositions: array[0..5]of TKind36TilePosition;
+    TilePositions: array[0..5]of TPackedTilePosition;
     TileCount: Byte;
   end;
   PKind36TileVariantView = ^TKind36TileVariantView;

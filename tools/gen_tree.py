@@ -5348,7 +5348,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TPackedTilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileStorageView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;

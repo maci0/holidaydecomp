@@ -52,7 +52,7 @@ def add_kind36_probe_types(source):
     accounting = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
     node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
-    position = re.search(r'  TKind36TilePosition =[^\n]+', accounting).group()
+    position = re.search(r'  TPackedTilePosition =[^\n]+', accounting).group()
     storage = re.search(r'  TKind36TileStorageView =.*?\n  PKind36TileStorageView =[^\n]+', accounting, re.S).group()
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
     text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
