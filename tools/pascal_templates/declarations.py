@@ -1205,16 +1205,6 @@ type
     in DATEN, AUKTION and SOUND. }
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
-  TTVDragStateView = packed record
-    UnknownPrefix: array[0..29] of Byte;
-    WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
-    UnknownControlFields: array[0..361] of Byte;
-    Dragging: Byte;
-    Anchor, Cursor: TPoint;
-    ExpandedHeight: Integer;
-    Collapsed: Byte;
-  end;
-  PTVDragStateView = ^TTVDragStateView;
 """,
     10: r"""type
   PCharPointerSlot = ^PChar;
