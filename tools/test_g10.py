@@ -47,6 +47,20 @@ def add_accounting_probe_types(source):
         '\nimplementation\ntype\n' + bounds + '\n' + header + '\n' + save_block + '\n', 1))
 
 
+def add_kind36_probe_types(source):
+    gfx = (ROOT / 'src/main/GFX.PAS').read_text()
+    accounting = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
+    footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
+    node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
+    text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
+    text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
+    source.write_text(text.replace('implementation\ntype ',
+        'implementation\ntype\n' + footprint + '\n' + node + '\n'
+        '  TByteIndexedFootprints = array[0..255] of TMultiTileFootprintView;\n'
+        '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
+        '  PFootprintViews = ^TFootprintViews;\n', 1))
+
+
 def add_finance_constants(source):
     owner = (ROOT / 'src/main/GELDMENU.PAS').read_text()
     start = owner.index('const\n  FinanceAccountArrayLow')
@@ -2473,6 +2487,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function GetRegionIdAtCell(A,B:Integer):Word;begin GetRegionIdAtCell:=0;end;\n{$F-}\n' +
                           '\n'.join(helpers) + ('\n{$F+}\n' if offset == 0x1B4B else '\n') + body +
                           f'\n{{$F+}}\nprocedure Run;begin {call};Anchor:=Ofs(TerrainHeightMap);end;\nend.\n')
+        add_kind36_probe_types(source)
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
@@ -2824,6 +2839,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar TileRenderDefinitionsPtr: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar B: Boolean; P: LongInt;\n'
                           'begin B:=FindClearGroundAroundFootprint(1,2,P); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
+        add_kind36_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-perimeter-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1848, 418, (0x54F2, 0x5508), 0x5500)
