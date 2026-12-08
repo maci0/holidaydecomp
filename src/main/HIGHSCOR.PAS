@@ -1170,56 +1170,56 @@ begin
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DATEN.ScenarioIndex of
   0:begin
-   PScoreControlView(@Window)^.Category0Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Activate;
+   Thighscoreform(@Window).Category0Toggle.Selected:=1;
+   Thighscoreform(@Window).Category0Toggle.Activate;
   end;
   1:begin
-   PScoreControlView(@Window)^.Category1Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Activate;
+   Thighscoreform(@Window).Category1Toggle.Selected:=1;
+   Thighscoreform(@Window).Category1Toggle.Activate;
   end;
   2:begin
-   PScoreControlView(@Window)^.Category2Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Activate;
+   Thighscoreform(@Window).Category2Toggle.Selected:=1;
+   Thighscoreform(@Window).Category2Toggle.Activate;
   end;
   3:begin
-   PScoreControlView(@Window)^.Category3Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Activate;
+   Thighscoreform(@Window).Category3Toggle.Selected:=1;
+   Thighscoreform(@Window).Category3Toggle.Activate;
   end;
   4:begin
-   PScoreControlView(@Window)^.Category4Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Activate;
+   Thighscoreform(@Window).Category4Toggle.Selected:=1;
+   Thighscoreform(@Window).Category4Toggle.Activate;
   end;
   5:begin
-   PScoreControlView(@Window)^.Category5Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Activate;
+   Thighscoreform(@Window).Category5Toggle.Selected:=1;
+   Thighscoreform(@Window).Category5Toggle.Activate;
   end;
   6:begin
-   PScoreControlView(@Window)^.Category6Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Activate;
+   Thighscoreform(@Window).Category6Toggle.Selected:=1;
+   Thighscoreform(@Window).Category6Toggle.Activate;
   end;
   8:begin
-   PScoreControlView(@Window)^.Category8Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category8Toggle)^.Activate;
+   Thighscoreform(@Window).Category8Toggle.Selected:=1;
+   Thighscoreform(@Window).Category8Toggle.Activate;
   end;
   9:begin
-   PScoreControlView(@Window)^.Category9Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category9Toggle)^.Activate;
+   Thighscoreform(@Window).Category9Toggle.Selected:=1;
+   Thighscoreform(@Window).Category9Toggle.Activate;
   end;
   10:begin
-   PScoreControlView(@Window)^.Category10Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category10Toggle)^.Activate;
+   Thighscoreform(@Window).Category10Toggle.Selected:=1;
+   Thighscoreform(@Window).Category10Toggle.Activate;
   end;
   11:begin
-   PScoreControlView(@Window)^.Category11Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category11Toggle)^.Activate;
+   Thighscoreform(@Window).Category11Toggle.Selected:=1;
+   Thighscoreform(@Window).Category11Toggle.Activate;
   end;
   12:begin
-   PScoreControlView(@Window)^.Category12Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category12Toggle)^.Activate;
+   Thighscoreform(@Window).Category12Toggle.Selected:=1;
+   Thighscoreform(@Window).Category12Toggle.Activate;
   end;
   13:begin
-   PScoreControlView(@Window)^.Category13Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category13Toggle)^.Activate;
+   Thighscoreform(@Window).Category13Toggle.Selected:=1;
+   Thighscoreform(@Window).Category13Toggle.Activate;
   end;
  end;
 {$ELSE}
@@ -1287,32 +1287,32 @@ begin
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DATEN.ScenarioIndex of
   0:begin
-   PScoreControlView(@Window)^.Category0Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Activate;
+   Thighscoreform(@Window).Category0Toggle.Selected:=1;
+   Thighscoreform(@Window).Category0Toggle.Activate;
   end;
   1:begin
-   PScoreControlView(@Window)^.Category1Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Activate;
+   Thighscoreform(@Window).Category1Toggle.Selected:=1;
+   Thighscoreform(@Window).Category1Toggle.Activate;
   end;
   2:begin
-   PScoreControlView(@Window)^.Category2Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Activate;
+   Thighscoreform(@Window).Category2Toggle.Selected:=1;
+   Thighscoreform(@Window).Category2Toggle.Activate;
   end;
   3:begin
-   PScoreControlView(@Window)^.Category3Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Activate;
+   Thighscoreform(@Window).Category3Toggle.Selected:=1;
+   Thighscoreform(@Window).Category3Toggle.Activate;
   end;
   4:begin
-   PScoreControlView(@Window)^.Category4Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Activate;
+   Thighscoreform(@Window).Category4Toggle.Selected:=1;
+   Thighscoreform(@Window).Category4Toggle.Activate;
   end;
   5:begin
-   PScoreControlView(@Window)^.Category5Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Activate;
+   Thighscoreform(@Window).Category5Toggle.Selected:=1;
+   Thighscoreform(@Window).Category5Toggle.Activate;
   end;
   6:begin
-   PScoreControlView(@Window)^.Category6Toggle.Selected:=1;
-   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Activate;
+   Thighscoreform(@Window).Category6Toggle.Selected:=1;
+   Thighscoreform(@Window).Category6Toggle.Activate;
   end;
  end;
 {$ENDIF}
