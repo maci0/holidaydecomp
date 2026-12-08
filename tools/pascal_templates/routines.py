@@ -29999,7 +29999,7 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
 end;""",
-            "hand-written: far, no parameters (leave; retf with no operand) and no locals: one guard on the byte at 0x7054 whose je lands on the leave, then three calls, all spelled against MAP cells that carry their addresses in their names (EventCompensationLowWord, EventCompensationHighWord, EventCompensationEnabled at 0x7050, 0x7052, 0x7054 and FinanceMenuFormPtr at 0x6f04), so the absolute operands match by construction. 59 bytes, 21 instructions, three far calls, round 714 decode of 20:0x0cce; only six of its 44 windows sit outside a call site",
+            "hand-written: far, no parameters (leave; retf with no operand) and no locals: one guard on the byte at 0x7054 whose je lands on the leave, then three calls, all spelled against MAP cells EventCompensationAmount at 0x7050, EventCompensationEnabled at 0x7054 and FinanceMenuFormPtr at 0x6f04, so the absolute operands match by construction. 59 bytes, 21 instructions, three far calls, round 714 decode of 20:0x0cce; only six of its 44 windows sit outside a call site",
         ),
         (
             "procedure InitializeRandomTileDamageEvent;",
@@ -30008,7 +30008,7 @@ begin
   EventCompensationAmount := 0;
   EventCompensationEnabled := DataVal.EndingFinanceColorState[2];
 end;""",
-            "hand-written: 19-byte far body, no params (leave; retf). xor ax,ax; mov [0x7050],ax; mov [0x7052],ax; mov al,[0x72]; mov [0x7054],al; LongInt absolute over EventCompensationLowWord covers EventCompensationLowWord/EventCompensationHighWord; DS:0x72 is DataVal.EndingFinanceColorState[2] (SPLITS 0x70,12)",
+            "hand-written: 19-byte far body, no params (leave; retf). xor ax,ax; mov [0x7050],ax; mov [0x7052],ax; mov al,[0x72]; mov [0x7054],al; EventCompensationAmount is a LongInt at 0x7050; DS:0x72 is DataVal.EndingFinanceColorState[2] (SPLITS 0x70,12)",
         ),
         (
             "procedure ApplyRandomTileDamageBatch;",
@@ -30033,7 +30033,7 @@ begin
     end;
   end;
 end;""",
-            "hand-written: probe0d1c2 Pointer absolute alias over TileX/TileY frame6; non-address diffs zero, native 15:280B formal (Pointer; Byte) kept, its BAUEN caller V.Ptr same Pointer, 0D1C pushes TileY/TileX/0 as Pointer+Byte, set test via DataVal.TerrainLikeStructureKinds existing typed set, PRecE16 from GFX, grids from MAP (StructureTileKindMap/TileOwnerIdMap/BuildingPricesPtr/EventCompensationLowWord)",
+            "hand-written: probe0d1c2 Pointer absolute alias over TileX/TileY frame6; non-address diffs zero, native 15:280B formal (Pointer; Byte) kept, its BAUEN caller V.Ptr same Pointer, 0D1C pushes TileY/TileX/0 as Pointer+Byte, set test via DataVal.TerrainLikeStructureKinds existing typed set, PRecE16 from GFX, grids from MAP (StructureTileKindMap/TileOwnerIdMap/BuildingPricesPtr/EventCompensationAmount)",
         ),
         (
             "procedure CreditRandomTileDamageCompensation;",

@@ -3427,9 +3427,7 @@ var
   SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
-  EventCompensationLowWord: Word;
-  EventCompensationHighWord: Word;
-  EventCompensationAmount: LongInt absolute EventCompensationLowWord;
+  EventCompensationAmount: LongInt;
   EventCompensationEnabled: Byte;
   UnresolvedByteAfterCompensationFlag: Byte;
   AreaEffectCenterX: Word;

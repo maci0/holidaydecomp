@@ -636,7 +636,7 @@ _LINKED_DATA = {
     0x0072: ('EndingFinanceColorState', 2),
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
-    0x7050: ('EventCompensationLowWord', 0), 0x7052: ('EventCompensationHighWord', 0), 0x7054: ('EventCompensationEnabled', 0),
+    0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),
     0x705A: ('SabotageEventSlotsOffset', 0), 0x705C: ('SabotageEventSlotsSelector', 0),
     0x7056: ('AreaEffectCenterX', 0), 0x7058: ('AreaEffectCenterY', 0),
     0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('EconomyModelStorage', 0x1C),
