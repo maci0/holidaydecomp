@@ -14938,8 +14938,8 @@ begin
  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountLabel.RestoreBackground(
   PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage,
   @PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.BackgroundBitmap);
- PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountTextBytes)
-   ^:=IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+ TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
+   IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
    ^.OpponentCountLabel.Draw(PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage);
 end;""",
