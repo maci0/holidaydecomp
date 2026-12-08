@@ -2775,14 +2775,14 @@ end;""",
     ("TGeldmenuform", "UeberschriftImageMouseDown"): r"""  if (Button = mbLeft) and
     (HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0) then
   begin
-    PFinanceInteractionView(Self)^.PressedButton := 5;
+    PFinanceWindowStateView(Self)^.PressedButton := 5;
     DrawFinancePressedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
-    PFinanceInteractionView(Self)^.PressedButton := 6;
+    PFinanceWindowStateView(Self)^.PressedButton := 6;
     WinProcs.GetCursorPos(PPoint(@PFinanceWindowStateView(Self)^.DragOffset.X)^);
     PFinanceWindowStateView(Self)^.DragOffset.X := PFinanceWindowStateView(Self)^.DragOffset.X -
       TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
@@ -2791,7 +2791,8 @@ end;""",
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
     PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;""",
-    ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (ssLeft in Shift) then
+    ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""  if (PFinanceWindowStateView(Self)^.PressedButton = 6) and
+    (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PPoint(@PFinanceWindowStateView(Self)^.DragPosition.X)^);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
@@ -2813,7 +2814,8 @@ end;""",
     end;
     PFinanceInteractionView(Self)^.PressedButton := 0;
   end;""",
-    ("TGeldmenuform", "UeberschriftImageMouseUp"): r"""  if (Button = mbLeft) and (PFinanceInteractionView(Self)^.PressedButton = 5) then
+    ("TGeldmenuform", "UeberschriftImageMouseUp"): r"""  if (Button = mbLeft) and
+    (PFinanceWindowStateView(Self)^.PressedButton = 5) then
   begin
     RestoreFinanceReleasedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
@@ -2821,10 +2823,10 @@ end;""",
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
-  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (PFinanceWindowStateView(Self)^.TitleDoubleClick = 0) then
+  if (PFinanceWindowStateView(Self)^.PressedButton = 6) and (PFinanceWindowStateView(Self)^.TitleDoubleClick = 0) then
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height :=
       PFinanceItemTableView(Self)^.Items^[0].Bottom + 1;
-  PFinanceInteractionView(Self)^.PressedButton := 0;""",
+  PFinanceWindowStateView(Self)^.PressedButton := 0;""",
     ("TDateimenue", "FormShow"): r"""  SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   DATEN.SaveAndDisableOtherWindows(2);
