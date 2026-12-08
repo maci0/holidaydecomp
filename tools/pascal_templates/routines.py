@@ -26539,6 +26539,7 @@ const
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
   GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, Reserved0, Reserved1, Reserved2: Integer;
+  PackedTile: LongInt absolute X;
   PairOffsets: TSpawnOffsetPairView absolute DataVal.Data3C00;
   QuadOffsets: TSpawnOffsetQuadView absolute DataVal.Data3200;
 begin
@@ -26550,7 +26551,7 @@ begin
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind3Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
-      ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
+      ANIM.SpawnActorAtPosition(PackedTile, 3);
       Inc(MAP.SpawnedKind3Count);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = 0) or
           (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = 0) or
@@ -26564,7 +26565,7 @@ begin
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind2Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
-      ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 2);
+      ANIM.SpawnActorAtPosition(PackedTile, 2);
       Inc(MAP.SpawnedKind2Count);
     end;
     for GridRow := 0 to 60 do
@@ -26580,13 +26581,13 @@ begin
                 OffsetTileX := SpawnOffsets[DataVal.MapFacing].X2 + X;
                 OffsetTileY := SpawnOffsets[DataVal.MapFacing].Y2 + Y;
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 77, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 77);
+                  ANIM.SpawnActorAtPosition(PackedTile, 77);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 78, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 78);
+                  ANIM.SpawnActorAtPosition(PackedTile, 78);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 79, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 79);
+                  ANIM.SpawnActorAtPosition(PackedTile, 79);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 80, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 80);
+                  ANIM.SpawnActorAtPosition(PackedTile, 80);
               end;
             124, 123:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
@@ -26594,12 +26595,12 @@ begin
                 OffsetTileX := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                 OffsetTileY := PairOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 65);
+                  ANIM.SpawnActorAtPosition(PackedTile, 65);
               end;
             31:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, 38, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 38);
+                  ANIM.SpawnActorAtPosition(PackedTile, 38);
             40..51:
               if Random(100) = 1 then
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
@@ -26608,14 +26609,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
+                        ANIM.SpawnActorAtPosition(PackedTile, 58);
                     end;
                   41:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
+                        ANIM.SpawnActorAtPosition(PackedTile, 57);
                     end;
                   42:
                     if Random(2) = 1 then
@@ -26624,7 +26625,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
+                          ANIM.SpawnActorAtPosition(PackedTile, 58);
                       end;
                     end
                     else
@@ -26633,7 +26634,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
+                          ANIM.SpawnActorAtPosition(PackedTile, 58);
                       end;
                     end;
                   43:
@@ -26643,7 +26644,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
+                          ANIM.SpawnActorAtPosition(PackedTile, 57);
                       end;
                     end
                     else
@@ -26652,7 +26653,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
+                          ANIM.SpawnActorAtPosition(PackedTile, 57);
                       end;
                     end;
                   44:
@@ -26660,14 +26661,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
+                        ANIM.SpawnActorAtPosition(PackedTile, 56);
                     end;
                   45:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
+                        ANIM.SpawnActorAtPosition(PackedTile, 55);
                     end;
                   46:
                     if Random(2) = 1 then
@@ -26676,7 +26677,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
+                          ANIM.SpawnActorAtPosition(PackedTile, 56);
                       end;
                     end
                     else
@@ -26685,7 +26686,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
+                          ANIM.SpawnActorAtPosition(PackedTile, 56);
                       end;
                     end;
                   47:
@@ -26695,7 +26696,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
+                          ANIM.SpawnActorAtPosition(PackedTile, 55);
                       end;
                     end
                     else
@@ -26704,7 +26705,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
+                          ANIM.SpawnActorAtPosition(PackedTile, 55);
                       end;
                     end;
                   48:
@@ -26712,14 +26713,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
+                        ANIM.SpawnActorAtPosition(PackedTile, 54);
                     end;
                   49:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
+                        ANIM.SpawnActorAtPosition(PackedTile, 53);
                     end;
                   50:
                     if Random(2) = 1 then
@@ -26728,7 +26729,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
+                          ANIM.SpawnActorAtPosition(PackedTile, 54);
                       end;
                     end
                     else
@@ -26737,7 +26738,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
+                          ANIM.SpawnActorAtPosition(PackedTile, 54);
                       end;
                     end;
                   51:
@@ -26747,7 +26748,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
+                          ANIM.SpawnActorAtPosition(PackedTile, 53);
                       end;
                     end
                     else
@@ -26756,7 +26757,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
+                          ANIM.SpawnActorAtPosition(PackedTile, 53);
                       end;
                     end;
                 end;
@@ -26775,7 +26776,7 @@ begin
                     OffsetTileY := QuadOffsets.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
                       if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 51, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 51);
+                        ANIM.SpawnActorAtPosition(PackedTile, 51);
                   end;
               end;
             end;
