@@ -20940,6 +20940,10 @@ end;
         (
             "procedure InitializeMenu(var State:TMenuWindowState);",
             r"""procedure InitializeMenu(var State:TMenuWindowState);
+const
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
+    (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
+    (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
   Entries:Pointer absolute MenuEntriesOffset;

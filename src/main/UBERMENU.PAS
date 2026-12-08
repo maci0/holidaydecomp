@@ -136,7 +136,12 @@ type
     ScrollLeftBitmap, ScrollRightBitmap: Graphics.TBitmap;
     MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;
     CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;
-    UnrecoveredAfterBitmaps: array[0..1467] of Byte;
+    PurchaseButton: TMenuPurchaseButton;
+    LocateButton: TMenuLocateButton;
+    DecreaseButton: TMenuDecreaseButton;
+    IncreaseButton: TMenuIncreaseButton;
+    CloseButton: TMenuCloseButton;
+    UnrecoveredAfterButtons: array[0..77] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -530,6 +535,10 @@ end;
 
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State:TMenuWindowState);
+const
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
+    (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
+    (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
   Entries:Pointer absolute MenuEntriesOffset;

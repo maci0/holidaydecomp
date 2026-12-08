@@ -4901,7 +4901,12 @@ def class_block(
                           "    ScrollLeftBitmap, ScrollRightBitmap: Graphics.TBitmap;",
                           "    MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;",
                           "    CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;",
-                          "    UnrecoveredAfterBitmaps: array[0..1467] of Byte;"))
+                          "    PurchaseButton: TMenuPurchaseButton;",
+                          "    LocateButton: TMenuLocateButton;",
+                          "    DecreaseButton: TMenuDecreaseButton;",
+                          "    IncreaseButton: TMenuIncreaseButton;",
+                          "    CloseButton: TMenuCloseButton;",
+                          "    UnrecoveredAfterButtons: array[0..77] of Byte;"))
             published_open = False
         elif cls == "TFernseher":
             decls.extend(("  private",
