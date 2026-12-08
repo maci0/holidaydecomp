@@ -4069,15 +4069,15 @@ end;""",
     ("TFernseher", "tvimageMouseDown"): '  HandleMonitorImageMouseDown(X, Y);',
     ("TFernseher", "tvimageMouseUp"): '  HandleMonitorImageMouseUp(X, Y);',
     ("TFernseher", "tvleiimageMouseDown"): r"""  TitleDragging := 0;
-  if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then
+  if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     TitleDragging := 1;
     WinProcs.GetCursorPos(TitleDragAnchor);
-    TitleDragAnchor.X := TitleDragAnchor.X - PTVDragStateView(Self)^.WindowLeft;
-    TitleDragAnchor.Y := TitleDragAnchor.Y - PTVDragStateView(Self)^.WindowTop;
+    TitleDragAnchor.X := TitleDragAnchor.X - Left;
+    TitleDragAnchor.Y := TitleDragAnchor.Y - Top;
     if TitleCollapsed = 0 then
     begin
-      TitleExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
+      TitleExpandedHeight := Height;
       Height := 16;
     end;
     TitleCollapsed := Byte(ssDouble in Shift);

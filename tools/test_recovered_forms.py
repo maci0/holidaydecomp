@@ -481,12 +481,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_tvleiimage_mouse_down_getcursorpos_and_bounds(self) -> None:
         # Native 9:288F: Self+190:=0; signed X>=16, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded save Self+24 to Self+199 then Height:=16, Shift 0x40 (ssDouble) sets Self+19B; else HandleMonitorTitleMouseDown(X,Y). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseDown",)}, {})
-        self.assertIn("if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then", bodies)
+        self.assertIn("if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then", bodies)
         self.assertIn("WinProcs.GetCursorPos(TitleDragAnchor);", bodies)
         self.assertIn("TitleCollapsed := Byte(ssDouble in Shift);", bodies)
         self.assertIn("end\n  else\n    HandleMonitorTitleMouseDown(X, Y);", bodies)
         self.assertIn("Height := 16;", bodies)
-        self.assertIn("TitleExpandedHeight := PTVDragStateView(Self)^.WindowHeight;", bodies)
+        self.assertIn("TitleExpandedHeight := Height;", bodies)
 
     def test_global_info_click_calls_native_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},
