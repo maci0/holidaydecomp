@@ -11289,10 +11289,9 @@ end;""",
         (
             "procedure ReadHighScoreFiles(UnusedWindow: Pointer);",
             r"""procedure ReadHighScoreFiles;
-{$IFDEF ENGLISH}
-var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
-{$ELSE}
 var ScoreFile: file; IoStatus: Integer;
+{$IFDEF ENGLISH}
+  RowIndex: Integer;
 {$ENDIF}
 begin
   {$I-}
@@ -11340,10 +11339,9 @@ end;""",
         (
             "procedure WriteHighScoreFiles(UnusedWindow: Pointer);",
             r"""procedure WriteHighScoreFiles;
-{$IFDEF ENGLISH}
-var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
-{$ELSE}
 var ScoreFile: file; IoStatus: Integer;
+{$IFDEF ENGLISH}
+  RowIndex: Integer;
 {$ENDIF}
 begin
   {$I-}

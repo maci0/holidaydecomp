@@ -539,10 +539,9 @@ end;
 { ADDRESS: ENGLISH 0x000d1adf }
 { ADDRESS: MAIN 0x000824a8 }
 procedure ReadHighScoreFiles;
-{$IFDEF ENGLISH}
-var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
-{$ELSE}
 var ScoreFile: file; IoStatus: Integer;
+{$IFDEF ENGLISH}
+  RowIndex: Integer;
 {$ENDIF}
 begin
   {$I-}
@@ -589,10 +588,9 @@ end;
 { ADDRESS: ENGLISH 0x000d1e08 }
 { ADDRESS: MAIN 0x00082517 }
 procedure WriteHighScoreFiles;
-{$IFDEF ENGLISH}
-var ScoreFile: file; IoStatus: Integer; RowIndex: Integer;
-{$ELSE}
 var ScoreFile: file; IoStatus: Integer;
+{$IFDEF ENGLISH}
+  RowIndex: Integer;
 {$ENDIF}
 begin
   {$I-}
