@@ -25092,24 +25092,24 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Slots^[ActorIndex].SpriteIndex :=
-    Maps.SpriteOffsets[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector,
+    Maps.SpriteOffsets[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
+    Slots^[ActorIndex].KindSpecificSelector,
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((PActorStates(Slots)^[ActorIndex].KindSpecificValue +
       LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
-  ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
-    Slots)^[ActorIndex].SpriteIndex].Width div 2;
-  HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
-    Slots)^[ActorIndex].SpriteIndex].Height div 2;
+  ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+    Slots^[ActorIndex].SpriteIndex].Width div 2;
+  HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+    Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.MotionRows[DataVal.MapFacing, PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector],
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+      Maps.MotionRows[DataVal.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   { Both identical arms retain the native branch layout. }
-  if PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord = 1 then
+  if PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord = 1 then
     Slots^[ActorIndex].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.MotionRows[DataVal.MapFacing, PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector],
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+      Maps.MotionRows[DataVal.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y -
       Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
       5 +
@@ -25117,24 +25117,24 @@ begin
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight
   else
     Slots^[ActorIndex].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.MotionRows[DataVal.MapFacing, PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector],
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+      Maps.MotionRows[DataVal.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y -
       Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
       5 +
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight;
   Slots^[ActorIndex + 100].SpriteIndex :=
-    Maps.SpriteOffsets[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector,
+    Maps.SpriteOffsets[DataVal.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
+    Slots^[ActorIndex].KindSpecificSelector,
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 408 + 16;
   Slots^[ActorIndex + 100].PixelOffsetX :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.MotionRows[DataVal.MapFacing, PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector],
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+      Maps.MotionRows[DataVal.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   Slots^[ActorIndex + 100].PixelOffsetY :=
-    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.MotionRows[DataVal.MapFacing, PSignedActorSlots(
-    Slots)^[ActorIndex].KindSpecificSelector],
+    PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+      Maps.MotionRows[DataVal.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight + 5;
 end;""",
             "hand-written: paired animation projection with native LongInt parity, signed dimension halves, two retained branch arms and actual terrain-height call",
