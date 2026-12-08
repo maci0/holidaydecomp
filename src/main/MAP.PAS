@@ -429,12 +429,12 @@ var
   Pad0E04: array[0..3] of Byte;
   AccountingValueBandStorage: Byte;
   Pad0E09: Byte;
-  AccountingLoopIndexStorage: Integer;
-  AccountingFootprintXStorage: Integer;
-  AccountingFootprintYStorage: Integer;
+  AccountingLoopIndex: Integer;
+  AccountingFootprintX: Integer;
+  AccountingFootprintY: Integer;
   AccountingCategoryIndex: ShortInt;
-  CategoryBandRemaindersStorage: array[0..2, 0..9] of LongInt;
-  CategoryRemaindersStorage: array[3..9] of LongInt;
+  CategoryBandRemainders: array[0..2, 0..9] of LongInt;
+  CategoryRemainders: array[3..9] of LongInt;
   AccountingTileRating: Integer;
   AccountingRatingBandChanged: Boolean;
   AccountingRatingBandReserved: Byte;
