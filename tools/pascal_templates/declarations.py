@@ -1182,48 +1182,6 @@ type
     Year: Word;
   end;
   PCalendarTextView=^TCalendarTextView;
-  { The embedded credit controls have a native near VMT pointer at +9.
-    The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
-  TCreditPressDispatchView = packed record
-    Pad: array[0..27] of Byte;
-    Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
-  end;
-  PCreditPressDispatchView = ^TCreditPressDispatchView;
-  TCreditReleaseDispatchView = packed record
-    Pad: array[0..31] of Byte;
-    Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
-  end;
-  PCreditReleaseDispatchView = ^TCreditReleaseDispatchView;
-  TCreditImageOpaqueView = packed record
-    Pad: array[0..1] of Byte;
-  end;
-  PCreditImageOpaqueView = ^TCreditImageOpaqueView;
-  TCreditPressButtonView = packed record
-    Pad: array[0..8] of Byte;
-    Dispatch: PCreditPressDispatchView;
-    Rest: array[0..264] of Byte;
-  end;
-  TCreditReleaseButtonView = packed record
-    Pad: array[0..8] of Byte;
-    Dispatch: PCreditReleaseDispatchView;
-    Rest: array[0..264] of Byte;
-  end;
-  TCreditMouseDownView = packed record
-    Pad0: array[0..379] of Byte;
-    Image: PCreditImageOpaqueView;
-    Pad180: array[0..11] of Byte;
-    CloseButton: TCreditPressButtonView;
-    CornerCloseButton: TCreditPressButtonView;
-  end;
-  PCreditMouseDownView = ^TCreditMouseDownView;
-  TCreditMouseUpView = packed record
-    Pad0: array[0..379] of Byte;
-    Image: PCreditImageOpaqueView;
-    Pad180: array[0..11] of Byte;
-    CloseButton: TCreditReleaseButtonView;
-    CornerCloseButton: TCreditReleaseButtonView;
-  end;
-  PCreditMouseUpView = ^TCreditMouseUpView;
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;

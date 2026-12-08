@@ -3679,15 +3679,15 @@ end;""",
     ("THintergrund", "FormClose"): "\n".join(
         f"  ShutdownObjects[{index}].Free;" for index in range(_SHUTDOWN_OBJECT_COUNT)
     ) + "\n  Action := caFree;",
-    ("TCreditform", "BildMouseDown"): r"""  if OPTIONEN.PControlDispatchView(@PCreditMouseDownView(Self)^.CornerCloseButton)^.HandleMouseDown(X, Y,
-    PCreditMouseDownView(Self)^.Image) or
-     OPTIONEN.PControlDispatchView(@PCreditMouseDownView(Self)^.CloseButton)^.HandleMouseDown(X, Y,
-    PCreditMouseDownView(Self)^.Image) then
+    ("TCreditform", "BildMouseDown"): r"""  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseDown(X, Y,
+    Bild) or
+     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseDown(X, Y,
+    Bild) then
     Bild.Refresh;""",
-    ("TCreditform", "BildMouseUp"): r"""  if OPTIONEN.PControlDispatchView(@PCreditMouseUpView(Self)^.CornerCloseButton)^.HandleMouseUp(X, Y,
-    PCreditMouseUpView(Self)^.Image) or
-     OPTIONEN.PControlDispatchView(@PCreditMouseUpView(Self)^.CloseButton)^.HandleMouseUp(X, Y,
-    PCreditMouseUpView(Self)^.Image) then
+    ("TCreditform", "BildMouseUp"): r"""  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseUp(X, Y,
+    Bild) or
+     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseUp(X, Y,
+    Bild) then
     Bild.Refresh;""",
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",

@@ -103,20 +103,20 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PControlDispatchView(@PCreditMouseDownView(Self)^.CornerCloseButton)^.HandleMouseDown(X, Y,
-    PCreditMouseDownView(Self)^.Image) or
-     OPTIONEN.PControlDispatchView(@PCreditMouseDownView(Self)^.CloseButton)^.HandleMouseDown(X, Y,
-    PCreditMouseDownView(Self)^.Image) then
+  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseDown(X, Y,
+    Bild) or
+     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseDown(X, Y,
+    Bild) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PControlDispatchView(@PCreditMouseUpView(Self)^.CornerCloseButton)^.HandleMouseUp(X, Y,
-    PCreditMouseUpView(Self)^.Image) or
-     OPTIONEN.PControlDispatchView(@PCreditMouseUpView(Self)^.CloseButton)^.HandleMouseUp(X, Y,
-    PCreditMouseUpView(Self)^.Image) then
+  if OPTIONEN.PControlDispatchView(@CreditCornerCloseButton)^.HandleMouseUp(X, Y,
+    Bild) or
+     OPTIONEN.PControlDispatchView(@CreditCloseButton)^.HandleMouseUp(X, Y,
+    Bild) then
     Bild.Refresh;
 end;
 
