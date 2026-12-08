@@ -22424,7 +22424,6 @@ var
   FrameRanges: TAnimationMovementData absolute DataVal.Data3600;
   Kind65Offsets: TKind65OffsetSpan absolute DataVal.Data3600;
   ControlData: TAnimationControlView absolute DataVal.Data3C00;
-  SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
@@ -22468,7 +22467,7 @@ begin
                 PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
                   Byte(PActorStates(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
-                MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+                MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
@@ -22651,7 +22650,7 @@ begin
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             33:
@@ -22677,7 +22676,7 @@ begin
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := SpawnOriginPosition;
+              MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             34, 35, 36:
@@ -23773,10 +23772,8 @@ end;""",
         (
             "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;",
             r"""function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;
-var
-  SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
-  SpawnOriginPosition := OriginPosition;
+  MAP.SpawnOriginPosition := OriginPosition;
   SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);
   if SpawnOriginLowWord = UnassignedSpawnOrigin then
     TrySpawnOriginLinkedActor := True

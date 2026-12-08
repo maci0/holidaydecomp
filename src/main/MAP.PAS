@@ -800,6 +800,7 @@ var
   SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
   SpawnOriginLowWord: Word;
   SpawnOriginHighWord: Word;
+  SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationLowWord: Word;

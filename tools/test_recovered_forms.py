@@ -413,8 +413,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;")
-        self.assertIn("SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;", body)
-        self.assertIn("SpawnOriginPosition := OriginPosition;", body)
+        self.assertIn("SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;", (gen_tree.REPO / "src/main/MAP.PAS").read_text())
+        self.assertIn("MAP.SpawnOriginPosition := OriginPosition;", body)
         self.assertIn("SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);", body)
         self.assertIn("if SpawnOriginLowWord = UnassignedSpawnOrigin then", body)
         self.assertIn("UnassignedSpawnOrigin = $FFFF;", (gen_tree.REPO / "src/main/MAP.PAS").read_text())
