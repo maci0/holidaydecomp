@@ -2594,8 +2594,8 @@ end;""",
   DATEN.RestoreWindowEnabledStates;""",
     ("TGeldmenuform", "BildimageMouseDown"): r"""  if Button = mbLeft then
     if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage,
-      PFinanceWindowStateView(Self)^.ValueToggle) <> 0 then
-      TImage(BildImage).Refresh
+      FinanceValueToggle) <> 0 then
+      BildImage.Refresh
     else
       case FinanceViewMode of
         0:
@@ -2603,42 +2603,42 @@ end;""",
           begin
             FinancePressedButton := 23;
             DrawFinancePressedItem(23, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 24;
             DrawFinancePressedItem(24, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 18;
             DrawFinancePressedItem(18, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 19;
             DrawFinancePressedItem(19, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 20;
             DrawFinancePressedItem(20, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 21;
             DrawFinancePressedItem(21, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
             SOUND.PlaySoundEffect(8);
           end;
       end;""",
@@ -2655,7 +2655,7 @@ end;""",
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end
         else if FinancePressedButton = 24 then
@@ -2667,7 +2667,7 @@ end;""",
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end
         else if FinancePressedButton = 18 then
@@ -2678,7 +2678,7 @@ end;""",
             DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end
         else if FinancePressedButton = 19 then
@@ -2689,7 +2689,7 @@ end;""",
             DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end
         else if FinancePressedButton = 20 then
@@ -2704,7 +2704,7 @@ end;""",
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end
         else if FinancePressedButton = 21 then
@@ -2719,7 +2719,7 @@ end;""",
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
           SOUND.PlaySoundEffect(10);
         end;
     end;

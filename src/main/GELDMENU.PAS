@@ -272,8 +272,8 @@ procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton
 begin
   if Button = mbLeft then
     if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage,
-      PFinanceWindowStateView(Self)^.ValueToggle) <> 0 then
-      TImage(BildImage).Refresh
+      FinanceValueToggle) <> 0 then
+      BildImage.Refresh
     else
       case FinanceViewMode of
         0:
@@ -281,7 +281,7 @@ begin
           begin
             FinancePressedButton := 23;
             DrawFinancePressedItem(23, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -294,7 +294,7 @@ SOUND.PlaySoundEffect
           begin
             FinancePressedButton := 24;
             DrawFinancePressedItem(24, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -307,7 +307,7 @@ SOUND.PlaySoundEffect
           begin
             FinancePressedButton := 18;
             DrawFinancePressedItem(18, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -320,7 +320,7 @@ SOUND.PlaySoundEffect
           begin
             FinancePressedButton := 19;
             DrawFinancePressedItem(19, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -333,7 +333,7 @@ SOUND.PlaySoundEffect
           begin
             FinancePressedButton := 20;
             DrawFinancePressedItem(20, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -346,7 +346,7 @@ SOUND.PlaySoundEffect
           begin
             FinancePressedButton := 21;
             DrawFinancePressedItem(21, PFinanceItemTableView(Self)^);
-            TImage(BildImage).Refresh;
+            BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -385,7 +385,7 @@ begin
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -403,7 +403,7 @@ SOUND.PlaySoundEffect
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -420,7 +420,7 @@ SOUND.PlaySoundEffect
             DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -437,7 +437,7 @@ SOUND.PlaySoundEffect
             DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -458,7 +458,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -479,7 +479,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(BildImage).Refresh;
+          BildImage.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -995,7 +995,7 @@ begin
   DrawFinanceAccountValues(Window);
   DrawFinanceHistoryGraphs(Window);
   RefreshFinanceValueCaptions(Window);
-  TImage(Window.Image).Refresh;
+  Window.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f3f }
@@ -1004,7 +1004,7 @@ begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
   DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
     PFinanceItemTableView(@Window)^);
-  TImage(Window.Image).Refresh;
+  Window.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f79 }

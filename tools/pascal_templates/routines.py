@@ -19276,7 +19276,7 @@ begin
   DrawFinanceAccountValues(Window);
   DrawFinanceHistoryGraphs(Window);
   RefreshFinanceValueCaptions(Window);
-  TImage(Window.Image).Refresh;
+  Window.Image.Refresh;
 end;""",
             "Native finance redraw sequence with six project providers and the existing VCL Refresh method; four-byte receiver cleanup. No stored byte verdict.",
         ),
@@ -19287,7 +19287,7 @@ begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
   DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
     PFinanceItemTableView(@Window)^);
-  TImage(Window.Image).Refresh;
+  Window.Image.Refresh;
 end;""",
             "hand-written: native operand identities and parameter cleanup; measured in docs/findings.md",
         ),
