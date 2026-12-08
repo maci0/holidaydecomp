@@ -899,8 +899,9 @@ type
 var
   AllowedKindIndex: Integer;
   Coord: GFX.TMapPoint;
+  PackedTile: LongInt absolute X;
 begin
-  if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
+  if not GFX.IsValidPackedMapPoint(PackedTile) then
     GFX.ShowStatusMessage(22)
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
@@ -919,7 +920,7 @@ begin
               PSabotageActionViews(SabotageActionsPtr)^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
             begin
               AllowedKindIndex := 5;
-              GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
+              GFX.NormalizeMapPoint(PackedTile, Coord);
               ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
             Inc(AllowedKindIndex);
@@ -934,21 +935,21 @@ begin
       1:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
+          GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(26);
       2:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
+          GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       4:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
+          GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
@@ -957,7 +958,7 @@ begin
         begin
           if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
           begin
-            GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
+            GFX.NormalizeMapPoint(PackedTile, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
           end
           else GFX.ShowStatusMessage(26);
