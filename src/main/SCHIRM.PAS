@@ -120,43 +120,6 @@ type
     UnresolvedSavedTailByte: Byte;                       { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
-  { Nonallocating opaque reconstruction for 4:0x32C0 KleinbildMouseDown.
-    Disp at +0x1DB = 475B: 420B prefix, 4B far pointer at +0x1A4, 51B gap
-    (0x1DB-0x1A8). Synthetic nine-byte nonvirtual ancestor, Activate through
-    RestoreBackground plus Hit as sixth virtual, emits VMT+9 and slot 0x1C.
-    Original class, ancestor, slot identity and extent beyond receiver plus
-    Hit read are unknown. No VMT installation, constructor or storage.
-    Tail 29:22C6 is Controls Refresh (19 bytes, 9 instructions, VMT slot 48,
-    retf4), declared by TControl, the lowest checked VCL base. }
-  TMainButtonDispatchBase = object
-    Top, Left, Width, Height: Integer;
-    Enabled: Byte;
-  end;
-  TMainButtonDispatch = object(TMainButtonDispatchBase)
-    procedure Activate; virtual;
-    procedure Enable(Component: Pointer); virtual;
-    procedure Disable; virtual;
-    procedure Draw; virtual;
-    procedure RestoreBackground; virtual;
-    function HandleMouseDown(X, Y: Word; Image: Pointer): Boolean; virtual;
-    function HandleMouseUp(X, Y: Word; Image: Pointer): Boolean; virtual;
-  end;
-  TMainMinimizeControlView = packed record
-    SkippedBeforeMinimizeImage: array[0..419] of Byte;      { 0x000 .. 0x1A3 }
-    MinimizeImage: Pointer;        { 0x1A4 .. 0x1A7 }
-    SkippedBeforeMinimizeButton: array[0..50] of Byte;     { 0x1A8 .. 0x1DA }
-    MinimizeButton: TMainButtonDispatch;           { 0x1DB }
-  end;
-  PMainMinimizeControlView = ^TMainMinimizeControlView;
-
-  { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }
-  TMainCloseControlView = packed record
-    SkippedBeforeCloseImage: array[0..415] of Byte;
-    CloseImage: Pointer;
-    SkippedBeforeCloseButton: array[0..332] of Byte;
-    CloseButton: TMainButtonDispatch;
-  end;
-  PMainCloseControlView = ^TMainCloseControlView;
 
 procedure RedrawMainMap(Window: Pointer);
 procedure ShowInfoBoxAtCursor(Window: Pointer);
@@ -260,36 +223,6 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBO
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
-
-procedure TMainButtonDispatch.Activate;
-begin
-end;
-
-procedure TMainButtonDispatch.Enable(Component: Pointer);
-begin
-end;
-
-procedure TMainButtonDispatch.Disable;
-begin
-end;
-
-procedure TMainButtonDispatch.Draw;
-begin
-end;
-
-procedure TMainButtonDispatch.RestoreBackground;
-begin
-end;
-
-function TMainButtonDispatch.HandleMouseDown(X, Y: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseDown := False;
-end;
-
-function TMainButtonDispatch.HandleMouseUp(X, Y: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseUp := False;
-end;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;

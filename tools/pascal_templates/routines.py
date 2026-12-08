@@ -6227,57 +6227,6 @@ end;""",
             "shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
         (
-            "procedure TMainButtonDispatch.Activate;",
-            """procedure TMainButtonDispatch.Activate;
-begin
-end;""",
-            "hand-written: virtual slot 0 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method",
-        ),
-        (
-            "procedure TMainButtonDispatch.Enable(Component: Pointer);",
-            r"""procedure TMainButtonDispatch.Enable(Component: Pointer);
-begin
-end;""",
-            "hand-written: virtual slot 1 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method",
-        ),
-        (
-            "procedure TMainButtonDispatch.Disable;",
-            """procedure TMainButtonDispatch.Disable;
-begin
-end;""",
-            "hand-written: virtual slot 2 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method",
-        ),
-        (
-            "procedure TMainButtonDispatch.Draw;",
-            """procedure TMainButtonDispatch.Draw;
-begin
-end;""",
-            "hand-written: virtual slot 3 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method",
-        ),
-        (
-            "procedure TMainButtonDispatch.RestoreBackground;",
-            """procedure TMainButtonDispatch.RestoreBackground;
-begin
-end;""",
-            "hand-written: virtual slot 4 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method",
-        ),
-        (
-            "function TMainButtonDispatch.HandleMouseDown(X, Y: Word; Image: Pointer): Boolean;",
-            r"""function TMainButtonDispatch.HandleMouseDown(X, Y: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseDown := False;
-end;""",
-            "hand-written: sixth virtual (slot 0x1C) of the 32C0 synthetic view; X, Y and the stored far pointer as virtual arguments; body never runs, implementation required",
-        ),
-        (
-            "function TMainButtonDispatch.HandleMouseUp(X, Y: Word; Image: Pointer): Boolean;",
-            r"""function TMainButtonDispatch.HandleMouseUp(X, Y: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseUp := False;
-end;""",
-            "support: seventh virtual at slot 32 in the existing non-owning dispatch view; never constructed or installed, implementation required by Delphi",
-        ),
-        (
             "procedure PauseMainAnimationTimer;",
             """procedure PauseMainAnimationTimer;
 begin
