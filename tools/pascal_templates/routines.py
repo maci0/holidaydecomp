@@ -32880,7 +32880,6 @@ end;""",
         (
             "function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;",
             r"""function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
-type PLongIntValue = ^LongInt;
 var
   EditResult: Word;
   PosY: Word;

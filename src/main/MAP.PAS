@@ -1251,7 +1251,6 @@ end;
 
 { ADDRESS: MAIN 0x00161907 }
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
-type PLongIntValue = ^LongInt;
 var
   EditResult: Word;
   PosY: Word;
