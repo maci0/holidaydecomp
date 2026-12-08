@@ -18854,28 +18854,20 @@ end;""",
 type
   TFinanceCaptionControlView = UIBASE.TBitmapControlCallView;
   PFinanceCaptionControlView = ^TFinanceCaptionControlView;
-  TFinanceValueCaption = packed record
-    UnknownPrefix: array[0..8] of Byte; VmtOffset: Word; Text: String; UnknownTail: array[0..3] of Byte;
-  end;
-  TFinanceCaptionWindowView = packed record
-    Pad0: array[0..383] of Byte; Image: TImage;
-    Pad184: array[0..142] of Byte; FinanceBackground: Graphics.TBitmap;
-    Pad217: array[0..875] of Byte; Caption: TFinanceValueCaption;
-  end;
-  PFinanceCaptionWindowView = ^TFinanceCaptionWindowView;
+
 const
-  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceValueCaption) = 271);
-  FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = 1682);
+  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
+  FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 begin
   DataVal.EndingFinanceColorState[2] := Selected;
-  PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
+  PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
-  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.RestoreBackground(
-    PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image,
-      PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.FinanceBackground);
-  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.Draw(
-    PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image);
+  PFinanceCaptionControlView(@PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption)^.RestoreBackground(
+    PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Image,
+      PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Bitmaps[1]);
+  PFinanceCaptionControlView(@PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption)^.Draw(
+    PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Image);
 end;""",
             "hand-written: resolved no-argument LongInt return view and caption VMT slots18/14; underscore literal and record extents proven; measured gaps in docs/findings.md",
         ),
