@@ -10511,15 +10511,9 @@ end;""",
         (
             "procedure CloseMapLoader(var Loader: TMapLoaderControlState);",
             r"""procedure CloseMapLoader(var Loader: TMapLoaderControlState);
-type
-  PMapLoaderBitmapView = ^TMapLoaderBitmapView;
-  TMapLoaderBitmapView = packed record
-    Pad: array[0..1528] of Byte;
-    BackgroundBitmapObject: TObject;
-  end;
 begin
   TForm(@Loader).Hide;
-  PMapLoaderBitmapView(@Loader)^.BackgroundBitmapObject.Free;
+  TLadenForm(@Loader).BackgroundBitmap.Free;
   TForm(@Loader).Close;
 end;""",
             "historical shape analysis: 17 instructions, 3 call(s), pops 2 word(s)",

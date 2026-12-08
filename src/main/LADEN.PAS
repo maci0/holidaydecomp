@@ -300,15 +300,9 @@ end;
 
 { ADDRESS: MAIN 0x00073dfa }
 procedure CloseMapLoader(var Loader: TMapLoaderControlState);
-type
-  PMapLoaderBitmapView = ^TMapLoaderBitmapView;
-  TMapLoaderBitmapView = packed record
-    Pad: array[0..1528] of Byte;
-    BackgroundBitmapObject: TObject;
-  end;
 begin
   TForm(@Loader).Hide;
-  PMapLoaderBitmapView(@Loader)^.BackgroundBitmapObject.Free;
+  TLadenForm(@Loader).BackgroundBitmap.Free;
   TForm(@Loader).Close;
 end;
 
