@@ -1354,13 +1354,13 @@ DATEN.RedrawModeButtons
   PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
-  PNativeMainCloseButton(@Window.CloseButtonStorage[0])^.Initialize(
+  PNativeMainCloseButton(@THauptschirm(@Window).MainCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  UIBASE.PBitmapControlCallView(@Window.CloseButtonStorage[0])^.Enable(Window.CloseButtonImage);
-  PNativeMainMinimizeButton(@Window.MinimizeButtonStorage[0])^.Initialize(
+  THauptschirm(@Window).MainCloseButton.Enable(Window.CloseButtonImage);
+  PNativeMainMinimizeButton(@THauptschirm(@Window).MainMinimizeButton)^.Initialize(
     @PMainWindowBitmaps(@Window)^.MinimizeBitmap, @PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap, '', 9, 0, 0, 16,
       16);
-  UIBASE.PBitmapControlCallView(@Window.MinimizeButtonStorage[0])^.Enable(Window.MinimizeButtonImage);
+  THauptschirm(@Window).MainMinimizeButton.Enable(Window.MinimizeButtonImage);
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
