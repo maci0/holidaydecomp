@@ -2210,7 +2210,6 @@ end;
 { ADDRESS: MAIN 0x000b3b61 }
 procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 begin
-{$IFDEF ENGLISH}
   TStartform(Window).StartBackgroundBitmap.Free;
   TStartform(Window).SliderDecreaseBitmap.Free;
   TStartform(Window).SliderIncreaseBitmap.Free;
@@ -2222,53 +2221,26 @@ begin
   TStartform(Window).ButtonPressedBitmap.Free;
   TStartform(Window).ModeToggleBitmap.Free;
   TStartform(Window).ModeToggleSelectedBitmap.Free;
+{$IFDEF ENGLISH}
   TStartform(Window).ScenarioToggleBitmap.Free;
   TStartform(Window).ScenarioToggleSelectedBitmap.Free;
-  TStartform(Window).YellowToggleBitmap.Free;
-  TStartform(Window).OrangeToggleBitmap.Free;
-  TStartform(Window).RedToggleBitmap.Free;
-  TStartform(Window).PurpleToggleBitmap.Free;
-  TStartform(Window).PinkToggleBitmap.Free;
-  TStartform(Window).CyanToggleBitmap.Free;
-  TStartform(Window).BlueToggleBitmap.Free;
-  TStartform(Window).GreenToggleBitmap.Free;
-  TStartform(Window).YellowToggleSelectedBitmap.Free;
-  TStartform(Window).OrangeToggleSelectedBitmap.Free;
-  TStartform(Window).RedToggleSelectedBitmap.Free;
-  TStartform(Window).PurpleToggleSelectedBitmap.Free;
-  TStartform(Window).PinkToggleSelectedBitmap.Free;
-  TStartform(Window).CyanToggleSelectedBitmap.Free;
-  TStartform(Window).BlueToggleSelectedBitmap.Free;
-  TStartform(Window).GreenToggleSelectedBitmap.Free;
-{$ELSE}
-  TStartform(Window).StartBackgroundBitmap.Free;
-  TStartform(Window).SliderDecreaseBitmap.Free;
-  TStartform(Window).SliderIncreaseBitmap.Free;
-  TStartform(Window).SliderDecreasePressedBitmap.Free;
-  TStartform(Window).SliderIncreasePressedBitmap.Free;
-  TStartform(Window).SliderThumbBitmap.Free;
-  TStartform(Window).SliderTrackBitmap.Free;
-  TStartform(Window).ButtonBitmap.Free;
-  TStartform(Window).ButtonPressedBitmap.Free;
-  TStartform(Window).ModeToggleBitmap.Free;
-  TStartform(Window).ModeToggleSelectedBitmap.Free;
-  TStartform(Window).YellowToggleBitmap.Free;
-  TStartform(Window).OrangeToggleBitmap.Free;
-  TStartform(Window).RedToggleBitmap.Free;
-  TStartform(Window).PurpleToggleBitmap.Free;
-  TStartform(Window).PinkToggleBitmap.Free;
-  TStartform(Window).CyanToggleBitmap.Free;
-  TStartform(Window).BlueToggleBitmap.Free;
-  TStartform(Window).GreenToggleBitmap.Free;
-  TStartform(Window).YellowToggleSelectedBitmap.Free;
-  TStartform(Window).OrangeToggleSelectedBitmap.Free;
-  TStartform(Window).RedToggleSelectedBitmap.Free;
-  TStartform(Window).PurpleToggleSelectedBitmap.Free;
-  TStartform(Window).PinkToggleSelectedBitmap.Free;
-  TStartform(Window).CyanToggleSelectedBitmap.Free;
-  TStartform(Window).BlueToggleSelectedBitmap.Free;
-  TStartform(Window).GreenToggleSelectedBitmap.Free;
 {$ENDIF}
+  TStartform(Window).YellowToggleBitmap.Free;
+  TStartform(Window).OrangeToggleBitmap.Free;
+  TStartform(Window).RedToggleBitmap.Free;
+  TStartform(Window).PurpleToggleBitmap.Free;
+  TStartform(Window).PinkToggleBitmap.Free;
+  TStartform(Window).CyanToggleBitmap.Free;
+  TStartform(Window).BlueToggleBitmap.Free;
+  TStartform(Window).GreenToggleBitmap.Free;
+  TStartform(Window).YellowToggleSelectedBitmap.Free;
+  TStartform(Window).OrangeToggleSelectedBitmap.Free;
+  TStartform(Window).RedToggleSelectedBitmap.Free;
+  TStartform(Window).PurpleToggleSelectedBitmap.Free;
+  TStartform(Window).PinkToggleSelectedBitmap.Free;
+  TStartform(Window).CyanToggleSelectedBitmap.Free;
+  TStartform(Window).BlueToggleSelectedBitmap.Free;
+  TStartform(Window).GreenToggleSelectedBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x000b4ea3 }
