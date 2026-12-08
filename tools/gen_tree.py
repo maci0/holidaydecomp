@@ -4703,31 +4703,19 @@ def class_block(
                 '    BlueToggle: TStartBlueToggle;',
                 '    GreenToggle: TStartGreenToggle;',
                 "    PadAfterGreenToggle: array[0..270] of Byte;",
-                '    Scenario1Toggle: TStartControlAnchor;',
-                "    PadAfterScenario1Toggle: array[0..280] of Byte;",
-                '    Scenario2Toggle: TStartControlAnchor;',
-                "    PadAfterScenario2Toggle: array[0..280] of Byte;",
-                '    Scenario3Toggle: TStartControlAnchor;',
-                "    PadAfterScenario3Toggle: array[0..280] of Byte;",
-                '    Scenario4Toggle: TStartControlAnchor;',
-                "    PadAfterScenario4Toggle: array[0..280] of Byte;",
-                '    Scenario5Toggle: TStartControlAnchor;',
-                "    PadAfterScenario5Toggle: array[0..280] of Byte;",
-                '    Scenario6Toggle: TStartControlAnchor;',
-                "    PadAfterScenario6Toggle: array[0..280] of Byte;",
+                '    Scenario1Toggle: TStartScenario1Toggle;',
+                '    Scenario2Toggle: TStartScenario2Toggle;',
+                '    Scenario3Toggle: TStartScenario3Toggle;',
+                '    Scenario4Toggle: TStartScenario4Toggle;',
+                '    Scenario5Toggle: TStartScenario5Toggle;',
+                '    Scenario6Toggle: TStartScenario6Toggle;',
                 r"""{$IFDEF ENGLISH}
-    Scenario8Toggle:TStartControlAnchor;
-    PadAfterScenario8Toggle:array[0..280]of Byte;
-    Scenario9Toggle:TStartControlAnchor;
-    PadAfterScenario9Toggle:array[0..280]of Byte;
-    Scenario10Toggle:TStartControlAnchor;
-    PadAfterScenario10Toggle:array[0..280]of Byte;
-    Scenario11Toggle:TStartControlAnchor;
-    PadAfterScenario11Toggle:array[0..280]of Byte;
-    Scenario12Toggle:TStartControlAnchor;
-    PadAfterScenario12Toggle:array[0..280]of Byte;
-    Scenario13Toggle:TStartControlAnchor;
-    PadAfterScenario13Toggle:array[0..280]of Byte;
+    Scenario8Toggle:TStartScenario8Toggle;
+    Scenario9Toggle:TStartScenario9Toggle;
+    Scenario10Toggle:TStartScenario10Toggle;
+    Scenario11Toggle:TStartScenario11Toggle;
+    Scenario12Toggle:TStartScenario12Toggle;
+    Scenario13Toggle:TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartControlDispatchView;""",
                 "    PadAfterAuxiliaryButton: array[0..266] of Byte;",
