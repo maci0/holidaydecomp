@@ -4820,7 +4820,10 @@ def class_block(
         elif cls == "TLadenForm":
             decls.extend(("  private",
                           '    Selector: TLoaderMapList;',
-                          "    UpButton, DownButton, LoadButton, CancelButton: array[0..277] of Byte;",
+                          "    UpButton: TLoaderUpButton;",
+                          "    DownButton: TLoaderDownButton;",
+                          "    LoadButton: TLoaderLoadButton;",
+                          "    CancelButton: TLoaderCancelButton;",
                           "    BackgroundBitmap: Graphics.TBitmap;",
                           "  public",
                           "    { START calls this receiver helper too. }",
