@@ -360,6 +360,17 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure RunAnnualAccountingRollover;begin end;\nprocedure CheckScenarioOutcome;begin end;\n'+
                           '{$F+}\n'+body.replace('INFOBOXU.','').replace('WORLDOBJ.','')+
                           '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(ProgramAndAccountingStorage);end;\nend.\n')
+        add_accounting_probe_types(source)
+        placement = re.search(r'  PPlacementNode =.*?\n  end;',
+                              (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
+        footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;',
+                              (ROOT / 'src/main/GFX.PAS').read_text(), re.S).group()
+        probe_source = source.read_text().replace('SCHLUSS.PPlacementNode', 'PPlacementNode')
+        probe_source = probe_source.replace('GFX.PFootprintViews', 'PFootprintViews')
+        source.write_text(probe_source.replace('implementation\ntype\n',
+            'implementation\ntype\n' + placement + '\n' + footprint + '\n'
+            '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
+            '  PFootprintViews = ^TFootprintViews;\n', 1))
         probes = byte_match.compile_probe(source,'g10-calendar-dispatch-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -2076,6 +2087,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'var ProgramAndAccountingStorage: array[0..107] of Byte; AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := InterpolateBaseTargetValue(1); Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-accounting-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x829, 58,
@@ -2091,6 +2103,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'var ProgramAndAccountingStorage: array[0..107] of Byte; AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := InterpolateCategoryTargetValue(1, 0); Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-interpolation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x709, 109,
@@ -2828,6 +2841,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: Byte;\n'
                           f'begin N := {call}; Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')
+        add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
