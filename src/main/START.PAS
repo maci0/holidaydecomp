@@ -1814,7 +1814,6 @@ begin
   Window.CyanToggleSelectedBitmap := TBitmap.Create;
   Window.BlueToggleSelectedBitmap := TBitmap.Create;
   Window.GreenToggleSelectedBitmap := TBitmap.Create;
-{$IFDEF ENGLISH}
   Window.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
   Window.SliderDecreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrli.bmp');
   Window.SliderIncreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrre.bmp');
@@ -1826,8 +1825,10 @@ begin
   Window.ButtonPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   Window.ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
   Window.ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
+{$IFDEF ENGLISH}
   Window.ScenarioToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
   Window.ScenarioToggleSelectedBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+{$ENDIF}
   Window.YellowToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelb.bmp');
   Window.OrangeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'storan.bmp');
   Window.RedToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strot.bmp');
@@ -1844,6 +1845,7 @@ begin
   Window.CyanToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stcyanpr.bmp');
   Window.BlueToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stblaupr.bmp');
   Window.GreenToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgruepr.bmp');
+{$IFDEF ENGLISH}
   PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
@@ -2010,33 +2012,6 @@ begin
   Window.Scenario1ToggleSelected := 1;
   PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
 {$ELSE}
-  Window.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
-  Window.SliderDecreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrli.bmp');
-  Window.SliderIncreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrre.bmp');
-  Window.SliderDecreasePressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrlipr.bmp');
-  Window.SliderIncreasePressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrrepr.bmp');
-  Window.SliderThumbBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrolli.bmp');
-  Window.SliderTrackBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrpanel.bmp');
-  Window.ButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
-  Window.ButtonPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
-  Window.ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
-  Window.ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
-  Window.YellowToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelb.bmp');
-  Window.OrangeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'storan.bmp');
-  Window.RedToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strot.bmp');
-  Window.PurpleToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stlila.bmp');
-  Window.PinkToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strosa.bmp');
-  Window.CyanToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stcyan.bmp');
-  Window.BlueToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stblau.bmp');
-  Window.GreenToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgrue.bmp');
-  Window.YellowToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelbpr.bmp');
-  Window.OrangeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'storanpr.bmp');
-  Window.RedToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'strotpr.bmp');
-  Window.PurpleToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stlilapr.bmp');
-  Window.PinkToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'strosapr.bmp');
-  Window.CyanToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stcyanpr.bmp');
-  Window.BlueToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stblaupr.bmp');
-  Window.GreenToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgruepr.bmp');
   PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
