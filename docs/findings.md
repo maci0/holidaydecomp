@@ -25413,3 +25413,14 @@ The routines' Delphi 1 signatures were checked by a probe program assigning
 each one to a procedural variable of the expected type, which compiles under
 the pinned DCC 1.0; changing `IsStoredProp`'s result to `Integer` fails with
 Error 26 (type mismatch). No byte verdict is claimed.
+
+## Wine runtime smoke test (2026-12-09)
+
+The rebuilt German `HOLIDAY.EXE` (SHA-256 `dfdfe07f…dd07`, byte-identical to the reference, so every result applies to the original too) was installed with `tools/install_game.py` from the German CD assets and run under Wine 11.23 (winevdm) on a headless Xvfb screen, 1280x1024x16, driven with `xdotool`.
+
+- The intro and start menu render. A click on Start needs `xdotool windowfocus` on the window under the pointer first; without a window manager bare clicks are ignored.
+- With wave audio on (`setup.dat` sound field `H`), Start crashes with `Unhandled page fault on read access to 00000DB0 at address 00000E57`. Low-quality films do not avoid it. With sound off (`N`) the game continues. The fault was not traced further.
+- After Start the game creates its play forms (Hauptschirm, Baumenue, Geldmenuform, Kompassform, Uebersichtsmap2, Infobox2, Helpform). With Wine's default managed X11 windows every form stays 1x1. With `HKCU\Software\Wine\X11 Driver` `Managed=N`, Hauptschirm maps at 640x479 and shows the title bar, the toolbar and the water map.
+- The toolbar money button opens Geldmenuform (441x385, "Finanzen") with live values: balance 10.000.000 DM, debt -10.000.000 DM, advertising and renovation set to "keine".
+
+Not checked: building, simulation over time, save/load, other dialogs, audio, films, the English build. The black strips seen on the map in one capture were not investigated. This is a boot and UI smoke test, not gameplay validation.

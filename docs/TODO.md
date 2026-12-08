@@ -18,7 +18,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 4. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 5. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).
 6. Reproduce selected complete bodies and operands through the matching workflow before promoting EXACT/RELOC verdicts.
-7. Validate actual UI and gameplay behavior with appropriate original inputs. Layout/handler recovery is only one prerequisite.
+7. Validate actual UI and gameplay behavior with appropriate original inputs. A [Wine smoke test](findings.md#wine-runtime-smoke-test-2026-12-09) reached the play screen and the finance window; building, simulation, save/load and the Start fault with wave audio on remain unchecked.
 
 Naming remains open across procedures, parameters, locals, controls, types,
 fields and data. Replace address-based placeholders when native use establishes

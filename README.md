@@ -57,8 +57,9 @@ Python, Rebrew and supporting package versions are pinned in
 Do not update those pins to troubleshoot a different output hash.
 
 Building does not require the original EXEs. Running the game still requires
-its external media and data files; they are not included here. Gameplay has not
-been independently validated.
+its external media and data files; they are not included here. A [Wine smoke test](docs/findings.md#wine-runtime-smoke-test-2026-12-09)
+reached the play screen and the finance window; gameplay itself has not been
+validated.
 
 ## Assemble the German game directory
 
