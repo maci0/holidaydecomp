@@ -1778,37 +1778,37 @@ end;
 { ADDRESS: MAIN 0x00112df2 }
 procedure RemoveActorSlot(ActorIndex: Word);
 begin
-  case PSignedActorSlots(Slots)^[ActorIndex].Kind of
+  case Slots^[ActorIndex].Kind of
     7, 8, 9, 46:
       begin
-        PSignedActorSlots(Slots)^[ActorIndex].Kind := 0;
-        PSignedActorSlots(Slots)^[ActorIndex + 100].Kind := 0;
+        Slots^[ActorIndex].Kind := 0;
+        Slots^[ActorIndex + 100].Kind := 0;
       end;
     17, 18, 19, 20, 21, 22:
       begin
-        if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-          PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
-          Dec(PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-            PSignedActorSlots(Slots)^[ActorIndex].OriginTileY]);
-        if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-          PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] = 0 then
-          PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-            PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] := 255;
+        if PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+          PActorStates(Slots)^[ActorIndex].OriginTileY] > 0 then
+          Dec(PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+            PActorStates(Slots)^[ActorIndex].OriginTileY]);
+        if PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+          PActorStates(Slots)^[ActorIndex].OriginTileY] = 0 then
+          PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+            PActorStates(Slots)^[ActorIndex].OriginTileY] := 255;
         ClearActorTransitionTileLayers(ActorIndex);
       end;
     32, 33:
       begin
-        if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-          PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
-          Dec(PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-            PSignedActorSlots(Slots)^[ActorIndex].OriginTileY]);
-        if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-          PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] = 0 then
-          PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].OriginTileX,
-            PSignedActorSlots(Slots)^[ActorIndex].OriginTileY] := 255;
+        if PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+          PActorStates(Slots)^[ActorIndex].OriginTileY] > 0 then
+          Dec(PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+            PActorStates(Slots)^[ActorIndex].OriginTileY]);
+        if PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+          PActorStates(Slots)^[ActorIndex].OriginTileY] = 0 then
+          PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
+            PActorStates(Slots)^[ActorIndex].OriginTileY] := 255;
       end;
     else
-      if (PSignedActorSlots(Slots)^[ActorIndex].Kind <> 0) and (PSignedActorSlots(Slots)^[ActorIndex].TileX > 0) and
+      if (Slots^[ActorIndex].Kind <> 0) and (PSignedActorSlots(Slots)^[ActorIndex].TileX > 0) and
          (PSignedActorSlots(Slots)^[ActorIndex].TileX < 250) and (PSignedActorSlots(Slots)^[ActorIndex].TileY > 0) and
          (PSignedActorSlots(Slots)^[ActorIndex].TileY < 250) then
       begin
@@ -1818,7 +1818,7 @@ begin
           PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
       end;
   end;
-  PSignedActorSlots(Slots)^[ActorIndex].Kind := 0;
+  Slots^[ActorIndex].Kind := 0;
 end;
 
 {$F-}
