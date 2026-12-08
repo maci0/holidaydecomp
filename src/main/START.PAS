@@ -596,11 +596,36 @@ type
     Bild: TImage;
   private
     { Observed private fields; original field names are unresolved. }
+    SliderDecreaseBitmap: Graphics.TBitmap;
+    SliderIncreaseBitmap: Graphics.TBitmap;
+    SliderDecreasePressedBitmap: Graphics.TBitmap;
+    SliderIncreasePressedBitmap: Graphics.TBitmap;
+    SliderThumbBitmap: Graphics.TBitmap;
+    SliderTrackBitmap: Graphics.TBitmap;
+    ButtonBitmap: Graphics.TBitmap;
+    ButtonPressedBitmap: Graphics.TBitmap;
+    ModeToggleBitmap: Graphics.TBitmap;
+    ModeToggleSelectedBitmap: Graphics.TBitmap;
 {$IFDEF ENGLISH}
-    PadBeforeTerrainSetting1Slider: array[0..111] of Byte;
-{$ELSE}
-    PadBeforeTerrainSetting1Slider: array[0..103] of Byte;
+    ScenarioToggleBitmap: Graphics.TBitmap;
+    ScenarioToggleSelectedBitmap: Graphics.TBitmap;
 {$ENDIF}
+    YellowToggleBitmap: Graphics.TBitmap;
+    OrangeToggleBitmap: Graphics.TBitmap;
+    RedToggleBitmap: Graphics.TBitmap;
+    PurpleToggleBitmap: Graphics.TBitmap;
+    PinkToggleBitmap: Graphics.TBitmap;
+    CyanToggleBitmap: Graphics.TBitmap;
+    BlueToggleBitmap: Graphics.TBitmap;
+    GreenToggleBitmap: Graphics.TBitmap;
+    YellowToggleSelectedBitmap: Graphics.TBitmap;
+    OrangeToggleSelectedBitmap: Graphics.TBitmap;
+    RedToggleSelectedBitmap: Graphics.TBitmap;
+    PurpleToggleSelectedBitmap: Graphics.TBitmap;
+    PinkToggleSelectedBitmap: Graphics.TBitmap;
+    CyanToggleSelectedBitmap: Graphics.TBitmap;
+    BlueToggleSelectedBitmap: Graphics.TBitmap;
+    GreenToggleSelectedBitmap: Graphics.TBitmap;
     TerrainSetting1Slider: TStartTerrainSetting1Slider;
     TerrainSetting2Slider: TStartTerrainSetting2Slider;
     OpponentCountSlider: TStartOpponentCountSlider;
