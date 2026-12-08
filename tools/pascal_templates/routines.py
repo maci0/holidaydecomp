@@ -1489,7 +1489,6 @@ end;
             "procedure AddKind36TileNearNode;",
             r"""procedure AddKind36TileNearNode;
 type
-  TKind36TilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileInsertionView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
@@ -1538,7 +1537,6 @@ end;""",
             "procedure RandomizeStoredKind36TileVariant;",
             r"""procedure RandomizeStoredKind36TileVariant;
 type
-  TKind36TilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileVariantView = packed record
     Pad0: array[0..18]of Byte;
     TilePositions: array[0..5]of TKind36TilePosition;

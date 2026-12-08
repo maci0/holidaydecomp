@@ -5348,6 +5348,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
+  TKind36TilePosition = packed record TileX, TileY: Integer; end;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
   TAccountingClassZeroNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;

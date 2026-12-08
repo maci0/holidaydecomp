@@ -52,10 +52,11 @@ def add_kind36_probe_types(source):
     accounting = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
     node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
+    position = re.search(r'  TKind36TilePosition =[^\n]+', accounting).group()
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
     text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
     source.write_text(text.replace('implementation\ntype ',
-        'implementation\ntype\n' + footprint + '\n' + node + '\n'
+        'implementation\ntype\n' + footprint + '\n' + node + '\n' + position + '\n'
         '  TByteIndexedFootprints = array[0..255] of TMultiTileFootprintView;\n'
         '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
         '  PFootprintViews = ^TFootprintViews;\n', 1))
@@ -2504,13 +2505,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PTileByteGrid;Anchor:Word;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(FirstChildAccountingCursor);end;\nend.\n')
-        footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;',
-                              (ROOT / 'src/main/GFX.PAS').read_text(), re.S).group()
-        probe_source = source.read_text().replace('GFX.PFootprintViews', 'PFootprintViews')
-        source.write_text(probe_source.replace('implementation\ntype ',
-                          'implementation\ntype\n' + footprint + '\n'
-                          '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
-                          '  PFootprintViews = ^TFootprintViews;\n ', 1))
+        add_kind36_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-random-pair-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A81, 105,
