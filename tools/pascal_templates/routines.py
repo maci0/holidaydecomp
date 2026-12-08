@@ -16156,57 +16156,6 @@ begin
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     374, 253, 120, 13);
-  DataVal.PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, 142, 144, 22);
-  TControl(@Window).Height := 334;
-  TControl(@Window).Width := 500;
-  TControl(Window.StartImage).Height := 334;
-  TControl(Window.StartImage).Width := 500;
-  TControl(Window.StartImage).Top := 0;
-  TControl(Window.StartImage).Left := 0;
-  TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
-  TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
-  MAP.StartScenarioModeActive := 0;
-  LoadStartWindowText(PStartWindowTextView(@Window));
-  PShortString(@Window.ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartNormalModeCaption)^;
-  with PStartSlider(@Window.EconomyLevelSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 2;
-    Value := DataVal.EconomyDifficulty;
-  end;
-  with PStartSlider(@Window.TerrainIterationsSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 10;
-    Value := DataVal.GeneratedRiverCount;
-  end;
-  with PStartSlider(@Window.TerrainSetting2Slider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 4;
-    Value := DataVal.TerrainPresetColumn;
-  end;
-  with PStartSlider(@Window.TerrainSetting1Slider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 4;
-    Value := DataVal.TerrainPresetRow;
-  end;
-  with PStartSlider(@Window.OpponentCountSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 7;
-    Value := DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
-  end;
-  case DataVal.TerrainGeneratorMode of
-    0: Window.Mode0ToggleSelected := 1;
-    1: Window.Mode1ToggleSelected := 1;
-    2: Window.Mode2ToggleSelected := 1;
-  end;
-  Window.YellowToggleSelected := 1;
-  Window.Scenario1ToggleSelected := 1;
-  PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
 {$ELSE}
   DataVal.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
   DataVal.PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
@@ -16221,6 +16170,7 @@ begin
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 220, 130, 16);
   DataVal.PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
+{$ENDIF}
   DataVal.PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, 142, 144, 22);
   TControl(@Window).Height := 334;
@@ -16272,7 +16222,6 @@ begin
   Window.YellowToggleSelected := 1;
   Window.Scenario1ToggleSelected := 1;
   PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
-{$ENDIF}
 end;""",
             "hand-written: native 11:0x27E6 has 4,987 bytes. All twenty-seven bitmap fields and loads now use TBitmap.Create and LoadFromFile with native Pascal string concatenation. Retained tests verify the first 1,948 bytes, including the 0x100 frame, field offsets, constructor and class fixups, virtual slot 0x30, every filename and the MAP.BitmapPathHead path owner. The numeric caption uses IntToStr(DataVal.Data1400[120]) and shares the implicit string temporary; its native 20-byte preparation/call sequence is checked. Later widget constructors still carry unresolved per-instance VMT values and receiver differences; the rebuilt whole body is 4,930 bytes. Address-masked sequence agreement is not raw linked equality.",
         ),

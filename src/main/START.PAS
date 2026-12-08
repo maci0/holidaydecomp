@@ -1960,57 +1960,6 @@ begin
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     374, 253, 120, 13);
-  PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, 142, 144, 22);
-  TControl(@Window).Height := 334;
-  TControl(@Window).Width := 500;
-  TControl(Window.StartImage).Height := 334;
-  TControl(Window.StartImage).Width := 500;
-  TControl(Window.StartImage).Top := 0;
-  TControl(Window.StartImage).Left := 0;
-  TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
-  TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
-  MAP.StartScenarioModeActive := 0;
-  LoadStartWindowText(PStartWindowTextView(@Window));
-  PShortString(@Window.ScenarioModeCaptionStorage)^ := PShortString(@MAP.StartNormalModeCaption)^;
-  with PStartSlider(@Window.EconomyLevelSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 2;
-    Value := DATEN.EconomyDifficulty;
-  end;
-  with PStartSlider(@Window.TerrainIterationsSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 10;
-    Value := DATEN.GeneratedRiverCount;
-  end;
-  with PStartSlider(@Window.TerrainSetting2Slider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 4;
-    Value := DATEN.TerrainPresetColumn;
-  end;
-  with PStartSlider(@Window.TerrainSetting1Slider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 4;
-    Value := DATEN.TerrainPresetRow;
-  end;
-  with PStartSlider(@Window.OpponentCountSlider)^ do
-  begin
-    Minimum := 0;
-    Maximum := 7;
-    Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
-  end;
-  case DATEN.TerrainGeneratorMode of
-    0: Window.Mode0ToggleSelected := 1;
-    1: Window.Mode1ToggleSelected := 1;
-    2: Window.Mode2ToggleSelected := 1;
-  end;
-  Window.YellowToggleSelected := 1;
-  Window.Scenario1ToggleSelected := 1;
-  PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
 {$ELSE}
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
@@ -2025,6 +1974,7 @@ begin
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 220, 130, 16);
   PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
+{$ENDIF}
   PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, 142, 144, 22);
   TControl(@Window).Height := 334;
@@ -2076,7 +2026,6 @@ begin
   Window.YellowToggleSelected := 1;
   Window.Scenario1ToggleSelected := 1;
   PShortString(@Window.ScenarioDescriptionTextStorage)^ := PShortString(@MAP.StartScenarioDescriptions[0])^;
-{$ENDIF}
 end;
 
 { ADDRESS: ENGLISH 0x000b4ce9 }
