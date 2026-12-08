@@ -271,17 +271,17 @@ end;
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-    if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), PFinanceInteractionView(Self)^.Image,
+    if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage,
       PFinanceWindowStateView(Self)^.ValueToggle) <> 0 then
-      TImage(PFinanceInteractionView(Self)^.Image).Refresh
+      TImage(BildImage).Refresh
     else
-      case PFinanceInteractionView(Self)^.ViewMode of
+      case FinanceViewMode of
         0:
           if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 23;
+            FinancePressedButton := 23;
             DrawFinancePressedItem(23, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -292,9 +292,9 @@ SOUND.PlaySoundEffect
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 24;
+            FinancePressedButton := 24;
             DrawFinancePressedItem(24, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -305,9 +305,9 @@ SOUND.PlaySoundEffect
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 18;
+            FinancePressedButton := 18;
             DrawFinancePressedItem(18, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -318,9 +318,9 @@ SOUND.PlaySoundEffect
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 19;
+            FinancePressedButton := 19;
             DrawFinancePressedItem(19, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -331,9 +331,9 @@ SOUND.PlaySoundEffect
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 20;
+            FinancePressedButton := 20;
             DrawFinancePressedItem(20, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -344,9 +344,9 @@ SOUND.PlaySoundEffect
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := 21;
+            FinancePressedButton := 21;
             DrawFinancePressedItem(21, PFinanceItemTableView(Self)^);
-            TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+            TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -374,9 +374,9 @@ var
 begin
   if Button = mbLeft then
   begin
-    case PFinanceInteractionView(Self)^.ViewMode of
+    case FinanceViewMode of
       0:
-        if PFinanceInteractionView(Self)^.PressedButton = 23 then
+        if FinancePressedButton = 23 then
         begin
           RestoreFinanceReleasedItem(23, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
@@ -385,7 +385,7 @@ begin
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -394,7 +394,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = 24 then
+        else if FinancePressedButton = 24 then
         begin
           RestoreFinanceReleasedItem(24, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
@@ -403,7 +403,7 @@ SOUND.PlaySoundEffect
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -412,7 +412,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = 18 then
+        else if FinancePressedButton = 18 then
         begin
           RestoreFinanceReleasedItem(18, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
@@ -420,7 +420,7 @@ SOUND.PlaySoundEffect
             DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -429,7 +429,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = 19 then
+        else if FinancePressedButton = 19 then
         begin
           RestoreFinanceReleasedItem(19, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
@@ -437,7 +437,7 @@ SOUND.PlaySoundEffect
             DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
             DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -446,7 +446,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = 20 then
+        else if FinancePressedButton = 20 then
         begin
           RestoreFinanceReleasedItem(20, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
@@ -458,7 +458,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -467,7 +467,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = 21 then
+        else if FinancePressedButton = 21 then
         begin
           RestoreFinanceReleasedItem(21, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
@@ -479,7 +479,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
-          TImage(PFinanceInteractionView(Self)^.Image).Refresh;
+          TImage(BildImage).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -489,7 +489,7 @@ SOUND.PlaySoundEffect
 (10);
         end;
     end;
-    PFinanceInteractionView(Self)^.PressedButton := 0;
+    FinancePressedButton := 0;
   end;
 end;
 
@@ -563,7 +563,7 @@ SOUND.PlaySoundEffect
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height :=
-      PFinanceItemTableView(Self)^.Items^[0].Bottom + 1;
+      FinanceItemBounds^[0].Bottom + 1;
   FinancePressedButton := 0;
 end;
 
@@ -572,11 +572,11 @@ procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton
 var ItemIndex: ShortInt;
 begin
   if Button = mbLeft then
-    if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseDown(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@FinanceMenuButton)^.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
     else if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
     begin
-      PFinanceInteractionView(Self)^.PressedButton := 15;
+      FinancePressedButton := 15;
       DrawFinancePressedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
 
@@ -590,7 +590,7 @@ SOUND.PlaySoundEffect
     else
       for ItemIndex := 9 to 14 do
         if HitTestFinanceItem(Word(X), Word(Y), ItemIndex, PFinanceItemTableView(Self)^) <> 0 then
-          if FinanceModeTables.ModeByItem[ItemIndex] <> PFinanceInteractionView(Self)^.ViewMode then
+          if FinanceModeTables.ModeByItem[ItemIndex] <> FinanceViewMode then
           begin
             SetFinanceViewMode(FinanceModeTables.ModeByItem[ItemIndex], PFinanceInteractionView(Self)^);
 
@@ -615,9 +615,9 @@ procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; 
 begin
   if Button = mbLeft then
   begin
-    if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseUp(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@FinanceMenuButton)^.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if PFinanceInteractionView(Self)^.PressedButton = 15 then
+    else if FinancePressedButton = 15 then
     begin
       RestoreFinanceReleasedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
@@ -631,7 +631,7 @@ SOUND.PlaySoundEffect
       if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
     end;
-    PFinanceInteractionView(Self)^.PressedButton := 0;
+    FinancePressedButton := 0;
   end;
 end;
 
@@ -1482,21 +1482,21 @@ begin
     case Key of
       13, 27: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
       32: TControl(MAP.MainScreenFormPtr).BringToFront;
-      37: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
+      37: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)],
         PFinanceInteractionView(Self)^);
-      39: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
+      39: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
         PFinanceInteractionView(Self)^);
-      49: if PFinanceInteractionView(Self)^.ViewMode <> 0 then
+      49: if FinanceViewMode <> 0 then
         SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
-      50: if PFinanceInteractionView(Self)^.ViewMode <> 1 then
+      50: if FinanceViewMode <> 1 then
         SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
-      51: if PFinanceInteractionView(Self)^.ViewMode <> 2 then
+      51: if FinanceViewMode <> 2 then
         SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
-      52: if PFinanceInteractionView(Self)^.ViewMode <> 3 then
+      52: if FinanceViewMode <> 3 then
         SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
-      53: if PFinanceInteractionView(Self)^.ViewMode <> 4 then
+      53: if FinanceViewMode <> 4 then
         SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
-      54: if PFinanceInteractionView(Self)^.ViewMode <> 5 then
+      54: if FinanceViewMode <> 5 then
         SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
