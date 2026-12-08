@@ -1248,7 +1248,6 @@ var
   Motion: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Facing: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
   HalfSpriteWidth: Integer absolute MAP.ActorSpriteHalfWidth;
-  HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Deferred := False;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1876,7 +1875,7 @@ SOUND.PlaySoundEffect
           HalfSpriteWidth :=
             ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(
               MAP.Slots)^[ActorIndex].SpriteIndex].Width div 2;
-          HalfSpriteHeight :=
+          MAP.SpriteHalfHeight :=
             ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(
               MAP.Slots)^[ActorIndex].SpriteIndex].Height div 2;
           PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetX :=
@@ -1893,7 +1892,7 @@ SOUND.PlaySoundEffect
               ^[ActorIndex].Position.Y)) - 1) * 9 +
             DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
     PActorEventSlots(MAP.Slots)
-              ^[ActorIndex].Position.Y)] - HalfSpriteHeight;
+              ^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SpriteIndex :=
     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 131 +
             Facing.SpriteOffsets[DATEN.MapFacing,
@@ -1906,7 +1905,7 @@ SOUND.PlaySoundEffect
           PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetY :=
     Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
             PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-    Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - HalfSpriteHeight;
+    Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
         end
         else
           if Deferred then

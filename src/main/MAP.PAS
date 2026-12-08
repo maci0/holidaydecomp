@@ -786,6 +786,7 @@ var
   ActorCoordinateFrameTablePtr: Pointer;
   ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
+  SpriteHalfHeight: Integer absolute SpriteHalfHeightStorage;
   ActorSpriteMetricsTablePtr: Pointer;
   SpawnedKind2Count: Word;
   SpawnedKind3Count: Word;

@@ -2456,7 +2456,6 @@ procedure UpdateKind17To22SpriteOffsets(ActorIndex: Word);
 var
   Terrain: Integer;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
     ActorFrameTable^[PActorStates(Slots)^[ActorIndex].KindSpecificState,
@@ -2464,7 +2463,7 @@ begin
     155 + (Integer(Slots^[ActorIndex].Kind) - 17) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Width div 2;
-  HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+  MAP.SpriteHalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX := Integer(
     ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
@@ -2475,7 +2474,7 @@ begin
     ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
       PActorStates(Slots)^[ActorIndex].KindSpecificState],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY) -
-      HalfHeight;
+      MAP.SpriteHalfHeight;
   Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
     PSignedActorSlots(Slots)^[ActorIndex].TileY);
   if (Terrain = 96) or (Terrain = 97) or (Terrain = 99) or (Terrain = 100) then
@@ -2945,7 +2944,6 @@ end;
 procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
 var
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   case Slots^[ActorIndex].Kind of
     34: Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
@@ -2960,14 +2958,14 @@ begin
   end;
   ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Width div 2;
-  HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+  MAP.SpriteHalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX := PAnimationFrames(CompactActorFrameTablePtr)^[
     Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   Slots^[ActorIndex].PixelOffsetY := PAnimationFrames(CompactActorFrameTablePtr)^[
     Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
-    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight;
+    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight;
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
@@ -3092,7 +3090,6 @@ end;
 procedure UpdateKind46PairedSpritesAndOffsets(ActorIndex: Word);
 var
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Slots^[ActorIndex].SpriteIndex :=
     Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
@@ -3102,7 +3099,7 @@ begin
       LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Width div 2;
-  HalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+  MAP.SpriteHalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX :=
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
@@ -3117,7 +3114,7 @@ begin
       Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
       5 +
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight
+        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - MAP.SpriteHalfHeight
   else
     Slots^[ActorIndex].PixelOffsetY :=
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
@@ -3126,7 +3123,7 @@ begin
       Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
       5 +
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight;
+        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - MAP.SpriteHalfHeight;
   Slots^[ActorIndex + 100].SpriteIndex :=
     Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
     Slots^[ActorIndex].KindSpecificSelector,
@@ -3138,7 +3135,7 @@ begin
   Slots^[ActorIndex + 100].PixelOffsetY :=
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
       Maps.MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
-    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight + 5;
+    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight + 5;
 end;
 
 {$F-}
