@@ -331,20 +331,20 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseUp",)}, {})
-        self.assertIn("CloseButton.HandleMouseUp(X, Y, PMainCloseControlView(Self)^.CloseImage)", body)
-        self.assertIn("TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;", body)
+        self.assertIn("MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild))", body)
+        self.assertIn("CloseBild.Refresh;", body)
 
     def test_close_button_press_uses_its_inline_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseDown",)}, {})
-        self.assertIn("CloseButton.HandleMouseDown(X, Y, PMainCloseControlView(Self)^.CloseImage)", body)
-        self.assertIn("TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;", body)
+        self.assertIn("MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild))", body)
+        self.assertIn("CloseBild.Refresh;", body)
 
     def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("KleinbildMouseUp",)}, {})
-        self.assertIn("MinimizeButton.HandleMouseUp(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage)", body)
-        self.assertIn("TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;", body)
+        self.assertIn("MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild))", body)
+        self.assertIn("Kleinbild.Refresh;", body)
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]

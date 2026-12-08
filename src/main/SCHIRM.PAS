@@ -1585,28 +1585,28 @@ end;
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PMainCloseControlView(Self)^.CloseButton.HandleMouseDown(X, Y, PMainCloseControlView(Self)^.CloseImage) then
-    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;
+  if MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild)) then
+    CloseBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00043286 }
 procedure THauptschirm.CloseBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PMainCloseControlView(Self)^.CloseButton.HandleMouseUp(X, Y, PMainCloseControlView(Self)^.CloseImage) then
-    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;
+  if MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild)) then
+    CloseBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PMainMinimizeControlView(Self)^.MinimizeButton.HandleMouseDown(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage) then
-    TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;
+  if MainMinimizeButton.HandleMouseDown(X, Y, Pointer(Kleinbild)) then
+    Kleinbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PMainMinimizeControlView(Self)^.MinimizeButton.HandleMouseUp(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage) then
-    TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;
+  if MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild)) then
+    Kleinbild.Refresh;
 end;
 end.

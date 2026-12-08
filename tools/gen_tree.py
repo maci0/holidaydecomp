@@ -2561,9 +2561,9 @@ end;""",
     ("THauptschirm", "eckimageMouseDown"): r"""  if ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, PMainWindowStateView(
     Self)^.CompassToggleStorage) <> 0 then
     TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;""",
-    ("THauptschirm", "CloseBildMouseUp"): "  if PMainCloseControlView(Self)^.CloseButton.HandleMouseUp(X, Y, PMainCloseControlView(Self)^.CloseImage) then\n    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;",
-    ("THauptschirm", "CloseBildMouseDown"): "  if PMainCloseControlView(Self)^.CloseButton.HandleMouseDown(X, Y, PMainCloseControlView(Self)^.CloseImage) then\n    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;",
-    ("THauptschirm", "KleinbildMouseUp"): "  if PMainMinimizeControlView(Self)^.MinimizeButton.HandleMouseUp(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage) then\n    TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;",
+    ("THauptschirm", "CloseBildMouseUp"): "  if MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
+    ("THauptschirm", "CloseBildMouseDown"): "  if MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild)) then\n    CloseBild.Refresh;",
+    ("THauptschirm", "KleinbildMouseUp"): "  if MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild)) then\n    Kleinbild.Refresh;",
     ("THauptschirm", "UeberschriftbildMouseUp"): r"""  if PMainWindowStateView(Self)^.TitleDoubleClick = 0 then
     TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;""",
     ("TEndeform", "FormHide"): r"""  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;
@@ -4410,7 +4410,7 @@ end;""",
       end;
     end;
   bild.Refresh;""",
-    ("THauptschirm", "KleinbildMouseDown"): "  if PMainMinimizeControlView(Self)^.MinimizeButton.HandleMouseDown(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage) then\n    TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;",
+    ("THauptschirm", "KleinbildMouseDown"): "  if MainMinimizeButton.HandleMouseDown(X, Y, Pointer(Kleinbild)) then\n    Kleinbild.Refresh;",
     ("TOptionenform", "FormHide"): "",
     ("THauptschirm", "InfoboxGlobalbuttonClick"): '  GlobalInfoButtonHook(Pointer(Self)^);',
     ("THauptschirm", "InfoboxOKButtonClick"): '  HideMainInfoBox(Pointer(Self)^);',
