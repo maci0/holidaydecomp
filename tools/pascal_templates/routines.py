@@ -10583,11 +10583,10 @@ end;""",
             "procedure TFileListUpButton.Activate;",
             r"""procedure TFileListUpButton.Activate;
 begin
- with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
+ with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
   if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then begin
    Dec(FirstVisibleRow);
-   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
-     ^.Image));
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
   end;
  end;
 end;""",
@@ -10597,11 +10596,10 @@ end;""",
             "procedure TFileListDownButton.Activate;",
             r"""procedure TFileListDownButton.Activate;
 begin
- with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
+ with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
   if UIBASE.PBitmapList(@List[0])^.CanScrollForward then begin
    Inc(FirstVisibleRow);
-   PMenuControlDispatchView(@List[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
-     ^.Image));
+   PMenuControlDispatchView(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
   end;
  end;
 end;""",
