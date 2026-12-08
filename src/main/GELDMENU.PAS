@@ -8,6 +8,9 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
+const
+  FinanceFirstLabelIndex = 28;
+  FinanceLastLabelIndex = 52;
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
@@ -23,7 +26,7 @@ type
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
-  TFinanceWindowLabels = array[28..52] of String;
+  TFinanceWindowLabels = array[FinanceFirstLabelIndex..FinanceLastLabelIndex] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceCloseLabelView = packed record
     CloseLabel: String;
@@ -1281,7 +1284,7 @@ begin
   Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-  for ItemIndex := 28 to 52 do
+  for ItemIndex := FinanceFirstLabelIndex to FinanceLastLabelIndex do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
     PFinanceWindowStateView(@Finance)^.WindowLabels^[ItemIndex] := LineText;

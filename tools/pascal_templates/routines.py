@@ -19594,7 +19594,7 @@ begin
   Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-  for ItemIndex := 28 to 52 do
+  for ItemIndex := FinanceFirstLabelIndex to FinanceLastLabelIndex do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
     PFinanceWindowStateView(@Finance)^.WindowLabels^[ItemIndex] := LineText;

@@ -1483,7 +1483,10 @@ type
     MusicWasEnabled, MovieExitMode, FilmPlaying, MusicActive: Byte;
   end;
   PEndingWindowView = ^TEndingWindowView;""",
-    14: r"""type
+    14: r"""const
+  FinanceFirstLabelIndex = 28;
+  FinanceLastLabelIndex = 52;
+type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
@@ -1498,7 +1501,7 @@ type
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
-  TFinanceWindowLabels = array[28..52] of String;
+  TFinanceWindowLabels = array[FinanceFirstLabelIndex..FinanceLastLabelIndex] of String;
   PFinanceWindowLabels = ^TFinanceWindowLabels;
   TFinanceCloseLabelView = packed record
     CloseLabel: String;
