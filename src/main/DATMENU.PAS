@@ -1247,7 +1247,8 @@ begin
           begin
             Dec(SelectedRowIndex);
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(
+              Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
           end;
       40:
         with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
@@ -1256,7 +1257,8 @@ begin
             Inc(SelectedRowIndex);
             if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
               Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
-            PMenuControlDispatchView(@List[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
+            PMenuControlDispatchView(@List[0])^.Draw(
+              Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
           end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then
