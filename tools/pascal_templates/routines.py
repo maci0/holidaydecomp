@@ -10334,7 +10334,7 @@ end;""",
 type
   PMapListSelectionView = ^TListSelectionView;
 begin
-  if HasValidListSelection(PMapListSelectionView(@PMapLoaderControlState(LoadGameFormPtr)^.MapList)^) then
+  if HasValidListSelection(PMapListSelectionView(@TLadenForm(LoadGameFormPtr).Selector)^) then
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;""",
             "shape only: 15 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -10434,10 +10434,10 @@ begin
     ScanMapFiles;
     Store.Loaded := True;
   end;
-  with Loader.MapList do
+  with TLadenForm(@Loader).Selector do
   begin
     for RowIndex := 1 to Store.Count do
-      FileNames^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
+      PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
     ItemCount := Store.Count;
     FirstVisibleIndex := 1;
   end;
@@ -10454,7 +10454,8 @@ type
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
-  DataVal.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
+  DataVal.SelectedMapFileName := PMapFileNameRows(TLadenForm(@State).Selector.Items)^
+    [TLadenForm(@State).Selector.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
