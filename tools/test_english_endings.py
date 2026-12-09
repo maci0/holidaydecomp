@@ -168,7 +168,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_text_loader_nested_helper_and_prefix(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "LoadEndingText", 0x294, 2233, 874, "\nbegin\n Assign")
+            "LoadEndingText", 0x294, 2233, 874, "\nbegin\n  Assign(TextFile,")
         self.assertEqual(ai[0].op_str, "0x400, 0")
         capture, sdk, excluded = self.bindings(), self.sdk(), set()
         code, native = self.image.seg_bytes(owner - 1), self.native.seg_bytes(14)
@@ -230,7 +230,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_activation_strings_tables_and_virtual_slot(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n R.Image1.Show;")
+            "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n  WindowView.Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
         bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.ContextHintFormSlot.FormPointer"],

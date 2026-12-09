@@ -246,191 +246,271 @@ end;
 { ADDRESS: MAIN 0x000d0288 }
 procedure LoadEndingText(var Window:TEndingWindowView);
 type
- TEndingTextPath=string[144];PEndingTextPath=^TEndingTextPath;
-var TextFile:Text;TextLine:string;
- Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
+  TEndingTextPath = string[144];
+  PEndingTextPath = ^TEndingTextPath;
+var
+  TextFile: Text;
+  TextLine: string;
+  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 {$F-}
 { ADDRESS: MAIN 0x000d023a }
 { ADDRESS: ENGLISH 0x000e023a }
 procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);
-type PText=^Text;
-var LineIndex:Word;
+type
+  PText = ^Text;
+var
+  LineIndex: Word;
 {$I-}
-begin for LineIndex:=1 to LineCount do ReadLn(PText(Stream)^);end;
+begin
+  for LineIndex := 1 to LineCount do
+    ReadLn(PText(Stream)^);
+end;
 {$F+}
 {$I-}
 begin
- Assign(TextFile,
+  Assign(TextFile,
 {$IFDEF ENGLISH}
-PEndingTextPath(@MAP.UpgradeDirectoryPath)^
+    PEndingTextPath(@MAP.UpgradeDirectoryPath)^
 {$ELSE}
-PEndingTextPath(@MAP.TextFilesDirectory)^
+    PEndingTextPath(@MAP.TextFilesDirectory)^
 {$ENDIF}
-+'Schluss.txt');Reset(TextFile);
- ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[2].Text:=TextLine;
- if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
- begin ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;ReadLn(TextFile);end
- else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;end;
- if DATEN.ScenarioStateFlags[1]<>0 then
- begin ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;SkipEndingTextLines(@TextFile,
-{$IFDEF ENGLISH}
-28
-{$ELSE}
-16
-{$ENDIF}
-);end
- else
- begin
-  ReadLn(TextFile);
-  if DATEN.EndingFinanceColorState[1]=0 then SkipEndingTextLines(@TextFile,
-{$IFDEF ENGLISH}
-14
-{$ELSE}
-8
-{$ENDIF}
-);
-
-{$IFDEF ENGLISH}
-
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   0:begin
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,13);
-   end;
-   7:begin
+    + 'Schluss.txt');
+  Reset(TextFile);
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[1].Text := TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[2].Text := TextLine;
+  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
+  begin
+    ReadLn(TextFile, TextLine);
+    Window.SummaryLabels[3].Text := TextLine;
     ReadLn(TextFile);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,12);
-   end;
-   1:begin
-    SkipEndingTextLines(@TextFile,2);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,11);
-   end;
-   2:begin
-    SkipEndingTextLines(@TextFile,3);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,10);
-   end;
-   3:begin
-    SkipEndingTextLines(@TextFile,4);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,9);
-   end;
-   4:begin
-    SkipEndingTextLines(@TextFile,5);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,8);
-   end;
-   5:begin
-    SkipEndingTextLines(@TextFile,6);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,7);
-   end;
-   6:begin
-    SkipEndingTextLines(@TextFile,7);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,6);
-   end;
-   8:begin
-    SkipEndingTextLines(@TextFile,8);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,5);
-   end;
-   9:begin
-    SkipEndingTextLines(@TextFile,9);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,4);
-   end;
-   10:begin
-    SkipEndingTextLines(@TextFile,10);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,3);
-   end;
-   11:begin
-    SkipEndingTextLines(@TextFile,11);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,2);
-   end;
-   12:begin
-    SkipEndingTextLines(@TextFile,12);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,1);
-   end;
-   13:begin
-    SkipEndingTextLines(@TextFile,13);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-   end;
-  end;
-
-{$ELSE}
-
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   0:begin
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,7);
-   end;
-   7:begin
+  end
+  else
+  begin
     ReadLn(TextFile);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,6);
-   end;
-   1:begin
-    SkipEndingTextLines(@TextFile,2);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,5);
-   end;
-   2:begin
-    SkipEndingTextLines(@TextFile,3);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,4);
-   end;
-   3:begin
-    SkipEndingTextLines(@TextFile,4);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,3);
-   end;
-   4:begin
-    SkipEndingTextLines(@TextFile,5);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,2);
-   end;
-   5:begin
-    SkipEndingTextLines(@TextFile,6);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-    SkipEndingTextLines(@TextFile,1);
-   end;
-   6:begin
-    SkipEndingTextLines(@TextFile,7);
-    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
-   end;
+    ReadLn(TextFile, TextLine);
+    Window.SummaryLabels[3].Text := TextLine;
   end;
-
-{$ENDIF}
-
-  if DATEN.EndingFinanceColorState[1]<>0 then SkipEndingTextLines(@TextFile,
+  if DATEN.ScenarioStateFlags[1] <> 0 then
+  begin
+    ReadLn(TextFile, TextLine);
+    Window.SummaryLabels[4].Text := TextLine;
+    SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
-14
+      28
 {$ELSE}
-8
+      16
 {$ENDIF}
-);
- end;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[5]
-   .Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
- ReadLn(TextFile,TextLine);Window.SummaryLabels[5].Text:=Window.SummaryLabels[5].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
-  GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
- ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=Window.SummaryLabels[6].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(Score.RatingScore);
- ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=Window.SummaryLabels[7].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[8].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryButtons[1].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryButtons[2].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryButtons[3].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryButtons[4].Text:=TextLine;
- Close(TextFile);
+      );
+  end
+  else
+  begin
+    ReadLn(TextFile);
+    if DATEN.EndingFinanceColorState[1] = 0 then
+      SkipEndingTextLines(@TextFile,
+{$IFDEF ENGLISH}
+        14
+{$ELSE}
+        8
+{$ENDIF}
+        );
+
+{$IFDEF ENGLISH}
+
+    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+      0:
+        begin
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 13);
+        end;
+      7:
+        begin
+          ReadLn(TextFile);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 12);
+        end;
+      1:
+        begin
+          SkipEndingTextLines(@TextFile, 2);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 11);
+        end;
+      2:
+        begin
+          SkipEndingTextLines(@TextFile, 3);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 10);
+        end;
+      3:
+        begin
+          SkipEndingTextLines(@TextFile, 4);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 9);
+        end;
+      4:
+        begin
+          SkipEndingTextLines(@TextFile, 5);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 8);
+        end;
+      5:
+        begin
+          SkipEndingTextLines(@TextFile, 6);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 7);
+        end;
+      6:
+        begin
+          SkipEndingTextLines(@TextFile, 7);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 6);
+        end;
+      8:
+        begin
+          SkipEndingTextLines(@TextFile, 8);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 5);
+        end;
+      9:
+        begin
+          SkipEndingTextLines(@TextFile, 9);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 4);
+        end;
+      10:
+        begin
+          SkipEndingTextLines(@TextFile, 10);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 3);
+        end;
+      11:
+        begin
+          SkipEndingTextLines(@TextFile, 11);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 2);
+        end;
+      12:
+        begin
+          SkipEndingTextLines(@TextFile, 12);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 1);
+        end;
+      13:
+        begin
+          SkipEndingTextLines(@TextFile, 13);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+        end;
+    end;
+
+{$ELSE}
+
+    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+      0:
+        begin
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 7);
+        end;
+      7:
+        begin
+          ReadLn(TextFile);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 6);
+        end;
+      1:
+        begin
+          SkipEndingTextLines(@TextFile, 2);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 5);
+        end;
+      2:
+        begin
+          SkipEndingTextLines(@TextFile, 3);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 4);
+        end;
+      3:
+        begin
+          SkipEndingTextLines(@TextFile, 4);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 3);
+        end;
+      4:
+        begin
+          SkipEndingTextLines(@TextFile, 5);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 2);
+        end;
+      5:
+        begin
+          SkipEndingTextLines(@TextFile, 6);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@TextFile, 1);
+        end;
+      6:
+        begin
+          SkipEndingTextLines(@TextFile, 7);
+          ReadLn(TextFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+        end;
+    end;
+
+{$ENDIF}
+
+    if DATEN.EndingFinanceColorState[1] <> 0 then
+      SkipEndingTextLines(@TextFile,
+{$IFDEF ENGLISH}
+        14
+{$ELSE}
+        8
+{$ENDIF}
+        );
+  end;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[5].Text := TextLine + ' ' + GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[5].Text := Window.SummaryLabels[5].Text + ' ' + TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[6].Text := TextLine + ' ' + IntToStr(GELDMENU.SumRecentFinanceHistory(1,
+    GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[6].Text := Window.SummaryLabels[6].Text + ' ' + TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[7].Text := TextLine + ' ' + IntToStr(Score.RatingScore);
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[7].Text := Window.SummaryLabels[7].Text + ' ' + TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryLabels[8].Text := TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryButtons[1].Text := TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryButtons[2].Text := TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryButtons[3].Text := TextLine;
+  ReadLn(TextFile, TextLine);
+  Window.SummaryButtons[4].Text := TextLine;
+  Close(TextFile);
 end;
 {$I+}
 
@@ -443,45 +523,61 @@ const
   PressedSummaryButtonBitmapSlot = 3;
 
 begin
- Window.MusicActive:=0;
- Window.Bitmaps[SummaryBitmapSlot]:=TBitmap.Create;
- Window.Bitmaps[MovieFrameBitmapSlot]:=TBitmap.Create;
- Window.Bitmaps[SummaryButtonBitmapSlot]:=TBitmap.Create;
- Window.Bitmaps[PressedSummaryButtonBitmapSlot]:=TBitmap.Create;
- Window.Bitmaps[MovieFrameBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlrahm.bmp');
- Window.Bitmaps[SummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlkn.bmp');
- Window.Bitmaps[PressedSummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlknpr.bmp');
- PNativeEndingResumeButton(@Window.SummaryButtons[1])^.Initialize(
-  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,15,294,90,22);
- PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
-  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,119,294,90,22);
- PNativeEndingReplayButton(@Window.SummaryButtons[3])^.Initialize(
-  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,223,294,90,22);
- PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
-  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,327,294,90,22);
- PNativeEndingCloseButton(@Window.SummaryButtons[5])^.Initialize(
-  @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[1])^.Initialize('',1,1,16,0,416,16);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[2])^.Initialize('',1,9,16,32,400,32);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[3])^.Initialize('',1,9,16,74,400,32);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[4])^.Initialize('',1,9,16,116,400,32);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[5])^.Initialize('',1,9,16,158,400,32);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[6])^.Initialize('',1,9,16,200,400,32);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[7])^.Initialize('',1,9,16,242,400,16);
- DATEN.PNativeTextLabel(@Window.SummaryLabels[8])^.Initialize('',1,9,16,268,400,16);
- TControl(@Window).Height:=330;TControl(@Window).Width:=442;
- with Window.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
- with Window.Image1 do
- begin
-  Height:=330;Width:=442;Left:=0;Top:=0;
-  Canvas.Draw(0,0,Window.Bitmaps[MovieFrameBitmapSlot]);
- end;
- with Window.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
- TControl(@Window).Top:=(SmallInt(MAP.DisplayHeight)-TControl(@Window).Height) div 2;
- TControl(@Window).Left:=(SmallInt(MAP.DisplayWidth)-TControl(@Window).Width) div 2;
- TControl(@Window).Enabled:=True;
- LoadEndingText(Window);
- Window.Timer1.Enabled:=True;
+  Window.MusicActive := 0;
+  Window.Bitmaps[SummaryBitmapSlot] := TBitmap.Create;
+  Window.Bitmaps[MovieFrameBitmapSlot] := TBitmap.Create;
+  Window.Bitmaps[SummaryButtonBitmapSlot] := TBitmap.Create;
+  Window.Bitmaps[PressedSummaryButtonBitmapSlot] := TBitmap.Create;
+  Window.Bitmaps[MovieFrameBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schlrahm.bmp');
+  Window.Bitmaps[SummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schlkn.bmp');
+  Window.Bitmaps[PressedSummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schlknpr.bmp');
+  PNativeEndingResumeButton(@Window.SummaryButtons[1])^.Initialize(
+    @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 15, 294, 90, 22);
+  PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
+    @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 119, 294, 90, 22);
+  PNativeEndingReplayButton(@Window.SummaryButtons[3])^.Initialize(
+    @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 223, 294, 90, 22);
+  PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
+    @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 327, 294, 90, 22);
+  PNativeEndingCloseButton(@Window.SummaryButtons[5])^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[1])^.Initialize('', 1, 1, 16, 0, 416, 16);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[2])^.Initialize('', 1, 9, 16, 32, 400, 32);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[3])^.Initialize('', 1, 9, 16, 74, 400, 32);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[4])^.Initialize('', 1, 9, 16, 116, 400, 32);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[5])^.Initialize('', 1, 9, 16, 158, 400, 32);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[6])^.Initialize('', 1, 9, 16, 200, 400, 32);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[7])^.Initialize('', 1, 9, 16, 242, 400, 16);
+  DATEN.PNativeTextLabel(@Window.SummaryLabels[8])^.Initialize('', 1, 9, 16, 268, 400, 16);
+  TControl(@Window).Height := 330;
+  TControl(@Window).Width := 442;
+  with Window.Bild do
+  begin
+    Height := 320;
+    Width := 432;
+    Left := 0;
+    Top := 0;
+  end;
+  with Window.Image1 do
+  begin
+    Height := 330;
+    Width := 442;
+    Left := 0;
+    Top := 0;
+    Canvas.Draw(0, 0, Window.Bitmaps[MovieFrameBitmapSlot]);
+  end;
+  with Window.Panel1 do
+  begin
+    Height := 320;
+    Width := 432;
+    Left := 5;
+    Top := 5;
+  end;
+  TControl(@Window).Top := (SmallInt(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
+  TControl(@Window).Left := (SmallInt(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
+  TControl(@Window).Enabled := True;
+  LoadEndingText(Window);
+  Window.Timer1.Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
@@ -496,14 +592,14 @@ end;
 { ADDRESS: MAIN 0x000d0e68 }
 procedure PlayQuitMovie;
 begin
- TControl(@WindowView).Height:=330;
- TControl(@WindowView).Width:=442;
- WindowView.Image1.Show;
- WindowView.FilmPlaying:=0;
- WindowView.MovieExitMode:=1;
- Application.ProcessMessages;
- TForm(MAP.DummyFormPtr).SetFocus;
- TControl(MAP.DummyFormPtr).Enabled:=True;
+  TControl(@WindowView).Height := 330;
+  TControl(@WindowView).Width := 442;
+  WindowView.Image1.Show;
+  WindowView.FilmPlaying := 0;
+  WindowView.MovieExitMode := 1;
+  Application.ProcessMessages;
+  TForm(MAP.DummyFormPtr).SetFocus;
+  TControl(MAP.DummyFormPtr).Enabled := True;
 
 {$IFDEF ENGLISH}
 WAVEFX.DeactivateWaveMixer
@@ -511,13 +607,13 @@ WAVEFX.DeactivateWaveMixer
 SOUND.DeactivateWaveMixer
 {$ENDIF}
 ;
- WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
- WindowView.Filmplayer.Open;
- WindowView.Filmplayer.Play;
- WindowView.FilmPlaying:=1;
- Application.ProcessMessages;
- WindowView.Panel1.Show;
- WindowView.Panel1.BringToFront;
+  WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
+  WindowView.Filmplayer.Open;
+  WindowView.Filmplayer.Play;
+  WindowView.FilmPlaying := 1;
+  Application.ProcessMessages;
+  WindowView.Panel1.Show;
+  WindowView.Panel1.BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000d0f52 }
@@ -536,10 +632,11 @@ end;
 { ADDRESS: MAIN 0x000d1016 }
 procedure ShowGameOutcomeMovie;
 begin
- WindowView.Image1.Show;
- WindowView.FilmPlaying:=0;WindowView.MovieExitMode:=0;
- SCHIRM.PauseMainAnimationTimer;
- WindowView.MusicWasEnabled:=DATEN.MusicOptionsView.Enabled;
+  WindowView.Image1.Show;
+  WindowView.FilmPlaying := 0;
+  WindowView.MovieExitMode := 0;
+  SCHIRM.PauseMainAnimationTimer;
+  WindowView.MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StopMusicPlayback
@@ -547,54 +644,54 @@ MIDIPLAY.StopMusicPlayback
 BAUMENU.StopMusicPlayback
 {$ENDIF}
 ;
- HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
- MONITOR.CloseNewsMonitor;
- DATEN.SaveAndDisableOtherWindows(14);
- InitializeEndingWindow(WindowView);
- TSchlussform(@WindowView).Show;
- Application.ProcessMessages;
- TForm(MAP.DummyFormPtr).SetFocus;
- TControl(MAP.DummyFormPtr).Enabled:=True;
- if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
- begin
-  WindowView.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'gewonn.mid';
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   0:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABrente.avi';
-   1:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABgeld.avi';
-   3:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABking.avi';
-   2:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABleute.avi';
-   6:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABoeko.avi';
-   5:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABsurfer.avi';
-   4:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
-  end;
-{$IFDEF ENGLISH}
-  { Keep unreferenced English short-string pool entries. The last encodes
-    the twelve native tail bytes. }
-  if False then
+  HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
+  MONITOR.CloseNewsMonitor;
+  DATEN.SaveAndDisableOtherWindows(14);
+  InitializeEndingWindow(WindowView);
+  TSchlussform(@WindowView).Show;
+  Application.ProcessMessages;
+  TForm(MAP.DummyFormPtr).SetFocus;
+  TControl(MAP.DummyFormPtr).Enabled := True;
+  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
   begin
-    WindowView.Filmplayer.FileName := 'ABluxus.avi';
-    WindowView.Filmplayer.FileName := 'ABoeko.avi';
-    WindowView.Filmplayer.FileName := 'ABrente.avi';
-    WindowView.Filmplayer.FileName := 'ABgeld.avi';
-    WindowView.Filmplayer.FileName := 'ABleute.avi';
-    WindowView.Filmplayer.FileName := 'ABking.avi';
-    WindowView.Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
-  end;
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   8:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
-   9:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABCamper.avi';
-   10:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABBBonly.avi';
-   11:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPRWund.avi';
-   12:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABHurry.avi';
-   13:WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABChalle.avi';
-  end;
+    WindowView.MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'gewonn.mid';
+    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+      0: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABrente.avi';
+      1: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABgeld.avi';
+      3: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABking.avi';
+      2: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABleute.avi';
+      6: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABoeko.avi';
+      5: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABsurfer.avi';
+      4: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABluxus.avi';
+    end;
+{$IFDEF ENGLISH}
+    { Keep unreferenced English short-string pool entries. The last encodes
+      the twelve native tail bytes. }
+    if False then
+    begin
+      WindowView.Filmplayer.FileName := 'ABluxus.avi';
+      WindowView.Filmplayer.FileName := 'ABoeko.avi';
+      WindowView.Filmplayer.FileName := 'ABrente.avi';
+      WindowView.Filmplayer.FileName := 'ABgeld.avi';
+      WindowView.Filmplayer.FileName := 'ABleute.avi';
+      WindowView.Filmplayer.FileName := 'ABking.avi';
+      WindowView.Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
+    end;
+    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+      8: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABFries.avi';
+      9: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABCamper.avi';
+      10: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABBBonly.avi';
+      11: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPRWund.avi';
+      12: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABHurry.avi';
+      13: WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABChalle.avi';
+    end;
 {$ENDIF}
- end
- else
- begin
-  WindowView.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'pleite.mid';
-  WindowView.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPleite.avi';
- end;
+  end
+  else
+  begin
+    WindowView.MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'pleite.mid';
+    WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPleite.avi';
+  end;
 
 {$IFDEF ENGLISH}
 WAVEFX.DeactivateWaveMixer
@@ -602,46 +699,50 @@ WAVEFX.DeactivateWaveMixer
 SOUND.DeactivateWaveMixer
 {$ENDIF}
 ;
- WindowView.MusikPlayer.Open;WindowView.MusikPlayer.Play;
- WindowView.MusicActive:=1;
- WindowView.Filmplayer.Open;WindowView.Filmplayer.Play;
- WindowView.FilmPlaying:=1;
- Application.ProcessMessages;
- WindowView.Panel1.Show;WindowView.Panel1.BringToFront;
+  WindowView.MusikPlayer.Open;
+  WindowView.MusikPlayer.Play;
+  WindowView.MusicActive := 1;
+  WindowView.Filmplayer.Open;
+  WindowView.Filmplayer.Play;
+  WindowView.FilmPlaying := 1;
+  Application.ProcessMessages;
+  WindowView.Panel1.Show;
+  WindowView.Panel1.BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000d1340 }
 procedure ShowEndingSummary;
 const
   SummaryBitmapSlot = 0;
-var Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
+var
+  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
- WindowView.Image1.Hide;
- TControl(@WindowView).Height:=320;
- TControl(@WindowView).Width:=432;
- TControl(@WindowView).Top:=(Integer(MAP.DisplayHeight)-TControl(@WindowView).Height) div 2;
- TControl(@WindowView).Left:=(Integer(MAP.DisplayWidth)-TControl(@WindowView).Width) div 2;
- WindowView.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
- WindowView.Bild.Canvas.Draw(0,0,WindowView.Bitmaps[SummaryBitmapSlot]);
- if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
-  WindowView.SummaryButtons[1].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryButtons[2].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryButtons[3].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryButtons[4].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryButtons[5].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[1].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[2].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[3].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[4].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[5].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[6].Dispatch.Enable(WindowView.Bild);
- WindowView.SummaryLabels[7].Dispatch.Enable(WindowView.Bild);
- if Score.HasRecordedHighScore<>0 then
-  WindowView.SummaryLabels[8].Dispatch.Enable(WindowView.Bild);
- WindowView.Bild.Show;
- WindowView.Bild.Enabled:=True;
- TControl(@WindowView).Enabled:=True;
- TForm(@WindowView).SetFocus;
+  WindowView.Image1.Hide;
+  TControl(@WindowView).Height := 320;
+  TControl(@WindowView).Width := 432;
+  TControl(@WindowView).Top := (Integer(MAP.DisplayHeight) - TControl(@WindowView).Height) div 2;
+  TControl(@WindowView).Left := (Integer(MAP.DisplayWidth) - TControl(@WindowView).Width) div 2;
+  WindowView.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
+  WindowView.Bild.Canvas.Draw(0, 0, WindowView.Bitmaps[SummaryBitmapSlot]);
+  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
+    WindowView.SummaryButtons[1].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryButtons[2].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryButtons[3].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryButtons[4].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryButtons[5].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[1].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[2].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[3].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[4].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[5].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[6].Dispatch.Enable(WindowView.Bild);
+  WindowView.SummaryLabels[7].Dispatch.Enable(WindowView.Bild);
+  if Score.HasRecordedHighScore <> 0 then
+    WindowView.SummaryLabels[8].Dispatch.Enable(WindowView.Bild);
+  WindowView.Bild.Show;
+  WindowView.Bild.Enabled := True;
+  TControl(@WindowView).Enabled := True;
+  TForm(@WindowView).SetFocus;
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
@@ -690,23 +791,25 @@ procedure FinishEndingMovie;
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
- if WindowView.FilmPlaying<>0 then
- begin
-  WindowView.FilmPlaying:=0;
-  case WindowView.MovieExitMode of
-   0:begin
-    WindowView.Filmplayer.Stop;
-    WindowView.Filmplayer.Eject;
-    WindowView.Filmplayer.Close;
-    WindowView.Panel1.Hide;
-    ShowEndingSummary(WindowView);
-   end;
-   1:begin
-    WindowView.Filmplayer.Stop;
-    WindowView.Filmplayer.Eject;
-    WindowView.Filmplayer.Close;
-    WindowView.Panel1.Hide;
-    CloseEndingWindow(PEndingWindowView(EndingWindow)^);
+  if WindowView.FilmPlaying <> 0 then
+  begin
+    WindowView.FilmPlaying := 0;
+    case WindowView.MovieExitMode of
+      0:
+        begin
+          WindowView.Filmplayer.Stop;
+          WindowView.Filmplayer.Eject;
+          WindowView.Filmplayer.Close;
+          WindowView.Panel1.Hide;
+          ShowEndingSummary(WindowView);
+        end;
+      1:
+        begin
+          WindowView.Filmplayer.Stop;
+          WindowView.Filmplayer.Eject;
+          WindowView.Filmplayer.Close;
+          WindowView.Panel1.Hide;
+          CloseEndingWindow(PEndingWindowView(EndingWindow)^);
 
 {$IFDEF ENGLISH}
 GAMELOAD.ReleaseGameSession
@@ -714,9 +817,9 @@ GAMELOAD.ReleaseGameSession
 GFX.ReleaseGameSession
 {$ENDIF}
 ;
-    Halt(0);
-   end;
-  end;
+          Halt(0);
+        end;
+    end;
 
 {$IFDEF ENGLISH}
 WAVEFX.ActivateWaveMixer
@@ -724,7 +827,7 @@ WAVEFX.ActivateWaveMixer
 SOUND.ActivateWaveMixer
 {$ENDIF}
 ;
- end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000d187f }

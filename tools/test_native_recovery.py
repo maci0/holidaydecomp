@@ -461,8 +461,6 @@ def _linked_symbols():
             prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else '\nbegin\n'
             if name == 'DispatchAccountingTick':
                 prefix = '\nbegin\n  if GetCalendarDay('
-            if name == 'SkipEndingTextLines':
-                prefix = '\nbegin for '
             if name == 'TrySelectActorBuildCategory':
                 prefix = '\n  begin\n'
             begin = source.index(prefix, implementation + declaration.start()) + 1
