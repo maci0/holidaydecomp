@@ -29,8 +29,8 @@ English address comments carry verdicts.
 
 ## Build the German EXE from a fresh checkout
 
-These commands are tested on Linux x86-64. Install Git, GNU Make, Docker and
-uv 0.13.10 first. Docker must be running and accessible to your user.
+Tested on Linux x86-64. Requires Git, GNU Make, uv 0.13.10 and a running Docker
+daemon accessible to your user.
 
 ```sh
 git clone https://github.com/maci0/holidaydecomp.git
@@ -65,8 +65,8 @@ Python, Rebrew and supporting package versions are pinned in
 [.python-version](.python-version), [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock).
 Do not update those pins to troubleshoot a different output hash.
 
-Building does not require the original EXEs. Running the game still requires
-its external media and data files; they are not included here. Under 32-bit Wine 8.0 both editions start a game, and the German build was
+Running the game requires its external media and data files, which are not
+included. Under 32-bit Wine 8.0 both editions start a game, and the German build was
 checked through building, time passing, saving, loading, a scenario start,
 one game year of play, a game win with its highscore entry, a scenario loss
 with its ending film, and captured wave audio. Wine 11 (new WoW64)
@@ -122,14 +122,12 @@ make check
 make docs-check
 ```
 
-Native comparison checks use optional local references and skip when those
-references are absent. Source-only building does not run reference extraction.
+Native comparison checks use optional local references and skip without them.
 
 `tools/gen_tree.py` owns Pascal code generation. Editing that generator and
 regenerating source is a research workflow that still uses the optional reference
 at `original/holiday.exe`; see [source editing](docs/source-layout.md#generator-and-snapshots).
-The ordinary `make build` command compiles the committed source and needs no
-reference. Keep initializer edits in `src/data`, not the ignored staging includes.
+`make build` compiles the committed source without a reference. Keep initializer edits in `src/data`, not the ignored staging includes.
 
 ## Release
 

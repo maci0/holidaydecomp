@@ -229,8 +229,8 @@ class EnglishBindingTest(unittest.TestCase):
         self.assertEqual(len(instructions), 132)
         self.assertEqual(sum(i.size for i in instructions), 366)
         self.assertEqual(instructions[0].op_str, "0x200, 0")
-        # CaptureBindings is compiled from direct canonical expressions. These
-        # expected slots do not come from the procedure being checked.
+        # CaptureBindings compiles direct canonical expressions, so expected
+        # slots are independent of the procedure being checked.
         slots = {33: (1, 0x66E2, language), 142: (2, 0x7CFA, screen),
                  159: (1, 0x524E, directory), 213: (2, 0x6834, menu + 16),
                  231: (1, 0x6828, menu + 4), 290: (2, 0x7CFA, screen),
@@ -307,8 +307,8 @@ class EnglishBindingTest(unittest.TestCase):
                  0x7B7E: current, 0x7B80: current + 2, 0x7BA2: unresolved, 0x7BA4: unresolved + 2,
                  0x7BA6: hints, 0x7BA8: hints + 2}
         native_image = NeImage(REFERENCES[1])
-        # Independent startup writer identifies the Upgrade directory, rather
-        # than attributing it from the loader operand being compared.
+        # The independent startup writer identifies the Upgrade directory, not
+        # the loader operand under comparison.
         startup = list(decompile.engine().disasm(native_image.seg_bytes(0)[0x1AB2:0x1ABF], 0x1AB2))
         self.assertEqual([(i.mnemonic, i.operands[-1].imm) for i in startup if i.mnemonic == "mov"],
                          [("mov", 0x1693), ("mov", 0x5404)])
@@ -342,8 +342,8 @@ class EnglishBindingTest(unittest.TestCase):
                 self.assertEqual(sum(i.size for i in rebuilt), size)
                 self.assertEqual(actual[-2:], native[-2:])
                 excluded = set()
-                # These canonical slots were captured by a separate procedure,
-                # rather than inferred from the operands under comparison.
+                # Canonical slots captured by a separate procedure, not inferred
+                # from the compared operands.
                 for before, after in zip(instructions, rebuilt):
                     self.assertEqual((before.address, before.size), (after.address, after.size))
                     for operand in before.operands:

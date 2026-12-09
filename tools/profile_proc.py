@@ -100,11 +100,9 @@ def profile(image, segment: int, offset: int) -> dict:
             if target.startswith("["):
                 indirect[ins.op_str.split("]")[0] + "]"] += 1
             elif target.startswith("0x"):
-                # Group by *offset* so the counts stay meaningful (a far call's op_str
-                # is `selector, offset`, and grouping by the pair splits one routine
-                # across as many buckets as it has call sites — round 231). The
-                # distinct selectors are collected separately, because the same offset
-                # in two units is two different routines.
+                # Group by offset: the `selector, offset` pair splits one routine per call
+                # site (round 231). Selectors are kept separately since one offset in two
+                # units is two routines.
                 calls[target] += 1
                 if ins.mnemonic == "lcall":
                     selectors[ins.op_str.split(", ")[0]] += 1
@@ -124,12 +122,9 @@ def profile(image, segment: int, offset: int) -> dict:
                 if 0 < displacement <= PARAMETER_LIMIT:
                     parameters[displacement] += 1
                 elif displacement > PARAMETER_LIMIT:
-                    # A linear scan runs past a procedure's own `ret` into the blob
-                    # that follows it, and for eight procedures in this image the
-                    # bytes there decoded into fake `[bp+N]` accesses at offsets up
-                    # to 0x7C (round 376). A real argument cannot sit that far above
-                    # `bp` — the widest procedure in this program takes eight — so
-                    # they are counted apart instead of silently believed.
+                    # Past-`ret` bytes decode as fake `[bp+N]` up to 0x7C in eight procedures
+                    # (round 376); no real argument sits that far above `bp` (the widest
+                    # procedure takes eight), so count these apart.
                     implausible[displacement] += 1
                 elif displacement < 0:
                     locals_[-displacement] += 1
@@ -137,18 +132,13 @@ def profile(image, segment: int, offset: int) -> dict:
                 fields[displacement] += 1
             elif (operand.mem.base not in (capstone.x86.X86_REG_BP, 0)
                   and displacement >= INDEXED_FLOOR):
-                # An **indexed** data access — `mov ax, [di + 0x6F8C]` — is not a
-                # bare `[0x...]` and its displacement is far past the record fields
-                # the `fields` arm keeps, so before round 511 it fell through and was
-                # counted nowhere. Three bodies in `WORLDOBJ` are exactly this shape
-                # (an index times 4 into one of three arrays) and profiled as having
-                # no global at all. Counted here as (base register, displacement).
+                # Indexed data access (`mov ax, [di + 0x6F8C]`): not a bare `[0x...]` and past
+                # the `fields` arm's range, counted as (base register, displacement); before
+                # round 511 three `WORLDOBJ` bodies (index times 4 into three arrays) showed no global.
                 indexed[(base_name, displacement)] += 1
-        # One to four hex digits: the data segment starts at DGROUP 0, so its low
-        # part holds real globals whose addresses are shorter than four digits.
-        # Requiring exactly four hid **140 procedures, 612 sites and 61 addresses**
-        # below 0x1000 (round 416) — `[0x7C]` alone is read 290 times, making it one
-        # of the most-referenced globals in the image.
+        # One to four hex digits: data starts at DGROUP 0, so low globals are shorter. Exactly four hid
+        # **140 procedures, 612 sites and 61 addresses** below 0x1000 (round 416;
+        # `[0x7C]` alone is read 290 times).
         for match in re.findall(r"\[(0x[0-9a-f]{1,4})\]", ins.op_str):
             globals_[int(match, 16)] += 1
     tables = {}
@@ -170,10 +160,8 @@ def profile(image, segment: int, offset: int) -> dict:
         "locals_bytes": max(locals_, default=0),
         "implausible_parameters": implausible.most_common(4),
         "implausible_sites": sum(implausible.values()),
-        # The lists are capped so a profile stays readable, and the totals are
-        # reported beside them because the cap is otherwise invisible: `2:0x254D`
-        # makes **nine** calls and `0:0x1EA0` writes **57** globals, and a reader of
-        # `calls`/`globals` alone would see eight of each (round 420).
+        # Lists are capped at eight; totals expose the cap (round 420: `2:0x254D` makes
+        # **nine** calls, `0:0x1EA0` writes **57** globals, and `calls`/`globals` show eight).
         "globals": globals_.most_common(8),
         "distinct_globals": len(globals_),
         "global_sites": sum(globals_.values()),
@@ -200,16 +188,13 @@ def profile(image, segment: int, offset: int) -> dict:
         "distinct_fields": len(fields),
         "field_sites": sum(fields.values()),
         "helpers": helpers,
-        # Far calls whose target offset is the `0xFFFF` placeholder are resolved by
-        # the loader from the relocation table, not from the file. They are counted
-        # separately so a reader does not mistake the placeholder for a callee
-        # (round 363: 59 such sites in 42 procedures).
+        # `0xFFFF` far-call targets are loader-resolved relocations, counted apart so the
+        # placeholder is not read as a callee (round 363: 59 sites in 42 procedures).
         "placeholders": placeholders.most_common(4),
         "distinct_placeholders": len(placeholders),
         "placeholder_sites": sum(placeholders.values()),
-        # A backward jump is the one unambiguous mark of a loop in this compiler's
-        # output. Rounds 353-356 used it to correct three procedures the documents
-        # called loops; it is here so no later round has to add it again.
+        # A backward jump is the only unambiguous loop mark in this compiler's output
+        # (rounds 353-356 corrected three procedures with it).
         "loops": loops,
         "tables": tables,
         "returns": [f"{i.mnemonic} {i.op_str}" for i in body if i.mnemonic in
@@ -228,8 +213,7 @@ def show(result: dict) -> int:
           f"uses {result['parameter_uses']}")
     print(f"  locals       {result['locals']} slots, deepest {result['locals_bytes']:#x}")
     print(f"  returns      {result['returns'][:6]}")
-    # The lists are capped at eight (round 420), so the totals travel with them:
-    # `1:0x1BF7` reads 74 globals and a reader of the list alone would see eight.
+    # Lists are capped at eight (round 420); print totals (`1:0x1BF7` reads 74 globals).
     print(f"  calls        {result['calls']}  "
           f"({result['distinct_callees']} distinct, {result['call_sites']} sites)")
     print(f"  call units   {result['call_units']}")
@@ -240,11 +224,9 @@ def show(result: dict) -> int:
     print(f"  globals      {[(hex(a), n) for a, n in result['globals']]}  "
           f"({result['distinct_globals']} distinct, {result['global_sites']} sites, "
           f"direct operands only)")
-    # An indexed read, `add ax, word ptr [di + 0x3C2E]`, names a table base and an
-    # index, not one address, so it is not a global and never reaches `tables`
-    # (which holds jump tables). seg17's survey of `4f4f` called the body clean
-    # because this line was not printed: the body reads 0x3C2E and 0x3C30 through
-    # `di` twenty-eight times between them.
+    # Indexed reads (`add ax, word ptr [di + 0x3C2E]`) are a table base plus index: neither
+    # a global nor a `tables` (jump table) entry. Unprinted, seg17's survey called `4f4f` clean though it reads
+    # 0x3C2E/0x3C30 through `di` 28 times.
     print(f"  indexed      {[(base, hex(disp), n) for (base, disp), n in result['indexed']]}  "
           f"({result['distinct_indexed']} distinct, {result['indexed_sites']} sites, "
           f"table reads through a register)")
@@ -290,9 +272,7 @@ def main() -> int:
             for r in rows if r["documented"] == "yes"
         }
         classes = decompile.form_classes_by_segment(image)
-        # Unread means on the worklist and not documented, the set the
-        # tests check: a procedure a reviewed extent fold folded into its
-        # neighbour is not an unread body, it is not on the worklist.
+        # Unread = on the worklist and undocumented; a reviewed fold's tail is off the worklist.
         unread = sorted(
             (
                 (function.size, index, function.offset)

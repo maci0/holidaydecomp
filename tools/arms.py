@@ -84,9 +84,8 @@ def main() -> int:
     function = {f.offset: f for f in decompile.discover(image.segments[segment],
                                                         classes.get(segment, []))}[offset]
     body = decompile.procedure_body(image.segments[segment], function)
-    # Detect the result slot when none is given: the local that the body stores constants into most
-    # often is the decision table's result. Round 696 found every other queue body reporting zero leaves
-    # because a slot hard-coded for `22:0x424f` was carried into bodies that use a different one.
+    # Default result slot: the local receiving the most constant stores. A slot hard-coded for
+    # `22:0x424f` gave other bodies zero leaves (round 696).
     if args.store is None:
         counts: Counter[str] = Counter()
         for instruction in body:
@@ -101,17 +100,13 @@ def main() -> int:
         args.store = re.escape(slot)
         print(f"result slot: {slot}")
     store = re.compile(rf"mov\s+byte ptr {args.store},\s*(\S+)$")
-    # The comparison and its branch are two instructions, so the constant is carried across them
-    # rather than searched for in the branch's own operand.
+    # Carry the compared constant from the `cmp` to its branch.
     comment = re.compile(r"cmp\s+al,\s*(0x[0-9a-f]+|\d+)$")
-    # A guard can compare a memory operand rather than `al`: `cmp byte ptr es:[di + 4], 0xff` is a
-    # record field, and `cmp ax, dx` a register. Round 626 read a body whose guards are all of that
-    # kind, and round 627 names them instead of dropping them (see `operand_guard`).
+    # Guards may compare a memory operand (`cmp byte ptr es:[di + 4], 0xff`) or register
+    # (`cmp ax, dx`) instead of `al`; these are named, not dropped (rounds 626-627, `operand_guard`).
     out: list[tuple[str, list[str]]] = []
-    # The `al` source map is a PER-PATH fact, so it travels with the pending stack: a load that
-    # happens inside one branch must not rename a comparison that another branch reaches. Round 674
-    # measured `22:0x424f`, where offset 99 is reached only by the `jne` at 74 and its `al` is still
-    # `B2` even though the other branch loaded `B1` at 76 in between.
+    # The `al` source map is per path and travels with the pending stack (round 674, `22:0x424f`:
+    # offset 99 is reached only from the `jne` at 74, so its `al` is `B2` despite `B1` loaded at 76).
     pending: list[tuple[int, str, list[str], dict[str, str]]] = []
     path: list[str] = []
     previous_constant: str | None = None
@@ -121,11 +116,9 @@ def main() -> int:
     for instruction in body:
         address = instruction.address
         matched = False
-        # Take every pending entry whose target is HERE, not just one sitting on top. An `if/else`
-        # compiles as `je L ; <then> ; jmp M`, and the `jne`s of the following test are pushed after
-        # the `je` — so the entry for L is buried and a top-only check never reached it. Round 677:
-        # that left later leaves carrying an earlier group's guard and missing the routine's own
-        # opening one. The last pushed matching entry wins, which keeps the nesting order.
+        # Take every pending entry targeting HERE, not only the top: in an `if/else`, `je L ; <then> ; jmp M`, the
+        # following test's `jne`s bury L's entry (round 677). The last pushed match wins, keeping
+        # nesting order.
         while True:
             index = None
             for position in range(len(pending) - 1, -1, -1):
@@ -140,17 +133,12 @@ def main() -> int:
             loaded_from.update(saved_loads)
             matched = True
         if dead and not matched:
-            # The previous instruction was an unconditional jump, so this one is reachable only through
-            # a pending target. Nothing matched, so the path accumulated before the jump describes a
-            # branch that never gets here: drop it. Round 676: an `if/else` written `je L ; <then> ;
-            # jmp M` otherwise left the fall-through's negated guard on the arm at L, printing
-            # `P4 <> 1 ; P4 = 1` for one leaf.
+            # After an unconditional jump with no pending target here, the accumulated path does not
+            # reach this point: drop it (round 676: an `if/else` printed `P4 <> 1 ; P4 = 1`).
             path = []
         if instruction.mnemonic == "jmp" and instruction.op_str.startswith("0x"):
-            # An unconditional jump is an edge too: its target inherits the current path unchanged,
-            # and needs the `al` map and the guard path as they stand. Round 678: without this the
-            # target of a `jmp` had no snapshot, so it kept whatever the linear walk last saw and
-            # printed a guard from the wrong branch (`P4 = 1 ; P4 = 0` for `22:0x424f`).
+            # A `jmp` target inherits the current path and `al` map (round 678: without a snapshot
+            # `22:0x424f` printed `P4 = 1 ; P4 = 0`).
             pending.append((int(instruction.op_str, 16), None, list(path), dict(loaded_from)))
         dead = instruction.mnemonic == "jmp"
         text = f"{instruction.mnemonic} {instruction.op_str}"
@@ -162,10 +150,8 @@ def main() -> int:
                 depth = -int(raw, 0) if sign == "-" else int(raw, 0)
                 loaded_from["al"] = f"B{-depth}" if depth < 0 else f"P{depth}"
             else:
-                # Any other load of `al` — `mov al, byte ptr es:[di]` reads a map, for instance —
-                # invalidates the name. Round 674: leaving the old name in place labelled a
-                # comparison with a variable it did not read, which printed an impossible path
-                # (`if B1 = 3 then ... if B1 = 0`) for `22:0x424f`.
+                # Any other `al` load (e.g. `mov al, byte ptr es:[di]`) invalidates the name
+                # (round 674 printed `if B1 = 3 then ... if B1 = 0` for `22:0x424f`).
                 loaded_from.pop("al", None)
         if (m := comment.match(text)):
             previous_constant = m.group(1)
@@ -188,8 +174,7 @@ def main() -> int:
                     f"${right[2:]}" if right.lower().startswith("0x") else right)
                 equal, unequal = f"{left} = {shown}", f"{left} <> {shown}"
             else:
-                # Resolve `al` to the variable it was loaded from HERE, not at print time: every
-                # comparison reloads `al`, so the name is only correct while its load is the latest.
+                # Resolve `al` now, not at print time: each comparison reloads it.
                 name = loaded_from.get("al", "al")
                 shown = char_code(previous_constant) if args.chars else (
                     f"${previous_constant[2:]}" if previous_constant.lower().startswith("0x")
@@ -206,10 +191,9 @@ def main() -> int:
     print(f"{segment}:{offset:#06x}  {function.size} bytes  {len(body)} instructions  "
           f"{len(out)} leaves into `{args.store}`")
     if args.pascal:
-        # Leaves reachable with no guard at all are the default assignments the tree then refines,
-        # so they come first as plain stores (that is how the body opens, `Result := $ff`).
+        # Unguarded leaves are defaults, emitted first as plain stores (`Result := $ff`).
         def literal(value: str) -> str:
-            # Pascal spells hexadecimal with `$`, not `0x`, and the disassembler prints the latter.
+            # Pascal hex is `$`, the disassembler prints `0x`.
             if args.chars:
                 return char_code(value)
             return f"${value[2:]}" if value.lower().startswith("0x") else value
@@ -218,8 +202,7 @@ def main() -> int:
         for value, _ in default:
             print(f"  {args.result} := {literal(value)};")
         out = [(value, guards) for value, guards in out if guards]
-        # A NESTED tree, because that is the shape the compiler emitted: the guards are a chain of
-        # tests, not one flat conjunction, and the branch structure decides the bytes.
+        # Nested, not a flat conjunction: the branch structure decides the bytes.
         def emit(entries, depth: int):
             if not entries:
                 return
@@ -229,16 +212,14 @@ def main() -> int:
             guard = entries[0][1][0]
             same = [(value, guards[1:]) for value, guards in entries if guards and guards[0] == guard]
             other = [(value, guards) for value, guards in entries if not guards or guards[0] != guard]
-            # When the two sides are exact complements (`x = 0` and `x <> 0`), the else branch needs
-            # no test of its own — emitting one would add a comparison the original does not have.
+            # Exact complements (`x = 0`, `x <> 0`): the else needs no test of its own.
             complements = {guard.replace(" = ", " <> ") if " = " in guard
                            else guard.replace(" <> ", " = ")}
             collapse = bool(other) and all(guards and guards[0] in complements
                                            for _value, guards in other)
             rest = [(value, guards[1:] if guards and guards[0] in complements else guards)
                     for value, guards in other] if collapse else other
-            # `end` takes a semicolon unless an `else` follows it — the compiler rejects the file
-            # otherwise, which is how this was found.
+            # `end` takes a semicolon unless an `else` follows; DCC rejects it otherwise.
             terminator = "end" if other else "end;"
             print(f"{'  ' * depth}if {guard} then")
             print(f"{'  ' * depth}begin")
@@ -270,29 +251,20 @@ def main() -> int:
             """
             if not entries:
                 return
-            # Entries whose whole path has been consumed are this level's plain stores. Handling them
-            # here rather than inside the arms keeps the walk finite: without it a mixed list recursed
-            # on the same entries forever, and an entry with an empty path then indexed `guards[0]`.
+            # Fully consumed paths are this level's plain stores; handling them here keeps the walk
+            # finite and avoids indexing `guards[0]` of an empty path.
             for value, guards in [(v, g) for v, g in entries if not g]:
                 print(f"{'  ' * depth}{args.result} := {value};")
             entries = [(v, g) for v, g in entries if g]
             if not entries:
                 return
-            # A `SEL <> v` immediately followed by `SEL = w` is the SAME case's next arm, not a nested
-            # level: D1 emits `jne <next arm>`, so the fall-through keeps comparing the register it
-            # already holds. Round 690 measured the difference as a reload of `al` and 27 bytes; dropping
-            # the negated guard here makes the two tests one case, which is what the target does.
-            # Collapse a `SEL <> v` immediately followed by `SEL = w`: D1 emits `jne <next arm>` and the
-            # fall-through keeps the register, so both tests are arms of ONE case (round 690). Round 692
-            # added a guard against doing this when an arm takes `SEL = v` as well — and round 693 showed
-            # the guard was unnecessary: the target collapses there too, and what looked like a wrong
-            # label was the arm ORDER, because the arms were sorted numerically ($10, 3, 4) instead of in
-            # the order the body presents them.
-            # Drop a RUN of leading `SEL <> u` guards when the same selector is tested for equality
-            # further along the path. D1 emits a case's arms as `cmp al, v ; jne <next arm>` and the
-            # fall-through keeps the register, so `B1 <> 0 ; B1 <> 1 ; B1 = 4` is the FOURTH arm of one
-            # case, not a nested one. Round 695: handling only a single negation nested the later arms,
-            # which costs a `mov al` reload each and the 15 bytes the diff showed.
+            # Drop a run of leading `SEL <> u` guards when the path later tests `SEL = w`: D1 emits
+            # case arms as `cmp al, v ; jne <next arm>` keeping the register, so `B1 <> 0 ; B1 <> 1 ;
+            # B1 = 4` is the fourth arm of one case, not nested. A single `SEL <> v` then `SEL = w`
+            # (round 690: an `al` reload, 27 bytes) is the one-step case; a run nested the later
+            # arms, a `mov al` reload and 15 bytes in all (round 695). Round 692 guarded arms also
+            # taking `SEL = v`; round 693 removed the guard: the real fault was numeric arm order
+            # ($10, 3, 4), not the collapse.
             merged = []
             for value, guards in entries:
                 trimmed = guards
@@ -305,8 +277,7 @@ def main() -> int:
                 merged.append((value, trimmed))
             entries = merged
             selector, _operator, _value = split(entries[0][1][0])
-            # keep the guards intact here; the arm below strips exactly one, and stripping in both
-            # places removed a whole level of the tree.
+            # Keep guards intact here; the arm below strips exactly one.
             inside = [(value, guards) for value, guards in entries
                       if guards and split(guards[0])[0] == selector]
             other = [(value, guards) for value, guards in entries
@@ -321,20 +292,17 @@ def main() -> int:
                     # a negated guard is the else side, not an arm
                     other.append((value, guards))
                     continue
-                # `inside` already stripped the selector's guard, so this is the NEXT level's first
-                # guard and must be kept. Stripping it again dropped a whole level of the tree, which
-                # is why `22:0x424f`'s emitted case skipped from `P6` straight to `B2` (round 689).
+                # `inside` already stripped the selector's guard; this is the next level's first
+                # (round 689: stripping it skipped `22:0x424f` from `P6` to `B2`).
                 arms.setdefault(constant, []).append((value, guards[1:]))
             if not arms:
-                # No entry takes this selector as an `=`, so the guard in hand is a `<>` — the else
-                # side. Consume it and continue; recursing with the list unchanged was an infinite
-                # loop, which is how this branch was found.
+                # No `=` for this selector: the `<>` guard is the else side. Consume it, or the
+                # recursion never ends.
                 emit_case([(v, g[1:] if g and split(g[0])[0] == selector else g)
                            for v, g in entries], depth)
                 return
             print(f"{'  ' * depth}case {selector} of")
-            # Arms in the order the body presents them, NOT numerically: D1 compares them in source
-            # order, and `$10` before `3` is what the target does for this body.
+            # Arms in body order, not numeric: D1 compares in source order (`$10` before `3`).
             for constant in arms:
                 label = literal(constant) if not constant.lower().startswith("0x") else f"${constant[2:]}"
                 print(f"{'  ' * depth}  {label}:")
@@ -359,8 +327,7 @@ def main() -> int:
         print(f"{{ {len(out)} leaves, {len(counts)} distinct values }}")
         return 0
     for value, guards in out:
-        # `--chars` applies to the leaf values as well: a `Char` result stores a character code, so
-        # the table has to spell it `#N` the same way it spells the guards.
+        # `--chars` also spells `Char` leaf values as `#N`, like the guards.
         shown_value = char_code(value) if args.chars else value
         print(f"  {shown_value:>6}  <-  " + " ; ".join(guards))
     counts = Counter(value for value, _ in out)

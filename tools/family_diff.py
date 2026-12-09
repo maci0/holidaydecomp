@@ -161,25 +161,21 @@ def family_coverage(image, ledger: Path = LEDGER) -> dict:
         exact = {row["target"] for row in rows if row["verdict"] == "byte-exact"}
     classes = decompile.form_classes_by_segment(image)
     targets = decompile.call_targets(image)
-    # `calls` counts call *instructions* and `callees` their resolved targets separately. An
-    # unresolved far call resolves to nothing, and a classification that reads only the
-    # resolved list calls such a body call-free: round 625 found that on `22:0x0002`, whose
-    # `call 2` is a relocation.
+    # `calls` counts call instructions, `callees` resolved targets; an unresolved far call
+    # resolves to nothing (round 625, `22:0x0002`, whose `call 2` is a relocation).
     callees: dict[tuple[int, int], tuple[int, list]] = {}
     for segment in image.program_segments():
         for function in decompile.discover(segment, classes.get(segment.index, [])):
-            # both kinds: a near `call` has no resolved far target either, so counting only
-            # `lcall` classed `12:0x0224` and `5:0x3D25` as call-free while `profile_proc`
-            # counted a call site in each. That is round 625's trap in its third form.
+            # both kinds: counting only `lcall` classed `12:0x0224` and `5:0x3D25` call-free,
+            # though a near `call` has no far target and `profile_proc` counts a site in each.
             found_calls = [targets.get((segment.index, instruction.address))
                            for instruction in decompile.procedure_body(segment, function)
                            if instruction.mnemonic in ("call", "lcall")]
             callees[(segment.index, function.offset)] = (len(found_calls), found_calls)
 
-    # Does any landed body contain a call at all? Measured 2026-10-14: none does, which is
-    # what makes the "unit_local" bucket below a hope rather than a worklist. A far call's
-    # segment half is image-specific, so a probe cannot reproduce it, and a whole-unit probe
-    # changes the body's own position and with it every displacement.
+    # No landed body contains a call (2026-10-14), so "unit_local" is a hope, not a worklist:
+    # a probe cannot reproduce a far call's image-specific segment, and a whole-unit probe
+    # moves every displacement.
     ledger_with_calls = 0
     for key in exact:
         segment_text, offset_text = key.split(":")
@@ -209,9 +205,7 @@ def family_coverage(image, ledger: Path = LEDGER) -> dict:
         size = sum(m[2] for m in members)
         untouched += 1
         untouched_bytes += size
-        # the shape is identical across members, so the first member's call sites stand for
-        # the family; what a call *resolves to* can differ, and the test over all members
-        # would cost a second full disassembly for no gain here
+        # identical shape: the first member's call sites stand for the family
         first_segment, first_offset, _first_size = members[0]
         count, resolved = callees.get((first_segment, first_offset), (0, []))
         if not count:

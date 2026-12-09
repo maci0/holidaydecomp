@@ -58,10 +58,9 @@ def census(original: Path = ORIGINAL) -> dict:
     rows: dict[int, dict] = {}
     unresolved = 0
     seen: set[tuple[int, int]] = set()
-    # The callee segment the NE fixups name outright, where they cover the call.
-    # The prologue rule is wrong on 5 of the 257 sites `tools/call_truth.py` can
-    # check — every one a call into a frame-less `System` routine, which is how
-    # segment 33 was reported as uncalled until 2026-10-14.
+    # The callee segment the NE fixups name, where they cover the call. The prologue rule
+    # misses 5 of 257 checkable sites (`tools/call_truth.py`), all frame-less `System`
+    # calls (segment 33 read as uncalled until 2026-10-14).
     targets = decompile.call_targets(image)
     for segment in image.program_segments():
         entry = rows.setdefault(
@@ -72,10 +71,8 @@ def census(original: Path = ORIGINAL) -> dict:
             for ins in decompile.procedure_body(segment, function):
                 if ins.mnemonic not in ("lcall", "ljmp") or len(ins.operands) < 2:
                     continue
-                # Discovered ranges overlap (a callee sits inside a caller's
-                # range), so a site counts once, by its address — the same rule
-                # `decompile.far_calls` uses. Without it the totals are a few
-                # sites too high and depend on how many callers enclose a callee.
+                # Ranges overlap, so a site counts once by address (as in
+                # `decompile.far_calls`).
                 if (segment.index, ins.address) in seen:
                     continue
                 seen.add((segment.index, ins.address))

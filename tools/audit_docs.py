@@ -103,8 +103,7 @@ def idiom_claims() -> list[tuple[str, int]]:
             cells = [stride.group(2).strip(), stride.group(3).strip()]
             counts = [int(cell) for cell in cells if cell.isdigit()]
             if counts:
-                # the LAST numeric cell: the table now carries the register-form count first
-                # and the all-forms count second, and the historical expectations are the latter
+                # the LAST numeric cell: the all-forms count, after the register-form count
                 claims.append((f"stride {stride.group(1)}", counts[-1]))
             continue
         row = IDIOM_ROW.match(line)
@@ -118,11 +117,9 @@ def idiom_claims() -> list[tuple[str, int]]:
     return claims
 
 
-# Sentences that make a claim about whether a procedure loops, and name it.  The
-# two directions are separate patterns: `written out`, `straight-line` and
-# `no backward jump` say a procedure does **not** loop, and counting them as loop
-# claims made the audit demand a backward jump from every written-out row — a bug
-# round 467 found on `3:0x1B5E`, whose eleven written-out calls have no jump.
+# Sentences claiming whether a named procedure loops. Negative claims (`written out`,
+# `straight-line`, `no backward jump`) are a separate pattern, never loop claims
+# (round 467, `3:0x1B5E`).
 LOOP_AFFIRMING = re.compile(r"\b(is a loop|a row loop|loops? over|loop whose"
                             r"|distribution loop|iterates)\b", re.IGNORECASE)
 LOOP_DENYING = re.compile(r"\b(no loop|no backward jump|straight-line|not a loop"
@@ -173,17 +170,14 @@ def current_figures() -> list[tuple[str, int, float]]:
 
 
 SIZE = re.compile(r"`(\d{1,2}):0x([0-9a-f]{1,4})`\s*[,(]\s*(\d[\d\s]*)\s*bytes", re.I)
-#: the same claim with a descriptor between the address and the number, as in
-#: ``**`14:0x210A`, the money screen's formatter** (1291 bytes, 441 instructions)``.
-#: Round 638 found the one claim this form hid: it had said 1291 bytes and 441 instructions
-#: since the sentence was written, while the worklist and the decoder both say 1293 and 442.
-#: The window stops at a full stop or a newline and rejects another address in between, so
-#: a sentence naming two procedures cannot lend one size to the other.
+#: the same claim with a descriptor between address and number, as in
+#: ``**`14:0x210A`, the money screen's formatter** (1291 bytes, 441 instructions)``
+#: (round 638: said 1291 and 441 since written; actually 1293 and 442). The window stops at a full stop or newline
+#: and rejects another address in between, so one procedure cannot lend its size to another.
 SIZE_NAMED = re.compile(
     r"`(\d{1,2}):0x([0-9a-f]{1,4})`[^.\n]{0,90}?\((\d[\d\s]*)\s*bytes", re.I)
-#: the same claim without parentheses: ``* **`22:0x239A`** — 41 bytes, 14 instructions``.
-#: Round 44 found the two claims this form hid, and both numbers in them were wrong: the span was
-#: measured to the next function instead of to the routine's own `ret`, which swallowed a table.
+#: the same claim without parentheses: ``* **`22:0x239A`** — 41 bytes, 14 instructions``
+#: (round 44: both claims in this form were wrong, measured to the next function, not the `ret`).
 SIZE_DASH = re.compile(
     r"`(\d{1,2}):0x([0-9a-f]{1,4})`\**[ \t]*(?:\u2014|-{1,2})[ \t]*(\d[\d\s]*)\s*bytes",
     re.I)
@@ -194,7 +188,6 @@ CLAUSE_END = re.compile(r"[.\n]")
 #: "the same N instructions" counts a compared pair, not a body: `docs/library-reach.md` uses it
 #: for the original library routine against the rebuilt one, where the two differ at one operand
 SAME_COUNT = re.compile(r"\bthe same\b", re.I)
-#: a sentence that sizes several procedures at once, so the number is not one of them
 #: a sentence that sizes several procedures at once, so the number is not one of them
 COMBINED = re.compile(r"\btogether\b|\bcombined\b|\bfamily\b|\bmembers?\b", re.I)
 #: another address just before this one: the size belongs to both, not to this one
@@ -234,8 +227,7 @@ def size_claims() -> list[tuple[str, int, str, int, int]]:
                 if address not in size or COMBINED.search(line):
                     continue
                 # `22:0x025B, 22:0x0ACE, 350 bytes together` and `A and B, 98 bytes each`
-                # size more than one procedure, so the number cannot be checked against
-                # the single address the pattern matched
+                # size several procedures, not the matched address
                 before = line[: match.start()]
                 if len(ANOTHER_ADDRESS.findall(before)) > 1:
                     continue
@@ -468,12 +460,9 @@ def ledger_claims() -> list[tuple[str, int, int, int]]:
             if line.startswith("#"):
                 heading = line
                 continue
-            # A claim under a round-labelled heading is a dated record of what the ledger
-            # held then, and so is a table row whose provenance cell is a round number
-            # (`| 69 byte-exact reconstructions ... | 584 | ... |`). Rewriting either would
-            # destroy the history this project keeps on purpose. A row that does *not*
-            # cite a round is a current statement and is checked: `docs/session-state.md`'s
-            # measured table is one, and it had drifted.
+            # Claims under a round-labelled heading, or in a row whose provenance cell is a round
+            # (`| 69 byte-exact reconstructions ... | 584 | ... |`), are dated history and exempt.
+            # Rows citing no round are current and checked (`docs/session-state.md` had drifted).
             if "round" in heading.lower():
                 continue
             if line.strip().startswith("|"):
@@ -497,9 +486,8 @@ def ledger_claims() -> list[tuple[str, int, int, int]]:
     return found
 
 
-#: `docs/obstacles.md` states the pair as table cells with their own wording, so it needs
-#: its own two patterns: without them that row, the one synced by hand every round, was the
-#: only site the sweep did not read.
+#: `docs/obstacles.md` states the pair as table cells with their own wording, so needs its own
+#: two patterns.
 DESCRIBED = (
     re.compile(r"(\d[\d,]*)[^\d]{0,16}are described in a sentence"),
     re.compile(r"described in a sentence\*\* \| \*\*(\d[\d,]*)\*\*"),
@@ -551,10 +539,8 @@ def described_claims() -> list[tuple[str, int, int, int, int]]:
     found = []
     for path in sorted((ROOT / "docs").glob("*.md")):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            # no round-heading exemption here, unlike the ledger sweep: the coverage figures
-            # are the live summary wherever they appear, and the section that carries the
-            # largest one is titled "Two kinds of progress... (round 583)", so skipping
-            # round-labelled headings hid exactly the row this check exists to catch
+            # No round-heading exemption: coverage figures are live wherever they appear
+            # (the largest sits under "Two kinds of progress... (round 583)").
             described_match = _first(DESCRIBED, line)
             tabulated_match = _first(TABULATED, line)
             if not described_match and not tabulated_match:
@@ -570,10 +556,9 @@ def described_claims() -> list[tuple[str, int, int, int, int]]:
     return found
 
 
-#: Every **current** statement of the headline score, and nothing else. A generic sweep of
-#: the form `N of 672992` was tried first and flagged four figures that are not the score:
-#: the ledger's byte row, a segment-map quantity, and two dated scores from rounds 347 and
-#: 463. Explicit patterns per site are what the project already uses for this kind of claim.
+#: Every **current** statement of the headline score, one explicit pattern per site. A generic
+#: `N of 672992` sweep also flagged the ledger's byte row, a segment-map quantity and the dated
+#: scores of rounds 347 and 463.
 SCORE_SITES = (
     ("docs/obstacles.md", re.compile(r"Score: \*\*(\d[\d ]*) of (\d[\d ]*) bytes = [\d.]+ %\*\*")),
     ("docs/obstacles.md", re.compile(r"Score \*\*(\d[\d ]*) of (\d[\d ]*) = [\d.]+ %\*\*")),
@@ -700,16 +685,12 @@ def unattributed_gaps(image) -> int:
 
 
 
-#: How many claims each sweep must find. A checker whose pattern stops matching passes vacuously,
-#: which reads as a clean audit while nothing is checked: the coverage sweep did exactly that in
-#: round 661 after a generated document lost a section. The floors are today's counts and ratchet
-#: up with the documents, never down.
+#: Minimum claims each sweep must find, so a pattern that stops matching cannot pass vacuously
+#: (round 661). Floors are today's counts and only ratchet up.
 FLOORS = {
     "sentences": 14,
     "procedure sizes in prose": 343,
-    # round 127: the unread table shrinks as rounds read, so gen_units now also emits the
-    # twelve largest *described* procedures. That is a stable table of real size claims,
-    # so the count rose from 525 to 537 and the floor ratchets with it.
+    # round 127: gen_units also emits the twelve largest described procedures (525 to 537).
     # round 715 folded two tails into their heads
     # (src/main/function_merges.toml): the worklist-driven sweep lost
     # `23:0x2dd3`'s size cell, so the measured count is 540 and the floor
@@ -742,11 +723,9 @@ def main() -> int:
     #: cannot fail (round 663 measured seven of twelve in that state)
     bad = 0
     wrong_sentences = 0
-    # The count stays discovery's: a segment's procedures are its prologue
-    # entries, and a folded tail is still one (the 1306-not-1304 rule). The
-    # bytes follow the reviewed inventory, because discovery's prologue table
-    # still holds a corrected row's pre-span size and would call segment 14's
-    # 14807 wrong (the no-pre-span-size rule gen_units and gen_records follow).
+    # Count from discovery (prologue entries; a folded tail still counts, the 1306-not-1304
+    # rule). Bytes from the reviewed inventory: discovery keeps pre-span sizes and would call
+    # segment 14's 14807 wrong (the no-pre-span-size rule of gen_units and gen_records).
     by_segment: dict[int, int] = {}
     for row in json.loads(
             (ROOT / "src" / "main" / "function_structure.json").read_text(encoding="utf-8")):

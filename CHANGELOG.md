@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Condense Markdown and comments; add `tools/token_check.py` to catch dropped addresses, numbers, spans and links.
 - Run the Python suite in parallel under pytest-xdist and add `make coverage` (slipcover).
 
 ## 0.21.0

@@ -23,7 +23,7 @@ target's current measurements remain in [status](../STATUS.md).
 copy. Both duplicate paths remain preserved. The separate English executable
 `original/holiday_en.exe` has SHA-256
 `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
-The shared conditional source now reproduces both reference executables exactly.
+The shared conditional source reproduces both reference executables exactly.
 
 ## Exact shared language builds
 
@@ -106,7 +106,7 @@ It confirms deletion, forms the selected filename with a .map suffix, calls
 DeleteFile and refreshes the file list. Its reconstructed body is retained in
 DATMENU under the ENGLISH conditional, using the existing MAP-backed views.
 The English target defines that symbol; the default German build does not.
-Five shared cache helpers now have role names and English source bindings.
+Five shared cache helpers have role names and English source bindings.
 
 The shared text-resource lifecycle also has English source bindings: loader
 0x00023E42, initializer 0x00023F24 and release 0x00023F80. The caption bank
@@ -121,7 +121,7 @@ claim. These bindings remain unverified source candidates.
 
 English reads Sonstige.txt from Upgrade rather than Texte. The native setup
 code assigns the literal Upgrade\ immediately after Maps, without prepending
-the installation root. UpgradeDirectoryPath now has its own English-only
+the installation root. UpgradeDirectoryPath has its own English-only
 string[144] allocation before PendingGeneratedMapFileName. The shared speech
 paths follow as a packed three-element string array. The [path storage
 contract](data-ownership.md#directory-path-owners) distinguishes these owners
@@ -132,7 +132,7 @@ English rows while preserving its existing owner and the adjacent end-menu
 table. The [storage contract](data-ownership.md#variant-menu-bounds) records the
 complete extents and compiler checks.
 
-The English mouse-down, mouse-up and key-down variants now connect the delete
+The English mouse-down, mouse-up and key-down variants connect the delete
 control and D shortcut to DeleteSelectedMapFile. The same change updates normal,
 pressed and initial caption rendering: delete uses caption 24, return-to-start
 moves to region 16, and the remaining pressed/released regions follow the
@@ -165,7 +165,7 @@ it does not verify the complete startup body or English production placement.
 
 ## English start-screen reconstruction
 
-The shared Pascal source now selects twelve English scenario controls with
+The shared Pascal source selects twelve English scenario controls with
 IDs 1 through 6 and 8 through 13. Each activation clears the other eleven
 controls in native order and copies its description from the dense twelve-slot
 bank. The [storage contract](data-ownership.md#start-screen-caption-owners)
@@ -216,7 +216,7 @@ These bounded checks do not establish final English executable placement.
 
 ## English background scenario setup
 
-The background timer now selects all twelve native scenario setups. IDs 1
+The background timer selects all twelve native scenario setups. IDs 1
 through 6 retain the existing scenario/event directories; IDs 8 through 13
 read their map and event files from Upgrade. Literal filenames and actor
 counters follow the native cases, including Challeng.his and ereign12.dat for
@@ -247,7 +247,7 @@ equality.
 
 ## English accounting scenarios
 
-The shared accounting source now includes the four additional English scenario
+The shared accounting source includes the four additional English scenario
 predicates and the six extra cases in each outcome switch. The predicates retain
 the native signed totals, field widths, list traversal and 12,016-byte stack
 frame. The scenario 11 kind set views the existing 32-byte data owner at 1458;

@@ -41,7 +41,7 @@ order preserves Dummy and WinProcs in segment zero without additional runtime
 calls. The [Credit recovery finding](findings.md#2026-12-02-credit-unit-layout-and-native-memory-release)
 records the boundaries, managed file moves and remaining comparison limits.
 
-Segment eight now uses five source units in native order: DATMENU, HIGHSCOR,
+Segment eight uses five source units in native order: DATMENU, HIGHSCOR,
 WASNUN, PAUSE and HELP. Their identifiers retain the observed spelling
 `Datmenu`, `highscor`, `Wasnun`, `Pause` and `Help`. Published callbacks and free
 procedures are emitted together in native address order. Shared form views live in the type-only DATVIEWS unit, with compatibility
@@ -49,7 +49,7 @@ aliases in DATMENU. This preserves interface traversal and does not prove
 their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
 records file moves, import precedence and comparison limits.
 
-Segment seven now uses INFOBOXU, KOMPASS and LADEN in native order, preserving
+Segment seven uses INFOBOXU, KOMPASS and LADEN in native order, preserving
 the observed identifiers `Infoboxu`, `Kompass` and `Laden`. Their class metadata
 and procedures retain native placement. Shared record views live once in
 INFOBOXU as a reconstruction choice; compass and loader callback objects are
@@ -57,13 +57,13 @@ declared in their own units. The
 [three-unit recovery finding](findings.md#native-infobox-compass-and-loader-units-2026-12-02)
 records file moves, the stock refresh repair and the literal loader VMT word.
 
-Segment four now uses SCHIRM and ENDE, preserving the observed `Schirm` and
+Segment four uses SCHIRM and ENDE, preserving the observed `Schirm` and
 `Ende` identifiers. Their published callbacks and free procedures follow native
 address order. Shared non-owning views remain declared once in SCHIRM; this is
 a reconstruction choice. The [main-window finding](findings.md#native-main-and-exit-window-layout-2026-12-02)
 records the callback ABI repairs, stock form call and complete segment checks.
 
-Segment five now uses AUKTION and SABOTAGE, preserving the observed `Auktion`
+Segment five uses AUKTION and SABOTAGE, preserving the observed `Auktion`
 and `Sabotage` identifiers. Class metadata and procedures follow native order;
 shared views remain in AUKTION as a reconstruction choice. The
 [auction and news finding](findings.md#native-auction-sabotage-and-news-call-bindings-2026-12-02)
@@ -89,14 +89,14 @@ separate layouts in both profiles.
 Its opponent-count readers use the existing ActorCountBytes alias and
 named indices shared with session setup and state IO.
 
-START now interleaves its published handlers and free procedures in native
+START interleaves its published handlers and free procedures in native
 order, calling the recovered UIBASE controls and stock form/timer setters.
 The [start-window finding](findings.md#native-start-window-controls-and-stock-setters-2026-12-02)
 records the removed stand-ins and the remaining loader-class VMT offset.
 
 UBERMENU.PAS restores the observed `ubermenu` identifier for Tumenuform. Its
 previous working name MENU collided with the VCL Menu property inside the
-native window-state reader's with-scope. DATEN now emits its procedures in
+native window-state reader's with-scope. DATEN emits its procedures in
 native order and names the paired stream operations WriteWindowStates and
 RestoreWindowStates. The [window-state recovery finding](findings.md#native-data-unit-order-and-window-state-recovery-2026-12-02)
 records the native frame, menu file move, call corrections and comparison scope.
@@ -109,7 +109,7 @@ payload, call and relocation scope.
 
 BAUMENU.PAS uses the observed `Baumenu` identifier for TBaumenue, replacing the
 working BAUFEN name. Its published callbacks, private receiver helper and free
-procedures now share native definition order. The [building-menu recovery finding](findings.md#native-building-menu-unit-and-direct-keyboard-forwarding-2026-12-02)
+procedures share native definition order. The [building-menu recovery finding](findings.md#native-building-menu-unit-and-direct-keyboard-forwarding-2026-12-02)
 records the file and binding moves, complete payload checks and direct keyboard
 forwarding to the main form.
 
@@ -119,25 +119,25 @@ Printers unit follows it at native offset 33CA within the same segment. The
 records the literal payload and relocation-table comparison, the library
 parser classification and the three evidenced renderer names.
 
-ABRECHNE, ANIM and EREIGN now emit their free procedures in managed native
+ABRECHNE, ANIM and EREIGN emit their free procedures in managed native
 order. The [object-slot recovery finding](findings.md#native-logic-order-object-slot-kinds-and-background-restoration-2026-12-02)
 owns the twelve-segment audit, slot reset and drawing corrections. MAP declares
 the shared TObjectSlotView used by animation, events, sound and auction code;
 [data ownership](data-ownership.md#object-slot-view-and-background-rectangles)
 records its known fields and the limits of that view.
 
-ANIM and MAP currently declare equivalent views of the visible-actor sort
+ANIM and MAP declare equivalent views of the visible-actor sort
 table. Moving MAP from ANIM's implementation uses list to its interface and
 reusing the MAP types changed the documented executable hashes in both
 editions. The cause remains unverified, so the duplicate declarations remain
 until the dependency and linker effects can be resolved without a mismatch.
 
-MAP now emits free procedures in native definition order. Its map-data loader
+MAP emits free procedures in native definition order. Its map-data loader
 retains the nested reader's static link and uses stock text I/O. The
 [map recovery finding](findings.md#native-map-order-and-map-data-loading-2026-12-02)
 records complete segment and call-target checks.
 
-SCHLUSS.PAS now uses the observed `Schluss` identifier and interleaves its
+SCHLUSS.PAS uses the observed `Schluss` identifier and interleaves its
 published handlers with free procedures in native order. The
 [ending recovery finding](findings.md#native-ending-window-order-and-unit-identity-2026-12-02)
 records all sixty entry offsets and the remaining far-call differences.
@@ -179,7 +179,7 @@ The split-word imported signatures also stay intact. This names SDK contracts
 used by the game without reconstructing SDK implementation bodies. Published
 form names remain unchanged; unresolved gameplay fields still need evidence.
 
-Map-loader routines now describe list cleanup, filename insertion and lookup,
+Map-loader routines describe list cleanup, filename insertion and lookup,
 directory scanning, list population and window closure. START names its bitmap
 release routine, background and slider images, color-toggle images and captions
 from their loading, construction and disposal sites. Its state, caption and
@@ -189,11 +189,11 @@ the existing widths and field order, not complete native form declarations.
 The news slider, its compiler-owned VMT and the NewsVolume global share the
 same role name. The options control writes the four-byte value at DS:6338;
 SOUND reads it when setting news playback volume. Its pointer-typed serialization
-view shares that storage. Reviewed control dispatch slots now name their
+view shares that storage. Reviewed control dispatch slots name their
 operations while preserving their existing signatures; OPTIONEN's unresolved
 zero-argument Slot5 remains explicit. Published RTTI names are preserved.
 
-Audio routines now name news-volume application, mixer activation, shutdown,
+Audio routines name news-volume application, mixer activation, shutdown,
 initialization, effect-path lookup and effect playback. WaveMixFreeWave and
 WaveMixCloseSession retain vendor ordinals 10 and 11. Shorthand implementation
 headers retain their declared parameters, including the unused legacy arguments
@@ -225,7 +225,7 @@ selection, footprint checks, saved search seeds, auction limits, loan balancing
 and task-state steps. LoadActorBuildingRules reads the text file Compbau.dat.
 Nested helper names retain their original captured frames and managed addresses.
 
-Event, object, sound-effect and finance routines now describe their observed
+Event, object, sound-effect and finance routines describe their observed
 operations. HasSabotageKindAtPosition takes a kind identifier, and
 TriggerPhaseScheduledNodeEvents takes a frame phase; both retain their native
 parameter widths. Unknown actor kinds remain numeric.
@@ -244,7 +244,7 @@ class-specific totals and disabled flags established by their users; other
 score fields remain unresolved. Initial-finance names preserve the existing
 difficulty branches, absolute storage views and actor index ranges.
 
-Statistics views now distinguish transformation matrices, input and output
+Statistics views distinguish transformation matrices, input and output
 indices, remainder carry, tile contributions and class-specific counters.
 Sine-wave state names its stored divisors without assigning a period in days.
 The unresolved First/Second statistics blocks and F354/F356 fields retain
@@ -254,7 +254,7 @@ The file-menu cache helpers distinguish clearing, prepending, indexed lookup,
 directory scanning and list population. The English-only DeleteSelectedMapFile
 body uses those canonical helpers and existing MAP-backed views. Its directory
 view retains the writer's 144-character limit. No extra storage or retention call
-is introduced into the German program. English event consumers now use the
+is introduced into the German program. English event consumers use the
 reconstructed delete action and matching bounds/caption states. Both complete
 builds preserve the native placement; see the
 [shared build evidence](game-binaries.md#exact-shared-language-builds).
@@ -274,7 +274,7 @@ unchanged tooltip bank and unresolved file header; InitializeCommonTextResources
 and ReleaseCommonTextResources keep all four buffers paired. Variant directory
 and bounds evidence belongs to the [game binary inventory](game-binaries.md).
 
-High-score procedures now distinguish sorting, recording, file reads/writes,
+High-score procedures distinguish sorting, recording, file reads/writes,
 caption loading, window display, bitmap release and resource initialization or
 release. The score-entry fields name the label, recorded date, rating score and
 formatted net worth without changing their widths. The English variant keeps

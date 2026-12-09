@@ -103,9 +103,8 @@ def sections(image) -> list[str]:
             literals_by_segment[segment].add(text)
     own_globals: dict[int, list[int]] = collections.defaultdict(list)
     for address, entry in census.items():
-        # every bare bracketed address is DGROUP — there is no floor to apply, and
-        # the old `address < 0x2D79` test threw away the initialised part of the
-        # segment (`[0x7C]`, read 290 times, among 61 addresses)
+        # every bare bracketed address is DGROUP; no floor: the old `address < 0x2D79` test
+        # dropped the initialised part starting at 0 (`[0x7C]`, read 290 times, among 61 addresses)
         if len(entry["segments"]) == 1:
             own_globals[next(iter(entry["segments"]))].append(address)
     media = gen_media.inventory(image)
@@ -283,11 +282,8 @@ def sections(image) -> list[str]:
     # each classified by the profile a reader can reproduce in one command
     import profile_proc
 
-    # "Left to read" means **no sentence describes it**, not "no document mentions
-    # it": 1306 of 1306 procedure addresses appear somewhere, 380 of them only in
-    # `docs/segment-map.md`'s dumps, so the weaker test reports 0 and hides the work.
-    # `docs/worklist.csv` keeps the weaker flag, because a reader searching for an
-    # address wants it; this section wants the stricter one.
+    # "Left to read" means **no sentence describes it**: 1306 of 1306 addresses appear somewhere
+    # (380 only in `docs/segment-map.md` dumps). `docs/worklist.csv` keeps the weaker flag.
     described = __import__("worklist").described_pairs()
     unread = sorted(
         (
@@ -364,9 +360,7 @@ def sections(image) -> list[str]:
         "shape, parameters and locals:",
         "",
         "| procedure | bytes | instructions | shape | parameters | locals | repetition |",
-        # Round 588 "fixed" this separator by adding a cell, on the strength of counting cells with
-        # `split("|")`, which reports two more than there are for a line that starts and ends with a
-        # pipe. Header, separator and rows were consistent all along; the change is reverted.
+        # The cell counts are right; `split("|")` over-counts piped lines by two (round 588).
         "| --- | ---: | ---: | --- | ---: | ---: | --- |",
         *unread_rows,
         "",

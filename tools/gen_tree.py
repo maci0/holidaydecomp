@@ -26,11 +26,10 @@ ORIGINAL = REPO / "original" / "holiday.exe"
 SRC = REPO / "src" / "main"
 
 #: segment index -> (unit name, form classes declared there, evidence note).
-#: Segment sizes and the class names are re-read from the binary at run time;
-#: only the naming decision is curated here, because the image cannot express
-#: it. Keep filenames within the configured toolchain's 8.3 limit.
-#: Classes are the RTTI names whose strings sit in that segment; several of
-#: them may belong to different units if the linker packed the segment.
+#: Sizes and class names are re-read from the binary; only the naming, which the
+#: image cannot express, is curated. Filenames stay within the toolchain's 8.3 limit.
+#: Classes are the RTTI names whose strings sit in the segment; a packed segment
+#: may hold several units' classes.
 def unit_name(segment: int) -> str:
     """Read the shared working unit name for a native code segment."""
     import unit_names
@@ -359,12 +358,10 @@ def discover_classes(data: bytes) -> dict[int, list[str]]:
     return out
 
 
-#: Delphi 1 event-handler signatures, keyed by the form-stream property that
-#: wires them.  These are the real VCL types: `TMouseButton`, `TShiftState`,
-#: `Word`, `TNotifyEvent` and `TMouseEvent` all compile under DCC 1.0 (measured
-#: with tools/reach_sweep.py: an earlier version of this table claimed they did
-#: not and used plain Integers, which changed every published method's type code
-#: in the class's RTTI table).
+#: Delphi 1 event-handler signatures, keyed by the form-stream property that wires
+#: them. The real VCL types (`TMouseButton`, `TShiftState`, `Word`, `TNotifyEvent`,
+#: `TMouseEvent`) compile under DCC 1.0 (tools/reach_sweep.py); plain Integers change
+#: every published method's RTTI type code.
 _EVENT_SIGNATURES = {
     "OnMouseDown": "Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer",
     "OnMouseMove": "Sender: TObject; Shift: TShiftState; X, Y: Integer",
@@ -412,10 +409,9 @@ def wrap_uses(names: list[str], opening: str = "uses ") -> str:
     return "\n".join(lines)
 
 
-#: Delphi 1 refuses a source line longer than 126 characters (`Error 11: Line
-#: too long`), which is the limit `wrap_uses` already keeps to. Declarations aim
-#: six under it so a long method name costs a line break instead of a failed
-#: build: `UeberschriftbildMouseDown` reached 127 characters.
+#: Delphi 1 rejects lines over 126 characters (`Error 11: Line too long`), as
+#: `wrap_uses` keeps to. Declarations aim six under so a long method name
+#: (`UeberschriftbildMouseDown` reached 127) wraps instead of failing.
 DCC_LINE_LIMIT = 126
 
 
@@ -3524,19 +3520,14 @@ end;""",
     if State.HeadingDoubleClick = 0 then
       Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
   State.ActiveControl := 0;""",
-    # MenubildMouseDown reaches the instance through POver23(Self)^. Two options
-    # were weighed: declaring the private fields on TUebersichtsmap2 with pads
-    # sized to the ancestor-plus-component instance layout (rejected: that size is
-    # measurable, not derivable, so a class-layout change becomes a build-and-adjust
-    # loop), and the cast (taken: compile-time only, it emits the original's own
-    # les di,[bp+6] then es:[di+off] shape; probe .scratch/probe-selfcast.pas pins
-    # the cast, the object-to-untyped-Pointer argument and the nested grid cast as
-    # compile-clean, and GetOverviewHorizontalThumbX needs the same cast because it takes POver23
-    # while an object only fits an untyped Pointer parameter). The original's private
-    # fields may exist under unknown names; only offsets 0x188/0x19a/0x1bc/0x202/
-    # 0x20e/0x213 are established. Plain Self.F188 would not compile, the class
-    # declares no fields past its seven DFM components, whereas the two pre-existing
-    # Self. sites sit on classes that do declare theirs (THauptschirm).
+    # MenubildMouseDown reaches the instance through POver23(Self)^: compile-time only,
+    # it emits the original's les di,[bp+6] then es:[di+off]. Padded private fields on
+    # TUebersichtsmap2 were rejected (the instance size is measurable, not derivable).
+    # Probe .scratch/probe-selfcast.pas: the cast, object-to-untyped-Pointer argument and
+    # nested grid cast compile; GetOverviewHorizontalThumbX takes POver23 for the same
+    # reason. Only offsets 0x188/0x19a/0x1bc/0x202/0x20e/0x213 are established; Self.F188
+    # fails because the class declares no fields past its seven DFM components (unlike
+    # THauptschirm).
     ("TUebersichtsmap2", "MenubildMouseDown"):
         r"""  if Button <> mbLeft then Exit;
   if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
@@ -5279,17 +5270,14 @@ def unit_source(
                         scenario_callbacks[symbol])
             return (native_definition_order(symbol, native_addresses), 0)
         free.sort(key=source_body_order)
-    # an object method (`TDispatch.Call`) belongs to its type block: naming it in the
-    # interface is invalid Pascal and DCC reports Error 85 at the end of the line, so only
-    # its implementation body is emitted.
+    # Object methods (`TDispatch.Call`) get only an implementation body; an interface
+    # line is Error 85.
     def _declares_in_interface(declaration: str) -> bool:
         name = declaration.split(" ", 1)[1].split("(")[0].split(":")[0].strip()
         return "." not in name
 
-    # round 525's probes settle it: DCC 1.0 keeps a procedure FAR when it is declared in
-    # the interface, `{$F-}` cannot override that, while an implementation-private
-    # procedure under `{$F-}` compiles near with its parameters at `[bp+4]`. Near bodies
-    # therefore get NO interface line; the init-section caller lives in this unit anyway.
+    # Round 525: under DCC 1.0 an interface declaration forces FAR despite `{$F-}`; a private procedure
+    # under `{$F-}` is near with parameters at `[bp+4]`. Near bodies get no interface line.
     interface_free = [row for row in free
                       if _declares_in_interface(row[0]) and not _near(row[2])]
 
@@ -5587,8 +5575,7 @@ const
     return (
         f"unit {identifier};\n"
         + "\n".join(wrapped) + "\n"
-        # round 329: a far procedure needs its own segment, which is why the
-        # original has one segment per unit and this rebuild packs seven into one
+        # round 329: a far procedure needs its own segment, so the original has one per unit
         f"{{$F+}}\n"
         f"interface\n\n{wrap_uses(iface)}\n{free_declarations}\n{measured_vars}\n{body}\n"
         f"implementation\n{impl_uses}{free_bodies}{stubs}end.\n"
@@ -5640,9 +5627,7 @@ def generated_units() -> list[tuple[int, str, tuple[str, ...], str]]:
             units.extend((8, name, (cls,), 'native ' + identifier + ' form unit')
                          for name, cls, identifier, _end in SEGMENT8_FORM_UNITS)
             continue
-        # the unit's name comes from the dossier's table (`unit_name`), not from
-        # this file's older form-derived labels: the original's names are what the
-        # emitted unit carries, and a name is content (round 463)
+        # the unit name comes from `unit_name`, not form-derived labels (round 463)
         units.append((index, unit_name(index), tuple(classes), evidence))
     units.sort(key=lambda item: item[0])
     return units
@@ -6407,20 +6392,18 @@ def main() -> int:
             sibling.extend(owners)
         if index in (13, 15) and "DataVal" not in sibling:
             sibling.append("DataVal")
-        # Round 786: DATWIN (index 4) reads DataVal's file-image cells -
+        # Round 786: DATWIN (index 4) reads DataVal's file-image cells:
         # ScenarioStateFlags[1], MapFacing and FacingRotationKeyBytes in 4:0x2e09 and its nested 2d31,
-        # GameSpeedPeriod/StatusMessageTicks/ScheduledEventPhase in 4:0x1e9b (round 665/770/780/781 class,
-        # visibility only, granted 2026-11-03; round-627 rule: data
-        # references never create the edge; round-713 cost record: edges
-        # cost nothing under the file-image measurement).
+        # GameSpeedPeriod/StatusMessageTicks/ScheduledEventPhase in 4:0x1e9b (round 665/770/780/781
+        # class, visibility only, granted 2026-11-03; round-627 rule: data references never
+        # create the edge; edges cost nothing per round 713).
         if index == 4 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665: named data cells (MapFacing/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes) live in DataVal.
         if index == 10 and "DataVal" not in sibling:
             sibling.append("DataVal")
-        # Round 771: OBJEKT's phase-indexed arms read MapFacing at 0x7C, the byte
-        # DataVal owns (round 665 rule). Stated now rather than with those arms so
-        # the file-image order cost is measured on its own, with no body riding it.
+        # Round 771: OBJEKT's phase-indexed arms read MapFacing at 0x7C (DataVal, round 665
+        # rule); stated ahead of the arms so the file-image order cost is measured alone.
         if index == 19 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 770: EREIGN reads DataVal's file-image cells (MapFacing at 0x7c,
@@ -6587,8 +6570,7 @@ procedure ClearFileMenuListHead;"""
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)
              for name, text in files.items()}
 
-    # A previous run's units whose names changed (a segment split into per-form
-    # units) would otherwise linger and still be staged into the build.
+    # Remove renamed units from earlier runs, or they are still staged into the build.
     manifest = SRC / ".gen_tree_files"
     if manifest.is_file():
         for previous in manifest.read_text(encoding="utf-8").split():

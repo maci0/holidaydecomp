@@ -96,8 +96,7 @@ def main() -> int:
     parser.add_argument("--sandbox-suffix", default="")
     args = parser.parse_args()
 
-    # the sandbox and the temp unit names follow this run, so several sweeps can
-    # be started at once (each DCC invocation owns its own sandbox)
+    # per-run sandbox and unit names, so sweeps can run concurrently
     compile_once.tag = f"{args.out.stem}-{args.sandbox_suffix or 'a'}"
     kept = candidate_lines(args.candidates)
     dropped: list[tuple[str, str]] = []
@@ -125,10 +124,8 @@ def main() -> int:
             index = len(variables) + (line_number - body_first_line)
             kind = "stmt"
         if not 0 <= index < len(kept):
-            # An error the line mapping cannot reach: losing the last `var`
-            # declaration makes the block empty and DCC points at line 1. Drop
-            # the last declaration and go on; when none is left, stop and keep
-            # the survivors rather than wasting the run.
+            # Unmappable error (an emptied `var` block points at line 1): drop the last
+            # declaration; when none is left, stop and keep the survivors.
             remaining = [i for i, item in enumerate(kept) if item[0] == "var"]
             if remaining:
                 dropped.append(kept.pop(remaining[-1]))
@@ -141,10 +138,8 @@ def main() -> int:
     else:
         print("hit the round limit — the kept set is NOT verified")
 
-    # verify before writing — but never lose a run's survivors to a failed
-    # verification: write them anyway, mark the file, and say so. (Three parts of
-    # the broad sweep were lost to the earlier behaviour, which returned before
-    # writing anything.)
+    # Verify before writing, but a failed verification still writes the survivors,
+    # marked, and says so.
     write_unit(kept)
     ok, log = compile_once()
     verified = ok

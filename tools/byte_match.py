@@ -33,9 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decompile  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-#: probes live under `build/` so a candidate can never pollute the tree, one directory per tag:
-#: a shared directory is not concurrency-safe, and concurrent probes corrupt each other's sources
-#: (`docker: invalid mode: /work` when the directory changes under a running DCC)
+#: probes live under `build/`, one directory per tag: concurrent probes sharing a directory corrupt
+#: each other's sources (`docker: invalid mode: /work` when it changes under a running DCC)
 WORK = ROOT / "build" / "bmatch-src"
 ADDRESS = re.compile(r"0x[0-9a-f]{1,4}")
 
@@ -123,23 +122,17 @@ def compile_probe(source: Path, tag: str, call: str, dcc_args: str = "") -> list
         (work / "BMATCHU.PAS").write_text(unit_text, encoding="utf-8")
         statement = call or "Run;"
         out = ROOT / "build" / f"bmatch-{tag}.exe"
-        # Two programs, and the MINIMAL one first. Round 566 measured that the same unit compiled
-        # inside a program that `uses Forms` can lay its frame out differently from the same unit in
-        # a minimal program — the declarations under test had their far pointer at -0xa through the
-        # Forms harness and at -0xc minimally, which is a whole instruction's worth of difference.
-        # The minimal program is the honest one; Forms is the fallback for probes that need VCL types.
+        # Minimal program first; Forms only for probes needing VCL types. Round 566: under
+        # `uses Forms` the same unit put a far pointer at -0xa instead of -0xc.
         programs = (
                 ("minimal", "program BMATCHP;\nuses BMATCHU;\nbegin\n  " + statement + "\nend.\n",
                 out),
                 ("forms", "program BMATCHP;\nuses Forms, BMATCHU;\nbegin\n  " + statement + "\nend.\n",
                 out.with_name(out.stem + "-forms.exe")),
         )
-        # A previous run's compiled units in the work directory can be picked up instead of
-        # this run's sources, which is how two suite tests failed for reasons that were not
-        # regressions (round 229). Clear both the work directory and the compiler's own.
+        # Stale compiled units can stand in for this run's sources (round 229). Clear only the
+        # compiler's work directory: `work` holds this run's sources.
         import shutil as _shutil
-
-        # only the compiler's own work directory: `work` holds this run's sources
         _shutil.rmtree(ROOT / "build" / f"dcc-bmatch-{tag}", ignore_errors=True)
 
         built: list[Path] = []
@@ -317,19 +310,15 @@ def find_candidate(image: decompile.Image, wanted: list[str], anchor: bytes,
         starts = [index for index in range(len(data) - len(wide) + 1)
                         if data[index : index + len(wide)] == wide]
         if not starts:
-                # Nothing matched the frame, so fall back to every call target the probe reaches.
-                # A probe's entry point calls the candidate **once**, while a library routine is
-                # called from many places, so targets with a single call site are preferred: that
-                # is what distinguishes the candidate from a VCL window (round 354).
+                # No frame match: fall back to every call target, preferring single-call-site
+                # targets (the entry calls the candidate once; library code has many callers, round 354).
                 counts = _call_site_counts(data)
                 starts = sorted(counts)
                 if any(counts[start] == 1 for start in starts):
                         starts = [start for start in starts if counts[start] == 1]
         if len(starts) == 1:
-                # One prologue occurrence in the whole image is decisive: the frame identifies
-                # this candidate and no other code in the probe shares it (round 279's result,
-                # reached now through the opcode-wide pool, so the same body still wins when
-                # its ENTER level byte differs from the target's).
+                # A prologue unique in the image is decisive (round 279), even when its ENTER
+                # level byte differs from the target's (opcode-wide pool).
                 start = starts[0]
                 body = list(decompile.engine().disasm(
                         data[start : start + max(0x400, body_hint)], start))
@@ -355,33 +344,25 @@ def find_candidate(image: decompile.Image, wanted: list[str], anchor: bytes,
                 got = shape(body)
                 agree = sum(1 for left, right in zip(wanted, got)
                                 if _level_neutral(left) == _level_neutral(right))
-                # The prologue is not a fingerprint: `enter N, 0` / `les di, ptr [bp + 6]` is also the
-                # prologue of library code, and every probe executable carries ~60 occurrences of it.
-                # Scoring only the agreeing *prefix* let one of those tie with the candidate's own body
-                # and win on order (round 519 reported a VCL routine as "closest probe code" while the
-                # real body sat elsewhere). The bytes are the tie-breaker that cannot lie: the
-                # candidate's longest common byte prefix with the original is what identifies it.
+                # The prologue is no fingerprint: `enter N, 0` / `les di, ptr [bp + 6]` occurs ~60
+                # times in library code, and prefix-only scoring let one win on order (round 519).
+                # The longest common byte prefix with the original identifies the candidate.
                 common = 0
                 for left, right in zip(data[start:], common_bytes):
                         if left != right:
                                 break
                         common += 1
-                # Round 644: rank by a ratio, not a raw count, so a library window of
-                # hundreds of instructions cannot win on volume (21:0x2D5A: VCL 8/377
-                # beat the candidate 4/40). The ratio is `_shape_f1`: recall over the
-                # target's instruction sequence, precision over the candidate's, because
-                # positional agreement collapses as soon as the compiler expands one
-                # statement (4:0x0fa2: 7 of 96 in place against a VCL window's 9, while
-                # the real body carries 86 of the target's instructions in order).
+                # Rank by ratio, not count, so a large library window cannot win on volume
+                # (round 644, 21:0x2D5A: VCL 8/377 beat the candidate 4/40). `_shape_f1` is recall
+                # over the target's instructions and precision over the candidate's; positional
+                # agreement collapses once one statement expands (4:0x0fa2: 7/96 in place vs a VCL
+                # window's 9, while the real body has 86 in order).
                 f1 = _shape_f1(wanted, got)
                 score = (common, agree, f1)
-                # Round 675: signature-priority with one guard above it. The candidate's own
-                # first bytes are a signature, so among bodies that do NOT reproduce the shape
-                # completely, the longest common prefix wins over instruction-shape agreement
-                # (the queued round-668 fix: window search must not beat signature search).
-                # A perfect shape still outranks everything (BuildSelection's
-                # `test_nonexact_build_with_full_shape_wins`: a 10-byte misleading prefix
-                # must not beat a full-shape body with 6 agreeing bytes).
+                # Round 675: a perfect shape outranks everything (a 10-byte misleading prefix must
+                # not beat a full-shape body with 6 agreeing bytes,
+                # `test_nonexact_build_with_full_shape_wins`); otherwise the longest common prefix
+                # beats shape agreement (round 668: window search must not beat signature search).
                 if collect is not None:
                         collect.append((score, (start, body), got))
                 key = _pick_key(score)
@@ -406,9 +387,8 @@ def main() -> int:
                                                 help="add this measurement to build/matched-procedures.json")
         args = parser.parse_args()
 
-        # The generated program is `begin <call> end.`, so without --call it calls `Run;`:
-        # a probe that declares no Run compiles nothing to compare, and DCC smart-links the
-        # candidate away. Four Docker builds are not worth spending to learn that.
+        # The program is `begin <call> end.`; without --call it calls `Run;`, and a probe without Run is smart-linked away,
+        # so fail before four Docker builds.
         if (not args.call and args.source.is_file()
                 and not re.search(r"\bRun\b", args.source.read_text(encoding="utf-8"))):
                 print(f"{args.source} declares no `Run`, and the default call is `Run;`: "
@@ -426,26 +406,19 @@ def main() -> int:
         original = image.segments[segment].data[offset : offset + function.size]
         _body = decompile.procedure_body(image.segments[segment], function)
         wanted = shape(_body)
-        # Semantic byte identity needs the complete virtual instruction
-        # extent: procedure_body decodes that zero-filled tail byte, but
-        # `original` does not, so a candidate ending retf $FF04 (full bytes
-        # 5589e5c9ca04ff) shares all 6 physical bytes yet is a different retf
-        # immediate. Without appending exactly the bytes the last decoded
-        # instruction extends past function.size, `identical`/exact-count
-        # and byte_differences would call it byte-exact/native-equal.
-        # Physical coverage accounting is untouched: only this comparison
-        # slice is extended, to the instruction's own end, not the whole
-        # alloc tail.
+        # Byte identity needs the full last instruction: `procedure_body` decodes the zero-filled
+        # tail byte but `original` does not, so a candidate ending retf $FF04 (5589e5c9ca04ff)
+        # shares all 6 physical bytes, has another immediate, and `identical` would call it exact. Extend
+        # only this comparison slice to that instruction's end (not the alloc tail);
+        # physical coverage accounting is unchanged.
         if _body:
             _last = _body[-1]
             _extent = _last.address - function.offset + _last.size
             if _extent > len(original):
                 original = bytes(original) + bytes(_extent - len(original))
         print(f"target {segment}:{offset:#06x}  {function.size} bytes, {len(wanted)} instructions")
-        # Which return the target uses decides whether the probe routine must be near (implementation
-        # private, under the F-minus directive) or far (declared in the interface): `c2` is `ret imm16`,
-        # `ca` is `retf imm16`, and `cb` a plain `retf`. Rounds 551 and 552 both lost a compile to
-        # guessing this from a note instead of reading these bytes.
+        # The target's return picks near (private, $F-) or far (interface): `c2` is `ret imm16`,
+        # `ca` `retf imm16`, `cb` `retf`. Read the bytes, never a note (rounds 551, 552).
         tail = bytes(original)[-3:]
         if tail[0] == 0xC2 or tail[0:1] == b"\xc3":
                 print("target returns NEAR (`ret`) — the probe routine must be {$F-} and unit-private")
@@ -462,19 +435,15 @@ def main() -> int:
         dcc_args = f"{base_args} {detected}".strip()
         print(f"target opens with {why}; first compiler attempt uses {detected}")
 
-        # Try BOTH $S settings, not just the one the prologue suggests. Round 614 derived the directive
-        # from the first byte (`c8` => -$S-, `push bp` => -$S+), and round 663 measured that this
-        # mis-fires: with -$S- the compiler emits `push bp ; mov bp, sp` for this body *and* leaves out the
-        # per-routine `xor ax, ax ; lcall` preamble that -$S+ inserts. A prologue therefore does not
-        # determine the directive, and both are cheap to build.
+        # Try both `$S` settings. Round 614 derived it from the prologue (`c8` => `-$S-`,
+        # `push bp` => `-$S+`); round 663 showed `-$S-` also emits `push bp ; mov bp, sp`,
+        # minus the `-$S+` `xor ax, ax ; lcall` preamble.
         executables = []
         attempts = (dcc_args, dcc_args.replace(detected, "-$S+" if detected == "-$S-" else "-$S-"))
         for index, candidate in enumerate(attempts):
                 if candidate != dcc_args:
                         print(f"retrying with {candidate}")
-                # A distinct tag per attempt, or the second build overwrites the first and the search reads
-                # whichever finished last. Round 665 measured exactly that: the retry clobbered the build the
-                # target's own `$S` had produced, and the comparison ran against the wrong one.
+                # Distinct tag per attempt, or the retry overwrites the first build (round 665).
                 executables.extend(compile_probe(args.source, f"{args.tag}-s{index}", args.call, candidate))
         if not executables:
                 print("the candidate does not compile")
@@ -491,10 +460,8 @@ def main() -> int:
                                         byte_best, shape_best))
         counts.sort(key=lambda item: (-item[0], -item[1], -item[2], str(item[3])))
         identical, _, _, executable, built, byte_best, shape_best = counts[0]
-        # Which build matched, and with which directive. The stem carries both — `bmatch-<tag>-s1-forms`
-        # is the second attempt under the Forms harness — and the entry has to record the switch of the
-        # build that actually matched. Round 721: recording the caller's `dcc_args` put `-$S+` on bodies
-        # whose match came from `-$S-`, which four ledger tests then failed on.
+        # Record the switch of the build that matched, read from its stem (`bmatch-<tag>-s1-forms`
+        # is attempt two under Forms), not the caller's `dcc_args` (round 721).
         stem = executable.stem
         attempt = 1 if "-s1" in stem else 0
         where = "forms" if stem.endswith("-forms") else "minimal"
@@ -520,10 +487,9 @@ def main() -> int:
                 print("no code in the probe resembles the target")
                 return 1
         if shape_found is not None and shape_found[0] != found[0]:
-                # The frame difference makes a faithful reconstruction findable by *shape* and never by
-                # bytes: `enter 2, 0` against `push bp; mov bp, sp; sub sp, 2` share no prefix at all,
-                # so a VCL routine that also starts with `enter` wins the byte metric by default
-                # (round 520). Both are reported, and the shape one is the reconstruction.
+                # A frame difference (`enter 2, 0` vs `push bp; mov bp, sp; sub sp, 2`) shares no prefix,
+                # so a VCL `enter` routine wins on bytes (round 520). Report both; the shape match is
+                # the reconstruction.
                 print(f"best by shape: 0x{shape_found[0]:06x} {shape_score} agreeing instructions")
         start, body = found
         if len(body) > 2 * len(wanted):
@@ -589,16 +555,13 @@ def main() -> int:
                                         else str(args.source),
                         "switches": matched_now,
                         "call": args.call,
-                        # Which program produced the match. Rounds 569-570 measured that the same unit
-                        # compiles differently under `uses BMATCHU` and `uses Forms, BMATCHU`, and that the
-                        # original — a VCL application — is reproduced by the Forms program. An entry
-                        # without this field predates the measurement and was built by the Forms harness.
+                        # Program that produced the match: `uses BMATCHU` and `uses Forms, BMATCHU`
+                        # compile differently, and Forms reproduces the original (rounds 569-570).
+                        # Missing field means Forms.
                         "harness": where,
-                        # `identical` and `agreeing` come from DIFFERENT searches: the best byte match and the
-                        # best shape match. Requiring both let a body whose bytes are identical record as
-                        # `shape-partial` — exactly what happened to `17:0x5841` on round 719, a 1,586-byte
-                        # match filed as partial because some other routine scored better on shape. A byte
-                        # match is the stronger claim and stands alone; the shape is a diagnostic beside it.
+                        # `identical` (best byte match) and `agreeing` (best shape match) come from
+                        # different searches; a byte match stands alone (round 719 filed `17:0x5841`,
+                        # 1,586 identical bytes, as `shape-partial`).
                         "verdict": ("byte-exact" if identical
                                                 else "instruction-exact" if agreeing == len(wanted) else "shape-partial"),
                 })

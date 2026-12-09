@@ -398,6 +398,14 @@ for `rebrew source organize review` and `rebrew source organize check`.
 - Track the asset-free form model and generated DFM snapshots in `src/forms`.
   Use `tools/gen_forms.py` for the tracked model and local icon restoration,
   and `rebrew binary forms --pack-res` for raw resources.
+- Any edit to Markdown or code comments condenses the touched text: cut redundancy,
+  qualifiers and verbose phrasing; merge overlapping statements without changing
+  their scope or precedence. Keep every constraint, exception, verification step,
+  path, command, reference, status and decision, and leave machine-readable
+  directives, headings (link anchors) and code unchanged. `docs/provenance.md` is
+  append-only; generated docs change through their generators. Review
+  `uv run python tools/token_check.py` output before committing; restore any listed
+  token whose fact is gone.
 - `docs/README.md` owns the knowledge-base map; link to topic owners instead of duplicating status.
 - The repository root is the Obsidian vault. Personal `.obsidian/` settings stay local.
 - `make clean` must preserve reconstructed source and metadata.

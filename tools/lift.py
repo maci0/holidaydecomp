@@ -34,9 +34,8 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import decompile as D  # noqa: E402
 
-#: A frame slot: [bp-N] is a local (or the last parameter), the offset is the
-#: only thing the binary keeps about it.  Slots are named for readability and
-#: deduplicated within a procedure.
+#: A frame slot: [bp-N] is a local (or the last parameter); the binary keeps only
+#: the offset. Slots are named and deduplicated per procedure.
 SLOT = re.compile(r"\[bp ([+-]) (0x[0-9a-f]+)\]")
 
 #: `les` loads a far pointer from a data-segment address; name it after the
@@ -166,8 +165,7 @@ def main() -> int:
     functions = D.discover(segment, classes.get(args.segment, []))
     target = next((f for f in functions if f.offset == args.at), None)
     if target is None:
-        # The RTL helpers are entered without a frame, so the entry scan cannot
-        # see them; lift a fixed window rather than refusing to lift at all.
+        # Frame-less RTL helpers are invisible to the entry scan; lift a fixed window.
         if args.at >= len(segment.data):
             print(f"{args.segment:04X}:{args.at:04X} is past the segment end")
             return 1

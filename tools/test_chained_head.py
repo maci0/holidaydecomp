@@ -60,9 +60,8 @@ class ChainedHeadTest(unittest.TestCase):
         self.assertEqual(out, {(0, 20): 5})
 
     def test_every_call_landing_mapped_through_non_call(self) -> None:
-        # nonCALL head -> CALL -> nonCALL word -> CALL: both calls inherit the
-        # head target. The loader patches every word in the chain, so stopping
-        # at the first call would leave the second call unmapped.
+        # nonCALL head -> CALL -> nonCALL word -> CALL: the loader patches every
+        # chain word, so both calls inherit the head target.
         # Call A at 20, seg field 23; word at 30 (non-call link) -> 53;
         # Call B at 50, seg field 53, terminal FFFF. Head at 40 -> 23.
         data = bytearray(80)
@@ -90,9 +89,8 @@ class ChainedHeadTest(unittest.TestCase):
         self.assertEqual(out, {(0, 20): 5, (0, 50): 3})
 
     def test_zero_word_is_valid_offset_followed(self) -> None:
-        # No assumed 0 terminal: 0x0000 is a valid offset. The walk
-        # follows it to offset zero, reads the word there (23 -> call),
-        # and maps the call. Only 0xFFFF terminates.
+        # 0x0000 is a valid offset, not a terminal: the walk follows it to offset
+        # zero, reads the word there (23 -> call) and maps the call. Only 0xFFFF terminates.
         data = bytearray(64)
         data[20] = 0x9A
         data[23:25] = (0xFFFF).to_bytes(2, "little")
@@ -108,12 +106,9 @@ class ChainedHeadTest(unittest.TestCase):
         self.assertEqual(_image([bytes(data)], [(0, 2, 0, 40, 6, 0)]), {})
 
     def test_additive_rtype_not_followed_as_chain(self) -> None:
-        # rtype & 3 == 0 includes additive (bit 2), but an additive
-        # payload is not proven as a loader chain head. Even when its
-        # chain resembles a CALL field (9A at the landing), an additive
-        # chained head must not be followed without primary loader
-        # proof. Imports (bits 0/1) stay excluded; a direct additive
-        # head that is itself a CALL is likewise not trusted here.
+        # rtype & 3 == 0 includes additive (bit 2) heads, which are unproven loader chains: never followed,
+        # even when landing on 9A, nor trusted as direct CALL heads. Imports
+        # (bits 0/1) stay excluded.
         data = bytearray(64)
         data[20] = 0x9A
         data[23:25] = (0xFFFF).to_bytes(2, "little")
@@ -137,10 +132,9 @@ class ChainedHeadTest(unittest.TestCase):
         self.assertEqual(out, {})
 
     def test_multi_hop_through_data_table(self) -> None:
-        # Original shape 5:0x1c -> 0x18 -> 0x2b2 (call at 0x2af): the head
-        # word points at a data word, which points at the call's segment
-        # field. The loader's chain walk follows typed words, so the call
-        # inherits the head target even though the first landing is not 9A.
+        # Original shape 5:0x1c -> 0x18 -> 0x2b2 (call at 0x2af): the loader
+        # follows typed words, so the call inherits the head target even
+        # though the first landing is not 9A.
         data = bytearray(80)
         data[20] = 0x9A
         data[21:23] = (0x1899).to_bytes(2, "little")

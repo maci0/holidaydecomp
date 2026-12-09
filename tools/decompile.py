@@ -46,11 +46,9 @@ sys.path.insert(0, str(REPO / "tools"))
 ORIGINAL = REPO / "original" / "holiday.exe"
 
 PROLOGUE = b"\x55\x89\xe5"  # push bp; mov bp,sp
-#: `enter imm16, imm8` is the *other* Delphi 1 frame form and is far more
-#: common in this binary than the push/mov prologue: a scan for push/mov alone
-#: found 649 procedures where the whole program holds 1421 enter-framed ones,
-#: and the segments it missed (1, 2, 15, 18-22) are exactly the logic units
-#: the building-placement code lives in.
+#: `enter imm16, imm8`, the other Delphi 1 frame form, dominates here: push/mov
+#: alone found 649 procedures of 1421 enter-framed ones and missed segments
+#: 1, 2, 15 and 18-22 (the building-placement logic).
 ENTER_OPCODE = 0xC8
 NEAR_RELOCATION = 5
 NEAR_TARGET_INDEX = 1
@@ -71,25 +69,15 @@ def engine() -> "capstone.Cs":
 
 #: `leave; retf` (CB, one byte) or `leave; retf imm16` (CA iw).
 #:
-#: The legacy matcher, kept for the measurements that were taken through it: the
-#: `retf imm16` arm matches only its first two bytes, so a procedure whose last
-#: instruction is `retf imm16` gets an `end` two bytes short of the return and the
-#: truncated instruction disappears from `procedure_body`. That is where the
-#: round-405 census's **916 procedures with no return** came from; with the whole
-#: instruction matched (`EPILOGUE_RE_WHOLE`, the default) the counts are
-#: **1049 far, 254 near and 3 with no return**.
+#: Legacy matcher, kept for measurements taken through it: its `retf imm16` arm
+#: matches two bytes, putting `end` two bytes short and dropping the return from
+#: `procedure_body` (round 405: **916 procedures with no return**). With
+#: `EPILOGUE_RE_WHOLE`, the default: **1049 far, 254 near and 3 with no return**.
 EPILOGUE_RE = re.compile(rb"\xc9[\xcb\xca]")  # leave; retf (short/long)
 
-#: The same pattern with the whole instruction: `retf` is one byte, but `retf imm16`
-#: and `ret imm16` carry a two-byte immediate that is part of them. `EPILOGUE_RE`
-#: matches only the first two bytes of that three-byte instruction, so the range ends
-#: two bytes early and the truncated return drops out of `procedure_body` — the defect
-#: measured in round 405 (916 procedures reporting no return; the real census is
-#: 1029 far, 254 near, 23 without).
-#:
-#: The whole-instruction matcher is the default. `use_whole_epilogue()` stays for
-#: code that has to ask for it explicitly; the legacy pattern is only what the
-#: round-405 numbers in the documents were measured through.
+#: `EPILOGUE_RE` including the two-byte immediate of `retf imm16`/`ret imm16` (round
+#: 405 census: 1029 far, 254 near, 23 without). The default; `use_whole_epilogue()`
+#: requests it explicitly.
 EPILOGUE_RE_WHOLE = re.compile(rb"\xc9(?:\xcb|\xca..|\xc2..)", re.DOTALL)
 
 #: Which of the two matchers the discovery uses: `"whole"` matches the immediate of
@@ -178,15 +166,11 @@ class Image:
             segment = Segment(
                 i,
                 logical_segment_bytes(self.native, i),
-                # The segment table's `min alloc` field reads as a *total* for the
-                # 34 code segments (it is `length` in 11 and `length + 1` in 23,
-                # never anything else) but the data segment's value, 30 598, is
-                # smaller than addresses the code reaches with a bare `[0x...]`
-                # access (up to 0xA335 = 41 781).  With only one data segment in the
-                # image, one of the two readings has to give; round 277/278 record
-                # the ambiguity in `docs/data-segment.md` and take the larger size
-                # here, because the accesses are evidence and the field is a
-                # convention.
+                # `min alloc` is a total for the 34 code segments (`length` in 11,
+                # `length + 1` in 23), but the data segment's 30 598 is below
+                # addresses the code reaches with a bare `[0x...]` (up to 0xA335 = 41 781). Take the larger
+                # size: accesses are evidence, the field a convention (rounds 277/278,
+                # `docs/data-segment.md`).
                 alloc=length + minimum if flags & 1 else max(length, minimum or NE_SEGMENT_CAPACITY),
             )
             segment.image = self
@@ -288,8 +272,7 @@ def fixup_offset_targets(image: Image) -> dict[int, int]:
                     offset_of[(segment.index, ins.address)] = ins.operands[1].imm
     found: dict[int, set[int]] = {}
     for site, (callee, resolved_offset) in internal_call_address_targets(image).items():
-        # Resolved offset wins; instruction operand is the fallback only
-        # when the map somehow lacked one (it never does for covered sites).
+        # Resolved offset wins; the operand is a fallback (never used for covered sites).
         offset = resolved_offset if resolved_offset is not None else offset_of.get(site)
         if offset is not None:
             found.setdefault(offset, set()).add(callee)
@@ -570,9 +553,8 @@ def procedure_body(segment, function) -> list:
     377 measured it: one procedure's *call* list and eight parameter lists were
     affected. Every consumer that counts operands should read the body through here.
     """
-    # Copy the cached list before callers annotate or sort it. Shared mutation made
-    # `jump_tables` report segment 19 at 0x1001 instead of 0x2406 (round 603).
-    # Copying costs a fraction of decoding.
+    # Copy the cached list before callers mutate it (round 603: `jump_tables` reported
+    # segment 19 at 0x1001 instead of 0x2406).
     return list(_memo(
         f"body:{segment.index}:{function.offset}:{function.end}",
         getattr(segment, "image", None),
@@ -693,14 +675,9 @@ def _discover_uncached(
             if not plausible_entry(segment, offset, func.published):
                 del functions[offset]
 
-    # 4. extents: the first `leave; retf`, else the next entry.
-    #
-    # "Next entry" alone is not enough: once the spurious entries are gone, a
-    # span stretches from a procedure's real end to whatever entry follows,
-    # sweeping the data in between into the disassembly (that is how the
-    # far-call census grew when the spurious entries were removed).  The
-    # epilogue bounds it instead, and a *nested* procedure still shows up as an
-    # entry before it.
+    # 4. extents: the first `leave; retf`, else the next entry. The epilogue bound
+    # keeps inter-procedure data out of the disassembly; a nested procedure is
+    # still an entry before it.
     ordered = sorted(functions)
     for position, offset in enumerate(ordered):
         func = functions[offset]
@@ -774,9 +751,8 @@ def patterns(functions: list[Function], segment: Segment) -> dict[str, int]:
     return dict(counts)
 
 
-#: One to four hex digits: DGROUP starts at 0, so its low initialised part holds
-#: real globals (`[0x7C]` is read 290 times). Four digits only hid 61 of them
-#: (round 416).
+#: One to four hex digits: DGROUP starts at 0, so its low part holds real globals (`[0x7C]` is read
+#: 290 times; four digits only hid 61, round 416).
 DATA_REF = re.compile(r"\[(0x[0-9a-f]{1,4})\]")
 
 MEM = 3  # capstone x86 operand type for a memory reference
@@ -984,9 +960,8 @@ def globals_census(functions: list[Function], segment: Segment) -> dict[int, dic
                 )
                 entry["widths"].add(width)
                 entry["width"] = max(entry["width"], width)
-                # The operand's own access bits, not the mnemonic: `push [g]`
-                # reads and `pop [g]` writes, and no list of storing mnemonics
-                # contains `pop` (2026-10-13, on `0x49E4`).
+                # Use the operand's access bits, not the mnemonic: `push [g]` reads, `pop [g]`
+                # writes, and no storing-mnemonic list has `pop` (2026-10-13, `0x49E4`).
                 where = (function.segment, function.offset)
                 if access & CS_AC_WRITE:
                     entry["writers"].add(where)
@@ -1031,10 +1006,7 @@ def _read_only_uncached(image) -> dict[int, tuple[int, int]]:
                 for position, operand in enumerate(ins.operands):
                     if operand.type != capstone.x86.X86_OP_MEM:
                         continue
-                    # both forms count: `[di + 0x6F04]` and `[0x6F04]`. An address
-                    # reached only the second way is invisible to a scan that asks
-                    # for the first (round 143: `0x6F04` has 80 of one and 32 of
-                    # the other, and the register-relative list missed it).
+                    # Count both `[di + 0x6F04]` and `[0x6F04]` (round 143: 80 and 32).
                     address = (operand.mem.disp or 0) & 0xFFFF
                     # a `bp`-relative operand is a stack local, and a negative
                     # displacement folded into an unsigned one lands past the

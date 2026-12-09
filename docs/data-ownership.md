@@ -254,7 +254,7 @@ branches. ModeButtonCanvasHandle is a Word alias over the existing two-byte
 ModeButtonCanvasStorage used by toolbar bitmap drawing.
 
 MAP's tile point, byte and word grids, actor frame/state views and byte animation
-tables now have names that describe their observed uses. Array bounds, element
+tables have names that describe their observed uses. Array bounds, element
 strides and separate signed or unsigned views retain their native layout.
 
 ## Sprite scratch and slope heights
@@ -421,7 +421,7 @@ not assign the entire pointer bank a grid-only type. The nested reader takes
 a grid by reference and shares its parent's Text variable; neither the type
 aliases nor its captured file reference allocate another grid.
 
-The construction classifier and area queue now read the sets at DS:13D8 and
+The construction classifier and area queue read the sets at DS:13D8 and
 13F8 through the existing logical data backing at PadData1200_018A plus 4E
 and 6E. Their former PadData1200_00CA plus 40/60 expressions addressed 130A
 and 132A in the current build. These are non-owning views of the initialized
@@ -479,11 +479,11 @@ Do not replace pointer semantics with two unrelated words solely because cleanup
 
 DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL emits only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. Without the implementation dependency below, the game units' initialized constants precede DataVal and displace its pool.
 
-DataVal imports the recovered owner types through their interfaces; their implementation sections may refer back to the shared pool. GFX now follows that pattern instead of importing DataVal in its interface. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. The native calendar, credit and progress table section records an intermediate 16-byte excess; the current initialized extent is native, as described below. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
+DataVal imports the recovered owner types through their interfaces; their implementation sections may refer back to the shared pool. GFX follows that pattern instead of importing DataVal in its interface. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. The native calendar, credit and progress table section records an intermediate 16-byte excess; the current initialized extent is native, as described below. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
 
 A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP. OBJEKT `G3CF4` (0x3CF4, read by MAP), SOUND `W3DCE` (0x3DCE) and `Pad3E24` (0x3E24, the `Loaded` flags) are views too; they were BSS variables named after these initialized cells.
 
-Initialized procedure-pointer adapters also shift DataVal. GELD's obsolete query adapters now use the exported functions directly, following the native calls and argument bytes. Its price-caption callback uses SEG24's existing whole-receiver view for the native near-VMT calls; constructing a far pointer to that VMT emits different instructions.
+Initialized procedure-pointer adapters also shift DataVal. GELD's obsolete query adapters use the exported functions directly, following the native calls and argument bytes. Its price-caption callback uses SEG24's existing whole-receiver view for the native near-VMT calls; constructing a far pointer to that VMT emits different instructions.
 
 Uninitialized variables follow in the same unit order from 0x4A82, the end of the initialized image. MAP's block is the first: `ProgramAndAccountingStorage` holds the 108 native bytes [0x4A82, 0x4AEE) before `AccountingSaveBlockHead`, and the records overlaid on it (ABRECHNE's accounting and stream views, the DPR's `ModuleState`) count their pads from 0x4A82. The stock units' BSS begins at 0x737E, right after MAP's `ContextHints` (library segment 26 reads 0x737E natively). Game code reads the library's `Application` (DS 0x74CA) directly; no game unit declares a slot over it.
 
@@ -554,7 +554,7 @@ unit ownership remains unresolved.
 ## Compiler-owned loader tables
 
 The selector at DS:1E52 and up/down/cancel/load buttons at DS:1E76, 1E9A, 1EBE
-and 1EE2 now use compiler-owned tables through zero-size anchor records. The
+and 1EE2 use compiler-owned tables through zero-size anchor records. The
 selector has a 33-byte instance and 36-byte table; each button has a 278-byte
 instance and 36-byte table. These five tables replace manual owners in place.
 The loader conversion brought the selection map to 13 compiler-owned tables; the full
@@ -565,7 +565,7 @@ TLadenForm's Selector field uses the actual TLoaderMapList object instead of
 an opaque 33-byte array. Its extent and all following field offsets are unchanged.
 The scroll actions use the object's DS-relative VMT operations. The previous
 PSub7.Disp far-pointer view was not a valid representation of the native near
-VMT offset. The list's two nonvirtual scroll queries now belong to TBitmapList;
+VMT offset. The list's two nonvirtual scroll queries belong to TBitmapList;
 their complete 27-byte and 34-byte bodies agree with the native image.
 
 ## Toggle selection and compass instances
@@ -593,7 +593,7 @@ are independently checked.
 The close-button table initially needed a manual constant and constructor binding
 to keep the preceding block linked. InitializeOptionsWindow passed 45 native table
 arguments as numeric offsets, leaving the linker without references to those
-owners. These arguments now use Ofs on their canonical DataVal aliases. They
+owners. These arguments use Ofs on their canonical DataVal aliases. They
 retain the block through the options code's existing argument packets, allowing
 the close table to become compiler-owned and its constructor to be direct. No
 startup loader or artificial runtime references are needed. The remaining settings-toggle helper
@@ -611,7 +611,7 @@ OptionsCloseButtonVMT, OptionsDoneButtonVMT, OptionsScoresButtonVMT and
 OptionsCreditsButtonVMT occupy native DS:1F06, 1F2A, 1F4E and 1F72. Empty
 DataVal descendants of the corresponding named OPTION callback types emit each
 36-byte table for a 278-byte instance. Zero-size anchors preserve the native
-positions without duplicate storage. Their four managed rows now describe
+positions without duplicate storage. Their four managed rows describe
 compiler literals; complete headers and all seven providers are independently
 checked. The button conversion brought the selection map to 27 compiler-owned tables.
 
@@ -633,7 +633,7 @@ callbacks. All four instances remain 62 bytes. Zero-size anchors preserve native
 table placement, and managed rows describe the complete compiler literals.
 The table headers and eight method providers are independently checked.
 
-The slider callbacks now use the inherited LongInt Value field at offset 2C
+The slider callbacks use the inherited LongInt Value field at offset 2C
 instead of a generic form-record view. The shared arrow, release and page-step
 sound methods override the corresponding native virtual methods. All four
 constructors call the existing Pascal slider constructor directly; the OPTION
@@ -706,7 +706,7 @@ checked. Current image measurements belong to [status](../STATUS.md).
 
 Fourteen additional typed settings toggles bring the compiler-owned selection
 map to 60 tables. Their named Activate callbacks retain the native alternate
-or standard toggle parent. All 45 options controls now use direct constructors;
+or standard toggle parent. All 45 options controls use direct constructors;
 checks cover 1009 argument-preparation instructions and every table/receiver
 pair. Native news category numbers and the unresolved difficulty-linked role
 remain explicit. No storage extent or pool boundary changes.
@@ -740,7 +740,7 @@ existing VMT word. Empty anchor records and absolute aliases add no storage.
 
 The native shared range already contained these bytes. The former GFX credit
 literal and compiler calendar table, plus the progress constructor's extra
-base table, are removed. Constructors now select the compiler-owned tables
+base table, are removed. Constructors select the compiler-owned tables
 at native offsets. The shared map covers 109 headers and 699 providers,
 including 63 compiler-owned types. All non-pointer pool bytes and every
 provider are checked independently.
@@ -763,7 +763,7 @@ is introduced. Raw whole-file equality remains false.
 The file dialog constructs its list, up/down buttons and name input through
 four native Pascal types. Their compiler-owned tables occupy DS:178A,
 17AE, 17D2 and 17F6. Native instance extents are 33, 278, 278 and 275 bytes;
-slot counts are seven, seven, seven and five. The shared pool now includes
+slot counts are seven, seven, seven and five. The shared pool includes
 67 compiler-owned types. These replace existing table allocations in place.
 
 DataVal.CalendarMonthLengths views the first 48 bytes of the existing
@@ -779,7 +779,7 @@ MAP.TerrainHeightMap is at 5508 against native 5500. Whole-file equality remains
 
 ## Native initialized-data extent
 
-The menu slider and five buttons now use named Pascal object callbacks and
+The menu slider and five buttons use named Pascal object callbacks and
 direct constructors. Six compiler-owned tables occupy DS:32A0, 32C8, 32EC,
 3310, 3334 and 3358. Their native instance extents are 62 bytes for the
 slider and 278 for each button. The shared pool has 109 headers and 699
@@ -802,7 +802,7 @@ menu table. No storage or retention-only runtime call is added.
 
 ## Native data ownership and selector-chain serialization
 
-The canonical build now reproduces the complete data segment literally:
+The canonical build reproduces the complete data segment literally:
 11641 stored bytes, 19074 expanded initialized bytes and all raw relocation
 records agree with the German reference. The integration check requires all
 three to remain equal, alongside all 25 game code payloads and their relocation
@@ -817,7 +817,7 @@ does not prove the logical owner of every adjacent literal.
 
 Reference-derived constants remain in ignored, generated per-unit includes.
 Tracked Pascal contains include directives and direct references to declaring
-units. DATAVAL now provides zero-storage compatibility aliases for isolated
+units. DATAVAL provides zero-storage compatibility aliases for isolated
 compiler probes and is unlinked from the program. Managed data rows name the
 including declaration unit; aliases retain their backing relationships.
 

@@ -182,9 +182,8 @@ def render() -> str:
     named = sum(1 for row in global_rows if row[5])
     gap = __import__("library_gap").census(rebuilt, original)
     library_calls = __import__("library_calls").census()
-    # The second instrument: `library_attribution` reaches the same surface from
-    # the prologue rule and splits the present ones from the bodies too short for
-    # the window test, which `library_calls` counts as present.
+    # `library_attribution` measures the same surface by the prologue rule, separating
+    # bodies too short for the window test (which `library_calls` counts as present).
     attribution = __import__("library_attribution").census()
     image = decompile.Image(ORIGINAL)
     census = decompile.instruction_census(image)
@@ -213,11 +212,9 @@ def render() -> str:
         "| region | original bytes | reproduced | share |",
         "| --- | ---: | ---: | ---: |",
     ]
-    # The groups must partition the budget: `segment_budget` reports the trailer
-    # under the index -1, and a bare `row[0] <= 24` used to swallow it, so the
-    # trailer's 43530 bytes were published twice — once inside "the program
-    # segments" (which read 11.9 % instead of 2.9 %) and once as the trailer.
-    # Round 435 fixed the grouping and added a partition test to keep it fixed.
+    # Groups must partition the budget: `segment_budget` reports the trailer as index -1,
+    # which a bare `row[0] <= 24` double-counted: its 43530 bytes made "the program segments"
+    # read 11.9 % instead of 2.9 % (round 435, partition test).
     regions = (
         ("the data segment (34)", [row for row in budget if row[0] == 34]),
         ("the library segments (25-33)", [row for row in budget if 25 <= row[0] <= 33]),
