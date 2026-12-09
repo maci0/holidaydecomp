@@ -1210,7 +1210,7 @@ begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
-  GetMem(Finance.CloseLabelBank, SizeOf(string));
+  GetMem(Finance.CloseLabelBank, SizeOf(TFinanceCloseLabelView));
   GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   for GraphIndex := 2 to 5 do
     case GraphIndex of
@@ -1320,7 +1320,7 @@ var
   UnusedFrameWord: Word;
 begin
   TForm(@Window).Hide;
-  FreeMem(Window.CloseLabelBank, SizeOf(string));
+  FreeMem(Window.CloseLabelBank, SizeOf(TFinanceCloseLabelView));
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));

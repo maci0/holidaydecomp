@@ -912,8 +912,6 @@ end;
 
 { ADDRESS: MAIN 0x00151f44 }
 function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
-type
-  PActorByteTableSlot = ^PActorByteTable;
 var
   PositionFound, QueueEmpty: Boolean;
   Attempts: LongInt;
@@ -927,7 +925,7 @@ begin
     if SelectQueuedBuildCandidate(Actor) then
     begin
       RouteCoord := PPConstructionActorPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
-      RouteDirection := PActorByteTableSlot(@MAP.AIConstruction.RouteStartDirections)^^[Actor];
+      RouteDirection := PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor];
       if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
         MAP.TryLevelTerrainEdge(RouteCoord.Y, RouteCoord.X, RouteDirection, Actor);
       if TryOffsetBuildCoordinate(RouteCoord, 1, RouteDirection) then
@@ -1496,7 +1494,6 @@ type
   PConstructionActorWords = ^TConstructionActorWords;
   PPConstructionActorWords = ^PConstructionActorWords;
   PConstructionActorBytes = ^TConstructionActorBytes;
-  PPConstructionActorBytes = ^PConstructionActorBytes;
   PConstructionActorCells = ^TConstructionActorCells;
 var
   Actor: Byte;
@@ -1530,7 +1527,7 @@ begin
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     PPConstructionActorPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor] :=
       PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    PPConstructionActorBytes(@MAP.AIConstruction.RouteStartDirections)^^[Actor] := 0;
+    PConstructionActorBytes(MAP.AIConstruction.RouteStartDirections)^[Actor] := 0;
     for StepByteIndex := 4 to 11 do
       PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;
   end;

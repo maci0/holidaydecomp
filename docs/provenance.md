@@ -2708,3 +2708,12 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: EREIGN's `PreviewActorCount` alias (round-17 alias ruling); DATMENU `DrawPressedFileMenuButton` partial merge (three IFDEF blocks); INFOBOXU `InfoUnreadAfterMoney` (a byte array, not a `UnitValue`).
 - Tests: `test_native_recovery.py` expects `@FootprintTile`; `test_recovered_forms.py` reads the English and German builds of the DATMENU caption routines by resolving each `{$IFDEF}`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-37 names, casts and orphaned types
+
+- Asked: "continue until no more nitpicks"; round-37 reviewers A to G (every unit read; B clean, the rest not).
+- Change: names. ANIM `UpdateRoadTrafficSpriteOffsets` calls its local `TerrainKind` (was `Terrain`, which `DrawSceneSprite` uses for sprite tables), as UBERMENU names the same `ReadBoundedTerrainBaseKind` result. MONITOR's control hit rectangles are `TSharedMonitorControlBounds.Regions` (was `Rows`): `IsMonitorControlHit` indexes them by the `Region` number its callers pass.
+- Change: casts and types. BAUEN 930/1533 read and clear `RouteStartDirections` through one pointer cast; the now-unused `PActorByteTableSlot` and `PPConstructionActorBytes` are removed. DARSTELL casts the `Pointer` fields `MAP.SharedBitmapSlots.*` straight to `TBitmap` and drops the unused `PBitmapReference`. All byte-checked.
+- Change: constants. GELDMENU sizes the `CloseLabelBank` allocation with `SizeOf(TFinanceCloseLabelView)` (256, as `SizeOf(string)` was), matching its sibling allocations. AUKTION's `SabotageRowToItem` bound is `SabotageActionCount - 1` (8, as before).
+- Tests: `test_native_recovery.py` expects `Bounds.Regions[...]` and the `Regions` field.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

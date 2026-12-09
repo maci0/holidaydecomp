@@ -6689,7 +6689,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseUp('))
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := 335;', body)
-        self.assertIn('Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,', body)
+        self.assertIn('Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
@@ -7819,7 +7819,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: Integer; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'
                       '    Pad: array[0..81] of Byte;\n'
-                      '    Rows: array[0..6] of TSharedMonitorBounds;\n', shared)
+                      '    Regions: array[0..6] of TSharedMonitorBounds;\n', shared)
         self.assertIn('absolute KOMPASS.Data1A00_0000;', body)
         self.assertLessEqual(82 + 7 * 8, 142)
 

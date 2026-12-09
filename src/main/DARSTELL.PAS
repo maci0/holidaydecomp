@@ -75,7 +75,6 @@ const
   LastRotationIndex = 3;
 
 type
-  PBitmapReference = ^Pointer;
   TMainModeImageView = packed record
     Prefix: array[0..383] of Byte;
     ButtonImage: TImage;
@@ -92,7 +91,7 @@ type
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(Index: ShortInt);
 begin
-  MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
+  MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
   WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
     MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
@@ -103,13 +102,13 @@ procedure DrawInactiveModeButtons(Index: ShortInt);
 begin
   if Index = AllModeButtons then
   begin
-    MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
+    MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, 0, 0, 640, 25, MAP.ModeButtonCanvasHandle, 0, 0, SRCCOPY);
   end
   else
   begin
-    MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
+    MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
       MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);

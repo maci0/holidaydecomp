@@ -82,7 +82,7 @@ type
     SideSpritePositions: array[0..3] of TPoint;
     SabotageControlBounds: array[0..14] of TAuctionRegionBounds;
     SabotageKeyboardOrder: array[0..9] of Byte;
-    SabotageRowToItem: array[0..8] of Byte;
+    SabotageRowToItem: array[0..SabotageActionCount - 1] of Byte;
   end;
 
 procedure CloseAuctionWindow;

@@ -1726,7 +1726,7 @@ end;
 { ADDRESS: MAIN 0x00114c55 }
 procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 var
-  Terrain: Integer;
+  TerrainKind: Integer;
 begin
   Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
       ActorFrameTable^[PActorStates(Slots)^[ActorIndex].KindSpecificState,
@@ -1742,9 +1742,9 @@ begin
   Slots^[ActorIndex].PixelOffsetY :=
     Integer(ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing, PActorStates(Slots)^[ActorIndex].KindSpecificState],
         Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY) - MAP.SpriteHalfHeight;
-  Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+  TerrainKind := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
     PSignedActorSlots(Slots)^[ActorIndex].TileY);
-  if (Terrain = 96) or (Terrain = 97) or (Terrain = 99) or (Terrain = 100) then
+  if (TerrainKind = 96) or (TerrainKind = 97) or (TerrainKind = 99) or (TerrainKind = 100) then
     Slots^[ActorIndex].PixelOffsetY := Slots^[ActorIndex].PixelOffsetY - 9;
 end;
 
