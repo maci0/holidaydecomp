@@ -788,7 +788,11 @@ begin
           if Playback.Phase = 0 then
             PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
           if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
+{$IFDEF FREE_DATA}
+            if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
+{$ELSE}
             if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
+{$ENDIF}
             begin
               StopMonitorVideo;
               CloseNewsMonitor;
@@ -805,7 +809,11 @@ begin
         if Playback.Phase = 0 then
           PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
         if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
+{$IFDEF FREE_DATA}
+          if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
+{$ELSE}
           if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
+{$ENDIF}
           begin
             StopMonitorVideo;
             CloseNewsMonitor;

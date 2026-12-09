@@ -176,10 +176,10 @@ implementation
 
 {$IFDEF ENGLISH}
 uses HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
-  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP;
+  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FREE_DATA}, BACKGROU{$ENDIF};
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
-  HELP, SOUND, MAP;
+  HELP, SOUND, MAP{$IFDEF FREE_DATA}, BACKGROU{$ENDIF};
 {$ENDIF}
 
 var
@@ -785,7 +785,11 @@ end;
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
 begin
+{$IFDEF FREE_DATA}
+  if (PEndingWindowView(Self)^.FilmPlaying <> 0) and AVIPlaybackFinished(Filmplayer) then
+{$ELSE}
   if (PEndingWindowView(Self)^.FilmPlaying <> 0) and (Filmplayer.Length = Filmplayer.Position) then
+{$ENDIF}
     FinishEndingMovie(PEndingWindowView(Self)^);
   if (PEndingWindowView(Self)^.MusicActive <> 0) and (MusikPlayer.Length = MusikPlayer.Position) then
   begin

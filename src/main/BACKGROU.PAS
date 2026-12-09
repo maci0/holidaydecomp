@@ -8,6 +8,10 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
+{$IFDEF FREE_DATA}
+function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
+{$ENDIF}
+
 {$IFNDEF ENGLISH}
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
@@ -50,6 +54,19 @@ uses STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUK
 uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+{$ENDIF}
+
+{$IFDEF FREE_DATA}
+function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
+var
+  Position, Length: LongInt;
+begin
+  Position := Player.Position;
+  Length := Player.Length;
+  { AVI drivers may stop at the last frame index instead of the frame count. }
+  AVIPlaybackFinished := (Position = Length) or
+    ((Position = Length - 1) and (Player.Mode = mpStopped));
+end;
 {$ENDIF}
 
 {$F-}
@@ -230,7 +247,11 @@ begin
       end;
     410:
       begin
+{$IFDEF FREE_DATA}
+        if AVIPlaybackFinished(FilmMediaPlayer) then
+{$ELSE}
         if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+{$ENDIF}
         begin
           Timer1.Tag := 420;
           Timer1.Interval := 1;
@@ -345,7 +366,11 @@ begin
       end;
     1113:
       begin
+{$IFDEF FREE_DATA}
+        if AVIPlaybackFinished(FilmMediaPlayer) then
+{$ELSE}
         if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+{$ENDIF}
         begin
           Timer1.Tag := 1120;
           Timer1.Interval := 1;
@@ -656,7 +681,11 @@ begin
       end;
     410:
       begin
+{$IFDEF FREE_DATA}
+        if AVIPlaybackFinished(FilmMediaPlayer) then
+{$ELSE}
         if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+{$ENDIF}
         begin
           Timer1.Tag := 420;
           Timer1.Interval := 1;
@@ -773,7 +802,11 @@ begin
       end;
     1113:
       begin
+{$IFDEF FREE_DATA}
+        if AVIPlaybackFinished(FilmMediaPlayer) then
+{$ELSE}
         if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+{$ENDIF}
         begin
           Timer1.Tag := 1120;
           Timer1.Interval := 1;
