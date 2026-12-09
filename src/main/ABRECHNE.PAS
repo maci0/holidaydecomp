@@ -1082,7 +1082,7 @@ begin
       G.OwnerLedgerRows[9, 1] := G.OwnerLedgerRows[9, 1]-MAP.EconomyModelState.Statistics.FixedCharge;
       for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.ScratchValue:=-G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
+        G.ScratchValue := -G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
         G.OwnerLedgerRows[11, G.LoopIndex] := G.OwnerLedgerRows[11, G.LoopIndex]+G.ScratchValue;
         WORLDOBJ.AdjustActorBalance(G.ScratchValue, Byte(G.LoopIndex));
       end;

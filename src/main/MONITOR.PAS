@@ -664,7 +664,7 @@ type
     Spare: Word;
   end;
 var
-  Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
+  Pictures: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
   Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
   Cursor: TPoint absolute MAP.WindowDragOffset;

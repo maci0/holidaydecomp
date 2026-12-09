@@ -706,7 +706,7 @@ procedure DrawPressedBuildMenuCloseButton;
 var
   SourceDC, DestinationDC: Word;
 begin
-  SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Left,

@@ -224,10 +224,9 @@ type
   PStartImageView = ^TStartImageView;
   TStartControlAnchor = packed record
     StorageByte: Byte;
-  end;  { The dispatch object the mouse and key bodies call through. Nine field
-    bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes
-    and seven slots of 4. Nothing in our build writes that pointer: the
-    instances never run, so an unreferenced VMT costs no data (probe). }
+  end;
+  { The dispatch object the mouse and key bodies call through. Nine field bytes put the
+    instance's near VMT pointer at +9; the VMT header is 8 bytes and seven slots of 4. }
   TStartControlDispatchView = object
     Top, Left, Width, Height: Integer;
     Enabled: Byte;
@@ -241,22 +240,20 @@ type
     function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
-  { What MAP's BackgroundFormPtr points at: data-globals confirmed BackgroundFormPtr spans
-    0x6456..0x6459 with WindowUiStateStorage after it, so no storage changes here:
-    +0x184 holds the next Pointer and the second record carries
-    Tag at +0x0C. Types only, no allocation. }
+  { What MAP.BackgroundFormPtr points at: +0x184 holds the startup timer pointer, whose
+    record carries Tag at +0x0C. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;
   TBackgroundFormView = packed record
-    PadBeforeStartupTimer: array[0..387] of Byte;   { 0x000 .. 0x183 }
-    StartupTimer: Pointer;              { 0x184 }
+    PadBeforeStartupTimer: array[0..387] of Byte; { 0x000 .. 0x183 }
+    StartupTimer: Pointer;                        { 0x184 }
     PadAfterStartupTimer: array[0..7] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Boolean;
   end;
   PTimerTagView = ^TTimerTagView;
   TTimerTagView = packed record
-    PadBeforeTag: array[0..11] of Byte;    { 0x00 .. 0x0B }
-    Tag: LongInt;               { 0x0C }
+    PadBeforeTag: array[0..11] of Byte; { 0x00 .. 0x0B }
+    Tag: LongInt;                       { 0x0C }
   end;
 
 
@@ -1777,7 +1774,7 @@ begin
   PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 178, 306, 144, 22);
   PNativeStartExitButton(@Window.ExitButton)^.Initialize(
-    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, 60, 500, 16);
   DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, 10, 18, 85, 140, 16);
   DATEN.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, 172, 28, 140, 24);

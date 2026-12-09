@@ -602,7 +602,7 @@ begin
   PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
     @Tumenuform(@State).IncreaseBitmap, @Tumenuform(@State).IncreasePressedBitmap,'', 9, 267, 265, 16, 16);
   PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
-    @ShutdownObjects[0], @ShutdownObjects[1],'', 9, 0, 0, 16, 16);
+    @SharedButtonBitmaps[0], @SharedButtonBitmaps[1],'', 9, 0, 0, 16, 16);
   MenuControlNoOp(@State);
   TForm(@State).Height := 320;
   TForm(@State).Width := 320;

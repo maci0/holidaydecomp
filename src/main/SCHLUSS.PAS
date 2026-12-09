@@ -529,7 +529,7 @@ begin
   PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
     @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 327, 294, 90, 22);
   PNativeEndingCloseButton(@Window.SummaryButtons[5])^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   DATEN.PNativeTextLabel(@Window.SummaryLabels[1])^.Initialize('', 1, 1, 16, 0, 416, 16);
   DATEN.PNativeTextLabel(@Window.SummaryLabels[2])^.Initialize('', 1, 9, 16, 32, 400, 32);
   DATEN.PNativeTextLabel(@Window.SummaryLabels[3])^.Initialize('', 1, 9, 16, 74, 400, 32);
@@ -793,7 +793,7 @@ begin
     if MusikPlayer.FileName <> MAP.MusicDirectoryView.Directory + 'endeloop.mid' then
     begin
       MusikPlayer.Eject;
-      MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory + 'endeloop.mid';
+      MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'endeloop.mid';
       MusikPlayer.Open;
     end;
     MusikPlayer.Play;

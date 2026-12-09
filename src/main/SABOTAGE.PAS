@@ -105,7 +105,7 @@ var
 begin
   DestinationDC := Saboimage.Canvas.Handle;
   case ControlIndex of
-    2: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    2: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     4, 6: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,

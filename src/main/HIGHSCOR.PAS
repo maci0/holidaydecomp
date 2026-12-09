@@ -256,21 +256,27 @@ var
   ReservedDC: Word;
   RowIndex: Integer;
 begin
- WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,
-  Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
- for RowIndex := 0 to 9 do begin
-  if RowIndex<>9 then GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,0,RowIndex*16+48,128,0,1,IntToStr(RowIndex+1))
-  else GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex*16+48, 128, 0, 1,'...');
-  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 128, RowIndex*16+48, 128, 0, 1,
-   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 256, RowIndex*16+48, 128, 0, 1,
-   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 384, RowIndex*16+48, 128, 0, 1,
-   IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
-     ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-  GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 512, RowIndex*16+48, 128, 0, 1,
-   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
- end;
+  WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,
+    Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
+  for RowIndex := 0 to 9 do
+  begin
+    if RowIndex <> 9 then
+      GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex*16+48, 128, 0, 1, IntToStr(RowIndex+1))
+    else
+      GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex*16+48, 128, 0, 1, '...');
+    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 128, RowIndex*16+48, 128, 0, 1,
+      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
+        ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
+    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 256, RowIndex*16+48, 128, 0, 1,
+      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
+        ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
+    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 384, RowIndex*16+48, 128, 0, 1,
+      IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
+        ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
+    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 512, RowIndex*16+48, 128, 0, 1,
+      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
+        ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000d07ee }
@@ -839,7 +845,7 @@ begin
       PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100,
         20);
   PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1],'', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1],'', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
       PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265,
@@ -909,7 +915,7 @@ begin
       PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1],
         9, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1],'', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1],'', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
       PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2],

@@ -134,7 +134,7 @@ begin
   Dest := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
-  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  1: Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
   6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,

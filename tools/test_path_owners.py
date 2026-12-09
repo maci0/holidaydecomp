@@ -169,7 +169,7 @@ begin
  Captured[7]:=Ofs(MAP.PendingGeneratedMapFileName); Captured[8]:=SizeOf(MAP.PendingGeneratedMapFileName);
  Captured[9]:=Ofs(MAP.SpeechDirectoryPaths[0]); Captured[10]:=Ofs(MAP.SpeechDirectoryPaths[1]);
  Captured[11]:=Ofs(MAP.SpeechDirectoryPaths[2]); Captured[12]:=SizeOf(MAP.SpeechDirectoryPaths);
- Captured[13]:=SizeOf(MAP.SpeechDirectoryPaths[0]); Captured[14]:=Ofs(MAP.ShutdownObjects);
+ Captured[13]:=SizeOf(MAP.SpeechDirectoryPaths[0]); Captured[14]:=Ofs(MAP.SharedButtonBitmaps);
  Captured[15]:=SizeOf(TDirectoryPath);
  Captured[16]:=SizeOf(MapsView^);
  Captured[17]:=SizeOf(ScenarioView^);

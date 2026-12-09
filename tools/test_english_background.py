@@ -33,24 +33,24 @@ DATA_BINDINGS = {91: ('DATEN.MusicOptionBytes', 1),
  21216: ('MAP.MapScenarioSoundPathStorage', 190),
  21508: ('MAP.UpgradeDirectoryPath', 0),
  21654: ('MAP.PendingGeneratedMapFileName', 0),
- 22236: ('MAP.ShutdownObjects', 0),
- 22238: ('MAP.ShutdownObjects', 2),
- 22240: ('MAP.ShutdownObjects', 4),
- 22242: ('MAP.ShutdownObjects', 6),
- 22244: ('MAP.ShutdownObjects', 8),
- 22246: ('MAP.ShutdownObjects', 10),
- 22248: ('MAP.ShutdownObjects', 12),
- 22250: ('MAP.ShutdownObjects', 14),
- 22252: ('MAP.ShutdownObjects', 16),
- 22254: ('MAP.ShutdownObjects', 18),
- 22256: ('MAP.ShutdownObjects', 20),
- 22258: ('MAP.ShutdownObjects', 22),
- 22260: ('MAP.ShutdownObjects', 24),
- 22262: ('MAP.ShutdownObjects', 26),
- 22264: ('MAP.ShutdownObjects', 28),
- 22266: ('MAP.ShutdownObjects', 30),
- 22268: ('MAP.ShutdownObjects', 32),
- 22270: ('MAP.ShutdownObjects', 34),
+ 22236: ('MAP.SharedButtonBitmaps', 0),
+ 22238: ('MAP.SharedButtonBitmaps', 2),
+ 22240: ('MAP.SharedButtonBitmaps', 4),
+ 22242: ('MAP.SharedButtonBitmaps', 6),
+ 22244: ('MAP.SharedButtonBitmaps', 8),
+ 22246: ('MAP.SharedButtonBitmaps', 10),
+ 22248: ('MAP.SharedButtonBitmaps', 12),
+ 22250: ('MAP.SharedButtonBitmaps', 14),
+ 22252: ('MAP.SharedButtonBitmaps', 16),
+ 22254: ('MAP.SharedButtonBitmaps', 18),
+ 22256: ('MAP.SharedButtonBitmaps', 20),
+ 22258: ('MAP.SharedButtonBitmaps', 22),
+ 22260: ('MAP.SharedButtonBitmaps', 24),
+ 22262: ('MAP.SharedButtonBitmaps', 26),
+ 22264: ('MAP.SharedButtonBitmaps', 28),
+ 22266: ('MAP.SharedButtonBitmaps', 30),
+ 22268: ('MAP.SharedButtonBitmaps', 32),
+ 22270: ('MAP.SharedButtonBitmaps', 34),
  22304: ('MAP.DisplayWidth', 0),
  22306: ('MAP.DisplayHeight', 0),
  25970: ('MAP.PlayerSetupSnapshotStorage', 0),
@@ -175,7 +175,7 @@ def _fixture():
                 if source.suffix.upper() in {".PAS", ".INC", ".RES"}:
                     shutil.copyfile(source, work / source.name)
         background = (work / "BACKGROU.PAS").read_text(encoding="latin1")
-        assert "procedure RemoveScenario11BuildingChoices;" in background
+        assert "procedure RemoveEventVenueBuildingChoices;" in background
         assert "procedure RemoveScenarioBuildingChoices;" in background
         program = work / "BGTIMER.DPR"
         program.write_text("""program BgTimer; {$F+}
@@ -257,7 +257,7 @@ end.
     section = re.split(r"Line numbers for BACKGROU\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
     points = [(int(line), int(segment, 16), int(offset, 16))
               for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
-    for name in ("RemoveScenario11BuildingChoices", "RemoveScenarioBuildingChoices"):
+    for name in ("RemoveEventVenueBuildingChoices", "RemoveScenarioBuildingChoices"):
         declaration = source.index("procedure " + name + ";", source.index("\nimplementation"))
         begin = source.index("\nbegin\n", declaration) + 1
         line = source[:begin].count("\n") + 1
@@ -387,7 +387,7 @@ class EnglishBackgroundTest(unittest.TestCase):
             if old.mnemonic == "call":
                 destination = (start + old.operands[0].imm) & 0xFFFF
                 self.assertIn(destination, (0x1D5, 0x201))
-                name = "RemoveScenario11BuildingChoices" if destination == 0x1D5 else "RemoveScenarioBuildingChoices"
+                name = "RemoveEventVenueBuildingChoices" if destination == 0x1D5 else "RemoveScenarioBuildingChoices"
                 actual_owner, actual_entry = self.unique("BACKGROU." + name)
                 self.assertEqual(owner, actual_owner)
                 self.assertEqual((entry + new.operands[0].imm) & 0xFFFF, actual_entry)
@@ -462,7 +462,7 @@ class EnglishBackgroundTest(unittest.TestCase):
         with self.subTest(procedure="THintergrund.Timer1Timer"):
             self.compare(2, 0x591, 5806, actual[0], providers, bindings, 8, timer=True)
         for owner, entry, size, symbol, cleanup in (
-                (2, 0x1D5, 44, "BACKGROU.RemoveScenario11BuildingChoices", None),
+                (2, 0x1D5, 44, "BACKGROU.RemoveEventVenueBuildingChoices", None),
                 (2, 0x201, 161, "BACKGROU.RemoveScenarioBuildingChoices", None),
                 (3, 0x15F, 21, "BAUMENU.ResetBuildMode14Value", 4),
                 (22, 2, 15, "BAUEN.SetScenario10BuildingChoiceCount", 0)):

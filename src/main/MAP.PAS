@@ -584,7 +584,7 @@ var
 {$ENDIF}
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];
-  ShutdownObjects: array[0..8] of TObject;
+  SharedButtonBitmaps: array[0..8] of TObject;
   GraphicResourceStorage: array[0..9] of Byte;
   GraphicResources: TGraphicResourceStateView absolute GraphicResourceStorage;
   GroundNumberTablePtr: PGroundNumberWords;

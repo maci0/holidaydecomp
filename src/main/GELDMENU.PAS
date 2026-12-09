@@ -658,7 +658,7 @@ var
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
   case ItemIndex of
-    5: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     23, 24: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     20, 18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
     21, 19: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;

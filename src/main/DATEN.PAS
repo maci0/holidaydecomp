@@ -257,9 +257,9 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, C);
   case C of
-    'E':MAP.LocaleMode:=2;
-    'A':MAP.LocaleMode:=1;
-    'F':MAP.LocaleMode:=3;
+    'E':MAP.LocaleMode := 2;
+    'A':MAP.LocaleMode := 1;
+    'F':MAP.LocaleMode := 3;
   else MAP.LocaleMode := 0;
   end;
   ReadLn(DataFile);
@@ -362,7 +362,7 @@ begin
   for ActorIndex := 2 to 8 do
   begin
     TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
-    EntryIndex := (EntryIndex+Step)mod NameCount;
+    EntryIndex := (EntryIndex+Step) mod NameCount;
   end;
   for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
   {$I+}
@@ -426,17 +426,17 @@ begin
       begin
       GeometryValue := 0;
       SavedFlag := 0;
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Top;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Left;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Width;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Height;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Visible;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
       {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Enabled;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
       {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
       end;
     end;
@@ -462,22 +462,22 @@ begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
       begin
         Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
             GFX.MaxInt32(LongInt(Height), 16));
         Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
       end;
       {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then
-        if(SavedFlag <> 0)and(WindowIndex <> 2)and(WindowIndex <> 9)and(WindowIndex <> 15)then Show
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
         else if WindowIndex = 15 then
         begin
           if Visible then
@@ -489,7 +489,7 @@ begin
         else if WindowIndex = 9 then
           if Visible then MONITOR.CloseNewsMonitor;
       {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then Enabled := Boolean(SavedFlag);
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
 end;
@@ -586,7 +586,7 @@ begin
       (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
         GFX.MinInt32(100, GFX.MaxInt32(0,
             GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
-        GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
+        GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
   case EconomyDifficulty of
@@ -695,7 +695,7 @@ end;
 { ADDRESS: MAIN 0x000214c1 }
 function TButtonCallbacks.HandleMouseDown;
 begin
-  if inherited HandleMouseDown(PointerX, PointerY, C)then
+  if inherited HandleMouseDown(PointerX, PointerY, C) then
   begin
       {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     HandleMouseDown := True;
@@ -706,7 +706,7 @@ end;
 { ADDRESS: MAIN 0x000214f7 }
 function TButtonCallbacks.HandleMouseUp;
 begin
-  if inherited HandleMouseUp(PointerX, PointerY, C)then
+  if inherited HandleMouseUp(PointerX, PointerY, C) then
   begin
       {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
     HandleMouseUp := True;
@@ -824,11 +824,11 @@ begin
     DisplayText := InputView.Text;
     Insert('|', DisplayText, InputView.Cursor+1);
     GFX.DrawBitmapText(C, InputView.ActiveFontIndex, InputView.Left,
-        (InputView.Height-12)div 2+InputView.Top, InputView.Width, 0, 1, DisplayText);
+        (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, DisplayText);
   end
   else
     GFX.DrawBitmapText(C, InputView.InactiveFontIndex, InputView.Left,
-        (InputView.Height-12)div 2+InputView.Top, InputView.Width, 0, 1, InputView.Text);
+        (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -911,7 +911,7 @@ type
   PItemPurchaseView = ^TItemPurchaseView;
 begin
   with PItemPurchaseView(Item)^ do
-    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode)then
+    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode) then
     begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode), Actor);
       if Actor = 1 then
@@ -939,7 +939,7 @@ begin
     begin
     SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining), GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
         GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
-            .InitialCountdown div 4)div 2))+
+            .InitialCountdown div 4) div 2))+
         LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
     WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
     if Actor = 1 then
@@ -1304,13 +1304,13 @@ var
 begin
  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
  for WindowIndex := 0 to 16 do
-  if(WindowIndex <> 11)and(WindowIndex <> 10)then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
+  if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
  TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
  repeat
   RequiredMediaPresent := True;
-  if not FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi')then
+  if not FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') then
   begin
    RequiredMediaPresent := False;
    case Byte(1) of
@@ -1324,7 +1324,7 @@ begin
 {$ENDIF}
  MONITOR.InitializeSessionOptions;
  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
- BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
+ BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory+'holiday.mid';
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
 {$IFDEF ENGLISH}
@@ -1611,7 +1611,7 @@ begin
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      case ShortInt(MAP.MainMenuItemIndex)of
+      case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
         2:OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
@@ -1646,9 +1646,9 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex) >= 6)and(ShortInt(MAP.MainMenuItemIndex) <= 22)then DeactivateMappedModeButton(
+      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then DeactivateMappedModeButton(
         MAP.ActiveMapToolMode);
-      case ShortInt(MAP.MainMenuItemIndex)of
+      case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
           PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
@@ -1765,23 +1765,23 @@ begin
     if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
     begin
       if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
-            (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage)then
+            (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage) then
         if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
         begin
           MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
           Position.Value := MAP.PackedViewportOrigin;
           case MAP.TimedEventTablePtr^[Index].Kind of
             0:begin
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , False);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-      MAP.TimedEventTablePtr^[Index].Data);
+                MAP.TimedEventTablePtr^[Index].Data);
             end;
             1:begin
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , False);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
               MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
             end;
             2:if GameFeatureFlags[5] <> 0 then
@@ -1804,33 +1804,33 @@ begin
                     SOUND.BeginOilSpill(Position);
                   end;
                 end;
-                MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , False);
+                MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  0, Position.Value, False);
               end;
             3:begin
               Position := MAP.TimedEventTablePtr^[Index].Position;
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , False);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
               MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
             end;
             4:begin
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , False);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
             end;
             5:begin
               Position := MAP.TimedEventTablePtr^[Index].Position;
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-      0 , Position.Value , True);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, True);
               MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
             end;
             6:begin
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo , 0 , 0 , 0 ,
-      0 , Position.Value , False);
-              SOUND.DispatchBuildingChoiceForActor(MAP.TimedEventTablePtr^[Index].BuildingKind , 0);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo, 0, 0, 0,
+                0, Position.Value, False);
+              SOUND.DispatchBuildingChoiceForActor(MAP.TimedEventTablePtr^[Index].BuildingKind, 0);
             end;
           end;
         end;
@@ -1841,17 +1841,17 @@ begin
       if MAP.TimedEventTablePtr^[Index].ElapsedTicks = MAP.TimedEventTablePtr^[Index].CompletionTick then
         case MAP.TimedEventTablePtr^[Index].Kind of
           1:begin
-            MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-      0 , MAP.PackedViewportOrigin , False);
+            MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
+              0, MAP.PackedViewportOrigin, False);
             AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
-      MAP.TimedEventTablePtr^[Index].Data);
+              MAP.TimedEventTablePtr^[Index].Data);
           end;
-          2:if(TerrainEventFlags.StormSurgeActive <> 0) or
+          2:if (TerrainEventFlags.StormSurgeActive <> 0) or
                     (TerrainEventFlags.EarthquakeActive <> 0) or
-                    (TerrainEventFlags.OilSpillActive <> 0)then
+                    (TerrainEventFlags.OilSpillActive <> 0) then
             begin
-              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-      0 , MAP.PackedViewportOrigin , False);
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
+                0, MAP.PackedViewportOrigin, False);
               case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
                 MAP.NewsStormSurge:begin
                   TerrainEventFlags.StormSurgeActive := 0;
@@ -1874,12 +1874,12 @@ begin
             end;
           3:begin
             AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-      MAP.TimedEventTablePtr^[Index].Data);
+              MAP.TimedEventTablePtr^[Index].Data);
             MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
           end;
           5:begin
             AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-      MAP.TimedEventTablePtr^[Index].Data);
+              MAP.TimedEventTablePtr^[Index].Data);
             MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
           end;
         end;

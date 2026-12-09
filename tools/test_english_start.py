@@ -45,7 +45,7 @@ def _fixture():
                             "Ofs(MAP.StartScenarioModeCaption)"]
     init_expressions = ["Ofs(DATEN.EconomyDifficultyBytes)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
                         "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.TerrainGeneratorMode)",
-                        "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])", "Ofs(Application)",
+                        "Ofs(MAP.SharedButtonBitmaps[0])", "Ofs(MAP.SharedButtonBitmaps[1])", "Ofs(Application)",
                         "Ofs(DATEN.Data0A00[2])"]
     init_captures = "\n".join(f" InitCaptured[{index}]:={expression};" for index, expression in enumerate(init_expressions))
     vmt_captures = "\n".join(f" VmtCaptured[{index}]:=Ofs(START.{name});" for index, name in enumerate(ALL_START_VMTS))

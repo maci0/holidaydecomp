@@ -39,7 +39,7 @@ a three-element string[144] array. The background timer reads the pending
 filename; its producer remains unresolved. No initializer is invented.
 
 The speech elements have a packed 145-byte stride. Delphi aligns the separate
-strings and the following ShutdownObjects naturally. The complete region is
+strings and the following SharedButtonBitmaps naturally. The complete region is
 1064 bytes in German and 1210 in English. Actual-source compiler probes check
 all owner addresses relatively, every full string extent and assignment capacity
 144. Complete build equality is measured separately in [status](../STATUS.md).
@@ -463,11 +463,11 @@ callback recovery or complete executable equality.
 
 - `MAP.MainScreenFormPtr` is a global far-pointer slot; the record reached through it is another object. Do not confuse the address of the slot with the stored pointer.
 - `MAP.WaveEffectsVolume` is numeric LongInt state in the reviewed volume path, formerly named P6334. [The volume finding](findings.md#numeric-volume) explains the arithmetic evidence.
-- `ShutdownObjects` is declared in MAP and used by BACKGROU's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
+- `SharedButtonBitmaps` is declared in MAP and used by BACKGROU's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
 - An opaque packed record can expose one observed field without establishing the pointee's total allocation size or original class.
 - GELD's previous-mode, next-mode, item-to-mode and selected-item tables are six-byte fields at DS 0x3232, 0x3238, 0x323E and 0x3244. `FinanceModeTables` is a 74-byte view over DataVal's `Data3200` composite view. The four managed aliases use the owning `Data3200_L0000` literal prefix as backing. The larger composite view does not prove an original semantic allocation boundary.
 
-[MAP.PAS](../src/main/MAP.PAS) declares all three examples; [BACKGROU.PAS](../src/main/BACKGROU.PAS) releases `ShutdownObjects` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
+[MAP.PAS](../src/main/MAP.PAS) declares all three examples; [BACKGROU.PAS](../src/main/BACKGROU.PAS) releases `SharedButtonBitmaps` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
 
 ## Layout edits
 

@@ -139,10 +139,10 @@ var
 function PointInAuctionRegion(X, Y:Integer;RegionIndex:ShortInt):Boolean;
 begin
   PointInAuctionRegion := GFX.PointWithinBounds(X, Y,
-  Tables.AuctionRegions[RegionIndex].Left,
-  Tables.AuctionRegions[RegionIndex].Top,
-  Tables.AuctionRegions[RegionIndex].Right,
-  Tables.AuctionRegions[RegionIndex].Bottom);
+    Tables.AuctionRegions[RegionIndex].Left,
+    Tables.AuctionRegions[RegionIndex].Top,
+    Tables.AuctionRegions[RegionIndex].Right,
+    Tables.AuctionRegions[RegionIndex].Bottom);
 end;
 {$F+}
 
@@ -629,7 +629,7 @@ procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; S
 begin
   if PointInAuctionRegion(X, Y, 6) then begin
     Auction.PressedRegion := 6;
-    Auction.BlitSourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    Auction.BlitSourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     Auction.TransferBlitDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
     WinProcs.BitBlt(Auction.TransferBlitDC, 0, 0, 16, 16, Auction.BlitSourceDC, 0, 0, SRCCOPY);
     TAuktionsform(Auction.Form).leiste.Refresh;

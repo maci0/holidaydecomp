@@ -45,117 +45,117 @@ end;
 procedure WriteCoreGameState(var StateFile: file);
 begin
   {$I-}
-    BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
-    BlockWrite(StateFile, ScheduledEventPhase, 2);
-    BlockWrite(StateFile, MidiVolumePercent, 4);
-    BlockWrite(StateFile, WaveEffectsVolume, 4);
-    BlockWrite(StateFile, NewsVolume, 4);
-    BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
-    BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
-    BlockWrite(StateFile, ActorUpdateFlags[1], 1);
-    BlockWrite(StateFile, MapOverlayFlags, 1);
-    BlockWrite(StateFile, MapOverlayFlags[1], 1);
-    BlockWrite(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
-    BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
-    BlockWrite(StateFile, GameFeatureFlags[1], 1);
-    BlockWrite(StateFile, GameFeatureFlags, 1);
-    BlockWrite(StateFile, NewsCategoryFlags01, 1);
-    BlockWrite(StateFile, NewsCategoryFlags01[1], 1);
-    BlockWrite(StateFile, NewsCategoryFlags23, 1);
-    BlockWrite(StateFile, NewsCategoryFlags23[1], 1);
-    BlockWrite(StateFile, GameFeatureFlags[3], 1);
-    BlockWrite(StateFile, GameFeatureFlags[4], 1);
-    BlockWrite(StateFile, GameFeatureFlags[5], 1);
-    BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
-    BlockWrite(StateFile, EndingFinanceColorState[4], SizeOf(DATEN.PlayerColorOrder));
-    BlockWrite(StateFile, MapFacing, 1);
-    BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
-    BlockWrite(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
-    BlockWrite(StateFile, DATEN.TerrainGeneratorMode, 2);
-    BlockWrite(StateFile, DATEN.TerrainPresetRow, 2);
-    BlockWrite(StateFile, DATEN.TerrainPresetColumn, 2);
-    BlockWrite(StateFile, DATEN.GeneratedRiverCount, 2);
-    BlockWrite(StateFile, DATEN.InitialPalmTreeChance, 2);
-    BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
-    BlockWrite(StateFile, StatusMessageTicks, 2);
-    BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
-    BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
-    BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
-    BlockWrite(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
-    BlockWrite(StateFile, DATEN.TileOwnerDisplayNames, SizeOf(DATEN.TileOwnerDisplayNames));
-    BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
-    BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
-    BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
-    BlockWrite(StateFile, StructureTileKindMap^, TerrainGridBytes);
-    BlockWrite(StateFile, TerrainSlopeKindMap^, TerrainGridBytes);
-    BlockWrite(StateFile, TileVisualVariantMap^, TerrainGridBytes);
-    BlockWrite(StateFile, TileOwnerIdMap^, TerrainGridBytes);
-    BlockWrite(StateFile, TileRatingMap^, TerrainGridBytes);
-    BlockWrite(StateFile, PrimaryActorTileStateMap^, TerrainGridBytes);
-    BlockWrite(StateFile, SecondaryActorTileStateMap^, TerrainGridBytes);
-    BlockWrite(StateFile, CoarseMapValues^, CoarseMapBytes);
-    BlockWrite(StateFile, TileRegionIdHalfMap^, RegionIdGridBytes);
-    BlockWrite(StateFile, HighestRegionId, 2);
-    BlockWrite(StateFile, Pad552E, 1);
-    BlockWrite(StateFile, ViewportOriginX, 4);
-    BlockWrite(StateFile, ViewportParityBias, 2);
-    BlockWrite(StateFile, IsometricGrid, SizeOf(TIsometricCoordinateGrid));
-    BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
-    BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FB8, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FBA, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FBC, 2);
-    BlockWrite(StateFile, MainMenuItemWord, 1);
-    BlockWrite(StateFile, WindowDragCursor, 4);
-    BlockWrite(StateFile, WindowDragOffset, 4);
-    BlockWrite(StateFile, SavedMapPointBits, 4);
-    BlockWrite(StateFile, UnknownMapSaveCell6050, 4);
-    BlockWrite(StateFile, HoldMouseHistory, 1);
-    BlockWrite(StateFile, ActiveMapToolMode, 2);
-    BlockWrite(StateFile, SelectedConstructionKindStorage, 2);
-    BlockWrite(StateFile, HoveredTileX, 4);
-    BlockWrite(StateFile, UnknownMapSaveWord605E, 2);
-    BlockWrite(StateFile, ProjectedPixelX, 2);
-    BlockWrite(StateFile, ProjectedPixelY, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord6066, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord6068, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord606A, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord606C, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord606E, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord6070, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord6072, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord6074, 2);
-    BlockWrite(StateFile, SpriteDescriptorIndex, 2);
-    BlockWrite(StateFile, Pad6078, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord607A, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord607C, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord607E, 2);
-    BlockWrite(StateFile, ProjectedCornerHeight, 1);
-    BlockWrite(StateFile, ProjectedTileVariant, 1);
-    BlockWrite(StateFile, Pad6082, 1);
-    BlockWrite(StateFile, ElevationPixelOffset, 2);
-    BlockWrite(StateFile, RenderedTileImageHeightStorage, 2);
-    BlockWrite(StateFile, RenderedObjectSheet, 2);
-    BlockWrite(StateFile, RenderedTilePaintedStorage, 1);
-    BlockWrite(StateFile, Pad608C, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
-    BlockWrite(StateFile, UnknownMapSaveSpan6090, SizeOf(UnknownMapSaveSpan6090));
-    BlockWrite(StateFile, ActorUpdateFlags, 1);
-    BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
-    BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
-    BlockWrite(StateFile, DATEN.EconomyDifficulty, 2);
-    BlockWrite(StateFile, DragPreviewStartX, 4);
-    BlockWrite(StateFile, DragPreviewEnd, 4);
-    BlockWrite(StateFile, DragPreviewActiveFlag, 1);
-    BlockWrite(StateFile, ViewportOriginX, 4);
-    BlockWrite(StateFile, ViewportParityBias, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FBA, 2);
-    BlockWrite(StateFile, UnknownMapSaveWord5FBC, 2);
-    BlockWrite(StateFile, ScenarioIndex, 1);
-    BlockWrite(StateFile, ScenarioStateFlags[1], 1);
-    BlockWrite(StateFile, EndingFinanceColorState[1], 1);
-    BlockWrite(StateFile, EndingFinanceColorState[2], 1);
+  BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
+  BlockWrite(StateFile, ScheduledEventPhase, 2);
+  BlockWrite(StateFile, MidiVolumePercent, 4);
+  BlockWrite(StateFile, WaveEffectsVolume, 4);
+  BlockWrite(StateFile, NewsVolume, 4);
+  BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
+  BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
+  BlockWrite(StateFile, ActorUpdateFlags[1], 1);
+  BlockWrite(StateFile, MapOverlayFlags, 1);
+  BlockWrite(StateFile, MapOverlayFlags[1], 1);
+  BlockWrite(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
+  BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
+  BlockWrite(StateFile, GameFeatureFlags[1], 1);
+  BlockWrite(StateFile, GameFeatureFlags, 1);
+  BlockWrite(StateFile, NewsCategoryFlags01, 1);
+  BlockWrite(StateFile, NewsCategoryFlags01[1], 1);
+  BlockWrite(StateFile, NewsCategoryFlags23, 1);
+  BlockWrite(StateFile, NewsCategoryFlags23[1], 1);
+  BlockWrite(StateFile, GameFeatureFlags[3], 1);
+  BlockWrite(StateFile, GameFeatureFlags[4], 1);
+  BlockWrite(StateFile, GameFeatureFlags[5], 1);
+  BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
+  BlockWrite(StateFile, EndingFinanceColorState[4], SizeOf(DATEN.PlayerColorOrder));
+  BlockWrite(StateFile, MapFacing, 1);
+  BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
+  BlockWrite(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
+  BlockWrite(StateFile, DATEN.TerrainGeneratorMode, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetRow, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetColumn, 2);
+  BlockWrite(StateFile, DATEN.GeneratedRiverCount, 2);
+  BlockWrite(StateFile, DATEN.InitialPalmTreeChance, 2);
+  BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
+  BlockWrite(StateFile, StatusMessageTicks, 2);
+  BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
+  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
+  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
+  BlockWrite(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
+  BlockWrite(StateFile, DATEN.TileOwnerDisplayNames, SizeOf(DATEN.TileOwnerDisplayNames));
+  BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
+  BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, StructureTileKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TerrainSlopeKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileVisualVariantMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileOwnerIdMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileRatingMap^, TerrainGridBytes);
+  BlockWrite(StateFile, PrimaryActorTileStateMap^, TerrainGridBytes);
+  BlockWrite(StateFile, SecondaryActorTileStateMap^, TerrainGridBytes);
+  BlockWrite(StateFile, CoarseMapValues^, CoarseMapBytes);
+  BlockWrite(StateFile, TileRegionIdHalfMap^, RegionIdGridBytes);
+  BlockWrite(StateFile, HighestRegionId, 2);
+  BlockWrite(StateFile, Pad552E, 1);
+  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, ViewportParityBias, 2);
+  BlockWrite(StateFile, IsometricGrid, SizeOf(TIsometricCoordinateGrid));
+  BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
+  BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FB8, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FBA, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FBC, 2);
+  BlockWrite(StateFile, MainMenuItemWord, 1);
+  BlockWrite(StateFile, WindowDragCursor, 4);
+  BlockWrite(StateFile, WindowDragOffset, 4);
+  BlockWrite(StateFile, SavedMapPointBits, 4);
+  BlockWrite(StateFile, UnknownMapSaveCell6050, 4);
+  BlockWrite(StateFile, HoldMouseHistory, 1);
+  BlockWrite(StateFile, ActiveMapToolMode, 2);
+  BlockWrite(StateFile, SelectedConstructionKindStorage, 2);
+  BlockWrite(StateFile, HoveredTileX, 4);
+  BlockWrite(StateFile, UnknownMapSaveWord605E, 2);
+  BlockWrite(StateFile, ProjectedPixelX, 2);
+  BlockWrite(StateFile, ProjectedPixelY, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord6066, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord6068, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord606A, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord606C, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord606E, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord6070, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord6072, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord6074, 2);
+  BlockWrite(StateFile, SpriteDescriptorIndex, 2);
+  BlockWrite(StateFile, Pad6078, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord607A, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord607C, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord607E, 2);
+  BlockWrite(StateFile, ProjectedCornerHeight, 1);
+  BlockWrite(StateFile, ProjectedTileVariant, 1);
+  BlockWrite(StateFile, Pad6082, 1);
+  BlockWrite(StateFile, ElevationPixelOffset, 2);
+  BlockWrite(StateFile, RenderedTileImageHeightStorage, 2);
+  BlockWrite(StateFile, RenderedObjectSheet, 2);
+  BlockWrite(StateFile, RenderedTilePaintedStorage, 1);
+  BlockWrite(StateFile, Pad608C, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
+  BlockWrite(StateFile, UnknownMapSaveSpan6090, SizeOf(UnknownMapSaveSpan6090));
+  BlockWrite(StateFile, ActorUpdateFlags, 1);
+  BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
+  BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
+  BlockWrite(StateFile, DATEN.EconomyDifficulty, 2);
+  BlockWrite(StateFile, DragPreviewStartX, 4);
+  BlockWrite(StateFile, DragPreviewEnd, 4);
+  BlockWrite(StateFile, DragPreviewActiveFlag, 1);
+  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, ViewportParityBias, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FBA, 2);
+  BlockWrite(StateFile, UnknownMapSaveWord5FBC, 2);
+  BlockWrite(StateFile, ScenarioIndex, 1);
+  BlockWrite(StateFile, ScenarioStateFlags[1], 1);
+  BlockWrite(StateFile, EndingFinanceColorState[1], 1);
+  BlockWrite(StateFile, EndingFinanceColorState[2], 1);
   {$I+}
 end;
 { ADDRESS: MAIN 0x00000c6a }
@@ -295,7 +295,7 @@ var
   SetupLine: string;
 {$ENDIF}
 begin
-  if not FileExists('setup.dat')then
+  if not FileExists('setup.dat') then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
@@ -314,13 +314,13 @@ begin
   Reset(SetupFile);
   ReadLn(SetupFile, SetupLine);
   MAP.InstallationDirectory := SetupLine;
-  MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
-  PInstallationPath(@MAP.TextFilesDirectory)^:=MAP.InstallationDirectory+'Texte\';
+  MAP.GameDataDirectory := MAP.InstallationDirectory+'Data\';
+  PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory+'Texte\';
   MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
   PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
 {$ENDIF}
-  MAP.MapScenarioSoundPaths.ScenarioDirectory:=MAP.InstallationDirectory+'Szenario\';
+  MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory+'Szenario\';
   MAP.MapScenarioSoundPaths.SoundDirectory:='Sound\';
   MAP.MusicDirectoryView.Directory:='Musik\';
   ReadLn(SetupFile, SetupLine);
@@ -335,9 +335,9 @@ begin
   end
   else
   begin
-    MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
-    MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
-    MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
+    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'spradeu1\';
+    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'spradeu2\';
+    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'spradeu3\';
   end;
     end;
   else begin
@@ -349,9 +349,9 @@ begin
   end
   else
   begin
-    MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'sprache1\';
-    MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'sprache2\';
-    MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'sprache3\';
+    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'sprache1\';
+    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'sprache2\';
+    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'sprache3\';
   end;
   end;
   end;
@@ -364,19 +364,19 @@ begin
   end
   else
   begin
-    MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
-    MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
-    MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
+    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'spradeu1\';
+    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'spradeu2\';
+    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'spradeu3\';
   end;
 {$ENDIF}
   ReadLn(SetupFile, SetupLine);
   if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
-  else MAP.BitmapDirectory:=MAP.InstallationDirectory+'Grafik\';
+  else MAP.BitmapDirectory := MAP.InstallationDirectory+'Grafik\';
   ReadLn(SetupFile, SetupLine);
-  if SetupLine='L' then MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmlo\'
-  else MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmhi\';
+  if SetupLine='L' then MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory+'Filmlo\'
+  else MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory+'Filmhi\';
   ReadLn(SetupFile, SetupLine);
-  DATEN.WaveAudioInstalled:=Ord(SetupLine<>'N');
+  DATEN.WaveAudioInstalled := Ord(SetupLine<>'N');
   MAP.GraphicResources.LowQualitySound := 0;
   if DATEN.WaveAudioInstalled <> 0 then
     if SetupLine='L' then
@@ -395,9 +395,9 @@ begin
     FileExists(MAP.MovieDirectoryView.Directory+'ABPRWund.avi') and
     FileExists(MAP.MovieDirectoryView.Directory+'ABHurry.avi') and
     FileExists(MAP.MovieDirectoryView.Directory+'ABChalle.avi');
-  if not(AdditionalEndingMoviesAvailable and
+  if not (AdditionalEndingMoviesAvailable and
 {$ELSE}
-  if not(
+  if not (
 {$ENDIF}
     FileExists(MAP.GameDataDirectory+'Modatyp.dat') and
     FileExists(MAP.MovieDirectoryView.Directory+'abende.avi') and
@@ -420,7 +420,7 @@ begin
     FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') and
     FileExists(MAP.MovieDirectoryView.Directory+'tennis.avi') and
     FileExists(MAP.MovieDirectoryView.Directory+'tuschel.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi'))then
+    FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi')) then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}

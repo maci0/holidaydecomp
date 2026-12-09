@@ -141,7 +141,7 @@ begin
   Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'kompwe.bmp');
   Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'kompwepr.bmp');
   PNativeCompassCollapseButton(@CollapseButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
     @Bitmaps[1], @Bitmaps[2], '', 0, 9, 20, 53, 20, 20);
   PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(

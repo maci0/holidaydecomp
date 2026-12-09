@@ -416,8 +416,8 @@ begin
 {$IFDEF ENGLISH}
   DestDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
-    1:SourceDC := TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    8, 10, 15, 17, 21, 19, 13:SourceDC := TBitmap(MAP.ShutdownObjects[3]).Canvas.Handle;
+    1:SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    8, 10, 15, 17, 21, 19, 13:SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -447,8 +447,8 @@ begin
 {$ELSE}
   DestDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
-    1:SourceDC := TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    8, 10, 13, 15, 19, 17:SourceDC := TBitmap(MAP.ShutdownObjects[3]).Canvas.Handle;
+    1:SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    8, 10, 13, 15, 19, 17:SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -1078,7 +1078,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   DATEN.SaveAndDisableOtherWindows(2);
-  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth:=PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Right+1;
+  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Right+1;
   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight:=PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom+1;
   TImage(Dateimenuebild).Top := 0;
   TImage(Dateimenuebild).Left := 0;
@@ -1096,11 +1096,11 @@ begin
    TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight, SourceDC, 0, 0, SRCCOPY);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(
-   @MAP.ShutdownObjects[4], 9, 10, 15, 97, 46, 96, 108);
+   @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
   PNativeFileListDownButton(@FileListDownButton)^.Initialize(
-   @MAP.ShutdownObjects[5], @MAP.ShutdownObjects[6],'', 9, 130, 159, 28, 17);
+   @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6],'', 9, 130, 159, 28, 17);
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
-   @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8],'', 9, 130, 25, 28, 17);
+   @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8],'', 9, 130, 25, 28, 17);
   PNativeFileNameInput(@FileNameInput)^.Initialize(8,'', 9, 11, 8, 90, 79, 19);
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached := 0;

@@ -30,28 +30,22 @@ type
     TagBits: Pointer;
   end;
   PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
-  { What MAP.EndFormPtr points at, read by 4:0x2e09 (Byte at +0x180) and by
-    the mode-2 arm of that ladder; extent unknown, nothing allocated. }
+  { What MAP.EndFormPtr points at: FormKeyDown, ToggleModeButtonFromKeyboard and the close
+    buttons read the Byte at +0x180; extent unknown, nothing allocated. }
   TEndMenuQuitStateView = packed record
-    Pad: array[0..383] of Byte;     { 0x000 .. 0x17f }
-    QuitInProgress: Byte;                     { 0x180 }
+    Pad: array[0..383] of Byte; { 0x000 .. 0x17f }
+    QuitInProgress: Byte;       { 0x180 }
   end;
   PEndMenuQuitStateView = ^TEndMenuQuitStateView;
-  { The dispatch key object behind 4:0x2e09's A2: only the first word is
-    read, as the case selector; extent unknown. }
-  TKeyWordView = packed record
-    KeyCode: Word;                       { 0x00 .. 0x01 }
-  end;
-  PKeyWordView = ^TKeyWordView;  { What MAP.OverviewMapFormPtr points at. Only the far pointer at +0x18c is read,
-    by 4:0x0cf7 before its Far22C6 call, so the object's own extent is
-    not established and nothing here is allocated. }
   TOverviewRefreshTarget = packed record
     Pad: array[0..0] of Byte;
   end;
   POverviewRefreshTarget = ^TOverviewRefreshTarget;
+  { What MAP.OverviewMapFormPtr points at. Only the control pointer at +0x18c is read, to refresh
+    it, so the object's own extent is not established and nothing here is allocated. }
   TOverviewRefreshTargetView = packed record
-    Pad: array[0..395] of Byte;      { 0x00 .. 0x18b }
-    RefreshControl: POverviewRefreshTarget;                 { 0x18c .. 0x18f }
+    Pad: array[0..395] of Byte;             { 0x00 .. 0x18b }
+    RefreshControl: POverviewRefreshTarget; { 0x18c .. 0x18f }
   end;
   POverviewRefreshTargetView = ^TOverviewRefreshTargetView;
   TMapPanAnchor = packed record
@@ -59,27 +53,27 @@ type
       0: (Bits: LongInt);
       1: (X, Y: Integer);
   end;
-  { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }
+  { The twenty-one fields WriteMainWindowState and ReadMainWindowState transfer. }
   { Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
-    SkippedBeforeScrollState: array[0..439] of Byte; { 0x000 .. 0x1b7 }
-    HorizontalThumbGrabOffset: Integer;                    { 0x1b8 .. 0x1b9 }
-    VerticalThumbGrabOffset: Integer;                    { 0x1ba .. 0x1bb }
-    VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;        { 0x1bc .. 0x1c1 }
-    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;        { 0x1c2 .. 0x1c7 }
-    PreviousThumbOffset: LongInt;                    { 0x1c8 .. 0x1cb }
-    HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte;     { 0x1cc .. 0x1cf }
-    UpArrowPressed, DownArrowPressed: Byte;                 { 0x1d0 .. 0x1d1 }
+    SkippedBeforeScrollState: array[0..439] of Byte;                                           { 0x000 .. 0x1b7 }
+    HorizontalThumbGrabOffset: Integer;                                                        { 0x1b8 .. 0x1b9 }
+    VerticalThumbGrabOffset: Integer;                                                          { 0x1ba .. 0x1bb }
+    VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;                               { 0x1bc .. 0x1c1 }
+    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;                         { 0x1c2 .. 0x1c7 }
+    PreviousThumbOffset: LongInt;                                                              { 0x1c8 .. 0x1cb }
+    HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte; { 0x1cc .. 0x1cf }
+    UpArrowPressed, DownArrowPressed: Byte;                                                    { 0x1d0 .. 0x1d1 }
     MapPanAnchor: TMapPanAnchor;
-    AccountingTicks, CalendarTicks: Word;                 { 0x1d6 .. 0x1d9 }
-    TitleDoubleClick: Byte;                       { 0x1da }
-    MinimizeButtonStorage: array[0..277] of Byte;    { 0x1db .. 0x2f0 }
-    CloseButtonStorage: array[0..277] of Byte;    { 0x2f1 .. 0x406 }
-    HasPointerShiftState: Byte;                       { 0x407 }
-    ScrollCoordinateX: Integer;                    { 0x408 .. 0x409 }
-    ScrollCoordinateY: Integer;                    { 0x40a .. 0x40b }
+    AccountingTicks, CalendarTicks: Word;              { 0x1d6 .. 0x1d9 }
+    TitleDoubleClick: Byte;                            { 0x1da }
+    MinimizeButtonStorage: array[0..277] of Byte;      { 0x1db .. 0x2f0 }
+    CloseButtonStorage: array[0..277] of Byte;         { 0x2f1 .. 0x406 }
+    HasPointerShiftState: Byte;                        { 0x407 }
+    ScrollCoordinateX: Integer;                        { 0x408 .. 0x409 }
+    ScrollCoordinateY: Integer;                        { 0x40a .. 0x40b }
     SkippedCompassTogglePrefix: array[0..270] of Byte; { 0x40c .. 0x51a }
-    CompassToggleSelected: Byte;                    { 0x51b }
+    CompassToggleSelected: Byte;                       { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
 
@@ -1225,7 +1219,7 @@ begin
   Graphics.TBitmap(THauptschirm(@Window).MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
   Graphics.TBitmap(THauptschirm(@Window).PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   THauptschirm(@Window).MainCloseButton.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainCloseButton.Enable(Pointer(THauptschirm(@Window).CloseBild));
   THauptschirm(@Window).MainMinimizeButton.Initialize(
     @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16,

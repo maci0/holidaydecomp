@@ -73,7 +73,7 @@ begin
     @TCreditform(@Window).CreditButtonBitmap, @TCreditform(@Window).CreditPressedButtonBitmap,
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13], 9, 248, 452, 144, 22);
   PNativeCreditCloseButton(@TCreditform(@Window).CreditCornerCloseButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   TCreditform(@Window).Bild.Height := 480;
   TCreditform(@Window).Bild.Width := 640;
   TCreditform(@Window).Bild.Top := 0;

@@ -1671,7 +1671,7 @@ begin
     if ssLeft in Shift then
     begin
       State.ActiveControl := 2;
-      Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+      Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;

@@ -1025,7 +1025,7 @@ begin
           GFX.ShowTileStatusMessage(StartY, StartX)
         else if (MAP.TerrainBaseKindMap^[StartX,
           StartY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[StartX,
-          StartY] <= MAP.LastRiverTerrainKind) and not(MAP.TerrainBaseKindMap^[StartX,
+          StartY] <= MAP.LastRiverTerrainKind) and not (MAP.TerrainBaseKindMap^[StartX,
           StartY] in DATEN.RestrictedLineTerrainKinds) then
           GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
     Point.X := LastX;

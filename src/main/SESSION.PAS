@@ -49,9 +49,9 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, C);
   case C of
-    'E':MAP.LocaleMode:=2;
-    'A':MAP.LocaleMode:=1;
-    'F':MAP.LocaleMode:=3;
+    'E':MAP.LocaleMode := 2;
+    'A':MAP.LocaleMode := 1;
+    'F':MAP.LocaleMode := 3;
   else MAP.LocaleMode := 0;
   end;
   ReadLn(DataFile);
@@ -153,7 +153,7 @@ begin
   for ActorIndex := 2 to 8 do
   begin
     TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
-    EntryIndex := (EntryIndex+Step)mod NameCount;
+    EntryIndex := (EntryIndex+Step) mod NameCount;
   end;
   for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
   {$I+}
@@ -217,17 +217,17 @@ begin
       begin
       GeometryValue := 0;
       SavedFlag := 0;
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Top;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Left;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Width;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Height;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
       {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Visible;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
       {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Enabled;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
       {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
       end;
     end;
@@ -252,22 +252,22 @@ begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
       {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then
+      if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
       begin
         Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
             GFX.MaxInt32(LongInt(Height), 16));
         Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
       end;
       {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then
-        if(SavedFlag <> 0)and(WindowIndex <> 2)and(WindowIndex <> 9)and(WindowIndex <> 15)then Show
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
         else if WindowIndex = 15 then
         begin
           if Visible then
@@ -279,7 +279,7 @@ begin
         else if WindowIndex = 9 then
           if Visible then MONITOR.CloseNewsMonitor;
       {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if(WindowIndex <> 11)and(WindowIndex <> 10)then Enabled := Boolean(SavedFlag);
+      if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
 end;
@@ -455,7 +455,7 @@ begin
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      case ShortInt(MAP.MainMenuItemIndex)of
+      case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
         2:OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
@@ -490,9 +490,9 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex) >= 6)and(ShortInt(MAP.MainMenuItemIndex) <= 22)then DeactivateMappedModeButton(
+      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then DeactivateMappedModeButton(
         MAP.ActiveMapToolMode);
-      case ShortInt(MAP.MainMenuItemIndex)of
+      case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
           PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));

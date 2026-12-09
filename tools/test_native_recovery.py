@@ -1841,7 +1841,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
                         value, value_at = left.operands[1].imm, right.operands[1].imm
                         if value in (0x54B8, 0x54BC):
-                            self.assertEqual(value_at, symbols['ShutdownObjects'][1] + value - 0x54B8)
+                            self.assertEqual(value_at, symbols['SharedButtonBitmaps'][1] + value - 0x54B8)
                         else:
                             native_data, actual_data = native.segments[12].data, rebuilt.segments[owner].data
                             literal = native_data[value:value + native_data[value] + 1]
@@ -1877,7 +1877,7 @@ class NativeRecoveryTest(unittest.TestCase):
         addresses = {0x2BF0 + left.address: entry + right.address
                      for left, right in zip(reference, actual, strict=True)}
         bindings = dict(_LINKED_DATA)
-        bindings.update({0x54B8: ('ShutdownObjects', 0), 0x54BC: ('ShutdownObjects', 4)})
+        bindings.update({0x54B8: ('SharedButtonBitmaps', 0), 0x54BC: ('SharedButtonBitmaps', 4)})
         direct, classes, literals, data_operands, case_tables = 0, 0, [], 0, 0
         for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
             expected, got = bytearray(left.bytes), bytearray(right.bytes)
@@ -4075,7 +4075,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
                          0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
                          0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
-        bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
+        bindings.update({0x54B8 + offset: ('SharedButtonBitmaps', offset) for offset in range(0, 36, 2)})
         bindings.update({0x64C2 + offset: ('FinanceParametersStorage', offset) for offset in range(16, 24, 2)})
         native_calls = decompile.internal_call_address_targets(native)
         actual_calls = decompile.internal_call_address_targets(rebuilt)
@@ -6818,7 +6818,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuStorage', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
-        bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
+        bindings.update({0x54B8 + 4 * i: ('SharedButtonBitmaps', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('MapFileCacheAndOptionsStorage', 6)
         bindings[0x6612] = ('EndFormPtr', 0)
         bindings[0x6ED2] = ('LoadGameFormPtr', 2)

@@ -31,7 +31,7 @@ def _fixture():
     categories = (1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13)
     expressions += [f"Ofs(HIGHSCOR.ScoreCategory{category}VMT)" for category in categories]
     expressions += ["SizeOf(HIGHSCOR.TNativeHighScoreCategory1Toggle)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
-                    "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])",
+                    "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.SharedButtonBitmaps[0])", "Ofs(MAP.SharedButtonBitmaps[1])",
                     "Ofs(DATEN.ScenarioStateFlags)", "Ofs(HIGHSCOR.ScoreCloseButtonVMT)",
                     "Ofs(HIGHSCOR.ScoreBackButtonVMT)", "Ofs(HIGHSCOR.ScoreClearButtonVMT)",
                     "Ofs(MAP.EndingFormPtr)", "Ofs(MAP.OptionsFormSlot.FormPtr)"]

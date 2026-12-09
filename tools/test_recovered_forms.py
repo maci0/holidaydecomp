@@ -63,12 +63,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_background_close_releases_nine_owned_references(self) -> None:
         source = _unit("BACKGROU")
         owner = _unit("MAP")
-        self.assertNotIn("ShutdownObjects: array", source)
-        self.assertEqual(owner.count("ShutdownObjects: array[0..8] of TObject;"), 1)
-        self.assertIn("ShutdownObjectCount = 9;", source)
+        self.assertNotIn("SharedButtonBitmaps: array", source)
+        self.assertEqual(owner.count("SharedButtonBitmaps: array[0..8] of TObject;"), 1)
+        self.assertIn("SharedButtonBitmapCount = 9;", source)
         body = _method("THintergrund", "FormClose")
         for index in range(9):
-            self.assertIn(f"  ShutdownObjects[{index}].Free;", body)
+            self.assertIn(f"  SharedButtonBitmaps[{index}].Free;", body)
         self.assertIn("  Action := caFree;", body)
 
     def test_four_minimal_close_handlers_set_free_action(self) -> None:

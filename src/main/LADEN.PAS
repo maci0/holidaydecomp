@@ -267,16 +267,16 @@ begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
   PNativeLoaderCancelButton(@CancelButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
-    @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
+    @MAP.SharedButtonBitmaps[2], @MAP.SharedButtonBitmaps[3],
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
   PNativeLoaderMapList(@Selector)^.Initialize(
-    @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
-    @MAP.ShutdownObjects[5], @MAP.ShutdownObjects[6], '', 9, 57, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 57, 159, 28, 17);
   PNativeLoaderUpButton(@UpButton)^.Initialize(
-    @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
+    @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 57, 25, 28, 17);
   MapFileCache.Loaded := False;
   PopulateMapLoaderList(PMapLoaderControlState(Self)^);
   Height := 210;
