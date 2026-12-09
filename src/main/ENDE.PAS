@@ -68,12 +68,10 @@ end;
 
 { ADDRESS: MAIN 0x000434ca }
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
-type
-  PEndMenuBitmapSlot = ^Pointer;
 var
   SourceDC, DestinationDC: Word;
 begin
-  SourceDC := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
+  SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -123,8 +121,6 @@ end;
 
 { ADDRESS: MAIN 0x000436ce }
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
-type
-  PEndMenuBitmapSlot = ^Pointer;
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -132,7 +128,7 @@ begin
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    6, 4: SourceDC := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
+    6, 4: SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -154,7 +150,6 @@ end;
 type
   PCursorPoint = ^TPoint;
   PEndMenuReceiver = ^Byte;
-  PEndingFormSlot = ^Pointer;
   TSaveDirectory = string;
   PSaveDirectory = ^TSaveDirectory;
   TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
@@ -247,7 +242,7 @@ begin
         QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
+        SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;
     end
@@ -335,7 +330,7 @@ begin
         QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
+        SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;
   end;

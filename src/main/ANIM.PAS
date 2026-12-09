@@ -452,9 +452,9 @@ begin
                 Slots^[ActorIndex].SpriteIndex := 291;
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) - 2;
+                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Random(5)) - 2;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Word(Random(5))) - 2;
+                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Random(5)) - 2;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                   PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
@@ -476,9 +476,9 @@ begin
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) - 2;
+                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Random(5)) - 2;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Word(Random(5))) - 2;
+                  LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Random(5)) - 2;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                   PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
@@ -515,7 +515,7 @@ begin
                 AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 6, Word(-4), 0, 339, 1, 0, 1, Byte(Kind), 0, 20, 0, 0, 0,
                   0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  case Word(Random(5)) of
+                  case Random(5) of
                     0: PlaySoundEffect(19);
                     1: PlaySoundEffect(33);
                     2: PlaySoundEffect(38);
@@ -798,7 +798,7 @@ begin
               Slots^[ActorIndex].PixelOffsetY :=
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                case Word(Random(2)) of
+                case Random(2) of
                   0: PlaySoundEffect(22);
                   1: PlaySoundEffect(23);
                 end;
@@ -818,7 +818,7 @@ begin
               Slots^[ActorIndex].PixelOffsetY :=
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                case Word(Random(2)) of
+                case Random(2) of
                   0: PlaySoundEffect(21);
                   1: PlaySoundEffect(5);
                 end;
@@ -851,7 +851,7 @@ begin
             Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
           case Slots^[ActorIndex].KindSpecificSelector of
             25:
-              if Word(Random(2)) = 1 then
+              if Random(2) = 1 then
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
@@ -876,7 +876,7 @@ begin
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY + Integer(Point.Y);
               end;
             31:
-              if Word(Random(2)) = 1 then
+              if Random(2) = 1 then
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
@@ -938,7 +938,7 @@ begin
           Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
           Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[ActorIndex].Visible := 1;
-          Slots^[ActorIndex].KindSpecificSelector := Word(Random(8));
+          Slots^[ActorIndex].KindSpecificSelector := Random(8);
           PActorStates(Slots)^[ActorIndex].KindSpecificState := 20;
           PActorStates(Slots)^[ActorIndex].KindSpecificValue :=
             FrameRanges.Ranges[Slots^[ActorIndex].KindSpecificSelector].InitialFrame;
@@ -2053,7 +2053,7 @@ begin
   if MatchesActorStepTerrain(Direction, ActorIndex) = False then
     case MotionState of
       5, 7, 9, 11:
-        if Word(Random(100)) < 60 then
+        if Random(100) < 60 then
         begin
           ClearActorTileLayers(ActorIndex);
           PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
@@ -2070,7 +2070,7 @@ begin
     ((SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255) and
       (PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
         PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
-    if Word(Random(100)) < 50 then
+    if Random(100) < 50 then
     begin
       ClearActorTileLayers(ActorIndex);
       PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;

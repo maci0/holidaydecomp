@@ -1734,15 +1734,13 @@ end;
 
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
-type
-  PPackedPosition = ^LongInt;
 const
   ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
 end;
 
 { ADDRESS: MAIN 0x00023084 }

@@ -128,26 +128,21 @@ end;
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
   PPointerSlot = ^Pointer;
-  TSessionPath = string[144];
-  PSessionPath = ^TSessionPath;
-  TSessionStartInit = START.TStartWindowStateView;
-  PSessionStartInit = ^TSessionStartInit;
   TPlayerColorOrderCopy = packed record Bytes: array[0..7] of Byte; end;
   PPlayerColorOrderCopy = ^TPlayerColorOrderCopy;
-  TSessionOptionWords = UIBASE.TOptionWords;
 {$IFDEF ENGLISH}
   TSessionStartOptions = packed record
     Pad: array[0..$3B18] of Byte;
     Name: string[255];
     Gap: array[0..45] of Byte;
-    Options: TSessionOptionWords;
+    Options: UIBASE.TOptionWords;
   end;
 {$ELSE}
   TSessionStartOptions = packed record
     Pad: array[0..$3474] of Byte;
     Name: string[255];
     Gap: array[0..45] of Byte;
-    Options: TSessionOptionWords;
+    Options: UIBASE.TOptionWords;
   end;
 {$ENDIF}
   PSessionStartOptions = ^TSessionStartOptions;
@@ -319,7 +314,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(PSessionStartInit(MAP.StartFormPtr)^);
+        START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
         ActivateWaveMixer;
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
@@ -328,7 +323,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GAMELOAD.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
+        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
@@ -460,12 +455,12 @@ begin
             4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
             5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
             6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
-            8: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Weltwund.his');
-            9: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Camper.his');
-            10: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'BBonly.his');
-            11: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'PRWunder.his');
-            12: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Hurryup.his');
-            13: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Challeng.his');
+            8: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
+            9: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
+            10: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
+            11: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
+            12: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
+            13: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
@@ -534,37 +529,37 @@ begin
             8:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign7.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign7.dat');
                 RemoveScenarioBuildingChoices;
               end;
             9:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign8.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign8.dat');
               end;
             10:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign9.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign9.dat');
                 BAUEN.SetScenario10BuildingChoiceCount;
               end;
             11:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign10.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign10.dat');
                 RemoveEventVenueBuildingChoices;
               end;
             12:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign11.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
                 BAUMENU.ResetBuildMode14Scroll(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
               end;
             13:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign12.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign12.dat');
                 RemoveScenarioBuildingChoices;
               end;
           end;
@@ -754,7 +749,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(PSessionStartInit(MAP.StartFormPtr)^);
+        START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
         ActivateWaveMixer;
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
@@ -763,7 +758,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GFX.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
+        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:

@@ -674,14 +674,14 @@ begin
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 0);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 1);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 2);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 3);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],
+          TileY, TileX, 0);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],
+          TileY, TileX, 1);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],
+          TileY, TileX, 2);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],
+          TileY, TileX, 3);
       end;
 end;
 
@@ -878,8 +878,7 @@ var
 begin
   if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(
-      GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]));
+    QueueCount := GFX.GetCoordinateQueueCount(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -894,8 +893,7 @@ begin
   end
   else
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(
-      GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]));
+    QueueCount := GFX.GetCoordinateQueueCount(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;

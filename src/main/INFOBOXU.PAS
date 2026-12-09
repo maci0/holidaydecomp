@@ -244,8 +244,8 @@ type
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
-  TInfoBoxCategoryNameRows = TInfoBoxCategoryTable;
-  PInfoBoxCategoryNameRows = ^TInfoBoxCategoryNameRows;
+  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
+  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
   TInfoBoxMapPoint = packed record TileX, TileY: Integer; end;
   PInfoBoxMapPoint = ^TInfoBoxMapPoint;
 const
@@ -300,7 +300,7 @@ begin
         Text := GFX.FormatScaledHundredths((Price * 100 div 30) div
           PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
         Info.TextPairs^[9, 0] :=
-          PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
+          PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Condition * 100 div 127);
     11:
@@ -371,14 +371,14 @@ end;
 { ADDRESS: MAIN 0x00070b40 }
 procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TInfoHeaderNames = TInfoBoxCategoryTable;
-  PInfoHeaderNames = ^TInfoHeaderNames;
+  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
+  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 begin
   if Group = 2 then
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0,
-          PInfoHeaderNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
+          PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0, Text);
@@ -773,11 +773,11 @@ end;
 { ADDRESS: MAIN 0x00071a75 }
 procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 type
-  TModeTextRowMasks = TInfoBoxRowMaskTable;
-  PModeTextRowMasks = ^TModeTextRowMasks;
+  TInfoBoxRowMasks = TInfoBoxRowMaskTable;
+  PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;
-    TextRowMasks: PModeTextRowMasks;
+    TextRowMasks: PInfoBoxRowMasks;
     Pad185: array[0..30] of Byte;
     DisplayMode: ShortInt;
     Pad1A5: array[0..60] of Byte;
@@ -985,10 +985,9 @@ end;
 { ADDRESS: MAIN 0x000724d6 }
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 type
-  PInfoBoxActionNode = PInfoBoxBuildingView;
   TInfoBoxNodePointerView = packed record
     case Byte of
-      0: (Ptr: PInfoBoxActionNode);
+      0: (Ptr: PInfoBoxBuildingView);
       1: (Lo, Hi: Word);
   end;
   TInfoBoxActionView = packed record

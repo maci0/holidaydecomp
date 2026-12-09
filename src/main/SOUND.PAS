@@ -30,7 +30,7 @@ type
   end;
   TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
   PSabotageEventSlots = ^TSabotageEventSlots;
-  TPlacementLowHighWordPair = packed record
+  TPackedMapPointWords = packed record
     Lo: Word;
     Hi: Word;
   end;
@@ -129,8 +129,8 @@ function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; 
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;
 var
-  Left: TPlacementLowHighWordPair absolute FirstPosition;
-  Right: TPlacementLowHighWordPair absolute SecondPosition;
+  Left: TPackedMapPointWords absolute FirstPosition;
+  Right: TPackedMapPointWords absolute SecondPosition;
 begin
   PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
@@ -247,7 +247,7 @@ end;
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 var
   TileX, TileY: Byte;
-  Coord: TPlacementLowHighWordPair absolute Position;
+  Coord: TPackedMapPointWords absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = ConstructionSiteTileKind then
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
@@ -502,7 +502,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TPlacementLowHighWordPair absolute Location;
+  Input: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
@@ -528,7 +528,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TPlacementLowHighWordPair absolute Location;
+  Input: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then

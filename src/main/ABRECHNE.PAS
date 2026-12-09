@@ -1754,7 +1754,7 @@ begin
         while G.FirstChildCursor <> nil do
         begin
           with G.FirstChildCursor^ do
-            if (Condition > 0) and (Financial.DecayProbabilities[0] > Word(Random(100))) then Dec(Condition);
+            if (Condition > 0) and (Financial.DecayProbabilities[0] > Random(100)) then Dec(Condition);
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1766,7 +1766,7 @@ begin
           with G.SecondChildCursor^ do
             if (Condition > 0) and
               (Financial.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
-                Word(Random(100))) then
+                Random(100)) then
               Dec(Condition);
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;

@@ -2727,3 +2727,12 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: ENDE `@Window^` arguments to `Pointer` parameters; passing `Window` changed `holiday.exe` at byte 355.
 - Tests: `test_native_recovery.py` expects the MONITOR names; the `test_g10.py` completion probe declares `PFinanceWindowStateView` beside its stub `TFinanceWindowStateView`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-39 identity casts and shared aliases
+
+- Asked: "continue until no more nitpicks"; round-39 reviewers A to G (every unit read; B, D and E clean).
+- Change: identity casts. ANIM, ABRECHNE and SCHIRM drop `Word(...)` around `Random(...)` (16 sites; `System.Random` already returns `Word`). ENDE casts the `Pointer` globals `MAP.EndMenuResources.*BitmapPtr` straight to `Graphics.TBitmap` and passes `@Byte(MAP.EndingFormPtr^)`, as GAMELOAD does, dropping `PEndMenuBitmapSlot` and `PEndingFormSlot`. BACKGROU reads the `string[144]` globals `MAP.UpgradeDirectoryPath` and `MAP.PendingGeneratedMapFileName` directly and drops `TSessionPath`/`PSessionPath`. BAUEN passes each coordinate-queue routine the queue view type its parameter takes, as at 120 and 669, instead of the other view cast back. All byte-checked.
+- Change: aliases. BACKGROU uses `START.PStartWindowStateView` and `UIBASE.TOptionWords` (drops `TSessionStartInit`, `PSessionStartInit`, `TSessionOptionWords`). TIMEEVNT and its German twin in DATEN use `MAP.PLongIntValue` (drop `PPackedPosition`). INFOBOXU names its `TInfoBoxCategoryTable` aliases `PInfoBoxCategoryNames` and its row-mask alias `PInfoBoxRowMasks` in every routine, and its action view field takes `PInfoBoxBuildingView` (drops `PInfoBoxActionNode`).
+- Change: names. SOUND's packed map position overlay is `TPackedMapPointWords` (was `TPlacementLowHighWordPair`; no placement node is involved).
+- Declined: INFOBOXU's footer `PInfoFooterRules` keeps its name (the shared name puts line 402 at 128 columns).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
