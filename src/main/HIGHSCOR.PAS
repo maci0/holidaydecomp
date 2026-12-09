@@ -14,7 +14,6 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-
 type
   THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
@@ -80,7 +79,6 @@ procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 procedure InitializeHighScoreResources(Window: Pointer);
 
-
 type
   Thighscoreform = class(TForm)
     Bild: TImage;
@@ -125,7 +123,6 @@ uses WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ENDIF}
 
-
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
 procedure SortHighScoreTables;
@@ -144,8 +141,7 @@ begin
         begin
           TempScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore :=
-            PHighScoreTable(MAP.HighScoreTablePtr)
-            ^[RowIndex+1, CategoryIndex].RatingScore;
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].RatingScore;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].RatingScore := TempScore;
           TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText :=
@@ -153,8 +149,7 @@ begin
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].EntryLabelText := TempText;
           TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText :=
-            PHighScoreTable(MAP.HighScoreTablePtr)
-            ^[RowIndex+1, CategoryIndex].NetWorthText;
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].NetWorthText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].NetWorthText := TempText;
           TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText :=
@@ -593,14 +588,10 @@ begin
   begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 8] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 1];
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 9] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 2];
-    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 10] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)
-      ^[RowIndex, 3];
-    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 11] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)
-      ^[RowIndex, 4];
-    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 12] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)
-      ^[RowIndex, 5];
-    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 13] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)
-      ^[RowIndex, 6];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 10] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 3];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 11] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 4];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 12] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 5];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 13] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6];
   end;
 {$ENDIF}
   {$I+}
@@ -702,8 +693,7 @@ begin
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
 {$ELSE}
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
-      ^)^[0]);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, 220, 640, 0, 1,
       PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
@@ -1111,7 +1101,6 @@ begin
 {$ENDIF}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
     Bild.Refresh;
-
 end;
 
 { ADDRESS: ENGLISH 0x000d34f4 }

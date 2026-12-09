@@ -23,7 +23,6 @@ type
 procedure ShowCredits(var Window);
 procedure CloseCredits(CreditWindowPtr: Pointer);
 
-
 type
   TCreditform = class(TForm)
     Bild: TImage;
@@ -45,7 +44,6 @@ uses WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEK
 {$ELSE}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;

@@ -21,7 +21,6 @@ procedure LoadAccountingTablesFromFile;
 procedure InitializeAccountingTables;
 procedure FreeAccountingTables;
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -89,7 +88,6 @@ type
   end;
   TAccountingSaveBlock = array[0..383] of Byte;
   TAccountingBoundStorageView = MAP.TAccountingBoundStorageView;
-
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -825,10 +823,8 @@ var
 begin
   StartX := AnchorX;
   StartY := AnchorY;
-  EndX := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
-    .Width + StartX - 1;
-  EndY := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
-    .Height + StartY - 1;
+  EndX := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
+  EndY := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
   RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
@@ -1675,8 +1671,9 @@ begin
                       end;
                     2:
                       begin
-                        if Boards[2].Full.CategoryValues[G.CategoryIndex] = Boards[3].Full.CategoryValues[G.CategoryIndex]
-                          then AllocatedQuantity := RequestedQuantity
+                        if Boards[2].Full.CategoryValues[G.CategoryIndex] =
+                          Boards[3].Full.CategoryValues[G.CategoryIndex] then
+                          AllocatedQuantity := RequestedQuantity
                         else if Boards[2].Full.CategoryValues[G.CategoryIndex] > 0 then
                         begin
                           G.ScratchValue := Boards[3].Full.CategoryValues[G.CategoryIndex]*RequestedQuantity;
@@ -1739,7 +1736,6 @@ begin
           end;
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
-
       end;
     74:
       begin
@@ -1787,7 +1783,6 @@ begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -G.OwnerLedgerRows[7, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-
       end;
     80:
       begin
@@ -1806,10 +1801,9 @@ begin
         begin
           with G.SecondChildCursor^ do
             if (Condition > 0) and
-              (Financial.DecayProbabilities[ShortInt(DATEN.ClassCategories[
-                BuildingRules^[Kind].ClassID])
-                ] > Word(Random(100)))
-              then Dec(Condition);
+              (Financial.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
+                Word(Random(100))) then
+              Dec(Condition);
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
       end;

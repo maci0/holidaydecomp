@@ -182,7 +182,6 @@ procedure InitializeInfoBox(var Window);
 procedure FreeInfoBoxResources(Window: TForm);
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 
-
 type
   TInfobox2 = class(TForm)
     Infoimage: TImage;
@@ -544,11 +543,17 @@ begin
       Read(DataFile, MinimumWindowWidth);
       Read(DataFile, HeightAdvance);
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then HasHeader := 0 else HasHeader := 1;
+      if FlagValue = 0 then
+        HasHeader := 0
+      else
+        HasHeader := 1;
       Read(DataFile, HeaderLeft);
       Read(DataFile, HeaderWidth);
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then HasFooter := 0 else HasFooter := 1;
+      if FlagValue = 0 then
+        HasFooter := 0
+      else
+        HasFooter := 1;
       Read(DataFile, FooterLeft);
       Read(DataFile, FooterWidth);
       Readln(DataFile);
@@ -930,7 +935,6 @@ begin
   TForm(@Window).Show;
 end;
 
-
 { ADDRESS: MAIN 0x00072302 }
 procedure FreeInfoBoxResources(Window: TForm);
 type
@@ -1042,8 +1046,7 @@ begin
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
               {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-                GFX.PBuildingPriceTable(BuildingPricesPtr)
-                ^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
+                GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
             else
               {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
                 GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
@@ -1080,7 +1083,6 @@ begin
       PlaySoundEffect(8);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
     end;
-
 end;
 
 { ADDRESS: MAIN 0x000727b4 }
@@ -1099,7 +1101,6 @@ begin
         DispatchInfoBoxAction(ButtonIndex, PInfoBoxState(Self)^);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;
     end;
-
 end;
 
 { ADDRESS: MAIN 0x0007284b }
@@ -1125,6 +1126,5 @@ begin
       HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end;
-
 end;
 end.

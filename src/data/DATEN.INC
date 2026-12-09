@@ -521,7 +521,7 @@ var
   ModeBarGeometry: UIBASE.TModeBarGeometry absolute MapImageHeightAndMenuBytes;
   BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute Data1400_L00CA;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute PadData1200_0000_L0002;
-  ScenarioKindSets: packed record ResetAmount,Scenario11Objects:UIBASE.TByteSet;end absolute Data1400_L0038;
+  ScenarioKindSets: packed record ResetAmount, Scenario11Objects: UIBASE.TByteSet; end absolute Data1400_L0038;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;

@@ -46,7 +46,6 @@ procedure ResetActorBuildStates;
 procedure InitializeBuildState;
 procedure ReleaseBuildState;
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -641,7 +640,6 @@ begin
   end;
 end;
 
-
 begin
   IsValidActorBuildSite := False;
   if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
@@ -754,10 +752,10 @@ var
   ConstructionCost: LongInt;
   PlacementResult: Word;
 begin
-  PlacementResult := GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
-    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)
-      ^[Actor], Actor,
-      ConstructionCost);
+  PlacementResult :=
+    GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
+    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
+    Actor, ConstructionCost);
   if PlacementResult = MAP.StatusPlayerCannotAfford then
     PlacementResult := 0;
   if PlacementResult = 0 then
@@ -799,10 +797,10 @@ begin
     BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind]
-      .Width + FootprintOrigin.X - 1 do
-      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind]
-        .Height + FootprintOrigin.Y - 1 do
+    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width
+      + FootprintOrigin.X - 1 do
+      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height
+        + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -1455,8 +1453,8 @@ begin
               if BuildingKind <> 255 then
               begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
-                  ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
-                    ^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
+                  ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
+                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
                     BuildingOrigin.X)
                 else
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
@@ -1698,8 +1696,8 @@ begin
   begin
     ChoiceCount := 0;
     for BuildingKind := 0 to 126 do
-      if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and (PConstructionRules(BuildingAttributesPtr)
-        ^[BuildingKind].BuildChoiceExclusionCode = 0) then
+      if MatchesBuildingChoiceRule(BuildingKind, RuleIndex)
+        and (PConstructionRules(BuildingAttributesPtr)^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
         PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex, ChoiceCount] := BuildingKind;

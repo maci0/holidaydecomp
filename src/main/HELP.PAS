@@ -13,12 +13,10 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-
 procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 procedure CollapseControlHeight(const Control: TControl);
-
 
 type
   THelpform = class(TForm)
@@ -36,7 +34,6 @@ uses WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, M
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x00083d02 }
 procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);

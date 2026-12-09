@@ -105,8 +105,8 @@ function GetRotatedTileVariant(TileX, TileY: Word): Byte;
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
 procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
-function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State2, State3, State4, State5, State6:
-  Byte): Boolean;
+function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word;
+  State1, State2, State3, State4, State5, State6: Byte): Boolean;
 function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
 procedure ClearActorTileLayers(ActorIndex: Word);
 procedure ClearActorTransitionTileLayers(ActorIndex: Word);
@@ -131,7 +131,6 @@ procedure ReadAnimationState(var StateFile: file);
 var
   SortAnchor17: array[0..15] of Byte;
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -141,7 +140,6 @@ uses WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU,
 uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
   MAP;
 {$ENDIF}
-
 
 var
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
@@ -2079,9 +2077,8 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
-                + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
-                .FramePeriod;
+              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex + Frame
+                mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
@@ -2175,9 +2172,8 @@ begin
           begin
             Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-            Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex
-              + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
-              .FramePeriod;
+            Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex + Frame
+              mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
             if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((Slots^[SpriteOrActorIndex].Kind >= 17)
                 and (Slots^[SpriteOrActorIndex].Kind <= 22)
                 and (Patterns^[Draw.Pattern].Occlusion = 2)) then
@@ -2378,8 +2374,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114f4f }
-function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State2, State3, State4, State5, State6:
-  Byte): Boolean;
+function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word;
+  State1, State2, State3, State4, State5, State6: Byte): Boolean;
 begin
   Result := False;
   if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -3043,10 +3039,8 @@ begin
           PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 2].X + Integer(Origin.X);
           PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y);
         end;
-      42, 70: Slots^[ActorIndex].SpriteIndex := GetRotatedTileVariant(
-        PSignedActorSlots(Slots)^[ActorIndex].TileX,
-        PSignedActorSlots(Slots)
-        ^[ActorIndex].TileY) + 380;
+      42, 70: Slots^[ActorIndex].SpriteIndex :=
+        GetRotatedTileVariant(PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY) + 380;
       17, 18, 19, 20, 21, 22: UpdateRoadTrafficSpriteOffsets(ActorIndex);
       32, 33: UpdateSurfChampionshipSpriteOffsets(ActorIndex);
       34, 35, 36: UpdateHarborActorSpriteOffsets(ActorIndex);
@@ -3197,7 +3191,10 @@ begin
   Reset(AnimationFile);
   for RowIndex := 0 to LastSpriteIndex do
   begin
-    if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+    if not Eof(AnimationFile) then
+      Readln(AnimationFile, DataLine)
+    else
+      Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
       PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[RowIndex].Values[SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
@@ -3216,7 +3213,10 @@ begin
   begin
     EntryIndex := 0;
     repeat
-      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      if not Eof(AnimationFile) then
+        Readln(AnimationFile, DataLine)
+      else
+        Halt(0);
       for FrameByteIndex := 0 to 3 do
       begin
         ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := StrToInt(Copy(DataLine, 1,
@@ -3231,7 +3231,10 @@ begin
   Reset(AnimationFile);
   for RowIndex := 0 to 100 do
   begin
-    if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+    if not Eof(AnimationFile) then
+      Readln(AnimationFile, DataLine)
+    else
+      Halt(0);
     for EntryIndex := 0 to 3 do
     begin
       MAP.TerrainTransitionsPtr^[RowIndex].Values[EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
@@ -3244,7 +3247,10 @@ begin
   for RowIndex := 0 to 15 do
     for EntryIndex := 0 to CoordinateFrameRanges.Ranges[RowIndex].LastFrame do
     begin
-      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      if not Eof(AnimationFile) then
+        Readln(AnimationFile, DataLine)
+      else
+        Halt(0);
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,
         AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
@@ -3261,7 +3267,10 @@ begin
   for RowIndex := 0 to 7 do
     for EntryIndex := 0 to 15 do
     begin
-      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      if not Eof(AnimationFile) then
+        Readln(AnimationFile, DataLine)
+      else
+        Halt(0);
       PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,
         AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);

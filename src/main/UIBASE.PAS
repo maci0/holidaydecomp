@@ -241,7 +241,6 @@ function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 
-
 {$I UIBASE.INC}
 
 implementation
@@ -251,7 +250,6 @@ uses WINPROCS;
 {$ELSE}
 uses WinProcs;
 {$ENDIF}
-
 
 const
   SliderDecreaseArrow = 0;
@@ -534,7 +532,8 @@ end;
 { ADDRESS: ENGLISH 0x0019003e }
 { ADDRESS: MAIN 0x0018003e }
 destructor TBitmapControl.Destroy;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x0019004d }
 { ADDRESS: MAIN 0x0018004d }
@@ -561,7 +560,8 @@ end;
 { ADDRESS: ENGLISH 0x001900b3 }
 { ADDRESS: MAIN 0x001800b3 }
 procedure TBitmapControlBase.Activate;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x001900ba }
 { ADDRESS: MAIN 0x001800ba }
@@ -588,7 +588,8 @@ end;
 { ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }
 procedure TBitmapControl.Draw(C: Pointer);
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x0019011d }
 { ADDRESS: MAIN 0x0018011d }
@@ -740,7 +741,8 @@ end;
 { ADDRESS: ENGLISH 0x00190552 }
 { ADDRESS: MAIN 0x00180552 }
 procedure TBitmapList.OnSelectionChange;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x00190559 }
 { ADDRESS: MAIN 0x00180559 }
@@ -818,7 +820,8 @@ end;
 { ADDRESS: ENGLISH 0x00190725 }
 { ADDRESS: MAIN 0x00180725 }
 procedure TBitmapToggle.OnStateChange;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x0019072c }
 { ADDRESS: MAIN 0x0018072c }
@@ -1211,17 +1214,20 @@ end;
 { ADDRESS: ENGLISH 0x0019191b }
 { ADDRESS: MAIN 0x0018191b }
 procedure TBitmapSlider.OnArrowPress;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x00191922 }
 { ADDRESS: MAIN 0x00181922 }
 procedure TBitmapSlider.OnRelease;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x00191929 }
 { ADDRESS: MAIN 0x00181929 }
 procedure TBitmapSlider.OnPageStep;
-begin end;
+begin
+end;
 
 { ADDRESS: ENGLISH 0x00191930 }
 { ADDRESS: MAIN 0x00181930 }
@@ -1265,13 +1271,25 @@ begin
         if 0 in Shift then InsertTextInputCharacter(ShortInt(Key), InputStorage)
         else InsertTextInputCharacter(ShortInt(Key-65+97), InputStorage);
       222:
-        if 0 in Shift then InsertTextInputCharacter(-60, InputStorage) else InsertTextInputCharacter(-28, InputStorage);
+        if 0 in Shift then
+          InsertTextInputCharacter(-60, InputStorage)
+        else
+          InsertTextInputCharacter(-28, InputStorage);
       192:
-        if 0 in Shift then InsertTextInputCharacter(-42, InputStorage) else InsertTextInputCharacter(-10, InputStorage);
+        if 0 in Shift then
+          InsertTextInputCharacter(-42, InputStorage)
+        else
+          InsertTextInputCharacter(-10, InputStorage);
       186:
-        if 0 in Shift then InsertTextInputCharacter(-36, InputStorage) else InsertTextInputCharacter(-4, InputStorage);
+        if 0 in Shift then
+          InsertTextInputCharacter(-36, InputStorage)
+        else
+          InsertTextInputCharacter(-4, InputStorage);
       219:
-        if 0 in Shift then InsertTextInputCharacter(63, InputStorage) else InsertTextInputCharacter(-33, InputStorage);
+        if 0 in Shift then
+          InsertTextInputCharacter(63, InputStorage)
+        else
+          InsertTextInputCharacter(-33, InputStorage);
       48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
       96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
       8: if Input.Cursor > 0 then

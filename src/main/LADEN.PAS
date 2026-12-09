@@ -30,7 +30,6 @@ procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 procedure CloseMapLoader(var Loader: TMapLoaderControlState);
 
-
 type
   TLadenForm = class(TForm)
     Bild: TImage;
@@ -61,7 +60,6 @@ uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, 
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
-
 
 type
   PMapListSelectionView = ^TListSelectionView;
@@ -317,7 +315,6 @@ begin
      or DownButton.HandleMouseDown(X, Y, Pointer(Bild))
      or UpButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;
-
 end;
 
 { ADDRESS: MAIN 0x00073ef5 }
@@ -328,7 +325,6 @@ begin
      or DownButton.HandleMouseUp(X, Y, Pointer(Bild))
      or UpButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh;
-
 end;
 
 { ADDRESS: MAIN 0x00073f9b }

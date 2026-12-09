@@ -144,8 +144,6 @@ type
   end;
   PControlDispatchView = ^TControlDispatchView;
 
-
-
 type
   TOptionenform = class(TForm)
   published

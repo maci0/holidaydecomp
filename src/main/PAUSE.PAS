@@ -13,10 +13,8 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-
 procedure ShowPauseWindow(PauseWindow: Pointer);
 procedure ClosePauseWindow(PauseWindow: Pointer);
-
 
 type
   TPauseform = class(TForm)

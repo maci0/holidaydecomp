@@ -102,8 +102,6 @@ begin
   Close(BinaryFile);
 end;
 
-
-
 procedure ProbeExtendedVclAndRtl;
 var
   FormWindow: TForm;
@@ -626,7 +624,6 @@ begin
   MainMenu.Free;
   PopupMenu.Free;
 end;
-
 
 procedure ProbeCanvasStringsAndRepaint;
 var

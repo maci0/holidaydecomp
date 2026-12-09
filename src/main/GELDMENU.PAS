@@ -186,7 +186,6 @@ procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 
-
 type
   TGeldmenuform = class(TForm)
     UeberschriftImage: TImage;
@@ -1201,10 +1200,16 @@ begin
   {$I-}
   Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
-  if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
+  if not Eof(InputFile) then
+    ReadLn(InputFile, LineText)
+  else
+    Halt(0);
   for ItemIndex := FinanceFirstLabelIndex to FinanceLastLabelIndex do
   begin
-    if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
+    if not Eof(InputFile) then
+      ReadLn(InputFile, LineText)
+    else
+      Halt(0);
     PFinanceWindowStateView(@Finance)^.WindowLabels^[ItemIndex] := LineText;
   end;
   ReadLn(InputFile, LineText);
@@ -1214,7 +1219,10 @@ begin
   Reset(InputFile);
   for ItemIndex := 0 to FinanceItemBoundsCount - 1 do
   begin
-    if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);
+    if not Eof(InputFile) then
+      ReadLn(InputFile)
+    else
+      Halt(0);
     for CoordinateIndex := 0 to 3 do
     begin
       Read(InputFile, Finance.Items^[ItemIndex].Coordinates[CoordinateIndex]);

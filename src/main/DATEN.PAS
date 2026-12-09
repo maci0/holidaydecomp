@@ -206,7 +206,6 @@ procedure ReadTimedEventsState(var StateFile: file);
 procedure WriteTimedEventsState(var StateFile: file);
 {$ENDIF}
 
-
 {$I DATEN.INC}
 
 implementation
@@ -608,8 +607,8 @@ begin
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.PalmTreeTileKind;
   GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[TileX, TileY] :=
-    MAP.TileVisualVariantMap^[TileX, TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind]
-      .FramePeriod)+8;
+    MAP.TileVisualVariantMap^[TileX,
+    TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod)+8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
@@ -939,10 +938,12 @@ begin
   begin
     with PConstructionItemView(ConstructionItem)^ do
     begin
-      SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining), GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
-          GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
-              .InitialCountdown div 4) div 2))+
-          LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+      SignedTicksRemaining :=
+        GFX.MinInt32(LongInt(SignedTicksRemaining),
+        GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+        GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+        Kind].InitialCountdown div 4)
+        div 2))+ LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = 1 then
       begin
@@ -1388,7 +1389,6 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
-
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
@@ -1438,7 +1438,6 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;
-
 
 { ADDRESS: MAIN 0x00022970 }
 procedure SaveAndDisableOtherWindows;
@@ -1651,8 +1650,8 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then DeactivateMappedModeButton(
-        MAP.ActiveMapToolMode);
+      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
+        DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:
@@ -1778,8 +1777,8 @@ end;
 {$ENDIF}
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00023006 }
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX:
-  Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt;
+  PositionY, PositionX: Word);
 type
   PPackedPosition = ^LongInt;
 const
@@ -1794,8 +1793,8 @@ end;
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 var
-    Index: ShortInt;
-    Position: MAP.TTimedEventWordPair;
+  Index: ShortInt;
+  Position: MAP.TTimedEventWordPair;
 begin
   Inc(MAP.EventClockStorage);
   for Index := 0 to MAP.TimedEventCount - 1 do
@@ -1952,7 +1951,10 @@ begin
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    if not Eof(EventFile) then
+      ReadLn(EventFile, RowText)
+    else
+      Halt(0);
     MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
@@ -1999,7 +2001,10 @@ begin
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    if not Eof(EventFile) then
+      ReadLn(EventFile, RowText)
+    else
+      Halt(0);
     MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));

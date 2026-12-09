@@ -125,7 +125,6 @@ function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte; var Last
 procedure WriteConstructionDragState(var Stream: File);
 procedure ReadConstructionDragState(var Stream: File);
 
-
 type
   Tumenuform = class(TForm)
     bild: TImage;
@@ -165,7 +164,6 @@ uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WOR
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
-
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -222,7 +220,6 @@ begin
     DrawMenuRows(MenuMode);
   end;
 end;
-
 
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
@@ -409,7 +406,6 @@ begin
             GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
 end;
-
 
 { ADDRESS: MAIN 0x00100be9 }
 procedure TMenuScrollBar.Activate;
@@ -759,7 +755,10 @@ begin
         end;
       37:
         begin
-          if Mode = 0 then Mode := 11 else Dec(Mode);
+          if Mode = 0 then
+            Mode := 11
+          else
+            Dec(Mode);
           if Mode = 7 then Mode := 6;
 {$IFDEF ENGLISH}
           Menu.ScrollBar.Value := 0;
@@ -770,7 +769,10 @@ begin
         end;
       39:
         begin
-          if Mode = 11 then Mode := 0 else Inc(Mode);
+          if Mode = 11 then
+            Mode := 0
+          else
+            Inc(Mode);
           if Mode = 7 then Mode := 8;
 {$IFDEF ENGLISH}
           Menu.ScrollBar.Value := 0;
@@ -1417,7 +1419,6 @@ begin
   DATEN.ActorFrameEnabled := 1;
   TryPlaceOwnedTileLine := Changed;
 end;
-
 
 { ADDRESS: MAIN 0x00103c3c }
 procedure WriteConstructionDragState(var Stream: File);

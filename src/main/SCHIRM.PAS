@@ -111,7 +111,6 @@ procedure ActivateMainWindowAfterStartup(Window: Pointer);
 procedure WriteMainWindowState(var Stream: File; var Window: TMainWindowStateView);
 procedure ReadMainWindowState(var Stream: File; var Window: TMainWindowStateView);
 
-
 type
   THauptschirm = class(TForm)
     Ueberschriftbild: TImage;
@@ -792,7 +791,8 @@ end;
 
 { ADDRESS: MAIN 0x00041952 }
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var Reserved: Word; { Preserve the native two-byte frame. }
+var
+  Reserved: Word; { Preserve the native two-byte frame. }
 begin
   MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.HoldMouseHistory = 0 then

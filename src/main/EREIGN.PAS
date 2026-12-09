@@ -38,7 +38,6 @@ procedure SpawnWorldAndViewportActors;
 procedure AdvanceActorEventState(ActorIndex: Word);
 procedure AdvanceEventActors;
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -48,7 +47,6 @@ uses WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX,
 uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
   OBJEKT, SOUND, MAP;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
@@ -1334,8 +1332,7 @@ begin
                       else
                       begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
-                          OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
-                          ^[ActorIndex].Position.Value);
+                          OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                         PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
@@ -1393,8 +1390,7 @@ begin
                       else
                       begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
-                          OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
-                          ^[ActorIndex].Position.Value);
+                          OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                         PActorEventSlots(MAP.Slots)^[ActorIndex].State := 30;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 3;
@@ -1530,8 +1526,7 @@ begin
                             end;
                           end;
                       end
-                    else
-                    if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 0) or
+                    else if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 0) or
                       (PActorEventSlots(MAP.Slots)^[ActorIndex].State > 24) then
                       if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 36) or
                         (PActorEventSlots(MAP.Slots)^[ActorIndex].State > 60) then
@@ -1652,8 +1647,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                       PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
-                  else
-                  if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                  else if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
@@ -1810,8 +1804,7 @@ begin
                   end;
               end;
           end
-          else
-          if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > 100 then
+          else if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > 100 then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
               27:
                 begin
@@ -1820,8 +1813,7 @@ begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                     Motion.Ranges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
-                    OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
-                    ^[ActorIndex].Position.Value);
+                    OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                   PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
                     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
                     Facing.SpriteOffsets[DATEN.MapFacing,
@@ -1836,8 +1828,7 @@ begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                     Motion.Ranges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Value :=
-                    OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)
-                    ^[ActorIndex].Position.Value);
+                    OBJEKT.GetNearestMapCorner(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                   PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
                     ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107 +
                     Facing.SpriteOffsets[DATEN.MapFacing,
@@ -1883,15 +1874,13 @@ begin
               PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
               Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
           end
-          else
-          if Deferred then
+          else if Deferred then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
               61:
                 begin
                   SOUND.ShortenRunwaySoapCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                   MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
-                    PActorEventSlots(MAP.Slots)
-                    ^[ActorIndex].OriginTileY] := 255;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
                   Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X);
                   ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                   WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Raw, 0);
@@ -1901,8 +1890,7 @@ begin
                 begin
                   SOUND.ShortenRunwaySoapCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                   MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
-                    PActorEventSlots(MAP.Slots)
-                    ^[ActorIndex].OriginTileY] := 255;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
                   Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y);
                   ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                   WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Raw, 0);

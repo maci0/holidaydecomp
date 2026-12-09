@@ -13,7 +13,6 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-
 procedure LoadProgressMessages(Window: PProgressWindowView);
 procedure InitializeProgressWindow(var Window: TProgressWindowView);
 procedure FreeProgressMessageBuffer(Window: PProgressWindowView);
@@ -22,7 +21,6 @@ procedure UpdateProgressPercent(Percent: Word; Window: Pointer);
 procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TProgressWindowView);
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 procedure HideProgressWindow(Window: PProgressWindowView);
-
 
 type
   TWasNunForm = class(TForm)
@@ -44,7 +42,6 @@ uses WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONI
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x000834af }
 procedure LoadProgressMessages(Window: PProgressWindowView);

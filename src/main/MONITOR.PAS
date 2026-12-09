@@ -50,8 +50,8 @@ type
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
 procedure CloseNewsMonitor;
-procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
-  LongInt; CenterOnEvent: Boolean);
+procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
+  FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
 procedure ShowNewsEntry(Index: Word);
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
@@ -327,8 +327,8 @@ begin
 end;
 {$F+}
 { ADDRESS: MAIN 0x00090a54 }
-procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
-  LongInt; CenterOnEvent: Boolean);
+procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
+  FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
 var
   Unused, ShiftIndex, SlotIndex: Integer;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -634,9 +634,8 @@ begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
       MAP.NewsCenterOnEvent := 0;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
-        .PreviousViewportY,
-        @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
+        Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
       {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
     end
@@ -1004,9 +1003,8 @@ begin
           begin
             MAP.NewsCenterOnEvent := 0;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
-              .PreviousViewportY,
-              @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
+              Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
             {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
           end

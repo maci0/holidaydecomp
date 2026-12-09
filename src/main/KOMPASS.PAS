@@ -30,7 +30,6 @@ procedure ExpandCompass(var Window);
 procedure CollapseCompass(var Window);
 procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
 
-
 type
   TKompassform = class(TForm)
     Bild: TImage;
@@ -58,7 +57,6 @@ uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;
@@ -112,8 +110,8 @@ end;
 procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(CompassFormPtr^);
-  UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)
-    ^.ClearSelection(Pointer(PMainCompassControlView(MainScreenFormPtr)^.CompassImage));
+  UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)^.ClearSelection(
+    Pointer(PMainCompassControlView(MainScreenFormPtr)^.CompassImage));
   TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
 end;
 
@@ -235,15 +233,13 @@ end;
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
+  if UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
     CollapseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh
-  else
-  if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
+  else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     Drag.Active := 1;
     GetCursorPos(PPoint(@Drag.OriginX)^);
@@ -256,7 +252,6 @@ begin
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;
-
 end;
 
 { ADDRESS: MAIN 0x0007346f }
@@ -270,7 +265,6 @@ begin
     Top := MinInt32(Integer(MAP.DisplayHeight) - Height,
       MaxInt32(0, Drag.CurrentY - Drag.OriginY));
   end;
-
 end;
 
 { ADDRESS: MAIN 0x000734fc }
@@ -278,10 +272,8 @@ procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift:
 begin
   if CollapseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh
-  else
-  if (Drag.Active <> 0) and (Drag.Latched = 0) then
+  else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
-
 end;
 
 { ADDRESS: MAIN 0x00073557 }

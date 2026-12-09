@@ -8,8 +8,6 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-
-
 procedure InitializeDummyCloseImage(var FormStorage);
 procedure ReleaseDummyCloseImage(var FormStorage);
 function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
@@ -40,7 +38,6 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
-
 
 { ADDRESS: MAIN 0x00003c01 }
 procedure InitializeDummyCloseImage(var FormStorage);

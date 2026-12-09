@@ -928,7 +928,6 @@ var
   { ADDRESS: MAIN 0x0022737A }
   ContextHints: Pointer;
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -936,7 +935,6 @@ uses HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, ANI
 {$ELSE}
 uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
 {$ENDIF}
-
 
 const
   RaisedCellQueueCapacity = 80;

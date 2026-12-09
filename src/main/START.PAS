@@ -256,41 +256,40 @@ type
     Tag: LongInt;                       { 0x0C }
   end;
 
-
   TTerrainSetting1SliderView = packed record
-      SliderPrefixBeforeMinimum: array[0..35] of Byte;
-      Minimum: LongInt;
-      MaximumLowWord: Word;
-      MaximumHighWord: Word;
-      Value: LongInt;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    MaximumLowWord: Word;
+    MaximumHighWord: Word;
+    Value: LongInt;
   end;
   TTerrainSetting2SliderView = packed record
-      SliderPrefixBeforeMinimum: array[0..35] of Byte;
-      Minimum: LongInt;
-      MaximumLowWord: Word;
-      MaximumHighWord: Word;
-      Value: LongInt;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    MaximumLowWord: Word;
+    MaximumHighWord: Word;
+    Value: LongInt;
   end;
   TOpponentCountSliderView = packed record
-      SliderPrefixBeforeMinimum: array[0..35] of Byte;
-      Minimum: LongInt;
-      MaximumLowWord: Word;
-      MaximumHighWord: Word;
-      Value: LongInt;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    MaximumLowWord: Word;
+    MaximumHighWord: Word;
+    Value: LongInt;
   end;
   TEconomyLevelSliderView = packed record
-      SliderPrefixBeforeMinimum: array[0..35] of Byte;
-      Minimum: LongInt;
-      MaximumLowWord: Word;
-      MaximumHighWord: Word;
-      Value: LongInt;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    MaximumLowWord: Word;
+    MaximumHighWord: Word;
+    Value: LongInt;
   end;
   TRiverCountSliderView = packed record
-      SliderPrefixBeforeMinimum: array[0..35] of Byte;
-      Minimum: LongInt;
-      MaximumLowWord: Word;
-      MaximumHighWord: Word;
-      Value: LongInt;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    MaximumLowWord: Word;
+    MaximumHighWord: Word;
+    Value: LongInt;
   end;
   TStartWindowStateView = packed record
     OpaqueFormPrefix: array[0..33] of Byte;
@@ -570,7 +569,6 @@ procedure LoadStartWindowText(Window: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
 procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 
-
 type
   TStartform = class(TForm)
   published
@@ -686,7 +684,6 @@ uses GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
 {$ENDIF}
-
 
 procedure TStartControlDispatchView.Activate;
 begin

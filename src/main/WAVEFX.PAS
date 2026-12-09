@@ -257,11 +257,11 @@ end;
 
 procedure WriteStateHook;
 begin
-{ Native callback intentionally has no operations. }
+  { Native callback intentionally has no operations. }
 end;
 
 procedure ReadStateHook;
 begin
-{ Native callback intentionally has no operations. }
+  { Native callback intentionally has no operations. }
 end;
 end.

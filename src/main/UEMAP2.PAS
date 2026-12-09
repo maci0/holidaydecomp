@@ -175,8 +175,8 @@ function GetTileRatingAtlasX(CellX, CellY: Word): Word;
 function GetTileRatingAtlasY(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasX(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
-procedure BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; AtlasX, AtlasY:
-    TOverviewAtlasLookup; var Window: TOverviewWindowView);
+procedure BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+    AtlasX, AtlasY: TOverviewAtlasLookup; var Window: TOverviewWindowView);
 procedure DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
@@ -209,8 +209,8 @@ procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel
 procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
 procedure SyncOverviewScrollThumbs(var Window: TOverviewWindowView);
-procedure InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word; var Window:
-  TOverviewWindowView);
+procedure InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word;
+  var Window: TOverviewWindowView);
 procedure SetOverviewVerticalThumb(Value: Word; var Window: TOverviewWindowView);
 function GetOverviewVerticalThumbY(var Window: TOverviewWindowView): LongInt;
 function OverviewVerticalThumbYToScrollValue(ThumbY: LongInt; var Window: TOverviewWindowView): LongInt;
@@ -244,7 +244,6 @@ procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
 procedure ReleaseOverviewWindowAssets(var Window: TOverviewWindowView);
 procedure WriteOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
 procedure ReadOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
-
 
 type
   TUebersichtsmap2 = class(TForm)
@@ -344,8 +343,7 @@ begin
     GetOwnershipReliefAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
-  else
-  if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
+  else if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
     GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
   else
     GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
@@ -952,7 +950,10 @@ begin
     if State.ActiveControl = 4 then
       if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then
       begin
-        if State.ReliefEnabled = 1 then State.ReliefEnabled := 0 else State.ReliefEnabled := 1;
+        if State.ReliefEnabled = 1 then
+          State.ReliefEnabled := 0
+        else
+          State.ReliefEnabled := 1;
         RedrawWholeOverview(POverviewWindowView(Self)^);
         MapBild.Refresh;
       end;
@@ -1752,7 +1753,10 @@ begin
     PlaySoundEffect(10);
     if HitTestOverviewControl(X, Y, 3, POverviewWindowView(Self)^) <> 0 then
     begin
-      if State.LayoutIndex = 0 then State.LayoutIndex := 1 else State.LayoutIndex := 0;
+      if State.LayoutIndex = 0 then
+        State.LayoutIndex := 1
+      else
+        State.LayoutIndex := 0;
       ResizeOverviewForLayout(POverviewWindowView(Self)^);
     end;
   end
@@ -1857,19 +1861,31 @@ begin
   {$I-}
   Assign(InputFile, TextDirectory + 'Uebermap.txt');
   Reset(InputFile);
-  if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+  if not Eof(InputFile) then
+    ReadLn(InputFile, DataLine)
+  else
+    Halt(0);
   for ControlIndex := 1 to 1 do
   begin
-    if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+    if not Eof(InputFile) then
+      ReadLn(InputFile, DataLine)
+    else
+      Halt(0);
     PHeadingCaptionLines(Window.HeadingCaption)^[ControlIndex] := DataLine;
   end;
   Close(InputFile);
   Assign(InputFile, DataDirectory + 'Uebermap.dat');
   Reset(InputFile);
-  if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+  if not Eof(InputFile) then
+    ReadLn(InputFile, DataLine)
+  else
+    Halt(0);
   for ControlIndex := 16 to 21 do
   begin
-    if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+    if not Eof(InputFile) then
+      ReadLn(InputFile, DataLine)
+    else
+      Halt(0);
     for BoundIndex := 0 to 3 do
     begin
       PPressedAtlasBoundWords(Window.PressedLayerAtlasBounds)^[ControlIndex, BoundIndex] :=
@@ -1877,11 +1893,17 @@ begin
       Delete(DataLine, 1, BoundsFieldWidth);
     end;
   end;
-  if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+  if not Eof(InputFile) then
+    ReadLn(InputFile, DataLine)
+  else
+    Halt(0);
   for Layout := 0 to 1 do
     for ControlIndex := 0 to 21 do
     begin
-      if not Eof(InputFile) then ReadLn(InputFile, DataLine) else Halt(0);
+      if not Eof(InputFile) then
+        ReadLn(InputFile, DataLine)
+      else
+        Halt(0);
       for BoundIndex := 0 to 3 do
       begin
         PLayoutBoundWords(Window.LayoutControlBounds)^[Layout, ControlIndex, BoundIndex] :=

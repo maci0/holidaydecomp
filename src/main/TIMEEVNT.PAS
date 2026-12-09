@@ -21,8 +21,8 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
   OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP,
   UEMAP2;
 {$ENDIF}
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX:
-  Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt;
+  PositionY, PositionX: Word);
 type
   PPackedPosition = ^LongInt;
 const
@@ -193,7 +193,10 @@ begin
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    if not Eof(EventFile) then
+      ReadLn(EventFile, RowText)
+    else
+      Halt(0);
     MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
@@ -239,7 +242,10 @@ begin
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    if not Eof(EventFile) then
+      ReadLn(EventFile, RowText)
+    else
+      Halt(0);
     MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));

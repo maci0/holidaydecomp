@@ -118,7 +118,6 @@ procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 procedure WriteCursorState(var StateFile: file);
 procedure ReadCursorState(var StateFile: file);
 
-
 type
   TBaumenue = class(TForm)
     Baumenuebild: TImage;
@@ -349,16 +348,28 @@ begin
   {$I-}
   Assign(DataFile, TextPath + 'Baumenu.txt');
   Reset(DataFile);
-  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+  if not Eof(DataFile) then
+    ReadLn(DataFile, Line)
+  else
+    Halt(0);
   for EntryIndex := 9 to 20 do
   begin
-    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, Line)
+    else
+      Halt(0);
     Obj.ModeCaptions^[EntryIndex] := Line;
   end;
-  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+  if not Eof(DataFile) then
+    ReadLn(DataFile, Line)
+  else
+    Halt(0);
   for CaptionIndex := 0 to 9 do
   begin
-    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, Line)
+    else
+      Halt(0);
     Obj.ControlCaptions^[CaptionIndex] := Line;
   end;
   Close(DataFile);
@@ -366,7 +377,10 @@ begin
   Reset(DataFile);
   for Mode := 9 to 20 do
   begin
-    if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+    if not Eof(DataFile) then
+      ReadLn(DataFile, Line)
+    else
+      Halt(0);
     Obj.ChoiceCounts^[Mode] := 0;
     for EntryIndex := 0 to 19 do
     begin
@@ -377,11 +391,17 @@ begin
       ReadLn(DataFile);
     end;
   end;
-  if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+  if not Eof(DataFile) then
+    ReadLn(DataFile, Line)
+  else
+    Halt(0);
   for EntryIndex := 1 to 2 do
     for HitIndex := 0 to 31 do
     begin
-      if not Eof(DataFile) then ReadLn(DataFile, Line) else Halt(0);
+      if not Eof(DataFile) then
+        ReadLn(DataFile, Line)
+      else
+        Halt(0);
       for FieldIndex := 0 to 3 do
       begin
         Obj.ControlBounds^[EntryIndex, HitIndex].Coordinates[FieldIndex] := StrToInt(Copy(Line, 1, 5));

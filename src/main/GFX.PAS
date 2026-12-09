@@ -150,8 +150,8 @@ procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): String;
-function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost:
-  LongInt): Word;
+function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
+  var Cost: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByteValue);
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
@@ -216,7 +216,6 @@ procedure ReleaseGameSession;
 
 var
   MonateText6: string;
-
 
 {$I GFX.INC}
 
@@ -303,7 +302,6 @@ begin
   FormatCalendarDate := IntToStr(Calendar.Day)+Suffix+DateSpace+
     PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);
 end;
-
 
 { ADDRESS: MAIN 0x00060263 }
 function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
@@ -393,8 +391,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
-function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost:
-  LongInt): Word;
+function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
+  var Cost: LongInt): Word;
 label ScanRows, ScanColumns, NextRow, NextColumn, AfterBaseChecks, Done;
 var
   ScanY, ScanX: SmallInt;
@@ -420,8 +418,8 @@ begin
   BaseHeight := GetMaxCellHeight(OriginX, OriginY);
   ScanY := OriginY;
 ScanRows:
-  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 < ScanY
-    then goto Done;
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 < ScanY then
+    goto Done;
   if ResultCode <> 0 then goto Done;
   ScanX := OriginX;
 ScanColumns:
@@ -501,12 +499,12 @@ AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
     0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
-    1: if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and
-      (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11)
-      then ResultCode := MAP.StatusTerrainTooSteep;
-    2: if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or
-      (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3)
-      then ResultCode := MAP.StatusCannotBuildHere;
+    1:
+      if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11) then
+        ResultCode := MAP.StatusTerrainTooSteep;
+    2:
+      if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3) then
+        ResultCode := MAP.StatusCannotBuildHere;
     4: if ScanX = OriginX then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
@@ -768,7 +766,10 @@ begin
     GroupSep := ',';
   end;
   SeparatorIndex := Length(S) - 2;
-  if S[1] = '-' then SignLength := 1 else SignLength := 0;
+  if S[1] = '-' then
+    SignLength := 1
+  else
+    SignLength := 0;
   while SignLength + 2 <= SeparatorIndex do
   begin
     Insert(GroupSep, S, SeparatorIndex);
@@ -799,7 +800,10 @@ begin
     DecimalSep := '.';
     GroupSep := ',';
   end;
-  if S[1] = '-' then SignLength := 1 else SignLength := 0;
+  if S[1] = '-' then
+    SignLength := 1
+  else
+    SignLength := 0;
   while Length(S) - SignLength < 3 do
     Insert('0', S, SignLength + 1);
   SeparatorIndex := Length(S) - 1;
@@ -820,7 +824,10 @@ var
   Cents: LongInt;
   Sign: String[1];
 begin
-  if Value < 0 then Sign := '-' else Sign := '';
+  if Value < 0 then
+    Sign := '-'
+  else
+    Sign := '';
   Value := Abs(Value);
   if Value < MaxLongInt div MAP.CurrencyDisplayState.Factor then
     FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyDisplayState.Factor))
@@ -1387,7 +1394,10 @@ begin
   Reset(MetricsFile);
   for LineIndex := 0 to MetricLineCount - 1 do
   begin
-    if not Eof(MetricsFile) then ReadLn(MetricsFile, MetricLine) else Halt(0);
+    if not Eof(MetricsFile) then
+      ReadLn(MetricsFile, MetricLine)
+    else
+      Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
       PGlyphByteTable(MAP.FontGlyphColumns)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
@@ -1400,7 +1410,10 @@ begin
   Reset(MetricsFile);
   for LineIndex := 0 to MetricLineCount - 1 do
   begin
-    if not Eof(MetricsFile) then ReadLn(MetricsFile, MetricLine) else Halt(0);
+    if not Eof(MetricsFile) then
+      ReadLn(MetricsFile, MetricLine)
+    else
+      Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
       PGlyphByteTable(MAP.FontGlyphAdvances)^[LineIndex * GlyphsPerLine + GlyphInLine] :=

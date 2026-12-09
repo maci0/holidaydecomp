@@ -498,8 +498,8 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then DeactivateMappedModeButton(
-        MAP.ActiveMapToolMode);
+      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
+        DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:

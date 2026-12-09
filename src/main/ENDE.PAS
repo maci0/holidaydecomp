@@ -21,7 +21,6 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 
-
 type
   TEndeform = class(TForm)
     EndeImage: TImage;

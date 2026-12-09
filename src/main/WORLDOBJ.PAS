@@ -37,7 +37,6 @@ procedure ReleaseRegionAndActorState;
 procedure WriteFinanceAndStatisticsState(var StateFile: File);
 procedure ReadFinanceAndStatisticsState(var StateFile: File);
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -76,7 +75,6 @@ type
     Opaque: Word;
     State: PGlobalStatisticsView;
   end;
-
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
@@ -292,13 +290,13 @@ end;
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector;
 type
-    TStatisticsVector = DATEN.TRegionStatisticsRow;
-    PStatisticsVector = ^TStatisticsVector;
+  TStatisticsVector = DATEN.TRegionStatisticsRow;
+  PStatisticsVector = ^TStatisticsVector;
 var
-    Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
-    TransformedVector: TStatisticsVector;
-    OutputIndex, InputIndex: Word;
-    RemainderCarry, Product: LongInt;
+  Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
+  TransformedVector: TStatisticsVector;
+  OutputIndex, InputIndex: Word;
+  RemainderCarry, Product: LongInt;
 begin
   RemainderCarry := 0;
   TransformedVector.Total := 0;
@@ -387,10 +385,22 @@ var
   Parent: SCHLUSS.PRegionState;
   ID: Word;
 begin
-  if TileX >= 1 then Up := MAP.TerrainHeightMap^[TileX-1, TileY] else Up := 0;
-  if TileY >= 1 then Left := MAP.TerrainHeightMap^[TileX, TileY-1] else Left := 0;
-  if TileX <= 249 then Down := MAP.TerrainHeightMap^[TileX+1, TileY] else Down := 0;
-  if TileY <= 249 then Right := MAP.TerrainHeightMap^[TileX, TileY+1] else Right := 0;
+  if TileX >= 1 then
+    Up := MAP.TerrainHeightMap^[TileX-1, TileY]
+  else
+    Up := 0;
+  if TileY >= 1 then
+    Left := MAP.TerrainHeightMap^[TileX, TileY-1]
+  else
+    Left := 0;
+  if TileX <= 249 then
+    Down := MAP.TerrainHeightMap^[TileX+1, TileY]
+  else
+    Down := 0;
+  if TileY <= 249 then
+    Right := MAP.TerrainHeightMap^[TileX, TileY+1]
+  else
+    Right := 0;
   if Up+Right+Down+Left = 0 then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := SCHLUSS.CreateRegion
   else
   begin
@@ -425,10 +435,22 @@ var
   Parent: SCHLUSS.PRegionState;
   RegionId: Word;
 begin
-  if TileX >= 1 then Up := MAP.TerrainHeightMap^[TileX-1, TileY] else Up := 0;
-  if TileY >= 1 then Left := MAP.TerrainHeightMap^[TileX, TileY-1] else Left := 0;
-  if TileX <= 249 then Down := MAP.TerrainHeightMap^[TileX+1, TileY] else Down := 0;
-  if TileY <= 249 then Right := MAP.TerrainHeightMap^[TileX, TileY+1] else Right := 0;
+  if TileX >= 1 then
+    Up := MAP.TerrainHeightMap^[TileX-1, TileY]
+  else
+    Up := 0;
+  if TileY >= 1 then
+    Left := MAP.TerrainHeightMap^[TileX, TileY-1]
+  else
+    Left := 0;
+  if TileX <= 249 then
+    Down := MAP.TerrainHeightMap^[TileX+1, TileY]
+  else
+    Down := 0;
+  if TileY <= 249 then
+    Right := MAP.TerrainHeightMap^[TileX, TileY+1]
+  else
+    Right := 0;
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
   if RegionId <> 0 then
   begin
@@ -473,20 +495,24 @@ begin
       0:
         begin
           SCHLUSS.AddFirstRegionChild(TileX, TileY, Kind);
-          with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
-              .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
-              .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Groups[-1].Total :=
+              Board0.Groups[-1].Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Groups[-1].Total :=
+              First.Groups[-1].Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       1:
         begin
           SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
-          with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total+
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total+
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       2:
         begin
@@ -539,20 +565,24 @@ begin
       0:
         begin
           SCHLUSS.RemoveFirstRegionChildAtTile(TileX, TileY);
-          with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
-              .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
-              .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Groups[-1].Total :=
+              Board0.Groups[-1].Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Groups[-1].Total :=
+              First.Groups[-1].Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       1:
         begin
           SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
-          with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total-
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total-
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       2:
         begin
@@ -655,39 +685,39 @@ end;
 procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 type
-    PFirstRegionChildView = ^TFirstRegionChildView;
-    PSecondRegionChildView = ^TSecondRegionChildView;
-    TFirstRegionChildView = packed record
-        StructureKind, WeightedTargetPercent: Byte;
-        DistanceLookupValue: Byte;
-        TileX, TileY: Word;
-        Condition: Byte;
-        Next: PFirstRegionChildView;
-        Pad: array[0..3] of Byte;
-        ClassZeroCount: SmallInt;
-        Fee: LongInt;
-        ValueRatioScore: Byte;
-        Rest: array[0..20] of Byte;
-    end;
-    TSecondRegionChildView = packed record
-        StructureKind, WeightedTargetPercent: Byte;
-        DistanceLookupValue: Byte;
-        TileX, TileY: Word;
-        Condition: Byte;
-        Next: PSecondRegionChildView;
-        Pad: array[0..8] of Byte;
-        AllocatedPercent: Byte;
-        BuildingPrice: LongInt;
-        ValueRatioScore: Byte;
-    end;
+  PFirstRegionChildView = ^TFirstRegionChildView;
+  PSecondRegionChildView = ^TSecondRegionChildView;
+  TFirstRegionChildView = packed record
+    StructureKind, WeightedTargetPercent: Byte;
+    DistanceLookupValue: Byte;
+    TileX, TileY: Word;
+    Condition: Byte;
+    Next: PFirstRegionChildView;
+    Pad: array[0..3] of Byte;
+    ClassZeroCount: SmallInt;
+    Fee: LongInt;
+    ValueRatioScore: Byte;
+    Rest: array[0..20] of Byte;
+  end;
+  TSecondRegionChildView = packed record
+    StructureKind, WeightedTargetPercent: Byte;
+    DistanceLookupValue: Byte;
+    TileX, TileY: Word;
+    Condition: Byte;
+    Next: PSecondRegionChildView;
+    Pad: array[0..8] of Byte;
+    AllocatedPercent: Byte;
+    BuildingPrice: LongInt;
+    ValueRatioScore: Byte;
+  end;
 var
-    FirstChild: PFirstRegionChildView;
-    SecondChild: PSecondRegionChildView;
-    Found: Boolean;
-    Point: GFX.TMapPoint;
-    PackedTile: LongInt absolute TileX;
-    First: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
-    Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
+  FirstChild: PFirstRegionChildView;
+  SecondChild: PSecondRegionChildView;
+  Found: Boolean;
+  Point: GFX.TMapPoint;
+  PackedTile: LongInt absolute TileX;
+  First: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
+  Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
@@ -857,9 +887,9 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction;
 type
-    TPositionWords = packed record LowWord, HighWord: Integer; end;
-    TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
-    PConstructionMenuRules = ^TConstructionMenuRules;
+  TPositionWords = packed record LowWord, HighWord: Integer; end;
+  TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
+  PConstructionMenuRules = ^TConstructionMenuRules;
 var
   CoordinateWords: TPositionWords absolute Position;
 begin
@@ -904,10 +934,8 @@ begin
       else Variant := 0;
       end
     else Variant := 0;
-    for TileY := Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-        .Height+CellY-1) do
-      for TileX := Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-          .Width+CellX-1) do
+    for TileY := Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height+CellY-1) do
+      for TileX := Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width+CellX-1) do
       begin
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 1);
         MAP.StructureTileKindMap^[TileX, TileY] := Kind;
@@ -915,9 +943,8 @@ begin
             Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(TileY-CellY));
       end;
     AddTileToRegionStatistics(Byte(CellX), Byte(CellY), Kind);
-    DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
-        .Width,
-        PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
+    DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
     UEMAP2.RefreshOverviewLayers1To4Area(
         CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
         PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height,
@@ -1001,8 +1028,7 @@ begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;
     end
-    else
-    if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
+    else if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
     begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
@@ -1138,8 +1164,7 @@ begin
       begin
         if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
-      else
-      if Kind <> MAP.ConstructionSiteTileKind then
+      else if Kind <> MAP.ConstructionSiteTileKind then
       begin
         if Kind in DATEN.BasePriceCappedBuildingKinds then
         begin
@@ -1224,21 +1249,18 @@ begin
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1,
             @PByte(MAP.OverviewMapFormPtr)^);
-
         end;
         SCHLUSS.RemovePlacementNode(Node);
       end;
     end
-    else
-    if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRoadTerrainKind) and
+    else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRoadTerrainKind) and
       (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
       begin
         if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
-      else
-      if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
+      else if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
       begin
         GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       end
@@ -1352,11 +1374,11 @@ end;
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
 type
-    TLoanRequestFlagArray = array[1..8] of Byte;
+  TLoanRequestFlagArray = array[1..8] of Byte;
 var
-    Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
-    LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
-    ActorIndex: Word;
+  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
+  LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
+  ActorIndex: Word;
 begin
   for ActorIndex := 2 to 8 do
   begin

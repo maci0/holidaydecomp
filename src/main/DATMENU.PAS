@@ -13,7 +13,6 @@ uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, 
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 {$ENDIF}
 
-
 type
 {$IFDEF ENGLISH}
   TImageBitmapFormView = DATVIEWS.TImageBitmapFormView;
@@ -209,7 +208,6 @@ procedure ResetFileMenuState;
 procedure ReadStateHook(var StateFile: file);
 procedure WriteStateHook(var StateFile: file);
 
-
 type
   TDateimenue = class(TForm)
     Dateimenuebild: TImage;
@@ -284,7 +282,9 @@ begin
       UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
     TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Draw(
       Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
-  end else HandlePointerEvent := False;
+  end
+  else
+    HandlePointerEvent := False;
 end;
 
 { ADDRESS: MAIN 0x00080244 }
@@ -339,38 +339,30 @@ begin
   SourceDC := TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
   DestDC := TImage(Window^.Image).Canvas.Handle;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
-        PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex].Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex].Top+1,
-    SourceDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
-        PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top, SRCCOPY);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Left+1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Top+1, SourceDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000803e5 }
 procedure DrawPressedFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string; Window: PMenuImageView);
 begin
-  DrawBitmapText(Window^.Image, 9,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+3,
+  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+3,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top+2,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
-    1, 1, Caption);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00080460 }
 procedure DrawFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string; Window: PMenuImageView);
 begin
-  DrawBitmapText(Window^.Image, 9,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+2,
+  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+2,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex].Left,
-    1, 1, Caption);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: ENGLISH 0x000804d9 }
@@ -428,13 +420,10 @@ begin
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex]
-        .Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex]
-        .Top+1,
-    SourceDC, 0, 0, SRCCOPY);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Left+1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Top+1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
     8:DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
@@ -459,13 +448,10 @@ begin
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex].Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex]
-        .Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])
-        ^[RegionIndex].Top+1,
-    SourceDC, 0, 0, SRCCOPY);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Left+1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
+    RegionIndex].Top+1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
     8:DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
@@ -881,14 +867,17 @@ begin
       UIBASE.PBitmapList(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
       Screen.Cursor := crDefault;
 {$IFDEF ENGLISH}
-    end else
+    end
+    else
       case MAP.LocaleMode of
         0: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
         3: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
         1, 2: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
       end;
 {$ELSE}
-    end else MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
+    end
+    else
+      MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
 {$ENDIF}
   end
   else
@@ -1083,9 +1072,8 @@ begin
   DrawFileMenuButtonCaption(17, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2]
-        .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
-    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left, 1, 1,
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ENDIF}
 end;
 
@@ -1219,6 +1207,5 @@ begin
     SCHIRM.ResumeMainAnimationTimer;
   end;
   TImage(Dateimenuebild).Refresh;
-
 end;
 end.

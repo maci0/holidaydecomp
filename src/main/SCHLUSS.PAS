@@ -150,7 +150,6 @@ procedure FreeRegionList;
 procedure ReadRegionState(var StateFile: File);
 procedure WriteRegionState(var StateFile: File);
 
-
 type
   TSchlussform = class(TForm)
     Bild: TImage;
@@ -1423,8 +1422,10 @@ begin
         BandScoreInputs[Index] := 50;
       end;
     end;
-    for HalfX := 0 to 125 do for MapY := 0 to 250 do
-        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
+    for HalfX := 0 to 125 do
+      for MapY := 0 to 250 do
+        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then
+          MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
     RemoveRegionAndCompactIds(SourceId);
     MergeRegions := TargetRegion^.RegionId;
   end;

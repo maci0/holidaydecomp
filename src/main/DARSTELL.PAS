@@ -58,7 +58,6 @@ procedure FreeRenderTables;
 procedure WriteRenderState(var StateFile: File);
 procedure ReadRenderState(var StateFile: File);
 
-
 implementation
 
 {$IFDEF ENGLISH}
@@ -66,7 +65,6 @@ uses WINPROCS, DATEN, GFX, KOMPASS, START, MAP;
 {$ELSE}
 uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
 {$ENDIF}
-
 
 const
   LastViewportColumn = 19;
@@ -96,7 +94,6 @@ begin
     MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
 end;
 
-
 { ADDRESS: MAIN 0x000a0074 }
 procedure DrawInactiveModeButtons(Index: ShortInt);
 const
@@ -116,7 +113,6 @@ begin
       MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
   end;
 end;
-
 
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X, Y: Integer);
@@ -282,7 +278,6 @@ begin
     end;
 end;
 
-
 { ADDRESS: MAIN 0x000a075e }
 function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
@@ -332,10 +327,10 @@ begin
     MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     begin
-      RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
-        ^[Tile.Kind].FootprintWidth,
-        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame mod
-          PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
+      RotateTileKindAndFrame :=
+        RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintWidth,
+        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame
+        mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
       case MapFacing of
         1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
       end;
@@ -454,7 +449,6 @@ begin
   end;
 end;
 
-
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First, Last, Shift: Integer);
@@ -559,8 +553,14 @@ begin
   DATEN.ActorFrameEnabled := 0;
   CacheBitmapCanvasHandles;
   MainMapCanvasHandle := PRenderImage(MainScreenFormPtr)^.Image.Canvas.Handle;
-  if Shift < 0 then R.LimitY := (-Shift)*16 else R.LimitY := Size.Height;
-  if Shift > 0 then StartRow := 26-Shift else StartRow := 0;
+  if Shift < 0 then
+    R.LimitY := (-Shift)*16
+  else
+    R.LimitY := Size.Height;
+  if Shift > 0 then
+    StartRow := 26-Shift
+  else
+    StartRow := 0;
   R.ScreenX := First*32;
   R.ColumnParity := ((First mod 2)+Integer(ViewportParityBias)) mod 2;
   if Shift < 0 then
@@ -638,7 +638,10 @@ begin
             PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
             + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
             mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-          if Objects^[ObjectIndex].Ground = 1 then AllowGround := True else AllowGround := False;
+          if Objects^[ObjectIndex].Ground = 1 then
+            AllowGround := True
+          else
+            AllowGround := False;
         end;
         if AllowGround then
           if R.GroundKind >= FirstRoadTerrainKind then
@@ -1042,7 +1045,10 @@ var
 begin
   Assign(RenderDataFile, DataDirectory+'darstell.dat');
   Reset(RenderDataFile);
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 18 do
@@ -1052,7 +1058,10 @@ begin
     end;
     ReadLn(RenderDataFile);
   end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 39 do
@@ -1062,7 +1071,10 @@ begin
     end;
     ReadLn(RenderDataFile);
   end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 44 do
@@ -1072,7 +1084,10 @@ begin
     end;
     ReadLn(RenderDataFile);
   end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1080,7 +1095,10 @@ begin
       RowStepsX^[RotationIndex, TableRow] := IntegerValue;
     end;
   ReadLn(RenderDataFile);
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1088,7 +1106,10 @@ begin
       RowStepsY^[RotationIndex, TableRow] := IntegerValue;
     end;
   ReadLn(RenderDataFile);
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1099,7 +1120,10 @@ begin
       end;
       ReadLn(RenderDataFile);
     end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1110,7 +1134,10 @@ begin
       end;
       ReadLn(RenderDataFile);
     end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1121,7 +1148,10 @@ begin
       end;
       ReadLn(RenderDataFile);
     end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
@@ -1132,7 +1162,10 @@ begin
       end;
       ReadLn(RenderDataFile);
     end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for TableRow := 1 to 3 do
     for EntryIndex := 0 to 10 do
     begin
@@ -1143,7 +1176,10 @@ begin
       end;
       ReadLn(RenderDataFile);
     end;
-  if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
+  if not Eof(RenderDataFile) then
+    ReadLn(RenderDataFile)
+  else
+    Halt(0);
   for TableRow := 1 to 3 do
     for EntryIndex := 1 to 8 do
     begin

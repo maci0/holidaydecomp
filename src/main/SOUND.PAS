@@ -100,7 +100,6 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
   SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
-
 type
   TUnsignedFootprintRow = GFX.TFootprintView;
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
@@ -200,9 +199,9 @@ begin
   end;
   DARSTELL.RedrawMapRect(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
-  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-    .Width) + OriginX - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1, @PChar(OverviewMapFormPtr)^);
+  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width)
+    + OriginX - 1, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1,
+    @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 
@@ -268,10 +267,10 @@ begin
   begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-        .Width) + Coord.Lo - 1) do
-        for TileY := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
-          .Height) + Coord.Hi - 1) do
+      for TileX :=
+        Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1) do
+        for TileY :=
+          Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
@@ -286,21 +285,18 @@ begin
     for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
       StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width)
       + Coord.Lo - 1) do
-      for TileY := Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
-        StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height) + Coord.Hi - 1) do
+      for TileY :=
+        Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
+        Coord.Hi]].Height) + Coord.Hi - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height) + Coord.Hi - 1);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi
+      - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
-        .Height) + Coord.Hi - 1,
-        @PChar(OverviewMapFormPtr)^);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi
+      - 1, @PChar(OverviewMapFormPtr)^);
   end;
 end;
 
@@ -448,8 +444,8 @@ begin
         if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
         begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
-            EventCompensationAmount := EventCompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
-              ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+            EventCompensationAmount := EventCompensationAmount
+              + GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
@@ -498,8 +494,8 @@ begin
     if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
-        EventCompensationAmount := EventCompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
-          ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+        EventCompensationAmount := EventCompensationAmount
+          + PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
       DemolishTileOrBuilding(Coordinate, 0);
     end;
@@ -708,8 +704,8 @@ begin
                 begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind]
-                      .InitialCountdown);
+                    TicksRemaining := TicksRemaining
+                      + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
                 end
                 else Delay := 0;
             end;
@@ -719,7 +715,10 @@ begin
                 GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
             end;
         end;
-        if Delay <= 0 then Used := 0 else Dec(Delay);
+        if Delay <= 0 then
+          Used := 0
+        else
+          Dec(Delay);
       end;
   for EventIndex := 1 to BuildingEventSlotCount do
     with Phases^[EventIndex] do
@@ -772,7 +771,10 @@ begin
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
               end;
         end;
-        if Delay <= 0 then Used := 0 else Dec(Delay);
+        if Delay <= 0 then
+          Used := 0
+        else
+          Dec(Delay);
       end;
 end;
 
@@ -1235,13 +1237,13 @@ end;
 { ADDRESS: MAIN 0x00143145 }
 procedure WriteStateHook;
 begin
-{ Native callback intentionally has no operations. }
+  { Native callback intentionally has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
 procedure ReadStateHook;
 begin
-{ Native callback intentionally has no operations. }
+  { Native callback intentionally has no operations. }
 end;
 {$ENDIF}
 

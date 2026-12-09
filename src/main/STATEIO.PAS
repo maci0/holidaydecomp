@@ -304,9 +304,15 @@ begin
       3:MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       1, 2:MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
-    if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then Halt(0) else Halt(0);
+    if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then
+      Halt(0)
+    else
+      Halt(0);
 {$ELSE}
-    if MessageDlg(MissingSetupMessage, mtInformation, [mbOK], 0) = mrOK then Halt(0) else Halt(0);
+    if MessageDlg(MissingSetupMessage, mtInformation, [mbOK], 0) = mrOK then
+      Halt(0)
+    else
+      Halt(0);
 {$ENDIF}
   end;
   {$I-}
@@ -434,7 +440,10 @@ begin
     MessageDlg(MessageText, mtInformation, [mbOK], 0);
     Halt(0);
 {$ELSE}
-    if MessageDlg(MissingMediaMessage, mtInformation, [mbOK], 0) = mrOK then Halt(0) else Halt(0);
+    if MessageDlg(MissingMediaMessage, mtInformation, [mbOK], 0) = mrOK then
+      Halt(0)
+    else
+      Halt(0);
 {$ENDIF}
   end;
   MAP.SelectedConstructionKindWord := 0;

@@ -16,7 +16,6 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 
-
 type
   TSabowin = class(TForm)
     Saboimage: TImage;
@@ -133,26 +132,30 @@ begin
     Malbuttonpressed(SabotageCloseRegion);
     Saboimage.Refresh;
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
-  end else if PointInSabotageControl(X, Y, SabotageCancelRegion) then
+  end
+  else if PointInSabotageControl(X, Y, SabotageCancelRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageCancelRegion;
     Malbuttonpressed(SabotageCancelRegion);
     Saboimage.Refresh;
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
-  end else if PointInSabotageControl(X, Y, SabotageApplyRegion) then
+  end
+  else if PointInSabotageControl(X, Y, SabotageApplyRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageApplyRegion;
     Malbuttonpressed(SabotageApplyRegion);
     Saboimage.Refresh;
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
-  end else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
+  end
+  else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageTitleRegion;
     GetCursorPos(DragOrigin);
     DragOrigin.X := DragOrigin.X - TSabowin(SabotageWindowState.Form).Left;
     DragOrigin.Y := DragOrigin.Y - TSabowin(SabotageWindowState.Form).Top;
     TSabowin(SabotageWindowState.Form).ClientHeight := 16;
-  end else if PointInSabotageControl(X, Y, SabotageListRegion) then
+  end
+  else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageListRegion;
     if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <=
@@ -200,7 +203,8 @@ begin
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
       MAP.ActiveMapToolMode := 22;
     end;
-  end else if SabotageWindowState.PressedControlIndex = SabotageCancelRegion then
+  end
+  else if SabotageWindowState.PressedControlIndex = SabotageCancelRegion then
   begin
     Malbuttonunpressed(SabotageCancelRegion);
     Saboimage.Refresh;
@@ -212,7 +216,8 @@ begin
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
       MAP.ActiveMapToolMode := 22;
     end;
-  end else if SabotageWindowState.PressedControlIndex = SabotageApplyRegion then
+  end
+  else if SabotageWindowState.PressedControlIndex = SabotageApplyRegion then
   begin
     Malbuttonunpressed(SabotageApplyRegion);
     Saboimage.Refresh;
@@ -220,7 +225,8 @@ begin
     MAP.ActiveMapToolMode := 21;
     MAP.SabotageTargetSelectionFlag := 1;
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
-  end else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
+  end
+  else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
     TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
 end;
 
@@ -382,7 +388,9 @@ begin
         SabotageActions^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] := Integer(StrToInt(Copy(Line, 1, 5)));
         Delete(Line, 1, 5);
       end;
-    end else Halt(0);
+    end
+    else
+      Halt(0);
   end;
   Close(DataFile);
   MONITOR.LoadSabotageText;
@@ -436,7 +444,8 @@ begin
           TSabowin(SabotageWindowState.Form).Hide;
         end;
     end;
-  end else if (Shift = [ssAlt]) and (Key = 115) then
+  end
+  else if (Shift = [ssAlt]) and (Key = 115) then
   begin
     Key := 255;
     TSabowin(SabotageWindowState.Form).Hide;
@@ -471,7 +480,8 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     SOUND.PlaySoundEffect(31);
-  end else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  end
+  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
 {$F+}
@@ -500,7 +510,8 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     SOUND.PlaySoundEffect(31);
-  end else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  end
+  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
 {$F+}
@@ -530,7 +541,8 @@ begin
   begin
     SOUND.PlaySoundEffect(31);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
-  end else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  end
+  else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);
 end;
 {$F+}

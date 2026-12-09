@@ -1067,7 +1067,7 @@ def _data_layout(image):
     for address, (name, _, _) in LOGICAL_VIEWS.items():
         if name == "ResetAmountBuildingKinds":
             scenario_owner = next(owner for start, _, owner in owners if start == address)
-            aliases.append("  ScenarioKindSets: packed record ResetAmount,Scenario11Objects:TByteSet;end"
+            aliases.append("  ScenarioKindSets: packed record ResetAmount, Scenario11Objects: TByteSet; end"
                            f" absolute {scenario_owner};")
     aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
                    " absolute ActorProcessingOptionBytes;")
