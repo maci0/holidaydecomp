@@ -64,11 +64,11 @@ var
 { ADDRESS: MAIN 0x00052ad7 }
 function PointInSabotageControl(X,Y:Integer;ControlIndex:ShortInt):Boolean;
 begin
- PointInSabotageControl := GFX.PointWithinBounds(X,Y,
- Tables.SabotageControlBounds[ControlIndex].Left,
- Tables.SabotageControlBounds[ControlIndex].Top,
- Tables.SabotageControlBounds[ControlIndex].Right,
- Tables.SabotageControlBounds[ControlIndex].Bottom);
+  PointInSabotageControl := GFX.PointWithinBounds(X,Y,
+  Tables.SabotageControlBounds[ControlIndex].Left,
+  Tables.SabotageControlBounds[ControlIndex].Top,
+  Tables.SabotageControlBounds[ControlIndex].Right,
+  Tables.SabotageControlBounds[ControlIndex].Bottom);
 end;
 {$F+}
 
@@ -402,11 +402,11 @@ end;
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
 begin
- FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr,SizeOf(String));
- FreeMem(MAP.SharedTextPointers.SabotageCancelPtr,SizeOf(String));
- FreeMem(MAP.SharedTextPointers.SabotageApplyPtr,SizeOf(String));
- FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageListEntries));
- FreeMem(SabotageWindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
+  FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr,SizeOf(String));
+  FreeMem(MAP.SharedTextPointers.SabotageCancelPtr,SizeOf(String));
+  FreeMem(MAP.SharedTextPointers.SabotageApplyPtr,SizeOf(String));
+  FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageListEntries));
+  FreeMem(SabotageWindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 end;
 
 { ADDRESS: MAIN 0x0005394c }

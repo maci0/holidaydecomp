@@ -2144,3 +2144,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Rules: an entry moved only when every use of its name lay in a routine that declared it and its value named no routine local that stays local; the block sits before the first routine that used it and outside any `{$IFDEF}` arm.
 - Tests: `tools/native_test_data.py` gains `with_unit_declarations`, which declares named implementation-level entries of a unit inside a routine's text for a standalone probe. `test_g10.py` applies it for ABRECHNE and DARSTELL probes through `PROBE_UNIT_DECLARATIONS`; two `test_recovered_forms.py` assertions now read the unit text.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: two-space indentation for one-space routines
+
+- Asked: the user's goal text, as above.
+- Change: 104 top-level routines in 15 units (largest: DATEN 28, WORLDOBJ 16, UIBASE 13, DATMENU 12) that were laid out with a one-space step now use two spaces, by doubling each line's leading spaces. A routine qualified when nothing but `begin`, `end`, section keywords, nested headers, directives and comments sat at column 0 and its smallest indent was one space; routines whose doubled lines would pass 127 characters kept their layout. The change is whitespace only (`git diff -w` is empty).
+- Not covered: routines that mix steps or put statements at column 0 (BACKGROU, AUKTION, SABOTAGE and others) need a structural re-indent.
+- Tests: one `test_english_setup.py` source anchor follows the new indentation.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

@@ -143,7 +143,7 @@ class EnglishSetupTest(unittest.TestCase):
         bindings[0x564A] = bindings[0x5528] + 290
         owner, entry = unique("LoadAndValidateInstallationPaths")
         begin = source.index("procedure LoadAndValidateInstallationPaths;", source.index("implementation"))
-        begin = source.index("\nbegin\n if not FileExists", begin) + 1
+        begin = source.index("\nbegin\n  if not FileExists", begin) + 1
         line = source[:begin].count("\n") + 1
         sections = re.findall(r"Line numbers for STATEIO\(STATEIO\.PAS\) segment STATEIO\s*\n"
                               r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)

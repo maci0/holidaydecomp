@@ -244,146 +244,146 @@ type
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
 type
- PByteValue=^Byte;
+  PByteValue=^Byte;
 var DataFile:Text;C:Char;EntryIndex,ColumnIndex:Integer;DecayIndex:ShortInt;
 begin
- {$I-}
- AssignFile(DataFile,MAP.GameDataDirectory+'MoDatyp.dat');
- Reset(DataFile);
- ReadLn(DataFile);
- ReadLn(DataFile,C);
- case C of
-  'E':MAP.LocaleMode:=2;
-  'A':MAP.LocaleMode:=1;
-  'F':MAP.LocaleMode:=3;
- else MAP.LocaleMode := 0;
- end;
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.CoarseMapEffectExtent);
- ReadLn(DataFile);
- ReadLn(DataFile,PByteValue(@MAP.StructureOverviewPadding)^);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.RepairCostFactor);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.CompanyChargeMultiplier);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.AILoanStep);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.LoanLimit);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.LoanChargeFactor);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.FinanceTerms.InitialFunds);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.TerrainRaiseToOneCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.TerrainRaiseAboveOneCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.TerrainLowerToZeroCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.TerrainLowerAboveZeroCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.ConstructionCosts.DemolitionPerTile);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.ConstructionCosts.LinePlacementPerTile);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.TerrainEditKind12RemovalCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.EconomyModelState.Statistics.UnevenGroundCost);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.EconomyModelState.Statistics.FixedCharge);
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.EconomyModelState.Statistics.StatisticsDivisor);
- ReadLn(DataFile);
- for EntryIndex := 0 to 9 do
- begin
-  for ColumnIndex := 0 to 9 do Read(DataFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
+  {$I-}
+  AssignFile(DataFile,MAP.GameDataDirectory+'MoDatyp.dat');
+  Reset(DataFile);
   ReadLn(DataFile);
- end;
- ReadLn(DataFile);
- ReadLn(DataFile,MAP.EconomyModelState.RoadConnectionDivisor);
- ReadLn(DataFile);
- for EntryIndex := -1 to 4 do Read(DataFile,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
- ReadLn(DataFile);
- ReadLn(DataFile);
- for DecayIndex := 0 to 2 do Read(DataFile,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
- ReadLn(DataFile);
- CloseFile(DataFile);
- {$I+}
+  ReadLn(DataFile,C);
+  case C of
+    'E':MAP.LocaleMode:=2;
+    'A':MAP.LocaleMode:=1;
+    'F':MAP.LocaleMode:=3;
+  else MAP.LocaleMode := 0;
+  end;
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.CoarseMapEffectExtent);
+  ReadLn(DataFile);
+  ReadLn(DataFile,PByteValue(@MAP.StructureOverviewPadding)^);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.RepairCostFactor);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.CompanyChargeMultiplier);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.AILoanStep);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.LoanLimit);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.LoanChargeFactor);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.FinanceTerms.InitialFunds);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.TerrainRaiseToOneCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.TerrainRaiseAboveOneCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.TerrainLowerToZeroCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.TerrainLowerAboveZeroCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.ConstructionCosts.DemolitionPerTile);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.ConstructionCosts.LinePlacementPerTile);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.TerrainEditKind12RemovalCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.EconomyModelState.Statistics.UnevenGroundCost);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.EconomyModelState.Statistics.FixedCharge);
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.EconomyModelState.Statistics.StatisticsDivisor);
+  ReadLn(DataFile);
+  for EntryIndex := 0 to 9 do
+  begin
+    for ColumnIndex := 0 to 9 do Read(DataFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
+    ReadLn(DataFile);
+  end;
+  ReadLn(DataFile);
+  ReadLn(DataFile,MAP.EconomyModelState.RoadConnectionDivisor);
+  ReadLn(DataFile);
+  for EntryIndex := -1 to 4 do Read(DataFile,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  for DecayIndex := 0 to 2 do Read(DataFile,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
+  ReadLn(DataFile);
+  CloseFile(DataFile);
+  {$I+}
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 type
- TSessionPath=string[144];
- PSessionPath=^TSessionPath;
- TAdvertisingCaptions=MAP.TAdvertisingCaptions;
- PAdvertisingCaptions=^TAdvertisingCaptions;
- TRenovationCaptions=MAP.TRenovationCaptions;
- PRenovationCaptions=^TRenovationCaptions;
+  TSessionPath=string[144];
+  PSessionPath=^TSessionPath;
+  TAdvertisingCaptions=MAP.TAdvertisingCaptions;
+  PAdvertisingCaptions=^TAdvertisingCaptions;
+  TRenovationCaptions=MAP.TRenovationCaptions;
+  PRenovationCaptions=^TRenovationCaptions;
 var DataFile:Text;EntryIndex,NameCount:Integer;Names:array[0..50]of string[12];Line:string;ActorIndex,Step:Integer;
 begin
- {$I-}
- AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
- Reset(DataFile);
- ReadLn(DataFile);
- for EntryIndex := 0 to 7 do
-  ReadLn(DataFile,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
- ReadLn(DataFile);
- for EntryIndex := 0 to 5 do
-  ReadLn(DataFile,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
- CloseFile(DataFile);
- AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
- Reset(DataFile);
- ReadLn(DataFile,Line);
- TileOwnerDisplayNames[0] := Line;
- ReadLn(DataFile,Line);
- TileOwnerDisplayNames[1] := Line;
- EntryIndex := 0;
- repeat
+  {$I-}
+  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
+  Reset(DataFile);
+  ReadLn(DataFile);
+  for EntryIndex := 0 to 7 do
+    ReadLn(DataFile,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
+  ReadLn(DataFile);
+  for EntryIndex := 0 to 5 do
+    ReadLn(DataFile,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
+  CloseFile(DataFile);
+  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
+  Reset(DataFile);
   ReadLn(DataFile,Line);
-  Names[EntryIndex] := Line;
-  Inc(EntryIndex);
- until Line='';
- NameCount := EntryIndex-1;
- CloseFile(DataFile);
- Step := PlayerNameSelectionStrides[Random(10)];
- EntryIndex := Random(NameCount);
- for ActorIndex := 2 to 8 do
- begin
-  TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
-  EntryIndex := (EntryIndex+Step)mod NameCount;
- end;
- for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
- {$I+}
+  TileOwnerDisplayNames[0] := Line;
+  ReadLn(DataFile,Line);
+  TileOwnerDisplayNames[1] := Line;
+  EntryIndex := 0;
+  repeat
+    ReadLn(DataFile,Line);
+    Names[EntryIndex] := Line;
+    Inc(EntryIndex);
+  until Line='';
+  NameCount := EntryIndex-1;
+  CloseFile(DataFile);
+  Step := PlayerNameSelectionStrides[Random(10)];
+  EntryIndex := Random(NameCount);
+  for ActorIndex := 2 to 8 do
+  begin
+    TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
+    EntryIndex := (EntryIndex+Step)mod NameCount;
+  end;
+  for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x0002064a }
 procedure InitializeEconomyAndWindowTable;
 begin
- GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
- GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
- GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(MAP.TRenovationCaptions));
- LoadEconomyModelData;
- LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
- MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
- MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
- MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
- MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
- MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
- MAP.WindowUiState.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
- MAP.WindowUiState.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
- MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
- MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
- MAP.WindowUiState.References[10] := nil;
- MAP.WindowUiState.References[11] := nil;
- MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
- MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
- MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
- MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
- MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
+  GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
+  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
+  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(MAP.TRenovationCaptions));
+  LoadEconomyModelData;
+  LoadEconomyLabelsAndPlayerNames;
+  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
+  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
+  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
+  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
+  MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+  MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
+  MAP.WindowUiState.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
+  MAP.WindowUiState.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
+  MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
+  MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
+  MAP.WindowUiState.References[10] := nil;
+  MAP.WindowUiState.References[11] := nil;
+  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
+  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
+  MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
+  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
+  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;
 
 { ADDRESS: MAIN 0x00020765 }
@@ -398,35 +398,35 @@ end;
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile:file);
 type TWindowStateView=packed record
- Pad:array[0..29]of Byte;
- Left,Top,Width,Height:Integer;
- Pad26:array[0..2]of Byte;
- Visible,Enabled:Byte;
- end;PWindowStateView=^TWindowStateView;
- TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
+  Pad:array[0..29]of Byte;
+  Left,Top,Width,Height:Integer;
+  Pad26:array[0..2]of Byte;
+  Visible,Enabled:Byte;
+  end;PWindowStateView=^TWindowStateView;
+  TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
 var WindowIndex:ShortInt;GeometryValue:Integer;SavedFlag:Byte;
 begin
- for WindowIndex := 0 to 16 do
-  if WindowIndex<>2 then
-  begin
-   with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
-   begin
-   GeometryValue := 0;
-   SavedFlag := 0;
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Top;
-   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Left;
-   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Width;
-   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Height;
-   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Visible;
-   {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Enabled;
-   {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
-   end;
-  end;
+  for WindowIndex := 0 to 16 do
+    if WindowIndex<>2 then
+    begin
+      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
+      begin
+      GeometryValue := 0;
+      SavedFlag := 0;
+      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Top;
+      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Left;
+      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Width;
+      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Height;
+      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Visible;
+      {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Enabled;
+      {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
+      end;
+    end;
 end;
 {$F+}
 
@@ -434,117 +434,117 @@ end;
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile:file);
 type
- TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
- PWindowPointer=^Pointer;
+  TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
+  PWindowPointer=^Pointer;
 var WindowIndex:ShortInt;SavedFlag:Byte;GeometryValue:Integer;UnusedSlot:Pointer;
 begin
- for WindowIndex := 0 to 16 do
-  if WindowIndex<>2 then
-  begin
-   with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
-   begin
-   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-   if(WindowIndex<>11)and(WindowIndex<>10)then
-   begin
-    Top := GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
-      GFX.MaxInt32(LongInt(Height),16));
-    Left := GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
-   end;
-   {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then
-    if(SavedFlag<>0)and(WindowIndex<>2)and(WindowIndex<>9)and(WindowIndex<>15)then Show
-    else if WindowIndex=15 then
+  for WindowIndex := 0 to 16 do
+    if WindowIndex<>2 then
     begin
-     if Visible then
-     begin
-      UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-      UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-     end;
-    end
-    else if WindowIndex=9 then
-     if Visible then MONITOR.CloseNewsMonitor;
-   {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then Enabled := Boolean(SavedFlag);
-   end;
-  end;
+      with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
+      begin
+      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+      if(WindowIndex<>11)and(WindowIndex<>10)then
+      begin
+        Top := GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
+            GFX.MaxInt32(LongInt(Height),16));
+        Left := GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
+      end;
+      {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then
+        if(SavedFlag<>0)and(WindowIndex<>2)and(WindowIndex<>9)and(WindowIndex<>15)then Show
+        else if WindowIndex=15 then
+        begin
+          if Visible then
+          begin
+            UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+            UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+          end;
+        end
+        else if WindowIndex=9 then
+          if Visible then MONITOR.CloseNewsMonitor;
+      {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
+      if(WindowIndex<>11)and(WindowIndex<>10)then Enabled := Boolean(SavedFlag);
+      end;
+    end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020b02 }
 procedure WriteEconomyAndWindowStates(var StateFile:file);
 begin
- {$I-}
- BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
- BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(StateFile,RenovationPeriods,8);
- BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
- BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
- BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
- BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
- BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
- BlockWrite(StateFile,MAP.FinanceTerms.LoanLimit,4);
- BlockWrite(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
- BlockWrite(StateFile,MAP.FinanceTerms.InitialFunds,4);
- BlockWrite(StateFile,MAP.TerrainRaiseToOneCost,4);
- BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
- BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
- BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
- BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
- BlockWrite(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
- BlockWrite(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
- BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
- BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
- BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
- BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
- BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockWrite(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
- BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
- {$I+}
- WriteWindowStates(StateFile);
+  {$I-}
+  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
+  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+  BlockWrite(StateFile,RenovationPeriods,8);
+  BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
+  BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
+  BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
+  BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
+  BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
+  BlockWrite(StateFile,MAP.FinanceTerms.LoanLimit,4);
+  BlockWrite(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
+  BlockWrite(StateFile,MAP.FinanceTerms.InitialFunds,4);
+  BlockWrite(StateFile,MAP.TerrainRaiseToOneCost,4);
+  BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
+  BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
+  BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
+  BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
+  BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
+  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
+  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
+  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
+  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
+  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
+  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
+  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
+  BlockWrite(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
+  BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
+  {$I+}
+  WriteWindowStates(StateFile);
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
 procedure ReadEconomyAndWindowStates(var StateFile:file);
 begin
- {$I-}
- BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
- BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(StateFile,RenovationPeriods,8);
- BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
- BlockRead(StateFile,MAP.StructureOverviewPadding,1);
- BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
- BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
- BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
- BlockRead(StateFile,MAP.FinanceTerms.LoanLimit,4);
- BlockRead(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
- BlockRead(StateFile,MAP.FinanceTerms.InitialFunds,4);
- BlockRead(StateFile,MAP.TerrainRaiseToOneCost,4);
- BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
- BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
- BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
- BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
- BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
- BlockRead(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
- BlockRead(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
- BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
- BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
- BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
- BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
- BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockRead(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
- BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
- {$I+}
- RestoreWindowStates(StateFile);
+  {$I-}
+  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
+  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+  BlockRead(StateFile,RenovationPeriods,8);
+  BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
+  BlockRead(StateFile,MAP.StructureOverviewPadding,1);
+  BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
+  BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
+  BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
+  BlockRead(StateFile,MAP.FinanceTerms.LoanLimit,4);
+  BlockRead(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
+  BlockRead(StateFile,MAP.FinanceTerms.InitialFunds,4);
+  BlockRead(StateFile,MAP.TerrainRaiseToOneCost,4);
+  BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
+  BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
+  BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
+  BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
+  BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
+  BlockRead(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
+  BlockRead(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
+  BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
+  BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
+  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
+  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
+  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
+  BlockRead(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
+  BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
+  {$I+}
+  RestoreWindowStates(StateFile);
 end;
 
 { ADDRESS: MAIN 0x00020f96 }
@@ -559,36 +559,36 @@ end;
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
- TSessionMoney=GELDMENU.TFinanceWindowStateView;
- PSessionMoney=^TSessionMoney;
+  TSessionMoney=GELDMENU.TFinanceWindowStateView;
+  PSessionMoney=^TSessionMoney;
 var Score:LongInt;
 begin
- Score := GFX.MinInt32(100,GFX.MaxInt32(0,
-   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
-    GFX.MinInt32(100,GFX.MaxInt32(0,
-      GELDMENU.SumRecentFinanceHistory(1,PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
-    GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
- if PlayerRatingPenaltyFlag<>0 then
-  Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
- case EconomyDifficulty of
-  0:Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-20));
-  1:Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
- end;
- ComputePlayerRatingScore := Score;
+  Score := GFX.MinInt32(100,GFX.MaxInt32(0,
+      (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
+        GFX.MinInt32(100,GFX.MaxInt32(0,
+            GELDMENU.SumRecentFinanceHistory(1,PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
+        GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
+  if PlayerRatingPenaltyFlag<>0 then
+    Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
+  case EconomyDifficulty of
+    0:Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-20));
+    1:Score := GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
+  end;
+  ComputePlayerRatingScore := Score;
 end;
 
 { ADDRESS: MAIN 0x00021129 }
 procedure SetTileKind12;
 var Region:Pointer;
 begin
- Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
- Inc(SCHLUSS.PRegionState(Region)^.Kind12AndFootprintCount);
- MAP.StructureTileKindMap^[Y,X] := 12;
- GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
- MAP.TileVisualVariantMap^[Y,X] :=
-  MAP.TileVisualVariantMap^[Y,X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod)+8;
- DARSTELL.RedrawMapRect(Y,X,1,1);
- UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
+  Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
+  Inc(SCHLUSS.PRegionState(Region)^.Kind12AndFootprintCount);
+  MAP.StructureTileKindMap^[Y,X] := 12;
+  GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
+  MAP.TileVisualVariantMap^[Y,X] :=
+    MAP.TileVisualVariantMap^[Y,X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod)+8;
+  DARSTELL.RedrawMapRect(Y,X,1,1);
+  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -653,56 +653,56 @@ end;
 procedure TButtonCallbacks.Draw;
 var Button:UIBASE.TBitmapButton absolute Self;
 begin
- inherited Draw(C);
- if Button.Pressed<>0 then
-  GFX.DrawBitmapText(C,Button.FontIndex,Button.Left+1,
-       (Button.Height-14) div 2+Button.Top+1,
-       Button.Width,0,1,Button.Text)
- else
-  GFX.DrawBitmapText(C,Button.FontIndex,Button.Left,
-       (Button.Height-14) div 2+Button.Top,
-       Button.Width,0,1,Button.Text);
+  inherited Draw(C);
+  if Button.Pressed<>0 then
+    GFX.DrawBitmapText(C,Button.FontIndex,Button.Left+1,
+              (Button.Height-14) div 2+Button.Top+1,
+              Button.Width,0,1,Button.Text)
+  else
+    GFX.DrawBitmapText(C,Button.FontIndex,Button.Left,
+              (Button.Height-14) div 2+Button.Top,
+              Button.Width,0,1,Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
 function TButtonCallbacks.HandleMouseDown;
 begin
- if inherited HandleMouseDown(PointerX,PointerY,C)then
- begin
-   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
-  HandleMouseDown := True;
- end
- else HandleMouseDown := False;
+  if inherited HandleMouseDown(PointerX,PointerY,C)then
+  begin
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    HandleMouseDown := True;
+  end
+  else HandleMouseDown := False;
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
 function TButtonCallbacks.HandleMouseUp;
 begin
- if inherited HandleMouseUp(PointerX,PointerY,C)then
- begin
-   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
-  HandleMouseUp := True;
- end
- else HandleMouseUp := False;
+  if inherited HandleMouseUp(PointerX,PointerY,C)then
+  begin
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    HandleMouseUp := True;
+  end
+  else HandleMouseUp := False;
 end;
 
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw;
 var LabelView:UIBASE.TTextLabel absolute Self;
 begin
- inherited Draw(C);
- GFX.DrawBitmapText(C,LabelView.FontIndex,LabelView.Left,LabelView.Top+2,
-      LabelView.Width,0,LabelView.TextAlignment,LabelView.Text);
+  inherited Draw(C);
+  GFX.DrawBitmapText(C,LabelView.FontIndex,LabelView.Left,LabelView.Top+2,
+            LabelView.Width,0,LabelView.TextAlignment,LabelView.Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw;
 var Toggle:UIBASE.TBitmapToggle absolute Self;
 begin
- inherited Draw(C);
- GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
+  inherited Draw(C);
+  GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+            (Toggle.Height-12) div 2+Toggle.Top,
+            Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
@@ -717,15 +717,15 @@ end;
 procedure TExtendedToggleCallbacks.Draw;
 var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
 begin
- inherited Draw(C);
- if Toggle.Selected<>0 then
- GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
- else
- GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
+  inherited Draw(C);
+  if Toggle.Selected<>0 then
+  GFX.DrawBitmapText(C,Toggle.SelectedFontIndex,Toggle.Left+Toggle.Height+16,
+            (Toggle.Height-12) div 2+Toggle.Top,
+            Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text)
+  else
+  GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+            (Toggle.Height-12) div 2+Toggle.Top,
+            Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -768,10 +768,10 @@ end;
 procedure TAlternateToggleCallbacks.Draw;
 var Toggle:UIBASE.TBitmapToggle absolute Self;
 begin
- inherited Draw(C);
- GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
+  inherited Draw(C);
+  GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
+            (Toggle.Height-12) div 2+Toggle.Top,
+            Toggle.Width-Toggle.Height-3,0,Toggle.TextAlignment,Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
@@ -785,17 +785,17 @@ end;
 procedure TTextInputCallbacks.Draw;
 var InputView:UIBASE.TTextInputCallView absolute Self;DisplayText:string;
 begin
- inherited Draw(C);
- if InputView.Focused<>0 then
- begin
-  DisplayText := InputView.Text;
-  Insert('|',DisplayText,InputView.Cursor+1);
-  GFX.DrawBitmapText(C,InputView.ActiveFontIndex,InputView.Left,
-    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,DisplayText);
- end
- else
-  GFX.DrawBitmapText(C,InputView.InactiveFontIndex,InputView.Left,
-    (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,InputView.Text);
+  inherited Draw(C);
+  if InputView.Focused<>0 then
+  begin
+    DisplayText := InputView.Text;
+    Insert('|',DisplayText,InputView.Cursor+1);
+    GFX.DrawBitmapText(C,InputView.ActiveFontIndex,InputView.Left,
+        (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,DisplayText);
+  end
+  else
+    GFX.DrawBitmapText(C,InputView.InactiveFontIndex,InputView.Left,
+        (InputView.Height-12)div 2+InputView.Top,InputView.Width,0,1,InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -869,71 +869,71 @@ end;
 { ADDRESS: MAIN 0x00021931 }
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
 type
- TItemPurchaseView=packed record
-  Kind:Byte;Reserved:array[0..1]of Byte;Position:LongInt;PriceCode:Byte;
- end;
- PItemPurchaseView=^TItemPurchaseView;
+  TItemPurchaseView=packed record
+    Kind:Byte;Reserved:array[0..1]of Byte;Position:LongInt;PriceCode:Byte;
+  end;
+  PItemPurchaseView=^TItemPurchaseView;
 begin
- with PItemPurchaseView(Item)^ do
-  if WORLDOBJ.GetActorBalance(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
-  begin
-   WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
-   if Actor=1 then
-   begin
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
-   end;
-   PriceCode := 127;
-  end
-  else if Actor=1 then GFX.ShowStatusMessage(14);
+  with PItemPurchaseView(Item)^ do
+    if WORLDOBJ.GetActorBalance(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
+    begin
+      WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
+      if Actor=1 then
+      begin
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
+            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
+      end;
+      PriceCode := 127;
+    end
+    else if Actor=1 then GFX.ShowStatusMessage(14);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup;
 type
- PConstructionItemView=SCHLUSS.PPlacementNode;
+  PConstructionItemView=SCHLUSS.PPlacementNode;
 
 const SpeedupPrice = 5000;
 begin
- if WORLDOBJ.GetActorBalance(Actor)>=SpeedupPrice then
- begin
-  with PConstructionItemView(ConstructionItem)^ do
+  if WORLDOBJ.GetActorBalance(Actor)>=SpeedupPrice then
   begin
-  SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining),GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
-    GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
-      .InitialCountdown div 4)div 2))+
-    LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
-  WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
-  if Actor=1 then
-  begin
-   GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-SpeedupPrice,
-     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-   ANIM.SpawnFloatingValueIndicator(PackedPosition,SpeedupPrice);
-  end;
-  end;
- end
- else if Actor=1 then GFX.ShowStatusMessage(14);
+    with PConstructionItemView(ConstructionItem)^ do
+    begin
+    SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining),GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+        GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
+            .InitialCountdown div 4)div 2))+
+        LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+    WORLDOBJ.AdjustActorBalance(-SpeedupPrice,Actor);
+    if Actor=1 then
+    begin
+      GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-SpeedupPrice,
+          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+      ANIM.SpawnFloatingValueIndicator(PackedPosition,SpeedupPrice);
+    end;
+    end;
+  end
+  else if Actor=1 then GFX.ShowStatusMessage(14);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
 var SteppedPrice:LongInt;
 begin
- if Price<640 then SteppedPrice := Price+40
- else if Price<2560 then SteppedPrice := Price+160
- else if Price<10240 then SteppedPrice := Price+640
- else if Price<40960 then SteppedPrice := Price+2560
- else if Price<163840 then SteppedPrice := Price+10240
- else SteppedPrice := GFX.MinInt32(1000000,Price+40960);
- case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-  9,10,11:SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
- else
-  if Kind in BasePriceCappedBuildingKinds then
-   SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
-  else SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
- end;
- StepPriceUp := SteppedPrice;
+  if Price<640 then SteppedPrice := Price+40
+  else if Price<2560 then SteppedPrice := Price+160
+  else if Price<10240 then SteppedPrice := Price+640
+  else if Price<40960 then SteppedPrice := Price+2560
+  else if Price<163840 then SteppedPrice := Price+10240
+  else SteppedPrice := GFX.MinInt32(1000000,Price+40960);
+  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+    9,10,11:SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
+  else
+    if Kind in BasePriceCappedBuildingKinds then
+      SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+    else SteppedPrice := GFX.MinInt32(SteppedPrice,GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
+  end;
+  StepPriceUp := SteppedPrice;
 end;
 
 { ADDRESS: MAIN 0x00021c86 }
@@ -1201,49 +1201,49 @@ end;
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 type
- PTileClassViews=GFX.PPlacementTileRuleTable;
+  PTileClassViews=GFX.PPlacementTileRuleTable;
 begin
- case ClassCategories[SmallInt(PTileClassViews(
-      MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
-  1..2:
-   if (SmallInt(PTileClassViews(
-      MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2) and
-      (SmallInt(PTileClassViews(
-      MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
-     GetTileStatisticsCategory := GFX.ClassSlotIndices[SmallInt(PTileClassViews(
-      MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
-   else if SmallInt(PTileClassViews(
-      MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
-     case Byte(TileKind) of
-      28:GetTileStatisticsCategory := 9;
-      32:GetTileStatisticsCategory := 7;
-      33:GetTileStatisticsCategory := 8;
-     else GetTileStatisticsCategory := 10;
-     end
-   else GetTileStatisticsCategory := 10;
- else GetTileStatisticsCategory := 10;
- end;
+  case ClassCategories[SmallInt(PTileClassViews(
+            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
+    1..2:
+      if (SmallInt(PTileClassViews(
+            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2) and
+            (SmallInt(PTileClassViews(
+            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
+          GetTileStatisticsCategory := GFX.ClassSlotIndices[SmallInt(PTileClassViews(
+            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
+      else if SmallInt(PTileClassViews(
+            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
+          case Byte(TileKind) of
+            28:GetTileStatisticsCategory := 9;
+            32:GetTileStatisticsCategory := 7;
+            33:GetTileStatisticsCategory := 8;
+          else GetTileStatisticsCategory := 10;
+          end
+      else GetTileStatisticsCategory := 10;
+  else GetTileStatisticsCategory := 10;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation;
 type
- TSessionMapState=SCHIRM.TMainWindowStateView;
- PSessionMapState=^TSessionMapState;
- PSessionImage=SCHIRM.POverviewRefreshTargetView;
+  TSessionMapState=SCHIRM.TMainWindowStateView;
+  PSessionMapState=^TSessionMapState;
+  PSessionImage=SCHIRM.POverviewRefreshTargetView;
 begin
-  ANIM.ClearInitialActorSlotKinds;
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  MapFacing := ShortInt(Orientation);
-  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
-  MapOrientationSetFlag := 1;
-  SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
-  ANIM.RenderAnimationFrame;
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-    BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
+    ANIM.ClearInitialActorSlotKinds;
+    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+    MapFacing := ShortInt(Orientation);
+    SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
+    MapOrientationSetFlag := 1;
+    SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
+    SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
+    ANIM.RenderAnimationFrame;
+    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+    TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+        BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
@@ -1306,84 +1306,84 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 type
- TSessionMain=packed record
-  Pad:array[0..387]of Byte;Image:TControl;
-  Pad188:array[0..19]of Byte;DC:Pointer;
-  Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
- end;
- PSessionMain=^TSessionMain;
- TSessionMoney=packed record
-  Pad:array[0..383]of Byte;DC:Pointer;
-  Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
- end;
- PSessionMoney=^TSessionMoney;
+  TSessionMain=packed record
+    Pad:array[0..387]of Byte;Image:TControl;
+    Pad188:array[0..19]of Byte;DC:Pointer;
+    Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
+  end;
+  PSessionMain=^TSessionMain;
+  TSessionMoney=packed record
+    Pad:array[0..383]of Byte;DC:Pointer;
+    Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  end;
+  PSessionMoney=^TSessionMoney;
 begin
- if MusicOptionsView.Enabled=0 then
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
- else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
- UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
-  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
- if TControl(MAP.CompassFormPtr).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
-  UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
- SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
- SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
- SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
- WORLDOBJ.AdjustActorBalance(0,1);
- GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
- DeactivateModeButton(3);
- RefreshModeButtonBar;
- PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
- PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
- TControl(MAP.MainScreenFormPtr).BringToFront;
+  if MusicOptionsView.Enabled=0 then
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
+  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
+    BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  if TControl(MAP.CompassFormPtr).Height>0 then
+    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
+    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+  GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  WORLDOBJ.AdjustActorBalance(0,1);
+  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  DeactivateModeButton(3);
+  RefreshModeButtonBar;
+  PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
+  TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
- TSessionMain=packed record
-  Pad:array[0..387]of Byte;Image:TControl;
-  Pad188:array[0..19]of Byte;DC:Pointer;
-  Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
- end;
- PSessionMain=^TSessionMain;
- TSessionMoney=packed record
-  Pad:array[0..383]of Byte;DC:Pointer;
-  Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
- end;
- PSessionMoney=^TSessionMoney;
+  TSessionMain=packed record
+    Pad:array[0..387]of Byte;Image:TControl;
+    Pad188:array[0..19]of Byte;DC:Pointer;
+    Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
+  end;
+  PSessionMain=^TSessionMain;
+  TSessionMoney=packed record
+    Pad:array[0..383]of Byte;DC:Pointer;
+    Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  end;
+  PSessionMoney=^TSessionMoney;
 begin
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
- {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
- if MusicOptionsView.Enabled=0 then
- begin
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
- end;
- UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
-  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
- if TControl(MAP.CompassFormPtr).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
-  UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
- SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
- SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
- SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
- WORLDOBJ.AdjustActorBalance(0,1);
- GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
- DeactivateModeButton(3);
- RefreshModeButtonBar;
- PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
- TControl(MAP.MainScreenFormPtr).Enabled := True;
- PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
- TControl(MAP.MainScreenFormPtr).BringToFront;
- RestoreWindowEnabledStates;
+    {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+  if MusicOptionsView.Enabled=0 then
+  begin
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+  end;
+  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
+    BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  if TControl(MAP.CompassFormPtr).Height>0 then
+    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
+    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+  GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  WORLDOBJ.AdjustActorBalance(0,1);
+  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  DeactivateModeButton(3);
+  RefreshModeButtonBar;
+  PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  TControl(MAP.MainScreenFormPtr).Enabled := True;
+  PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
+  TControl(MAP.MainScreenFormPtr).BringToFront;
+  RestoreWindowEnabledStates;
 end;
 
 
@@ -1498,26 +1498,26 @@ end;
 { ADDRESS: MAIN 0x00022b60 }
 procedure RestoreBuildOrDefaultMode;
 begin
- if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
- begin
-   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
-   begin
-    MAP.ActiveMapToolMode := 22;
-    ActivateModeButton(22);
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
-   end
-   else
-   begin
-    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
-    SetMappedModeFlag(MAP.ActiveMapToolMode);
-   end;
- end
- else
+  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
   begin
-   MAP.ActiveMapToolMode := 22;
-   ActivateModeButton(22);
-  end;
- MAP.DragPreviewActiveFlag := 0;
+      if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
+      begin
+        MAP.ActiveMapToolMode := 22;
+        ActivateModeButton(22);
+        BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+      end
+      else
+      begin
+        BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+        SetMappedModeFlag(MAP.ActiveMapToolMode);
+      end;
+  end
+  else
+    begin
+      MAP.ActiveMapToolMode := 22;
+      ActivateModeButton(22);
+    end;
+  MAP.DragPreviewActiveFlag := 0;
 end;
 
 { ADDRESS: MAIN 0x00022bc4 }
@@ -1703,133 +1703,133 @@ end;
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 var
-  Index: ShortInt;
-  Position: MAP.TTimedEventWordPair;
+    Index: ShortInt;
+    Position: MAP.TTimedEventWordPair;
 begin
- Inc(MAP.EventClockStorage);
- for Index := 0 to MAP.TimedEventCount - 1 do
-  if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
-  begin
-   if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
-      (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage)then
-    if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
+  Inc(MAP.EventClockStorage);
+  for Index := 0 to MAP.TimedEventCount - 1 do
+    if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
     begin
-     MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
-     Position.Value := MAP.PackedViewportOrigin;
-     case MAP.TimedEventTablePtr^[Index].Kind of
-      0:begin
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , False);
-       AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-   MAP.TimedEventTablePtr^[Index].Data);
-      end;
-      1:begin
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , False);
-       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
-      end;
-      2:if GameFeatureFlags[5] <> 0 then
-       begin
-        MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
-        case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
-         43:begin
-          TerrainEventFlags.LowTerrainDamageActive := 1;
-          SOUND.ApplyLowTerrainDamage;
-          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
-         end;
-         6:begin
-          TerrainEventFlags.RandomTileDamageActive := 1;
-          SOUND.InitializeRandomTileDamageEvent;
-          MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
-          MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
-         end;
-         5:begin
-          TerrainEventFlags.Kind43To45AreaEffectActive := 1;
-          SOUND.BeginKind43To45AreaEffect(Position);
-         end;
+      if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
+            (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage)then
+        if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
+        begin
+          MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
+          Position.Value := MAP.PackedViewportOrigin;
+          case MAP.TimedEventTablePtr^[Index].Kind of
+            0:begin
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , False);
+              AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+      MAP.TimedEventTablePtr^[Index].Data);
+            end;
+            1:begin
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , False);
+              MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
+            end;
+            2:if GameFeatureFlags[5] <> 0 then
+              begin
+                MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
+                case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
+                  43:begin
+                    TerrainEventFlags.LowTerrainDamageActive := 1;
+                    SOUND.ApplyLowTerrainDamage;
+                    SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                  end;
+                  6:begin
+                    TerrainEventFlags.RandomTileDamageActive := 1;
+                    SOUND.InitializeRandomTileDamageEvent;
+                    MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
+                    MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
+                  end;
+                  5:begin
+                    TerrainEventFlags.Kind43To45AreaEffectActive := 1;
+                    SOUND.BeginKind43To45AreaEffect(Position);
+                  end;
+                end;
+                MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , False);
+              end;
+            3:begin
+              Position := MAP.TimedEventTablePtr^[Index].Position;
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , False);
+              MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
+            end;
+            4:begin
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , False);
+            end;
+            5:begin
+              Position := MAP.TimedEventTablePtr^[Index].Position;
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
+      MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
+      0 , Position.Value , True);
+              MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
+            end;
+            6:begin
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo , 0 , 0 , 0 ,
+      0 , Position.Value , False);
+              SOUND.DispatchBuildingChoiceForActor(MAP.TimedEventTablePtr^[Index].BuildingKind , 0);
+            end;
+          end;
         end;
-        MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , False);
-       end;
-      3:begin
-       Position := MAP.TimedEventTablePtr^[Index].Position;
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , False);
-       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
-      end;
-      4:begin
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , False);
-      end;
-      5:begin
-       Position := MAP.TimedEventTablePtr^[Index].Position;
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
-   MAP.TimedEventTablePtr^[Index].FirstNameIndex , 0 , MAP.TimedEventTablePtr^[Index].Data ,
-   0 , Position.Value , True);
-       MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
-      end;
-      6:begin
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo , 0 , 0 , 0 ,
-   0 , Position.Value , False);
-       SOUND.DispatchBuildingChoiceForActor(MAP.TimedEventTablePtr^[Index].BuildingKind , 0);
-      end;
-     end;
+    end
+    else
+    begin
+      Inc(MAP.TimedEventTablePtr^[Index].ElapsedTicks);
+      if MAP.TimedEventTablePtr^[Index].ElapsedTicks = MAP.TimedEventTablePtr^[Index].CompletionTick then
+        case MAP.TimedEventTablePtr^[Index].Kind of
+          1:begin
+            MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+      0 , MAP.PackedViewportOrigin , False);
+            AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
+      MAP.TimedEventTablePtr^[Index].Data);
+          end;
+          2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
+                    (TerrainEventFlags.RandomTileDamageActive <> 0) or
+                    (TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
+            begin
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+      0 , MAP.PackedViewportOrigin , False);
+              case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
+                43:begin
+                  TerrainEventFlags.LowTerrainDamageActive := 0;
+                  SOUND.CreditLowTerrainDamageCompensation;
+                  SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                end;
+                6:begin
+                  TerrainEventFlags.RandomTileDamageActive := 0;
+                  SOUND.CreditRandomTileDamageCompensation;
+                  TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
+                  TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
+                  TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
+                  TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
+                end;
+                5:begin
+                  TerrainEventFlags.Kind43To45AreaEffectActive := 0;
+                  SOUND.FinishKind43To45AreaEffect;
+                end;
+              end;
+            end;
+          3:begin
+            AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+      MAP.TimedEventTablePtr^[Index].Data);
+            MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
+          end;
+          5:begin
+            AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
+      MAP.TimedEventTablePtr^[Index].Data);
+            MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
+          end;
+        end;
     end;
-  end
-  else
-  begin
-   Inc(MAP.TimedEventTablePtr^[Index].ElapsedTicks);
-   if MAP.TimedEventTablePtr^[Index].ElapsedTicks = MAP.TimedEventTablePtr^[Index].CompletionTick then
-    case MAP.TimedEventTablePtr^[Index].Kind of
-     1:begin
-      MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , MAP.PackedViewportOrigin , False);
-      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
-   MAP.TimedEventTablePtr^[Index].Data);
-     end;
-     2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
-          (TerrainEventFlags.RandomTileDamageActive <> 0) or
-          (TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
-      begin
-       MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , MAP.PackedViewportOrigin , False);
-       case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
-        43:begin
-         TerrainEventFlags.LowTerrainDamageActive := 0;
-         SOUND.CreditLowTerrainDamageCompensation;
-         SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
-        end;
-        6:begin
-         TerrainEventFlags.RandomTileDamageActive := 0;
-         SOUND.CreditRandomTileDamageCompensation;
-         TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
-         TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
-         TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
-         TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
-        end;
-        5:begin
-         TerrainEventFlags.Kind43To45AreaEffectActive := 0;
-         SOUND.FinishKind43To45AreaEffect;
-        end;
-       end;
-      end;
-     3:begin
-      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-   MAP.TimedEventTablePtr^[Index].Data);
-      MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
-     end;
-     5:begin
-      AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-   MAP.TimedEventTablePtr^[Index].Data);
-      MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
-     end;
-    end;
-  end;
 end;
 
 { ADDRESS: MAIN 0x000236f8 }
@@ -1837,39 +1837,39 @@ procedure LoadTimedEventsFromFile;
 const EventTextFieldWidth = 10;
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
- {$I-}
- AssignFile(EventFile,FilePath);
- Reset(EventFile);
- for EventIndex := 0 to MAP.TimedEventCount - 1 do
- begin
-  if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
- end;
- CloseFile(EventFile);
- {$I+}
+  {$I-}
+  AssignFile(EventFile,FilePath);
+  Reset(EventFile);
+  for EventIndex := 0 to MAP.TimedEventCount - 1 do
+  begin
+    if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
+    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+  end;
+  CloseFile(EventFile);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023ab4 }
@@ -1877,41 +1877,41 @@ procedure AllocateAndLoadTimedEvents;
 const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
- {$I-}
- MAP.EventClockStorage := 0;
- GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
- AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
- Reset(EventFile);
- for EventIndex := 0 to MAP.TimedEventCount - 1 do
- begin
-  if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
-  MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-  Delete(RowText,1,EventTextFieldWidth);
- end;
- CloseFile(EventFile);
- {$I+}
+  {$I-}
+  MAP.EventClockStorage := 0;
+  GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
+  AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
+  Reset(EventFile);
+  for EventIndex := 0 to MAP.TimedEventCount - 1 do
+  begin
+    if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
+    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
+    Delete(RowText,1,EventTextFieldWidth);
+  end;
+  CloseFile(EventFile);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023e75 }

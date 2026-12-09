@@ -67,30 +67,30 @@ end;
 { ADDRESS: MAIN 0x0008355f }
 procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
- GetMem(TWasNunForm(@Window).ProgressMessageBuffer,SizeOf(TProgressMessageTable));
- LoadProgressMessages(@Window);
- TWasNunForm(@Window).ProgressBackgroundBitmap := TBitmap.Create;
- TWasNunForm(@Window).ProgressPercentBaseBitmap := TBitmap.Create;
- TWasNunForm(@Window).ProgressPercentOverlayBitmap := TBitmap.Create;
- TWasNunForm(@Window).ProgressBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
- TWasNunForm(@Window).ProgressPercentBaseBitmap.LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
- TWasNunForm(@Window).ProgressPercentOverlayBitmap.LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
- UIBASE.PNativeProgressPercentIndicator(@TWasNunForm(@Window).ProgressIndicator)^.Initialize(
-    @TWasNunForm(@Window).ProgressPercentBaseBitmap,
-    @TWasNunForm(@Window).ProgressPercentOverlayBitmap,50,60,100,20);
- TWasNunForm(@Window).ProgressMessageText:='';
- TWasNunForm(@Window).ProgressPercent := 0;
- with TWasNunForm(@Window).Bild do
- begin
-   Height := 100;
-   Width := 200;
-   Top := 0;
-   Left := 0;
- end;
- TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
- TForm(@Window).Width := TWasNunForm(@Window).Bild.Width;
- TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
+  GetMem(TWasNunForm(@Window).ProgressMessageBuffer,SizeOf(TProgressMessageTable));
+  LoadProgressMessages(@Window);
+  TWasNunForm(@Window).ProgressBackgroundBitmap := TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentBaseBitmap := TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentOverlayBitmap := TBitmap.Create;
+  TWasNunForm(@Window).ProgressBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
+  TWasNunForm(@Window).ProgressPercentBaseBitmap.LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
+  TWasNunForm(@Window).ProgressPercentOverlayBitmap.LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
+  UIBASE.PNativeProgressPercentIndicator(@TWasNunForm(@Window).ProgressIndicator)^.Initialize(
+        @TWasNunForm(@Window).ProgressPercentBaseBitmap,
+        @TWasNunForm(@Window).ProgressPercentOverlayBitmap,50,60,100,20);
+  TWasNunForm(@Window).ProgressMessageText:='';
+  TWasNunForm(@Window).ProgressPercent := 0;
+  with TWasNunForm(@Window).Bild do
+  begin
+      Height := 100;
+      Width := 200;
+      Top := 0;
+      Left := 0;
+  end;
+  TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
+  TForm(@Window).Width := TWasNunForm(@Window).Bild.Width;
+  TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+  TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x0008372c }
@@ -133,11 +133,11 @@ end;
 { ADDRESS: MAIN 0x000838a1 }
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
- InitializeProgressWindow(Window);
- TWasNunForm(@Window).Bild.Canvas.Draw(0,0,TWasNunForm(@Window).ProgressBackgroundBitmap);
- PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(Pointer(TWasNunForm(@Window).Bild));
- DrawProgressWindow('',0,Window);
- TForm(@Window).Show;
+  InitializeProgressWindow(Window);
+  TWasNunForm(@Window).Bild.Canvas.Draw(0,0,TWasNunForm(@Window).ProgressBackgroundBitmap);
+  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(Pointer(TWasNunForm(@Window).Bild));
+  DrawProgressWindow('',0,Window);
+  TForm(@Window).Show;
 end;
 
 { ADDRESS: MAIN 0x0008390f }

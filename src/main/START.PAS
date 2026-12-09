@@ -736,16 +736,16 @@ end;
 { ADDRESS: MAIN 0x000b016f }
 procedure TStartOpponentCountSlider.Activate;
 begin
- DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
- DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
- TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
-  Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).StartBackgroundBitmap);
- TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
-   IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
- TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
-   Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
+  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
+    TStartform(PStartFormSlot(@MAP.StartFormPtr)^).StartBackgroundBitmap);
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
+      IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
+      Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -764,14 +764,14 @@ end;
 procedure TStartGameButton.Activate;
 var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
- DATEN.PlayerNames[0] := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
- SessionLabel.Text := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
- TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
- PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
- PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
- PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive=1;
- TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval := 1;
- TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled := True;
+  DATEN.PlayerNames[0] := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
+  SessionLabel.Text := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
+  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
+  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
+  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
+  PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive=1;
+  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval := 1;
+  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x000b02b0 }
@@ -917,9 +917,9 @@ end;
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
 begin
- TControl(PStartFormSlot(@MAP.StartFormPtr)^).Enabled := False;
- MAP.LoadGameFormPtr := Pointer(TLadenForm.Create(Application));
- TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
+  TControl(PStartFormSlot(@MAP.StartFormPtr)^).Enabled := False;
+  MAP.LoadGameFormPtr := Pointer(TLadenForm.Create(Application));
+  TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
 
 { ADDRESS: MAIN 0x000b0cbb }
@@ -1509,51 +1509,51 @@ end;
 { ADDRESS: MAIN 0x000b1a30 }
 procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
- TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
- TImage(Window.StartImage).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
- Window.TerrainSetting1Slider.Enable(Window.StartImage);
- Window.TerrainSetting2Slider.Enable(Window.StartImage);
- Window.OpponentCountSlider.Enable(Window.StartImage);
- Window.TerrainIterationsSlider.Enable(Window.StartImage);
- Window.StartGameButton.Enable(Window.StartImage);
- Window.EconomyLevelSlider.Enable(Window.StartImage);
- Window.GameTitleRowRightLabel.Enable(Window.StartImage);
- Window.ColorRowCenterLabel.Enable(Window.StartImage);
- Window.ColorRowRightLabel.Enable(Window.StartImage);
- Window.ScenarioModeButton.Enable(Window.StartImage);
- Window.LoadGameButton.Enable(Window.StartImage);
- Window.ExitButton.Enable(Window.StartImage);
- Window.FullWidthLabel.Enable(Window.StartImage);
- Window.UpperLeftLabel.Enable(Window.StartImage);
- Window.ColorRowLeftLabel.Enable(Window.StartImage);
- Window.GameTitleRowLeftLabel.Enable(Window.StartImage);
- Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
- Window.OpponentCountLabel.Enable(Window.StartImage);
- Window.TerrainPresetRowLeftLabel.Enable(Window.StartImage);
- Window.TerrainPresetRowCenterLabel.Enable(Window.StartImage);
- Window.TerrainPresetRowRightLabel.Enable(Window.StartImage);
- Window.TerrainPresetColumnLeftLabel.Enable(Window.StartImage);
- Window.TerrainPresetColumnCenterLabel.Enable(Window.StartImage);
- Window.TerrainPresetColumnRightLabel.Enable(Window.StartImage);
- Window.RiverCountLeftLabel.Enable(Window.StartImage);
- Window.RiverCountCenterLabel.Enable(Window.StartImage);
- Window.RiverCountRightLabel.Enable(Window.StartImage);
- Window.OpponentCountLeftLabel.Enable(Window.StartImage);
- Window.Mode0Toggle.Enable(Window.StartImage);
- Window.Mode2Toggle.Enable(Window.StartImage);
- Window.Mode1Toggle.Enable(Window.StartImage);
- Window.GameTitleInput.Enable(Window.StartImage);
- Window.YellowToggle.Enable(Window.StartImage);
- Window.OrangeToggle.Enable(Window.StartImage);
- Window.RedToggle.Enable(Window.StartImage);
- Window.PurpleToggle.Enable(Window.StartImage);
- Window.PinkToggle.Enable(Window.StartImage);
- Window.CyanToggle.Enable(Window.StartImage);
- Window.BlueToggle.Enable(Window.StartImage);
- Window.GreenToggle.Enable(Window.StartImage);
- TImage(Window.StartImage).Refresh;
- TForm(PStartFormSlot(@MAP.StartFormPtr)^).Show;
+  TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+  TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
+  TImage(Window.StartImage).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
+  Window.TerrainSetting1Slider.Enable(Window.StartImage);
+  Window.TerrainSetting2Slider.Enable(Window.StartImage);
+  Window.OpponentCountSlider.Enable(Window.StartImage);
+  Window.TerrainIterationsSlider.Enable(Window.StartImage);
+  Window.StartGameButton.Enable(Window.StartImage);
+  Window.EconomyLevelSlider.Enable(Window.StartImage);
+  Window.GameTitleRowRightLabel.Enable(Window.StartImage);
+  Window.ColorRowCenterLabel.Enable(Window.StartImage);
+  Window.ColorRowRightLabel.Enable(Window.StartImage);
+  Window.ScenarioModeButton.Enable(Window.StartImage);
+  Window.LoadGameButton.Enable(Window.StartImage);
+  Window.ExitButton.Enable(Window.StartImage);
+  Window.FullWidthLabel.Enable(Window.StartImage);
+  Window.UpperLeftLabel.Enable(Window.StartImage);
+  Window.ColorRowLeftLabel.Enable(Window.StartImage);
+  Window.GameTitleRowLeftLabel.Enable(Window.StartImage);
+  Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
+  Window.OpponentCountLabel.Enable(Window.StartImage);
+  Window.TerrainPresetRowLeftLabel.Enable(Window.StartImage);
+  Window.TerrainPresetRowCenterLabel.Enable(Window.StartImage);
+  Window.TerrainPresetRowRightLabel.Enable(Window.StartImage);
+  Window.TerrainPresetColumnLeftLabel.Enable(Window.StartImage);
+  Window.TerrainPresetColumnCenterLabel.Enable(Window.StartImage);
+  Window.TerrainPresetColumnRightLabel.Enable(Window.StartImage);
+  Window.RiverCountLeftLabel.Enable(Window.StartImage);
+  Window.RiverCountCenterLabel.Enable(Window.StartImage);
+  Window.RiverCountRightLabel.Enable(Window.StartImage);
+  Window.OpponentCountLeftLabel.Enable(Window.StartImage);
+  Window.Mode0Toggle.Enable(Window.StartImage);
+  Window.Mode2Toggle.Enable(Window.StartImage);
+  Window.Mode1Toggle.Enable(Window.StartImage);
+  Window.GameTitleInput.Enable(Window.StartImage);
+  Window.YellowToggle.Enable(Window.StartImage);
+  Window.OrangeToggle.Enable(Window.StartImage);
+  Window.RedToggle.Enable(Window.StartImage);
+  Window.PurpleToggle.Enable(Window.StartImage);
+  Window.PinkToggle.Enable(Window.StartImage);
+  Window.CyanToggle.Enable(Window.StartImage);
+  Window.BlueToggle.Enable(Window.StartImage);
+  Window.GreenToggle.Enable(Window.StartImage);
+  TImage(Window.StartImage).Refresh;
+  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Show;
 end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }

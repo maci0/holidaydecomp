@@ -138,11 +138,11 @@ var
 { ADDRESS: MAIN 0x000501d4 }
 function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;
 begin
- PointInAuctionRegion := GFX.PointWithinBounds(X,Y,
- Tables.AuctionRegions[RegionIndex].Left,
- Tables.AuctionRegions[RegionIndex].Top,
- Tables.AuctionRegions[RegionIndex].Right,
- Tables.AuctionRegions[RegionIndex].Bottom);
+  PointInAuctionRegion := GFX.PointWithinBounds(X,Y,
+  Tables.AuctionRegions[RegionIndex].Left,
+  Tables.AuctionRegions[RegionIndex].Top,
+  Tables.AuctionRegions[RegionIndex].Right,
+  Tables.AuctionRegions[RegionIndex].Bottom);
 end;
 {$F+}
 
@@ -264,12 +264,12 @@ end;
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector,Amount:LongInt);
 var
- Unused:Word;
+  Unused:Word;
 begin
- Auction.Amounts[0] := Amount;
- Auction.Snapshot := Auction.Amounts[0];
- Auction.Selector := Integer(Selector);
- TAuktionsform(Auction.Form).Timer2.Enabled := True;
+  Auction.Amounts[0] := Amount;
+  Auction.Snapshot := Auction.Amounts[0];
+  Auction.Selector := Integer(Selector);
+  TAuktionsform(Auction.Form).Timer2.Enabled := True;
 end;
 
 {$F-}
@@ -559,18 +559,18 @@ end;
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 begin
- TAuktionsform(Auction.Form).Timer1.Enabled := False;
- if Timer1.Tag=0 then CloseAuctionWindow;
- SettleWinningAuctionBid;
+  TAuktionsform(Auction.Form).Timer1.Enabled := False;
+  if Timer1.Tag=0 then CloseAuctionWindow;
+  SettleWinningAuctionBid;
 end;
 
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
 begin
- if MAP.NewsSpeechOpen=0 then begin
-  TAuktionsform(Auction.Form).Timer2.Enabled := False;
-  BeginAuction(LongInt(Auction.Selector),Auction.Amounts[0]);
- end;
+  if MAP.NewsSpeechOpen=0 then begin
+    TAuktionsform(Auction.Form).Timer2.Enabled := False;
+    BeginAuction(LongInt(Auction.Selector),Auction.Amounts[0]);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00051973 }
@@ -800,7 +800,7 @@ end;
 { ADDRESS: MAIN 0x000524f1 }
 procedure FreeAuctionTextResources;
 begin
- FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
+  FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;
 
 {$I-}
