@@ -901,7 +901,8 @@ begin
           Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
           Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
         end;
-    else if GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind <> BuildingKind then
+    else
+      if GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind <> BuildingKind then
       begin
         Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
           GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;

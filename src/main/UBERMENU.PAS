@@ -268,7 +268,8 @@ begin
         with Entries^[Index]^ do
           Fee := StepFeeUp(Fee);
     else
-      with Entries^[Index]^ do Price := DATEN.StepPriceUp(Price, BuildingKind);
+      with Entries^[Index]^ do
+        Price := DATEN.StepPriceUp(Price, BuildingKind);
     end;
     DrawMenuRows(MenuMode);
   end;
@@ -429,8 +430,7 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
-    0, 1:
-      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
+    0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
       GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
@@ -792,13 +792,13 @@ begin
           DrawMenuRows(Index);
           bild.Refresh;
         end;
-      187, VK_ADD:
+      187, VK_ADD: { 187 is the main-keyboard plus key }
         begin
           IncreaseButton.Activate;
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
-      189, VK_SUBTRACT:
+      189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
         begin
           DecreaseButton.Activate;
           DrawMenuModeHeader(Mode);
@@ -1039,9 +1039,11 @@ begin
       else
         CanExtendConstructionDragLine := False;
       end
-    else CanExtendConstructionDragLine := True;
+    else
+      CanExtendConstructionDragLine := True;
   end
-  else CanExtendConstructionDragLine := False;
+  else
+    CanExtendConstructionDragLine := False;
 end;
 
 { ADDRESS: MAIN 0x001029d8 }
@@ -1202,8 +1204,7 @@ var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y,
-      DragPreviewEnd.X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

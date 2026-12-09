@@ -576,7 +576,7 @@ var
             if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
               ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-                  (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+                (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
             begin
               HasNearbyOwnedClass01Tile := True;
               MatchingTileFound := True;
@@ -610,10 +610,8 @@ var
         else if HasActorRoadCoverage(Actor, SiteX, SiteY,
           Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width),
           Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height)) then
-        begin
           if MeetsActorBuildSiteRules then
             IsValidActorBuildSite := True;
-        end;
   end;
 
 begin
@@ -807,7 +805,8 @@ begin
       StepActorFootprintLeveling := True;
       LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
     end
-    else StepActorFootprintLeveling := False;
+    else
+      StepActorFootprintLeveling := False;
   end;
 end;
 

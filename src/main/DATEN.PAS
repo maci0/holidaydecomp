@@ -374,6 +374,7 @@ var
   GeometryValue: Integer;
   SavedFlag: Byte;
 begin
+  {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
     begin
@@ -382,19 +383,20 @@ begin
         GeometryValue := 0;
         SavedFlag := 0;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
-        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        BlockWrite(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
-        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        BlockWrite(StateFile, SavedFlag, 1);
       end;
     end;
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000208d7 }
@@ -409,18 +411,19 @@ var
   GeometryValue: Integer;
   UnusedFramePointer: Pointer;
 begin
+  {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
     begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
@@ -428,7 +431,7 @@ begin
               GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
         end;
-        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
           if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
             Show
@@ -442,10 +445,11 @@ begin
           end
           else if WindowIndex = 9 then
             if Visible then MONITOR.CloseNewsMonitor;
-        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
+  {$I+}
 end;
 {$F+}
 
@@ -526,8 +530,8 @@ begin
   PlayerRatingPenaltyFlag := 0;
   MapOrientationSetFlag := 0;
 end;
-
 {$ENDIF}
+
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
@@ -653,7 +657,8 @@ begin
     PlaySoundEffect(8);
     HandleMouseDown := True;
   end
-  else HandleMouseDown := False;
+  else
+    HandleMouseDown := False;
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
@@ -664,7 +669,8 @@ begin
     PlaySoundEffect(10);
     HandleMouseUp := True;
   end
-  else HandleMouseUp := False;
+  else
+    HandleMouseUp := False;
 end;
 
 { ADDRESS: MAIN 0x0002152d }
@@ -831,7 +837,7 @@ begin
   VisibleRow := 0;
   for ItemIndex := ListState.FirstVisibleIndex to
     Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
-      LongInt(ListState.ItemCount))) do
+        LongInt(ListState.ItemCount))) do
   begin
     if ItemIndex = ListState.SelectedIndex then
       DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
@@ -875,14 +881,14 @@ begin
       end;
       Condition := 127;
     end
-    else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
+    else if Actor = 1 then
+      GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 type
   PConstructionItemView = SCHLUSS.PPlacementNode;
-
 const
   SpeedupPrice = 5000;
 begin
@@ -905,7 +911,8 @@ begin
       end;
     end;
   end
-  else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
+  else if Actor = 1 then
+    GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
@@ -927,10 +934,11 @@ begin
     SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
   case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
     9, 10, 11: SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
-  else if Kind in RevenueRateCappedBuildingKinds then
-    SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
   else
-    SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate * 3);
+    if Kind in RevenueRateCappedBuildingKinds then
+      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+    else
+      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate * 3);
   end;
   StepPriceUp := SteppedPrice;
 end;
@@ -1212,7 +1220,8 @@ begin
         else
           GetTileStatisticsCategory := 10;
         end
-      else GetTileStatisticsCategory := 10;
+      else
+        GetTileStatisticsCategory := 10;
   else
     GetTileStatisticsCategory := 10;
   end;
@@ -1733,8 +1742,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023006 }
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt;
-  PositionY, PositionX: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
 type
   PPackedPosition = ^LongInt;
 const

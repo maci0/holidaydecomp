@@ -153,8 +153,8 @@ type
   end;
 
 function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
-procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer; var CellX, CellY, PixelRemainderX,
-  PixelRemainderY: Integer; var Window: TOverviewWindowView);
+procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer; var CellX, CellY, PixelRemainderX, PixelRemainderY: Integer;
+  var Window: TOverviewWindowView);
 function ProjectOverviewPixelX(CellX, CellY: Word; Window: Pointer): Word;
 function ProjectOverviewPixelY(CellX, CellY: Word; Window: Pointer): Word;
 function GetOwnershipReliefAtlasX(CellX, CellY: Word): Word;
@@ -607,7 +607,7 @@ begin
         Integer(LeftPixel), PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) -
         (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-        Integer(LeftPixel)), AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
+          Integer(LeftPixel)), AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -622,10 +622,10 @@ begin
       Integer(TopPixel),
     Integer(RightPixel) -
       (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-      Integer(LeftPixel)),
+        Integer(LeftPixel)),
     Integer(BottomPixel) -
       (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight +
-      Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
+        Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
@@ -934,8 +934,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171c74 }
-procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Src, Dest: Word;
 begin
@@ -954,8 +953,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171d21 }
-procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Src, Dest: Word;
 begin
@@ -1104,8 +1102,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017222b }
-procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Src, Dest: Word;
 begin
@@ -1165,13 +1162,12 @@ begin
       else if NSScrollbild.Height - 14 < ThumbPixelY then
         ThumbPixelY := NSScrollbild.Height - 14;
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POverviewWindowView(Self)^) -
-        Integer(State.MapScrollPixelY)), POverviewWindowView(Self)^);
+          Integer(State.MapScrollPixelY)), POverviewWindowView(Self)^);
     end;
 end;
 
 { ADDRESS: MAIN 0x001724a1 }
-procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   UnusedFrameLong: LongInt;
 begin
@@ -1671,8 +1667,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173ac3 }
-procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Dest, Src: Word;
 begin
@@ -1737,8 +1732,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173d2b }
-procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if State.ActiveControl = 2 then
   begin

@@ -334,9 +334,11 @@ begin
           else
             PreviewInvalid := False;
         end
-        else PreviewInvalid := True;
+        else
+          PreviewInvalid := True;
       end
-      else PreviewInvalid := True;
+      else
+        PreviewInvalid := True;
     end
     else if MAP.ActiveMapToolMode = 21 then
     begin
@@ -446,40 +448,40 @@ begin
               ScanX := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
               ScanY := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
             end;
-        else if not PreviewInvalid then
-        begin
-          MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-          MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
-          MAP.Slots^[SlotIndex].PixelOffsetX := 0;
-          MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-          MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-          MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-          MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-            ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
-          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
-          MAP.Slots^[SlotIndex].Visible := 1;
-          MAP.Slots^[SlotIndex].Kind := 6;
-          ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.ActorCount);
-        end
         else
-        begin
-          MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-          MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
-          MAP.Slots^[SlotIndex].PixelOffsetX := 0;
-          MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-          MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
-          MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-          MAP.Slots^[SlotIndex].SpriteIndex := 380 +
-            ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
-          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
-          MAP.Slots^[SlotIndex].Visible := 1;
-          MAP.Slots^[SlotIndex].Kind := 6;
-          ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.ActorCount);
-        end;
+          if not PreviewInvalid then
+          begin
+            MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
+            MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.Slots^[SlotIndex].PixelOffsetX := 0;
+            MAP.Slots^[SlotIndex].PixelOffsetY := 0;
+            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
+              ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+            Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+            Preview.TileY := MAP.Slots^[SlotIndex].TileY;
+            MAP.Slots^[SlotIndex].Visible := 1;
+            MAP.Slots^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
+            Inc(Preview.ActorCount);
+          end
+          else
+          begin
+            MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
+            MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.Slots^[SlotIndex].PixelOffsetX := 0;
+            MAP.Slots^[SlotIndex].PixelOffsetY := 0;
+            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
+            MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+            Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+            Preview.TileY := MAP.Slots^[SlotIndex].TileY;
+            MAP.Slots^[SlotIndex].Visible := 1;
+            MAP.Slots^[SlotIndex].Kind := 6;
+            ANIM.SaveActorBackgroundForDrawing(SlotIndex);
+            Inc(Preview.ActorCount);
+          end;
         end;
       end;
   end;
@@ -1135,10 +1137,8 @@ begin
               begin
                 if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                   case Random(2) of
-                    0:
-                      PlaySoundEffect(34);
-                    1:
-                      PlaySoundEffect(16);
+                    0: PlaySoundEffect(34);
+                    1: PlaySoundEffect(16);
                   end;
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                   104..107:

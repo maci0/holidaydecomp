@@ -250,7 +250,6 @@ procedure TFinanceValueToggle.Activate;
 type
   TFinanceCaptionControlView = UIBASE.TBitmapControlCallView;
   PFinanceCaptionControlView = ^TFinanceCaptionControlView;
-
 const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
 begin
@@ -438,8 +437,7 @@ type
   PPoint = ^TPoint;
 
 { ADDRESS: MAIN 0x000e0820 }
-procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0) then
   begin
@@ -473,8 +471,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e096d }
-procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (Button = mbLeft) and (FinancePressedButton = 5) then
   begin
@@ -1306,15 +1303,12 @@ begin
   Finance.Bitmaps[FinancePressedValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[FinanceValueToggleBitmap], @Finance.Bitmaps[FinancePressedValueToggleBitmap],
-    Finance.WindowLabels^[31],
-    0, 9, 242, 124, 130, 18);
+    Finance.WindowLabels^[31], 0, 9, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22], 0, 9, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[23], 0, 9, 20, 145, 190, 18);
-  DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
-    '',
-    2, 9, 266, 145, 104, 18);
+  DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize('', 2, 9, 266, 145, 104, 18);
   TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;
   TForm(@Window).Top := 0;
   TForm(@Window).Left := Integer(MAP.DisplayWidth) - Integer(Finance.ItemBounds^[0].Right);

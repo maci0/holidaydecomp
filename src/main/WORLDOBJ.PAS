@@ -187,7 +187,8 @@ begin
       else
         Balance[Actor] := Balance[Actor] + Amount;
     end
-    else Balance[Actor] := Balance[Actor] + Amount;
+    else
+      Balance[Actor] := Balance[Actor] + Amount;
     if Actor = 1 then
       GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1]) + ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
     if (Actor > 1) and (Amount < 0) then
@@ -464,7 +465,8 @@ begin
         if (TileX < MAP.LastMapTileIndex) and (MAP.TerrainHeightMap^[TileX + 1, TileY] = 0) then
           MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
       end
-      else if MAP.TerrainHeightMap^[TileX - 1, TileY] = 0 then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
+      else if MAP.TerrainHeightMap^[TileX - 1, TileY] = 0 then
+        MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
     end;
   end;
 end;
@@ -921,7 +923,6 @@ procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
 type
   TCompletedPlacementFootprints = GFX.TAllocatedFootprintTable;
   PCompletedPlacementFootprints = ^TCompletedPlacementFootprints;
-
 var
   TileX, TileY, Variant: Byte;
   UnusedFrameBytes: array[0..4] of Byte;
@@ -942,7 +943,8 @@ begin
       else
         Variant := 0;
       end
-    else Variant := 0;
+    else
+      Variant := 0;
     for TileY := Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1) do
       for TileX := Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1) do
       begin
@@ -954,10 +956,9 @@ begin
     AddTileToRegionStatistics(Byte(CellX), Byte(CellY), Kind);
     DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
       PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-    UEMAP2.RefreshOverviewLayers1To4Area(
-      CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
-      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height,
-      @PByte(MAP.OverviewMapFormPtr)^);
+    UEMAP2.RefreshOverviewLayers1To4Area(CellX, CellY,
+      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height, @PByte(MAP.OverviewMapFormPtr)^);
     UBERMENU.RefreshMenu;
   end;
 end;
@@ -1062,7 +1063,8 @@ begin
     Point.X := LastX;
     Point.Y := LastY;
   end
-  else MAP.DragPreviewActiveFlag := 0;
+  else
+    MAP.DragPreviewActiveFlag := 0;
 end;
 
 {$F-}
@@ -1274,7 +1276,8 @@ begin
             3: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 62;
           end;
         end
-        else MAP.RefreshTerrainTile(Byte(Pos.X), Byte(Pos.Y));
+        else
+          MAP.RefreshTerrainTile(Byte(Pos.X), Byte(Pos.Y));
         UBERMENU.RefreshAdjacentConstructionTiles(Pos.X, Pos.Y);
         DARSTELL.RedrawMapBetweenPoints(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1);
         UEMAP2.RefreshOverviewRemovalArea(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1, @PByte(MAP.OverviewMapFormPtr)^);
@@ -1354,7 +1357,8 @@ begin
           @PByte(MAP.OverviewMapFormPtr)^);
       end;
     end
-    else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
+    else if Actor = 1 then
+      GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end;
 end;
 

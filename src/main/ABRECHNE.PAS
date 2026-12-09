@@ -639,7 +639,8 @@ begin
         TileBalance := 50 + (TileBalance * 50) div LandTileCount;
         TileCountBalancePercent := MaxInt32(MinInt32(TileBalance, MaximumPercent), 0);
       end
-      else TileCountBalancePercent := 50;
+      else
+        TileCountBalancePercent := 50;
       WeightedScoreSums.Total := 0;
       CapacitySums.Total := 0;
       for BandIndex := 0 to 9 do
@@ -686,8 +687,8 @@ begin
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
-                    ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24), NormalizeScorePercent(
-                        WeightedMeanPercent, 25), 25),
+                    ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24),
+                      NormalizeScorePercent(WeightedMeanPercent, 25), 25),
                     NormalizeScorePercent((Board0.CategoryValues[4] * 50) div Board0.Total, 26), 26),
                   NormalizeScorePercent((Board0.CategoryValues[3] * 50) div Board0.Total, 27), 27),
                 NormalizeScorePercent((Board0.CategoryValues[5] * 50) div Board0.Total, 28), 28),
@@ -917,7 +918,9 @@ begin
       case Random(5) of
         0: if TargetCount < 5 then AddTouristTileNearNode;
         1: if TargetCount > 0 then RemoveLastStoredTouristTile;
-      else if TargetCount > 0 then RandomizeStoredTouristTileVariant;
+      else
+        if TargetCount > 0 then
+          RandomizeStoredTouristTileVariant;
       end;
 end;
 {$F+}
@@ -1143,8 +1146,8 @@ begin
                 G.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
-                      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3), LongInt(
-                          BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
+                      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3),
+                        LongInt(BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
                     NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
                   NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 7), 7);
@@ -1213,9 +1216,11 @@ begin
                     end;
                     AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                   end
-                  else AllocatedQuantity := 0;
+                  else
+                    AllocatedQuantity := 0;
                 end
-                else AllocatedQuantity := RequestedQuantity;
+                else
+                  AllocatedQuantity := RequestedQuantity;
               G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
             end;
           end;
@@ -1893,7 +1898,8 @@ begin
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if BuildingRules^[Kind].Capacity = AllocatedQuantity then
                 Fee := DATEN.StepFeeUp(Fee)
-              else if ValueRatioScore < 100 then Fee := DATEN.StepFeeDown(Fee);
+              else if ValueRatioScore < 100 then
+                Fee := DATEN.StepFeeDown(Fee);
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1906,7 +1912,8 @@ begin
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if CapacityPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
-              else if ValueRatioScore < 100 then Price := DATEN.StepPriceDown(Price);
+              else if ValueRatioScore < 100 then
+                Price := DATEN.StepPriceDown(Price);
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
       end;
@@ -1915,7 +1922,9 @@ begin
         GELDMENU.RecordFinanceHistorySample(@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
-  else if DATEN.ActorUpdateFlags[1] <> 0 then BAUEN.StepNextActorTask;
+  else
+    if DATEN.ActorUpdateFlags[1] <> 0 then
+      BAUEN.StepNextActorTask;
   end;
 end;
 

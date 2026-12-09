@@ -1,6 +1,7 @@
 unit Monitor;
 { Pascal reconstruction of German code segment 9 (16016 bytes).
-  Role: form TFernseher (component count 5).
+  Role: form TFernseher (component count 5): the news monitor, plus saved-game load and save
+  and the building, ground, road, river, price, name and message table loaders.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -32,7 +33,7 @@ type
   end;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
-  TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;
+  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: Integer; end;
   TSharedMonitorControlBounds = packed record
     Pad: array[0..81] of Byte;
     Rows: array[0..6] of TSharedMonitorBounds;
@@ -290,7 +291,7 @@ var
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  MarkerPos: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
+  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
@@ -305,7 +306,7 @@ begin
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.Rows[1].AMin, MarkerPos.Rows[1].BMin,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[1].MinX, Bounds.Rows[1].MinY,
       32, 32, MarkerHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
@@ -514,7 +515,7 @@ begin
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
+    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,
       0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
@@ -534,8 +535,8 @@ var
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   IsMonitorControlHit := PointWithinBounds(X, Y,
-    Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
-    Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
+    Bounds.Rows[Region].MinX, Bounds.Rows[Region].MinY,
+    Bounds.Rows[Region].MaxX, Bounds.Rows[Region].MaxY);
 end;
 {$F+}
 
@@ -562,7 +563,7 @@ begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AMin, Bounds.Rows[2].BMin,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].MinX, Bounds.Rows[2].MinY,
       32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
@@ -570,7 +571,7 @@ begin
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 3;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AMin, Bounds.Rows[3].BMin,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].MinX, Bounds.Rows[3].MinY,
       32, 32, MarkerHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
@@ -584,7 +585,7 @@ begin
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 4;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AMin, Bounds.Rows[4].BMin,
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].MinX, Bounds.Rows[4].MinY,
       32, 32, MarkerHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
@@ -706,7 +707,7 @@ begin
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,
+  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,
     0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then

@@ -6689,7 +6689,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseUp('))
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := 335;', body)
-        self.assertIn('Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,', body)
+        self.assertIn('Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
@@ -7816,7 +7816,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Region: ShortInt): Boolean;', decl)
         self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', body)
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
-        self.assertIn('  TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;\n'
+        self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: Integer; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'
                       '    Pad: array[0..81] of Byte;\n'
                       '    Rows: array[0..6] of TSharedMonitorBounds;\n', shared)

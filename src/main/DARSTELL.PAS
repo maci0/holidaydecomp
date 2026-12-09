@@ -170,7 +170,8 @@ begin
             RedrawTopMapRows(-Y);
           end;
         end
-        else RenderFullMapView;
+        else
+          RenderFullMapView;
       1:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
@@ -204,7 +205,8 @@ begin
             RedrawTopMapRows(X);
           end;
         end
-        else RenderFullMapView;
+        else
+          RenderFullMapView;
       2:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
@@ -238,7 +240,8 @@ begin
             RedrawTopMapRows(Y);
           end;
         end
-        else RenderFullMapView;
+        else
+          RenderFullMapView;
       3:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
@@ -268,7 +271,8 @@ begin
             RedrawTopMapRows(-X);
           end;
         end
-        else RenderFullMapView;
+        else
+          RenderFullMapView;
     end;
 end;
 
@@ -609,7 +613,8 @@ begin
                   R.Phase := 0;
                   R.Kind := 255;
                 end
-                else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+                else
+                  R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
             1:
               begin
@@ -626,7 +631,8 @@ begin
                   R.Phase := 0;
                   R.Kind := 255;
                 end
-                else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+                else
+                  R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
           end;
         if R.Kind = 255 then

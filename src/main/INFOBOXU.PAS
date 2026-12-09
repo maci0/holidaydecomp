@@ -459,7 +459,7 @@ begin
   {$I-}
   AssignFile(DataFile, MAP.GameDataDirectory + 'Infobox.dat');
   Reset(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
   for Group := 0 to 14 do
   begin
     for RowIndex := 0 to 16 do
@@ -470,18 +470,19 @@ begin
       else
         PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 1;
     end;
-    Readln(DataFile);
+    ReadLn(DataFile);
   end;
   if not Eof(DataFile) then
   begin
-    Readln(DataFile, Line);
-    Readln(DataFile, Line);
+    ReadLn(DataFile, Line);
+    ReadLn(DataFile, Line);
   end
-  else Halt;
+  else
+    Halt;
   for RowIndex := 0 to 16 do
   begin
     if not Eof(DataFile) then
-      Readln(DataFile, Line)
+      ReadLn(DataFile, Line)
     else
       Halt;
     for Column := 0 to 8 do
@@ -492,36 +493,39 @@ begin
   end;
   if not Eof(DataFile) then
   begin
-    Readln(DataFile, Line);
-    Readln(DataFile, Line);
+    ReadLn(DataFile, Line);
+    ReadLn(DataFile, Line);
   end
-  else Halt;
+  else
+    Halt;
   if not Eof(DataFile) then
-    Readln(DataFile, Line)
+    ReadLn(DataFile, Line)
   else
     Halt;
   Info.WidthRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
-    Readln(DataFile, Line);
-    Readln(DataFile, Line);
+    ReadLn(DataFile, Line);
+    ReadLn(DataFile, Line);
   end
-  else Halt;
+  else
+    Halt;
   if not Eof(DataFile) then
-    Readln(DataFile, Line)
+    ReadLn(DataFile, Line)
   else
     Halt;
   Info.HeightRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
-    Readln(DataFile, Line);
-    Readln(DataFile, Line);
+    ReadLn(DataFile, Line);
+    ReadLn(DataFile, Line);
   end
-  else Halt;
+  else
+    Halt;
   for RowIndex := 0 to 16 do
   begin
     if not Eof(DataFile) then
-      Readln(DataFile, Line)
+      ReadLn(DataFile, Line)
     else
       Halt;
     for AlignmentColumn := 0 to 2 do
@@ -535,9 +539,9 @@ begin
       Delete(Line, 1, AlignmentFieldStride);
     end;
   end;
-  Readln(DataFile);
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[LayoutIndex] do
     begin
@@ -557,21 +561,21 @@ begin
         HasFooter := 1;
       Read(DataFile, FooterLeft);
       Read(DataFile, FooterWidth);
-      Readln(DataFile);
+      ReadLn(DataFile);
     end;
-  Readln(DataFile);
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for EntryIndex := 0 to 8 do
     with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[EntryIndex] do
     begin
       Read(DataFile, Left);
       Read(DataFile, Width);
       Read(DataFile, Height);
-      Readln(DataFile);
+      ReadLn(DataFile);
     end;
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
   begin
     for EntryIndex := 0 to 8 do
@@ -582,10 +586,10 @@ begin
       else
         PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
     end;
-    Readln(DataFile);
+    ReadLn(DataFile);
   end;
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for Group := 0 to 14 do
   begin
     for LayoutIndex := 0 to 7 do
@@ -596,58 +600,58 @@ begin
       else
         PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 1;
     end;
-    Readln(DataFile);
+    ReadLn(DataFile);
   end;
   CloseFile(DataFile);
   AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
-    Readln(DataFile, Line)
+    ReadLn(DataFile, Line)
   else
     Halt;
   for RowIndex := 0 to 16 do
     for Pair := 0 to 1 do
     begin
       if not Eof(DataFile) then
-        Readln(DataFile, Line)
+        ReadLn(DataFile, Line)
       else
         Halt;
       Info.TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
-    Readln(DataFile, Line)
+    ReadLn(DataFile, Line)
   else
     Halt;
   for LabelIndex := 0 to 9 do
   begin
     if not Eof(DataFile) then
-      Readln(DataFile, Line)
+      ReadLn(DataFile, Line)
     else
       Halt;
     Info.Labels^[LabelIndex] := Line;
   end;
-  Readln(DataFile);
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[LayoutIndex] do
     begin
       Read(DataFile, Text);
-      Readln(DataFile);
+      ReadLn(DataFile);
     end;
-  Readln(DataFile);
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for EntryIndex := 0 to 8 do
     with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[EntryIndex] do
     begin
       Read(DataFile, Text);
-      Readln(DataFile);
+      ReadLn(DataFile);
     end;
-  Readln(DataFile);
-  Readln(DataFile);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
   for NameIndex := 0 to 9 do
-    Readln(DataFile, PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[NameIndex]);
+    ReadLn(DataFile, PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[NameIndex]);
   CloseFile(DataFile);
   {$I+}
 end;

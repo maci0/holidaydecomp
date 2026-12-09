@@ -157,7 +157,6 @@ type
     Percent: Byte;
   end;
   PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
-
 var
   Node: PClassifiedBuildingNodeView;
   TileX, TileY: Byte;
@@ -699,12 +698,12 @@ begin
                       TicksRemaining +
                       Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
                 end
-                else Delay := 0;
+                else
+                  Delay := 0;
             end;
           MAP.SabotageSmearCampaign:
             case Delay of
-              10:
-                ActorStatusPtr^.Ratings[Owner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
+              10: ActorStatusPtr^.Ratings[Owner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
             end;
         end;
         if Delay <= 0 then
@@ -920,7 +919,8 @@ begin
           end;
           if AllowedKindIndex = 5 then GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageSharkDiver:
         if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
@@ -932,21 +932,24 @@ begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageStinkBomb:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageRats:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageRunwaySoap:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
@@ -955,9 +958,11 @@ begin
             GFX.NormalizeMapPoint(PackedTile, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
           end
-          else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+          else
+            GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageConstructionDelay:
         if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)

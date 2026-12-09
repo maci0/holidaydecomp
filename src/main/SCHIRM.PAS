@@ -561,9 +561,8 @@ begin
       ThumbOffset := 0
     else if ThumbOffset > NSScrollbild.Height - 14 then
       ThumbOffset := NSScrollbild.Height - 14;
-    StepVerticalMapScrollbar(Integer(((ThumbOffset - PreviousThumbOffset) *
-      LongInt(VerticalMaximum - VerticalMinimum) +
-      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PMainWindowStateView(Self)^);
+    StepVerticalMapScrollbar(Integer(((ThumbOffset - PreviousThumbOffset) * LongInt(VerticalMaximum - VerticalMinimum) +
+        LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PMainWindowStateView(Self)^);
     PreviousThumbOffset := ThumbOffset;
   end;
 end;
@@ -736,8 +735,8 @@ begin
     else if ThumbOffset > WOScrollbild.Width - 14 then
       ThumbOffset := WOScrollbild.Width - 14;
     StepHorizontalMapScrollbar(Integer(((LongInt(ThumbOffset) - PreviousThumbOffset) *
-      LongInt(HorizontalMaximum - HorizontalMinimum) +
-      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PMainWindowStateView(Self)^);
+        LongInt(HorizontalMaximum - HorizontalMinimum) +
+        LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PMainWindowStateView(Self)^);
     PreviousThumbOffset := ThumbOffset;
   end;
 end;
@@ -832,7 +831,8 @@ begin
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end
-  else Hauptbild.Cursor := 0;
+  else
+    Hauptbild.Cursor := 0;
 end;
 
 { ADDRESS: MAIN 0x00041ae6 }
@@ -868,8 +868,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00041b8e }
-procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   PDragOffsetPoint = ^TPoint;
 begin
@@ -912,8 +911,7 @@ const
   CompassButtonRow = 10;
 
 { ADDRESS: MAIN 0x00041c58 }
-procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
+procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if TitleDoubleClick = 0 then
     TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[WindowRow].Height;
@@ -1082,8 +1080,7 @@ begin
     Inc(AccountingTicks);
     Inc(CalendarTicks);
     case CalendarTicks of
-      1:
-        {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
+      1: {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: DATEN.UpdatePalmTreeGrowth;
       4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
@@ -1145,7 +1142,8 @@ begin
       EREIGN.RestoreSortedObjectBackgroundRects;
     end;
   end
-  else THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
+  else
+    THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
 end;
 
 { ADDRESS: MAIN 0x000424a0 }

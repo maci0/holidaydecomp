@@ -350,18 +350,19 @@ begin
         MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory + 'spradeu2\';
         MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory + 'spradeu3\';
       end;
-  else if SetupLine = '0' then
-  begin
-    MAP.SpeechDirectoryPaths[0] := 'sprache1\';
-    MAP.SpeechDirectoryPaths[1] := 'sprache2\';
-    MAP.SpeechDirectoryPaths[2] := 'sprache3\';
-  end
   else
-  begin
-    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory + 'sprache1\';
-    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory + 'sprache2\';
-    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory + 'sprache3\';
-  end;
+    if SetupLine = '0' then
+    begin
+      MAP.SpeechDirectoryPaths[0] := 'sprache1\';
+      MAP.SpeechDirectoryPaths[1] := 'sprache2\';
+      MAP.SpeechDirectoryPaths[2] := 'sprache3\';
+    end
+    else
+    begin
+      MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory + 'sprache1\';
+      MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory + 'sprache2\';
+      MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory + 'sprache3\';
+    end;
   end;
 {$ELSE}
   if SetupLine = '0' then

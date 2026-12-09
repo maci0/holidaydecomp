@@ -149,8 +149,7 @@ procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): string;
-function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
-  var Cost: LongInt): Word;
+function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByteValue);
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
@@ -391,8 +390,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
-function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
-  var Cost: LongInt): Word;
+function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 label ScanRows, ScanColumns, NextRow, NextColumn, AfterBaseChecks, Done;
 var
   ScanY, ScanX: SmallInt;
@@ -475,25 +473,29 @@ ScanColumns:
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+        ResultCode := MAP.StatusShoreOnly;
     5:
       if ScanY = OriginY then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+        ResultCode := MAP.StatusSandOnly;
     6:
       if ScanX = OriginX then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+        ResultCode := MAP.StatusSandOnly;
     7:
       if ScanY = OriginY then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+        ResultCode := MAP.StatusShoreOnly;
   end;
 AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
@@ -510,25 +512,29 @@ AfterBaseChecks:
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusCannotBuildHere;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then
+        ResultCode := MAP.StatusCannotBuildHere;
     5:
       if ScanY = OriginY then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then
+        ResultCode := MAP.StatusLevelGroundRequired;
     6:
       if ScanX = OriginX then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then
+        ResultCode := MAP.StatusLevelGroundRequired;
     7:
       if ScanY = OriginY then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then ResultCode := MAP.StatusCannotBuildHere;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then
+        ResultCode := MAP.StatusCannotBuildHere;
     8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := MAP.StatusPalmAlreadyHere;
   end;
 NextColumn:

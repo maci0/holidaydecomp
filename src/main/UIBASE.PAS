@@ -229,8 +229,7 @@ procedure FinishSliderInteraction(HitPart: Byte; var SliderStorage);
 function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
-function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot;
-  var InputStorage): Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 
@@ -512,8 +511,7 @@ end;
 
 { ADDRESS: ENGLISH 0x00190002 }
 { ADDRESS: MAIN 0x00180002 }
-constructor TBitmapControl.Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer;
-  InitiallyEnabled: Byte);
+constructor TBitmapControl.Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer; InitiallyEnabled: Byte);
 begin
   Top := InitialTop;
   Left := InitialLeft;
@@ -772,7 +770,8 @@ begin
     Toggle.Draw(Image);
     SelectBitmapToggleAtPoint := True;
   end
-  else SelectBitmapToggleAtPoint := False;
+  else
+    SelectBitmapToggleAtPoint := False;
 end;
 
 { ADDRESS: ENGLISH 0x001906c7 }
@@ -830,7 +829,8 @@ begin
     Toggle.Draw(Image);
     ToggleSelectionAtPoint := 1;
   end
-  else ToggleSelectionAtPoint := 0;
+  else
+    ToggleSelectionAtPoint := 0;
 end;
 
 { ADDRESS: ENGLISH 0x001907fa }
@@ -886,7 +886,8 @@ begin
     Button.Draw(C);
     HandleMouseDown := True;
   end
-  else HandleMouseDown := False;
+  else
+    HandleMouseDown := False;
 end;
 
 { ADDRESS: ENGLISH 0x00190998 }
@@ -903,7 +904,8 @@ begin
     if ControlContainsPoint(PointerX, PointerY, Rect) then Button.Activate;
     HandleMouseUp := True;
   end
-  else HandleMouseUp := False;
+  else
+    HandleMouseUp := False;
 end;
 
 { ADDRESS: ENGLISH 0x001909eb }
@@ -1116,7 +1118,8 @@ begin
       HorizontalTravel := PointerX - Slider.PointerX - Slider.Height;
       if HorizontalTravel < 0 then
         HorizontalTravel := 0
-      else if HorizontalTravel > Slider.Width - 3 * Slider.Height then HorizontalTravel := Slider.Width - 3 * Slider.Height;
+      else if HorizontalTravel > Slider.Width - 3 * Slider.Height then
+        HorizontalTravel := Slider.Width - 3 * Slider.Height;
       Slider.Value :=
         (LongInt(HorizontalTravel) * (Slider.Maximum - Slider.Minimum) + (Slider.Width - 3 * Slider.Height) div 2) div
         (Slider.Width - 3 * Slider.Height) + Slider.Minimum;
@@ -1127,7 +1130,8 @@ begin
       VerticalTravel := PointerY - Slider.PointerY - Slider.Width;
       if VerticalTravel < 0 then
         VerticalTravel := 0
-      else if VerticalTravel > Slider.Height - 3 * Slider.Width then VerticalTravel := Slider.Height - 3 * Slider.Width;
+      else if VerticalTravel > Slider.Height - 3 * Slider.Width then
+        VerticalTravel := Slider.Height - 3 * Slider.Width;
       Slider.Value :=
         (LongInt(VerticalTravel) * (Slider.Maximum - Slider.Minimum) + (Slider.Height - 3 * Slider.Width) div 2) div
         (Slider.Height - 3 * Slider.Width) + Slider.Minimum;
@@ -1239,8 +1243,7 @@ end;
 
 { ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
-function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot;
-  var InputStorage): Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 type
   TUiShift = set of 0..15;
 var
@@ -1273,7 +1276,7 @@ begin
           InsertTextInputCharacter(-36, InputStorage)
         else
           InsertTextInputCharacter(-4, InputStorage);
-      219: { German-layout key for sharp s (Latin-1 223) }
+      219: { German-layout key for sharp s (Latin-1 223); Shift gives '?' }
         if 0 in Shift then
           InsertTextInputCharacter(63, InputStorage)
         else
@@ -1306,7 +1309,8 @@ begin
     end;
     HandleTextInputKeyDown := Handled;
   end
-  else HandleTextInputKeyDown := False;
+  else
+    HandleTextInputKeyDown := False;
 end;
 
 { ADDRESS: ENGLISH 0x00191c1b }
@@ -1331,7 +1335,8 @@ begin
     Input.Draw(Image);
     HandleTextInputPointer := True;
   end
-  else HandleTextInputPointer := False;
+  else
+    HandleTextInputPointer := False;
 end;
 
 { ADDRESS: ENGLISH 0x00191cc1 }

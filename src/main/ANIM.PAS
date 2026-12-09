@@ -534,16 +534,11 @@ begin
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   case Word(Random(5)) of
-                    0:
-                      PlaySoundEffect(19);
-                    1:
-                      PlaySoundEffect(33);
-                    2:
-                      PlaySoundEffect(38);
-                    3:
-                      PlaySoundEffect(39);
-                    4:
-                      PlaySoundEffect(32);
+                    0: PlaySoundEffect(19);
+                    1: PlaySoundEffect(33);
+                    2: PlaySoundEffect(38);
+                    3: PlaySoundEffect(39);
+                    4: PlaySoundEffect(32);
                   end;
               end;
             39:
@@ -1368,10 +1363,8 @@ begin
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(2)) of
-                  0:
-                    PlaySoundEffect(22);
-                  1:
-                    PlaySoundEffect(23);
+                  0: PlaySoundEffect(22);
+                  1: PlaySoundEffect(23);
                 end;
             end;
           MAP.DemolitionActorKind:
@@ -1390,10 +1383,8 @@ begin
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(2)) of
-                  0:
-                    PlaySoundEffect(21);
-                  1:
-                    PlaySoundEffect(5);
+                  0: PlaySoundEffect(21);
+                  1: PlaySoundEffect(5);
                 end;
             end;
           42:
@@ -1633,16 +1624,17 @@ begin
           PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].OriginTileX,
             PActorStates(Slots)^[ActorIndex].OriginTileY] := 255;
       end;
-  else if (Slots^[ActorIndex].Kind <> 0) and (PSignedActorSlots(Slots)^[ActorIndex].TileX > 0) and
-    (PSignedActorSlots(Slots)^[ActorIndex].TileX < MAP.LastMapTileIndex) and
-    (PSignedActorSlots(Slots)^[ActorIndex].TileY > 0) and
-    (PSignedActorSlots(Slots)^[ActorIndex].TileY < MAP.LastMapTileIndex) then
-  begin
-    PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
-    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
-  end;
+  else
+    if (Slots^[ActorIndex].Kind <> 0) and (PSignedActorSlots(Slots)^[ActorIndex].TileX > 0) and
+      (PSignedActorSlots(Slots)^[ActorIndex].TileX < MAP.LastMapTileIndex) and
+      (PSignedActorSlots(Slots)^[ActorIndex].TileY > 0) and
+      (PSignedActorSlots(Slots)^[ActorIndex].TileY < MAP.LastMapTileIndex) then
+    begin
+      PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
+      SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
+    end;
   end;
   Slots^[ActorIndex].Kind := 0;
 end;
@@ -1939,7 +1931,7 @@ begin
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
             SpriteOrActorIndex :=
               Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-                    GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
+                  GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
               DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
@@ -2632,8 +2624,8 @@ begin
   else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
       PSignedActorSlots(Slots)^[ActorIndex].TileY] =
     PActorStates(Slots)^[ActorIndex].KindSpecificState then
-    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY]
-      := 255;
+    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
+      255;
 end;
 
 { ADDRESS: MAIN 0x00116769 }
@@ -2926,7 +2918,7 @@ begin
     Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[Slots^[ActorIndex].KindSpecificSelector,
         Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((PActorStates(Slots)^[ActorIndex].KindSpecificValue +
-          LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
+        LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
   ActorSpriteHalfWidth :=
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
@@ -3145,7 +3137,7 @@ begin
   for RowIndex := 0 to LastSpriteIndex do
   begin
     if not Eof(AnimationFile) then
-      Readln(AnimationFile, DataLine)
+      ReadLn(AnimationFile, DataLine)
     else
       Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
@@ -3167,7 +3159,7 @@ begin
     EntryIndex := 0;
     repeat
       if not Eof(AnimationFile) then
-        Readln(AnimationFile, DataLine)
+        ReadLn(AnimationFile, DataLine)
       else
         Halt(0);
       for FrameByteIndex := 0 to 3 do
@@ -3185,7 +3177,7 @@ begin
   for RowIndex := 0 to 100 do
   begin
     if not Eof(AnimationFile) then
-      Readln(AnimationFile, DataLine)
+      ReadLn(AnimationFile, DataLine)
     else
       Halt(0);
     for EntryIndex := 0 to 3 do
@@ -3201,7 +3193,7 @@ begin
     for EntryIndex := 0 to CoordinateFrameRanges.Ranges[RowIndex].LastFrame do
     begin
       if not Eof(AnimationFile) then
-        Readln(AnimationFile, DataLine)
+        ReadLn(AnimationFile, DataLine)
       else
         Halt(0);
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X :=
@@ -3221,7 +3213,7 @@ begin
     for EntryIndex := 0 to 15 do
     begin
       if not Eof(AnimationFile) then
-        Readln(AnimationFile, DataLine)
+        ReadLn(AnimationFile, DataLine)
       else
         Halt(0);
       PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].X :=

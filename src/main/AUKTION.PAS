@@ -606,12 +606,9 @@ begin
           Inc(Auction.Phase);
           Auction.TickStamp := GetTickCount;
           case Auction.Phase of
-            1:
-              PlaySoundEffect(26);
-            2:
-              PlaySoundEffect(27);
-            3:
-              PlaySoundEffect(28);
+            1: PlaySoundEffect(26);
+            2: PlaySoundEffect(27);
+            3: PlaySoundEffect(28);
           end;
           Auction.StageSpriteAnimating := True;
           DrawAuctionBidPanel(Auction.Bidder);
@@ -785,7 +782,8 @@ begin
       TAuktionsform(Auction.Form).knopfimage.Refresh;
     end;
   end
-  else if PointInAuctionRegion(X, Y, 3) and (Auction.PressedRegion = 3) then RaiseAuctionBid(1);
+  else if PointInAuctionRegion(X, Y, 3) and (Auction.PressedRegion = 3) then
+    RaiseAuctionBid(1);
   if PointInAuctionRegion(X, Y, 4) and (Auction.PressedRegion = 4) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.PressedRegion := 0;
 end;
