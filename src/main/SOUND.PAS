@@ -321,7 +321,7 @@ var
   AttemptIndex, StepIndex: Integer;
   Coord, Next: TPlacementCoord;
   OutCoord: TPlacementCoord absolute OutputPosition;
-  LastCoord: TPlacementCoord absolute MAP.OilSpillCenterX;
+  SpillCenter: TPlacementCoord absolute MAP.OilSpillCenterX;
 begin
   for AttemptIndex := 0 to 1000 do
   begin
@@ -354,7 +354,7 @@ begin
     end;
   end;
   OutCoord := Coord;
-  LastCoord := OutCoord;
+  SpillCenter := OutCoord;
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);

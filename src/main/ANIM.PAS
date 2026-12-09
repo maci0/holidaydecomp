@@ -2091,7 +2091,7 @@ end;
 procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 var
   SlotIndex: Word;
-  Spot: GFX.TMapPoint;
+  Origin: GFX.TMapPoint;
   CellY, CellX: Integer;
   OffsetX, OffsetY: Integer;
   PackedTile: LongInt absolute TileX;
@@ -2105,19 +2105,19 @@ begin
   if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
-    GFX.NormalizeMapPoint(PackedTile, Spot);
-    PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
+    GFX.NormalizeMapPoint(PackedTile, Origin);
+    PreviewKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
     for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
       for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
-        CellX := Integer(Spot.X) + OffsetX;
-        CellY := Integer(Spot.Y) + OffsetY;
+        CellX := Integer(Origin.X) + OffsetX;
+        CellY := Integer(Origin.Y) + OffsetY;
         SpawnActorAtPosition(PackedCell, MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
         for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
-          if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
-            (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
+          if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Origin.X) + OffsetX) and
+            (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Origin.Y) + OffsetY) then
             case Slots^[SlotIndex].Kind of
               7, 10, 8, 11, 9, 12:
                 if Slots^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
