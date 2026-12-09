@@ -16,9 +16,8 @@ type
     Condition: Byte;
     Next: PMenuEntryView;
     case Byte of
-      0: (PadBeforeFee: array[0..5] of Byte; Fee, Price: LongInt);
-      1: (RequestedQuantity: LongInt; ClassZeroCount: Integer; UnitFee: LongInt);
-      2: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
+      0: (RequestedQuantity: LongInt; ClassZeroCount: Integer; UnitFee: LongInt);
+      1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
@@ -244,10 +243,10 @@ begin
     case MenuMode of
       0, 1:
         with Entries^[Index]^ do
-          Fee := StepFeeDown(Fee);
+          UnitFee := StepFeeDown(UnitFee);
     else
       with Entries^[Index]^ do
-        Price := StepPriceDown(Price);
+        CategoryPrice := StepPriceDown(CategoryPrice);
     end;
     DrawMenuRows(MenuMode);
   end;
@@ -265,10 +264,10 @@ begin
     case MenuMode of
       0, 1:
         with Entries^[Index]^ do
-          Fee := StepFeeUp(Fee);
+          UnitFee := StepFeeUp(UnitFee);
     else
       with Entries^[Index]^ do
-        Price := DATEN.StepPriceUp(Price, BuildingKind);
+        CategoryPrice := DATEN.StepPriceUp(CategoryPrice, BuildingKind);
     end;
     DrawMenuRows(MenuMode);
   end;

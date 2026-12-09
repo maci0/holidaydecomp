@@ -2663,3 +2663,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: SCHIRM's `AnimationsTimerTimer` local over `DATEN.ScheduledEventPhaseBytes` is `FramePhase` (was `FrameTick`): it wraps at 30 and feeds `TriggerPhaseScheduledNodeEvents(FramePhase)`, and STATEIO streams the same bytes as `ScheduledEventPhase`.
 - Declined: GELDMENU 787 `120` as `HistorySampleCapacity` (no evidence it is the same quantity); WORLDOBJ's local `SpawnPhaseCount` for SCHIRM's `mod 30` (not in scope there).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: group-E re-review, round-30 menu entry fields
+
+- Asked: "continue until no more nitpicks"; round 30 re-read SCHIRM, UBERMENU, GELDMENU and UIBASE (plus their INCs).
+- Change: UBERMENU's fee and price buttons write `UnitFee` and `CategoryPrice`, the names `DrawMenuRows` reads for the same offsets (18 and 22) in the same menu modes. The `TMenuEntryView` variant that named those bytes `Fee` and `Price` had no readers left and is removed; the record stays 26 bytes. Byte-checked.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
