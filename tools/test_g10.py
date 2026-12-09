@@ -2865,11 +2865,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-menu-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure DrawMenuRows(A0: Word);\n'
-                          'procedure PurchaseItem(A0: Pointer; A1: Byte);\nimplementation\n'
+                          'procedure RepairBuilding(A0: Pointer; A1: Byte);\nimplementation\n'
                           'var MenuMode: Word; Gap6FBA: array[0..3] of Byte;\n'
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor: Word;\n'
                           'procedure DrawMenuRows(A0: Word); begin end;\n'
-                          'procedure PurchaseItem(A0: Pointer; A1: Byte); begin end;\n' + body +
+                          'procedure RepairBuilding(A0: Pointer; A1: Byte); begin end;\n' + body +
                           '\nprocedure Run;\nbegin PurchaseSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')

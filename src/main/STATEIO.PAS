@@ -269,10 +269,10 @@ begin
   BlockRead(StateFile, MAP.ViewportParityBias, 2);
   BlockRead(StateFile, MAP.UnknownMapSaveWord5FBA, 2);
   BlockRead(StateFile, MAP.UnknownMapSaveWord5FBC, 2);
-  BlockRead(StateFile, DATEN.ScenarioStateFlags[0], 1);
+  BlockRead(StateFile, DATEN.ScenarioIndex, 1);
   BlockRead(StateFile, DATEN.ScenarioStateFlags[1], 1);
-  BlockRead(StateFile, DATEN.EndingAndBalanceFlagBytes[1], 1);
-  BlockRead(StateFile, DATEN.FinanceSelectionFlagBytes[0], 1);
+  BlockRead(StateFile, DATEN.EndingFinanceColorState[1], 1);
+  BlockRead(StateFile, DATEN.EndingFinanceColorState[2], 1);
   {$I+}
 end;
 { ADDRESS: ENGLISH 0x0000196d }

@@ -127,11 +127,11 @@ procedure ReadEconomyAndWindowStates(var StateFile: file);
 procedure ResetSessionFlags;
 {$ENDIF}
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
-procedure PlacePalmTree(X, Y: Word);
-procedure PlaceTouristTile(X, Y: Word; UnusedOwner: Byte);
+procedure PlacePalmTree(TileY, TileX: Word);
+procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
 procedure ClearMiddleTileAtPosition(Position: LongInt);
 procedure UpdatePalmTreeGrowth;
-procedure PurchaseItem(Item: Pointer; Actor: Byte);
+procedure RepairBuilding(Item: Pointer; Actor: Byte);
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 function StepPriceDown(Price: LongInt): LongInt;
@@ -603,25 +603,25 @@ procedure PlacePalmTree;
 var
   Region: Pointer;
 begin
-  Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
+  Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
   Inc(SCHLUSS.PRegionState(Region)^.PalmAndFootprintCount);
-  MAP.StructureTileKindMap^[Y, X] := MAP.PalmTreeTileKind;
-  GFX.ApplyTileCoarseMapEffect(Y, X, MAP.PalmTreeTileKind, 0);
-  MAP.TileVisualVariantMap^[Y, X] :=
-    MAP.TileVisualVariantMap^[Y, X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind]
+  MAP.StructureTileKindMap^[TileX, TileY] := MAP.PalmTreeTileKind;
+  GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
+  MAP.TileVisualVariantMap^[TileX, TileY] :=
+    MAP.TileVisualVariantMap^[TileX, TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind]
       .FramePeriod)+8;
-  DARSTELL.RedrawMapRect(Y, X, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
+  DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
+  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
 procedure PlaceTouristTile;
 begin
-  MAP.StructureTileKindMap^[Y, X] := MAP.TouristTileKind;
-  MAP.TileVisualVariantMap^[Y, X] :=
+  MAP.StructureTileKindMap^[TileX, TileY] := MAP.TouristTileKind;
+  MAP.TileVisualVariantMap^[TileX, TileY] :=
     Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
-  DARSTELL.RedrawMapRect(Y, X, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
+  DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
+  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -643,36 +643,36 @@ procedure UpdatePalmTreeGrowth;
 type
   TSignedMapPoint = packed record X, Y: Integer; end;
 var
-  Row, Col, SampleIndex: Integer;
+  TileX, TileY, SampleIndex: Integer;
   P: TSignedMapPoint;
 begin
   for SampleIndex := 1 to 30 do
   begin
-    Row := Random(250);
-    Col := Random(250);
-    if MAP.StructureTileKindMap^[Row, Col] = MAP.PalmTreeTileKind then
+    TileX := Random(250);
+    TileY := Random(250);
+    if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
     begin
-      case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod
+      case Integer(MAP.TileVisualVariantMap^[TileX, TileY]) mod
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
-        8: Inc(MAP.TileVisualVariantMap^[Row, Col]);
-        9: MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col] - 9 + Random(8);
+        8: Inc(MAP.TileVisualVariantMap^[TileX, TileY]);
+        9: MAP.TileVisualVariantMap^[TileX, TileY] := MAP.TileVisualVariantMap^[TileX, TileY] - 9 + Random(8);
       else
         if Random(100) < 60 then
         begin
-          MAP.TileVisualVariantMap^[Row, Col] := Integer(MAP.TileVisualVariantMap^[Row, Col]) div
+          MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
-          MAP.StructureTileKindMap^[Row, Col] := 255;
-          GFX.ApplyTileCoarseMapEffectAndRedraw(Row, Col, MAP.PalmTreeTileKind, 1);
+          MAP.StructureTileKindMap^[TileX, TileY] := 255;
+          GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
         end;
       end;
-      DARSTELL.RedrawMapRect(Row, Col, 1, 1);
+      DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
     end
-    else if MAP.StructureTileKindMap^[Row, Col] = 255 then
-      if MAP.TerrainBaseKindMap^[Row, Col] in CoarseEffectTerrainKinds then
+    else if MAP.StructureTileKindMap^[TileX, TileY] = 255 then
+      if MAP.TerrainBaseKindMap^[TileX, TileY] in CoarseEffectTerrainKinds then
         if Random(100) < 30 then
         begin
-          P.X := Row;
-          P.Y := Col;
+          P.X := TileX;
+          P.Y := TileY;
           PlacePalmTree(P.Y, P.X);
         end;
   end;
@@ -902,27 +902,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021931 }
-procedure PurchaseItem(Item: Pointer; Actor: Byte);
+procedure RepairBuilding(Item: Pointer; Actor: Byte);
 type
   TItemPurchaseView = packed record
     Kind: Byte;
     Reserved: array[0..1] of Byte;
     Position: LongInt;
-    PriceCode: Byte;
+    Condition: Byte;
   end;
   PItemPurchaseView = ^TItemPurchaseView;
 begin
   with PItemPurchaseView(Item)^ do
-    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode) then
+    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, Condition) then
     begin
-      WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode), Actor);
+      WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
       if Actor = 1 then
       begin
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode),
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition),
             @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-        ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, PriceCode));
+        ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
       end;
-      PriceCode := 127;
+      Condition := 127;
     end
     else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;

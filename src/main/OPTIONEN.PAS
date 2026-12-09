@@ -285,11 +285,11 @@ end;
 { ADDRESS: MAIN 0x000c0175 }
 procedure TOptionsScoresButton.Activate;
 var
-  SourceControl: TControl absolute MAP.HighscoreFormPtr;
+  HighScoreForm: TControl absolute MAP.HighscoreFormPtr;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
   DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
-  SourceControl.Enabled := True;
+  HighScoreForm.Enabled := True;
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;
 

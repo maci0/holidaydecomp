@@ -980,7 +980,6 @@ end;
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
-  PTimerState = ^TMainWindowStateView;
   TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;
   TTimerRects = array[0..255] of TTimerRect;
   PTimerRects = ^TTimerRects;
@@ -1087,7 +1086,7 @@ begin
       end;
     end;
     if not Found then
-      HELP.CollapseControlHeight(TControl(@PTimerState(MAP.ContextHintFormSlot.FormPointer)^));
+      HELP.CollapseControlHeight(TControl(@PMainWindowStateView(MAP.ContextHintFormSlot.FormPointer)^));
   end;
   if DATEN.NewsAudioAndPauseFlags[1] = 0 then
   begin
@@ -1118,14 +1117,14 @@ begin
   WORLDOBJ.TriggerPhaseScheduledNodeEvents(FrameTick);
   case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
     0: ;
-    1: StepVerticalMapScrollbar(-1, PTimerState(Self)^);
-    2: StepVerticalMapScrollbar(-16, PTimerState(Self)^);
-    3: StepVerticalMapScrollbar(16, PTimerState(Self)^);
-    4: StepVerticalMapScrollbar(1, PTimerState(Self)^);
-    5: StepHorizontalMapScrollbar(-1, PTimerState(Self)^);
-    6: StepHorizontalMapScrollbar(-18, PTimerState(Self)^);
-    7: StepHorizontalMapScrollbar(18, PTimerState(Self)^);
-    8: StepHorizontalMapScrollbar(1, PTimerState(Self)^);
+    1: StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
+    2: StepVerticalMapScrollbar(-16, PMainWindowStateView(Self)^);
+    3: StepVerticalMapScrollbar(16, PMainWindowStateView(Self)^);
+    4: StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
+    5: StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
+    6: StepHorizontalMapScrollbar(-18, PMainWindowStateView(Self)^);
+    7: StepHorizontalMapScrollbar(18, PMainWindowStateView(Self)^);
+    8: StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
   end;
   if DATEN.TerrainEventFlags.EarthquakeActive = 1 then
   begin

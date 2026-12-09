@@ -1,8 +1,8 @@
 unit REACH;
 { Name VCL and RTL APIs the original reaches. DCC's 16-bit linker retains
-  reachable code only. Rebuilt library segments stay smaller until the same
-  APIs are reached (docs/segment-map.md, "The VCL segments are short by what
-  the program reaches"). Plain Delphi 1 calls link only original-image code. }
+  reachable code only, so rebuilt library segments stay smaller until the same
+  APIs are reached (docs/codegen-patterns.md, "Reachability and data placement").
+  The program does not link this unit. Plain Delphi 1 calls link only original-image code. }
 
 interface
 

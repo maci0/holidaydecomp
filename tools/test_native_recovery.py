@@ -416,7 +416,7 @@ def _linked_symbols():
             ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddTouristTileNearNode', 'RemoveLastStoredTouristTile', 'RandomizeStoredTouristTileVariant', 'AdjustStoredTouristTileCount',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
-            ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeStatesAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
+            ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeDistanceLookupsAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
@@ -431,7 +431,7 @@ def _linked_symbols():
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('CREDIT', ('TCreditCloseButton.Activate',)),
-            ('INFOBOXU', ('TInfoBoxState.SetFlag',)),
+            ('INFOBOXU', ('TInfoBoxState.ShowAtStoredPosition',)),
             ('KOMPASS', ('TKompassform.InitializeCompass',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
                          'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
@@ -4539,7 +4539,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if identity[0] in libraries:
                             target = (symbols[libraries[identity[0]]][0], identity[1])
                         elif identity == (7, 0x1E83):
-                            target = symbols['INFOBOXU.TInfoBoxState.SetFlag']
+                            target = symbols['INFOBOXU.TInfoBoxState.ShowAtStoredPosition']
                         else:
                             target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
                         self.assertEqual(calls[owner, entry + ins.address], target)
@@ -6944,7 +6944,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1F8F, 337, 115, 'DATEN.FindClearRegionTileDistance', []),
                  (2, 0x20E0, 325, 111, 'DATEN.FindClearFlatWaterTileDistance', []),
                  (21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
-                 (2, 0x1931, 192, 74, 'DATEN.PurchaseItem', []),
+                 (2, 0x1931, 192, 74, 'DATEN.RepairBuilding', []),
                  (15, 0x01E7, 639, 223, 'WORLDOBJ.AdjustActorBalance', [' ']),
                  (19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
@@ -7855,7 +7855,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);', body)
         self.assertIn('DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
-        self.assertIn('SourceControl.Enabled := True;', body)
+        self.assertIn('HighScoreForm.Enabled := True;', body)
         self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
 
 

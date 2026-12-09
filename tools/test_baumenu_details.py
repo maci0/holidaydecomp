@@ -31,7 +31,7 @@ class BaumenuDetailsTest(unittest.TestCase):
             + "\n" + declaration + "\n" + "\n".join(helpers)
             + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX;\n"
             "procedure Inspect(var A,B,C,D,E,F);begin end;\n"
-            + "\n".join(h + "begin end;" for h in helpers) + "\n" + body + "\nend.\n")
+            + "\n".join(h + "\nbegin end;" for h in helpers) + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("SelectedConstructionKindStorage", "SelectedConstructionKindWord", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]

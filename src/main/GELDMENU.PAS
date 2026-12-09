@@ -645,8 +645,8 @@ procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TFinanceItemTa
 begin
   RestoreFinanceItemBackground(ItemIndex, @Window);
   case ItemIndex of
-    23: DrawFinanceText(32, 9, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
-    24: DrawFinanceText(33, 9, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
+    23: DrawFinanceText(FinanceTakeLoanLabelIndex, 9, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(FinanceRepayLoanLabelIndex, 9, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
@@ -668,8 +668,8 @@ begin
     Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
     Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
-    23: DrawFinanceText(32, 8, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
-    24: DrawFinanceText(33, 8, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
+    23: DrawFinanceText(FinanceTakeLoanLabelIndex, 8, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
+    24: DrawFinanceText(FinanceRepayLoanLabelIndex, 8, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
     15: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
@@ -1121,7 +1121,7 @@ begin
         for ItemIndex := 29 to 29 do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);
-        for ItemIndex := 51 to 52 do
+        for ItemIndex := 51 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);
         for ItemIndex := 79 to 81 do
@@ -1133,7 +1133,7 @@ begin
       end;
     1:
       begin
-        for ItemIndex := 34 to 52 do
+        for ItemIndex := 34 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);
         for ItemIndex := 53 to 81 do

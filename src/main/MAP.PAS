@@ -245,7 +245,7 @@ type
   TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;
-  PWordGrid = ^TLocalWordGrid;
+  PLocalWordGrid = ^TLocalWordGrid;
   TLocalByteMask = record
     Cells: array[-20..20, -20..20] of Byte;
   end;
@@ -2189,11 +2189,11 @@ var
       Numerator := EdgeEnd.X - EdgeStart.X;
       Slope := Numerator / (EdgeEnd.Y - EdgeStart.Y);
       CrossAxis := EdgeStart.X;
-      PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
       for AxisIndex := EdgeStart.Y + 1 to EdgeEnd.Y do
       begin
         CrossAxis := CrossAxis + Slope;
-        PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[Round(CrossAxis), AxisIndex] := 1;
+        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[Round(CrossAxis), AxisIndex] := 1;
       end;
     end
     else
@@ -2203,11 +2203,11 @@ var
       Numerator := EdgeEnd.Y - EdgeStart.Y;
       Slope := Numerator / (EdgeEnd.X - EdgeStart.X);
       CrossAxis := EdgeStart.Y;
-      PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
       for AxisIndex := EdgeStart.X + 1 to EdgeEnd.X do
       begin
         CrossAxis := CrossAxis + Slope;
-        PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[AxisIndex, Round(CrossAxis)] := 1;
+        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[AxisIndex, Round(CrossAxis)] := 1;
       end;
     end;
   end;
@@ -2219,8 +2219,8 @@ begin
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
       begin
-        PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
-        PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] :=
+        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
+        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] :=
           TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY];
       end;
     CornerMinusXMinusY.X := -(LongInt(Random(Radius) + 1));
@@ -2238,24 +2238,25 @@ begin
     for OffsetY := -Radius to Radius do
     begin
       OffsetX := -Radius;
-      while (PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX <= Radius) do
+      while (PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX <= Radius) do
         Inc(OffsetX);
       if OffsetX < Radius then
       begin
         FirstEdgeX := OffsetX;
         OffsetX := Radius;
-        while (PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX > FirstEdgeX) do
+        while (PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and
+          (OffsetX > FirstEdgeX) do
           Dec(OffsetX);
         LastEdgeX := OffsetX;
         for OffsetX := FirstEdgeX to LastEdgeX do
-          PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
+          PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
       end;
     end;
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
         repeat
-        until (Integer(PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
-                 PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
+        until (Integer(PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
+                 PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
           TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
               (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
               (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);

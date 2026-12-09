@@ -23,8 +23,8 @@ type
   PMonthNameTable = ^TMonthNameTable;
   TStatusMessageTable = array[1..31] of String;
   PStatusMessageTable = ^TStatusMessageTable;
-  { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
-    are the two Byte counters 0x00EB advances, +6 the Word year GetCalendarYear returns. }
+  { The cursor record GetCalendarDay, GetCalendarMonth and GetCalendarYear read: +4 and +5
+    are the two Byte counters AdvanceCalendarDay advances, +6 the Word year GetCalendarYear returns. }
   TCalendarFieldsView = packed record
     MonthNamePointerByte0, MonthNamePointerByte1, MonthNamePointerByte2, MonthNamePointerByte3: Byte;
     Day, Month: Byte;
@@ -89,8 +89,8 @@ type
   end;
   TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
-  { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads and writes
-    the LongInt at +0 through its var parameter, shl ax,4 stride. }
+  { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads
+    the LongInt at +0 into its var parameter Cost, shl ax,4 stride. }
   TBuildingPriceView = packed record
     BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;

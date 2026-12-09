@@ -755,11 +755,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1a66 }
-procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte);
+procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
 type
   PClassifiedNodeStateView = ^TClassifiedNodeStateView;
   TClassifiedNodeStateView = packed record
-    UnreadKindByte, UnreadByteBeforeState, State: Byte;
+    UnreadKindByte, UnreadByteBeforeState, DistanceLookupValue: Byte;
     TileX, TileY: Word;
     UnreadByteBeforeLink: Byte;
     Next: PClassifiedNodeStateView;
@@ -783,7 +783,7 @@ begin
         begin
           if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
           begin
-            FirstChild^.State := NodeState;
+            FirstChild^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
           end;
           FirstChild := FirstChild^.Next;
@@ -796,7 +796,7 @@ begin
         begin
           if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
           begin
-            SecondChild^.State := NodeState;
+            SecondChild^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
           end;
           SecondChild := SecondChild^.Next;
@@ -943,15 +943,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f2178 }
-procedure RefreshRegionNodeStatesAroundLine(StartX, StartY, EndX, EndY: SmallInt);
+procedure RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, EndX, EndY: SmallInt);
 type
   TLineRefreshFootprints = GFX.TAllocatedFootprintTable;
   PLineRefreshFootprints = ^TLineRefreshFootprints;
-  TFlags = packed record Pad: array[0..18] of Byte; Values: array[0..7] of Byte; end;
 var
   TileY, TileX: SmallInt;
   P: SCHLUSS.PRegionState;
-  Flags: TFlags absolute MAP.EconomyModelStorage;
 begin
   P := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
   if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
@@ -961,11 +959,10 @@ begin
     for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY)-5+1-4), 250)) to
                     SmallInt(GFX.MaxInt32(GFX.MinInt32(250, GFX.MaxInt32(StartY, EndY)+5-1), 0)) do
       if (MAP.StructureTileKindMap^[TileX, TileY] < 127) and (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
-        SetClassifiedNodeStateAtPoint(TileY, TileX, Flags.Values[GFX.FindEligibleRegionTileDistance(TileX, TileY,
-          PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]]
-              .Width+TileX-1,
-          PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]]
-              .Height+TileY-1)]);
+        SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
+          MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(TileX, TileY,
+            PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Width+TileX-1,
+            PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Height+TileY-1)]);
 end;
 {$F+}
 
@@ -996,7 +993,7 @@ begin
     if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
     begin
       TryPlaceConstructionLine := True;
-      RefreshRegionNodeStatesAroundLine(StartX, StartY, LastX, LastY);
+      RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
       UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByte(MAP.OverviewMapFormPtr)^);
       DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX,
         LastX)-1),

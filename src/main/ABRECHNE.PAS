@@ -1699,9 +1699,9 @@ begin
         with G.SecondChildCursor^ do
           if BuildingRules^[Kind].ClassID = 2 then
             G.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]]+(
-              LongInt(CapacityPercent)*Price+50) div 100
+              LongInt(CapacityPercent)*Price+50) div PercentDivisor
           else G.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]]+(
-            LongInt(CapacityPercent)*Price+50) div 100;
+            LongInt(CapacityPercent)*Price+50) div PercentDivisor;
         G.SecondChildCursor := G.SecondChildCursor^.Next;
       end;
     end;
@@ -1889,7 +1889,7 @@ begin
       begin
         with G.SecondChildCursor^ do
           if TileOwnerIdMap^[TileX, TileY] <> 1 then
-            if CapacityPercent = 100 then Price := DATEN.StepPriceUp(Price, Kind)
+            if CapacityPercent = MaximumPercent then Price := DATEN.StepPriceUp(Price, Kind)
             else if ValueRatioScore < 100 then Price := DATEN.StepPriceDown(Price);
         G.SecondChildCursor := G.SecondChildCursor^.Next;
       end;

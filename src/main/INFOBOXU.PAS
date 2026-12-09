@@ -122,7 +122,7 @@ type
     Bitmaps: array[0..8] of Graphics.TBitmap;
     PackedMapPoint: LongInt;
     InfoBoxActive: Byte;
-    procedure SetFlag;
+    procedure ShowAtStoredPosition;
   end;
   PByteValue = ^Byte;
 
@@ -859,7 +859,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071e83 }
-procedure TInfoBoxState.SetFlag;
+procedure TInfoBoxState.ShowAtStoredPosition;
 begin
   UseStoredScreenPosition := 1;
   PositionAndShowInfoBox(StoredLeft, StoredTop, PackedMapPoint, Self);
@@ -1011,7 +1011,7 @@ begin
   case Action of
     0:
       begin
-        DATEN.PurchaseItem(View.ClassifiedNode.Ptr, 1);
+        DATEN.RepairBuilding(View.ClassifiedNode.Ptr, 1);
         RedrawInfoBox(State);
       end;
     1:
@@ -1057,7 +1057,7 @@ begin
       end;
     5: HideInfoBox(@State);
     6: HideInfoBox(@State);
-    7: State.SetFlag;
+    7: State.ShowAtStoredPosition;
     8:
       begin
         HideInfoBox(@State);

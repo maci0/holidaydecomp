@@ -218,7 +218,7 @@ var
 begin
   if Index <= Limit then
   begin
-    PurchaseItem(Entries^[Index], 1);
+    RepairBuilding(Entries^[Index], 1);
     DrawMenuRows(MenuMode);
   end;
 end;

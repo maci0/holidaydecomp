@@ -1,7 +1,7 @@
 unit SOUND;
 { Pascal reconstruction of German code segment 20 (12626 bytes).
-  Role: wav bank (butt*.wav, brandung.wav and more).
-  Published members follow native RTTI and form streams.
+  Role: sabotage, building and disaster events (oil spill, storm surge, earthquake);
+  the German build also holds the wave mixer sound bank (butt*.wav, brandung.wav and more).
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface

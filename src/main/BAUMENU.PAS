@@ -71,7 +71,7 @@ procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuState);
 procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
 procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
-procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildMenuState);
+procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Alignment, FontIndex: Word; Text: string; var Obj: TBuildMenuState);
 procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildMenuState);
 procedure DrawSelectedBuildingDetails(var Obj: TBuildMenuState);
 procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuState);
@@ -165,7 +165,7 @@ end;
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Base: TPoint absolute MAP.WindowDragOffset;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
@@ -224,9 +224,9 @@ begin
   if HitTestBuildMenuControl(X, Y, 2, PBuildMenuState(Self)^) then
   begin
     PBuildMenuState(Self)^.PressedControl := 2;
-    WinProcs.GetCursorPos(Base);
-    Base.X := Base.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
-    Base.Y := Base.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
+    WinProcs.GetCursorPos(DragOffset);
+    DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
+    DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16;
     PBuildMenuState(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
   end;
@@ -545,14 +545,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031502 }
-procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildMenuState);
+procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Alignment, FontIndex: Word; Text: string; var Obj: TBuildMenuState);
 begin
   RestoreBuildMenuControlBitmap(ControlIndex, Obj);
-  GFX.DrawBitmapText(Pointer(Obj.MenuImage), Font,
+  GFX.DrawBitmapText(Pointer(Obj.MenuImage), FontIndex,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top - 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
-    0, Flag, Text);
+    0, Alignment, Text);
 end;
 
 { ADDRESS: MAIN 0x000315e1 }
@@ -960,9 +960,9 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
+{ Native capacity 145 includes the existing prefix and following layout padding. }
 type
   TBuildMenuGameDirectoryPath = string[144];
-{ Native capacity145 includes the existing prefix and following layout padding. }
 var
   Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
 begin

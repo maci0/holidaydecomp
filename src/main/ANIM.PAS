@@ -8,8 +8,6 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils;
 
-const
-  UnassignedActorOffset = $FFFF;
 type
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
@@ -749,7 +747,7 @@ begin
                   ActorIndex,
                   Point.X,
                   Point.Y,
-                  UnassignedActorOffset,
+                  Word(-1),
                   12,
                   0,
                   Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
@@ -3264,9 +3262,9 @@ procedure InitializeAnimationSubsystem;
 const
   LastMapTileIndex = 250;
   LastReservedActorSlot = 35;
-  ActorSlotSize = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
-  SharedSlotSize = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
-  SignedSlotSize = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
+  ActorSlotSizeCheck = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
+  SharedSlotSizeCheck = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
+  SignedSlotSizeCheck = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
 var
   Index, GridColumn: Integer;
 begin
