@@ -184,7 +184,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.119.0.tar.gz" }]
+requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.120.0.tar.gz" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -713,8 +713,8 @@ wheels = [
 
 [[package]]
 name = "rebrew"
-version = "6.119.0"
-source = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.119.0.tar.gz" }
+version = "6.120.0"
+source = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.120.0.tar.gz" }
 dependencies = [
     { name = "brotli" },
     { name = "cachetools" },
@@ -743,7 +743,7 @@ dependencies = [
     { name = "tree-sitter-c" },
     { name = "typer" },
 ]
-sdist = { hash = "sha256:2c1ccb88aabe5baa3ef447f58bd5bcec39b7e1b91eec0c7629d199835b2b54cf" }
+sdist = { hash = "sha256:a6622597820fbbcef49a6f29ad2f99753aee8d81d117767cbc52bb941d30bd7c" }
 
 [package.metadata]
 requires-dist = [

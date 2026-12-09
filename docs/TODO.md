@@ -17,7 +17,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 3. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
 4. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 5. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).
-6. Reproduce selected complete bodies and operands through the matching workflow before promoting EXACT/RELOC verdicts.
+6. Keep the [per-function verdicts](findings.md#per-function-byte-verdicts-2026-12-09) current: rerun `rebrew verify` for both targets after source edits. One row (`MAIN.0x000e3bf8`) waits on rebrew reading zero-filled NE segment tails.
 7. Validate actual UI and gameplay behavior with appropriate original inputs. The [runtime validation](findings.md#wine-runtime-validation-2026-12-09) covers new game, building, time, save and load under 32-bit Wine 8.0; audible sound, long simulations, scenarios, endings and native Windows remain unchecked.
 
 Naming remains open across procedures, parameters, locals, controls, types,

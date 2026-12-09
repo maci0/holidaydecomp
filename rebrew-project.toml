@@ -1,6 +1,6 @@
 # Rebrew project: Holiday Island (holiday.exe), Delphi 1.0 Win 3.1, DOS-extended NE.
-# Build all of src/main/HOLIDAY.DPR. DCC links VCL, so per-function C->OBJ
-# matching is inapplicable (rebrew ADR-001, notes.txt).
+# Build all of src/main/HOLIDAY.DPR. DCC links VCL; rebrew verify compares each
+# function against the same span of the whole-program build (rebrew >= 6.120.0).
 
 [project]
 name = "holidaydecomp"
