@@ -140,141 +140,145 @@ begin
   end
   else
     case MapFacing of
-      0:begin
-        if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
+      0:
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X > 0 then
+          if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-X*32, Dimensions.Height,
-              MainMapCanvasHandle, X*32, 0, SRCCOPY);
-            RedrawMapColumnRange(21-X-1-1, 20);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if X > 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-X*32, Dimensions.Height,
+                MainMapCanvasHandle, X*32, 0, SRCCOPY);
+              RedrawMapColumnRange(21-X-1-1, 20);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, X*(-32), 0, X*32+Dimensions.Width, Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawMapColumnRange(0, -X-1);
+            end;
           end
-          else
+          else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X*(-32), 0, X*32+Dimensions.Width, Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawMapColumnRange(0, -X-1);
-          end;
-        end
-        else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
-        begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y > 0 then
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Dimensions.Height-Y*16,
-              MainMapCanvasHandle, 0, Y*16, SRCCOPY);
-            RedrawBottomMapRows(Y+1);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if Y > 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Dimensions.Height-Y*16,
+                MainMapCanvasHandle, 0, Y*16, SRCCOPY);
+              RedrawBottomMapRows(Y+1);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*(-16), Dimensions.Width, Y*16+Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawTopMapRows(-Y);
+            end;
           end
-          else
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*(-16), Dimensions.Width, Y*16+Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawTopMapRows(-Y);
-          end;
-        end
-        else RenderFullMapView;
-      end;
-      1:begin
-        if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
+          else RenderFullMapView;
+        end;
+      1:
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y > 0 then
+          if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-Y*32, Dimensions.Height,
-              MainMapCanvasHandle, Y*32, 0, SRCCOPY);
-            RedrawMapColumnRange(21-Y-1-1, 20);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if Y > 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-Y*32, Dimensions.Height,
+                MainMapCanvasHandle, Y*32, 0, SRCCOPY);
+              RedrawMapColumnRange(21-Y-1-1, 20);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, Y*(-32), 0, Y*32+Dimensions.Width, Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawMapColumnRange(0, -Y-1);
+            end;
           end
-          else
+          else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y*(-32), 0, Y*32+Dimensions.Width, Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawMapColumnRange(0, -Y-1);
-          end;
-        end
-        else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
-        begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X < 0 then
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, X*16+Dimensions.Height,
-              MainMapCanvasHandle, 0, X*(-16), SRCCOPY);
-            RedrawBottomMapRows(-X+1);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if X < 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, X*16+Dimensions.Height,
+                MainMapCanvasHandle, 0, X*(-16), SRCCOPY);
+              RedrawBottomMapRows(-X+1);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, X*16, Dimensions.Width, Dimensions.Height-X*16,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawTopMapRows(X);
+            end;
           end
-          else
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X*16, Dimensions.Width, Dimensions.Height-X*16,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawTopMapRows(X);
-          end;
-        end
-        else RenderFullMapView;
-      end;
-      2:begin
-        if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
+          else RenderFullMapView;
+        end;
+      2:
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X < 0 then
+          if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X*32+Dimensions.Width, Dimensions.Height,
-              MainMapCanvasHandle, X*(-32), 0, SRCCOPY);
-            RedrawMapColumnRange(X+21-1-1, 20);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if X < 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X*32+Dimensions.Width, Dimensions.Height,
+                MainMapCanvasHandle, X*(-32), 0, SRCCOPY);
+              RedrawMapColumnRange(X+21-1-1, 20);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, X*32, 0, Dimensions.Width-X*32, Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawMapColumnRange(0, X-1);
+            end;
           end
-          else
+          else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X*32, 0, Dimensions.Width-X*32, Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawMapColumnRange(0, X-1);
-          end;
-        end
-        else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
-        begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y < 0 then
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Y*16+Dimensions.Height,
-              MainMapCanvasHandle, 0, Y*(-16), SRCCOPY);
-            RedrawBottomMapRows(-Y+1);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if Y < 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Y*16+Dimensions.Height,
+                MainMapCanvasHandle, 0, Y*(-16), SRCCOPY);
+              RedrawBottomMapRows(-Y+1);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*16, Dimensions.Width, Dimensions.Height-Y*16,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawTopMapRows(Y);
+            end;
           end
-          else
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*16, Dimensions.Width, Dimensions.Height-Y*16,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawTopMapRows(Y);
-          end;
-        end
-        else RenderFullMapView;
-      end;
-      3:begin
-        if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
+          else RenderFullMapView;
+        end;
+      3:
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y < 0 then
+          if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y*32+Dimensions.Width, Dimensions.Height,
-              MainMapCanvasHandle, Y*(-32), 0, SRCCOPY);
-            RedrawMapColumnRange(Y+21-1-1, 20);
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if Y < 0 then
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y*32+Dimensions.Width, Dimensions.Height,
+                MainMapCanvasHandle, Y*(-32), 0, SRCCOPY);
+              RedrawMapColumnRange(Y+21-1-1, 20);
+            end
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, Y*32, 0, Dimensions.Width-Y*32, Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawMapColumnRange(0, Y-1);
+            end;
           end
-          else
+          else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y*32, 0, Dimensions.Width-Y*32, Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawMapColumnRange(0, Y-1);
-          end;
-        end
-        else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
-        begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X > 0 then RenderFullMapView
-          else
-          begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X*(-16), Dimensions.Width, X*16+Dimensions.Height,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
-            RedrawTopMapRows(-X);
-          end;
-        end
-        else RenderFullMapView;
-      end;
+            MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+            if X > 0 then RenderFullMapView
+            else
+            begin
+              WinProcs.BitBlt(MainMapCanvasHandle, 0, X*(-16), Dimensions.Width, X*16+Dimensions.Height,
+                MainMapCanvasHandle, 0, 0, SRCCOPY);
+              RedrawTopMapRows(-X);
+            end;
+          end
+          else RenderFullMapView;
+        end;
     end;
 end;
 
@@ -585,40 +589,42 @@ begin
         R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
         if DATEN.StormSurgeActive <> 0 then
           case GetMinCellHeight(R.WorldX, R.WorldY) of
-            0:begin
-              if R.GroundKind >= FirstRiverBridgeTerrainKind then R.GroundKind := WaterTerrainKind;
-              R.LandHeight := 1;
-              case R.SlopeKind of
-                8, 9, 11:R.SlopeKind := R.SlopeKind-4;
-                10:
-                  begin
-                    R.SlopeKind := 6;
-                    Inc(R.LandHeight);
-                  end;
-              else R.SlopeKind := 16;
-              end;
-              if R.Kind <> PalmTreeTileKind then
+            0:
               begin
-                R.Phase := 0;
-                R.Kind := 255;
-              end
-              else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-            end;
-            1:begin
-              case R.GroundKind of
-                71:R.GroundKind := 83;
-                74:R.GroundKind := 84;
-                77:R.GroundKind := 85;
-                80:R.GroundKind := 86;
-              else R.GroundKind := WaterTerrainKind;
+                if R.GroundKind >= FirstRiverBridgeTerrainKind then R.GroundKind := WaterTerrainKind;
+                R.LandHeight := 1;
+                case R.SlopeKind of
+                  8, 9, 11:R.SlopeKind := R.SlopeKind-4;
+                  10:
+                    begin
+                      R.SlopeKind := 6;
+                      Inc(R.LandHeight);
+                    end;
+                else R.SlopeKind := 16;
+                end;
+                if R.Kind <> PalmTreeTileKind then
+                begin
+                  R.Phase := 0;
+                  R.Kind := 255;
+                end
+                else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
-              if R.Kind <> PalmTreeTileKind then
+            1:
               begin
-                R.Phase := 0;
-                R.Kind := 255;
-              end
-              else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-            end;
+                case R.GroundKind of
+                  71:R.GroundKind := 83;
+                  74:R.GroundKind := 84;
+                  77:R.GroundKind := 85;
+                  80:R.GroundKind := 86;
+                else R.GroundKind := WaterTerrainKind;
+                end;
+                if R.Kind <> PalmTreeTileKind then
+                begin
+                  R.Phase := 0;
+                  R.Kind := 255;
+                end
+                else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+              end;
           end;
         if R.Kind = 255 then
         begin
@@ -867,43 +873,47 @@ var
   ViewBias: Integer absolute ViewportParityBias;
 begin
   case Byte(DATEN.MapFacing) of
-    0: begin
-      FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-      LastColumn := FirstColumn+TileWidth+TileHeight-1;
-      LowerRow := TileX-ViewX+TileY-ViewY+1;
-      UpperRow := LowerRow+TileWidth+TileHeight-1-1;
-      LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
-    end;
-    2: begin
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-      FirstColumn := LastViewportColumn-(Projection+TileWidth+TileHeight-1);
-      LastColumn := LastViewportColumn-Projection;
-      Projection := TileX-ViewX+TileY-ViewY+1;
-      UpperRow := 26-Projection;
-      LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
-      UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
-    end;
-    1: begin
-      FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
-      LastColumn := FirstColumn+TileWidth+TileHeight-1;
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-      UpperRow := 19-Projection;
-      LowerRow := UpperRow-TileWidth-TileHeight+1;
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
-    end;
-    3: begin
-      Projection := TileX-ViewX+(TileY-ViewY)-1;
-      FirstColumn := 25-(Projection+TileWidth+TileHeight-1);
-      LastColumn := 25-Projection;
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-      LowerRow := Projection;
-      UpperRow := Projection+TileWidth+TileHeight-1;
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
-    end;
+    0:
+      begin
+        FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+        LastColumn := FirstColumn+TileWidth+TileHeight-1;
+        LowerRow := TileX-ViewX+TileY-ViewY+1;
+        UpperRow := LowerRow+TileWidth+TileHeight-1-1;
+        LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
+      end;
+    2:
+      begin
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+        FirstColumn := LastViewportColumn-(Projection+TileWidth+TileHeight-1);
+        LastColumn := LastViewportColumn-Projection;
+        Projection := TileX-ViewX+TileY-ViewY+1;
+        UpperRow := 26-Projection;
+        LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
+        LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
+      end;
+    1:
+      begin
+        FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
+        LastColumn := FirstColumn+TileWidth+TileHeight-1;
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+        UpperRow := 19-Projection;
+        LowerRow := UpperRow-TileWidth-TileHeight+1;
+        LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
+      end;
+    3:
+      begin
+        Projection := TileX-ViewX+(TileY-ViewY)-1;
+        FirstColumn := 25-(Projection+TileWidth+TileHeight-1);
+        LastColumn := 25-Projection;
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+        LowerRow := Projection;
+        UpperRow := Projection+TileWidth+TileHeight-1;
+        LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
+      end;
   end;
   if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight) then
     RedrawMapColumnRange(FirstColumn, LastColumn);
@@ -918,43 +928,47 @@ var
   ViewBias: Integer absolute ViewportParityBias;
 begin
   case Byte(DATEN.MapFacing) of
-    0:begin
-      FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
-      LastColumn := FirstColumn+1;
-      LowerRow := TileX-ViewX+TileY-ViewY+1;
-      UpperRow := LowerRow;
-      FirstHeight := GetMaxCellHeight(TileX, TileY);
-      LastHeight := GetMaxCellHeight(TileX, TileY);
-    end;
-    2:begin
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
-      FirstColumn := LastViewportColumn-(Projection+1);
-      LastColumn := LastViewportColumn-Projection;
-      Projection := TileX-ViewX+TileY-ViewY+1;
-      UpperRow := 26-Projection;
-      LowerRow := 26-Projection;
-      FirstHeight := GetMaxCellHeight(TileX, TileY);
-      LastHeight := GetMaxCellHeight(TileX, TileY);
-    end;
-    1:begin
-      FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
-      LastColumn := FirstColumn+1;
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
-      UpperRow := 19-Projection;
-      LowerRow := UpperRow-1;
-      FirstHeight := GetMaxCellHeight(TileX, TileY);
-      LastHeight := GetMaxCellHeight(TileX, TileY);
-    end;
-    3:begin
-      Projection := TileX-ViewX+(TileY-ViewY)-1;
-      FirstColumn := 25-(Projection+1);
-      LastColumn := 25-Projection;
-      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
-      LowerRow := Projection;
-      UpperRow := Projection+1;
-      FirstHeight := GetMaxCellHeight(TileX, TileY);
-      LastHeight := GetMaxCellHeight(TileX, TileY);
-    end;
+    0:
+      begin
+        FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+        LastColumn := FirstColumn+1;
+        LowerRow := TileX-ViewX+TileY-ViewY+1;
+        UpperRow := LowerRow;
+        FirstHeight := GetMaxCellHeight(TileX, TileY);
+        LastHeight := GetMaxCellHeight(TileX, TileY);
+      end;
+    2:
+      begin
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+        FirstColumn := LastViewportColumn-(Projection+1);
+        LastColumn := LastViewportColumn-Projection;
+        Projection := TileX-ViewX+TileY-ViewY+1;
+        UpperRow := 26-Projection;
+        LowerRow := 26-Projection;
+        FirstHeight := GetMaxCellHeight(TileX, TileY);
+        LastHeight := GetMaxCellHeight(TileX, TileY);
+      end;
+    1:
+      begin
+        FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
+        LastColumn := FirstColumn+1;
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+        UpperRow := 19-Projection;
+        LowerRow := UpperRow-1;
+        FirstHeight := GetMaxCellHeight(TileX, TileY);
+        LastHeight := GetMaxCellHeight(TileX, TileY);
+      end;
+    3:
+      begin
+        Projection := TileX-ViewX+(TileY-ViewY)-1;
+        FirstColumn := 25-(Projection+1);
+        LastColumn := 25-Projection;
+        Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+        LowerRow := Projection;
+        UpperRow := Projection+1;
+        FirstHeight := GetMaxCellHeight(TileX, TileY);
+        LastHeight := GetMaxCellHeight(TileX, TileY);
+      end;
   end;
   if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight) then
     IsMapTileVisible := True

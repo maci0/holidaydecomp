@@ -287,87 +287,103 @@ begin
   end;
   ViewportPosition := MAP.PackedViewportOrigin;
   case Auction.Selector of
-    7: begin
-      MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipSponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(113, Byte(Auction.Bidder));
-    end;
-    85: begin
-      MONITOR.QueueNewsMessage(MAP.NewsMissHolidaySponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(121, Byte(Auction.Bidder));
-    end;
-    10: begin
-      MONITOR.QueueNewsMessage(MAP.NewsStonehengeHandedOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(30, Byte(Auction.Bidder));
-    end;
-    1: begin
-      MONITOR.QueueNewsMessage(MAP.NewsEasterStatuesAuctioned, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
-    end;
-    6: begin
-      MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-    end;
-    8: begin
-      MONITOR.QueueNewsMessage(MAP.NewsIslandOpenSigned, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(111, Byte(Auction.Bidder));
-    end;
-    13: begin
-      MONITOR.QueueNewsMessage(MAP.NewsEiffelTowerDismantling, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(60, Byte(Auction.Bidder));
-    end;
-    16: begin
-      MONITOR.QueueNewsMessage(MAP.NewsStatueOfLibertySold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
-    end;
-    21: begin
-      MONITOR.QueueNewsMessage(MAP.NewsResortChangedOwner,
-        MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
-        Auction.Bidder, Auction.Amounts[0], 0,
-        MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, True);
-      SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,
-        Byte(Auction.Bidder));
-      WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],
-        Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
-    end;
-    22: begin
-      MONITOR.QueueNewsMessage(MAP.NewsResortBoughtOut, MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
-        Auction.Bidder, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
-        Byte(Auction.Bidder));
-    end;
-    60: begin
-      MONITOR.QueueNewsMessage(MAP.NewsBigBenSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(110, Byte(Auction.Bidder));
-    end;
-    51: begin
-      MONITOR.QueueNewsMessage(MAP.NewsSphinxSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(108, Byte(Auction.Bidder));
-    end;
-    19: begin
-      MONITOR.QueueNewsMessage(MAP.NewsLeaningTowerSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(37, Byte(Auction.Bidder));
-    end;
-    57: begin
-      MONITOR.QueueNewsMessage(MAP.NewsBrandenburgGateSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(126, Byte(Auction.Bidder));
-    end;
-    54: begin
-      MONITOR.QueueNewsMessage(MAP.NewsPyramidSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
-      SOUND.DispatchBuildingChoiceForActor(125, Byte(Auction.Bidder));
-    end;
+    7:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipSponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(113, Byte(Auction.Bidder));
+      end;
+    85:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsMissHolidaySponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(121, Byte(Auction.Bidder));
+      end;
+    10:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsStonehengeHandedOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(30, Byte(Auction.Bidder));
+      end;
+    1:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsEasterStatuesAuctioned, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
+      end;
+    6:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+      end;
+    8:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsIslandOpenSigned, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(111, Byte(Auction.Bidder));
+      end;
+    13:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsEiffelTowerDismantling, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(60, Byte(Auction.Bidder));
+      end;
+    16:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsStatueOfLibertySold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
+      end;
+    21:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsResortChangedOwner,
+          MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
+          Auction.Bidder, Auction.Amounts[0], 0,
+          MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, True);
+        SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,
+          Byte(Auction.Bidder));
+        WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],
+          Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
+      end;
+    22:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsResortBoughtOut,
+          MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
+          Auction.Bidder, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
+          Byte(Auction.Bidder));
+      end;
+    60:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsBigBenSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(110, Byte(Auction.Bidder));
+      end;
+    51:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsSphinxSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(108, Byte(Auction.Bidder));
+      end;
+    19:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsLeaningTowerSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(37, Byte(Auction.Bidder));
+      end;
+    57:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsBrandenburgGateSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(126, Byte(Auction.Bidder));
+      end;
+    54:
+      begin
+        MONITOR.QueueNewsMessage(MAP.NewsPyramidSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
+          ViewportPosition, False);
+        SOUND.DispatchBuildingChoiceForActor(125, Byte(Auction.Bidder));
+      end;
   end;
 end;
 {$F+}
@@ -869,24 +885,24 @@ begin
         end;
 {$IFNDEF ENGLISH}
       13: if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
-      begin
-        Auction.Active := True;
-        Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-        Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-        WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
-          Auction.PanelBitmapDC, 0, 0, SRCCOPY);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1, Auction.Texts^[8]);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
-          GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, 1,
-          GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, 1, Auction.Texts^[2]);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, 1, Auction.Texts^[0]);
-        GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, 1, Auction.Texts^[1]);
-        TAuktionsform(Auction.Form).knopfimage.Refresh;
-      end else RaiseAuctionBid(1);
+        begin
+          Auction.Active := True;
+          Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
+          Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
+          WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
+            Auction.PanelBitmapDC, 0, 0, SRCCOPY);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1, Auction.Texts^[8]);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
+            GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
+            PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+            GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
+            PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, 1, Auction.Texts^[2]);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, 1, Auction.Texts^[0]);
+          GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, 1, Auction.Texts^[1]);
+          TAuktionsform(Auction.Form).knopfimage.Refresh;
+        end else RaiseAuctionBid(1);
 {$ENDIF}
     end;
   end else if (Shift = [ssAlt]) and (Key = 115) then

@@ -302,22 +302,26 @@ begin
   RestoreVerticalMapScrollbarBackground(@Window);
   RestoreHorizontalMapScrollbarBackground(@Window);
   case DATEN.MapFacing of
-    0: begin
-      Window.VerticalPosition := Window.ScrollCoordinateY;
-      Window.HorizontalPosition := Window.ScrollCoordinateX;
-    end;
-    1: begin
-      Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateX;
-      Window.HorizontalPosition := Window.ScrollCoordinateY;
-    end;
-    2: begin
-      Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateY;
-      Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateX;
-    end;
-    3: begin
-      Window.VerticalPosition := Window.ScrollCoordinateX;
-      Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateY;
-    end;
+    0:
+      begin
+        Window.VerticalPosition := Window.ScrollCoordinateY;
+        Window.HorizontalPosition := Window.ScrollCoordinateX;
+      end;
+    1:
+      begin
+        Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateX;
+        Window.HorizontalPosition := Window.ScrollCoordinateY;
+      end;
+    2:
+      begin
+        Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateY;
+        Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateX;
+      end;
+    3:
+      begin
+        Window.VerticalPosition := Window.ScrollCoordinateX;
+        Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateY;
+      end;
   end;
   DrawVerticalMapScrollbarThumb(Window);
   DrawHorizontalMapScrollbarThumb(Window);
@@ -371,46 +375,50 @@ procedure ScrollMainMapViewport(DeltaX, DeltaY: Integer; var Window: TMainWindow
 begin
   ANIM.ClearToolPreviewActors;
   case DATEN.MapFacing of
-    0: begin
-      Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaX;
-      Window.ScrollCoordinateY := Window.ScrollCoordinateY + DeltaY;
-      Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.HorizontalMinimum),
-        Window.HorizontalMaximum));
-      Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
-        Window.VerticalMaximum));
-      SetViewportOriginFromScrollCoordinates(Window);
-      DARSTELL.ScrollMapView(DeltaX, DeltaY);
-    end;
-    1: begin
-      Window.ScrollCoordinateX := Window.ScrollCoordinateX - DeltaY;
-      Window.ScrollCoordinateY := Window.ScrollCoordinateY + DeltaX;
-      Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.VerticalMinimum),
-        Window.VerticalMaximum));
-      Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
-        Window.HorizontalMaximum));
-      SetViewportOriginFromScrollCoordinates(Window);
-      DARSTELL.ScrollMapView(-DeltaY, DeltaX);
-    end;
-    2: begin
-      Window.ScrollCoordinateX := Window.ScrollCoordinateX - DeltaX;
-      Window.ScrollCoordinateY := Window.ScrollCoordinateY - DeltaY;
-      Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.HorizontalMinimum),
-        Window.HorizontalMaximum));
-      Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
-        Window.VerticalMaximum));
-      SetViewportOriginFromScrollCoordinates(Window);
-      DARSTELL.ScrollMapView(-DeltaX, -DeltaY);
-    end;
-    3: begin
-      Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaY;
-      Window.ScrollCoordinateY := Window.ScrollCoordinateY - DeltaX;
-      Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.VerticalMinimum),
-        Window.VerticalMaximum));
-      Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
-        Window.HorizontalMaximum));
-      SetViewportOriginFromScrollCoordinates(Window);
-      DARSTELL.ScrollMapView(DeltaY, -DeltaX);
-    end;
+    0:
+      begin
+        Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaX;
+        Window.ScrollCoordinateY := Window.ScrollCoordinateY + DeltaY;
+        Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.HorizontalMinimum),
+          Window.HorizontalMaximum));
+        Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
+          Window.VerticalMaximum));
+        SetViewportOriginFromScrollCoordinates(Window);
+        DARSTELL.ScrollMapView(DeltaX, DeltaY);
+      end;
+    1:
+      begin
+        Window.ScrollCoordinateX := Window.ScrollCoordinateX - DeltaY;
+        Window.ScrollCoordinateY := Window.ScrollCoordinateY + DeltaX;
+        Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.VerticalMinimum),
+          Window.VerticalMaximum));
+        Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
+          Window.HorizontalMaximum));
+        SetViewportOriginFromScrollCoordinates(Window);
+        DARSTELL.ScrollMapView(-DeltaY, DeltaX);
+      end;
+    2:
+      begin
+        Window.ScrollCoordinateX := Window.ScrollCoordinateX - DeltaX;
+        Window.ScrollCoordinateY := Window.ScrollCoordinateY - DeltaY;
+        Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.HorizontalMinimum),
+          Window.HorizontalMaximum));
+        Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
+          Window.VerticalMaximum));
+        SetViewportOriginFromScrollCoordinates(Window);
+        DARSTELL.ScrollMapView(-DeltaX, -DeltaY);
+      end;
+    3:
+      begin
+        Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaY;
+        Window.ScrollCoordinateY := Window.ScrollCoordinateY - DeltaX;
+        Window.ScrollCoordinateX := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateX, Window.VerticalMinimum),
+          Window.VerticalMaximum));
+        Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
+          Window.HorizontalMaximum));
+        SetViewportOriginFromScrollCoordinates(Window);
+        DARSTELL.ScrollMapView(DeltaY, -DeltaX);
+      end;
   end;
   ANIM.RenderAnimationFrame;
 end;
@@ -811,19 +819,21 @@ begin
     {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
       16: BeginConstructionLineDrag;
-      22: begin
-        MAP.WindowUiState.InfoBoxLatched := 0;
-        ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
-      end;
+      22:
+        begin
+          MAP.WindowUiState.InfoBoxLatched := 0;
+          ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
+        end;
     end;
   end
   else if Shift = [ssLeft, ssDouble] then
   begin
     case MAP.ActiveMapToolMode of
-      22: begin
-        MAP.WindowUiState.InfoBoxLatched := 1;
-        ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
-      end;
+      22:
+        begin
+          MAP.WindowUiState.InfoBoxLatched := 1;
+          ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
+        end;
     end;
   end
   else if Shift = [ssRight] then
@@ -1423,7 +1433,8 @@ begin
   end
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
-      71: begin
+      71:
+        begin
         WORLDOBJ.AdjustActorBalance(1000000000, 1);
         DATEN.ScenarioStateFlags[1] := 1;
       end;

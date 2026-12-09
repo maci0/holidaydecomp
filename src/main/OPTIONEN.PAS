@@ -1061,16 +1061,18 @@ begin
       101: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
       102: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
       103: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
-      37: begin
-        MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
-        MidiVolumeSlider.Activate;
-        MidiVolumeSlider.Draw(Pointer(bild));
-      end;
-      39: begin
-        MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
-        MidiVolumeSlider.Activate;
-        MidiVolumeSlider.Draw(Pointer(bild));
-      end;
+      37:
+        begin
+          MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
+          MidiVolumeSlider.Activate;
+          MidiVolumeSlider.Draw(Pointer(bild));
+        end;
+      39:
+        begin
+          MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
+          MidiVolumeSlider.Activate;
+          MidiVolumeSlider.Draw(Pointer(bild));
+        end;
       71: UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
       83: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
       112: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
@@ -1084,49 +1086,56 @@ begin
       121: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
       122: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
       123: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
-      189, 109: begin
-        GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
-        GameSpeedSlider.Activate;
-        GameSpeedSlider.Draw(Pointer(bild));
-      end;
-      187, 107: begin
-        GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
-        GameSpeedSlider.Activate;
-        GameSpeedSlider.Draw(Pointer(bild));
-      end;
+      189, 109:
+        begin
+          GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
+          GameSpeedSlider.Activate;
+          GameSpeedSlider.Draw(Pointer(bild));
+        end;
+      187, 107:
+        begin
+          GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
+          GameSpeedSlider.Activate;
+          GameSpeedSlider.Draw(Pointer(bild));
+        end;
       75: UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      37: begin
-        WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
-        WaveVolumeSlider.Activate;
-        WaveVolumeSlider.Draw(Pointer(bild));
-      end;
-      39: begin
-        WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
-        WaveVolumeSlider.Activate;
-        WaveVolumeSlider.Draw(Pointer(bild));
-      end;
+      37:
+        begin
+          WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
+          WaveVolumeSlider.Activate;
+          WaveVolumeSlider.Draw(Pointer(bild));
+        end;
+      39:
+        begin
+          WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
+          WaveVolumeSlider.Activate;
+          WaveVolumeSlider.Draw(Pointer(bild));
+        end;
     end
   else if Shift = [ssAlt] then
     case Key of
-      37: begin
-        NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
-          NewsVolumeSlider.Minimum);
-        NewsVolumeSlider.Activate;
-        NewsVolumeSlider.Draw(Pointer(bild));
-      end;
-      39: begin
-        NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
-          NewsVolumeSlider.Maximum);
-        NewsVolumeSlider.Activate;
-        NewsVolumeSlider.Draw(Pointer(bild));
-      end;
-      115: begin
-        Key := 255;
-        CloseButton.Activate;
-      end;
+      37:
+        begin
+          NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
+            NewsVolumeSlider.Minimum);
+          NewsVolumeSlider.Activate;
+          NewsVolumeSlider.Draw(Pointer(bild));
+        end;
+      39:
+        begin
+          NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
+            NewsVolumeSlider.Maximum);
+          NewsVolumeSlider.Activate;
+          NewsVolumeSlider.Draw(Pointer(bild));
+        end;
+      115:
+        begin
+          Key := 255;
+          CloseButton.Activate;
+        end;
     end;
   bild.Refresh;
 end;

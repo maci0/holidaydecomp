@@ -326,35 +326,36 @@ begin
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
   case Byte(1) of
-    0:begin
-  if SetupLine='0' then
-  begin
-    MAP.SpeechDirectoryPaths[0] := 'spradeu1\';
-    MAP.SpeechDirectoryPaths[1] := 'spradeu2\';
-    MAP.SpeechDirectoryPaths[2] := 'spradeu3\';
-  end
+    0:
+      begin
+        if SetupLine='0' then
+        begin
+          MAP.SpeechDirectoryPaths[0] := 'spradeu1\';
+          MAP.SpeechDirectoryPaths[1] := 'spradeu2\';
+          MAP.SpeechDirectoryPaths[2] := 'spradeu3\';
+        end
+        else
+        begin
+          MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'spradeu1\';
+          MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'spradeu2\';
+          MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'spradeu3\';
+        end;
+      end;
   else
-  begin
-    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'spradeu1\';
-    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'spradeu2\';
-    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'spradeu3\';
-  end;
+    begin
+      if SetupLine='0' then
+      begin
+        MAP.SpeechDirectoryPaths[0] := 'sprache1\';
+        MAP.SpeechDirectoryPaths[1] := 'sprache2\';
+        MAP.SpeechDirectoryPaths[2] := 'sprache3\';
+      end
+      else
+      begin
+        MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'sprache1\';
+        MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'sprache2\';
+        MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'sprache3\';
+      end;
     end;
-  else
-  begin
-  if SetupLine='0' then
-  begin
-    MAP.SpeechDirectoryPaths[0] := 'sprache1\';
-    MAP.SpeechDirectoryPaths[1] := 'sprache2\';
-    MAP.SpeechDirectoryPaths[2] := 'sprache3\';
-  end
-  else
-  begin
-    MAP.SpeechDirectoryPaths[0] := MAP.InstallationDirectory+'sprache1\';
-    MAP.SpeechDirectoryPaths[1] := MAP.InstallationDirectory+'sprache2\';
-    MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'sprache3\';
-  end;
-  end;
   end;
 {$ELSE}
   if SetupLine='0' then

@@ -426,14 +426,15 @@ begin
           Textefestlegen;
           Saboimage.Refresh;
         end;
-      13: begin
-        Malbuttonunpressed(SabotageApplyRegion);
-        Saboimage.Refresh;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
-        MAP.ActiveMapToolMode := 21;
-        MAP.SabotageTargetSelectionFlag := 1;
-        TSabowin(SabotageWindowState.Form).Hide;
-      end;
+      13:
+        begin
+          Malbuttonunpressed(SabotageApplyRegion);
+          Saboimage.Refresh;
+          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+          MAP.ActiveMapToolMode := 21;
+          MAP.SabotageTargetSelectionFlag := 1;
+          TSabowin(SabotageWindowState.Form).Hide;
+        end;
     end;
   end else if (Shift = [ssAlt]) and (Key = 115) then
   begin

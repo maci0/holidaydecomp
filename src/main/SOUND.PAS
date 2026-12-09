@@ -1082,7 +1082,7 @@ begin
         WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
           PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex]);
     WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
-    Done:
+  Done:
   end;
 end;
 

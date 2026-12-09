@@ -882,11 +882,11 @@ begin
       Screen.Cursor := crDefault;
 {$IFDEF ENGLISH}
     end else
-        case MAP.LocaleMode of
-            0: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
-            3: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
-            1, 2: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
-        end;
+      case MAP.LocaleMode of
+        0: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
+        3: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
+        1, 2: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
+      end;
 {$ELSE}
     end else MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
 {$ENDIF}
@@ -925,8 +925,8 @@ var
   Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
-     (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
-     begin
+      (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
+  begin
     case MAP.LocaleMode of
       0: Prompt := 'Wirklich loeschen?';
       3: Prompt := 'Vous '#234'tes s'#251'r?';
@@ -1117,11 +1117,11 @@ begin
     TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight, SourceDC, 0, 0, SRCCOPY);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(
-   @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
   PNativeFileListDownButton(@FileListDownButton)^.Initialize(
-   @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 130, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 130, 159, 28, 17);
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
-   @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 130, 25, 28, 17);
+    @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 130, 25, 28, 17);
   PNativeFileNameInput(@FileNameInput)^.Initialize(8, '', 9, 11, 8, 90, 79, 19);
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached := 0;

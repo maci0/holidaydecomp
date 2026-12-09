@@ -316,21 +316,22 @@ begin
   BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16,
     Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
   case Mode of
-    0, 1:begin
-      FirstChild := FirstChildHead;
-      Count := 0;
-      while FirstChild <> nil do
+    0, 1:
       begin
-        with FirstChild^ do
-          if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
-            (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
-          begin
-            Entries^[Count] := FirstChild;
-            Inc(Count);
-          end;
-        FirstChild := FirstChild^.Next;
+        FirstChild := FirstChildHead;
+        Count := 0;
+        while FirstChild <> nil do
+        begin
+          with FirstChild^ do
+            if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
+              (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
+            begin
+              Entries^[Count] := FirstChild;
+              Inc(Count);
+            end;
+          FirstChild := FirstChild^.Next;
+        end;
       end;
-    end;
   else
     SecondChild := SecondChildHead;
     Count := 0;
@@ -437,10 +438,11 @@ begin
   BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16,
     Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
-    0, 1: begin
-      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
-        Texts^[6]+'_'+Texts^[7]);
-    end;
+    0, 1:
+      begin
+        DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
+          Texts^[6]+'_'+Texts^[7]);
+      end;
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
@@ -750,74 +752,82 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       27, 32: HideMenu(@PMenuWindowState(Self)^);
-      82: begin
-        PurchaseButton.Activate;
-        bild.Refresh;
-      end;
-      37: begin
-        if Mode = 0 then Mode := 11 else Dec(Mode);
-        if Mode = 7 then Mode := 6;
-{$IFDEF ENGLISH}
-        Menu.ScrollBar.Value := 0;
-        Index := 0;
-{$ENDIF}
-        DrawMenuModeHeader(Mode);
-        bild.Refresh;
-      end;
-      39: begin
-        if Mode = 11 then Mode := 0 else Inc(Mode);
-        if Mode = 7 then Mode := 8;
-{$IFDEF ENGLISH}
-        Menu.ScrollBar.Value := 0;
-        Index := 0;
-{$ENDIF}
-        DrawMenuModeHeader(Mode);
-        bild.Refresh;
-      end;
-      38: begin
-        if Index > 0 then Dec(Index);
-        DrawMenuModeHeader(Mode);
-        if LongInt(Index) > Menu.ScrollBar.Value then
+      82:
         begin
-{$IFDEF ENGLISH}
-          Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index), LongInt(Limit-11)));
-{$ELSE}
-          Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit-11));
-{$ENDIF}
-          Menu.ScrollBar.Draw(Pointer(Menu.bild));
+          PurchaseButton.Activate;
+          bild.Refresh;
         end;
-        DrawMenuRows(Index);
-        bild.Refresh;
-      end;
-      40: begin
-        if Index < Limit then Inc(Index);
-        DrawMenuModeHeader(Mode);
-        if Index >= 11 then
+      37:
         begin
+          if Mode = 0 then Mode := 11 else Dec(Mode);
+          if Mode = 7 then Mode := 6;
 {$IFDEF ENGLISH}
-          Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index-11), LongInt(Limit)));
-{$ELSE}
-          Menu.ScrollBar.Value := MinInt32(LongInt(Index-11), LongInt(Limit));
+          Menu.ScrollBar.Value := 0;
+          Index := 0;
 {$ENDIF}
-          Menu.ScrollBar.Draw(Pointer(Menu.bild));
+          DrawMenuModeHeader(Mode);
+          bild.Refresh;
         end;
-        DrawMenuRows(Index);
-        bild.Refresh;
-      end;
-      187, 107: begin
-        IncreaseButton.Activate;
-        DrawMenuModeHeader(Mode);
-        bild.Refresh;
-      end;
-      189, 109: begin
-        DecreaseButton.Activate;
-        DrawMenuModeHeader(Mode);
-        bild.Refresh;
-      end;
-      13: begin
-        LocateButton.Activate;
-        bild.Refresh;
-      end;
+      39:
+        begin
+          if Mode = 11 then Mode := 0 else Inc(Mode);
+          if Mode = 7 then Mode := 8;
+{$IFDEF ENGLISH}
+          Menu.ScrollBar.Value := 0;
+          Index := 0;
+{$ENDIF}
+          DrawMenuModeHeader(Mode);
+          bild.Refresh;
+        end;
+      38:
+        begin
+          if Index > 0 then Dec(Index);
+          DrawMenuModeHeader(Mode);
+          if LongInt(Index) > Menu.ScrollBar.Value then
+          begin
+{$IFDEF ENGLISH}
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index), LongInt(Limit-11)));
+{$ELSE}
+            Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit-11));
+{$ENDIF}
+            Menu.ScrollBar.Draw(Pointer(Menu.bild));
+          end;
+          DrawMenuRows(Index);
+          bild.Refresh;
+        end;
+      40:
+        begin
+          if Index < Limit then Inc(Index);
+          DrawMenuModeHeader(Mode);
+          if Index >= 11 then
+          begin
+{$IFDEF ENGLISH}
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index-11), LongInt(Limit)));
+{$ELSE}
+            Menu.ScrollBar.Value := MinInt32(LongInt(Index-11), LongInt(Limit));
+{$ENDIF}
+            Menu.ScrollBar.Draw(Pointer(Menu.bild));
+          end;
+          DrawMenuRows(Index);
+          bild.Refresh;
+        end;
+      187, 107:
+        begin
+          IncreaseButton.Activate;
+          DrawMenuModeHeader(Mode);
+          bild.Refresh;
+        end;
+      189, 109:
+        begin
+          DecreaseButton.Activate;
+          DrawMenuModeHeader(Mode);
+          bild.Refresh;
+        end;
+      13:
+        begin
+          LocateButton.Activate;
+          bild.Refresh;
+        end;
     end
   else if (Shift = [ssAlt]) and (Key = 115) then
   begin

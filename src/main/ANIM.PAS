@@ -1931,25 +1931,32 @@ begin
   GFX.CacheBitmapCanvasHandles;
   MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
   case DATEN.MapFacing of
-    0: begin
-      OriginX := (Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-      OriginY := Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned);
-    end;
-    2: begin
-      OriginX := 10 - ((Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) +
-        1000) div 2 - 500);
-      OriginY := 26 - (Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned));
-    end;
-    3: begin
-      OriginX := (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-      OriginY := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
-      OriginX := 13 - OriginX;
-    end;
-    1: begin
-      OriginX := (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-      OriginY := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
-      OriginY := 19 - OriginY;
-    end;
+    0:
+      begin
+        OriginX :=
+          (Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        OriginY := Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned);
+      end;
+    2:
+      begin
+        OriginX := 10 - ((Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) +
+          1000) div 2 - 500);
+        OriginY := 26 - (Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned));
+      end;
+    3:
+      begin
+        OriginX :=
+          (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        OriginY := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
+        OriginX := 13 - OriginX;
+      end;
+    1:
+      begin
+        OriginX :=
+          (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        OriginY := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
+        OriginY := 19 - OriginY;
+      end;
   end;
   case Slots^[SpriteOrActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
@@ -1970,84 +1977,89 @@ begin
   if Slots^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
-      0: begin
-        if SpriteOrActorIndex = 9 then
-          SpriteOrActorIndex :=
+      0:
+        begin
+          if SpriteOrActorIndex = 9 then
+            SpriteOrActorIndex :=
+              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
+              + GetRotatedTileVariant(TileX, TileY)].FirstSprite)
+          else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
+            SpriteOrActorIndex :=
+              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
+              + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY)
+              div DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
+              TileY)].FramePeriod
+          else SpriteOrActorIndex :=
             Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
-            + GetRotatedTileVariant(TileX, TileY)].FirstSprite)
-        else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
-          SpriteOrActorIndex :=
-            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
-            + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY)
-            div DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
-            TileY)].FramePeriod
-        else SpriteOrActorIndex :=
-          Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
-          + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
-        MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
-        Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
-        Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
-        Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
-        Source := MAP.GroundAtlasDC;
-      end;
-      1: begin
-        MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
-        Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
-        Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
-        Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
-        Source := MAP.GroundAtlasDC;
-      end;
-      2: begin
-        MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
-      end;
-      3: begin
-        MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
-        Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-        Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
-        Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
-        Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
-        Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
-        Source := MAP.GroundAtlasDC;
-      end;
-      4: begin
-        MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-        Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-        Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-        Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-        Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-        Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-        Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-          Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
-      end;
+            + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
+          MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
+          Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
+          Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
+          Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
+          Source := MAP.GroundAtlasDC;
+        end;
+      1:
+        begin
+          MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
+          Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
+          Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
+          Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
+          Source := MAP.GroundAtlasDC;
+        end;
+      2:
+        begin
+          MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
+          Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
+          Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
+        end;
+      3:
+        begin
+          MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
+          Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
+          Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
+          Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
+          Source := MAP.GroundAtlasDC;
+        end;
+      4:
+        begin
+          MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
+          Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+            Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
+        end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
       Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCAND);
@@ -2081,32 +2093,36 @@ begin
                 Draw.Width := TileData.OffsetX;
                 Draw.OffsetX := TileData.Left;
                 case DATEN.MapFacing of
-                  0: begin
-                    Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
-                  end;
-                  2: begin
-                    Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
-                  end;
-                  3: begin
-                    Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX;
-                    Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
-                  end;
-                  1: begin
-                    Draw.Left := OriginX * 64
-                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX;
-                    Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
-                  end;
+                  0:
+                    begin
+                      Draw.Left := OriginX * 64
+                        + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
+                      Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                      Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
+                    end;
+                  2:
+                    begin
+                      Draw.Left := OriginX * 64
+                        + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                      Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                      Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
+                    end;
+                  3:
+                    begin
+                      Draw.Left := OriginX * 64
+                        + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                      Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                      Draw.Left := Draw.Left + Draw.OffsetX;
+                      Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
+                    end;
+                  1:
+                    begin
+                      Draw.Left := OriginX * 64
+                        + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
+                      Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                      Draw.Left := Draw.Left + Draw.OffsetX;
+                      Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
+                    end;
                 end;
                 Draw.Elevation := (Draw.Height - 1) * 9 + TileData.HeightBias;
                 Draw.Top := Draw.BaseY - Draw.Elevation - 25;
@@ -2176,32 +2192,36 @@ begin
               Draw.Width := Patterns^[Draw.Pattern].Width;
               Draw.OffsetX := Patterns^[Draw.Pattern].ShiftX;
               case DATEN.MapFacing of
-                0: begin
-                  Draw.Left := OriginX * 64
-                    + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
-                  Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                  Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
-                end;
-                2: begin
-                  Draw.Left := OriginX * 64
-                    + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
-                  Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                  Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
-                end;
-                3: begin
-                  Draw.Left := OriginX * 64
-                    + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
-                  Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                  Draw.Left := Draw.Left + Draw.OffsetX;
-                  Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
-                end;
-                1: begin
-                  Draw.Left := OriginX * 64
-                    + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
-                  Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
-                  Draw.Left := Draw.Left + Draw.OffsetX;
-                  Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
-                end;
+                0:
+                  begin
+                    Draw.Left := OriginX * 64
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
+                  end;
+                2:
+                  begin
+                    Draw.Left := OriginX * 64
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
+                  end;
+                3:
+                  begin
+                    Draw.Left := OriginX * 64
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
+                  end;
+                1:
+                  begin
+                    Draw.Left := OriginX * 64
+                      + (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].GridY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
+                  end;
               end;
               Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].Lift;
               Draw.Top := Draw.BaseY - Draw.Elevation - 25;

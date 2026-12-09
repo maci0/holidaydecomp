@@ -470,41 +470,46 @@ begin
       Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
-      0:begin
-        SCHLUSS.AddFirstRegionChild(TileX, TileY, Kind);
-        with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
-            .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
-            .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
-      1:begin
-        SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
-        with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
-      2:begin
-        SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
-        with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
+      0:
+        begin
+          SCHLUSS.AddFirstRegionChild(TileX, TileY, Kind);
+          with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
+              .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
+              .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
+      1:
+        begin
+          SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
+          with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  .Total+LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
+      2:
+        begin
+          SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
+          with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
     end;
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      9:begin
-        Inc(Region^.ClassNineOrTenTileCount);
-        with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
-      end;
-      10:begin
-        Inc(Region^.ClassNineOrTenTileCount);
-        with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
-      end;
+      9:
+        begin
+          Inc(Region^.ClassNineOrTenTileCount);
+          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
+        end;
+      10:
+        begin
+          Inc(Region^.ClassNineOrTenTileCount);
+          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
+        end;
     end;
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 0);
   end;
@@ -531,41 +536,46 @@ begin
       Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
-      0:begin
-        SCHLUSS.RemoveFirstRegionChildAtTile(TileX, TileY);
-        with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
-            .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
-            .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
-      1:begin
-        SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
-        with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
-      2:begin
-        SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
-        with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-        with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-      end;
+      0:
+        begin
+          SCHLUSS.RemoveFirstRegionChildAtTile(TileX, TileY);
+          with Region^ do Board0.Groups[-1].Total := Board0.Groups[-1]
+              .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Groups[-1].Total := First.Groups[-1]
+              .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
+      1:
+        begin
+          SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
+          with Region^ do Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  .Total-LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
+      2:
+        begin
+          SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
+          with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
+                  -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        end;
     end;
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      9:begin
-        Dec(Region^.ClassNineOrTenTileCount);
-        with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
-      end;
-      10:begin
-        Dec(Region^.ClassNineOrTenTileCount);
-        with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
-      end;
+      9:
+        begin
+          Dec(Region^.ClassNineOrTenTileCount);
+          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
+        end;
+      10:
+        begin
+          Dec(Region^.ClassNineOrTenTileCount);
+          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
+        end;
     end;
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 1);
   end;
@@ -684,39 +694,41 @@ begin
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
     Point.Y]].ClassID] of
-    0:begin
-      FirstChild := First;
-      while (FirstChild <> nil) and not Found do
+    0:
       begin
-        if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
+        FirstChild := First;
+        while (FirstChild <> nil) and not Found do
         begin
-          ConditionValue := FirstChild^.Condition;
-          TotalValue := FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
-          UnitValue := FirstChild^.Fee;
-          CountOrPercent := FirstChild^.ClassZeroCount;
-          DistanceValue := FirstChild^.DistanceLookupValue;
-          ValueScore := FirstChild^.ValueRatioScore;
-          Found := True;
+          if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
+          begin
+            ConditionValue := FirstChild^.Condition;
+            TotalValue := FirstChild^.Fee*LongInt(FirstChild^.ClassZeroCount);
+            UnitValue := FirstChild^.Fee;
+            CountOrPercent := FirstChild^.ClassZeroCount;
+            DistanceValue := FirstChild^.DistanceLookupValue;
+            ValueScore := FirstChild^.ValueRatioScore;
+            Found := True;
+          end;
+          FirstChild := FirstChild^.Next;
         end;
-        FirstChild := FirstChild^.Next;
       end;
-    end;
-    1, 2:begin
-      SecondChild := Second;
-      while (SecondChild <> nil) and not Found do
+    1, 2:
       begin
-        if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
+        SecondChild := Second;
+        while (SecondChild <> nil) and not Found do
         begin
-          ConditionValue := SecondChild^.Condition;
-          TotalValue := (SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
-          UnitValue := SecondChild^.BuildingPrice;
-          CountOrPercent := SecondChild^.AllocatedPercent;
-          DistanceValue := SecondChild^.DistanceLookupValue;
-          Found := True;
+          if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
+          begin
+            ConditionValue := SecondChild^.Condition;
+            TotalValue := (SecondChild^.BuildingPrice*LongInt(SecondChild^.AllocatedPercent)) div 100;
+            UnitValue := SecondChild^.BuildingPrice;
+            CountOrPercent := SecondChild^.AllocatedPercent;
+            DistanceValue := SecondChild^.DistanceLookupValue;
+            Found := True;
+          end;
+          SecondChild := SecondChild^.Next;
         end;
-        SecondChild := SecondChild^.Next;
       end;
-    end;
   end;
   if not Found then
   begin
@@ -1352,24 +1364,27 @@ begin
     SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, Byte(ActorIndex));
   end;
   case DATEN.EconomyDifficulty of
-    0:begin
-      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
-      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5] := 0;
-      DATEN.PlayerRatingPenaltyFlag := 1;
-    end;
-    1:begin
-      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
-      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5] := 1;
-      DATEN.PlayerRatingPenaltyFlag := 0;
-    end;
-    2:begin
-      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
-      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5] := 1;
-      DATEN.PlayerRatingPenaltyFlag := 0;
-    end;
+    0:
+      begin
+        MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
+        MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+        DATEN.GameFeatureFlags[5] := 0;
+        DATEN.PlayerRatingPenaltyFlag := 1;
+      end;
+    1:
+      begin
+        MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
+        MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+        DATEN.GameFeatureFlags[5] := 1;
+        DATEN.PlayerRatingPenaltyFlag := 0;
+      end;
+    2:
+      begin
+        MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
+        MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+        DATEN.GameFeatureFlags[5] := 1;
+        DATEN.PlayerRatingPenaltyFlag := 0;
+      end;
   end;
   Balances[1] := MAP.FinanceTerms.InitialFunds;
   SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);

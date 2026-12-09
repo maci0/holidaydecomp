@@ -1020,20 +1020,22 @@ begin
         Slider.Changed := 1;
         Slider.OnArrowPress
       end;
-    SliderPageDecrease: begin
-      Slider.Value := Slider.Value - Slider.Page;
-      if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
-      Slider.InteractionState := SliderIdle;
-      Slider.Changed := 1;
-      Slider.OnPageStep;
-    end;
-    SliderPageIncrease: begin
-      Slider.Value := Slider.Value + Slider.Page;
-      if Slider.Value > Slider.Maximum then Slider.Value := Slider.Maximum;
-      Slider.InteractionState := SliderIdle;
-      Slider.Changed := 1;
-      Slider.OnPageStep;
-    end;
+    SliderPageDecrease:
+      begin
+        Slider.Value := Slider.Value - Slider.Page;
+        if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
+        Slider.InteractionState := SliderIdle;
+        Slider.Changed := 1;
+        Slider.OnPageStep;
+      end;
+    SliderPageIncrease:
+      begin
+        Slider.Value := Slider.Value + Slider.Page;
+        if Slider.Value > Slider.Maximum then Slider.Value := Slider.Maximum;
+        Slider.InteractionState := SliderIdle;
+        Slider.Changed := 1;
+        Slider.OnPageStep;
+      end;
   end;
 end;
 
@@ -1045,18 +1047,20 @@ var
 begin
   if Slider.InteractionState = HitPart then
     case Slider.InteractionState of
-      SliderDecreaseArrow: begin
-        Slider.Value := Slider.Value - Slider.Step;
-        if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
-        Slider.Changed := 1;
-        Slider.OnRelease;
-      end;
-      SliderIncreaseArrow: begin
-        Slider.Value := Slider.Value + Slider.Step;
-        if Slider.Value > Slider.Maximum then Slider.Value := Slider.Maximum;
-        Slider.Changed := 1;
-        Slider.OnRelease;
-      end;
+      SliderDecreaseArrow:
+        begin
+          Slider.Value := Slider.Value - Slider.Step;
+          if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
+          Slider.Changed := 1;
+          Slider.OnRelease;
+        end;
+      SliderIncreaseArrow:
+        begin
+          Slider.Value := Slider.Value + Slider.Step;
+          if Slider.Value > Slider.Maximum then Slider.Value := Slider.Maximum;
+          Slider.Changed := 1;
+          Slider.OnRelease;
+        end;
     end;
   Slider.InteractionState := SliderIdle;
 end;

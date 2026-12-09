@@ -419,14 +419,14 @@ begin
     end;
   BaseHeight := GetMaxCellHeight(OriginX, OriginY);
   ScanY := OriginY;
-  ScanRows:
-    if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 < ScanY
-      then goto Done;
+ScanRows:
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 < ScanY
+    then goto Done;
   if ResultCode <> 0 then goto Done;
   ScanX := OriginX;
-  ScanColumns:
-    if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 <
-      ScanX then goto
+ScanColumns:
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 <
+    ScanX then goto
       NextRow;
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
@@ -497,8 +497,8 @@ begin
       end
       else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
   end;
-  AfterBaseChecks:
-    if ResultCode <> 0 then goto NextColumn;
+AfterBaseChecks:
+  if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
     0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
     1: if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and
@@ -529,14 +529,14 @@ begin
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then ResultCode := MAP.StatusCannotBuildHere;
     8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := MAP.StatusPalmAlreadyHere;
   end;
-  NextColumn:
-    Inc(ScanX);
+NextColumn:
+  Inc(ScanX);
   goto ScanColumns;
-  NextRow:
-    Inc(ScanY);
+NextRow:
+  Inc(ScanY);
   goto ScanRows;
-  Done:
-    ValidateTilePlacement := ResultCode;
+Done:
+  ValidateTilePlacement := ResultCode;
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
@@ -1201,174 +1201,172 @@ end;
 
 { ADDRESS: MAIN 0x000623d3 }
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
-              RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
-            label Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace,
-  CheckOverflow,
-                  WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth,
-  AlignSingleCharacter,
-                  BeginRendering, RefreshImage, StoreLineCount;
-            type
-              TTextLine = packed record EndIndex, OffsetX: Integer; end;
-            var
-              TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount:
-  Integer;
-              Lines: array[0..9] of TTextLine;
-              NoWordBreak, FitsFirstLine: Byte;
-            begin
-              if Length(Text) <= 0 then
-                goto Finish;
-              TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
-              MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
-              CharacterIndex := 0;
-              goto InitializeNextLine;
-              repeat
-                Inc(CharacterIndex);
-              InitializeNextLine:
-                Lines[CharacterIndex].EndIndex := 0;
-                Lines[CharacterIndex].OffsetX := 0;
-              until CharacterIndex = 9;
-              CharacterIndex := 1;
-              BreakOrLineIndex := 1;
-              LineIndex := 0;
-              WidthOrCursorX := 0;
-              SavedWidthOrLineCount := 0;
-              Lines[0].EndIndex := 0;
-              Lines[1].EndIndex := 1;
-              Lines[0].OffsetX := 0;
-              Lines[1].OffsetX := 0;
-              NoWordBreak := 1;
-              if Length(Text) <= 1 then
-                goto AlignSingleCharacter;
-            CheckRemainingText:
-              if Length(Text) <= CharacterIndex then
-                goto StoreLineCount;
-            ScanLineText:
-              while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width)
-  and (Length(Text) > CharacterIndex) do
-              begin
-                if Text[CharacterIndex] = ' ' then
-                begin
-                  BreakOrLineIndex := CharacterIndex;
-                  SavedWidthOrLineCount := WidthOrCursorX;
-                  NoWordBreak := 0;
-                end;
-                WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-                Inc(CharacterIndex);
-              end;
-            CheckFirstLine:
-              if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
-                FitsFirstLine := 1
-              else
-                FitsFirstLine := 0;
-              if Length(Text) <= BreakOrLineIndex then
-                goto FinishLine;
-            CheckCurrentSpace:
-              if Text[CharacterIndex] = ' ' then
-                goto FinishLine;
-              if Length(Text) <= CharacterIndex then
-                goto FinishLine;
-            CheckOverflow:
-              if PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width then
-                goto FinishLine;
-            WrapAtLastSpace:
-              CharacterIndex := BreakOrLineIndex;
-              WidthOrCursorX := SavedWidthOrLineCount;
-              if NoWordBreak = 1 then
-                CharacterIndex := Length(Text);
-              Inc(LineIndex);
-              Lines[LineIndex].EndIndex := CharacterIndex;
-              case TextAlignment of
-                1:
-                  Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-                2:
-                  Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
-              else
-                Lines[LineIndex].OffsetX := 0;
-              end;
-              goto ResetLineWidth;
-            FinishLine:
-              if NoWordBreak <> 0 then
-                CharacterIndex := Length(Text);
-              Inc(LineIndex);
-              Lines[LineIndex].EndIndex := CharacterIndex;
-              if NoWordBreak <> 0 then
-              begin
-                case TextAlignment of
-                  1:
-                    Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-                  2:
-                    Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-                else
-                  Lines[LineIndex].OffsetX := 0;
-                end;
-              end
-              else
-              begin
-                if FitsFirstLine <> 0 then
-                begin
-                  case TextAlignment of
-                    1:
-                      Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-                    2:
-                      Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-                  else
-                    Lines[LineIndex].OffsetX := 0;
-                  end;
-                  goto ResetLineWidth;
-                end;
-              AlignWrappedLine:
-                case TextAlignment of
-                  1:
-                    Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-                  2:
-                    Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-                else
-                  Lines[LineIndex].OffsetX := 0;
-                end;
-              end;
-            ResetLineWidth:
-              WidthOrCursorX := 0;
-              goto CheckRemainingText;
-            StoreLineCount:
-              SavedWidthOrLineCount := LineIndex;
-              goto BeginRendering;
-            AlignSingleCharacter:
-              LineIndex := 1;
-              case TextAlignment of
-                1:
-                  Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
-                2:
-                  Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
-              else
-                Lines[LineIndex].OffsetX := 0;
-              end;
-            BeginRendering:
-              LineIndex := 1;
-              WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
-              for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
-              begin
-                for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
-                begin
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-                    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-                    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
-                  WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-                end;
-                Inc(LineIndex);
-                Top := Top + 14;
-                WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
-              end;
-            RefreshImage:
-              if RefreshAfterDraw <> 0 then
-                TImage(@PByteValue(Image)^).Refresh;
-            Finish:
-            end;
+  RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
+label
+  Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace, CheckOverflow,
+  WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth, AlignSingleCharacter, BeginRendering, RefreshImage,
+  StoreLineCount;
+type
+  TTextLine = packed record EndIndex, OffsetX: Integer; end;
+var
+  TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
+  Lines: array[0..9] of TTextLine;
+  NoWordBreak, FitsFirstLine: Byte;
+begin
+  if Length(Text) <= 0 then
+    goto Finish;
+  TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
+  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+  CharacterIndex := 0;
+  goto InitializeNextLine;
+  repeat
+    Inc(CharacterIndex);
+  InitializeNextLine:
+    Lines[CharacterIndex].EndIndex := 0;
+    Lines[CharacterIndex].OffsetX := 0;
+  until CharacterIndex = 9;
+  CharacterIndex := 1;
+  BreakOrLineIndex := 1;
+  LineIndex := 0;
+  WidthOrCursorX := 0;
+  SavedWidthOrLineCount := 0;
+  Lines[0].EndIndex := 0;
+  Lines[1].EndIndex := 1;
+  Lines[0].OffsetX := 0;
+  Lines[1].OffsetX := 0;
+  NoWordBreak := 1;
+  if Length(Text) <= 1 then
+    goto AlignSingleCharacter;
+CheckRemainingText:
+  if Length(Text) <= CharacterIndex then
+    goto StoreLineCount;
+ScanLineText:
+  while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width)
+    and (Length(Text) > CharacterIndex) do
+  begin
+    if Text[CharacterIndex] = ' ' then
+    begin
+      BreakOrLineIndex := CharacterIndex;
+      SavedWidthOrLineCount := WidthOrCursorX;
+      NoWordBreak := 0;
+    end;
+    WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+    Inc(CharacterIndex);
+  end;
+CheckFirstLine:
+  if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
+    FitsFirstLine := 1
+  else
+    FitsFirstLine := 0;
+  if Length(Text) <= BreakOrLineIndex then
+    goto FinishLine;
+CheckCurrentSpace:
+  if Text[CharacterIndex] = ' ' then
+    goto FinishLine;
+  if Length(Text) <= CharacterIndex then
+    goto FinishLine;
+CheckOverflow:
+  if PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width then
+    goto FinishLine;
+WrapAtLastSpace:
+  CharacterIndex := BreakOrLineIndex;
+  WidthOrCursorX := SavedWidthOrLineCount;
+  if NoWordBreak = 1 then
+    CharacterIndex := Length(Text);
+  Inc(LineIndex);
+  Lines[LineIndex].EndIndex := CharacterIndex;
+  case TextAlignment of
+    1:
+      Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+    2:
+      Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
+  else
+    Lines[LineIndex].OffsetX := 0;
+  end;
+  goto ResetLineWidth;
+FinishLine:
+  if NoWordBreak <> 0 then
+    CharacterIndex := Length(Text);
+  Inc(LineIndex);
+  Lines[LineIndex].EndIndex := CharacterIndex;
+  if NoWordBreak <> 0 then
+  begin
+    case TextAlignment of
+      1:
+        Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
+          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+      2:
+        Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+    else
+      Lines[LineIndex].OffsetX := 0;
+    end;
+  end
+  else
+  begin
+    if FitsFirstLine <> 0 then
+    begin
+      case TextAlignment of
+        1:
+          Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
+            PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+        2:
+          Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+            PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+      else
+        Lines[LineIndex].OffsetX := 0;
+      end;
+      goto ResetLineWidth;
+    end;
+  AlignWrappedLine:
+    case TextAlignment of
+      1:
+        Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+      2:
+        Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+    else
+      Lines[LineIndex].OffsetX := 0;
+    end;
+  end;
+ResetLineWidth:
+  WidthOrCursorX := 0;
+  goto CheckRemainingText;
+StoreLineCount:
+  SavedWidthOrLineCount := LineIndex;
+  goto BeginRendering;
+AlignSingleCharacter:
+  LineIndex := 1;
+  case TextAlignment of
+    1:
+      Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
+    2:
+      Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
+  else
+    Lines[LineIndex].OffsetX := 0;
+  end;
+BeginRendering:
+  LineIndex := 1;
+  WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+  for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
+  begin
+    for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
+    begin
+      WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
+        PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
+      WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
+        PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
+      WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+    end;
+    Inc(LineIndex);
+    Top := Top + 14;
+    WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+  end;
+RefreshImage:
+  if RefreshAfterDraw <> 0 then
+    TImage(@PByteValue(Image)^).Refresh;
+Finish:
+end;
 
 {$F-}
 {$I-}

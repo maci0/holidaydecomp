@@ -141,7 +141,7 @@ begin
       for RowIndex := 0 to 8 do
         if PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore <
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1, CategoryIndex].RatingScore then
-          begin
+        begin
           TempScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore :=
             PHighScoreTable(MAP.HighScoreTablePtr)
@@ -167,7 +167,7 @@ begin
       for RowIndex := 0 to 8 do
         if PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore <
           PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1, CategoryIndex].RatingScore then
-          begin
+        begin
           TempScore := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore;
           PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore :=
             PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1, CategoryIndex].RatingScore;
@@ -974,59 +974,72 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
   case DATEN.ScenarioIndex of
-    0:begin
-      Thighscoreform(@Window).Category0Toggle.Selected := 1;
-      Thighscoreform(@Window).Category0Toggle.Activate;
-    end;
-    1:begin
-      Thighscoreform(@Window).Category1Toggle.Selected := 1;
-      Thighscoreform(@Window).Category1Toggle.Activate;
-    end;
-    2:begin
-      Thighscoreform(@Window).Category2Toggle.Selected := 1;
-      Thighscoreform(@Window).Category2Toggle.Activate;
-    end;
-    3:begin
-      Thighscoreform(@Window).Category3Toggle.Selected := 1;
-      Thighscoreform(@Window).Category3Toggle.Activate;
-    end;
-    4:begin
-      Thighscoreform(@Window).Category4Toggle.Selected := 1;
-      Thighscoreform(@Window).Category4Toggle.Activate;
-    end;
-    5:begin
-      Thighscoreform(@Window).Category5Toggle.Selected := 1;
-      Thighscoreform(@Window).Category5Toggle.Activate;
-    end;
-    6:begin
-      Thighscoreform(@Window).Category6Toggle.Selected := 1;
-      Thighscoreform(@Window).Category6Toggle.Activate;
-    end;
+    0:
+      begin
+        Thighscoreform(@Window).Category0Toggle.Selected := 1;
+        Thighscoreform(@Window).Category0Toggle.Activate;
+      end;
+    1:
+      begin
+        Thighscoreform(@Window).Category1Toggle.Selected := 1;
+        Thighscoreform(@Window).Category1Toggle.Activate;
+      end;
+    2:
+      begin
+        Thighscoreform(@Window).Category2Toggle.Selected := 1;
+        Thighscoreform(@Window).Category2Toggle.Activate;
+      end;
+    3:
+      begin
+        Thighscoreform(@Window).Category3Toggle.Selected := 1;
+        Thighscoreform(@Window).Category3Toggle.Activate;
+      end;
+    4:
+      begin
+        Thighscoreform(@Window).Category4Toggle.Selected := 1;
+        Thighscoreform(@Window).Category4Toggle.Activate;
+      end;
+    5:
+      begin
+        Thighscoreform(@Window).Category5Toggle.Selected := 1;
+        Thighscoreform(@Window).Category5Toggle.Activate;
+      end;
+    6:
+      begin
+        Thighscoreform(@Window).Category6Toggle.Selected := 1;
+        Thighscoreform(@Window).Category6Toggle.Activate;
+      end;
 {$IFDEF ENGLISH}
-    8:begin
-      Thighscoreform(@Window).Category8Toggle.Selected := 1;
-      Thighscoreform(@Window).Category8Toggle.Activate;
-    end;
-    9:begin
-      Thighscoreform(@Window).Category9Toggle.Selected := 1;
-      Thighscoreform(@Window).Category9Toggle.Activate;
-    end;
-    10:begin
-      Thighscoreform(@Window).Category10Toggle.Selected := 1;
-      Thighscoreform(@Window).Category10Toggle.Activate;
-    end;
-    11:begin
-      Thighscoreform(@Window).Category11Toggle.Selected := 1;
-      Thighscoreform(@Window).Category11Toggle.Activate;
-    end;
-    12:begin
-      Thighscoreform(@Window).Category12Toggle.Selected := 1;
-      Thighscoreform(@Window).Category12Toggle.Activate;
-    end;
-    13:begin
-      Thighscoreform(@Window).Category13Toggle.Selected := 1;
-      Thighscoreform(@Window).Category13Toggle.Activate;
-    end;
+    8:
+      begin
+        Thighscoreform(@Window).Category8Toggle.Selected := 1;
+        Thighscoreform(@Window).Category8Toggle.Activate;
+      end;
+    9:
+      begin
+        Thighscoreform(@Window).Category9Toggle.Selected := 1;
+        Thighscoreform(@Window).Category9Toggle.Activate;
+      end;
+    10:
+      begin
+        Thighscoreform(@Window).Category10Toggle.Selected := 1;
+        Thighscoreform(@Window).Category10Toggle.Activate;
+      end;
+    11:
+      begin
+        Thighscoreform(@Window).Category11Toggle.Selected := 1;
+        Thighscoreform(@Window).Category11Toggle.Activate;
+      end;
+    12:
+      begin
+        Thighscoreform(@Window).Category12Toggle.Selected := 1;
+        Thighscoreform(@Window).Category12Toggle.Activate;
+      end;
+    13:
+      begin
+        Thighscoreform(@Window).Category13Toggle.Selected := 1;
+        Thighscoreform(@Window).Category13Toggle.Activate;
+      end;
 {$ENDIF}
   end;
 end;

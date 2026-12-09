@@ -506,10 +506,10 @@ def _linked_symbols():
                  'GenerateClosedPathTerrain', 'ScatterTerrainPolygonsInCircle', 'GenerateCentralTerrain', 'GenerateScatteredTerrain',
                  'GenerateRivers', 'PopulateTerrainVariantsAndPalmTrees', 'SmoothTerrainHeights', 'ApplyInitialCoarseMapEffects',
                  'LoadMapDataGrids', 'ReadMapDataGrid'):
-        declaration = re.search(rf'^(?:function|procedure) {name}\b',
+        declaration = re.search(rf'^([ \t]*)(?:function|procedure) {name}\b',
                                 source[implementation:], re.M)
         assert declaration is not None
-        prefix = '\nbegin\n  Assign(MapFile,' if name == 'LoadMapDataGrids' else '\nbegin\n'
+        prefix = '\nbegin\n  Assign(MapFile,' if name == 'LoadMapDataGrids' else f'\n{declaration[1]}begin\n'
         begin = source.index(prefix, implementation + declaration.start()) + 1
         line = source[:begin].count('\n') + 1
         _, segment, offset = min(point for point in points if point[0] >= line)

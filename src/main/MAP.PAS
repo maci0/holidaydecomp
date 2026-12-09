@@ -950,19 +950,19 @@ type
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
 function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
-{ ADDRESS: MAIN 0x00160002 }
-procedure RaiseHeightRecursive(X, Y: Word);
-begin
-  Inc(TerrainHeightMap^[X, Y]);
-  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X + 1, Y] = 2 then
-    RaiseHeightRecursive(X + 1, Y);
-  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y + 1] = 2 then
-    RaiseHeightRecursive(X, Y + 1);
-  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X - 1, Y] = 2 then
-    RaiseHeightRecursive(X - 1, Y);
-  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y - 1] = 2 then
-    RaiseHeightRecursive(X, Y - 1);
-end;
+  { ADDRESS: MAIN 0x00160002 }
+  procedure RaiseHeightRecursive(X, Y: Word);
+  begin
+    Inc(TerrainHeightMap^[X, Y]);
+    if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X + 1, Y] = 2 then
+      RaiseHeightRecursive(X + 1, Y);
+    if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y + 1] = 2 then
+      RaiseHeightRecursive(X, Y + 1);
+    if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X - 1, Y] = 2 then
+      RaiseHeightRecursive(X - 1, Y);
+    if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y - 1] = 2 then
+      RaiseHeightRecursive(X, Y - 1);
+  end;
 
 begin
   if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= 250 - VertexX - 2) and
@@ -1302,19 +1302,19 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00161290 }
 function LowerHeightAboveZero(VertexX, VertexY: Word): Word;
-{ ADDRESS: MAIN 0x00161162 }
-procedure LowerHeightRecursive(X, Y: Word);
-begin
-  Dec(TerrainHeightMap^[X, Y]);
-  if TerrainHeightMap^[X + 1, Y] - TerrainHeightMap^[X, Y] = 2 then
-    LowerHeightRecursive(X + 1, Y);
-  if TerrainHeightMap^[X, Y + 1] - TerrainHeightMap^[X, Y] = 2 then
-    LowerHeightRecursive(X, Y + 1);
-  if TerrainHeightMap^[X - 1, Y] - TerrainHeightMap^[X, Y] = 2 then
-    LowerHeightRecursive(X - 1, Y);
-  if TerrainHeightMap^[X, Y - 1] - TerrainHeightMap^[X, Y] = 2 then
-    LowerHeightRecursive(X, Y - 1);
-end;
+  { ADDRESS: MAIN 0x00161162 }
+  procedure LowerHeightRecursive(X, Y: Word);
+  begin
+    Dec(TerrainHeightMap^[X, Y]);
+    if TerrainHeightMap^[X + 1, Y] - TerrainHeightMap^[X, Y] = 2 then
+      LowerHeightRecursive(X + 1, Y);
+    if TerrainHeightMap^[X, Y + 1] - TerrainHeightMap^[X, Y] = 2 then
+      LowerHeightRecursive(X, Y + 1);
+    if TerrainHeightMap^[X - 1, Y] - TerrainHeightMap^[X, Y] = 2 then
+      LowerHeightRecursive(X - 1, Y);
+    if TerrainHeightMap^[X, Y - 1] - TerrainHeightMap^[X, Y] = 2 then
+      LowerHeightRecursive(X, Y - 1);
+  end;
 
 begin
   if TerrainHeightMap^[VertexX, VertexY] > 0 then
@@ -1658,181 +1658,181 @@ var
   PendingSteps: Pointer;
   ScanColumn: Byte;
   ScanRow: Byte;
-{ ADDRESS: MAIN 0x001623c3 }
-procedure FloodFillLandRegion(StartTileX, StartTileY: Byte);
-label LoopTop;
-var
-  FillFinished: Byte;
-  ResumeStep: Byte;
-  TileY: Byte;
-  TileX: Byte;
-  PendingCount: Word;
-  CurrentStep: Byte;
-  { Nested helpers (22:0x239A / 22DD / 233B) use the pushed-BP static link. This whole
-    procedure is the middle frame of RebuildLandRegions: PendingCount and the Pending*
-    lists resolve through the static link instead of a parameter. }
-{ ADDRESS: MAIN 0x001622dd }
-  procedure PushState(NextStep: Byte);
-  begin
-    PMapByteValues(PendingTileXs)^[PendingCount] := TileX;
-    PMapByteValues(PendingTileYs)^[PendingCount] := TileY;
-    PMapByteValues(PendingSteps)^[PendingCount] := NextStep;
-    Inc(PendingCount);
-  end;
-{ ADDRESS: MAIN 0x0016233b }
-  procedure PopState;
-  begin
-    Dec(PendingCount);
-    TileX := PMapByteValues(PendingTileXs)^[PendingCount];
-    TileY := PMapByteValues(PendingTileYs)^[PendingCount];
-    ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
-  end;
-{ ADDRESS: MAIN 0x0016239a }
-  procedure SetCell(NextTileX, NextTileY: Byte);
-  begin
-    TileX := NextTileX;
-    TileY := NextTileY;
-    ResumeStep := 0;
-  end;
+  { ADDRESS: MAIN 0x001623c3 }
+  procedure FloodFillLandRegion(StartTileX, StartTileY: Byte);
+  label LoopTop;
+  var
+    FillFinished: Byte;
+    ResumeStep: Byte;
+    TileY: Byte;
+    TileX: Byte;
+    PendingCount: Word;
+    CurrentStep: Byte;
+    { Nested helpers (22:0x239A / 22DD / 233B) use the pushed-BP static link. This whole
+      procedure is the middle frame of RebuildLandRegions: PendingCount and the Pending*
+      lists resolve through the static link instead of a parameter. }
+  { ADDRESS: MAIN 0x001622dd }
+    procedure PushState(NextStep: Byte);
+    begin
+      PMapByteValues(PendingTileXs)^[PendingCount] := TileX;
+      PMapByteValues(PendingTileYs)^[PendingCount] := TileY;
+      PMapByteValues(PendingSteps)^[PendingCount] := NextStep;
+      Inc(PendingCount);
+    end;
+  { ADDRESS: MAIN 0x0016233b }
+    procedure PopState;
+    begin
+      Dec(PendingCount);
+      TileX := PMapByteValues(PendingTileXs)^[PendingCount];
+      TileY := PMapByteValues(PendingTileYs)^[PendingCount];
+      ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
+    end;
+  { ADDRESS: MAIN 0x0016239a }
+    procedure SetCell(NextTileX, NextTileY: Byte);
+    begin
+      TileX := NextTileX;
+      TileY := NextTileY;
+      ResumeStep := 0;
+    end;
 
-begin
-  PendingCount := 0;
-  FillFinished := 0;
-  SetCell(Byte(StartTileX), Byte(StartTileY));
-LoopTop:
-  if FillFinished <> 0 then
-    Exit;
-  CurrentStep := ResumeStep;
-  case CurrentStep of
-    0:
-      begin
-        TileRegionIdHalfMap^[TileX div 2, TileY] := NextRegionId;
-        ResumeStep := 1;
-      end;
-    1:
-      if TileX mod 2 = 0 then
-      begin
-        if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
-          UnassignedRegionId) then
+  begin
+    PendingCount := 0;
+    FillFinished := 0;
+    SetCell(Byte(StartTileX), Byte(StartTileY));
+  LoopTop:
+    if FillFinished <> 0 then
+      Exit;
+    CurrentStep := ResumeStep;
+    case CurrentStep of
+      0:
         begin
-          PushState(2);
-          SetCell(TileX, TileY - 1);
-        end
-        else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY - 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+          TileRegionIdHalfMap^[TileX div 2, TileY] := NextRegionId;
+          ResumeStep := 1;
+        end;
+      1:
+        if TileX mod 2 = 0 then
         begin
-          PushState(2);
-          SetCell(TileX + 1, TileY - 1);
-        end
-        else
-          ResumeStep := 2;
-      end
-      else
-      begin
-        if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
-          UnassignedRegionId) then
-        begin
-          PushState(2);
-          SetCell(TileX, TileY - 1);
-        end
-        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
-        begin
-          PushState(2);
-          SetCell(TileX - 1, TileY - 1);
+          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
+            UnassignedRegionId) then
+          begin
+            PushState(2);
+            SetCell(TileX, TileY - 1);
+          end
+          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY - 1] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+          begin
+            PushState(2);
+            SetCell(TileX + 1, TileY - 1);
+          end
+          else
+            ResumeStep := 2;
         end
         else
-          ResumeStep := 2;
-      end;
-    2:
-      if TileX mod 2 = 0 then
-      begin
-        if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
-          UnassignedRegionId) then
         begin
-          PushState(3);
-          SetCell(TileX, TileY + 1);
-        end
-        else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY + 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
+            UnassignedRegionId) then
+          begin
+            PushState(2);
+            SetCell(TileX, TileY - 1);
+          end
+          else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+          begin
+            PushState(2);
+            SetCell(TileX - 1, TileY - 1);
+          end
+          else
+            ResumeStep := 2;
+        end;
+      2:
+        if TileX mod 2 = 0 then
         begin
-          PushState(3);
-          SetCell(TileX + 1, TileY + 1);
-        end
-        else
-          ResumeStep := 3;
-      end
-      else
-      begin
-        if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
-          UnassignedRegionId) then
-        begin
-          PushState(3);
-          SetCell(TileX, TileY + 1);
-        end
-        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
-        begin
-          PushState(3);
-          SetCell(TileX - 1, TileY + 1);
-        end
-        else
-          ResumeStep := 3;
-      end;
-    3:
-      if TileX mod 2 = 0 then
-      begin
-        if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] =
-          UnassignedRegionId) then
-        begin
-          PushState(4);
-          SetCell(TileX - 1, TileY);
+          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
+            UnassignedRegionId) then
+          begin
+            PushState(3);
+            SetCell(TileX, TileY + 1);
+          end
+          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY + 1] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+          begin
+            PushState(3);
+            SetCell(TileX + 1, TileY + 1);
+          end
+          else
+            ResumeStep := 3;
         end
         else
-          ResumeStep := 4;
-      end
-      else
-      begin
-        if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
         begin
-          PushState(4);
-          SetCell(TileX - 2, TileY);
+          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
+            UnassignedRegionId) then
+          begin
+            PushState(3);
+            SetCell(TileX, TileY + 1);
+          end
+          else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+          begin
+            PushState(3);
+            SetCell(TileX - 1, TileY + 1);
+          end
+          else
+            ResumeStep := 3;
+        end;
+      3:
+        if TileX mod 2 = 0 then
+        begin
+          if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] =
+            UnassignedRegionId) then
+          begin
+            PushState(4);
+            SetCell(TileX - 1, TileY);
+          end
+          else
+            ResumeStep := 4;
         end
         else
-          ResumeStep := 4;
-      end;
-    4:
-      if TileX mod 2 = 0 then
-      begin
-        if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 2, TileY] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
         begin
-          PushState(5);
-          SetCell(TileX + 2, TileY);
+          if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
+          begin
+            PushState(4);
+            SetCell(TileX - 2, TileY);
+          end
+          else
+            ResumeStep := 4;
+        end;
+      4:
+        if TileX mod 2 = 0 then
+        begin
+          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 2, TileY] > 0)
+            and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
+          begin
+            PushState(5);
+            SetCell(TileX + 2, TileY);
+          end
+          else
+            ResumeStep := 5;
         end
         else
-          ResumeStep := 5;
-      end
-      else
-      begin
-        if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] =
-          UnassignedRegionId) then
         begin
-          PushState(5);
-          SetCell(TileX + 1, TileY);
-        end
+          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] =
+            UnassignedRegionId) then
+          begin
+            PushState(5);
+            SetCell(TileX + 1, TileY);
+          end
+          else
+            ResumeStep := 5;
+        end;
+      5:
+        if PendingCount = 0 then
+          FillFinished := 1
         else
-          ResumeStep := 5;
-      end;
-    5:
-      if PendingCount = 0 then
-        FillFinished := 1
-      else
-        PopState;
+          PopState;
+    end;
+    goto LoopTop;
   end;
-  goto LoopTop;
-end;
 begin
   GetMem(PendingTileXs, PendingBufferBytes);
   GetMem(PendingTileYs, PendingBufferBytes);
@@ -3257,19 +3257,19 @@ procedure LoadMapDataGrids;
 {$I-}
 var
   MapFile: Text;
-{ ADDRESS: MAIN 0x00165653 }
-procedure ReadMapDataGrid(var Grid: TMapDataGrid);
-var
-  Row, Column: Word;
-begin
-  for Row := 0 to 4 do
+  { ADDRESS: MAIN 0x00165653 }
+  procedure ReadMapDataGrid(var Grid: TMapDataGrid);
+  var
+    Row, Column: Word;
   begin
-    for Column := 0 to 4 do
-      Read(MapFile, Grid[Row, Column]);
+    for Row := 0 to 4 do
+    begin
+      for Column := 0 to 4 do
+        Read(MapFile, Grid[Row, Column]);
+      ReadLn(MapFile);
+    end;
     ReadLn(MapFile);
   end;
-  ReadLn(MapFile);
-end;
 begin
   Assign(MapFile, GameDataDirectory + 'Maperste.dat');
   Reset(MapFile);

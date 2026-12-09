@@ -1051,26 +1051,29 @@ begin
   case Key of
     112..123, 49..57, 19:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
-    39: begin
-      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuState(Self)^.BuildMode];
+    39:
+      begin
+        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuState(Self)^.BuildMode];
 {$IFDEF ENGLISH}
-      if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
+        if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
+          MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
 {$ENDIF}
-{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
-    end;
-    37: begin
-      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[PBuildMenuState(Self)^.BuildMode];
+        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+      end;
+    37:
+      begin
+        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[PBuildMenuState(Self)^.BuildMode];
 {$IFDEF ENGLISH}
-      if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
+        if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
+          MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
 {$ENDIF}
-{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
-    end;
-    27: begin
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(PBuildMenuState(Self)^.MainMenuItem);
-      CollapseBuildMenu;
-    end;
+        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+      end;
+    27:
+      begin
+        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(PBuildMenuState(Self)^.MainMenuItem);
+        CollapseBuildMenu;
+      end;
     13: CollapseBuildMenu;
     32: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;

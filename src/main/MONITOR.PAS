@@ -212,14 +212,16 @@ begin
         begin
           Inc(TemplateCharIndex);
           case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
-            '1': begin
-              FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
-              Inc(TemplateCharIndex);
-            end;
-            '2': begin
-              FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].SecondNameIndex];
-              Inc(TemplateCharIndex);
-            end;
+            '1':
+              begin
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
+                Inc(TemplateCharIndex);
+              end;
+            '2':
+              begin
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].SecondNameIndex];
+                Inc(TemplateCharIndex);
+              end;
           end;
           FormattedMessage := FormattedMessage + ' ';
         end;

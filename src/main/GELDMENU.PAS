@@ -837,18 +837,19 @@ var
 begin
   case Finance.ViewMode of
     0: ;
-    1: begin
-      if Finance.ValueToggle.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
-      if Finance.PrimaryCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceMode1Bitmap]);
-      if Finance.SecondaryCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceMode1Bitmap]);
-      if Finance.ValueCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
-    end;
+    1:
+      begin
+        if Finance.ValueToggle.Enabled <> 0 then
+          OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
+        if Finance.PrimaryCaption.Enabled <> 0 then
+          OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
+            @Finance.Bitmaps[FinanceMode1Bitmap]);
+        if Finance.SecondaryCaption.Enabled <> 0 then
+          OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
+            @Finance.Bitmaps[FinanceMode1Bitmap]);
+        if Finance.ValueCaption.Enabled <> 0 then
+          OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
+      end;
   else
     begin
       if Finance.ValueToggle.Enabled <> 0 then
