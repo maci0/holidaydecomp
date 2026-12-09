@@ -11,13 +11,18 @@ if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --free-data ]; }; then
     exit 2
 fi
 
-uv run --frozen python tools/prepare_build_inputs.py "$target"
 if [ "${2:-}" = --free-data ]; then
-    output="dist/free-data/$target/HOLIDAY"
+    uv run --frozen python tools/prepare_build_inputs.py "$target" --free-data
+    executable=HOLIDAY
+    if [ "$target" = english ]; then
+        executable=HOLIDAYE
+    fi
+    output="dist/free-data/$target/$executable"
     exec uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target "$target" \
         --dcc-args=-DFREE_DATA --output "$output.EXE" --map "$output.MAP" --work-dir "build/$target"
 fi
 
+uv run --frozen python tools/prepare_build_inputs.py "$target"
 uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target "$target" \
     --output "bin/$target/HOLIDAY.EXE" --map "bin/$target/HOLIDAY.MAP" --work-dir "build/$target"
 exec uv run --frozen python tools/optimize_executable.py "$target"

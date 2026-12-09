@@ -29,6 +29,15 @@ class SourceBuildInputsTest(unittest.TestCase):
             prepare(root, target='english')
             self.assertEqual(hashlib.sha256((source / 'HOLIDAYE.RES').read_bytes()).hexdigest(),
                              '171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65')
+            replacement = json.loads((root / 'src/data/free-data-icon.json').read_text())
+            replacement_icon, replacement_prefix = icon_resources(replacement)
+            for target, name in (('main', 'HOLIDAY.RES'), ('english', 'HOLIDAYE.RES')):
+                normal = (source / name).read_bytes()
+                prepare(root, target=target, free_data=True)
+                free = (source / name).read_bytes()
+                self.assertNotEqual(free, normal)
+                self.assertTrue(free.startswith(replacement_prefix))
+                self.assertIn(replacement_icon, free)
             for include in (root / 'src/data').glob('*.INC'):
                 self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
             for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):

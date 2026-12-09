@@ -33,7 +33,7 @@ def icon_resources(model):
     return icon, resources
 
 
-def prepare(root=ROOT, target="main"):
+def prepare(root=ROOT, target="main", *, free_data=False):
     resource_name = {"main": "HOLIDAY.RES", "english": "HOLIDAYE.RES"}[target]
     source = root / 'src/main'
     data = root / 'src/data'
@@ -43,7 +43,8 @@ def prepare(root=ROOT, target="main"):
         shutil.copyfile(include, source / include.name)
     for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
         shutil.copyfile(root / 'src/runtime' / name, source / name)
-    icon, prefix = icon_resources(json.loads((data / 'icon.json').read_text()))
+    icon_name = 'free-data-icon.json' if free_data else 'icon.json'
+    icon, prefix = icon_resources(json.loads((data / icon_name).read_text()))
     forms = load_forms(root / "src/forms/layouts.json", target=target)
     main = next(form for form in forms if form.cls == 'THauptschirm')
     if any(name == 'Icon.Data' for name, _ in main.props):
@@ -56,4 +57,6 @@ def prepare(root=ROOT, target="main"):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", choices=("main", "english"), default="main")
-    prepare(target=parser.parse_args().target)
+    parser.add_argument("--free-data", action="store_true")
+    args = parser.parse_args()
+    prepare(target=args.target, free_data=args.free_data)

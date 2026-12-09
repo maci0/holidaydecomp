@@ -32,8 +32,9 @@ make build
 Edit JSON first. `make forms` renders both editions’ snapshots and callback
 indexes without reference EXEs. `make build` packs German `HOLIDAY.RES`.
 `./build.sh english` packs `HOLIDAYE.RES` and sets Pascal `ENGLISH`.
-Both builds use `src/data/icon.json` and the shared model. DFM has no Pascal
-preprocessing. Delphi receives resolved resources. Each snapshot shows one edition.
+The shared model uses `src/data/icon.json` for comparison builds and
+`src/data/free-data-icon.json` with `--free-data`. Delphi receives resolved
+resources because DFM has no Pascal preprocessing. Each snapshot shows one edition.
 
 Changes to the component roster or handler names also require review of the Pascal form units and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 
