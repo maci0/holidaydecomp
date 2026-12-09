@@ -635,6 +635,10 @@ begin
                   R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
           end;
+{$IFDEF FREE_DATA}
+        if (R.GroundKind >= FirstBridgeSpanTerrainKind) and (R.GroundKind <= LastBridgeSpanTerrainKind) then
+          R.GroundKind := WaterTerrainKind;
+{$ENDIF}
         if R.Kind = 255 then
         begin
           AllowGround := True;
