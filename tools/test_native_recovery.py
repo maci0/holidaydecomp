@@ -5989,7 +5989,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for segment, start, size, symbol in (
                 (20, 0x02AD, 153, 'QueueBuildingSpecialEvent'),
                 (15, 0x203D, 315, 'CompleteTimedPlacement'),
-                (17, 0x6BAC, 174, 'RemoveKind38ActorsInFootprint')):
+                (17, 0x6BAC, 174, 'RemoveConstructionSiteActorsInFootprint')):
             with self.subTest(symbol=symbol):
                 owner, entry = symbols[symbol]
                 reference = native.segments[segment].at(start, size)
@@ -6015,7 +6015,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     fields.update(range(call.address + 1, call.address + 5))
                 else:
                     direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
-                    providers = ('RemoveKind38ActorsInFootprint', 'QueueBuildingSpecialEvent', None,
+                    providers = ('RemoveConstructionSiteActorsInFootprint', 'QueueBuildingSpecialEvent', None,
                                  'MinInt32', 'RemovePlacementNode')
                     self.assertEqual(len(direct), len(providers))
                     for call, provider in zip(direct, providers):

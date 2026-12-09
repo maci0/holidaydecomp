@@ -715,8 +715,8 @@ begin
   P := Coord;
   case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
     7:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 4, 0) then
-        ANIM.SpawnActorAtPosition(P, 4);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, MAP.TennisActorKind, 0) then
+        ANIM.SpawnActorAtPosition(P, MAP.TennisActorKind);
     58:
       if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 66, 0) then
         ANIM.SpawnActorAtPosition(P, 66);
@@ -955,9 +955,9 @@ begin
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
-       not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
+       not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
     begin
-      ANIM.SpawnActorAtPosition(PackedTile, 3);
+      ANIM.SpawnActorAtPosition(PackedTile, MAP.SharkActorKind);
       Inc(MAP.SpawnedSharkCount);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
           (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
@@ -969,9 +969,9 @@ begin
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
-       not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
+       not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
     begin
-      ANIM.SpawnActorAtPosition(PackedTile, 2);
+      ANIM.SpawnActorAtPosition(PackedTile, MAP.WhaleActorKind);
       Inc(MAP.SpawnedWhaleCount);
     end;
     for GridRow := 0 to 60 do
@@ -1005,8 +1005,8 @@ begin
               end;
             31:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
-                if not ANIM.HasActorSpawnConflict(Y, X, 38, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 38);
+                if not ANIM.HasActorSpawnConflict(Y, X, MAP.ConstructionSiteActorKind, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.ConstructionSiteActorKind);
             40..51:
               if Random(100) = 1 then
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
@@ -1612,7 +1612,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 25);
+                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                     ANIM.RemoveActorSlot(ActorIndex);
                     Deferred := True;
                   end;
@@ -1741,7 +1741,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 25);
+                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                     Deferred := True;
                     ANIM.RemoveActorSlot(ActorIndex);
                   end;
@@ -1901,7 +1901,7 @@ begin
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X);
-                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 25);
+                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
@@ -1912,7 +1912,7 @@ begin
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y);
-                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 25);
+                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
@@ -2196,7 +2196,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, MAP.ExplosionActorKind);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2213,7 +2213,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, MAP.ExplosionActorKind);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2230,7 +2230,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, MAP.ExplosionActorKind);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -2247,7 +2247,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, 25);
+                    ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, MAP.ExplosionActorKind);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;

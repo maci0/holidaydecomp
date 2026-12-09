@@ -934,7 +934,7 @@ begin
       MAP.EconomyModelState.CategoryCosts^[Owner, SignedCategoryIndex] :=
             MAP.EconomyModelState.CategoryCosts^[Owner, SignedCategoryIndex]-
             LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-    ANIM.RemoveKind38ActorsInFootprint(CellY, CellX, Kind);
+    ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in[111..124] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
     else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
@@ -1109,7 +1109,7 @@ var
 { ADDRESS: MAIN 0x000f276f }
 procedure ClearDemolitionSegmentTile(SegmentY, SegmentX:Word);
 begin
-  ANIM.ClearTileActorsAndSpawnKind37(SegmentY, SegmentX);
+  ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
   Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;
   MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
   MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
@@ -1161,7 +1161,7 @@ begin
               if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
               ClearStoredNodeAuxiliaryTiles(Origin.Y, Origin.X);
               RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
-              ANIM.ClearTileActorsAndSpawnKind37(Origin.Y, Origin.X);
+              ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
               RemoveTileRegionContributions(Byte(Origin.X), Byte(Origin.Y), Kind);
               for TileX := Byte(Origin.X) to
                 Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1) do
@@ -1194,7 +1194,7 @@ begin
             for ScanX := CellX to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1 do
               for ScanY := CellY to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1 do
               begin
-                ANIM.ClearTileActorsAndSpawnKind37(ScanY, ScanX);
+                ANIM.ClearTileActorsAndSpawnDemolition(ScanY, ScanX);
                 MAP.StructureTileKindMap^[ScanX, ScanY] := 255;
                 MAP.TileVisualVariantMap^[ScanX, ScanY] := 0;
                 MAP.RefreshTerrainTile(Byte(ScanX), Byte(ScanY));
@@ -1240,7 +1240,7 @@ begin
           else
           begin
             AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
-            ANIM.ClearTileActorsAndSpawnKind37(Pos.Y, Pos.X);
+            ANIM.ClearTileActorsAndSpawnDemolition(Pos.Y, Pos.X);
             if Actor = 1 then
             begin
               GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,

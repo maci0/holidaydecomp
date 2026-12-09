@@ -1459,7 +1459,7 @@ begin
             end
             else
             begin
-              ClearTileActorsAndSpawnKind37(DemolitionTarget.Y, DemolitionTarget.X);
+              ClearTileActorsAndSpawnDemolition(DemolitionTarget.Y, DemolitionTarget.X);
               DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
               ClearInitialObjectKinds(DemolitionTarget.Y, DemolitionTarget.X);
             end;

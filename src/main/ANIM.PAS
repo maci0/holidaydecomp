@@ -116,8 +116,8 @@ procedure PlaceActorStateInTileLayer(ActorIndex: Word);
 procedure ReserveNextActorTileState(ActorIndex, Direction: Word);
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
-procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);
-procedure RemoveKind38ActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
+procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
+procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
 procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
 procedure ClearInitialActorSlotKinds;
 procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
@@ -2743,7 +2743,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116975 }
-procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);
+procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 var
   SlotIndex: Word;
   Spot: GFX.TMapPoint;
@@ -2767,7 +2767,7 @@ begin
       begin
         CellX := Integer(Spot.X) + OffsetX;
         CellY := Integer(Spot.Y) + OffsetY;
-        SpawnActorAtPosition(PackedCell, 37);
+        SpawnActorAtPosition(PackedCell, MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
         for SlotIndex := 36 to 1600 do
@@ -2792,7 +2792,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116bac }
-procedure RemoveKind38ActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
+procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
 var
   SlotIndex: Word;
 begin
@@ -2803,7 +2803,7 @@ begin
        (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
        (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (Slots^[SlotIndex].Kind = 38) then
+       (Slots^[SlotIndex].Kind = MAP.ConstructionSiteActorKind) then
       RemoveActorSlot(SlotIndex);
 end;
 

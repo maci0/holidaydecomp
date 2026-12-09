@@ -501,7 +501,7 @@ begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
         EventCompensationAmount := EventCompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
           ^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
-      ClearTileActorsAndSpawnKind37(TileY, TileX);
+      ClearTileActorsAndSpawnDemolition(TileY, TileX);
       DemolishTileOrBuilding(Coordinate, 0);
     end;
   end;
@@ -608,7 +608,7 @@ var
   Coord: Pointer absolute X;
 begin
   Kind := StructureTileKindMap^[X, Y];
-  ClearTileActorsAndSpawnKind37(Y, X);
+  ClearTileActorsAndSpawnDemolition(Y, X);
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
@@ -786,7 +786,7 @@ var
 begin
   case Kind of
     MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageSharkDiver: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
+    MAP.SabotageSharkDiver: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, MAP.SharkActorKind);
     MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);

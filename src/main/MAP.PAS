@@ -107,6 +107,14 @@ const
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  { Actor kinds: whale, shark and tennis by their DATA/ANIMDAT1.DAT sprite rows, explosion, demolition and
+    construction-site actors by the effects they play. }
+  WhaleActorKind = 2;
+  SharkActorKind = 3;
+  TennisActorKind = 4;
+  ExplosionActorKind = 25;
+  DemolitionActorKind = 37;
+  ConstructionSiteActorKind = 38;
   { Sabotage kinds: 6-line blocks of TEXTE/SABOTAGE.TXT, counted from 0. }
   SabotagePiranhas = 0;
   SabotageBomb = 1;
