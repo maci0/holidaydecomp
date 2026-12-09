@@ -458,7 +458,7 @@ begin
     goto AfterBaseChecks;
   end;
   if (MAP.StructureTileKindMap^[ScanX, ScanY] <> 255) and
-    (MAP.StructureTileKindMap^[ScanX, ScanY] <> 12)
+    (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind)
     then
   begin
     ResultCode := 1;
@@ -527,7 +527,7 @@ begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then ResultCode := 21;
-    8: if MAP.StructureTileKindMap^[ScanX, ScanY] = 12 then ResultCode := 27;
+    8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := 27;
   end;
   NextColumn:
     Inc(ScanX);

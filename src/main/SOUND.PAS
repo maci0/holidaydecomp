@@ -264,7 +264,7 @@ var
   TileX, TileY: Byte;
   Coord: TPlacementLowHighWordPair absolute Position;
 begin
-  if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
+  if StructureTileKindMap^[Coord.Lo, Coord.Hi] = ConstructionSiteTileKind then
   begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
@@ -704,7 +704,7 @@ begin
           6:
             case Delay of
               10:
-                if StructureTileKindMap^[X, Y] = 31 then
+                if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
                 begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
@@ -959,7 +959,7 @@ begin
         end
         else GFX.ShowStatusMessage(26);
       6:
-        if StructureTileKindMap^[X, Y] = 31 then
+        if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       7:

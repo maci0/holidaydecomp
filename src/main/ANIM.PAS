@@ -2757,7 +2757,8 @@ begin
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
        (PSignedActorSlots(Slots)^[SlotIndex].TileY = TileY) then
       RemoveActorSlot(SlotIndex);
-  if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and (ReadBoundedStructureTileKind(TileX, TileY) <> 12) then
+  if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and
+    (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
     GFX.NormalizeMapPoint(PackedTile, Spot);
     PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);

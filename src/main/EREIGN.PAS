@@ -320,7 +320,7 @@ begin
     if Origin.Y > 250 then Origin.Y := 250;
     if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < 255) and
-         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> 12) then
+         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
         GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
@@ -399,7 +399,7 @@ begin
                    MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                    PreviewInvalid := False;
             6:
-              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then PreviewInvalid := False;
+              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then PreviewInvalid := False;
             7:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;

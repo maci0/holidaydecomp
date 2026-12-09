@@ -981,7 +981,8 @@ end;
 { ADDRESS: MAIN 0x00102831 }
 function CanExtendConstructionDragLine(TileX, TileY:Word):Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or (ReadBoundedStructureTileKind(TileX, TileY) = 12)) and
+  if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
+    (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
     (ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2) and
     ((PointerInput.DragStartTerrainKind = 0) or
      (PointerInput.DragStartTerrainKind = 1) or
@@ -1016,7 +1017,8 @@ end;
 { ADDRESS: MAIN 0x001029d8 }
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or (ReadBoundedStructureTileKind(TileX, TileY) = 12)) and
+  if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
+     (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
      ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2)) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or

@@ -531,7 +531,7 @@ end;
 { ADDRESS: MAIN 0x00170dd2 }
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 begin
-  if StructureTileKindMap^[CellX, CellY] = 12 then
+  if StructureTileKindMap^[CellX, CellY] = PalmTreeTileKind then
   begin
     GetStructureClassesAtlasY := 30;
     Exit;

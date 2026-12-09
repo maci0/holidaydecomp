@@ -737,7 +737,7 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.StructureTileKindMap^[TileX, TileY] = 31 then
+  if MAP.StructureTileKindMap^[TileX, TileY] = MAP.ConstructionSiteTileKind then
   begin
     Found := False;
     Current := Head;
@@ -823,12 +823,12 @@ begin
   for TileX := Byte(OriginX) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1) do
     for TileY := Byte(OriginY) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1) do
     begin
-      if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
+      if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
       begin
         Dec(Parent^.PalmAndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, 12, 1);
       end;
-      MAP.StructureTileKindMap^[TileX, TileY] := 31;
+      MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, 31, 0);
       MAP.TileVisualVariantMap^[TileX, TileY] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
         31].VariantCount);
