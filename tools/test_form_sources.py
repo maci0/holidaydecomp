@@ -14,7 +14,8 @@ from rebrew.formats import dfm
 from rebrew.formats.win16_res import encode_resource
 
 import gen_forms
-import gen_tree
+import pascal_source
+import unit_names
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -178,7 +179,7 @@ class FormSourcesTest(unittest.TestCase):
 
     def test_every_tracked_layout_roundtrips_and_matches_text(self):
         forms = gen_forms.load_forms()
-        self.assertEqual({form.cls for form in forms}, set(gen_tree.FORM_ORDER))
+        self.assertEqual({form.cls for form in forms}, set(unit_names.FORM_ORDER))
         self.assertEqual(len(forms), 23)
         for form in forms:
             with self.subTest(form=form.cls):
@@ -192,28 +193,25 @@ class FormSourcesTest(unittest.TestCase):
         self.assertEqual(gen_forms.resource(forms).count(b"TPF0"), 23)
 
     def test_segment_zero_routines_have_one_source_owner(self):
-        dummy = gen_tree.unit_source(
-            "DUMMY", 0, 0, ("TDummyForm",), "test", ["Forms", "Controls"], ["BACKGROU"],
-            fields={}, methods={"TDummyForm": ("FormKeyDown",)},
-            handlers={"TDummyForm": {"FormKeyDown": "OnKeyDown"}})
-        methods = tuple(method for cls, method in gen_tree._RECOVERED_METHOD_BODIES if cls == "THintergrund")
-        owner = gen_tree.unit_source("BACKGROU", 0, 0, ("THintergrund",), "test",
-                                     ["Classes"], ["MAP"], fields={},
-                                     methods={"THintergrund": methods})
-        files = {"BACKGROU.PAS": owner, "DUMMY.PAS": dummy}
-        gen_tree.split_startup_units(files)
-        for unit, names in (("STATEIO", gen_tree.STATE_IO_PROCEDURES),
-                            ("DUMMY", gen_tree.DUMMY_PROCEDURES)):
+        owners = {"STATEIO": ("WriteTerrainSnapshot", "WriteCoreGameState", "ReadCoreGameState",
+                              "LoadAndValidateInstallationPaths", "GameResourceShutdownHook",
+                              "InitializeGameOptions"),
+                  "DUMMY": ("InitializeDummyCloseImage", "ReleaseDummyCloseImage", "ReadBoundedActorTileState",
+                            "RandomRollBelowThreshold", "ReadBoundedStructureTileKind", "ReadBoundedTerrainBaseKind",
+                            "ReadBoundedMaxCellHeight", "ReadBoundedTerrainSlopeKind",
+                            "ReadBoundedTileVisualVariant", "ReadBoundedTileOwnerId")}
+        defined = {unit: [re.match(r"\w+\s+(\w+)", header)[1] for header, _ in
+                          pascal_source.routines((ROOT / "src/main" / f"{unit}.PAS").read_text(encoding="latin-1"))]
+                   for unit in ("STATEIO", "BACKGROU", "DUMMY")}
+        for unit, names in owners.items():
             for name in names:
-                definitions = [file for file, text in files.items()
-                               if re.search(r"(?mi)^(?:procedure|function) " + name + r"\b",
-                                            text.partition("\nimplementation\n")[2])]
-                self.assertEqual(definitions, [unit + ".PAS"])
-        self.assertIn("procedure TDummyForm.FormKeyDown(", files["DUMMY.PAS"])
-        self.assertIn("BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);", files["DUMMY.PAS"])
-        self.assertLess(files["DUMMY.PAS"].index("procedure InitializeDummyCloseImage", files["DUMMY.PAS"].index("implementation")),
-                        files["DUMMY.PAS"].index("procedure TDummyForm.FormKeyDown"))
-
+                with self.subTest(name=name):
+                    self.assertEqual([owner for owner, found in defined.items() if name in found], [unit])
+        dummy = (ROOT / "src/main/DUMMY.PAS").read_text(encoding="latin-1")
+        self.assertIn("BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);", dummy)
+        implementation = dummy.index("\nimplementation\n")
+        self.assertLess(dummy.index("procedure InitializeDummyCloseImage", implementation),
+                        dummy.index("procedure TDummyForm.FormKeyDown", implementation))
 
     def test_every_form_callback_has_a_pascal_implementation(self):
         for root in gen_forms.load_forms():
@@ -239,28 +237,6 @@ class AddressCommentTest(unittest.TestCase):
             with self.subTest(source=source.name):
                 self.assertNotRegex(source.read_text(encoding='cp1252'),
                                     r'(?im)^\s*asm\b|\binline\s*\(')
-
-    def test_annotations_use_delphi1_syntax_and_only_bind_implementations(self):
-        source = "unit U;\ninterface\nprocedure P;\nimplementation\nprocedure P;\nbegin end;\nend.\n"
-        rows = {("MAIN", 0x40010): {"file": "src/main/U.PAS", "symbol": "P"}}
-        annotated = gen_tree.annotate_addresses(source, "src/main/U.PAS", rows)
-        self.assertEqual(annotated.count("{ ADDRESS: MAIN 0x00040010 }"), 1)
-        self.assertNotIn("ADDRESS", annotated.partition("\nimplementation\n")[0])
-        self.assertNotIn("//", annotated)
-        self.assertEqual(source, gen_tree.annotate_addresses(source, "src/main/OTHER.PAS", rows))
-        with self.assertRaises(ValueError):
-            gen_tree.annotate_addresses(source.replace("implementation\nprocedure P;", "implementation\nprocedure Q;"), "src/main/U.PAS", rows)
-
-    def test_annotations_are_idempotent_and_reject_conflicts(self):
-        source = "unit U;\ninterface\nprocedure P;\nimplementation\nprocedure P;\nbegin end;\nend.\n"
-        rows = {("MAIN", 0x40010): {"file": "src/main/U.PAS", "symbol": "P"}}
-        once = gen_tree.annotate_addresses(source, "src/main/U.PAS", rows)
-        twice = gen_tree.annotate_addresses(once, "src/main/U.PAS", rows)
-        self.assertEqual(once, twice)
-        self.assertEqual(twice.count("{ ADDRESS: MAIN 0x00040010 }"), 1)
-        conflicting = {("MAIN", 0x40011): {"file": "src/main/U.PAS", "symbol": "P"}}
-        with self.assertRaises(ValueError):
-            gen_tree.annotate_addresses(once, "src/main/U.PAS", conflicting)
 
 
 if __name__ == "__main__":

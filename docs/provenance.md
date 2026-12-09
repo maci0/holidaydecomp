@@ -24,7 +24,7 @@ Evidence: [form model and callback index](../src/forms/README.md), [form codec t
 
 The project owner requested address comments using `//` if the old compiler accepted it. The pinned compiler rejected that syntax with Error 36; the brace-comment control compiled. The generator therefore emits `{ ADDRESS: MAIN 0x... }` from managed source bindings, with no identity invented for unbound helpers.
 
-Evidence: [syntax receipt](evidence/comment-syntax.json), [generator](../tools/gen_tree.py), [annotation test](../tools/test_form_sources.py). NE layout metadata also makes zero-based indices and one-based segment numbers explicit.
+Evidence: [syntax receipt](evidence/comment-syntax.json), generator (`tools/gen_tree.py`, removed 2026-12-09), [annotation test](../tools/test_form_sources.py). NE layout metadata also makes zero-based indices and one-based segment numbers explicit.
 
 ## 2026-11-06 — thinterg grid readers 0:0x3ed1, 0:0x3f15
 
@@ -2094,3 +2094,15 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Evidence: https://github.com/maci0/rebrew/releases/tag/v6.122.0 (condensed docs, `rebrew build residue` raises `ResidueError` when `.text` has no comparable bytes).
 - Decided by: user request to update all rebrew users to the latest release.
 - Verified: `uv sync --frozen` then `uv run --frozen rebrew --version` printed `rebrew 6.122.0`.
+
+## 2026-12-09: committed Pascal becomes the source; template generator removed
+
+- Asked: the user asked why the Python generators exist, then "the goal was to rebuild the whole things without this being needed.. yes make pas source of truth" and "drop what can be dropped".
+- Evidence: a fresh clone with no original executables (`git clone`, then `./build.sh main` and `./build.sh english`) produced `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` equal to `original/holiday.exe` and `original/holiday_en.exe` under `cmp`. Only `tools/gen_tree.py` read the original.
+- Removed: `tools/gen_tree.py` (6,598 lines), `tools/pascal_templates/` (`routines.py` 36,889 lines, `declarations.py` 3,291 lines), `tools/patch_gen_tree.py`, `tools/reformat_templates.py`, `tools/bulk_bodies.py`, `templates/REACH.PAS` (identical to `src/main/REACH.PAS`), and the generator wrappers `tools/run_tests.py`, `tools/regen_build_compare.py`, `tools/converge.py`, `tools/preflight.py`, `tools/gen_tree_doc.py`, with their tests. `expressible.py --unwritten` went with the template body table.
+- Bindings: new `tools/pascal_source.py` reads `{ ADDRESS: ... }` comments and routine extents from `src/main`, following `{$IFDEF}` arms for one edition. `tools/gen_rebrew_functions.py` now derives MAIN rows from it; all 1,304 rows equal the metadata the old template path wrote in file, symbol, name, note and kind (library rows untouched as before). `--check` also compares the 157 ENGLISH bindings with their comments; all match.
+- Unit table: `SOURCE_UNITS` and `FORM_ORDER` moved to `tools/unit_names.py`; both equal the HEAD generator's `generated_units()` and `FORM_ORDER`.
+- `GRAPHICS.PAS`: `src/runtime/GRAPHICS.PAS` is the single owner; `tools/prepare_build_inputs.py` stages it into `src/main` with `SDKPRIM.INC`, and the tracked `src/main` copy was removed.
+- Not carried over: the per-routine evidence notes in the templates (third tuple field) never reached the Pascal; they remain in `git show b760933b:tools/pascal_templates/routines.py`. The committed source keeps generator layout, such as 53 column-0 `{$IFDEF ENGLISH}` call-owner guards in MONITOR.PAS and 2 in OPTIONEN.PAS.
+- Tests: template lookups in `test_native_recovery`, `test_g10`, `test_recovered_forms` and seven smaller files now read the committed units. Tests of generator functions only (`annotate_addresses`, `fold_nested_edition_guards`, `class_block` on a fake class, `unit_source`) were deleted; one template-versus-file comparison in `test_g10` became a tautology and was removed.
+- Verified: after the change both editions rebuild identical to the originals (`cmp`); `make check` 516 passed, 6 skipped; `make docs-check` passes; `make status-measure` changed the source fingerprint and the tracked file count (47 to 46, since `GRAPHICS.PAS` is no longer listed under `src/main`); `make status-graphics` updated the graph labels to rebrew 6.122.0.

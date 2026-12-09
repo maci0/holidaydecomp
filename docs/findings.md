@@ -36,7 +36,7 @@ The original reference sites and Action contract do not prove an original array 
 
 ## Comment syntax control
 
-**Reproduced:** the pinned Delphi 1 compiler rejects `//` and accepts brace comments. The [receipt](evidence/comment-syntax.json) records both control programs. [The generator](../tools/gen_tree.py) uses brace address comments; [the test](../tools/test_form_sources.py) prevents a return to incompatible syntax or invented helper addresses.
+**Reproduced:** the pinned Delphi 1 compiler rejects `//` and accepts brace comments. The [receipt](evidence/comment-syntax.json) records both control programs. The generator (`tools/gen_tree.py`, removed 2026-12-09) uses brace address comments; [the test](../tools/test_form_sources.py) prevents a return to incompatible syntax or invented helper addresses.
 
 ## Thinterg grid readers G5510 and G5514
 

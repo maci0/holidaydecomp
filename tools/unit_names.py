@@ -38,3 +38,63 @@ JOBS: dict[int, tuple[str, str]] = {
     23: ("UEMAP2.PAS", "the overview map"),
     24: ("UIBASE.PAS", "shared bitmap controls and their input dispatch; reconstruction name"),
 }
+
+
+#: (segment, unit, form classes, evidence) for every form-bearing source unit, in native
+#: segment order. STATEIO also sits in segment 0 but declares no form.
+SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
+    (0, 'BACKGROU', ('THintergrund',), 'form THintergrund'),
+    (0, 'DUMMY', ('TDummyForm',), 'form TDummyForm'),
+    (1, 'ABRECHNE', (), 'abrechne.dat'),
+    (2, 'DATEN', (), 'MoDatyp/Namen/ereignis/holiday.mid, font tables'),
+    (3, 'BAUMENU', ('TBaumenue',), 'build menu form, Baumenu.dat/.txt, bauwin*.BMP'),
+    (4, 'SCHIRM', ('THauptschirm',), 'native Schirm form unit'),
+    (4, 'ENDE', ('TEndeform',), 'native Ende form unit'),
+    (5, 'AUKTION', ('TAuktionsform',), 'native Auktion form unit'),
+    (5, 'SABOTAGE', ('TSabowin',), 'native Sabotage form unit'),
+    (6, 'GFX', (), 'calendar, graphics and game resource helpers'),
+    (6, 'CREDIT', ('TCreditform',), 'native Credit form unit'),
+    (7, 'INFOBOXU', ('TInfobox2',), 'native Infoboxu form unit'),
+    (7, 'KOMPASS', ('TKompassform',), 'native Kompass form unit'),
+    (7, 'LADEN', ('TLadenForm',), 'native Laden form unit'),
+    (8, 'DATMENU', ('TDateimenue',), 'native Datmenu form unit'),
+    (8, 'HIGHSCOR', ('Thighscoreform',), 'native highscor form unit'),
+    (8, 'WASNUN', ('TWasNunForm',), 'native Wasnun form unit'),
+    (8, 'PAUSE', ('TPauseform',), 'native Pause form unit'),
+    (8, 'HELP', ('THelpform',), 'native Help form unit'),
+    (9, 'MONITOR', ('TFernseher',), 'TV form, Haus*.dat, Auswahl.txt'),
+    (10, 'DARSTELL', (), 'darstell.dat, links TPrinter (Printers unit)'),
+    (11, 'START', ('TStartform',), 'start screen, start*.bmp, scr*.bmp'),
+    (12, 'OPTIONEN', ('TOptionenform',), 'options form, optionen.bmp, opt*.bmp'),
+    (13, 'SCHLUSS', ('TSchlussform',), 'closing form, AB*.avi endings'),
+    (14, 'GELDMENU', ('TGeldmenuform',), 'money menu form, Geldmenu.dat, GELDMENU*.BMP'),
+    (15, 'WORLDOBJ', (), 'world-object placement, actor balances and region membership'),
+    (16, 'UBERMENU', ('Tumenuform',), 'upper menu form, menu*.bmp'),
+    (17, 'ANIM', (), 'animdat1-4.dat, neintrag.dat: animation tables'),
+    (18, 'EREIGN', (), 'event actors and construction previews'),
+    (19, 'OBJEKT', (), 'object motion, dispatch and event callbacks'),
+    (20, 'SOUND', (), 'wav bank (butt*.wav, brandung.wav and more)'),
+    (21, 'BAUEN', (), 'WLB*/WLT* road- and building-placement logic, Compbau.dat'),
+    (22, 'MAP', (), 'Maperste.dat: map data'),
+    (23, 'UEMAP2', ('TUebersichtsmap2',), 'overview map form, UEMAP2.dat, ue*.BMP'),
+    (24, 'UIBASE', (), 'shared bitmap controls and input dispatch'),
+)
+
+#: The original's resource name table order (`docs/segment-map.md`): the form
+#: classes as the linker recorded them, i.e. the order their units were linked.
+FORM_ORDER = (
+    "THintergrund", "TBaumenue", "THauptschirm", "TAuktionsform", "TSabowin", "TInfobox2",
+    "TDateimenue", "TEndeform", "TKompassform", "TDummyForm", "TFernseher", "TStartform",
+    "TLadenForm", "TOptionenform", "Thighscoreform", "TSchlussform", "TGeldmenuform",
+    "Tumenuform", "TWasNunForm", "TCreditform", "TPauseform", "TUebersichtsmap2", "THelpform",
+)
+
+
+def form_unit(cls: str) -> tuple[int, str]:
+    """(segment, unit) of the source unit declaring form class *cls*."""
+    return next((segment, unit) for segment, unit, classes, _ in SOURCE_UNITS if cls in classes)
+
+
+def segment_unit(segment: int) -> str:
+    """The first source unit in a native code segment, or `?`."""
+    return next((unit for index, unit, _, _ in SOURCE_UNITS if index == segment), "?")

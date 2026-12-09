@@ -35,8 +35,8 @@ measurements and hashes are recorded in [status.json](../status.json).
 
 English source partitions preserve the native code order through type-only
 `DATVIEWS` and the `SESSION`, `TIMEEVNT`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD`,
-and `WAVEFX` units. These are reconstruction names. Bodies originate in the
-same generator definitions as the German units and are selected conditionally.
+and `WAVEFX` units. These are reconstruction names. Bodies share source with
+the German units and are selected conditionally.
 
 The English ending routine retains 81 bytes of unreachable constant-pool data.
 A compiler-eliminated Pascal branch interns six filename strings and an opaque
@@ -330,7 +330,7 @@ The [return compiler test](../tools/test_english_return_menu.py) checks the full
 450-byte body, 148-byte local prefix, canonical globals, constructor class
 operand and all 27 far calls. The German branch retains its original sequence.
 
-The generator selects [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS) for the English
+The English edition uses [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS) for the
 MIDI playback family, with the original BAUMENU definitions retained for German.
 This is a reconstruction unit name, not a recovered historical filename.
 Qualified callers and OPTIONEN's unqualified music calls select the actual

@@ -107,20 +107,6 @@ def _english_datmenu_fixture():
     return image, symbols, scopes
 
 
-class AddressAnnotationTest(unittest.TestCase):
-    def test_shared_namespaces_are_idempotent_and_stale_addresses_still_fail(self):
-        import gen_tree
-        source = "unit Shared;\ninterface\nimplementation\nprocedure Draw;\nbegin\nend;\nend.\n"
-        rows = {("MAIN", 1): {"file": "shared.pas", "symbol": "Draw"},
-                ("ENGLISH", 2): {"file": "shared.pas", "symbol": "Draw"}}
-        annotated = gen_tree.annotate_addresses(source, "shared.pas", rows)
-        self.assertIn("{ ADDRESS: ENGLISH 0x00000002 }\n{ ADDRESS: MAIN 0x00000001 }\nprocedure Draw;", annotated)
-        self.assertEqual(gen_tree.annotate_addresses(annotated, "shared.pas", rows), annotated)
-        rows[("MAIN", 3)] = rows.pop(("MAIN", 1))
-        with self.assertRaisesRegex(ValueError, "Conflicting ADDRESS binding"):
-            gen_tree.annotate_addresses(annotated, "shared.pas", rows)
-
-
 @unittest.skipUnless(all(path.is_file() for path in REFERENCES), "local references required")
 class EnglishBindingTest(unittest.TestCase):
     def test_file_menu_cache_bindings_keep_complete_native_bodies(self):

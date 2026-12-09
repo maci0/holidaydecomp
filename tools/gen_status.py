@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import gen_tree
+import unit_names
 from rebrew.metadata.functions import load_metadata
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,8 +17,8 @@ DOC = ROOT / "STATUS.md"
 
 
 def source_paths() -> list[Path]:
-    names = {f"{unit}.PAS" for _, unit, _, _ in gen_tree.generated_units()}
-    names.update(("STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS", "GRAPHICS.PAS",
+    names = {f"{unit}.PAS" for _, unit, _, _ in unit_names.SOURCE_UNITS}
+    names.update(("STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS",
                   "MIDIPLAY.PAS", "SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS",
                   "DATVIEWS.PAS", "GAMELOAD.PAS", "MAPTOOLS.PAS", "WAVEFX.PAS"))
     return [ROOT / "src/main" / name for name in sorted(names)]
@@ -27,16 +27,15 @@ def source_paths() -> list[Path]:
 def source_hash() -> str:
     digest = hashlib.sha256()
     paths = source_paths() + [ROOT / p for p in (
-        "tools/gen_tree.py", "tools/gen_data.py", "tools/gen_pools.py",
+        "tools/gen_data.py", "tools/gen_pools.py",
         "tools/gen_tables.py", "tools/dfm_extract.py",
         "tools/gen_forms.py", "src/forms/layouts.json",
-        "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
+        "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
         "tools/optimize_executable.py",
         "tools/prepare_build_inputs.py",
         "src/runtime/GRAPHICS.PAS", "src/runtime/SDKPRIM.INC",
     )]
-    paths += sorted((ROOT / "tools/pascal_templates").glob("*.py"))
     paths += sorted((ROOT / "src/data").glob("*.INC"))
     paths.append(ROOT / "src/data/icon.json")
     for path in sorted(paths):
@@ -46,7 +45,7 @@ def source_hash() -> str:
 
 def report(measure: bool = False) -> dict:
     fingerprint = source_hash()
-    units = {f"src/main/{name}.PAS": Counter() for _, name, _, _ in gen_tree.generated_units()}
+    units = {f"src/main/{name}.PAS": Counter() for _, name, _, _ in unit_names.SOURCE_UNITS}
     totals = Counter()
     for (module, _), entry in load_metadata(ROOT).items():
         if module != "MAIN":

@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decompile  # noqa: E402
-import gen_tree  # noqa: E402
+import unit_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "original" / "holiday.exe"
@@ -189,7 +189,7 @@ def main() -> int:
           f"{result['agree'] + result['disagree']}, agree {result['agree']} "
           f"({share:.1f} %), disagree {result['disagree']}, no unique candidate "
           f"{result['uncovered']}")
-    unit = {i: gen_tree.UNITS.get(i, ("?", [], ""))[0] for i in range(35)}
+    unit = {i: unit_names.segment_unit(i) for i in range(35)}
     for row in result["disagreements"]:
         print(f"    {row['site']} -> offset {row['offset']:#06x}: resolver says "
               f"{unit.get(row['resolved'], row['resolved'])} ({row['resolved']}), "

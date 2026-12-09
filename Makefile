@@ -19,8 +19,6 @@ generate:
 	$(UV) run --frozen python tools/gen_pools.py
 	$(UV) run --frozen python tools/gen_tables.py
 	$(UV) run --frozen python tools/gen_data.py
-	$(UV) run --frozen python tools/gen_tree.py
-	cp templates/REACH.PAS src/main/REACH.PAS
 
 forms:
 	$(UV) run --frozen python tools/gen_forms.py
@@ -59,5 +57,5 @@ coverage:
 clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache
 	find tools -type d -name __pycache__ -prune -exec rm -rf {} +
-	rm -rf src/main/HOLIDAY.RES src/main/HOLIDAYE.RES src/main/.gen_tree_files
-	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS
+	rm -rf src/main/HOLIDAY.RES src/main/HOLIDAYE.RES
+	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS src/main/GRAPHICS.PAS

@@ -9,8 +9,8 @@ import unittest
 from unittest import mock
 
 import gen_rebrew_functions
+import pascal_source
 import gen_status
-from gen_tree import fold_nested_edition_guards
 from rebrew.config import load_config
 from rebrew.metadata.data import load_data_metadata
 from rebrew.metadata.functions import load_metadata
@@ -19,70 +19,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestProject(unittest.TestCase):
-    def test_nested_edition_guards_keep_both_outer_branches(self):
-        source = """{$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
-English;
-{$ELSE}
-{$IFDEF DEBUG}
-UnreachableDebug;
-{$ELSE}
-UnreachableRelease;
-{$ENDIF}
-{$ENDIF}
-{$ELSE}
-{$IFNDEF ENGLISH}
-German;
-{$ELSE}
-UnreachableEnglish;
-{$ENDIF}
-{$ENDIF}
-"""
-        self.assertEqual(fold_nested_edition_guards(source), """{$IFDEF ENGLISH}
-English;
-{$ELSE}
-German;
-{$ENDIF}
-""")
-
-    def test_nested_edition_guards_preserve_other_symbols_and_inline_directives(self):
-        source = """{$IFNDEF ENGLISH}
-{$IFDEF DEBUG}
-{$IFDEF ENGLISH}
-UnreachableEnglish;
-{$ELSE}
-TraceGerman;
-{$ENDIF}
-{$ELSE}
-QuietGerman;
-{$ENDIF}
-{$ELSE}
-{$IFNDEF ENGLISH}
-UnreachableGerman;
-{$ELSE}
-Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
-{$ENDIF}
-{$ENDIF}
-"""
-        self.assertEqual(fold_nested_edition_guards(source), """{$IFNDEF ENGLISH}
-{$IFDEF DEBUG}
-TraceGerman;
-{$ELSE}
-QuietGerman;
-{$ENDIF}
-{$ELSE}
-Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
-{$ENDIF}
-""")
-
     def test_metadata_refresh_preserves_library_origin(self):
-        original = mock.Mock()
-        original.is_file.return_value = False
         inventory = [{"va": va, "size": 5, "name": f"func_{va}"} for va in (1, 2)]
         with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
             ("MAIN", 1): {"kind": "LIBRARY", "name": "StockHelper"}
-        }), mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units", return_value=[]), \
-                mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
+        }), mock.patch.object(gen_rebrew_functions.pascal_source, "bindings", return_value={}), \
                 mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
             rows = gen_rebrew_functions.rows()
         self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
@@ -90,20 +31,11 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
 
     def test_metadata_refresh_preserves_a_named_nonpublished_method(self):
         symbol = "TBaumenue.CollapseBuildMenu"
-        original = mock.Mock()
-        original.is_file.return_value = True
-        image = mock.Mock(segments=[None] * 4)
         inventory = [{"va": 0x32C71, "size": 46, "name": "func_32c71"}]
         with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
                 ("MAIN", 0x32C71): {"file": "src/main/BAUMENU.PAS", "symbol": symbol, "name": symbol}}), \
-                mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units",
-                                  return_value=[(3, "BAUMENU", ("TBaumenue",), None)]), \
-                mock.patch.object(gen_rebrew_functions.gen_tree, "_RECOVERED_FREE_BODIES", {}), \
-                mock.patch.object(gen_rebrew_functions.gen_tree, "_RECOVERED_METHOD_BODIES",
-                                  {("TBaumenue", "CollapseBuildMenu"): "Height := 0;"}), \
-                mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
-                mock.patch("decompile.Image", return_value=image), \
-                mock.patch("decompile.published_methods", return_value=[]), \
+                mock.patch.object(gen_rebrew_functions.pascal_source, "bindings",
+                                  return_value={0x32C71: ("src/main/BAUMENU.PAS", symbol, False)}), \
                 mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
             row, = gen_rebrew_functions.rows()
         self.assertEqual(row["identity"]["symbol"], symbol)
@@ -112,7 +44,7 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
 
     def test_status_accounts_library_rows_separately(self):
         with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
-                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[(0, "UNIT", None, None)]), \
+                mock.patch.object(gen_status.unit_names, "SOURCE_UNITS", [(0, "UNIT", (), "")]), \
                 mock.patch.object(gen_status, "JSON_PATH") as status_path, \
                 mock.patch.object(gen_status, "load_metadata", return_value={
                     ("MAIN", 1): {"kind": "FUNCTION", "file": "src/main/UNIT.PAS"},
@@ -130,7 +62,7 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
 
     def test_status_accepts_the_program_block_owner(self):
         with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
-                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[]), \
+                mock.patch.object(gen_status.unit_names, "SOURCE_UNITS", []), \
                 mock.patch.object(gen_status, "JSON_PATH") as status_path, \
                 mock.patch.object(gen_status, "load_metadata", return_value={
                     ("MAIN", 0x43): {"kind": "FUNCTION", "file": "src/main/HOLIDAY.DPR",
@@ -155,11 +87,11 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
                         for key in ("measurement", "english_measurement"):
                             self.assertEqual(data[key] is not None, valid)
 
-    def test_status_fingerprint_covers_pascal_templates(self):
+    def test_status_fingerprint_covers_pascal_sources(self):
         baseline = gen_status.source_hash()
         read_bytes = Path.read_bytes
-        for name in ("__init__.py", "declarations.py", "routines.py"):
-            template = ROOT / "tools/pascal_templates" / name
+        for name in ("src/main/UIBASE.PAS", "src/main/HOLIDAY.DPR", "src/data/DATEN.INC"):
+            template = ROOT / name
             def modified(path):
                 content = read_bytes(path)
                 return content + b"changed" if path == template else content
@@ -248,8 +180,9 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
         self.assertIn("not a percentage decompiled", text)
         self.assertGreater(data["procedures"]["empty_stub"], 0)
         self.assertGreater(data["procedures"]["candidate"], 0)
-        self.assertEqual(gen_rebrew_functions.body_state("procedure P; begin { pending } end;"), "empty stub")
-        self.assertEqual(gen_rebrew_functions.body_state("procedure P; begin Value := 1; end;"), "candidate")
+        for body, empty in (("procedure P; begin { pending } end;", True),
+                            ("procedure P; begin Value := 1; end;", False)):
+            self.assertEqual(pascal_source.skip_routine(pascal_source.tokens(body)[0], 0)[1], empty)
 
     def test_named_finance_picker_keeps_its_native_binding(self):
         row = next(row for row in gen_rebrew_functions.rows() if row['va'] == 0xE0BE5)

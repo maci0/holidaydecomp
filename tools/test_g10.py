@@ -1,5 +1,6 @@
 """Full native-body checks; addresses and call fixups remain separate evidence."""
 from copy import copy
+from functools import cache
 from pathlib import Path
 import re
 import unittest
@@ -10,13 +11,30 @@ import gen_rebrew_functions
 
 import decompile
 import byte_match
-import gen_tree
+import pascal_source
 from native_test_data import flat_data_references, flat_data_source
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # Isolated dispatch probes need storage views without constructed menu types.
-MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + gen_tree._MEASURED_TYPES[16].split('  TMenuButtonState', 1)[1]
+MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + (ROOT / 'src/main/UBERMENU.PAS').read_text().split(
+    '  TMenuButtonState', 1)[1].split('\n\n', 1)[0] + '\n'
+
+
+@cache
+def _segment_routines(segment):
+    # Probes bind flat data globals through `DataVal.`, as flat_data_references does.
+    return {routine_name(header): (header, flat_data_references(text))
+            for header, text in pascal_source.segment_routines(segment)}
+
+
+def routine_name(header):
+    return re.match(r'(?:procedure|function|constructor|destructor)\s+([\w.]+)', header, re.I)[1]
+
+
+def routine(segment, name):
+    """(header, full text) of a committed routine, by bare name or by any declaration of it."""
+    return _segment_routines(segment)[routine_name(name) if ' ' in name else name]
 
 LIST_GLOBALS = """type TTileByteGrid=array[0..0,0..250] of Byte;PTileByteGrid=^TTileByteGrid;
 var RegionAccountingCursor:Pointer;
@@ -119,12 +137,9 @@ def add_types(source, declarations):
     source.write_text(text.replace('\nimplementation\n', '\nimplementation\n' + declarations, 1))
 
 
-RENDER_TABLE_TYPES = 'type\n' + '\n'.join(
-    line for line in gen_tree._MEASURED_TYPES[10].splitlines()
-    if line.strip().startswith(('TSlopeRotationRows =', 'PSlopeRotationRows =',
-                                'TUpperGroundRotations =', 'TLowerGroundRotations =',
-                                'TDamageRectangleTableWords =', 'TOwnerMarkRectangleTableWords ='))
-) + '\n' + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
+RENDER_TABLE_TYPES = 'type\n' + source_types('DARSTELL', 'TSlopeRotationRows', 'TUpperGroundRotations',
+                                              'TLowerGroundRotations', 'TDamageRectangleTableWords',
+                                              'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows') + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
 # Unit-level ABRECHNE, SCHLUSS and UBERMENU types that recovered bodies name.
 ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlacementTileRuleView',
                                             'TPlacementTileRuleTable', 'TAllocatedPlacementRuleTable',
@@ -220,7 +235,7 @@ class LaneBodiesTest(unittest.TestCase):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
 
     def compile_widget_probe(self, source, tag, call, dcc_args):
-        implementations = [body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16]
+        implementations = [body for decl,body in pascal_source.segment_routines(16)
                            if 'TMenuControlCalls.' in decl]
         self.assertEqual(len(implementations),7)
         text = source.read_text()
@@ -278,8 +293,8 @@ class LaneBodiesTest(unittest.TestCase):
 
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'procedure ShowMenu(var State:TMenuWindowState);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
-        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6] if decl.startswith('procedure DrawBitmapText('))
+        body = routine(16, declaration)[1]
+        painter = routine(6, 'DrawBitmapText')[0]
         source = ROOT/'.scratch/g10-menu-presentation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
                           MENU_STATE_VIEWS+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
@@ -358,7 +373,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT/'original/holiday.exe')
         name = load_metadata(ROOT)['MAIN', 0xA0000 + offset]['symbol']
         declaration = f'procedure {name}(var StateFile:File);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
+        body = routine(10, declaration)[1]
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n' + RENDER_TABLE_TYPES +
                           'var SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
@@ -399,7 +414,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_menu_text_loader_preserves_lines_filename_slots_and_addresses(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'procedure LoadMenuText(UnusedReceiver:Pointer);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        body = routine(16, declaration)[1]
         source = ROOT/'.scratch/g10-menu-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
                           'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
@@ -435,8 +450,8 @@ class LaneBodiesTest(unittest.TestCase):
     def test_calendar_dispatch_preserves_tick_gates_and_actual_near_providers(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'procedure DispatchAccountingTick;'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if decl==declaration)
-        getters = [row for row in gen_tree._RECOVERED_FREE_BODIES[6] if row[0].startswith(('function GetCalendarDay(', 'function GetCalendarMonth('))]
+        body = routine(1, declaration)[1]
+        getters = [routine(6, name) for name in ('GetCalendarDay', 'GetCalendarMonth')]
         self.assertEqual(len(getters),2)
         source = ROOT/'.scratch/g10-calendar-dispatch-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'
@@ -531,7 +546,7 @@ class LaneBodiesTest(unittest.TestCase):
             return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))
         self.assertEqual(initialized('Data0A00')[2:10],b'\x07Holiday')
         self.assertEqual(initialized('EndingAndBalanceFlagBytes')[1],0)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure CheckScenarioOutcome;')
+        body = routine(1, 'procedure CheckScenarioOutcome;')[1]
         fixture = body
         for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
             fixture = fixture.replace(prefix,'')
@@ -615,7 +630,6 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(bridges,0)
             self.assertEqual(providers,{(2,0xFAA):1,(32,0x1142):1,(32,0x1808):1,(1,0xC6E):1,
                                         (6,0x11A0):1,(8,0x1BDF):1,(13,0x1016):2})
-        self.assertIn(body,flat_data_references((ROOT/'src/main/ABRECHNE.PAS').read_text()))
 
     def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
         self.assert_logical_button_blit('DrawActiveModeButton',0x2,114,0x6006,1)
@@ -641,7 +655,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((data_bytes('SlopeCornerDeltaTailBytes') + data_bytes('MapImageWidthBytes') +
                           data_bytes('MapImageHeightAndMenuBytes') + data_bytes('PadData1200_00CA'))[22:114],logical[0x12C0:0x131C])
         declaration = f'procedure {name}(Index: ShortInt);'
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d==declaration)
+        body = routine(10, declaration)[1]
         source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
         slots = re.search(r'TSharedBitmapSlots = packed record.*?end;',
                           (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group(0)
@@ -725,7 +739,7 @@ class LaneBodiesTest(unittest.TestCase):
         original = list(decompile.engine().disasm(native.segments[1].data[0x1BF7:0x4F64],0x1BF7))
         self.assertEqual((len(original),sum(i.size for i in original)),(4368,13165))
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure RunAccountingPhase(Phase: Word);')
+        body = routine(1, 'procedure RunAccountingPhase(Phase: Word);')[1]
         fixture = body.replace('ClassCategories[', 'ClassCategoryView.Categories[\n')
         for prefix in ('DataVal.','DATEN.','WORLDOBJ.','GELDMENU.','UEMAP2.','DARSTELL.','UBERMENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
@@ -877,7 +891,7 @@ class LaneBodiesTest(unittest.TestCase):
         native_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
         split = native_records[0x1E9E]
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure RenderMapColumns(First,Last,Shift:Integer);')
+        body = routine(10, 'procedure RenderMapColumns(First,Last,Shift:Integer);')[1]
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
         source.write_text(r"""unit BMATCHU;
 {$F+}
@@ -1024,7 +1038,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         raw = native.segments[16].data[0x3216:0x3C3C]
         instructions = list(decompile.engine().disasm(raw,0))
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d.startswith('function TryPlaceOwnedTileLine('))
+        body = routine(16, 'TryPlaceOwnedTileLine')[1]
         source = ROOT/'.scratch/g10-owner-line-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ActorUpdateFlags:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\n Anchor,Marker:Word;ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\nfunction CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\nprocedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\nfunction ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\nfunction ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure RefreshConstructionTileAndNeighbors(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
                           '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=TryPlaceOwnedTileLine(1,2,3,4,5,X,Y,N);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
@@ -1084,7 +1098,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         raw = native.segments[16].data[0x2D9:0xBE9]
         instructions = list(decompile.engine().disasm(raw,0))
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d=='procedure DrawMenuRows(SelectedMode:Word);')
+        body = routine(16, 'procedure DrawMenuRows(SelectedMode:Word);')[1]
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
@@ -1210,7 +1224,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         instructions = list(decompile.engine().disasm(raw,0))
         native_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
         native_imports = parse_imports(native.native.path)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure ScrollMapView(X,Y:Integer);')
+        body = routine(10, 'procedure ScrollMapView(X,Y:Integer);')[1]
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
@@ -1269,7 +1283,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         from rebrew.metadata.functions import load_metadata
         native = decompile.Image(ROOT/'original/holiday.exe')
         name = load_metadata(ROOT)['MAIN', 0xA0000 + offset]['symbol']
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d.startswith('procedure ' + name))
+        body = routine(10, name)[1]
         source = ROOT/f'.scratch/g10-redraw-helper-{offset:04x}.pas'
         argument = '' if offset==0x2700 else '(1)'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\nvar Marker:Word;\n'
@@ -1337,7 +1351,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native = decompile.Image(ROOT/'original/holiday.exe')
         raw = native.segments[1].data[0xF37:0x15DD]
         instructions = list(decompile.engine().disasm(raw,0))
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure UpdateRegionCompositeScores(RegionState:Pointer);')
+        body = routine(1, 'procedure UpdateRegionCompositeScores(RegionState:Pointer);')[1]
         source = ROOT/'.scratch/g10-weighted-state-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype\n' +
                           source_types('ABRECHNE', 'TAccountingBandRow', 'TAccountingBoard', 'PAccountingBoard').replace('DATEN.', '') +
@@ -1416,7 +1430,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
             record = native_records[0x4F64+ins.address+3]
             self.assertEqual((record.source,record.flags&3,record.target1),(2,0,segment+1))
             self.assertEqual(native.segments[segment].data[callee+size-3:callee+size],b'\xca'+pop.to_bytes(2,'little'))
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure RunAnnualAccountingRollover;')
+        body = routine(1, 'procedure RunAnnualAccountingRollover;')[1]
         source = ROOT/'.scratch/g10-accounting-expiry-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TFinanceInteractionView=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar GameFeatureFlags:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure OpenFinanceView(A:Byte;var P:TFinanceInteractionView);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RunAnnualAccountingRollover;Anchor:=Ofs(GameFeatureFlags);end;\nend.\n')
@@ -1485,8 +1499,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
             self.assertEqual((records[site].source,records[site].flags&3,records[site].target1),(2,0,segment))
         self.assertEqual(native.segments[7].data[0x1EE0+48:0x1EE0+51],bytes.fromhex('ca0400'))
         self.assertEqual(native.segments[15].data[0x203D+312:0x203D+315],bytes.fromhex('ca0400'))
-        parent = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1]
-                      if decl == 'procedure DispatchAccountingTick;')
+        parent = routine(1, 'procedure DispatchAccountingTick;')[1]
         declaration = 'procedure AdvancePlacementCountdowns;'
         body = declaration + parent.split(declaration, 1)[1].split('\n{$F+}\nbegin', 1)[0]
         source = ROOT/'.scratch/g10-expiry-loop-test.pas'
@@ -1511,7 +1524,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_axis_gate_preserves_boolean_cases_and_all_global_operands(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'function CanExtendConstructionDragLine(TileX,TileY:Word):Boolean;'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        body = routine(16, declaration)[1]
         source = ROOT/'.scratch/g10-menu-axis-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'+'function ReadBoundedStructureTileKind(TileX,TileY:Integer):Integer;\nfunction ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;\nfunction ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;\nimplementation\nvar DragPreviewStartX,DragPreviewStartY:Word;Gap6348:array[0..$CFB]of Byte;PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\nAnchor:Word;\nfunction ReadBoundedStructureTileKind(TileX,TileY:Integer):Integer;begin ReadBoundedStructureTileKind:=0;end;\nfunction ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;begin ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;begin ReadBoundedTerrainSlopeKind:=0;end;\n'+body+'\n'+'procedure Run;var B:Boolean;begin B:=CanExtendConstructionDragLine(1,2);Anchor:=Ofs(DragPreviewStartX);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-axis-test','Run;','-$S-')
@@ -1553,7 +1566,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'procedure HideMenu(Window: Pointer);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        body = routine(16, declaration)[1]
         source = ROOT/'.scratch/g10-menu-hide-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nprocedure Run;\n'+declaration+
                           '\nimplementation\n'+body+'\nprocedure Run;begin HideMenu(nil);end;\nend.\n')
@@ -1606,9 +1619,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
         native = decompile.Image(ROOT/'original/holiday.exe')
         declaration = 'procedure DrawMenuModeHeader(SelectedMode: Integer);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
-        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6]
-                       if decl.startswith('procedure DrawBitmapText('))
+        body = routine(16, declaration)[1]
+        painter = routine(6, 'DrawBitmapText')[0]
         bitmap_type = re.search(r"(?ms)^  TSharedBitmapSlots = packed record\n.*?^  end;",
                                 (ROOT / "src/main/MAP.PAS").read_text())
         self.assertIsNotNone(bitmap_type)
@@ -1674,12 +1686,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_tile_visibility_preserves_orientations_result_and_actual_providers(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function IsMapTileVisible(TileX,TileY:Integer):Boolean;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
-        math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
-        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'GetMaxCellHeight' in row[0])
-        gate = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'IsProjectedMapRangeVisible' in row[0])
+        body = routine(10, declaration)[1]
+        math = [routine(6, name) for name in ('MaxInt32', 'MinInt32')]
+        height = routine(6, 'GetMaxCellHeight')
+        gate = routine(10, 'IsProjectedMapRangeVisible')
         source = ROOT / '.scratch/g10-tile-visibility-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
                           height[0] + '\n' + '\n'.join(row[0] for row in math) +
@@ -1745,13 +1755,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_rectangle_redraw_preserves_orientations_slots_and_provider_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
-        math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
-        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'GetMaxCellHeight' in row[0])
-        gate = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'IsProjectedMapRangeVisible' in row[0])
-        span = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'RedrawMapColumnRange' in row[0])
+        body = routine(10, declaration)[1]
+        math = [routine(6, name) for name in ('MaxInt32', 'MinInt32')]
+        height = routine(6, 'GetMaxCellHeight')
+        gate = routine(10, 'IsProjectedMapRangeVisible')
+        span = routine(10, 'RedrawMapColumnRange')
         source = ROOT / '.scratch/g10-rectangle-redraw-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
                           height[0] + '\n' + span[0] + '\n' + '\n'.join(row[0] for row in math) +
@@ -1822,10 +1830,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_redraw_span_preserves_clamps_and_native_near_contract(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
-        helpers = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
+        body = routine(10, declaration)[1]
+        helpers = [routine(6, name) for name in ('MaxInt32', 'MinInt32')]
         self.assertEqual(len(helpers),2)
         source = ROOT / '.scratch/g10-redraw-span-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
@@ -1872,12 +1878,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_completion_predicate_preserves_tables_thresholds_and_near_providers(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function HasPlayerWonScenario: Boolean;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         offsets = {0xA2:146,0x134:158,0x1D2:181}
         helper_names = {load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol'] for offset in offsets}
-        helpers = [body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                   if re.match(r'(?:function|procedure)\s+(\w+)', decl)[1] in helper_names]
+        helpers = [body for decl, body in pascal_source.segment_routines(1)
+                   if routine_name(decl) in helper_names]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TFinanceWindowStateView=packed record Opaque:array[0..$7AE]of Byte;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursor:Pointer;\n FirstChildReferenceCursor:Pointer;\n RegionScoreLinkCursor:Pointer;\n FirstChildAccountingCursor:Pointer;\n SecondChildAccountingCursor:Pointer;\n PlacementValueCursor:Pointer;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PAny1;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction SumRecentFinanceHistory(A0:Byte;var A1:TFinanceWindowStateView):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
@@ -1973,12 +1978,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_cancellation_predicate_preserves_dispatch_table_and_callees(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function HasPlayerLostScenario: Boolean;')
-        helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                      if decl == 'function IsActorBankrupt(ActorIndex: Byte): Boolean;')
-        getter = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[14]
-                      if decl.startswith('function GetFinanceAccountValue('))
+        body = routine(1, 'function HasPlayerLostScenario: Boolean;')[1]
+        helper = routine(1, 'function IsActorBankrupt(ActorIndex: Byte): Boolean;')[1]
+        getter = routine(14, 'GetFinanceAccountValue')[1]
         source = ROOT / '.scratch/g10-cancellation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFinanceWindowStateView=packed record Prefix:array[0..$190]of Byte;AccountValues:array[$52..$6E]of LongInt;\n  Tail:array[0..$5A9]of Byte;end;\n PFinanceWindowStateView=^TFinanceWindowStateView;\n TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nfunction GetFinanceAccountValue(AccountIndex:ShortInt;Window:PFinanceWindowStateView):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nimplementation\nvar ScenarioStateFlags:array[0..1]of Byte;Gap0070:array[0..$6451]of Byte;\n FinanceParametersStorage:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:PFinanceWindowStateView;\n Gap6F08:array[0..$1B]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\n' + getter + '\n{$F-}\n' + helper + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
@@ -2042,8 +2044,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native = decompile.Image(ROOT / 'original/holiday.exe')
         symbol = load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol']
         declaration = f'procedure {symbol}(var StateFile: File);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / f'.scratch/g10-stream-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar AccountingScoreBytes:array[0..1]of Byte;\n'
@@ -2061,8 +2062,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_render_text_loader_preserves_full_body_literals_and_table_extents(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == 'procedure LoadRenderTablesFromFile;')
+        body = routine(10, 'procedure LoadRenderTablesFromFile;')[1]
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
                           'implementation\n' + RENDER_TABLE_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
@@ -2105,8 +2105,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_terrain_reader_preserves_signed_bounds_and_byte_return(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function GetViewCornerHeight(X, Y: Integer): Byte;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
+        body = routine(10, declaration)[1]
         source = ROOT / '.scratch/g10-terrain-reader-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
@@ -2127,8 +2126,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native = decompile.Image(ROOT / 'original/holiday.exe')
         name = load_metadata(ROOT)['MAIN', 0xA0000 + offset]['symbol']
         declaration = f'procedure {name};'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
+        body = routine(10, declaration)[1]
         source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadRenderTablesFromFile;\nimplementation\n' + RENDER_TABLE_TYPES + 'var '
@@ -2147,8 +2145,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_adjustment_preserves_native_slots_and_return_contract(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure TMenuIncreaseButton.Activate;')
+        body = routine(16, 'procedure TMenuIncreaseButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-adjustment-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2168,8 +2165,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure RefreshMenu;')
+        body = routine(16, 'procedure RefreshMenu;')[1]
         source = ROOT / '.scratch/g10-menu-gate-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n'
@@ -2185,8 +2181,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_accounting_calculation_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function InterpolateBaseTargetValue(Percent: Byte): LongInt;')
+        body = routine(1, 'function InterpolateBaseTargetValue(Percent: Byte): LongInt;')[1]
         source = ROOT / '.scratch/g10-accounting-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
@@ -2201,8 +2196,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_interpolation_preserves_signed_index_and_table_offsets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;')
+        body = routine(1, 'function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;')[1]
         source = ROOT / '.scratch/g10-interpolation-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
@@ -2231,8 +2225,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_record_accounting_preserves_signed_divisor_branch(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;')
+        body = routine(1, 'function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;')[1]
         source = ROOT / '.scratch/g10-record-accounting-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
@@ -2248,8 +2241,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_indexed_long_product_preserves_fields_and_global_offsets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
                                  (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
         body = body.replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
@@ -2271,10 +2263,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_accounting_list_total_preserves_traversal_and_globals(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;')
-        helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                      if decl == 'function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;')
+        body = routine(1, 'function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;')[1]
+        helper = routine(1, 'function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;')[1]
         source = ROOT / '.scratch/g10-list-total-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
@@ -2294,8 +2284,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_signed_byte_difference_product_preserves_operands(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-byte-difference-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2345,8 +2334,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assertTrue(set(targets) <= {i.address for i in following})
 
     def near_list_probes(self, declaration, call, tag):
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / f'.scratch/{tag}.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n' +
@@ -2362,13 +2350,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_entry_adjustment_preserves_modes_and_fields(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure DecreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure TMenuDecreaseButton.Activate;')
+        body = routine(16, 'procedure TMenuDecreaseButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
-        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[2]
-                   if r[0].startswith(('function StepFeeDown(', 'function StepPriceDown('))]
-        helpers += [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                    if r[0].startswith('function MaxInt32(')]
+        helpers = [routine(2, name) for name in ('StepFeeDown', 'StepPriceDown')]
+        helpers += [routine(6, 'MaxInt32')]
         source = ROOT / '.scratch/g10-menu-entry-adjustment-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2387,8 +2372,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_accounting_text_loader_preserves_full_body_literals_and_storage_views(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure LoadAccountingTablesFromFile;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-accounting-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar ProgramAndAccountingStorage:array[0..107]of Byte;\n'
@@ -2437,8 +2421,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def copy_handler_probes(self, offset, search, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         symbol = load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol']
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl.startswith(f'procedure {symbol}('))
+        body = routine(1, symbol)[1]
         sentinel = next(line for line in (ROOT / 'src/main/DATEN.PAS').read_text().splitlines()
                         if line.strip().startswith('TileDistanceNotFound ='))
         source = ROOT / f'.scratch/g10-copy-{tag}-test.pas'
@@ -2472,10 +2455,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_balance_predicate_preserves_signed_comparisons_and_field_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function IsActorBankrupt(ActorIndex: Byte): Boolean;')
-        getter = next(r for r in gen_tree._RECOVERED_FREE_BODIES[14]
-                      if r[0].startswith('function GetFinanceAccountValue('))
+        body = routine(1, 'function IsActorBankrupt(ActorIndex: Byte): Boolean;')[1]
+        getter = routine(14, 'GetFinanceAccountValue')
         source = ROOT / '.scratch/g10-balance-predicate-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFinanceWindowStateView=packed record Prefix:array[0..$190]of Byte;AccountValues:array[$52..$6E]of LongInt;\n  Tail:array[0..$5A9]of Byte;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\n' + getter[0] +
                           '\nimplementation\nvar FinanceParametersStorage:array[0..23]of Byte;\nGap64DA:array[0..$A29]of Byte;FinanceMenuFormPtr:PFinanceWindowStateView;\nGap6F08:array[0..$1B]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\n' +
@@ -2505,10 +2486,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_capped_total_preserves_complete_body_and_direct_balance_provider(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function ComputeActorNetWorth(ActorIndex: Byte): LongInt;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
-        helper = next(r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                      if r[0].startswith('function ClampNonNegative('))
+        body = routine(1, declaration)[1]
+        helper = routine(6, 'ClampNonNegative')
         source = ROOT / '.scratch/g10-capped-total-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nfunction GetActorLoanBalance(Actor:Byte):LongInt;\n'
@@ -2538,8 +2517,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_insertion_preserves_search_output_and_byte_argument(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure AddKind36TileNearNode;')
+        body = routine(1, 'procedure AddKind36TileNearNode;')[1]
         probes = self.pair_chain_probes(body, 'AddKind36TileNearNode', 'g10-pair-insertion-test', 0x19EA)
         raw = native.segments[1].data[0x19EA:0x1A52]
         self.assertEqual(raw[0x20:0x22], bytes.fromhex('7444'))
@@ -2548,15 +2526,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_count_reconciliation_preserves_actions_and_near_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure AdjustStoredKind36TileCount(TargetCount: Byte);')
+        body = routine(1, 'procedure AdjustStoredKind36TileCount(TargetCount: Byte);')[1]
         probes = self.pair_chain_probes(body, 'AdjustStoredKind36TileCount(1)', 'g10-pair-count-test', 0x1AEA)
         self.assert_anchor_fields(native, probes, 0x1AEA, 97, (0x4C8A,), 0x5500)
 
     def test_pair_list_maintenance_preserves_signed_ranges_and_callback_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure UpdateClassZeroNodeKind36Tiles;')
+        body = routine(1, 'procedure UpdateClassZeroNodeKind36Tiles;')[1]
         probes = self.pair_chain_probes(body, 'UpdateClassZeroNodeKind36Tiles', 'g10-pair-list-test', 0x1B4B)
         self.assert_anchor_fields(native, probes, 0x1B4B, 172,
                                   (0x4C8A,0x4C8C,0x6F10,0x6F12), 0x5500)
@@ -2566,8 +2542,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         helper_names = {metadata['MAIN', 0x10000 + address]['symbol']
                         for address in (0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA)
                         if address < offset}
-        helpers = [body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                   if gen_tree.pascal_definition_name(declaration) in helper_names]
+        helpers = [body for declaration, body in pascal_source.segment_routines(1)
+                   if routine_name(declaration) in helper_names]
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           (body.splitlines()[0] + '\n' if offset == 0x1B4B else '') +
@@ -2596,8 +2572,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_random_pair_update_preserves_selection_board_and_redraw(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure RandomizeStoredKind36TileVariant;')
+        body = routine(1, 'procedure RandomizeStoredKind36TileVariant;')[1]
         source = ROOT / '.scratch/g10-random-pair-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\nimplementation\n'
@@ -2615,8 +2590,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_bounds_allocation_preserves_sizes_pointer_stores_and_scalar_resets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure InitializeAccountingTables;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-bounds-allocation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadAccountingTablesFromFile;\nimplementation\n'
@@ -2633,8 +2607,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_bounds_release_preserves_allocation_sizes_and_root_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure FreeAccountingTables;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-bounds-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
@@ -2664,10 +2637,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assert_anchor_fields(native, probes, 0xD10, 217, (0x4C76,0x4C7A), 0x4C7E)
 
     def bounds_probes(self, declaration, call, tag):
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
-        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if r[0].startswith(('function MaxInt32(', 'function MinInt32('))]
+        body = routine(1, declaration)[1]
+        helpers = [routine(6, name) for name in ('MaxInt32', 'MinInt32')]
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
@@ -2683,10 +2654,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_rectangle_wrapper_preserves_signed_minima_and_inclusive_spans(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
-                    if decl == declaration)
-        helper = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                      if row[0].startswith('function MinInt32('))
+        body = routine(10, declaration)[1]
+        helper = routine(6, 'MinInt32')
         source = ROOT / '.scratch/g10-rectangle-wrapper-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure RedrawMapRect(A0,A1,A2,A3: Word);\n' + helper[0] +
@@ -2708,8 +2677,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native = decompile.Image(ROOT / 'original/holiday.exe')
         symbol = load_metadata(ROOT)['MAIN', 0x100000 + offset]['symbol']
         declaration = f'procedure {symbol}(var Stream: File);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+        body = routine(16, declaration)[1]
         source = ROOT / f'.scratch/g10-menu-flag-{tag}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n Anchor: Word;\n' +
@@ -2736,8 +2704,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_close_forwards_same_receiver_in_native_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure TMenuCloseButton.Activate;')
+        body = routine(16, 'procedure TMenuCloseButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-close-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2754,8 +2721,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_release_preserves_sizes_fields_and_free_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure ReleaseMenuResources(Window: Pointer);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+        body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-menu-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n' + declaration +
                           '\nimplementation\nvar MenuTextTablePointer: array[0..3]of Byte; MenuSelectedIndex: Word;\n'
@@ -2773,8 +2739,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_native_noop_keeps_literal_body_and_far_cleanup(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure MenuControlNoOp(UnusedReceiver:Pointer);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+        body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-noop-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\n' + body +
@@ -2788,8 +2753,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_gated_total_preserves_flag_and_signed_division(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function ComputeSelectedPropertyValueCharge: LongInt;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration).replace('DataVal.', '')
+        body = routine(1, declaration)[1].replace('DataVal.', '')
         source = ROOT / '.scratch/g10-gated-total-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nimplementation\n'
@@ -2804,8 +2768,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_selection_snapshot_preserves_word_order_flags_and_callees(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure BeginConstructionLineDrag;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+        body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-selection-snapshot-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure UpdateHoveredMapTile;\nfunction IsValidPackedMapPoint(Position:LongInt):Boolean;\n'
@@ -2828,8 +2791,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_active_selection_preserves_var_output_with_known_instruction_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure PlaceSelectedConstructionLine;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+        body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-active-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\ntype TConstructionPoint=packed record X,Y:SmallInt;end;\n'
@@ -2849,8 +2811,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_navigation_preserves_coordinates_and_known_receiver_reload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure TMenuLocateButton.Activate;')
+        body = routine(16, 'procedure TMenuLocateButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-navigation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2873,8 +2834,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_menu_selection_preserves_gate_and_pointer_payload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure TMenuPurchaseButton.Activate;')
+        body = routine(16, 'procedure TMenuPurchaseButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2900,8 +2860,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_forwarding_preserves_index_and_byte_decrement(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure RemoveLastStoredKind36Tile;')
+        body = routine(1, 'procedure RemoveLastStoredKind36Tile;')[1]
         source = ROOT / '.scratch/g10-pair-forward-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
@@ -2918,8 +2877,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_board_predicate_preserves_signed_gates_and_all_board_values(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;'
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
+        body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-board-predicate-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar TerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + body + '\n{$F+}\nprocedure Run;\nvar B: Boolean;\n'
@@ -2931,10 +2889,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_perimeter_search_preserves_frame_and_output_protocol(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;')
-        helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                      if decl == 'function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;')
+        body = routine(1, 'function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;')[1]
+        helper = routine(1, 'function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;')[1]
         source = ROOT / '.scratch/g10-perimeter-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar TileRenderDefinitionsPtr: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
@@ -2946,10 +2902,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assert_anchor_fields(native, probes, 0x1848, 418, (0x54F2, 0x5508), 0x5500)
 
     def clamp_probes(self, declaration, call, tag):
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == declaration)
-        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if r[0].startswith(('function MaxInt32(', 'function MinInt32('))]
+        body = routine(1, declaration)[1]
+        helpers = [routine(6, name) for name in ('MaxInt32', 'MinInt32')]
         source = ROOT / f'.scratch/{tag}.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +

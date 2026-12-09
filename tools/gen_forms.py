@@ -15,7 +15,7 @@ from rebrew.formats import dfm
 from rebrew.formats.win16_res import encode_resource
 from rebrew.metadata.functions import load_metadata
 
-import gen_tree
+import unit_names
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORY = ROOT / "src/forms"
@@ -27,7 +27,7 @@ def form_directory(target: str = "main") -> Path:
 
 
 def unit_for_form(cls: str) -> str:
-    return next(name for _, name, classes, _ in gen_tree.generated_units() if cls in classes)
+    return unit_names.form_unit(cls)[1]
 
 
 def import_node(node: dfm.Component, omitted: list[dict], form: str) -> dict:
@@ -112,7 +112,7 @@ def forms_from_model(data: dict, *, target: str = "main") -> list[dfm.Component]
         raise ValueError("Unsupported form source format")
     forms = [component(row, target=target) for row in data["forms"]]
     classes = [form.cls for form in forms]
-    if len(classes) != len(set(classes)) or set(classes) != set(gen_tree.FORM_ORDER):
+    if len(classes) != len(set(classes)) or set(classes) != set(unit_names.FORM_ORDER):
         raise ValueError("Form sources must define every known form class exactly once")
     return forms
 

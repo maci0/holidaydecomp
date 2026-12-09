@@ -50,4 +50,4 @@ Link to each topic’s sole owner for rules, measurements and findings.
 
 ## Maintenance
 
-Run `make docs` after changing the generated unit list in [gen_tree.py](../tools/gen_tree.py) or the unit roles in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/forms/README.md) remain with their owners.
+Run `make docs` after changing the unit table or roles in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/forms/README.md) remain with their owners.

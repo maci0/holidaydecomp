@@ -125,10 +125,9 @@ make docs-check
 
 Native comparison checks use optional local references and skip without them.
 
-`tools/gen_tree.py` owns Pascal code generation. Editing that generator and
-regenerating source is a research workflow that still uses the optional reference
-at `original/holiday.exe`; see [source editing](docs/source-layout.md#generator-and-snapshots).
-`make build` compiles the committed source without a reference. Keep initializer edits in `src/data`, not the ignored staging includes.
+The committed Pascal in `src/main` is the source; edit it directly and rebuild
+([source editing](docs/source-layout.md#edits-and-address-comments)).
+`make build` compiles it without a reference executable. Keep initializer edits in `src/data`, not the ignored staging includes.
 
 ## Release
 

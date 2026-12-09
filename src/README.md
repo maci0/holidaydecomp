@@ -15,7 +15,7 @@ differences inside shared units.
 | `probes/graphics/` | Standalone Pascal units compiled by the Graphics verification tests |
 | `main/library/` | Compiler compatibility declarations |
 
-Edit Pascal generation through `tools/gen_tree.py` and its anchored patch tool.
+Edit the Pascal units in `main/` directly; they are the compiler inputs.
 Edit initializers in `data/`. The build stages local includes and resources into
 `main/`. Existing unit order, include lookup and native form unit names affect
 reproduction and require complete comparisons after changes.

@@ -47,35 +47,10 @@ def blockers(op_str: str) -> str | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-bytes", type=int, default=0, help="only bodies up to this size")
-    parser.add_argument("--unwritten", action="store_true",
-                        help="list the units that carry no written body, with their totals")
     parser.add_argument("--segments", default="0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,"
                                              "18,19,20,21,22,23,24")
     args = parser.parse_args()
     wanted = {int(part) for part in args.segments.split(",") if part.strip()}
-
-    if args.unwritten:
-        # The units that carry no written body. This figure was quoted as "445 procedures"
-        # for 160 rounds before it was recounted in round 451 at 792 across 16 units, because
-        # nothing computed it; it is computed here.
-        import gen_tree
-
-        written = set(gen_tree._RECOVERED_FREE_BODIES)
-        counted = []
-        census = decompile.Image(ROOT / "original" / "holiday.exe")
-        census_classes = decompile.form_classes_by_segment(census)
-        for index in range(25):
-            if index in written:
-                continue
-            found = list(decompile.discover(census.segments[index], census_classes.get(index, [])))
-            if found:
-                counted.append((index, len(found), sum(f.size for f in found)))
-        print(f"units with no bodies: {len(counted)}")
-        print(f"procedures: {sum(r[1] for r in counted)}  "
-              f"bytes: {sum(r[2] for r in counted):,}")
-        for index, procedures, size in counted:
-            print(f"  segment {index:2d}: {procedures:3d} procedures, {size:6,} bytes")
-        return 0
 
     image = decompile.Image(ROOT / "original" / "holiday.exe")
     classes = decompile.form_classes_by_segment(image)

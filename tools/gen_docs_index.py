@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 
-import gen_tree
 import unit_names
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,13 +19,13 @@ VAULT_APP = {"useMarkdownLinks": True, "newLinkFormat": "relative", "alwaysUpdat
 
 def render() -> str:
     lines = ["# Source unit map", "",
-             "`tools/gen_docs_index.py` combines units from `tools/gen_tree.py` with curated roles from `tools/unit_names.py`.",
+             "`tools/gen_docs_index.py` renders the unit table and curated roles in `tools/unit_names.py`.",
              "Segment membership and form RTTI are evidence. Filenames and subsystem labels are reconstruction choices.",
              "[Current status](../STATUS.md) owns progress counts. [Native addressing](native-format.md#native-addresses) owns the address convention.", "",
              "| Segment | Tracked unit | Form classes | Working role |", "| ---: | --- | --- | --- |"]
     lines.append('| 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |')
     first_unit: dict[int, str] = {}
-    for segment, name, classes, evidence in gen_tree.generated_units():
+    for segment, name, classes, evidence in unit_names.SOURCE_UNITS:
         if segment in first_unit:
             role = f"shares segment {segment}'s role with {first_unit[segment]}.PAS"
         else:

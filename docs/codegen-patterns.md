@@ -6,7 +6,7 @@ These rules describe stock Delphi 1 specifically. Compile and compare each spell
 
 The pinned Delphi 1 compiler rejected `//` at program scope with Error 36, “BEGIN expected.” A brace-comment control compiled successfully. The [syntax receipt](evidence/comment-syntax.json) records both inputs and outcomes.
 
-Native address comments use `{ ADDRESS: MAIN 0x... }`. They are references to managed identities, not evidence of a byte verdict. Keep lines within Delphi 1's source-line limit; [gen_tree.py](../tools/gen_tree.py) wraps generated declarations.
+Native address comments use `{ ADDRESS: MAIN 0x... }`. They are references to managed identities, not evidence of a byte verdict. Delphi 1 rejects source lines over 126 characters (`Error 11: Line too long`).
 
 ## Pointer argument shapes
 
@@ -32,7 +32,7 @@ Never append zeros to a physical function merely to complete a desired `retf` op
 
 ## Reachability and data placement
 
-DCC's linker can discard unreferenced bodies. Synthetic retention fragments (`_MEASURED_CALLERS` in [gen_tree.py](../tools/gen_tree.py) and the stand-in bodies in [REACH](../src/main/REACH.PAS)) remain isolated compiler support; [runtime scope](build.md#runtime-scope) keeps their dummy or nil arguments out of execution. The program does not link the retention units or call their loaders. Recovered procedure bodies stay in the units as candidates; [evidence rules](evidence.md) govern how to report their linkage. Native startup contains the module guard, title, form creation, background setup and Run.
+DCC's linker can discard unreferenced bodies. Synthetic retention fragments (the stand-in bodies in [REACH](../src/main/REACH.PAS)) remain isolated compiler support; [runtime scope](build.md#runtime-scope) keeps their dummy or nil arguments out of execution. The program does not link the retention units or call their loaders. Recovered procedure bodies stay in the units as candidates; [evidence rules](evidence.md) govern how to report their linkage. Native startup contains the module guard, title, form creation, background setup and Run.
 
 Aliases, array elements, unit order and generated data blocks can move DGROUP displacements. Equal instruction shape with a changed data address is not raw equality. Verify the backing object and operands rather than masking every displacement.
 

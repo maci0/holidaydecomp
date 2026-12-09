@@ -41,7 +41,8 @@ def prepare(root=ROOT, target="main"):
         if not (source / (include.stem + '.PAS')).is_file():
             raise ValueError('No owning source unit for ' + include.name)
         shutil.copyfile(include, source / include.name)
-    shutil.copyfile(root / 'src/runtime/SDKPRIM.INC', source / 'SDKPRIM.INC')
+    for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
+        shutil.copyfile(root / 'src/runtime' / name, source / name)
     icon, prefix = icon_resources(json.loads((data / 'icon.json').read_text()))
     forms = load_forms(root / "src/forms/layouts.json", target=target)
     main = next(form for form in forms if form.cls == 'THauptschirm')

@@ -2,20 +2,11 @@
 
 The tracked program units, form classes and support code are reconstructions. Original filenames remain unproven. See the [current unit map](units.md) and [native identity conventions](native-format.md#native-addresses).
 
-## Generator templates
+## Pascal sources
 
-[gen_tree.py](../tools/gen_tree.py) owns generation and native ordering.
-Static multiline literals live in [declarations.py](../tools/pascal_templates/declarations.py)
-for measured types and variables, and [routines.py](../tools/pascal_templates/routines.py)
-for recovered free routines and their evidence. Raw strings preserve Windows
-path backslashes; Pascal strings keep their own quoting rules. The generated
-units remain the compiler inputs.
-
-Use the anchored patch tool and locked regeneration workflow when changing a
-template. The first anchor selects its unique owner across the generator and
-static templates. Each patch spec stays within one owner; use separate specs
-when a change spans declarations and bodies. Syntax and composed imports are
-checked before a file is replaced, including in dry runs.
+The committed `src/main/*.PAS` units and `src/main/HOLIDAY.DPR` are the source
+of truth and the compiler inputs; edit them directly. The build does not read
+the original executables.
 
 Private type names describe their consuming subsystem or observed layout.
 Published RTTI names, array bounds, signedness and independent storage views
@@ -152,17 +143,17 @@ records the complete segment checks and numeric input correction.
 
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not prove original unit ownership.
 
-## Generator and snapshots
+## Edits and address comments
 
-Change [gen_tree.py](../tools/gen_tree.py) through anchored edits with [patch_gen_tree.py](../tools/patch_gen_tree.py), regenerate (requires `original/holiday.exe`), then commit both the generator and the changed `.PAS`/`.DPR` files. For layout-only edits of routine templates, [reformat_templates.py](../tools/reformat_templates.py) writes the patch spec and refuses any change to the Pascal token stream; rebuild both editions and compare them with the originals afterwards. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
+After editing a unit, rebuild both editions (`./build.sh main`, `./build.sh english`) and compare `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` with the original executables. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
 
-The generator emits `{ ADDRESS: MAIN 0x... }` above bound implementations ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). Interface declarations and synthetic helpers do not receive duplicate or invented bindings.
+`{ ADDRESS: <module> 0x... }` on the line above a routine header binds that routine to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). [pascal_source.py](../tools/pascal_source.py) reads the comments. `make metadata` records the MAIN bindings in Rebrew's store; `tools/gen_rebrew_functions.py --check`, part of `make check`, fails when MAIN or ENGLISH metadata disagrees with the comments. Interface declarations and synthetic helpers carry no binding.
 
 [layouts.json](../src/forms/layouts.json) is the form-source owner. DFM files are generated readable snapshots; rebuilding resources uses the same structured model, not a hidden raw reference stream. See [forms](forms.md).
 
 ## Rename or move
 
-Inspect callers, target identity, native extent, source ownership and compiler inputs first. Update managed bindings through Rebrew's APIs, regenerate address comments and check every affected source file. A source move earns no new byte verdict.
+Inspect callers, target identity, native extent, source ownership and compiler inputs first. Update managed bindings through Rebrew's APIs, move the address comments with their routines and run `make check`. A source move earns no new byte verdict.
 
 Do not assign an original type because an offset happens to fit. Keep descriptive names or opaque storage until field width, lifetime and backing ownership are established. [Data ownership](data-ownership.md) owns that review.
 

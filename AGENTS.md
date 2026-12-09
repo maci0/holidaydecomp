@@ -409,14 +409,14 @@ for `rebrew source organize review` and `rebrew source organize check`.
 - `docs/README.md` owns the knowledge-base map; link to topic owners instead of duplicating status.
 - The repository root is the Obsidian vault. Personal `.obsidian/` settings stay local.
 - `make clean` must preserve reconstructed source and metadata.
-- Generate brace address comments from managed bindings. Delphi 1 rejects `//`.
+- Address comments use braces. Delphi 1 rejects `//`.
 - Use `rebrew binary ne-compare --range SEG:OFFSET:SIZE --window 16` for bounded
   overlap. Add one to the segment index in Holiday's procedure inventory. Use
   `rebrew binary xrefs` for fixup-backed internal far calls. Its flattened
   addresses use the same zero-based segment index as the Holiday inventory.
-- `tools/gen_tree.py` owns Pascal generation. Static declarations and free bodies
-  live in `tools/pascal_templates/`. Use `tools/patch_gen_tree.py` for anchored
-  edits to the unique owner and `tools/regen_build_compare.py` for locked builds.
+- `src/main/*.PAS` and `src/main/HOLIDAY.DPR` are the source of truth; edit them
+  directly, rebuild both editions and `cmp` them with the originals. Run
+  `make metadata` after adding, moving or removing an `{ ADDRESS: ... }` comment.
 - Preserve native stack slots, field widths, signedness, branches and near/far returns.
   Never invent roots or callees to improve scores. Apply the byte-verdict rules above.
 - Recovered game code stays Object Pascal. Original SDK assembly may be retained

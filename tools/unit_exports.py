@@ -33,7 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decompile  # noqa: E402
-import gen_tree  # noqa: E402
+import unit_names  # noqa: E402
 
 
 def project_root(start: Path | None = None) -> Path:
@@ -90,7 +90,7 @@ def census(original: Path = ORIGINAL) -> dict:
 
     rows = []
     for segment in sorted(published):
-        unit = gen_tree.UNITS.get(segment, ("?", [], ""))[0]
+        unit = unit_names.segment_unit(segment)
         exports = {
             f"{segment}:{offset:#06x}": {
                 "offset": offset,

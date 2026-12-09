@@ -35,7 +35,7 @@ indexes without reference EXEs. `make build` packs German `HOLIDAY.RES`.
 Both builds use `src/data/icon.json` and the shared model. DFM has no Pascal
 preprocessing. Delphi receives resolved resources. Each snapshot shows one edition.
 
-Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
+Changes to the component roster or handler names also require review of the Pascal form units and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 
 `tools/gen_forms.py --import-reference` reads both references, checks their
 shared tree and imports nonbinary layout properties. Replacing the model needs

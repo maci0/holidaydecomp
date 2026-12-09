@@ -2,7 +2,6 @@ from pathlib import Path
 import unittest
 
 import decompile
-import gen_tree
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -18,9 +17,8 @@ class ProgramEntryTest(unittest.TestCase):
             if calls.get((0, ins.address)) == (30, 0x6E7B):
                 self.assertEqual(code[ins.address - 11], 0xBF)
                 slots.append(int.from_bytes(code[ins.address - 10:ins.address - 8], 'little'))
-        self.assertEqual([address for _, address, _ in gen_tree.DPR_STARTUP_FORMS], slots)
         self.assertEqual(len(slots), 18)
-        source = gen_tree.program_source()
+        source = (ROOT / 'src/main/HOLIDAY.DPR').read_text(encoding='latin-1')
         self.assertEqual(source.count('Application.CreateForm('), len(slots))
         self.assertLess(source.index('Application.CreateForm(THintergrund,'), source.index('STATEIO.LoadAndValidateInstallationPaths;'))
         self.assertLess(source.index('STATEIO.LoadAndValidateInstallationPaths;'), source.index('Application.CreateForm(TAuktionsform,'))

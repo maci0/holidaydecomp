@@ -65,14 +65,11 @@ class Seg15ViewTest(unittest.TestCase):
         self.assertEqual(anchor.disp - 4 * (names.index("TerrainSlopeKindMap") - names.index(used)), slot)
 
     def test_generated_helpers_keep_the_native_near_scope(self):
-        import gen_tree
         source = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         for offset in (0x04CE, 0x075F, 0x08B2, 0x0903, 0x0918, 0x09E1, 0x15D9, 0x1A66, 0x1B5E, 0x267E, 0x273A, 0x276F):
             symbol = load_metadata(ROOT)["MAIN", 0xF0000 + offset]["symbol"]
-            row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[15] if symbol + "(" in r[0] or symbol + ";" in r[0])
             with self.subTest(symbol=symbol):
-                self.assertTrue(gen_tree._near(row[2]))
                 self.assertNotRegex(interface, rf"\bprocedure {symbol}\b")
                 prefix = implementation[:implementation.index("procedure " + symbol)]
                 self.assertEqual(re.findall(r"\{\$F([+-])\}", prefix)[-1], "-")

@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 import decompile
-import gen_tree
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 class CodeTailTest(unittest.TestCase):
@@ -25,11 +26,11 @@ class CodeTailTest(unittest.TestCase):
         function = decompile.Function(0, 0, end=len(physical))
         self.assertNotIn("retf", [i.mnemonic for i in decompile.procedure_body(segment, function)])
 
-    @unittest.skipUnless((gen_tree.REPO / "original" / "holiday.exe").is_file(), "original binary absent")
+    @unittest.skipUnless((ROOT / "original" / "holiday.exe").is_file(), "original binary absent")
     def test_rebuilt_image_path_does_not_reuse_old_body(self) -> None:
-        scratch = gen_tree.REPO / ".scratch"
+        scratch = ROOT / ".scratch"
         scratch.mkdir(exist_ok=True)
-        data = (gen_tree.REPO / "original" / "holiday.exe").read_bytes()
+        data = (ROOT / "original" / "holiday.exe").read_bytes()
         header = struct.unpack_from("<I", data, 0x3C)[0]
         alignment = 1 << struct.unpack_from("<H", data, header + 0x32)[0]
         code_start = struct.unpack_from("<H", data, header + 0x40)[0] * alignment
@@ -45,9 +46,9 @@ class CodeTailTest(unittest.TestCase):
             rebuilt = decompile.Image(path)
             self.assertEqual(decompile.procedure_body(rebuilt.segments[0], function)[0].mnemonic, "nop")
 
-    @unittest.skipUnless((gen_tree.REPO / "original" / "holiday.exe").is_file(), "original binary absent")
+    @unittest.skipUnless((ROOT / "original" / "holiday.exe").is_file(), "original binary absent")
     def test_code_allocation_follows_header_minimum(self) -> None:
-        image = decompile.Image(gen_tree.REPO / "original" / "holiday.exe")
+        image = decompile.Image(ROOT / "original" / "holiday.exe")
         header = struct.unpack_from("<I", image.data, 0x3C)[0]
         checked = 0
         for index in range(image.seg_count):

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Make the committed Pascal the source: remove the template generator and its tools; native bindings come from the source address comments.
 - Condense Markdown and comments; add `tools/token_check.py` to catch dropped addresses, numbers, spans and links.
 - Run the Python suite in parallel under pytest-xdist and add `make coverage` (slipcover).
 

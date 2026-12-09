@@ -18,7 +18,7 @@ Record in the [finding template](templates/finding.md):
 - The result, its scope and a rejecting control if operand identity is claimed.
 - The next concrete action and any missing input.
 
-Do not overwrite generator-owned Pascal by hand; follow the [generator edit flow](source-layout.md#generator-and-snapshots), and edit form structure as [forms](forms.md#edit-and-rebuild) describes.
+Edit Pascal units directly and follow the [source edit flow](source-layout.md#edits-and-address-comments); edit form structure as [forms](forms.md#edit-and-rebuild) describes.
 
 ## Finish the bounded task
 

@@ -1,6 +1,6 @@
 # Source unit map
 
-`tools/gen_docs_index.py` combines units from `tools/gen_tree.py` with curated roles from `tools/unit_names.py`.
+`tools/gen_docs_index.py` renders the unit table and curated roles in `tools/unit_names.py`.
 Segment membership and form RTTI are evidence. Filenames and subsystem labels are reconstruction choices.
 [Current status](../STATUS.md) owns progress counts. [Native addressing](native-format.md#native-addresses) owns the address convention.
 

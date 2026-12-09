@@ -32,7 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decompile  # noqa: E402
-import gen_tree  # noqa: E402
+import unit_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original" / "holiday.exe"
@@ -41,12 +41,9 @@ CACHE = ROOT / "build" / "call-pairs.json"
 #: The library segments the game calls into: nine VCL/RTL units.
 LIBRARY = range(25, 34)
 
-#: Segment number -> unit name, as the round-3 tree evidence names them.
-UNITS = gen_tree.UNITS
-
 
 def _unit(segment: int) -> str:
-    return UNITS.get(segment, ("?", [], ""))[0]
+    return unit_names.segment_unit(segment)
 
 
 def census(original: Path = ORIGINAL) -> dict:
@@ -120,7 +117,7 @@ def main() -> int:
 
     print(f"{'unit':10s} {'seg':>4} {'far sites':>9} {'to library':>10} {'share':>7}")
     for row in result["units"]:
-        segment = next(s for s in sorted(UNITS) if UNITS[s][0] == row["unit"])
+        segment = next(s for s in range(25) if _unit(s) == row["unit"])
         share = f"{100 * row['to_library'] / row['sites']:.0f}%" if row["sites"] else "-"
         print(f"{row['unit']:10s} {segment:4d} {row['sites']:9d} {row['to_library']:10d} {share:>7}")
     share = 100 * result["to_library"] / result["sites"]

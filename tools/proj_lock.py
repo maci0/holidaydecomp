@@ -3,15 +3,15 @@
 
 `project_root()` walks up to `rebrew-project.toml`, so a script works from any
 directory of the checkout. `locked()` holds `.scratch/proj.lock` across a run
-that writes the tree, which is how twenty teammates keep `tools/gen_tree.py`,
-`./build.sh` and `rebrew binary ne-compare` from interleaving: the lock is the
-same file the shared locked commands take with `flock`, so a shell `flock` run
-and a Python `locked()` run exclude each other.
+that builds or reads build output, so `./build.sh` and `rebrew binary
+ne-compare` runs in one checkout do not interleave: the lock is the same file
+the shared locked commands take with `flock`, so a shell `flock` run and a
+Python `locked()` run exclude each other.
 
     from proj_lock import locked
 
     with locked():
-        ...  # regenerate, build, compare
+        ...  # build, compare
 
 The split of which commands lock, and therefore which must never be wrapped in
 an outer `flock`, is on `locked()` itself.
@@ -66,17 +66,13 @@ def inherits_lock(path: Path) -> bool:
 def locked(root: Path | None = None, *, quiet: bool = False) -> Iterator[Path]:
     """Hold `.scratch/proj.lock` for the duration of the block.
 
-    **Lock internally, so never wrap in `flock .scratch/proj.lock -c '...'`:**
-    `tools/run_tests.py`, `tools/regen_build_compare.py`,
-    `tools/patch_gen_tree.py`, and `./progress.sh` (it ends in
-    `tools/run_tests.py`). `flock FILE cmd` locks the file and runs `cmd` with
-    that descriptor inherited, so an inner `locked()` locks the same file again
-    and waits for its own parent: on 2026-10-30 that held the lock for thirty
-    minutes behind a twelve-process convoy.
+    The tests that build probe programs lock internally. An outer `flock FILE
+    cmd` passes its descriptor to `cmd`, and an inner `locked()` detects it and
+    runs under that holder instead of waiting for its own parent.
 
     **Take an outer `flock` yourself, because none of these lock:** plain
-    `./build.sh`, plain `rebrew binary ne-compare`, standalone
-    `tools/gen_tree.py`, and the `dfm`/`gen_*` `--check` scripts.
+    `./build.sh`, plain `rebrew binary ne-compare`, and the `dfm`/`gen_*`
+    `--check` scripts.
 
     A wait prints one line first, so a run that blocks on another teammate's
     build says why it is not moving instead of looking hung. An outer holder is

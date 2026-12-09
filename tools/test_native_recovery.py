@@ -14,6 +14,28 @@ def _native_symbols():
             for (module, va), row in load_metadata(ROOT).items()
             if module == 'MAIN' and row.get('symbol')}
 
+@functools.cache
+def _segment_routines(segment):
+    import pascal_source
+    return tuple(pascal_source.segment_routines(segment))
+
+def _german(text):
+    """*text* as the German edition compiles it: each `{$IFDEF ENGLISH}` call-owner guard
+    replaced by its `{$ELSE}` branch, without the indentation the guard dropped."""
+    return re.sub(r'\n\n\{\$IFDEF ENGLISH\}\n.*?\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}\n', r'\n\1', text, flags=re.S)
+
+def _method(cls, method):
+    """(local declarations, statements) of form method *cls.method* in its committed unit."""
+    import pascal_source
+    import unit_names
+    unit = unit_names.form_unit(cls)[1]
+    text = next(full for header, full in pascal_source.routines((ROOT / 'src/main' / f'{unit}.PAS').read_text(encoding='latin-1'))
+                if re.match(rf'(?i)procedure\s+{cls}\.{method}\b', header))
+    words, starts = pascal_source.tokens(text)
+    begin = next(at for at, word in enumerate(words)
+                 if word == 'begin' and pascal_source.skip_block(words, at) == len(words) - 1)
+    return text[:starts[begin]], text[starts[begin]:]
+
 def _image():
     import decompile
     return decompile.Image(ORIGINAL)
@@ -516,10 +538,10 @@ def _linked_symbols():
     symbols['SCHIRM.ApplyMainControlLayoutRow'] = {(segment, offset)}
     # Published entries can follow nested bodies and lack unique public map names.
     import decompile
-    import gen_tree
+    import unit_names
     raw = decompile.Image(REBUILT)
-    for cls in gen_tree.FORM_ORDER:
-        unit = gen_tree.unit_name_for(cls)
+    for cls in unit_names.FORM_ORDER:
+        unit = unit_names.form_unit(cls)[1]
         if unit + '.$CODE' not in symbols:
             continue
         owner = next(iter(symbols[unit + '.$CODE']))[0]
@@ -1020,7 +1042,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_native_units_restore_complete_segment_layout_and_call_bindings(self) -> None:
         import decompile
-        import gen_tree
         from rebrew.metadata.functions import load_metadata
         native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
@@ -1101,7 +1122,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(imports[0], imports[2])
         self.assertEqual(len(raw.segments[8].data), len(native.segments[8].data) + 1)
         self.assertEqual(raw.segments[8].data[-1], 0)
-        for unit, cls, identifier, _end in gen_tree.SEGMENT8_FORM_UNITS:
+        for unit, cls, identifier in (('DATMENU', 'TDateimenue', 'Datmenu'), ('HIGHSCOR', 'Thighscoreform', 'highscor'),
+                                      ('WASNUN', 'TWasNunForm', 'Wasnun'), ('PAUSE', 'TPauseform', 'Pause'),
+                                      ('HELP', 'THelpform', 'Help')):
             source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
             self.assertTrue(source.startswith('unit ' + identifier + ';'))
             self.assertIn(cls + ' = class(TForm)', source)
@@ -1248,9 +1271,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertFalse((ROOT / 'src/main/HAUS.PAS').exists())
 
     def test_game_units_keep_native_segments_and_shared_bss_addresses(self) -> None:
-        import gen_tree
+        import unit_names
         symbols, data_segment = _linked_symbols()
-        for index, unit, _, _ in gen_tree.generated_units():
+        for index, unit, _, _ in unit_names.SOURCE_UNITS:
             with self.subTest(unit=unit):
                 self.assertEqual(symbols[unit.upper() + '.$CODE'][0], index)
         self.assertEqual(symbols['STATEIO.$CODE'][0], 0)
@@ -1287,7 +1310,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_game_data_release_binds_all_thirteen_calls_to_stock_freemem(self) -> None:
         import decompile
-        import gen_tree
         from rebrew.formats.ne_analysis import NeImage
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
@@ -1310,7 +1332,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(checked, 13)
         self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                          bytes(v for at, v in enumerate(reference) if at not in fields))
-        declaration, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+        declaration, body = next(row for row in _segment_routines(6)
                                    if row[0] == 'procedure ReleaseGameDataTables;')
         self.assertEqual(body.count('FreeMem('), 13)
         self.assertNotIn('Far19C', (ROOT / 'src/main/GFX.PAS').read_text())
@@ -1409,7 +1431,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_compass_pascal_redraw_preserves_native_bodies_and_providers(self) -> None:
         import decompile
-        import gen_tree
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -1443,12 +1464,12 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual((virtual_slots, direct), (slots, 1))
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-                body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+                body = next(body for declaration, body in _segment_routines(7)
                             if declaration.startswith('procedure ' + name + '('))
                 self.assertNotRegex(body, r'\basm\b|\binline\s*\(')
         for form in ('TKompassform', 'TLadenForm'):
             for method in ('BildMouseDown', 'BildMouseUp'):
-                self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES[form, method],
+                self.assertNotRegex(_method(form, method)[1],
                                     r'\basm\b|\binline\s*\(')
 
     def test_compass_collapse_binds_stock_height_setter_and_preserves_callers(self) -> None:
@@ -1596,7 +1617,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_info_box_reference_initialization_preserves_complete_native_protocol(self) -> None:
         import decompile
-        import gen_tree
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
         owner, entry = symbols['INFOBOXU.InitializeInfoBox']
@@ -1650,7 +1670,7 @@ class NativeRecoveryTest(unittest.TestCase):
         wrong[2] ^= 2
         with self.assertRaises(AssertionError):
             _assert_data_operands(code, wrong)
-        body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+        body = next(body for declaration, body in _segment_routines(7)
                     if declaration == 'procedure InitializeInfoBox(var Window);')
         self.assertNotRegex(body, r'\b(?:asm|inline)\b')
         self.assertIn('Info: TInfoBoxState absolute Window;', body)
@@ -6532,13 +6552,12 @@ class NativeRecoveryTest(unittest.TestCase):
                          [(i, b) for i, b in enumerate(actual) if i not in excluded])
 
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
+        body = next(b for d, b in _segment_routines(12) if d.startswith('procedure SelectMusicTrack('))
         choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(Pointer\(bild\)\);', body)
         self.assertEqual(choices, [(str(i), str(i)) for i in range(1, 8)])
         self.assertIn('TTrackFilename = string[12];', body)
         self.assertIn('TTrackFilenames = array[0..6] of TTrackFilename;', body)
-        self.assertIn('TrackData: TTrackFilenameDataView absolute DataVal.Data3000;', body)
+        self.assertIn('TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
                       'SelectedTrack := TrackNumber - 1;', 'Music^.Player.FileName :=',
@@ -6552,10 +6571,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
 
     def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveTerrainMapToFile('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure SaveTerrainMapToFile('))
         self.assertIn('TMonitorMapHeader = packed array[0..255] of Byte;', body)
-        self.assertIn('Headers: TMonitorMapHeaders absolute DataVal.Data2E00;', body)
+        self.assertIn('Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;', body)
         self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
         self.assertEqual(0x2FD6 + 256, 0x30D6)
         operations = ['Assign(StateFile, FileName);', 'Rewrite(StateFile, 1);',
@@ -6572,8 +6590,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
         import decompile
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure QueueNewsMessage('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure QueueNewsMessage('))
         self.assertIn('(Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25)', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('for ShiftIndex := 0 to 24 do', body)
         self.assertIn('Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;', ' '.join(body.split()).replace('] .', '].'))
@@ -6590,7 +6607,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
         self.assertNotIn('TMonitorCategories', body)
-        self.assertIn('case DataVal.NewsCategoryByMessageKind[MessageKind] of', body)
+        self.assertIn('case KOMPASS.NewsCategoryByMessageKind[MessageKind] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
         table = original[0x199E:0x1A52]
@@ -6611,8 +6628,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
 
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure UpdateNewsMonitorPlayback;')
+        body = next(b for d, b in _segment_routines(9) if d == 'procedure UpdateNewsMonitorPlayback;')
         self.assertIn('Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', body)
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
@@ -6627,8 +6643,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1)'), 2)
 
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure PlayMonitorVideo('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure PlayMonitorVideo('))
         self.assertIn('if TV.Visible then', body)
         self.assertLess(body.index('SavedTimer := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
         self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedEnabled;'))
@@ -6638,8 +6653,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimer;\n  end;\nend;'))
 
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
+        body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1', body)
@@ -6647,11 +6661,10 @@ class NativeRecoveryTest(unittest.TestCase):
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
-        self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))
+        self.assertTrue(' '.join(body.split()).endswith('else DATEN.DeactivateModeButton(3); end;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorImageMouseUp('))
+        body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
         self.assertEqual(body.count('SOUND.PlaySoundEffect(10);'), 5)
@@ -6662,8 +6675,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('MAP.NewsMonitorInputReady := 1;\n  if MAP.NewsMonitorCloseRequested = 1 then\n    CloseNewsMonitor;\n  if MAP.NewsMonitorCloseRequested = 0 then', body)
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorImageMouseDown('))
+        body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseDown(')))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
@@ -6674,8 +6686,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseUp('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseUp('))
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := 335;', body)
         self.assertIn('Bounds.Rows[6].AMax - Bounds.Rows[6].AMin,', body)
@@ -6685,8 +6696,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 1;\nend;'))
 
     def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure DrawNewsEntry('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure DrawNewsEntry('))
         self.assertIn('Photo := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
         self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
@@ -6703,7 +6713,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_template_uses_verified_value_formatter_and_marker_consumption(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         code = image.segments[9].data
         targets = {}
@@ -6717,7 +6726,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 if site in (0x5ae, 0x5fa):
                     targets[site] = (target - 1, int.from_bytes(code[site + 1:site + 3], 'little'))
         self.assertEqual(targets, {0x5ae: (6, 0x11a0), 0x5fa: (6, 0x11a0)})
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('function FormatNewsMessage('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('function FormatNewsMessage('))
         self.assertNotIn('TValueText9', body)
         self.assertEqual(body.count('GFX.FormatScaledInteger('), 2)
         self.assertNotIn('IntToStr(', body)
@@ -6731,7 +6740,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x26f6])
@@ -6739,9 +6747,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  for n, ins in enumerate(instructions) if ins.mnemonic == 'call' and ins.op_str == '0x26b7']
         self.assertEqual(links, ['push bp'] * 4)
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
-        locals_ = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'FormKeyDown')]
-        body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'FormKeyDown')]
-        self.assertIn('{$F-}\nprocedure StopTV;', locals_)
+        locals_ = _method('TFernseher', 'FormKeyDown')[0]
+        body = _method('TFernseher', 'FormKeyDown')[1]
+        self.assertIn('{$F-}\n{ ADDRESS: MAIN 0x000926b7 }\nprocedure StopTV;', locals_)
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
@@ -6787,9 +6795,8 @@ class NativeRecoveryTest(unittest.TestCase):
                             r'\bFar(?:E60|1F2E|56AC|206A|2ACE|2DD3|31C8|3B41)\b')
 
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
-        import gen_tree
         for name in ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader'):
-            body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+            body = next(body for declaration, body in _segment_routines(7)
                         if declaration == 'procedure ' + name + ';')
             self.assertNotRegex(body, r'\basm\b|\binline\s*\(|PushCaption')
         import collections
@@ -7404,7 +7411,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_state_file_controllers_match_complete_bodies_and_named_hook_packets(self) -> None:
         import decompile
-        import gen_tree
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_segment = _linked_symbols()
@@ -7461,9 +7467,10 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertEqual(len(native.segments[segment].data), target_entry + 6)
                         self.assertGreaterEqual(native.native.segment_records[segment].min_allocation,
                                                 target_entry + 7)
-                    declaration = next(d for d, _, _ in gen_tree._RECOVERED_FREE_BODIES[segment]
-                                       if d.startswith('procedure ' + hook_name + '('))
-                    self.assertEqual(declaration, 'procedure ' + hook_name + '(var StateFile: file);')
+                    self.assertTrue(any(re.fullmatch(rf'procedure {hook_name}\b.*', d, re.S)
+                                        for d, _ in _segment_routines(segment)))
+                    interface = (ROOT / row['file']).read_text(encoding='latin-1').split('\nimplementation')[0]
+                    self.assertIn('\nprocedure ' + hook_name + '(var StateFile: file);', interface)
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
                 fixed_bytes += size - len(fields)
@@ -7498,9 +7505,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(actual[:7], expected[:7])
 
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveGameToFile('))
-        self.assertIn('Rewrite(StateFile, 1);\n  BlockWrite(StateFile, DataVal.GameSaveVersionBytes, 6);', body)
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure SaveGameToFile('))
+        self.assertIn('Rewrite(StateFile, 1);\n  BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);', body)
         self.assertIn('STATEIO.WriteCoreGameState(StateFile);', body)
         self.assertIn('SCHLUSS.WriteRegionState(StateFile);', body)
         self.assertIn('Close(StateFile);\n  Reset(StateFile, 1);\n  Seek(StateFile, FileSize(StateFile));', body)
@@ -7511,8 +7517,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('BlockRead', body)
 
     def test_house_load_sequence_keeps_header_and_file_receiver_order(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure LoadSavedGame('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure LoadSavedGame('))
         self.assertIn('FileName: string', body)
         self.assertIn('Assign(StateFile, FileName);\n  Reset(StateFile, 1);\n  BlockRead(StateFile, Header, 6);', body)
         self.assertIn('STATEIO.ReadCoreGameState(StateFile);', body)
@@ -7525,8 +7530,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
 
     def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseDown('))
+        body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseDown('))
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1)', body)
@@ -7556,12 +7560,11 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_credit_launcher_uses_the_code_vmt_and_existing_pointer_slot(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         self.assertIn(b'TCreditform', image.segments[6].data[0x3b22:0x3c42])
         record = next(r for r in decompile.relocation_records(image) if r[:4] == (12, 2, 0, 0x1bd))
         self.assertEqual(record[4] - 1, 6)
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionsCreditsButton.Activate;'))
+        body = next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
         self.assertIn('Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.MapWorkspacePointers;', body)
@@ -7594,8 +7597,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          bytes(value for at, value in enumerate(reference) if at not in fields))
 
     def test_house_close_keeps_visibility_gate_and_unconditional_sound_tail(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure CloseNewsMonitor;')
+        body = _german(next(b for d, b in _segment_routines(9) if d == 'procedure CloseNewsMonitor;'))
         self.assertIn('if TV.Visible then', body)
         for field in ('tvimage', 'tvleiimage'):
             for dimension in ('Height', 'Width'):
@@ -7603,18 +7605,17 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('SOUND.PlaySoundEffect(14);', body)
-        self.assertIn('end;\n  DataVal.NewsAudioAndPauseFlags[1] := 0;\n  if DataVal.GameFeatureFlags[1] <> 0 then', body)
+        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[1] <> 0 then', body)
         self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionenform.CloseOptionsWindow;'))
+        body = _german(next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionenform.CloseOptionsWindow;')))
         expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(2);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.ResumeMainAnimationTimer;',
                     'TForm(MAP.MainScreenFormPtr).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
-            body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
+            body = next(b for d, b in _segment_routines(12) if _native_symbols()[12, offset] in d)
             self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
             self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
             self.assertNotIn('Pad66CA', body)
@@ -7622,7 +7623,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_animation_controls_keep_flags_and_peer_offsets(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         for offset, flags, peers in ((0x656, (1, 0), (0x2d18, 0x2e30)),
@@ -7636,16 +7636,15 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
         instructions = decompile.procedure_body(image.segments[12], functions[0x5cb])
         self.assertEqual(sum(i.mnemonic == 'cmp' and i.op_str == 'byte ptr [0x55], 0' for i in instructions), 2)
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if 'TOptionsAnimationsEnabledToggle.Activate' in d)
+        body = next(b for d, b in _segment_routines(12) if 'TOptionsAnimationsEnabledToggle.Activate' in d)
         if 'ANIM.ShowFilteredActorKinds' in body:
-            self.assertIn('DataVal.ActorProcessingOptions.AnimationsEnabled := Selected;', body)
+            self.assertIn('DATEN.ActorProcessingOptions.AnimationsEnabled := Selected;', body)
             self.assertIn('ANIM.HideFilteredActorKinds;', body)
             self.assertIn('ANIM.RenderAnimationFrame', body)
             self.assertIn('TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;', body)
 
     def test_option_music_selector_preserves_receiver_and_literal(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         for ordinal, offset in enumerate((0x44f, 0x464, 0x479, 0x48e, 0x4a3, 0x4b8, 0x4cd), 1):
@@ -7655,7 +7654,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((instructions[7].mnemonic, instructions[7].op_str), ('call', '0x2b7'))
             self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
             name = _native_symbols()[12, offset]
-            decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12]
+            decl, body = next(row for row in _segment_routines(12)
                                 if name in row[0])
             self.assertIn(f'SelectMusicTrack({ordinal}, Selected);', body)
             self.assertTrue(decl.endswith('.Activate;'))
@@ -7665,7 +7664,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_reset_sequence_uses_verified_chain_targets(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         targets = {}
         code = image.segments[9].data
@@ -7679,14 +7677,14 @@ class NativeRecoveryTest(unittest.TestCase):
                 if site in (0x2a08, 0x2a0d, 0x2a12):
                     targets[site] = (target - 1, int.from_bytes(code[site + 1:site + 3], 'little'))
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
-                    if decl == 'procedure InitializeSessionOptions;')
-        self.assertIn('STATEIO.InitializeGameOptions;\n  DATEN.ResetSessionFlags;\n  ANIM.ClearAnimationControlFlag;', body)
+        body = _german(next(body for decl, body in _segment_routines(9)
+                            if decl == 'procedure InitializeSessionOptions;'))
+        self.assertIn('STATEIO.InitializeGameOptions; DATEN.ResetSessionFlags; ANIM.ClearAnimationControlFlag;',
+                      ' '.join(body.split()))
 
 
     def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0xa54])
@@ -7699,7 +7697,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 (16, 'word'), (18, 'word'), (12, 'word'),
                                 (14, 'word'), (8, 'word'), (10, 'word'), (6, 'byte')})
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0x14'))
-        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+        decl, body = next(row for row in _segment_routines(9)
                             if row[0].startswith('procedure QueueNewsMessage('))
         self.assertIn('MessageKind, FirstNameIndex, SecondNameIndex: Word; '
                       'FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean',
@@ -7714,7 +7712,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_tv_drag_and_keyboard_forwarding_match_complete_native_bodies(self) -> None:
         import decompile
-        import gen_tree
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner = symbols['MONITOR.$CODE'][0]
@@ -7773,19 +7770,18 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
                 fixed_bytes += size - len(fields)
-                self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES[cls, method],
+                self.assertNotRegex(_method(cls, method)[1],
                                     r'\basm\b|\binline\s*\(')
         self.assertEqual((checked_calls, checked_imports, fixed_bytes), (13, 2, 387))
 
     def test_house_drag_keeps_cursor_fields_and_longint_clamps(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x2955])
         self.assertIn('byte ptr [bp + 0xe], 8', [ins.op_str for ins in instructions])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
-        body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'tvleiimageMouseMove')]
+        body = _method('TFernseher', 'tvleiimageMouseMove')[1]
         self.assertIn('ssLeft in Shift', body)
         self.assertIn('WinProcs.GetCursorPos(TitleDragCursor);', body)
         self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
@@ -7808,7 +7804,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_hit_test_keeps_signed_index_and_native_bounds_words(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x1599])
@@ -7816,7 +7811,7 @@ class NativeRecoveryTest(unittest.TestCase):
         addresses = [ins.disp for ins in instructions if ins.mnemonic == 'push' and ins.disp >= 0x1a00]
         self.assertEqual(addresses, [0x1a52, 0x1a54, 0x1a56, 0x1a58])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '6'))
-        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+        decl, body = next(row for row in _segment_routines(9)
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
         self.assertIn('= TSharedMonitorControlBounds;', body)
@@ -7825,13 +7820,12 @@ class NativeRecoveryTest(unittest.TestCase):
                       '  TSharedMonitorControlBounds = packed record\n'
                       '    Pad: array[0..81] of Byte;\n'
                       '    Rows: array[0..6] of TSharedMonitorBounds;\n', shared)
-        self.assertIn('absolute DataVal.Data1A00_0000;', body)
+        self.assertIn('absolute KOMPASS.Data1A00_0000;', body)
         self.assertLessEqual(82 + 7 * 8, 142)
 
 
     def test_option_flag_update_keeps_native_byte_cells(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         instructions = decompile.procedure_body(image.segments[12], functions[0x637])
@@ -7839,7 +7833,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr [0x65], al', operands)
         self.assertIn('byte ptr [0x133c], 1', operands)
         self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+        body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsDifficultyLinkedToggle.Activate;'))
         self.assertIn('GameFeatureFlags[5] := Selected;', body)
         self.assertIn('if Selected = 0 then', body)
@@ -7849,7 +7843,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_control_handoff_keeps_native_byte_and_enabled_calls(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         instructions = decompile.procedure_body(image.segments[12], functions[0x175])
@@ -7858,7 +7851,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x17e)], (8, 0x2579))
         self.assertEqual(targets[(12, 0x195)], (29, 0x1cb8))
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+        body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);', body)
         self.assertIn('DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
@@ -7868,7 +7861,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         caller = decompile.procedure_body(image.segments[12], functions[0x163])
@@ -7876,7 +7868,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('di, ptr [0x6edc]', [ins.op_str for ins in caller])
         self.assertIn('di, ptr [bp + 6]', [ins.op_str for ins in callee])
         self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '4'))
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+        body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsDoneButton.Activate;'))
         self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
         self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
@@ -7885,12 +7877,11 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_conditional_stop_preserves_recheck_and_word_cleanup(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x26b7])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '2'))
-        body = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'FormKeyDown')]
+        body = _method('TFernseher', 'FormKeyDown')[0]
         self.assertIn('if MAP.NewsVideoPlaying = 1 then\n  begin\n    StopMonitorVideo;\n    if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('TV.MediaPlayer2.Close;', body)
         self.assertIn('MAP.NewsSpeechOpen := 0;', body)
@@ -7898,13 +7889,12 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_tv_close_keeps_native_component_calls(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x34f])
         fields = [ins.disp for ins in instructions if ins.mnemonic == 'les' and 'es:[' in ins.op_str]
         self.assertEqual(fields, [0x188, 0x184, 0x184, 0x18c])
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+        body = next(body for decl, body in _segment_routines(9)
                     if decl == 'procedure StopMonitorVideo;')
         self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
@@ -7915,11 +7905,10 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_text_loaders_keep_native_copy_and_eof_contracts(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         for offset in (0x358f, 0x36b2, 0x375e, 0x387c):
-            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+            body = next(body for decl, body in _segment_routines(9)
                         if decl == f'procedure {_native_symbols()[9, offset]};')
             if 'Move(S,' not in body:
                 continue
@@ -7942,9 +7931,8 @@ class NativeRecoveryTest(unittest.TestCase):
 
 
     def test_house_numeric_tables_keep_native_value_widths(self) -> None:
-        import gen_tree
         for offset, width, last in ((0x341c, 'LongInt', 2), (0x34ee, 'Word', 9)):
-            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+            body = next(body for decl, body in _segment_routines(9)
                         if decl == f'procedure {_native_symbols()[9, offset]};')
             if 'Read(F, Rows^[I, J])' not in body:
                 continue
@@ -7961,12 +7949,11 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_text_tables_keep_native_loop_limits(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         offsets = (0x2dff, 0x2ed8, 0x2fbd, 0x3098, 0x3172, 0x3256, 0x3339)
         for offset in offsets:
-            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+            body = next(body for decl, body in _segment_routines(9)
                         if decl == f'procedure {_native_symbols()[9, offset]};')
             if 'ReadLn(F, S)' not in body:
                 continue
@@ -7996,12 +7983,11 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_file_transfers_keep_native_schema(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         for offset, operation, target in ((0x2524, 'BlockWrite', '0xcbe'),
                                           (0x25ea, 'BlockRead', '0xcb7')):
-            decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+            decl, body = next(row for row in _segment_routines(9)
                                 if row[0].startswith(f'procedure {_native_symbols()[9, offset]}('))
             if operation not in body:
                 continue
@@ -8019,14 +8005,13 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_release_keeps_native_sizes_and_object_order(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x249d])
         sizes = [int(ins.op_str, 0) for ins in instructions
                  if ins.mnemonic == 'push' and ins.op_str.startswith('0x')]
         self.assertEqual(sizes, [0x5a00, 0xdb6, 0x1cd8, 0x1f])
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+        body = next(body for decl, body in _segment_routines(9)
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for TemplateIndex := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
@@ -8059,11 +8044,10 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_track_wrappers_preserve_native_ordinal_and_flag(self) -> None:
         import decompile
-        import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
         bodies = {decl.split('(')[0].split()[-1].rstrip(';'): body
-                  for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]}
+                  for decl, body in _segment_routines(12)}
         for offset in (0x224, 0x239, 0x24e, 0x263, 0x278, 0x28d, 0x2a2):
             body = bodies[_native_symbols()[12, offset]]
             instructions = decompile.procedure_body(image.segments[12], functions[offset])
@@ -8104,7 +8088,6 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_track_flag_view_matches_native_operands(self) -> None:
         import decompile
-        import gen_tree
         functions = {f.offset: f for f in decompile.discover(_image().segments[12])}
         instructions = decompile.procedure_body(_image().segments[12], functions[0x1fa])
         operands = [ins.op_str for ins in instructions]
@@ -8112,7 +8095,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr [di + 0x6ef2], dl', operands)
         self.assertEqual(instructions[-1].mnemonic, 'ret')
         self.assertEqual(instructions[-1].op_str, '6')
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+        body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
         self.assertIn('SelectedTrack: Word absolute MAP.SelectedMusicTrack;', body)
         self.assertIn('TrackNumber - 1 = SelectedTrack', body)
@@ -8121,14 +8104,13 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(0x6eea + 8 + 7 + 1, 0x6efa)
 
     def test_option_flag_callback_uses_building_call_chain(self) -> None:
-        import gen_tree
         data = _image().segments[12].data
         self.assertEqual(data[0x1df:0x1ea], bytes.fromhex('c47e062680bd0f01007407'))
         # Segment-fixup chain: both branches join the existing BAUMENU volume callback.
         self.assertEqual(struct.unpack_from('<H', data, 0x1ed)[0], 0x1f4)
         self.assertEqual(struct.unpack_from('<H', data, 0x1f4)[0], 0x4f3)
         self.assertEqual(struct.unpack_from('<H', data, 0x4f1)[0], 0x35f0)
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+        body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsMusicEnabledToggle.Activate;'))
         self.assertIn('if Selected <> 0 then\n    StartMusicPlayback\n  else\n    StopMusicPlayback;', body)
 

@@ -14,13 +14,13 @@ OUT_DIR = REPO / "build" / "forms-reference"
 def unit_for(cls: str) -> str | None:
     """The reconstructed form unit for *cls* (segment and unit name)."""
     sys.path.insert(0, str(REPO / "tools"))
-    from gen_tree import segment_of_class, unit_name_for
+    from unit_names import form_unit
 
     try:
-        index = segment_of_class(cls)
-    except SystemExit:
+        index, unit = form_unit(cls)
+    except StopIteration:
         return None
-    return f"segment {index} -> {unit_name_for(cls)}.PAS"
+    return f"segment {index} -> {unit}.PAS"
 
 
 def main() -> int:

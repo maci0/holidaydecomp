@@ -18,7 +18,8 @@ class SourceBuildInputsTest(unittest.TestCase):
             shutil.copytree(ROOT / 'src/data', root / 'src/data')
             shutil.copytree(ROOT / 'src/forms', root / 'src/forms')
             (root / 'src/runtime').mkdir()
-            shutil.copyfile(ROOT / 'src/runtime/SDKPRIM.INC', root / 'src/runtime/SDKPRIM.INC')
+            for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
+                shutil.copyfile(ROOT / 'src/runtime' / name, root / 'src/runtime' / name)
             for include in (root / 'src/data').glob('*.INC'):
                 (source / (include.stem + '.PAS')).write_text('')
             self.assertFalse((root / 'original').exists())
@@ -30,6 +31,8 @@ class SourceBuildInputsTest(unittest.TestCase):
                              '171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65')
             for include in (root / 'src/data').glob('*.INC'):
                 self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
+            for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
+                self.assertEqual((source / name).read_bytes(), (root / 'src/runtime' / name).read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))
 
     def test_malformed_icon_is_rejected(self):

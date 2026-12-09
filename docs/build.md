@@ -41,24 +41,23 @@ uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --wi
 
 ## Optional reference-based research
 
-To regenerate reconstructed source or compare against a local game copy, place
-your German reference at `original/holiday.exe`. This is separate from building
-the committed source. Original executables and generated compatibility units
-remain local.
+To compare against a local game copy or derive the analysis-only data units,
+place your German reference at `original/holiday.exe` (and the English one at
+`original/holiday_en.exe`). This is separate from building the committed source.
+Original executables and generated compatibility units remain local.
 
 ```sh
 make generate
 make metadata
-uv run --frozen python tools/regen_build_compare.py
+./build.sh main && ./build.sh english
+cmp original/holiday.exe dist/HOLIDAY.EXE && cmp original/holiday_en.exe dist/HOLIDAYE.EXE
 make status-measure
 make check
 ```
 
-`tools/gen_tree.py` owns Pascal generation. Keep initializer changes in the
-canonical `src/data` files, with the corresponding ownership/generator definitions
-kept consistent. `tools/regen_build_compare.py` serializes code regeneration,
-build and comparison under the project lock. A differing image is a comparison
-result, not proof that the files match. `make compare` exits 1 for inequality.
+Keep initializer changes in the canonical `src/data` files. A differing image
+is a comparison result, not proof that the files match. `make compare` exits 1
+for inequality.
 
 `make check` includes compile-only SDK probes that require the local pinned
 Delphi image. Hosted source-only checks skip those probes when the image is
@@ -66,7 +65,7 @@ absent. Game comparisons also require the local reference and rebuilt images.
 Skipped checks establish no binary or runtime result.
 
 The Python suite runs under pytest with pytest-xdist (`-n auto`, set in
-`pyproject.toml`); `tools/run_tests.py KEYWORD...` runs a keyword subset.
+`pyproject.toml`); `uv run --frozen pytest -k KEYWORD` runs a keyword subset.
 `make coverage` runs the same suite under slipcover and prints line coverage
 of `tools/`. Tests run in parallel workers, so a test's scratch path must be
 unique to that test.
@@ -115,4 +114,4 @@ not evidence that this application build has run successfully.
 
 ## Cleanup
 
-`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and the generator manifest `src/main/.gen_tree_files`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.
+`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and the staged `src/main/GRAPHICS.PAS`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.

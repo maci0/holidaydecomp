@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decompile  # noqa: E402
 import gen_strings  # noqa: E402
-import gen_tree  # noqa: E402
+from unit_names import SOURCE_UNITS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "media.md"
@@ -47,7 +47,7 @@ def inventory(image) -> dict[str, dict[int, list[str]]]:
 
 def unit_names(image) -> dict[int, str]:
     names: dict[int, str] = {}
-    for index, name, _cls, _evidence in gen_tree.generated_units():
+    for index, name, _cls, _evidence in SOURCE_UNITS:
         names.setdefault(index, name)
     return names
 

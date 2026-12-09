@@ -38,7 +38,7 @@ bytes without placeholder bodies or inline assembly.
 
 The isolated probes remain evidence for their individual contracts. The normal
 build now uses the complete reconstructed [GRAPHICS.PAS](../src/runtime/GRAPHICS.PAS),
-which the tree generator stages alongside the game units. Its retained code,
+which `tools/prepare_build_inputs.py` stages alongside the game units. Its retained code,
 constants, class layouts and source order reproduce the German reference.
 Unlinked SDK declarations can retain empty bodies; they do not enter that image.
 

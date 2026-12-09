@@ -453,22 +453,14 @@ def published_methods(segment: Segment, cls: str) -> list[tuple[str, int]]:
 
 
 def form_classes_by_segment(image: Image) -> dict[int, list[str]]:
-    """Every form class a program segment declares, in RTTI order — a segment
+    """Every form class a program segment declares, in source unit order; a segment
     can hold several units (the 16 KB packing rule), so this is a list."""
-    try:
-        from gen_tree import UNITS
-    except (ImportError, SyntaxError) as error:
-        # Name SyntaxError from a concurrent partial write to `tools/gen_tree.py`
-        # and suggest retry instead of dying at import.
-        raise RuntimeError(
-            "tools/gen_tree.py is mid-write or broken, so the unit table is "
-            f"unreadable; retry once it parses ({error})"
-        ) from error
+    from unit_names import SOURCE_UNITS
 
     out: dict[int, list[str]] = {}
-    for index, (_unit, classes, _evidence) in UNITS.items():
+    for index, _unit, classes, _evidence in SOURCE_UNITS:
         if classes:
-            out[index] = list(classes)
+            out.setdefault(index, []).extend(classes)
     return out
 
 
