@@ -25450,7 +25450,15 @@ Scenarios and a longer run (German build, Wine 8.0, one session):
 - Touristenfalle started on 6 Februar 1996 with 19.898.810 DM. After 15 minutes of unattended play the date was 4 Februar 1997 and the balance 18.674.130 DM; an Island News event (Luxusvillen) and the year-end Finanzen report appeared, and the game kept running.
 - Pause (coffee cup), the file menu and the Options window open and close. Options, TOP opens the High-Scores window: placings 1 to 9 with 0 points for the selected Touristenfalle table, and selectors for the six scenarios plus Standardspiel. Other tables were not opened.
 
-Not checked: audible sound or music (the container has only a null ALSA device), scenario wins or losses and highscore entry (entry runs only after `ABRECHNE.CheckScenarioOutcome` reports a result, beyond a 15-minute run), simulations longer than one game year, every dialog, and native Windows 3.1x or 95 (not available on this host).
+Scenario win and highscore entry, through a patched save (German build, Wine 8.0):
+
+- A new Standardspiel was saved on 9 Januar 1996. In the save, the scenario mode byte (`DATEN.ScenarioStateFlags[0]`, file offset `0x9FAD1`, found as the one offset where the six `SZENARIO/*.HIS` files hold 1 to 6) was 0, and the only `09 01 CC 07` date was at `0xBC127`. That date was changed to 20 Dezember 2055; nothing else was edited.
+- Loading the save showed 20. Dezember 2055. At the January check (`HasPlayerWonScenario`, mode 0: year 2056) the Finanzen report appeared, then a black film window; after a click the Spielende window reported the goal reached ("Sie haben 60 Jahre auf Holiday Island erfolgreich gewirtschaftet", net worth -103.980 DM, 4 points) and that the game is entered in the high-score table.
+- Its High-Score button showed the Standardspiel table with `Spieler1`, `12/9/2026`, 4 points, -103.980 in place 1, and `SOUND\HIGHSCOR.WAV` was rewritten (4,690 bytes). The installed file was then restored from the asset bundle (SHA-256 `cfee9cf5…3c2d`, as in the manifest) and the test save deleted.
+
+Mode 7 (won at 1,000,000 net worth) was not used: the German table has categories 0 to 6 (`DATMENU.THighScoreTable`), so recording a mode-7 win would write past it.
+
+Not checked: audible sound or music (the container has only a null ALSA device), whether the ending film plays (its window stayed black until clicked), scenario losses, a win reached by unpatched play, simulations longer than one game year, every dialog, and native Windows 3.1x or 95 (not available on this host).
 
 ## Per-function byte verdicts (2026-12-09)
 
