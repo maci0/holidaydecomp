@@ -696,19 +696,19 @@ begin
       { Category values 3, 4, 5, 7, 8, 9 correspond to score weights 27, 26, 28, 29, 30, 31. }
       if Board0.Total > 0 then
         CompositePercent := ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24), NormalizeScorePercent(
-  WeightedMeanPercent, 25), 25),
- NormalizeScorePercent((Board0.CategoryValues[4]*50) div Board0.Total, 26), 26),
- NormalizeScorePercent((Board0.CategoryValues[3]*50) div Board0.Total, 27), 27),
- NormalizeScorePercent((Board0.CategoryValues[5]*50) div Board0.Total, 28), 28),
- NormalizeScorePercent((Board0.CategoryValues[7]*50) div Board0.Total, 29), 29),
- NormalizeScorePercent((Board0.CategoryValues[8]*50) div Board0.Total, 30), 30),
- NormalizeScorePercent((Board0.CategoryValues[9]*50) div Board0.Total, 31), 31)
+          ApplyWeightedScoreFactor(
+          ApplyWeightedScoreFactor(
+          ApplyWeightedScoreFactor(
+          ApplyWeightedScoreFactor(
+          ApplyWeightedScoreFactor(
+          ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24), NormalizeScorePercent(
+            WeightedMeanPercent, 25), 25),
+           NormalizeScorePercent((Board0.CategoryValues[4]*50) div Board0.Total, 26), 26),
+           NormalizeScorePercent((Board0.CategoryValues[3]*50) div Board0.Total, 27), 27),
+           NormalizeScorePercent((Board0.CategoryValues[5]*50) div Board0.Total, 28), 28),
+           NormalizeScorePercent((Board0.CategoryValues[7]*50) div Board0.Total, 29), 29),
+           NormalizeScorePercent((Board0.CategoryValues[8]*50) div Board0.Total, 30), 30),
+           NormalizeScorePercent((Board0.CategoryValues[9]*50) div Board0.Total, 31), 31)
       else CompositePercent := TileCountBalancePercent;
       if Board0.Total > 0 then
       begin
@@ -720,12 +720,12 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 2
         for BandIndex := 0 to 9 do
           if Board0.Bands[BandIndex] > 0 then
             BandCompositePercents[BandIndex] := ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(50, NormalizeScorePercent(BandScoreInputs[BandIndex], 32), 32),
- NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 33), 33),
- NormalizeScorePercent((Board0.CategoryRows[1].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 34), 34),
- NormalizeScorePercent((Board0.CategoryRows[2].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 35), 35)
+              ApplyWeightedScoreFactor(
+              ApplyWeightedScoreFactor(
+              ApplyWeightedScoreFactor(50, NormalizeScorePercent(BandScoreInputs[BandIndex], 32), 32),
+               NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 33), 33),
+               NormalizeScorePercent((Board0.CategoryRows[1].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 34), 34),
+               NormalizeScorePercent((Board0.CategoryRows[2].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 35), 35)
           else BandCompositePercents[BandIndex] := 50;
       end
       else

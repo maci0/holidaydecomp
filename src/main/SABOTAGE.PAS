@@ -438,9 +438,7 @@ begin
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-
-    SOUND.PlaySoundEffect
-      (31);
+    SOUND.PlaySoundEffect(31);
   end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
@@ -467,9 +465,7 @@ begin
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-
-    SOUND.PlaySoundEffect
-      (31);
+    SOUND.PlaySoundEffect(31);
   end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
@@ -497,9 +493,7 @@ begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = 0 then begin
-
-    SOUND.PlaySoundEffect
-      (31);
+    SOUND.PlaySoundEffect(31);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);

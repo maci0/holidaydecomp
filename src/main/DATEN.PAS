@@ -790,9 +790,7 @@ end;
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-
-WAVEFX.PlaySoundEffect
-(9);
+  WAVEFX.PlaySoundEffect(9);
 end;
 {$ENDIF}
 
@@ -1609,9 +1607,7 @@ procedure ToggleSelectedModeButton;
 begin
   if MAP.MainMenuItemIndex <> 23 then
   begin
-
-    SOUND.PlaySoundEffect
-      (9);
+    SOUND.PlaySoundEffect(9);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));

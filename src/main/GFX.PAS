@@ -1177,7 +1177,7 @@ begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
     end;
   end
   else

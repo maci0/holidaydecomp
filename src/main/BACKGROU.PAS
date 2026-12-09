@@ -151,8 +151,7 @@ begin
 {$IFDEF ENGLISH}
  case Word(Timer1.Tag)of
   100:begin
-
-GAMELOAD.InitializeGameResources;
+   GAMELOAD.InitializeGameResources;
    MAP.ShutdownObjects[0] := TBitmap.Create;
    MAP.ShutdownObjects[1] := TBitmap.Create;
    MAP.ShutdownObjects[2] := TBitmap.Create;
@@ -175,8 +174,7 @@ GAMELOAD.InitializeGameResources;
    Timer1.Interval := 1;
   end;
   110:begin
-
-WAVEFX.DeactivateWaveMixer;
+   WAVEFX.DeactivateWaveMixer;
    FilmPanel.Height := 320;
    FilmPanel.Width := 432;
    FilmPanel.Top := (Height-FilmPanel.Height)div 2;
@@ -300,15 +298,13 @@ WAVEFX.DeactivateWaveMixer;
    Enabled := False;
    PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
-
-WAVEFX.ActivateWaveMixer;
+   WAVEFX.ActivateWaveMixer;
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
    Timer1.Enabled := False;
    Enabled := False;
-
-GAMELOAD.GenerateMapWithBusyCursor;
+   GAMELOAD.GenerateMapWithBusyCursor;
    MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
@@ -329,8 +325,7 @@ GAMELOAD.GenerateMapWithBusyCursor;
    Timer1.Tag := 1113;
    Timer1.Interval := 200;
    Enabled := True;
-
-WAVEFX.DeactivateWaveMixer;
+   WAVEFX.DeactivateWaveMixer;
    backgroundimage.Enabled := True;
    FilmPanel.Enabled := True;
    TForm(MAP.DummyFormPtr).SetFocus;
@@ -355,8 +350,7 @@ WAVEFX.DeactivateWaveMixer;
    FilmPanel.Hide;
    Enabled := False;
    backgroundimage.Enabled := False;
-
-WAVEFX.ActivateWaveMixer;
+   WAVEFX.ActivateWaveMixer;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
    Timer1.Interval := 10;
@@ -392,8 +386,7 @@ WAVEFX.ActivateWaveMixer;
    Timer1.Enabled := False;
    Timer1.Tag := 1220;
    Timer1.Interval := 10;
-
-GAMELOAD.GenerateMapWithBusyCursor;
+   GAMELOAD.GenerateMapWithBusyCursor;
    Timer1.Enabled := True;
   end;
   1220:begin
@@ -401,8 +394,7 @@ GAMELOAD.GenerateMapWithBusyCursor;
    Timer1.Tag := 1225;
    Timer1.Interval := 200;
    WASNUN.ShowProgressMessage(2, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-
-GAMELOAD.LoadGameResources;
+   GAMELOAD.LoadGameResources;
    Timer1.Tag := 1500;
    Timer1.Interval := 2;
    Timer1.Enabled := True;
@@ -571,8 +563,7 @@ TIMEEVNT.LoadTimedEventsFromFile
 {$ELSE}
  case Word(Timer1.Tag)of
   100:begin
-
-GFX.InitializeGameResources;
+   GFX.InitializeGameResources;
    MAP.ShutdownObjects[0] := TBitmap.Create;
    MAP.ShutdownObjects[1] := TBitmap.Create;
    MAP.ShutdownObjects[2] := TBitmap.Create;
@@ -591,8 +582,7 @@ GFX.InitializeGameResources;
    TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
    TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
    TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
-
-SOUND.DeactivateWaveMixer;
+   SOUND.DeactivateWaveMixer;
    Timer1.Tag := 110;
    Timer1.Interval := 1;
   end;
@@ -722,15 +712,13 @@ SOUND.DeactivateWaveMixer;
    Enabled := False;
    PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
-
-SOUND.ActivateWaveMixer;
+   SOUND.ActivateWaveMixer;
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
    Timer1.Enabled := False;
    Enabled := False;
-
-GFX.GenerateMapWithBusyCursor;
+   GFX.GenerateMapWithBusyCursor;
    MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
@@ -751,8 +739,7 @@ GFX.GenerateMapWithBusyCursor;
    Timer1.Tag := 1113;
    Timer1.Interval := 200;
    Enabled := True;
-
-SOUND.DeactivateWaveMixer;
+   SOUND.DeactivateWaveMixer;
    backgroundimage.Enabled := True;
    FilmPanel.Enabled := True;
    TForm(MAP.DummyFormPtr).SetFocus;
@@ -777,8 +764,7 @@ SOUND.DeactivateWaveMixer;
    FilmPanel.Hide;
    Enabled := False;
    backgroundimage.Enabled := False;
-
-SOUND.ActivateWaveMixer;
+   SOUND.ActivateWaveMixer;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
    Timer1.Interval := 10;
@@ -814,8 +800,7 @@ SOUND.ActivateWaveMixer;
    Timer1.Enabled := False;
    Timer1.Tag := 1220;
    Timer1.Interval := 10;
-
-GFX.GenerateMapWithBusyCursor;
+   GFX.GenerateMapWithBusyCursor;
    Timer1.Enabled := True;
   end;
   1220:begin
@@ -823,8 +808,7 @@ GFX.GenerateMapWithBusyCursor;
    Timer1.Tag := 1225;
    Timer1.Interval := 200;
    WASNUN.ShowProgressMessage(2, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-
-GFX.LoadGameResources;
+   GFX.LoadGameResources;
    Timer1.Tag := 1500;
    Timer1.Interval := 2;
    Timer1.Enabled := True;

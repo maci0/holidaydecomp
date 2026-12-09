@@ -2070,8 +2070,7 @@ begin
       begin
         if TileVisualVariantMap^[X, Y] >=
           Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
-    TerrainSlopeKindMap^[X,
-    Y]].FrameCount) then
+            TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
       end;
     end;
@@ -2089,26 +2088,27 @@ var
   TileX: Integer;
   TileY: Integer;
 begin
-    for TileY := FirstTileY to LastTileY + 1 do
+  for TileY := FirstTileY to LastTileY + 1 do
+  begin
+    for TileX := FirstTileX to LastTileX + 1 do
     begin
-        for TileX := FirstTileX to LastTileX + 1 do
-        begin
-          SlopeKind := 0;
-          while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
-    TileY - 1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
-    1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
-    and (SlopeKind <= LastSupportedSlopeKind) do
-            Inc(SlopeKind);
-          if SlopeKind > LastSupportedSlopeKind then
-            TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
-          else
-            TerrainSlopeKindMap^[TileX, TileY] := SlopeKind;
-          if TerrainBaseKindMap^[TileX, TileY] < FirstRoadTerrainKind then
-            RefreshTerrainTile(Byte(TileX), Byte(TileY));
-        end;
+      SlopeKind := 0;
+      while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
+          TerrainHeightMap^[TileX, TileY - 1]) and
+        (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+          TerrainHeightMap^[TileX - 1, TileY - 1]) and
+        (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+          TerrainHeightMap^[TileX - 1, TileY])) and
+        (SlopeKind <= LastSupportedSlopeKind) do
+        Inc(SlopeKind);
+      if SlopeKind > LastSupportedSlopeKind then
+        TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
+      else
+        TerrainSlopeKindMap^[TileX, TileY] := SlopeKind;
+      if TerrainBaseKindMap^[TileX, TileY] < FirstRoadTerrainKind then
+        RefreshTerrainTile(Byte(TileX), Byte(TileY));
     end;
+  end;
 end;
 
 {$F-}

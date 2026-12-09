@@ -1235,7 +1235,7 @@ type
     Pad: array[0..7] of Byte;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
-    { Used as an action frame index or an timing counter, depending on state. }
+    { Used as an action frame index or a timing counter, depending on state. }
     KindSpecificValue: LongInt;
     TargetPosition: TEventPoint;
     OriginTileX, OriginTileY, ElevationPixels: Integer;

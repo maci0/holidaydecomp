@@ -642,34 +642,8 @@ implementation
 
 uses Controls, Forms, Consts;
 
-{ Implementation-only class. Member roles/offsets come from native users;
-  saved-handle spellings remain reviewed semantic names. }
-
-
-  { Native resource manager: instance10, ResList offset4, ResDataSize offset8. }
-
-  { Native class name, instance size12 and parent TList are proved by RTTI.
-    FindHandle/AddHandle bodies are recovered; other cache roles remain unknown. }
-
-
-
 type
   TColorEntry = record Value:LongInt; Name:PChar; end;
-
-
-
-
-
-
-
-
-{ Complete typed record: native Handle0, Height0, Pitch0, Style[], NameSystem. }
-
-
-
-{ Each pointer/handle has one owner here. Initialization is recovered; remaining users and cleanup are unresolved. }
-
-
 
 type
   TIconFileHeader = packed record Reserved, wType, Count: Word; end;
