@@ -2186,3 +2186,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: the user's goal text, as above.
 - Change: in 23 units, 2,082 lines gained a space after commas and around `=`, `<>`, `<`, `>`, `<=` and `>=` where none was present, outside strings and comments. Existing spacing, including column alignment, is kept; lines that would pass 127 characters kept their form. Whitespace only (`git diff -w` is empty).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: tourist tile kind
+
+- Asked: the user's goal text, as above.
+- Change: structure tile kind 36 is named. `DATEN.TouristTileKind = 36` replaces the literal in `PlaceTouristTile` (was `SetTileKind36`); the ABRECHNE, DATEN and SCHIRM helpers and the storage view lose their `Kind36` placeholder for `TouristTile` (`UpdateClassZeroNodeTouristTiles`, `AddTouristTileNearNode`, `RemoveLastStoredTouristTile`, `RandomizeStoredTouristTileVariant`, `AdjustStoredTouristTileCount`, `TTouristTileStorageView`). `rebrew-functions.toml` regenerated with `make metadata`.
+- Evidence: `LoadBuildingAttributes` reads `DATA/HAUSDATA.DAT` rows 0 to 126, indexed by structure tile kind; row 36 (line 37) is `Strandleben`. Line 37 of `HAUSNAME.TXT` reads `Urlauber` in the German edition and `Tourists` in the English rip.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

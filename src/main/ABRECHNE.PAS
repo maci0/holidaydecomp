@@ -13,7 +13,7 @@ function ComputeSelectedPropertyValueCharge: LongInt;
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
-procedure UpdateClassZeroNodeKind36Tiles;
+procedure UpdateClassZeroNodeTouristTiles;
 procedure DispatchAccountingTick;
 procedure ReadAccountingStateFromFile(var StateFile: File);
 procedure WriteAccountingStateToFile(var StateFile: File);
@@ -42,7 +42,7 @@ type
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = packed record TileX, TileY: Integer; end;
-  TKind36TileStorageView = packed record
+  TTouristTileStorageView = packed record
     Pad0: array[0..2] of Byte;
     AnchorTileX, AnchorTileY: Integer;
     Pad7: array[7..18] of Byte;
@@ -50,7 +50,7 @@ type
       False: (TilePositions: array[0..5] of LongInt; TileCount: Byte);
       True: (TileCoordinates: array[0..5] of TPackedTilePosition);
   end;
-  PKind36TileStorageView = ^TKind36TileStorageView;
+  PTouristTileStorageView = ^TTouristTileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
   TAccountingClassZeroNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
@@ -891,15 +891,15 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000119ea }
-procedure AddKind36TileNearNode;
+procedure AddTouristTileNearNode;
 var
   NewTilePosition: LongInt;
-  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
+  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
     begin
-      SetTileKind36(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
+      PlaceTouristTile(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
         TileOwnerIdMap^[AnchorTileX, AnchorTileY]);
       Inc(TileCount);
       TilePositions[TileCount] := NewTilePosition;
@@ -909,9 +909,9 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011a52 }
-procedure RemoveLastStoredKind36Tile;
+procedure RemoveLastStoredTouristTile;
 var
-  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
+  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
   begin
@@ -923,9 +923,9 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011a81 }
-procedure RandomizeStoredKind36TileVariant;
+procedure RandomizeStoredTouristTileVariant;
 var
-  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
+  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     with TileCoordinates[Random(TileCount) + 1] do
@@ -938,27 +938,27 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011aea }
-procedure AdjustStoredKind36TileCount(TargetCount: Byte);
+procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 var
-  Node: PKind36TileStorageView absolute FirstChildAccountingCursor;
+  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if TileCount < TargetCount then
-      AddKind36TileNearNode
+      AddTouristTileNearNode
     else if TileCount > TargetCount then
-      RemoveLastStoredKind36Tile
+      RemoveLastStoredTouristTile
     else
       case Random(5) of
-        0: if TargetCount < 5 then AddKind36TileNearNode;
-        1: if TargetCount > 0 then RemoveLastStoredKind36Tile;
+        0: if TargetCount < 5 then AddTouristTileNearNode;
+        1: if TargetCount > 0 then RemoveLastStoredTouristTile;
       else
-        if TargetCount > 0 then RandomizeStoredKind36TileVariant;
+        if TargetCount > 0 then RandomizeStoredTouristTileVariant;
       end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00011b4b }
-procedure UpdateClassZeroNodeKind36Tiles;
+procedure UpdateClassZeroNodeTouristTiles;
 var
   Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
@@ -969,13 +969,13 @@ begin
     with Cursor^ do
       if Random(30) = 0 then
         case ClassZeroCount of
-          0..2: AdjustStoredKind36TileCount(0);
-          3..10: AdjustStoredKind36TileCount(1);
-          11..30: AdjustStoredKind36TileCount(2);
-          31..60: AdjustStoredKind36TileCount(3);
-          61..110: AdjustStoredKind36TileCount(4);
+          0..2: AdjustStoredTouristTileCount(0);
+          3..10: AdjustStoredTouristTileCount(1);
+          11..30: AdjustStoredTouristTileCount(2);
+          31..60: AdjustStoredTouristTileCount(3);
+          61..110: AdjustStoredTouristTileCount(4);
         else
-          AdjustStoredKind36TileCount(5);
+          AdjustStoredTouristTileCount(5);
         end;
     Cursor := Cursor^.Next;
   end;

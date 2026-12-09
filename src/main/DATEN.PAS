@@ -128,7 +128,7 @@ procedure ResetSessionFlags;
 {$ENDIF}
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 procedure SetTileKind12(X, Y: Word);
-procedure SetTileKind36(X, Y: Word; UnusedOwner: Byte);
+procedure PlaceTouristTile(X, Y: Word; UnusedOwner: Byte);
 procedure ClearMiddleTileAtPosition(Position: LongInt);
 procedure UpdateRandomType12Tiles;
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
@@ -611,11 +611,15 @@ begin
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
+const
+  { Structure kind of the beach-goer tile: Strandleben in DATA/HAUSDATA.DAT, Tourists in the English HAUSNAME.TXT. }
+  TouristTileKind = 36;
+
 { ADDRESS: MAIN 0x000211cd }
-procedure SetTileKind36;
+procedure PlaceTouristTile;
 begin
-  MAP.StructureTileKindMap^[Y, X] := 36;
-  MAP.TileVisualVariantMap^[Y, X] := Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[36].VariantCount);
+  MAP.StructureTileKindMap^[Y, X] := TouristTileKind;
+  MAP.TileVisualVariantMap^[Y, X] := Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;

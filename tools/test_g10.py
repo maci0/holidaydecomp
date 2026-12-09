@@ -86,13 +86,13 @@ def add_accounting_probe_types(source):
         '\nimplementation\ntype\n' + bounds + '\n' + header + '\n' + save_block + '\n', 1))
 
 
-def add_kind36_probe_types(source):
+def add_tourist_tile_probe_types(source):
     gfx = (ROOT / 'src/main/GFX.PAS').read_text()
     accounting = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
     node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
     position = re.search(r'  TPackedTilePosition =[^\n]+', accounting).group()
-    storage = re.search(r'  TKind36TileStorageView =.*?\n  PKind36TileStorageView =[^\n]+', accounting, re.S).group()
+    storage = re.search(r'  TTouristTileStorageView =.*?\n  PTouristTileStorageView =[^\n]+', accounting, re.S).group()
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
     text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
     declarations = (footprint + '\n' + node + '\n' + position + '\n' + storage + '\n'
@@ -2542,8 +2542,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_insertion_preserves_search_output_and_byte_argument(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = routine(1, 'procedure AddKind36TileNearNode;')[1]
-        probes = self.pair_chain_probes(body, 'AddKind36TileNearNode', 'g10-pair-insertion-test', 0x19EA)
+        body = routine(1, 'procedure AddTouristTileNearNode;')[1]
+        probes = self.pair_chain_probes(body, 'AddTouristTileNearNode', 'g10-pair-insertion-test', 0x19EA)
         raw = native.segments[1].data[0x19EA:0x1A52]
         self.assertEqual(raw[0x20:0x22], bytes.fromhex('7444'))
         self.assertEqual(raw[0x40], 0x50)
@@ -2551,14 +2551,14 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_count_reconciliation_preserves_actions_and_near_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = routine(1, 'procedure AdjustStoredKind36TileCount(TargetCount: Byte);')[1]
-        probes = self.pair_chain_probes(body, 'AdjustStoredKind36TileCount(1)', 'g10-pair-count-test', 0x1AEA)
+        body = routine(1, 'procedure AdjustStoredTouristTileCount(TargetCount: Byte);')[1]
+        probes = self.pair_chain_probes(body, 'AdjustStoredTouristTileCount(1)', 'g10-pair-count-test', 0x1AEA)
         self.assert_anchor_fields(native, probes, 0x1AEA, 97, (0x4C8A,), 0x5500)
 
     def test_pair_list_maintenance_preserves_signed_ranges_and_callback_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = routine(1, 'procedure UpdateClassZeroNodeKind36Tiles;')[1]
-        probes = self.pair_chain_probes(body, 'UpdateClassZeroNodeKind36Tiles', 'g10-pair-list-test', 0x1B4B)
+        body = routine(1, 'procedure UpdateClassZeroNodeTouristTiles;')[1]
+        probes = self.pair_chain_probes(body, 'UpdateClassZeroNodeTouristTiles', 'g10-pair-list-test', 0x1B4B)
         self.assert_anchor_fields(native, probes, 0x1B4B, 172,
                                   (0x4C8A,0x4C8C,0x6F10,0x6F12), 0x5500)
 
@@ -2572,7 +2572,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           (body.splitlines()[0] + '\n' if offset == 0x1B4B else '') +
-                          'procedure SetTileKind36(A0,A1:Word;A2:Byte);\n'
+                          'procedure PlaceTouristTile(A0,A1:Word;A2:Byte);\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt);\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\n'
                           'function IsValidMapPoint(A,B:Integer):Boolean;\n'
@@ -2583,21 +2583,21 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'TerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap:PTileByteGrid;\n'
                           'Gap5518:array[0..$19EF]of Byte;\n'
                           'PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor:Word;\n'
-                          'procedure SetTileKind36(A0,A1:Word;A2:Byte);begin end;\n'
+                          'procedure PlaceTouristTile(A0,A1:Word;A2:Byte);begin end;\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt);begin end;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n'
                           'function IsValidMapPoint(A,B:Integer):Boolean;begin IsValidMapPoint:=True;end;\n'
                           'function GetRegionIdAtCell(A,B:Integer):Word;begin GetRegionIdAtCell:=0;end;\n{$F-}\n' +
                           '\n'.join(helpers) + ('\n{$F+}\n' if offset == 0x1B4B else '\n') + body +
                           f'\n{{$F+}}\nprocedure Run;begin {call};Anchor:=Ofs(TerrainHeightMap);end;\nend.\n')
-        add_kind36_probe_types(source)
+        add_tourist_tile_probe_types(source)
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
         return probes
 
     def test_random_pair_update_preserves_selection_board_and_redraw(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = routine(1, 'procedure RandomizeStoredKind36TileVariant;')[1]
+        body = routine(1, 'procedure RandomizeStoredTouristTileVariant;')[1]
         source = ROOT / '.scratch/g10-random-pair-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\nimplementation\n'
@@ -2605,8 +2605,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'var FirstChildAccountingCursor:Pointer;Gap4C8E:array[0..$863]of Byte;\n'
                           'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PTileByteGrid;Anchor:Word;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
-                          '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(FirstChildAccountingCursor);end;\nend.\n')
-        add_kind36_probe_types(source)
+                          '\n{$F+}\nprocedure Run;begin RandomizeStoredTouristTileVariant;Anchor:=Ofs(FirstChildAccountingCursor);end;\nend.\n')
+        add_tourist_tile_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-random-pair-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A81, 105,
@@ -2885,7 +2885,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_pair_forwarding_preserves_index_and_byte_decrement(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        body = routine(1, 'procedure RemoveLastStoredKind36Tile;')[1]
+        body = routine(1, 'procedure RemoveLastStoredTouristTile;')[1]
         source = ROOT / '.scratch/g10-pair-forward-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
@@ -2893,8 +2893,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'var FirstChildAccountingCursor: Pointer; Anchor: Word;\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\n'
-                          'begin RemoveLastStoredKind36Tile; Anchor := Ofs(FirstChildAccountingCursor); end;\nend.\n')
-        add_kind36_probe_types(source)
+                          'begin RemoveLastStoredTouristTile; Anchor := Ofs(FirstChildAccountingCursor); end;\nend.\n')
+        add_tourist_tile_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-pair-forward-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A52, 47, (0x4C8A,), 0x4C8A)
@@ -2921,7 +2921,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar TileRenderDefinitionsPtr: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar B: Boolean; P: LongInt;\n'
                           'begin B:=FindClearGroundAroundFootprint(1,2,P); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
-        add_kind36_probe_types(source)
+        add_tourist_tile_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-perimeter-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1848, 418, (0x54F2, 0x5508), 0x5500)

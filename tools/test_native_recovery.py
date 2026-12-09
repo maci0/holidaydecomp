@@ -413,7 +413,7 @@ def _linked_symbols():
         assert 'MapFacing' in symbols, 'compiler calibration did not expose DataVal views'
     # Pair-chain helpers and the slot clearer are private near definitions.
     for unit, names in (
-            ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddKind36TileNearNode', 'RemoveLastStoredKind36Tile', 'RandomizeStoredKind36TileVariant', 'AdjustStoredKind36TileCount',
+            ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddTouristTileNearNode', 'RemoveLastStoredTouristTile', 'RandomizeStoredTouristTileVariant', 'AdjustStoredTouristTileCount',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
             ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeStatesAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
@@ -2712,7 +2712,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdateRandomType12Tiles', 'UpdateClassZeroNodeKind36Tiles', 'UpdateRandomType12Tiles')
+                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdateRandomType12Tiles', 'UpdateClassZeroNodeTouristTiles', 'UpdateRandomType12Tiles')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -4772,17 +4772,17 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['SecondChildAccountingCursor'], (data_owner, symbols['FirstChildAccountingCursor'][1] + 4))
         providers = {(1, offset): 'ABRECHNE.' + _native_symbols()[1, offset]
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
-        providers.update({(2, 0x11CD): 'SetTileKind36', (2, 0x122F): 'ClearMiddleTileAtPosition',
+        providers.update({(2, 0x11CD): 'PlaceTouristTile', (2, 0x122F): 'ClearMiddleTileAtPosition',
                           (10, 0x21F9): 'RedrawMapRect', (23, 0x1624): 'RefreshOverviewChangedArea',
                           (23, 0x1564): 'RefreshOverviewPlacementArea'})
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
         for segment, offset, size, name in (
-                (1, 0x19EA, 104, 'ABRECHNE.AddKind36TileNearNode'),
-                (1, 0x1A52, 47, 'ABRECHNE.RemoveLastStoredKind36Tile'),
-                (1, 0x1AEA, 97, 'ABRECHNE.AdjustStoredKind36TileCount'),
-                (2, 0x11CD, 98, 'SetTileKind36'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
+                (1, 0x19EA, 104, 'ABRECHNE.AddTouristTileNearNode'),
+                (1, 0x1A52, 47, 'ABRECHNE.RemoveLastStoredTouristTile'),
+                (1, 0x1AEA, 97, 'ABRECHNE.AdjustStoredTouristTileCount'),
+                (2, 0x11CD, 98, 'PlaceTouristTile'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
                 (15, 0x267E, 188, 'WORLDOBJ.ClearStoredNodeAuxiliaryTiles')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
