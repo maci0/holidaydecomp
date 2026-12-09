@@ -2815,3 +2815,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: ABRECHNE's overlay of `MAP.EconomyModelStorage` is `EconomyModel: TEconomyDecayView` instead of `Financial: TAccountingFinancial`; its one field is `DecayProbabilities` at offset 24, as in `MAP.TEconomyModelStateView`. The local view stays because it indexes category 3, past MAP's `[0..2]` bound. Byte-checked.
 - Change: UEMAP2 `MapBildMouseDown`/`MapBildMouseMove` mark their X/Y restores with a `kept:` comment. Evidence: deleting the pair in `MapBildMouseDown` makes `holiday.exe` differ at byte 507.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-50 DATMENU Self casts
+
+- Asked: "continue until no more nitpicks"; round-50 reviewers A to G (every unit read at 23c2b639; all but F clean).
+- Change: DATMENU casts `Self` directly (`@PByteValue(Self)^`, `PFileMenuControlView(Self)^`, 40 sites) instead of through `Pointer(Self)`, as ENDE, PAUSE and DATMENU's own 1074/1084 already do. Byte-checked.
+- Tests: `test_recovered_forms.py` English file-menu assertions use the direct cast.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

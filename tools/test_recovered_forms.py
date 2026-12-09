@@ -210,17 +210,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(regions(main_up), [1, 18, 20, 16, 9, 11, 14, 2])
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Self)^);", up)
         delete = up[up.index("else if MAP.FileMenuState.PressedRegion = 14"):up.index("else if MAP.FileMenuState.PressedRegion = 16")]
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
         key_body = _method("TDateimenue", "FormKeyDown")
-        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);\n{$ENDIF}"
+        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);\n{$ENDIF}"
         self.assertEqual(key_body.count(guarded_delete), 1)
-        key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);")
+        key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);")
         main_key = key_body.replace(guarded_delete, "")
-        self.assertIn("Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
+        self.assertIn("Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);", key)
         self.assertLess(key.index("Ord('Q'):"), key.index("Ord('D'):"))
         self.assertLess(key.index("Ord('D'):"), key.index("Ord('N'):"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
