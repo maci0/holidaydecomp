@@ -65,15 +65,15 @@ type
     HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte; { 0x1cc .. 0x1cf }
     UpArrowPressed, DownArrowPressed: Byte;                                                    { 0x1d0 .. 0x1d1 }
     MapPanAnchor: TMapPanAnchor;                                                               { 0x1d2 .. 0x1d5 }
-    AccountingTicks, CalendarTicks: Word;              { 0x1d6 .. 0x1d9 }
-    TitleDoubleClick: Byte;                            { 0x1da }
-    MinimizeButtonStorage: array[0..277] of Byte;      { 0x1db .. 0x2f0 }
-    CloseButtonStorage: array[0..277] of Byte;         { 0x2f1 .. 0x406 }
-    HasPointerShiftState: Byte;                        { 0x407 }
-    ScrollCoordinateX: Integer;                        { 0x408 .. 0x409 }
-    ScrollCoordinateY: Integer;                        { 0x40a .. 0x40b }
-    SkippedCompassTogglePrefix: array[0..270] of Byte; { 0x40c .. 0x51a }
-    CompassToggleSelected: Byte;                       { 0x51b }
+    AccountingTicks, CalendarTicks: Word;                                                      { 0x1d6 .. 0x1d9 }
+    TitleDoubleClick: Byte;                                                                    { 0x1da }
+    MinimizeButtonStorage: array[0..277] of Byte;                                              { 0x1db .. 0x2f0 }
+    CloseButtonStorage: array[0..277] of Byte;                                                 { 0x2f1 .. 0x406 }
+    HasPointerShiftState: Byte;                                                                { 0x407 }
+    ScrollCoordinateX: Integer;                                                                { 0x408 .. 0x409 }
+    ScrollCoordinateY: Integer;                                                                { 0x40a .. 0x40b }
+    SkippedCompassTogglePrefix: array[0..270] of Byte;                                         { 0x40c .. 0x51a }
+    CompassToggleSelected: Byte;                                                               { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
 
@@ -232,7 +232,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004050b }
-procedure HideMainInfoBox;
+procedure HideMainInfoBox(var Sender);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
 end;
@@ -256,7 +256,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040550 }
-procedure IslandInfoButtonHook;
+procedure IslandInfoButtonHook(var Window);
 var
   UnusedFrameLong: LongInt;
 begin
@@ -268,7 +268,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004055f }
-procedure GlobalInfoButtonHook;
+procedure GlobalInfoButtonHook(var Window);
 begin
 end;
 
@@ -327,7 +327,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004067c }
-procedure RestoreMapScrollbarBackgrounds;
+procedure RestoreMapScrollbarBackgrounds(Window: Pointer);
 begin
   RestoreVerticalMapScrollbarBackground(@GFX.PByteValue(Window)^);
   RestoreHorizontalMapScrollbarBackground(@GFX.PByteValue(Window)^);
@@ -438,7 +438,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040b0f }
-procedure SetVerticalMapScrollbarRange;
+procedure SetVerticalMapScrollbarRange(Minimum, Maximum, Position: Word; var Window: TMainWindowStateView);
 begin
   Window.VerticalMinimum := Minimum;
   Window.VerticalMaximum := Maximum;
@@ -488,7 +488,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040cf7 }
-procedure StepVerticalMapScrollbar;
+procedure StepVerticalMapScrollbar(Delta: Integer; var Window: TMainWindowStateView);
 var
   NewPosition, ScrollDelta: Integer;
 begin
@@ -616,7 +616,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00041297 }
-procedure SetHorizontalMapScrollbarRange;
+procedure SetHorizontalMapScrollbarRange(Minimum, Maximum, Position: Word; var Window: TMainWindowStateView);
 begin
   Window.HorizontalMinimum := Minimum;
   Window.HorizontalMaximum := Maximum;
@@ -666,7 +666,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004147f }
-procedure StepHorizontalMapScrollbar;
+procedure StepHorizontalMapScrollbar(Delta: Integer; var Window: TMainWindowStateView);
 var
   NewPosition, ScrollDelta: Integer;
 begin
@@ -1183,7 +1183,6 @@ const
   MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
   MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
   MainCompassToggleSizeCheck = 1 div Ord(SizeOf(TMainCompassToggle) = 280);
-
 begin
   Window.HorizontalThumbDragging := 0;
   Window.VerticalThumbDragging := 0;
@@ -1246,7 +1245,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042866 }
-procedure THauptschirm.FormShow;
+procedure THauptschirm.FormShow(Sender: TObject);
 var
   SavedTagBits: Pointer;
 begin
@@ -1329,38 +1328,38 @@ var
   Reserved: Word;
 
 {$F-}
-{ ADDRESS: MAIN 0x00042d31 }
-procedure RotateMapAndRefreshCompass(Orientation: Byte);
-begin
-  DATEN.SetMapOrientation(Byte(Orientation));
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
-end;
-
-{ ADDRESS: MAIN 0x00042d4c }
-procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
-begin
-  if Self.HasPointerShiftState = 0 then
+  { ADDRESS: MAIN 0x00042d31 }
+  procedure RotateMapAndRefreshCompass(Orientation: Byte);
   begin
-    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
-    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-    RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
+    DATEN.SetMapOrientation(Byte(Orientation));
+    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
   end;
-end;
 
-{ ADDRESS: MAIN 0x00042daa }
-procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
-var
-  SavedTagBits: Pointer;
-begin
-  MAP.MainMenuItemIndex := Byte(ModeIndex);
-  SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
-  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
-  Application.ProcessMessages;
-  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
-end;
+  { ADDRESS: MAIN 0x00042d4c }
+  procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
+  begin
+    if Self.HasPointerShiftState = 0 then
+    begin
+      UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+      ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
+      UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+      TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+      RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
+    end;
+  end;
+
+  { ADDRESS: MAIN 0x00042daa }
+  procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
+  var
+    SavedTagBits: Pointer;
+  begin
+    MAP.MainMenuItemIndex := Byte(ModeIndex);
+    SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
+    PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
+    Application.ProcessMessages;
+    PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+  end;
 {$F+}
 begin
   if (Shift = []) or (Shift = [ssShift]) then

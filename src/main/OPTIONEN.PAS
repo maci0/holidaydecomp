@@ -242,11 +242,11 @@ procedure TControlDispatchView.Activate;
 begin
 end;
 
-procedure TControlDispatchView.Enable;
+procedure TControlDispatchView.Enable(Image: Pointer);
 begin
 end;
 
-procedure TControlDispatchView.Disable;
+procedure TControlDispatchView.Disable(Image, Background: Pointer);
 begin
 end;
 
@@ -598,7 +598,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0782 }
-procedure TOptionenform.FormShow;
+procedure TOptionenform.FormShow(Sender: TObject);
 begin
 end;
 
@@ -706,7 +706,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0e79 }
-procedure TOptionenform.FormHide;
+procedure TOptionenform.FormHide(Sender: TObject);
 begin
 end;
 

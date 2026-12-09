@@ -295,7 +295,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017038d }
-procedure OverviewPixelsToMapCell;
+procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer; var CellX, CellY, PixelRemainderX, PixelRemainderY: Integer;
+  var Window: TOverviewWindowView);
 var
   HalfProjectedX: Integer;
 begin
@@ -319,7 +320,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017045f }
-function GetOwnershipReliefAtlasX;
+function GetOwnershipReliefAtlasX(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) and
     (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
@@ -329,7 +330,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001704b1 }
-function GetOwnershipReliefAtlasY;
+function GetOwnershipReliefAtlasY(CellX, CellY: Word): Word;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
@@ -350,7 +351,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001705f8 }
-function GetOwnershipSlopeAtlasX;
+function GetOwnershipSlopeAtlasX(CellX, CellY: Word): Word;
 begin
   if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
@@ -367,7 +368,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170684 }
-function GetOwnershipSlopeAtlasY;
+function GetOwnershipSlopeAtlasY(CellX, CellY: Word): Word;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
@@ -386,7 +387,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170786 }
-function GetTerrainReliefAtlasX;
+function GetTerrainReliefAtlasX(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
      ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
@@ -397,7 +398,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001707df }
-function GetTerrainReliefAtlasY;
+function GetTerrainReliefAtlasY(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
@@ -411,7 +412,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001708a8 }
-function GetTerrainSlopeAtlasX;
+function GetTerrainSlopeAtlasX(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
@@ -425,7 +426,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170934 }
-function GetTerrainSlopeAtlasY;
+function GetTerrainSlopeAtlasY(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
@@ -435,7 +436,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017098c }
-function GetStructureReliefAtlasX;
+function GetStructureReliefAtlasX(CellX, CellY: Word): Word;
 begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
     GetStructureReliefAtlasX := 56
@@ -473,7 +474,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170b57 }
-function GetStructureSlopeAtlasX;
+function GetStructureSlopeAtlasX(CellX, CellY: Word): Word;
 begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
     GetStructureSlopeAtlasX := 56
@@ -516,25 +517,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170d18 }
-function GetCoarseValuesAtlasX;
+function GetCoarseValuesAtlasX(CellX, CellY: Word): Word;
 begin
   GetCoarseValuesAtlasX := 58;
 end;
 
 { ADDRESS: MAIN 0x00170d28 }
-function GetCoarseValuesAtlasY;
+function GetCoarseValuesAtlasY(CellX, CellY: Word): Word;
 begin
   GetCoarseValuesAtlasY := 36 - (Integer(GFX.GetCoarseMapValue(Integer(CellX), Integer(CellY))) * 36) div 255;
 end;
 
 { ADDRESS: MAIN 0x00170d53 }
-function GetTileRatingAtlasX;
+function GetTileRatingAtlasX(CellX, CellY: Word): Word;
 begin
   GetTileRatingAtlasX := 60;
 end;
 
 { ADDRESS: MAIN 0x00170d63 }
-function GetTileRatingAtlasY;
+function GetTileRatingAtlasY(CellX, CellY: Word): Word;
 begin
   if StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds then
     GetTileRatingAtlasY := 36
@@ -543,7 +544,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170dc2 }
-function GetStructureClassesAtlasX;
+function GetStructureClassesAtlasX(CellX, CellY: Word): Word;
 begin
   GetStructureClassesAtlasX := 56;
 end;
@@ -638,63 +639,63 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001711b4 }
-procedure DrawOverviewOwnershipRelief;
+procedure DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetOwnershipReliefAtlasX,
     GetOwnershipReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001711e1 }
-procedure DrawOverviewStructureRelief;
+procedure DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureReliefAtlasX,
     GetStructureReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017120e }
-procedure DrawOverviewCoarseValues;
+procedure DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetCoarseValuesAtlasX,
     GetCoarseValuesAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017123b }
-procedure DrawOverviewStructureClasses;
+procedure DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureClassesAtlasX,
     GetStructureClassesAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171268 }
-procedure DrawOverviewTileRatings;
+procedure DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTileRatingAtlasX, GetTileRatingAtlasY,
     POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171295 }
-procedure DrawOverviewTerrainRelief;
+procedure DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTerrainReliefAtlasX,
     GetTerrainReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001712c2 }
-procedure DrawOverviewStructureSlopes;
+procedure DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureSlopeAtlasX,
     GetStructureSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001712ef }
-procedure DrawOverviewOwnershipSlopes;
+procedure DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetOwnershipSlopeAtlasX,
     GetOwnershipSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017131c }
-procedure DrawOverviewTerrainSlopes;
+procedure DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTerrainSlopeAtlasX,
     GetTerrainSlopeAtlasY, POverviewWindowView(Window)^);
@@ -704,7 +705,7 @@ var
   OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 
 { ADDRESS: MAIN 0x00171349 }
-procedure DrawOverviewViewportOutline;
+procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
 var
   SourceHandle, DestinationHandle: Word;
 begin
@@ -727,7 +728,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171485 }
-procedure EraseOverviewViewportOutline;
+procedure EraseOverviewViewportOutline(var Window: TOverviewWindowView);
 var
   OutlineX, OutlineY: Integer;
 begin
@@ -808,13 +809,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001716fa }
-procedure DrawOverviewPixels;
+procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 begin
   DrawOverviewPixelsForActiveLayer([0..5], LeftPixel, TopPixel, RightPixel, BottomPixel, 0, Window);
 end;
 
 { ADDRESS: MAIN 0x0017171b }
-procedure DrawOverviewExposedPixels;
+procedure DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 begin
   RedrawOverviewPixelsWithOutline([0..5], LeftPixel, TopPixel, RightPixel, BottomPixel, 0, 0, Window);
 end;
@@ -893,7 +894,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171a6e }
-procedure PanOverviewMap;
+procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
 var
   DestinationHandle: Word;
 begin
@@ -975,7 +976,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171e25 }
-procedure SyncOverviewScrollThumbs;
+procedure SyncOverviewScrollThumbs(var Window: TOverviewWindowView);
 begin
   SetOverviewVerticalThumb(Window.MapScrollPixelY, Window);
   SetOverviewHorizontalThumb(Window.MapScrollPixelX, Window);
@@ -991,7 +992,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171e73 }
-procedure SetOverviewVerticalThumb;
+procedure SetOverviewVerticalThumb(Value: Word; var Window: TOverviewWindowView);
 begin
   EraseOverviewVerticalThumb(Window);
   Window.VerticalScrollValue := Value;
@@ -1029,7 +1030,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017200e }
-procedure DrawOverviewVerticalThumb;
+procedure DrawOverviewVerticalThumb(var Window: TOverviewWindowView);
 var
   SourceHandle, DestinationHandle: Word;
 begin
@@ -1041,7 +1042,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001720a5 }
-procedure EraseOverviewVerticalThumb;
+procedure EraseOverviewVerticalThumb(var Window: TOverviewWindowView);
 begin
   if Window.LayoutIndex = 0 then
     RestoreOverviewControlBitmap(Window.VerticalScrollImage, 7, Window.LargeVerticalScrollBitmap, Window)
@@ -1050,7 +1051,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001720f2 }
-procedure StepOverviewVerticalScroll;
+procedure StepOverviewVerticalScroll(ScrollDelta: Integer; var Window: TOverviewWindowView);
 var
   NewScrollValue: Integer;
 begin
@@ -1078,7 +1079,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001721c7 }
-procedure StartOverviewVerticalScroll;
+procedure StartOverviewVerticalScroll(Direction: Integer; UnusedWindow: Pointer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := True;
@@ -1086,7 +1087,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001721fa }
-procedure StopOverviewVerticalScroll;
+procedure StopOverviewVerticalScroll(UnusedWindow: Pointer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := False;
@@ -1239,7 +1240,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00172785 }
-procedure DrawOverviewHorizontalThumb;
+procedure DrawOverviewHorizontalThumb(var Window: TOverviewWindowView);
 var
   SourceHandle, DestinationHandle: Word;
 begin
@@ -1251,7 +1252,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017281c }
-procedure EraseOverviewHorizontalThumb;
+procedure EraseOverviewHorizontalThumb(var Window: TOverviewWindowView);
 begin
   if Window.LayoutIndex = 0 then
     RestoreOverviewControlBitmap(Window.MenuImage, 13, Window.LargeMenuBitmap, Window)
@@ -1260,7 +1261,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00172869 }
-procedure StepOverviewHorizontalScroll;
+procedure StepOverviewHorizontalScroll(ScrollDelta: Integer; var Window: TOverviewWindowView);
 var
   NewScrollValue: Integer;
 begin
@@ -1288,7 +1289,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017293e }
-procedure StartOverviewHorizontalScroll;
+procedure StartOverviewHorizontalScroll(Direction: Integer; UnusedWindow: Pointer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := True;
@@ -1296,7 +1297,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00172971 }
-procedure StopOverviewHorizontalScroll;
+procedure StopOverviewHorizontalScroll(UnusedWindow: Pointer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := False;
@@ -1503,7 +1504,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001731f8 }
-procedure RestoreOverviewControlBitmap;
+procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
 var
   DestinationHandle, SourceHandle: Word;
 begin
@@ -1520,7 +1521,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173363 }
-procedure SetOverviewImageBounds;
+procedure SetOverviewImageBounds(Image: TImage; ControlIndex: ShortInt; var Window: TOverviewWindowView);
 begin
   Image.Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1;
@@ -1531,7 +1532,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017346a }
-procedure CopyOverviewImageBackground;
+procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
 var
   DestinationHandle, SourceHandle: Word;
 begin
@@ -1546,7 +1547,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173553 }
-procedure LayoutOverviewControls;
+procedure LayoutOverviewControls(var Window: TOverviewWindowView);
 type
   TOverviewHeadingText = string[255];
   POverviewHeadingText = ^TOverviewHeadingText;
@@ -1764,7 +1765,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173e73 }
-procedure ResizeOverviewForLayout;
+procedure ResizeOverviewForLayout(var Window: TOverviewWindowView);
 begin
   TUebersichtsmap2(@Window).Height := 0;
   TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
@@ -1786,7 +1787,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173f7f }
-procedure CloseOverviewWindow;
+procedure CloseOverviewWindow(var Window: TOverviewWindowView);
 begin
   PlaySoundEffect(14);
   TUebersichtsmap2(@Window).Height := 0;
@@ -1795,7 +1796,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173fab }
-procedure ResetOverviewToLargeLayout;
+procedure ResetOverviewToLargeLayout(var Window: TOverviewWindowView);
 begin
   Window.LayoutIndex := 0;
   if Window.WindowHeight > 0 then
@@ -1836,7 +1837,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001741ad }
-procedure LoadOverviewCaptionsAndBounds;
+procedure LoadOverviewCaptionsAndBounds(var Window: TOverviewWindowView);
 type
   TOverviewDataDirectory = string[144];
   THeadingCaptionLines = array[1..1] of string[255];
@@ -1980,7 +1981,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174b29 }
-procedure ReleaseOverviewWindowAssets;
+procedure ReleaseOverviewWindowAssets(var Window: TOverviewWindowView);
 begin
   TUebersichtsmap2(@Window).Hide;
   Window.MapTileAtlas.Free;
@@ -2006,13 +2007,13 @@ end;
 { ADDRESS: MAIN 0x00174c95 }
 procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 {$F-}
-{ ADDRESS: MAIN 0x00174c59 }
-procedure PanOverviewFromKeyboard(DX, DY: Integer);
-begin
-  PanOverviewMap(DX, DY, POverviewWindowView(Self)^);
-  SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
-  MapBild.Refresh;
-end;
+  { ADDRESS: MAIN 0x00174c59 }
+  procedure PanOverviewFromKeyboard(DX, DY: Integer);
+  begin
+    PanOverviewMap(DX, DY, POverviewWindowView(Self)^);
+    SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
+    MapBild.Refresh;
+  end;
 {$F+}
 begin
   if (Shift = []) or (Shift = [ssShift]) then

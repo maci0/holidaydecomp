@@ -244,7 +244,7 @@ procedure TMenuControlDispatchView.Activate;
 begin
 end;
 
-procedure TMenuControlDispatchView.Enable;
+procedure TMenuControlDispatchView.Enable(Image: Pointer);
 begin
 end;
 
@@ -252,11 +252,11 @@ procedure TMenuControlDispatchView.ReservedDisableSlot;
 begin
 end;
 
-procedure TMenuControlDispatchView.Draw;
+procedure TMenuControlDispatchView.Draw(Image: Pointer);
 begin
 end;
 
-procedure TMenuControlDispatchView.RestoreBackground;
+procedure TMenuControlDispatchView.RestoreBackground(Image, Bitmap: Pointer);
 begin
 end;
 
@@ -1057,7 +1057,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000812be }
-procedure TDateimenue.FormShow;
+procedure TDateimenue.FormShow(Sender: TObject);
 var
   SourceDC, DestDC: Word;
 begin
@@ -1101,7 +1101,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081525 }
-procedure TDateimenue.FormHide;
+procedure TDateimenue.FormHide(Sender: TObject);
 begin
   UIBASE.TBitmapList(FileListState).Destroy;
   TObject(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Free;

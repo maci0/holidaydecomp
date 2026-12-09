@@ -79,6 +79,7 @@ begin
   RemoveBuildMenuChoice(121, BuildMenuFormPtr^);
 end;
 {$ENDIF}
+
 { ADDRESS: ENGLISH 0x00020201 }
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
@@ -99,14 +100,14 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00002241 }
-procedure THintergrund.AppOnActivate;
+procedure THintergrund.AppOnActivate(Sender: TObject);
 begin
   if DATEN.RestoreGameWindowsOnActivate <> 0 then
     DATEN.RestoreAndFocusGameWindows;
 end;
 
 { ADDRESS: MAIN 0x00002254 }
-procedure THintergrund.FormShow;
+procedure THintergrund.FormShow(Sender: TObject);
 begin
   if DATEN.DeferBackgroundShowToTimer <> 0 then
   begin
@@ -1019,13 +1020,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00003a4d }
-procedure THintergrund.FormCreate;
+procedure THintergrund.FormCreate(Sender: TObject);
 begin
   Application.OnActivate := AppOnActivate;
 end;
 
 { ADDRESS: MAIN 0x00003a77 }
-procedure THintergrund.FormActivate;
+procedure THintergrund.FormActivate(Sender: TObject);
 begin
   AppOnActivate(Sender);
 end;
@@ -1044,14 +1045,15 @@ begin
   SharedButtonBitmaps[8].Free;
   Action := caFree;
 end;
+
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00003aff }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x00003b06 }
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 

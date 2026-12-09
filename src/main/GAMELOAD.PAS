@@ -61,6 +61,7 @@ begin
   GetMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
   GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
+
 procedure ReleaseMapLayers;
 begin
   FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
@@ -73,6 +74,7 @@ begin
   FreeMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
   FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
+
 procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
@@ -89,6 +91,7 @@ begin
   GetMem(MAP.BuildingLongNamesPtr, SizeOf(MAP.TBuildingNameRows));
   GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
 end;
+
 procedure LoadGameDataTables;
 begin
   MONITOR.LoadBuildingPositions;
@@ -104,11 +107,13 @@ begin
   MONITOR.LoadBuildingNames;
   MONITOR.LoadBuildingCategoryNames;
 end;
+
 procedure InitializeGameDataTables;
 begin
   AllocateGameDataTables;
   LoadGameDataTables;
 end;
+
 procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
@@ -125,6 +130,7 @@ begin
   FreeMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
+
 procedure LoadGameBitmaps;
 type
   PShortString = ^String;
@@ -195,6 +201,7 @@ begin
   WASNUN.UpdateProgressPercent(47, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
+
 procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;

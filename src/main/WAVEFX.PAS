@@ -50,7 +50,7 @@ function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; 
 const
   StereoVolumeHighWordScale = $10000;
 
-procedure SetWaveOutputVolume;
+procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
 begin
@@ -63,7 +63,7 @@ begin
   end;
 end;
 
-procedure ApplyNewsVolume;
+procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
 var
   WaveResult: Word;
   UnusedFrameLong: LongInt;
@@ -229,7 +229,7 @@ begin
   end;
 end;
 
-procedure PlaySoundEffect;
+procedure PlaySoundEffect(EffectIndex: Word);
 const
   WaveMixUseLruChannel = 2;
 var
@@ -255,12 +255,12 @@ begin
   end;
 end;
 
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
   { Native callback intentionally has no operations. }
 end;
 
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
   { Native callback intentionally has no operations. }
 end;

@@ -9,7 +9,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics;
 
 type
-
   TBooleanControlBoundsView = packed record
     Top: Integer;
     Left: Integer;
@@ -666,14 +665,14 @@ end;
 
 { ADDRESS: ENGLISH 0x001903cc }
 { ADDRESS: MAIN 0x001803cc }
-function TBitmapList.CanScrollBackward;
+function TBitmapList.CanScrollBackward: Boolean;
 begin
   CanScrollBackward := FirstVisibleIndex > 1;
 end;
 
 { ADDRESS: ENGLISH 0x001903e7 }
 { ADDRESS: MAIN 0x001803e7 }
-function TBitmapList.CanScrollForward;
+function TBitmapList.CanScrollForward: Boolean;
 begin
   CanScrollForward := (ItemCount - VisibleCapacity) >= FirstVisibleIndex;
 end;

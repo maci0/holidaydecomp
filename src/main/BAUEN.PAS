@@ -88,6 +88,7 @@ begin
   PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[10, 0] := 7;
 end;
 {$ENDIF}
+
 { ADDRESS: MAIN 0x00150002 }
 procedure InitializeActorBuildSeeds;
 type
@@ -125,25 +126,24 @@ begin
 end;
 
 {$F-}
-
 { ADDRESS: MAIN 0x00150221 }
 function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
 var
   BidLimit: LongInt;
 
-{ ADDRESS: MAIN 0x00150167 }
-function ComputeRandomizedBidBudget: LongInt;
-var
-  AvailableFunds: LongInt;
-begin
-  AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) +
-    MAP.FinanceTerms.LoanLimit;
-  if Budget > AvailableFunds then
-    ComputeRandomizedBidBudget := 0
-  else
-    ComputeRandomizedBidBudget := Budget +
-      Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
-end;
+  { ADDRESS: MAIN 0x00150167 }
+  function ComputeRandomizedBidBudget: LongInt;
+  var
+    AvailableFunds: LongInt;
+  begin
+    AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) +
+      MAP.FinanceTerms.LoanLimit;
+    if Budget > AvailableFunds then
+      ComputeRandomizedBidBudget := 0
+    else
+      ComputeRandomizedBidBudget := Budget +
+        Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
+  end;
 
 begin
   if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -376,14 +376,14 @@ begin
   end;
   SelectActorBuildingChoice := ChoiceSelected;
 end;
-{ TrySelectActorBuildCategory is defined inside its native parent ChooseActorBuildCategory. }
+
 { ADDRESS: MAIN 0x00150987 }
 function ChooseActorBuildCategory(Actor: Byte): Boolean;
 var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
   RegionState: SCHLUSS.PRegionState;
-{ ADDRESS: MAIN 0x00150927 }
+  { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
@@ -529,102 +529,102 @@ var
   SiteFound: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
 
-{ ADDRESS: MAIN 0x00151269 }
-function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
+  { ADDRESS: MAIN 0x00151269 }
+  function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
 
-{ ADDRESS: MAIN 0x00150f67 }
-function IsBuildFootprintTerrainClear: Boolean;
-var
-  ScanX, ScanY: Integer;
-begin
-  IsBuildFootprintTerrainClear := True;
-  for ScanX := SiteX to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 do
-    for ScanY := SiteY to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 do
-      if not IsValidMapPoint(ScanX, ScanY) then
-        IsBuildFootprintTerrainClear := False
-      else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
-        IsBuildFootprintTerrainClear := False
-      else if TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind then
-        IsBuildFootprintTerrainClear := False
-      else if (BuildingKind >= MAP.FirstHarborTileKind) and (BuildingKind <= MAP.LastHarborTileKind) then
-      begin
-        if GetMaxCellHeight(ScanX, ScanY) <> 1 then
-          IsBuildFootprintTerrainClear := False
-        else if GetMaxCellHeight(ScanX, ScanY) < 1 then
-          IsBuildFootprintTerrainClear := False;
-      end;
-end;
-
-{ ADDRESS: MAIN 0x001511f7 }
-function MeetsActorBuildSiteRules: Boolean;
-type
-  TConstructionRules = GFX.TByteIndexedPlacementRules;
-  PConstructionRules = ^TConstructionRules;
-
-{ ADDRESS: MAIN 0x00151098 }
-function HasNearbyOwnedClass01Tile: Boolean;
-var
-  ScanX, ScanY: Integer;
-  MatchingTileFound: Boolean;
-begin
-  HasNearbyOwnedClass01Tile := False;
-  MatchingTileFound := False;
-  ScanX := SiteX - 1 - 1;
-  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
-    not MatchingTileFound do
-  begin
-    ScanY := SiteY - 1 - 1;
-    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
-      not MatchingTileFound do
+    { ADDRESS: MAIN 0x00150f67 }
+    function IsBuildFootprintTerrainClear: Boolean;
+    var
+      ScanX, ScanY: Integer;
     begin
-      if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
-        (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
-        ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-         (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
-      begin
-        HasNearbyOwnedClass01Tile := True;
-        MatchingTileFound := True;
-      end;
-      Inc(ScanY);
+      IsBuildFootprintTerrainClear := True;
+      for ScanX := SiteX to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 do
+        for ScanY := SiteY to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 do
+          if not IsValidMapPoint(ScanX, ScanY) then
+            IsBuildFootprintTerrainClear := False
+          else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
+            IsBuildFootprintTerrainClear := False
+          else if TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind then
+            IsBuildFootprintTerrainClear := False
+          else if (BuildingKind >= MAP.FirstHarborTileKind) and (BuildingKind <= MAP.LastHarborTileKind) then
+          begin
+            if GetMaxCellHeight(ScanX, ScanY) <> 1 then
+              IsBuildFootprintTerrainClear := False
+            else if GetMaxCellHeight(ScanX, ScanY) < 1 then
+              IsBuildFootprintTerrainClear := False;
+          end;
     end;
-    Inc(ScanX);
-  end;
-end;
 
-begin
-  MeetsActorBuildSiteRules := True;
-  case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
-    10:
-      if GetCoarseMapValue(SiteX, SiteY) < 180 then
-        MeetsActorBuildSiteRules := False;
-  end;
-  case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
-    11, 9:
+    { ADDRESS: MAIN 0x001511f7 }
+    function MeetsActorBuildSiteRules: Boolean;
+    type
+      TConstructionRules = GFX.TByteIndexedPlacementRules;
+      PConstructionRules = ^TConstructionRules;
+
+      { ADDRESS: MAIN 0x00151098 }
+      function HasNearbyOwnedClass01Tile: Boolean;
+      var
+        ScanX, ScanY: Integer;
+        MatchingTileFound: Boolean;
       begin
-        if HasNearbyOwnedClass01Tile then
-          MeetsActorBuildSiteRules := False;
+        HasNearbyOwnedClass01Tile := False;
+        MatchingTileFound := False;
+        ScanX := SiteX - 1 - 1;
+        while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
+          not MatchingTileFound do
+        begin
+          ScanY := SiteY - 1 - 1;
+          while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
+            not MatchingTileFound do
+          begin
+            if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
+              (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
+              ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
+               (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+            begin
+              HasNearbyOwnedClass01Tile := True;
+              MatchingTileFound := True;
+            end;
+            Inc(ScanY);
+          end;
+          Inc(ScanX);
+        end;
       end;
-  end;
-end;
 
-begin
-  IsValidActorBuildSite := False;
-  if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
-  begin
-    if IsBuildFootprintTerrainClear then
     begin
-      if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
-        IsValidActorBuildSite := True
-      else if HasActorRoadCoverage(Actor, SiteX, SiteY,
-        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width),
-        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height)) then
-      begin
-        if MeetsActorBuildSiteRules then
-          IsValidActorBuildSite := True;
+      MeetsActorBuildSiteRules := True;
+      case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
+        10:
+          if GetCoarseMapValue(SiteX, SiteY) < 180 then
+            MeetsActorBuildSiteRules := False;
+      end;
+      case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
+        11, 9:
+          begin
+            if HasNearbyOwnedClass01Tile then
+              MeetsActorBuildSiteRules := False;
+          end;
       end;
     end;
+
+  begin
+    IsValidActorBuildSite := False;
+    if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
+    begin
+      if IsBuildFootprintTerrainClear then
+      begin
+        if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
+          IsValidActorBuildSite := True
+        else if HasActorRoadCoverage(Actor, SiteX, SiteY,
+          Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width),
+          Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height)) then
+        begin
+          if MeetsActorBuildSiteRules then
+            IsValidActorBuildSite := True;
+        end;
+      end;
+    end;
   end;
-end;
 
 begin
   BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
@@ -1590,6 +1590,7 @@ begin
   CloseFile(RulesFile);
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x0015388b }

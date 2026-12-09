@@ -317,19 +317,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000602ef }
-function FormatEarlierCalendarYear;
+function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
 begin
   FormatEarlierCalendarYear := IntToStr(MaxInt32(1996, Calendar.Year - YearsBefore));
 end;
 
 { ADDRESS: MAIN 0x0006032c }
-function GetCalendarMonthName;
+function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
 begin
   GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];
 end;
 
 { ADDRESS: MAIN 0x00060357 }
-function FormatCalendarYear;
+function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
 begin
   FormatCalendarYear := IntToStr(Calendar.Year);
 end;
@@ -358,7 +358,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000603c1 }
-procedure WriteCalendarDate;
+procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 begin
   {$I-}
   BlockWrite(Stream, Calendar.Day, 1);
@@ -368,7 +368,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060413 }
-procedure ReadCalendarDate;
+procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 begin
   {$I-}
   BlockRead(Stream, Calendar.Day, 1);
@@ -536,7 +536,7 @@ Done:
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
-procedure InitializeByteBuffer;
+procedure InitializeByteBuffer(var Buffer: PByteValue);
 begin
   GetMem(Buffer, SizeOf(String));
   Buffer^ := 0;
@@ -565,7 +565,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
-function RemoveByteBufferEntry;
+function RemoveByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
 var
   Cursor: Byte;
 begin
@@ -593,13 +593,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c29 }
-procedure ReleaseByteBuffer;
+procedure ReleaseByteBuffer(var Buffer: PByteValue);
 begin
   FreeMem(Buffer, SizeOf(String));
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
-procedure WriteByteBuffer;
+procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
 begin
   {$I-}
   BlockWrite(Stream, Buffer^, SizeOf(String));
@@ -607,7 +607,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c62 }
-procedure ReadByteBuffer;
+procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
 begin
   {$I-}
   BlockRead(Stream, Buffer^, SizeOf(String));
@@ -615,7 +615,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c82 }
-procedure InitializeCoordinateQueue;
+procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 begin
   InitializeByteBuffer(PBytePointerSlot(@Queue.Values)^);
   InitializeByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
@@ -642,7 +642,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060d20 }
-function GetCoordinateQueueEntry;
+function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 begin
   Point.X := GetByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index);
   Point.Y := GetByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index);
@@ -650,7 +650,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060d71 }
-function RemoveCoordinateQueueEntry;
+function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
 var
   EntryValue: Byte;
 begin
@@ -684,7 +684,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060e42 }
-procedure ReleaseCoordinateQueue;
+procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 begin
   ReleaseByteBuffer(PBytePointerSlot(@Queue.Values)^);
   ReleaseByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
@@ -692,7 +692,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060e6f }
-procedure WriteCoordinateQueue;
+procedure WriteCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
 begin
   WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
   WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
@@ -700,7 +700,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060eab }
-procedure ReadCoordinateQueue;
+procedure ReadCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
 begin
   ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
   ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
@@ -739,7 +739,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000620f5 }
 { ADDRESS: MAIN 0x00060f8d }
-function SquareInt32;
+function SquareInt32(Value: LongInt): LongInt;
 begin
   SquareInt32 := Value * Value;
 end;
@@ -844,7 +844,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000613da }
-function FormatScaledHundredths;
+function FormatScaledHundredths(Value: LongInt): String;
 begin
   FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyDisplayState.Factor));
 end;
@@ -1044,7 +1044,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00061daa }
-procedure ScaleCoarseMapAtPoint;
+procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
 const
   PointEffectRadius = 3;
   ForwardScale = 0;
@@ -1129,7 +1129,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006213f }
-procedure RestoreInfoImageStrip;
+procedure RestoreInfoImageStrip(Left, Width: Word);
 var
   DestinationCanvas, SourceCanvas: Word;
 begin
@@ -1140,7 +1140,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
-procedure RestoreStatusImageStrip;
+procedure RestoreStatusImageStrip(Left, Width: Word);
 var
   DestinationCanvas, SourceCanvas: Word;
 begin
@@ -1151,7 +1151,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00062211 }
-procedure DrawSignedInfoText;
+procedure DrawSignedInfoText(S: String);
 begin
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
@@ -1161,21 +1161,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006228d }
-procedure DrawRightInfoText;
+procedure DrawRightInfoText(S: String);
 begin
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
-procedure DrawStatusText;
+procedure DrawStatusText(S: String);
 begin
   RestoreStatusImageStrip(0, 220);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
-procedure ShowStatusMessage;
+procedure ShowStatusMessage(MessageIndex: Word);
 begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
@@ -1183,7 +1183,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006235a }
-procedure ShowTileStatusMessage;
+procedure ShowTileStatusMessage(TileY, TileX: Word);
 const
   BuildingKindCount = 127;
 var
@@ -1422,6 +1422,7 @@ begin
   Close(MetricsFile);
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x00062b19 }
@@ -1443,13 +1444,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00062bae }
-procedure WriteGameCalendar;
+procedure WriteGameCalendar(var Stream: File);
 begin
   WriteCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
 end;
 
 { ADDRESS: MAIN 0x00062bc5 }
-procedure ReadGameCalendar;
+procedure ReadGameCalendar(var Stream: File);
 begin
   ReadCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
 end;
@@ -1643,7 +1644,6 @@ procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := 22;
-
   DATEN.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1671,14 +1671,12 @@ begin
   WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-
   DATEN.AllocateAndLoadTimedEvents;
   WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.UpdateProgressPercent(92, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.UpdateProgressPercent(94, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-
   BAUMENU.ResetMidiPlaylist;
   WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
@@ -1695,16 +1693,13 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.InitializeDummyCloseImage(DummyFormPtr^);
-
   DATEN.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-
   SOUND.InitializeWaveMixer;
-
   ENDE.InitializeCommonTextResources;
 end;
 
@@ -1714,13 +1709,10 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-
   DATEN.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
-
   SOUND.ShutdownWaveMixer;
-
   ENDE.ReleaseCommonTextResources;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;
@@ -1760,11 +1752,9 @@ begin
   AUKTION.FreeAuctionTextResources;
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
-
   BAUMENU.CloseMidiPlayer;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
-
   DATEN.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;

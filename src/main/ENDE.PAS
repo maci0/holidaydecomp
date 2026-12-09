@@ -279,7 +279,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
-procedure TEndeform.FormShow;
+procedure TEndeform.FormShow(Sender: TObject);
 type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
@@ -312,7 +312,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043d05 }
-procedure TEndeform.FormHide;
+procedure TEndeform.FormHide(Sender: TObject);
 type
   PEndMenuBitmapObjectSlot = ^TObject;
 begin
@@ -372,6 +372,7 @@ begin
   Close(TextFile);
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x00043ea6 }
@@ -399,12 +400,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043f47 }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x00043f4e }
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 {$ENDIF}

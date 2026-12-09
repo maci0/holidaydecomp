@@ -21,10 +21,10 @@ class BaumenuChoicesTest(unittest.TestCase):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
         declaration = next(line for line in source.splitlines() if line.startswith("procedure AddBuildMenuChoice("))
-        start = source.index("procedure AddBuildMenuChoice;", source.index("\nimplementation\n"))
+        start = source.index("procedure AddBuildMenuChoice(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         remove_decl = next(line for line in source.splitlines() if line.startswith("procedure RemoveBuildMenuChoice("))
-        start = source.index("procedure RemoveBuildMenuChoice;", source.index("\nimplementation\n"))
+        start = source.index("procedure RemoveBuildMenuChoice(", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
         mode_map = next(line for line in source.splitlines() if line.startswith("  ModeMap: "))
         work = ROOT / ".scratch/baumenu-choices-test"

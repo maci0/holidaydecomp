@@ -913,7 +913,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1f3f }
-procedure DrawFinanceHeading;
+procedure DrawFinanceHeading(var Window: TFinanceInteractionView);
 begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
   DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
@@ -1175,7 +1175,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }
-procedure CloseFinanceWindow;
+procedure CloseFinanceWindow(Window: Pointer);
 begin
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(4);
@@ -1344,7 +1344,8 @@ end;
 
 { ADDRESS: MAIN 0x000e38d2 }
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
-var ReservedStackWord: Word; { Native two-byte stack slot. }
+var
+  UnusedFrameWord: Word;
 begin
   TForm(@Window).Hide;
   FreeMem(Window.CloseLabelBank, SizeOf(String));

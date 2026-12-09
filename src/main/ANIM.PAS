@@ -3264,6 +3264,7 @@ begin
   Close(AnimationFile);
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x0011868c }

@@ -480,13 +480,11 @@ def _linked_symbols():
         points = [(int(line), int(segment, 16) - 1, int(offset, 16))
                   for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
         for name in names:
-            declaration = re.search(rf'^[ \t]*(?:procedure|function|constructor|destructor) {re.escape(name)}\b', source[implementation:], re.M)
+            declaration = re.search(rf'^([ \t]*)(?:procedure|function|constructor|destructor) {re.escape(name)}\b', source[implementation:], re.M)
             assert declaration is not None
-            prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else '\nbegin\n'
+            prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else f'\n{declaration[1]}begin\n'
             if name == 'DispatchAccountingTick':
                 prefix = '\nbegin\n  if GetCalendarDay('
-            if name == 'TrySelectActorBuildCategory':
-                prefix = '\n  begin\n'
             begin = source.index(prefix, implementation + declaration.start()) + 1
             line = source[:begin].count('\n') + 1
             if name == 'TCalendarState.Initialize':
@@ -6751,7 +6749,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
         locals_ = _method('TFernseher', 'FormKeyDown')[0]
         body = _method('TFernseher', 'FormKeyDown')[1]
-        self.assertIn('{$F-}\n{ ADDRESS: MAIN 0x000926b7 }\nprocedure StopTV;', locals_)
+        self.assertIn('{$F-}\n  { ADDRESS: MAIN 0x000926b7 }\n  procedure StopTV;', locals_)
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
@@ -7884,7 +7882,7 @@ class NativeRecoveryTest(unittest.TestCase):
         instructions = decompile.procedure_body(image.segments[9], functions[0x26b7])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '2'))
         body = _method('TFernseher', 'FormKeyDown')[0]
-        self.assertIn('if MAP.NewsVideoPlaying = 1 then\n  begin\n    StopMonitorVideo;\n    if MAP.NewsSpeechOpen = 1 then', body)
+        self.assertIn('if MAP.NewsVideoPlaying = 1 then\n    begin\n      StopMonitorVideo;\n      if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('TV.MediaPlayer2.Close;', body)
         self.assertIn('MAP.NewsSpeechOpen := 0;', body)
 

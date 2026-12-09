@@ -51,6 +51,7 @@ begin
   Close(TextFile);
 end;
 {$I+}
+
 {$F+}
 
 type
@@ -80,11 +81,11 @@ begin
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 end.

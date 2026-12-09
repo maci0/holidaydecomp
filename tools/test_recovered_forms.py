@@ -288,7 +288,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = _free(4, "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);")
         self.assertIn("MAP.MainMenuItemIndex := Byte(ModeIndex);", body)
-        self.assertIn("var\n  SavedTagBits: Pointer;", body)
+        self.assertIn("  var\n    SavedTagBits: Pointer;", body)
         self.assertLess(body.index("^.TagBits := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.TagBits := SavedTagBits;"))
         self.assertLess(body.index("^.TagBits := SavedTagBits;"), body.index("{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton"))

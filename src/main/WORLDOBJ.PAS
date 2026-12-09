@@ -77,7 +77,7 @@ type
   end;
 
 { ADDRESS: MAIN 0x000f0002 }
-procedure TriggerPhaseScheduledNodeEvents;
+procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 type
   PClassZeroEventNodeView = ^TClassZeroEventNodeView;
   TClassZeroEventNodeView = packed record
@@ -162,7 +162,7 @@ type
   PPlacementView = SCHLUSS.PPlacementNode;
 
 { ADDRESS: MAIN 0x000f01e7 }
-procedure AdjustActorBalance;
+procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 type
   PString = ^string;
 const
@@ -286,7 +286,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f0780 }
-procedure TransformStatisticsVector;
+procedure TransformStatisticsVector(Vector: Pointer);
 type
   TStatisticsVector = DATEN.TRegionStatisticsRow;
   PStatisticsVector = ^TStatisticsVector;
@@ -421,7 +421,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0d00 }
-procedure RemoveCellFromRegion;
+procedure RemoveCellFromRegion(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
   Parent: SCHLUSS.PRegionState;
@@ -882,7 +882,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f1d21 }
-procedure PlaceConstruction;
+procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 type
   TPositionWords = packed record LowWord, HighWord: Integer; end;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
@@ -956,7 +956,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f203d }
-procedure CompleteTimedPlacement;
+procedure CompleteTimedPlacement(PlacementPtr: Pointer);
 type
   TBuildingCapacityTable = GFX.TAllocatedPlacementRuleTable;
   PBuildingCapacityTable = ^TBuildingCapacityTable;
@@ -1122,18 +1122,18 @@ var
   Pos: TPoint absolute PackedPoint;
   ScanPoint: TPoint absolute ScanX;
 {$F-}
-{ ADDRESS: MAIN 0x000f276f }
-procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
-begin
-  ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
-  Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;
-  MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
-  MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
-  MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := MAP.WaterTerrainKind;
-  MAP.TileOwnerIdMap^[SegmentX, SegmentY] := 0;
-  MAP.TileRatingMap^[SegmentX, SegmentY] := 0;
-  ANIM.ClearToolPreviewActorSlots(SegmentY, SegmentX);
-end;
+  { ADDRESS: MAIN 0x000f276f }
+  procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
+  begin
+    ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
+    Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;
+    MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
+    MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
+    MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := MAP.WaterTerrainKind;
+    MAP.TileOwnerIdMap^[SegmentX, SegmentY] := 0;
+    MAP.TileRatingMap^[SegmentX, SegmentY] := 0;
+    ANIM.ClearToolPreviewActorSlots(SegmentY, SegmentX);
+  end;
 {$F+}
 begin
   if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
@@ -1171,7 +1171,6 @@ begin
                 GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
               GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             end;
-
             GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
             if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
             ClearStoredNodeAuxiliaryTiles(Origin.Y, Origin.X);
@@ -1196,7 +1195,6 @@ begin
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
               @PByte(MAP.OverviewMapFormPtr)^);
-
             ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
           end;
         end;
@@ -1421,7 +1419,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f33e5 }
-procedure WriteFinanceAndStatisticsState;
+procedure WriteFinanceAndStatisticsState(var StateFile: File);
 {$I-}
 begin
   BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));
@@ -1437,7 +1435,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000f34ad }
-procedure ReadFinanceAndStatisticsState;
+procedure ReadFinanceAndStatisticsState(var StateFile: File);
 {$I-}
 begin
   BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));

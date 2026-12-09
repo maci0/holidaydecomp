@@ -55,7 +55,6 @@ end;
 procedure ShowCredits(var Window);
 const
   CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = 952);
-
 begin
   TCreditform(@Window).CreditBackgroundBitmap := Graphics.TBitmap.Create;
   TCreditform(@Window).CreditButtonBitmap := Graphics.TBitmap.Create;
@@ -87,7 +86,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00063e6f }
-procedure CloseCredits;
+procedure CloseCredits(CreditWindowPtr: Pointer);
 begin
   TCreditform(CreditWindowPtr).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;

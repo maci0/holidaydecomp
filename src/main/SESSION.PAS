@@ -234,6 +234,7 @@ begin
       end;
     end;
 end;
+
 procedure RestoreWindowStates(var StateFile: file);
 type
   TStateWindows = array[0..16] of TForm;
@@ -359,13 +360,13 @@ begin
   MapOrientationSetFlag := 0;
 end;
 
-procedure ActivateModeButton;
+procedure ActivateModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonStates[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;
 
-procedure DeactivateModeButton;
+procedure DeactivateModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonStates[ButtonIndex] := 0;
   RefreshModeButtonBar;
@@ -419,7 +420,7 @@ begin
   MAP.DragPreviewActiveFlag := 0;
 end;
 
-procedure DeactivateModeAndSelectDefault;
+procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 begin
   MAP.ActiveMapToolMode := 22;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
@@ -613,11 +614,11 @@ begin
   {$I+}
 end;
 
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 

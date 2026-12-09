@@ -235,18 +235,18 @@ var
   TextLine: string;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 {$F-}
-{ ADDRESS: MAIN 0x000d023a }
-{ ADDRESS: ENGLISH 0x000e023a }
-procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);
-type
-  PText = ^Text;
-var
-  LineIndex: Word;
+  { ADDRESS: ENGLISH 0x000e023a }
+  { ADDRESS: MAIN 0x000d023a }
+  procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);
+  type
+    PText = ^Text;
+  var
+    LineIndex: Word;
 {$I-}
-begin
-  for LineIndex := 1 to LineCount do
-    ReadLn(PText(Stream)^);
-end;
+  begin
+    for LineIndex := 1 to LineCount do
+      ReadLn(PText(Stream)^);
+  end;
 {$F+}
 {$I-}
 begin
@@ -297,9 +297,7 @@ begin
         8
 {$ENDIF}
         );
-
 {$IFDEF ENGLISH}
-
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
         begin
@@ -398,9 +396,7 @@ begin
           Window.SummaryLabels[4].Text := TextLine;
         end;
     end;
-
 {$ELSE}
-
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
         begin
@@ -457,9 +453,7 @@ begin
           Window.SummaryLabels[4].Text := TextLine;
         end;
     end;
-
 {$ENDIF}
-
     if DATEN.EndingFinanceColorState[1] <> 0 then
       SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
@@ -505,7 +499,6 @@ const
   MovieFrameBitmapSlot = 1;
   SummaryButtonBitmapSlot = 2;
   PressedSummaryButtonBitmapSlot = 3;
-
 begin
   Window.MusicActive := 0;
   Window.Bitmaps[SummaryBitmapSlot] := TBitmap.Create;
@@ -574,7 +567,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e68 }
-procedure PlayQuitMovie;
+procedure PlayQuitMovie(var WindowView: TEndingWindowView);
 begin
   TControl(@WindowView).Height := 330;
   TControl(@WindowView).Width := 442;
@@ -595,7 +588,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0f52 }
-procedure ShowQuitMovie;
+procedure ShowQuitMovie(EndingForm: Pointer);
 begin
   SCHIRM.PauseMainAnimationTimer;
   MONITOR.CloseNewsMonitor;
@@ -608,7 +601,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000e128d }
 { ADDRESS: MAIN 0x000d1016 }
-procedure ShowGameOutcomeMovie;
+procedure ShowGameOutcomeMovie(var WindowView: TEndingWindowView);
 begin
   WindowView.Image1.Show;
   WindowView.FilmPlaying := 0;
@@ -677,7 +670,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1340 }
-procedure ShowEndingSummary;
+procedure ShowEndingSummary(var WindowView: TEndingWindowView);
 var
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
@@ -749,7 +742,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d17ad }
-procedure FinishEndingMovie;
+procedure FinishEndingMovie(var WindowView: TEndingWindowView);
 begin
   if WindowView.FilmPlaying <> 0 then
   begin
@@ -1579,6 +1572,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadSecondRegionChildren(var StateFile: File);
 var
@@ -1604,6 +1598,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteFirstRegionChildren(var StateFile: File);
 var
@@ -1621,6 +1616,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteSecondRegionChildren(var StateFile: File);
 var
@@ -1638,6 +1634,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var StateFile: File);
 var
@@ -1657,6 +1654,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var StateFile: File);
 var
@@ -1674,6 +1672,7 @@ begin
   end;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d313e }
 procedure ReadRegionNodes(var StateFile: File);
 var
@@ -1704,6 +1703,7 @@ begin
   Current^.Next := nil;
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000d3244 }
 procedure WriteRegionNodes(var StateFile: File);
 var
@@ -1721,6 +1721,7 @@ begin
   end;
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }

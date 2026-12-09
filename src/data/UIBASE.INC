@@ -29,13 +29,13 @@ type
     Size, NegativeSize: Word; Parent: LongInt;
     Slots: array[0..5] of Pointer;
   end;
-  TControlVMT8 = packed record
-    Size, NegativeSize: Word; Parent: LongInt;
-    Slots: array[0..7] of Pointer;
-  end;
   TControlVMT7 = packed record
     Size, NegativeSize: Word; Parent: LongInt;
     Slots: array[0..6] of Pointer;
+  end;
+  TControlVMT8 = packed record
+    Size, NegativeSize: Word; Parent: LongInt;
+    Slots: array[0..7] of Pointer;
   end;
 
 var

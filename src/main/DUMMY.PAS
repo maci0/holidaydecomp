@@ -74,6 +74,7 @@ begin
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
+
 { ADDRESS: MAIN 0x00003d54 }
 function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
 type

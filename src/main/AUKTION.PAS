@@ -29,10 +29,10 @@ type
   end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
-    Form: Pointer;                         {6544}
-    Bidder: Integer;                            {6548}
-    Amounts: array[0..8] of LongInt;            {654A..656D}
-    Selector: Integer;                         {656E}
+    Form: Pointer;                    {6544}
+    Bidder: Integer;                  {6548}
+    Amounts: array[0..8] of LongInt;  {654A..656D}
+    Selector: Integer;                {656E}
     WorkBitmap, AuctionBackgroundBitmap, TitleStripWorkBitmap, AuctionPanelBitmap, ButtonStripWorkBitmap: Graphics.TBitmap;
     WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: Word;
     BlitSourceDC: Word;
@@ -41,12 +41,12 @@ type
     BidderSeat: Word;
     UnresolvedSavedByte, PressedRegion: Byte;
     DoubleClickFlag, Gap659B: Byte;
-    Snapshot: LongInt;                         {659C}
-    Phase: Integer;                            {65A0}
-    Ticks, Limit, TickStamp: LongInt;           {65A2,65A6,65AA}
-    Active: Boolean;                           {65AE}
+    Snapshot: LongInt;                {659C}
+    Phase: Integer;                   {65A0}
+    Ticks, Limit, TickStamp: LongInt; {65A2,65A6,65AA}
+    Active: Boolean;                  {65AE}
     Gap65AF: Byte;
-    Texts: PAuctionCaptions;                          {65B0}
+    Texts: PAuctionCaptions;          {65B0}
     StageSpriteFrame, SideSpriteFrame: Word;
     StageSpriteAnimating, SideSpriteAnimating: Boolean;
     SelectedSabotageItem: ShortInt;

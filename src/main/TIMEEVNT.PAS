@@ -184,7 +184,7 @@ const
   EventTextFieldWidth = 10;
   TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 
-procedure LoadTimedEventsFromFile;
+procedure LoadTimedEventsFromFile(FilePath: string);
 var
   EventFile: Text;
   EventIndex: ShortInt;

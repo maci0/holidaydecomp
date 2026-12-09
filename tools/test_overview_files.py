@@ -28,7 +28,7 @@ class OverviewFilesTest(unittest.TestCase):
         else:
             start = source.index("  TOverviewWindowView = packed record")
             record = source[start:source.index("\n  end;", start) + 7]
-        start = source.index("procedure " + procedure + ";", source.index("\nimplementation\n"))
+        start = source.index("procedure " + procedure + "(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         declaration = next(line for line in source.splitlines() if line.startswith("procedure " + procedure + "("))
         work = ROOT / (".scratch/files-test-" + unit.lower())

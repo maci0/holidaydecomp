@@ -19,7 +19,7 @@ class BaumenuCreateTest(unittest.TestCase):
     def test_complete_bitmap_loader_and_path_capacity(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        start = source.index("procedure TBaumenue.FormCreate;", source.index("\nimplementation\n"))
+        start = source.index("procedure TBaumenue.FormCreate(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         declaration = "procedure FormCreate(Sender:TObject);"
         start = source.index("  TBaumenue = class(TForm)")

@@ -19,7 +19,7 @@ class BaumenuDetailsTest(unittest.TestCase):
     def test_complete_labels_with_direct_formatter(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        start = source.index("procedure DrawSelectedBuildingDetails;", source.index("\nimplementation\n"))
+        start = source.index("procedure DrawSelectedBuildingDetails(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         names = ("DrawBuildMenuControlText", "DrawBuildingPreviewBackground", "DrawBuildingPreview", "RestoreBuildRotationButton")
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")) for name in names]

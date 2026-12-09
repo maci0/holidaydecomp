@@ -153,6 +153,7 @@ begin
   Menu.FirstVisibleChoice^[14] := 0;
 end;
 {$ENDIF}
+
 { ADDRESS: MAIN 0x0003015f }
 function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildMenuState): Boolean;
 begin
@@ -331,7 +332,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0003080f }
-procedure LoadBuildMenuCaptionsAndBounds;
+procedure LoadBuildMenuCaptionsAndBounds(var Obj: TBuildMenuState);
 type
   TBuildMenuGameDirectoryPath = string[144];
 var
@@ -411,7 +412,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00030e4d }
-procedure DrawBuildingPreview;
+procedure DrawBuildingPreview(var Obj: TBuildMenuState);
 type
   TBuildPreviewFrames = GFX.TAllocatedBuildingSpritePositions;
   PBuildPreviewFrames = ^TBuildPreviewFrames;
@@ -429,41 +430,41 @@ var
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
 {$F-}
-{ ADDRESS: MAIN 0x00030b9a }
-procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
-var
-  LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
-  Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
-begin
-  LeftClip := GFX.ClampNonNegative(-X);
-  TopClip := GFX.ClampNonNegative(-Y);
-  BlitWidth := Frames^[Tile].Width;
-  BlitHeight := Frames^[Tile].Height;
-  RightClip := GFX.ClampNonNegative(X + BlitWidth - ClipWidth);
-  BottomClip := GFX.ClampNonNegative(Y + BlitHeight - ClipHeight);
-  X := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + X + LeftClip;
-  Y := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + Y + TopClip;
-  BlitWidth := BlitWidth - LeftClip - RightClip;
-  BlitHeight := BlitHeight - TopClip - BottomClip;
-  if BlitWidth = 62 then
+  { ADDRESS: MAIN 0x00030b9a }
+  procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
+  var
+    LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
+    Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   begin
-    WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
-    WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
-  end
-  else if (BlitWidth > 0) and (BlitHeight > 0) then
-  begin
-    WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
-    WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
+    LeftClip := GFX.ClampNonNegative(-X);
+    TopClip := GFX.ClampNonNegative(-Y);
+    BlitWidth := Frames^[Tile].Width;
+    BlitHeight := Frames^[Tile].Height;
+    RightClip := GFX.ClampNonNegative(X + BlitWidth - ClipWidth);
+    BottomClip := GFX.ClampNonNegative(Y + BlitHeight - ClipHeight);
+    X := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + X + LeftClip;
+    Y := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + Y + TopClip;
+    BlitWidth := BlitWidth - LeftClip - RightClip;
+    BlitHeight := BlitHeight - TopClip - BottomClip;
+    if BlitWidth = 62 then
+    begin
+      WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
+      WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
+      WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
+      WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
+    end
+    else if (BlitWidth > 0) and (BlitHeight > 0) then
+    begin
+      WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
+      WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
+    end;
   end;
-end;
 {$F+}
 begin
   GFX.CacheBitmapCanvasHandles;
@@ -494,7 +495,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000310a9 }
-procedure DrawBuildingPreviewBackground;
+procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
@@ -515,7 +516,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000311ce }
-procedure RestoreBuildMenuControlBitmap;
+procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -534,7 +535,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031374 }
-procedure RestoreBuildRotationButton;
+procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -549,7 +550,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031468 }
-procedure FillBuildMenuRect;
+procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -583,7 +584,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
-procedure DrawSelectedBuildingDetails;
+procedure DrawSelectedBuildingDetails(var Obj: TBuildMenuState);
 begin
   Obj.CanRotateChoice := 0;
   case Obj.BuildMode of
@@ -639,7 +640,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
-procedure DrawBuildMenuChoiceList;
+procedure DrawBuildMenuChoiceList(var Obj: TBuildMenuState);
 var
   Index, Row: Integer;
 begin
@@ -666,7 +667,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031b5e }
-procedure DrawBuildMenuModeLabels;
+procedure DrawBuildMenuModeLabels(var Obj: TBuildMenuState);
 type
   TBuildMenuText = string[255];
   PBuildMenuText = ^TBuildMenuText;
@@ -691,13 +692,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031cff }
-procedure RestoreBuildMenuCloseButton;
+procedure RestoreBuildMenuCloseButton(Menu: Pointer);
 begin
   RestoreBuildMenuControlBitmap(1, PBuildMenuState(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
-procedure ReleaseBuildRotationButton;
+procedure ReleaseBuildRotationButton(Menu: Pointer);
 begin
   RestoreBuildRotationButton(PBuildMenuState(Menu)^);
 end;
@@ -717,7 +718,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
-procedure DrawPressedBuildMenuCloseButton;
+procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -732,7 +733,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031e6d }
-procedure DrawPressedBuildRotationButton;
+procedure DrawPressedBuildRotationButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -747,7 +748,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031f61 }
-procedure DrawPressedBuildMenuKeepToolButton;
+procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -763,7 +764,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032069 }
-procedure DrawPressedBuildMenuCancelButton;
+procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -779,7 +780,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032171 }
-procedure DrawPressedBuildScrollUpButton;
+procedure DrawPressedBuildScrollUpButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -794,13 +795,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032265 }
-procedure RestoreBuildScrollUpButton;
+procedure RestoreBuildScrollUpButton(var Menu);
 begin
   RestoreBuildMenuControlBitmap(4, PBuildMenuState(@Menu)^);
 end;
 
 { ADDRESS: MAIN 0x00032278 }
-procedure DrawPressedBuildScrollDownButton;
+procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -815,7 +816,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0003236c }
-procedure RestoreBuildScrollDownButton;
+procedure RestoreBuildScrollDownButton(var Menu);
 begin
   RestoreBuildMenuControlBitmap(6, PBuildMenuState(@Menu)^);
 end;
@@ -837,7 +838,7 @@ var
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 
 { ADDRESS: MAIN 0x000323f8 }
-procedure AddBuildMenuChoice;
+procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildMenuState);
 var
   Mode: Integer;
 begin
@@ -873,7 +874,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000326b9 }
-procedure RemoveBuildMenuChoice;
+procedure RemoveBuildMenuChoice(BuildingKind: Byte; var MenuState);
 var
   Mode, FoundIndex, ChoiceIndex: Integer;
   Obj: TBuildMenuState absolute MenuState;
@@ -916,7 +917,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032a17 }
-procedure RefreshBuildMenuForActiveTool;
+procedure RefreshBuildMenuForActiveTool(var Obj: TBuildMenuState);
 begin
   Obj.BuildMode := Byte(MAP.ActiveMapToolMode);
   Obj.MainMenuItem := MAP.MainMenuItemIndex;
@@ -937,7 +938,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032b01 }
-procedure ShowBuildMenuForActiveTool;
+procedure ShowBuildMenuForActiveTool(var Obj: TBuildMenuState);
 begin
   Obj.BuildMode := Byte(MAP.ActiveMapToolMode);
   Obj.MainMenuItem := MAP.MainMenuItemIndex;
@@ -974,7 +975,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032d12 }
-procedure TBaumenue.FormCreate;
+procedure TBaumenue.FormCreate(Sender: TObject);
 { Native capacity 145 includes the existing prefix and following layout padding. }
 type
   TBuildMenuGameDirectoryPath = string[144];
@@ -1002,7 +1003,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00032fa2 }
-procedure InitializeBuildMenu;
+procedure InitializeBuildMenu(var Obj: TBuildMenuState);
 var
   Index: Byte;
 begin
@@ -1035,7 +1036,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033175 }
-procedure TBaumenue.FormDestroy;
+procedure TBaumenue.FormDestroy(Sender: TObject);
 begin
   PBuildMenuState(Self)^.MenuBitmaps.GrassBackground.Free;
   PBuildMenuState(Self)^.MenuBitmaps.SandBackground.Free;
@@ -1095,7 +1096,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033350 }
-procedure WriteBuildMenuState;
+procedure WriteBuildMenuState(var StateFile: file; var Obj: TBuildMenuState);
 begin
   {$I-}
   BlockWrite(StateFile, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
@@ -1115,7 +1116,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000334a0 }
-procedure ReadBuildMenuState;
+procedure ReadBuildMenuState(var StateFile: file; var Obj: TBuildMenuState);
 begin
   {$I-}
   BlockRead(StateFile, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
@@ -1236,13 +1237,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000338f6 }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;

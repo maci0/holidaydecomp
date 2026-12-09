@@ -119,6 +119,7 @@ begin
   end;
   SumActorSurfRentalQuantity := AccountingTotal;
 end;
+
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
 function SumActorCampingSiteClassZeroCount(Actor: Byte): LongInt;
@@ -138,6 +139,7 @@ begin
   SumActorCampingSiteClassZeroCount := AccountingTotal;
 end;
 {$ENDIF}
+
 { ADDRESS: MAIN 0x00010134 }
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
@@ -177,6 +179,7 @@ begin
   end;
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
+
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010317 }
 function HasSingleRegionAtThreshold42: Boolean;
@@ -251,6 +254,7 @@ begin
   AllRegionsMeetScenario13Threshold := AllRegionsMeetThreshold;
 end;
 {$ENDIF}
+
 { ADDRESS: ENGLISH 0x00010555 }
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
@@ -365,7 +369,6 @@ begin
       SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
     end;
 end;
-
 {$F+}
 
 { ADDRESS: MAIN 0x000105d9 }
@@ -1964,7 +1967,6 @@ begin
     2:MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit+10000;
   end;
 end;
-
 {$F+}
 
 { ADDRESS: MAIN 0x00015307 }
@@ -1972,46 +1974,46 @@ procedure DispatchAccountingTick;
 var
   AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 {$F-}
-{ ADDRESS: MAIN 0x00015212 }
-procedure AdvancePlacementCountdowns;
-type
-  PTimedPlacementView = SCHLUSS.PPlacementNode;
-  TTimedPlacementPointerView = packed record
-    case Boolean of
-      False: (Value: PTimedPlacementView);
-      True: (LowWord, HighWord: Word);
-  end;
-  TInfoBoxViewportView = packed record
-    Pad0: array[0..481] of Byte;
-    TileX, TileY: Integer;
-    Active: Byte;
-  end;
-  PInfoBoxViewportView = ^TInfoBoxViewportView;
-  PPlacementFootprintViews = GFX.PFootprintViews;
-var
-  Current, Following: TTimedPlacementPointerView;
-  PendingPlacements: PTimedPlacementView absolute PlacementHeadOffset;
-begin
-  Current.Value := PendingPlacements;
-  while Current.Value <> nil do
-  begin
-    Following.Value := Current.Value^.Next;
-    Current.Value^.SignedTicksRemaining := Current.Value^.SignedTicksRemaining-1;
-    if Current.Value^.SignedTicksRemaining <= 0 then
-    begin
-      if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active <> 0) and
-        (Current.Value^.CellX <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
-        (Current.Value^.CellY <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
-          PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
-          PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
-        INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
-      WORLDOBJ.CompleteTimedPlacement(Current.Value);
+  { ADDRESS: MAIN 0x00015212 }
+  procedure AdvancePlacementCountdowns;
+  type
+    PTimedPlacementView = SCHLUSS.PPlacementNode;
+    TTimedPlacementPointerView = packed record
+      case Boolean of
+        False: (Value: PTimedPlacementView);
+        True: (LowWord, HighWord: Word);
     end;
-    Current.Value := Following.Value;
+    TInfoBoxViewportView = packed record
+      Pad0: array[0..481] of Byte;
+      TileX, TileY: Integer;
+      Active: Byte;
+    end;
+    PInfoBoxViewportView = ^TInfoBoxViewportView;
+    PPlacementFootprintViews = GFX.PFootprintViews;
+  var
+    Current, Following: TTimedPlacementPointerView;
+    PendingPlacements: PTimedPlacementView absolute PlacementHeadOffset;
+  begin
+    Current.Value := PendingPlacements;
+    while Current.Value <> nil do
+    begin
+      Following.Value := Current.Value^.Next;
+      Current.Value^.SignedTicksRemaining := Current.Value^.SignedTicksRemaining-1;
+      if Current.Value^.SignedTicksRemaining <= 0 then
+      begin
+        if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active <> 0) and
+          (Current.Value^.CellX <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
+          (Current.Value^.CellY <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) and
+          (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
+            PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
+          (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
+            PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
+          INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
+        WORLDOBJ.CompleteTimedPlacement(Current.Value);
+      end;
+      Current.Value := Following.Value;
+    end;
   end;
-end;
 {$F+}
 begin
   if GetCalendarDay(@PCalendarFieldsView(GameCalendar)^) <> AccountingClock.DayMark then

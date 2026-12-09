@@ -1015,7 +1015,7 @@ const
 
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00142453 }
-procedure SetWaveOutputVolume;
+procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
 begin
@@ -1029,7 +1029,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001424bc }
-procedure ApplyNewsVolume;
+procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
 var
   WaveResult: Word;
   UnusedFrameLong: LongInt;
@@ -1201,7 +1201,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001430b6 }
-procedure PlaySoundEffect;
+procedure PlaySoundEffect(EffectIndex: Word);
 const
   WaveMixUseLruChannel = 2;
 var
@@ -1228,13 +1228,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00143145 }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
   { Native callback intentionally has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
   { Native callback intentionally has no operations. }
 end;

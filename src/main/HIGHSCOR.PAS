@@ -125,7 +125,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
-procedure SortHighScoreTables;
+procedure SortHighScoreTables(UnusedWindow: Pointer);
 var
   TempScore: LongInt;
   TempText: string;
@@ -550,7 +550,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d1adf }
 { ADDRESS: MAIN 0x000824a8 }
-procedure ReadHighScoreFiles;
+procedure ReadHighScoreFiles(UnusedWindow: Pointer);
 var
   ScoreFile: file;
   IoStatus: Integer;
@@ -599,7 +599,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d1e08 }
 { ADDRESS: MAIN 0x00082517 }
-procedure WriteHighScoreFiles;
+procedure WriteHighScoreFiles(UnusedWindow: Pointer);
 var
   ScoreFile: file;
   IoStatus: Integer;
@@ -893,7 +893,6 @@ begin
       PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0,
         9, 10,
     421, 230, 126, 13);
-
 {$ELSE}
   Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory+'highscor.bmp');
   Thighscoreform(@Window).PrimaryBitmap.LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
@@ -931,7 +930,6 @@ begin
   PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10], 0, 9, 10, 392, 237, 160, 16);
-
 {$ENDIF}
   TForm(@Window).Height := 300;
   TForm(@Window).Width := 640;

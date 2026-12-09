@@ -120,13 +120,13 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023e27 }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: ENGLISH 0x00023e2e }
-procedure ReadStateHook;
+procedure ReadStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;

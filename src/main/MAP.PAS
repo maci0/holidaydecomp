@@ -995,7 +995,7 @@ var
   ScanX: Integer;
   ScanY: Integer;
 {$F-}
-{ ADDRESS: MAIN 0x001601f0 }
+  { ADDRESS: MAIN 0x001601f0 }
   function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
   var
     QueueIndex: Word;
@@ -1016,7 +1016,7 @@ var
     end;
     IsRaisedTerrainCellQueued := Stopped;
   end;
-{ ADDRESS: MAIN 0x0016025b }
+  { ADDRESS: MAIN 0x0016025b }
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
   begin
     with PRaisedCellQueue(RaisedCells)^ do
@@ -1026,41 +1026,41 @@ var
       Entries[Count].CellY := CellY;
     end;
   end;
-{ ADDRESS: MAIN 0x001603fa }
+  { ADDRESS: MAIN 0x001603fa }
   procedure PropagateTerrainRaise(OffsetX, OffsetY: Integer);
-{ ADDRESS: MAIN 0x00160291 }
-  function ValidateRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
-  var
-    CellStatus: Word;
-  begin
-    CellStatus := 0;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
+    { ADDRESS: MAIN 0x00160291 }
+    function ValidateRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
+    var
+      CellStatus: Word;
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+      CellStatus := 0;
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
       begin
-        PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
-        EditCost := EditCost + PalmRemovalCost;
-      end
-      else
-        CellStatus := StatusBuildingInWay;
+        if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+        begin
+          PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+          EditCost := EditCost + PalmRemovalCost;
+        end
+        else
+          CellStatus := StatusBuildingInWay;
+      end;
+      if CellStatus = 0 then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
+          if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < FirstRiverBridgeTerrainKind then
+            CellStatus := StatusRoadInWay;
+      if CellStatus = 0 then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
+          CellStatus := StatusRiverInWay;
+      if CellStatus = 0 then
+        if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> 255 then
+          CellStatus := 28;
+      if CellStatus <> 0 then
+      begin
+        PosX := OffsetX + X;
+        PosY := OffsetY + Y;
+      end;
+      ValidateRaiseTerrainCell := CellStatus;
     end;
-    if CellStatus = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < FirstRiverBridgeTerrainKind then
-          CellStatus := StatusRoadInWay;
-    if CellStatus = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
-        CellStatus := StatusRiverInWay;
-    if CellStatus = 0 then
-      if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> 255 then
-        CellStatus := 28;
-    if CellStatus <> 0 then
-    begin
-      PosX := OffsetX + X;
-      PosY := OffsetY + Y;
-    end;
-    ValidateRaiseTerrainCell := CellStatus;
-  end;
   begin
     if EditResult = 0 then
       EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY);
@@ -1190,7 +1190,7 @@ var
   DirtyMaxY: Byte;
   ScanX: Integer;
   ScanY: Integer;
-{ ADDRESS: MAIN 0x00160ace }
+  { ADDRESS: MAIN 0x00160ace }
   procedure EnqueueFreeRaisedTerrainCell(CellX, CellY: Word);
   begin
     with PRaisedCellQueue(RaisedCells)^ do
@@ -1200,22 +1200,22 @@ var
       Entries[Count].CellY := CellY;
     end;
   end;
-{ ADDRESS: MAIN 0x00160ba3 }
+  { ADDRESS: MAIN 0x00160ba3 }
   procedure PropagateFreeTerrainRaise(OffsetX, OffsetY: Integer);
-{ ADDRESS: MAIN 0x00160b04 }
-  function ValidateFreeRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
-  var
-    CellStatus: Word;
-  begin
-    CellStatus := 0;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
-      PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
-    if CellStatus = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
-        CellStatus := StatusRiverInWay;
-    ValidateFreeRaiseTerrainCell := CellStatus;
-  end;
+    { ADDRESS: MAIN 0x00160b04 }
+    function ValidateFreeRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
+    var
+      CellStatus: Word;
+    begin
+      CellStatus := 0;
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+      if CellStatus = 0 then
+        if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
+           (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
+          CellStatus := StatusRiverInWay;
+      ValidateFreeRaiseTerrainCell := CellStatus;
+    end;
   begin
     if EditResult = 0 then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX, OffsetY);
@@ -1352,7 +1352,7 @@ var
   ScanX: Integer;
   ScanY: Integer;
 {$F-}
-{ ADDRESS: MAIN 0x001612c7 }
+  { ADDRESS: MAIN 0x001612c7 }
   procedure PropagateTerrainLower(OffsetX, OffsetY: Integer);
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
@@ -1556,7 +1556,7 @@ var
   DirtyMaxY: Byte;
   ScanX: Integer;
   ScanY: Integer;
-{ ADDRESS: MAIN 0x00161c54 }
+  { ADDRESS: MAIN 0x00161c54 }
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
@@ -1679,7 +1679,7 @@ var
     { Nested helpers (22:0x239A / 22DD / 233B) use the pushed-BP static link. This whole
       procedure is the middle frame of RebuildLandRegions: PendingCount and the Pending*
       lists resolve through the static link instead of a parameter. }
-  { ADDRESS: MAIN 0x001622dd }
+    { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
     begin
       PMapByteValues(PendingTileXs)^[PendingCount] := TileX;
@@ -1687,7 +1687,7 @@ var
       PMapByteValues(PendingSteps)^[PendingCount] := NextStep;
       Inc(PendingCount);
     end;
-  { ADDRESS: MAIN 0x0016233b }
+    { ADDRESS: MAIN 0x0016233b }
     procedure PopState;
     begin
       Dec(PendingCount);
@@ -1695,7 +1695,7 @@ var
       TileY := PMapByteValues(PendingTileYs)^[PendingCount];
       ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
     end;
-  { ADDRESS: MAIN 0x0016239a }
+    { ADDRESS: MAIN 0x0016239a }
     procedure SetCell(NextTileX, NextTileY: Byte);
     begin
       TileX := NextTileX;
@@ -2171,7 +2171,7 @@ var
   LastEdgeX: Integer;
   OffsetX: Integer;
   OffsetY: Integer;
-{ ADDRESS: MAIN 0x0016375a }
+  { ADDRESS: MAIN 0x0016375a }
   procedure RasterizeTerrainPolygonEdge(EdgeStart, EdgeEnd: TTerrainPolygonPoint);
   var
     AxisIndex: Integer;
@@ -2720,7 +2720,7 @@ var
   TryMinusY, TryMinusX, TryPlusY, TryPlusX: Word;
   BestScore: Word;
   SampleDistance: Word;
-{ ADDRESS: MAIN 0x00164885 }
+  { ADDRESS: MAIN 0x00164885 }
   function GetRiverCandidateHeightScore(CandidateX, CandidateY: Integer): Word;
   var
     HeightScore: Word;
@@ -2864,7 +2864,7 @@ end;
 procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
 var
   EraseResult: Word;
-{ ADDRESS: MAIN 0x00164c06 }
+  { ADDRESS: MAIN 0x00164c06 }
   function StepToAdjacentRiverTileForErasure(var CurrentCell: TMapTilePoint): Word;
   begin
     StepToAdjacentRiverTileForErasure := 0;
@@ -2992,7 +2992,7 @@ procedure ApplyInitialCoarseMapEffects;
 var
   ScanTileX: Byte;
   ScanTileY: Byte;
-{ ADDRESS: MAIN 0x0016517b }
+  { ADDRESS: MAIN 0x0016517b }
   procedure ApplyInitialCoarseCellEffects(TileX, TileY: Byte);
   begin
     if TerrainBaseKindMap^[TileX, TileY] >= FirstRiverBridgeTerrainKind then
@@ -3159,6 +3159,7 @@ begin
   Close(MapFile);
 end;
 {$I+}
+
 {$F+}
 
 { ADDRESS: MAIN 0x00165788 }

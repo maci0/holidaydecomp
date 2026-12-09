@@ -1105,10 +1105,10 @@ def _data_layout(image):
         "    Slots: array[0..4] of Pointer;\n  end;\n"
         "  TControlVMT6 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
         "    Slots: array[0..5] of Pointer;\n  end;\n"
-        "  TControlVMT8 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
-        "    Slots: array[0..7] of Pointer;\n  end;\n"
         "  TControlVMT7 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
-        "    Slots: array[0..6] of Pointer;\n  end;\n\n"
+        "    Slots: array[0..6] of Pointer;\n  end;\n"
+        "  TControlVMT8 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
+        "    Slots: array[0..7] of Pointer;\n  end;\n\n"
         "const\n  " + "\n  ".join(decls).removesuffix("\nconst") + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"

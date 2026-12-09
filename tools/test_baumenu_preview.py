@@ -20,7 +20,7 @@ class BaumenuPreviewTest(unittest.TestCase):
     def test_nested_clipper_and_storage_views(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        start = source.index("procedure DrawBuildingPreview;", source.index("\nimplementation\n"))
+        start = source.index("procedure DrawBuildingPreview(", source.index("\nimplementation\n"))
         end = source.index("\n{ ADDRESS: MAIN 0x000310a9 }", start)
         parent = source[start:end].rstrip()
         declaration = next(line for line in source.splitlines() if line.startswith("procedure DrawBuildingPreview("))

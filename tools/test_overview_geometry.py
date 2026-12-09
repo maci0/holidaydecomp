@@ -34,7 +34,7 @@ class OverviewGeometryTest(unittest.TestCase):
         bodies, declarations = [], []
         for name in ("DrawOverviewViewportOutline", "EraseOverviewViewportOutline", "SyncOverviewScrollThumbs"):
             declarations.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
-            start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
+            start = source.index("procedure " + name + "(", source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
         helper = next(line for line in source.splitlines() if line.startswith("procedure DrawOverviewPixels("))
         other_helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))

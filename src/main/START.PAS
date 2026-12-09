@@ -689,15 +689,15 @@ procedure TStartControlDispatchView.Activate;
 begin
 end;
 
-procedure TStartControlDispatchView.Enable;
+procedure TStartControlDispatchView.Enable(Image: Pointer);
 begin
 end;
 
-procedure TStartControlDispatchView.Disable;
+procedure TStartControlDispatchView.Disable(Image, Background: Pointer);
 begin
 end;
 
-procedure TStartControlDispatchView.RestoreBackground;
+procedure TStartControlDispatchView.RestoreBackground(Image, Background: Pointer);
 begin
 end;
 
@@ -1352,6 +1352,7 @@ begin
   end;
 {$ENDIF}
 end;
+
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x000b1ead }
 procedure TStartScenario8Toggle.Activate;

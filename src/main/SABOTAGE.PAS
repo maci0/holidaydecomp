@@ -318,7 +318,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000534a2 }
-procedure TSabowin.FormShow;
+procedure TSabowin.FormShow(Sender: TObject);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -343,7 +343,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000535ee }
-procedure TSabowin.FormHide;
+procedure TSabowin.FormHide(Sender: TObject);
 begin
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
   SabotageWindowState.BackgroundBitmap.Free;
@@ -642,7 +642,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00053e3a }
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 

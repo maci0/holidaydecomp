@@ -43,6 +43,7 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
+
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
@@ -69,6 +70,7 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
+
 procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
@@ -76,6 +78,7 @@ begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
+
 procedure TryConstructionAtCursor(Actor: Byte);
 var
   CursorCell: TPoint;
@@ -92,50 +95,62 @@ begin
   else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);
 end;
+
 procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(1);
 end;
+
 procedure RequestSelectedSabotageAtCursor;
 var
   Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
@@ -167,7 +182,7 @@ begin
   end;
 end;
 
-procedure WriteStateHook;
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 

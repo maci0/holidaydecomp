@@ -550,7 +550,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021129 }
-procedure PlacePalmTree;
+procedure PlacePalmTree(TileY, TileX: Word);
 var
   Region: Pointer;
 begin
@@ -566,7 +566,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000211cd }
-procedure PlaceTouristTile;
+procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
 begin
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.TouristTileKind;
   MAP.TileVisualVariantMap^[TileX, TileY] :=
@@ -576,7 +576,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002122f }
-procedure ClearMiddleTileAtPosition;
+procedure ClearMiddleTileAtPosition(Position: LongInt);
 type
   TSessionInput = packed record Lo, Hi: Word; end;
 var
@@ -630,7 +630,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021432 }
-procedure TButtonCallbacks.Draw;
+procedure TButtonCallbacks.Draw(C: Pointer);
 var
   Button: UIBASE.TBitmapButton absolute Self;
 begin
@@ -645,7 +645,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
-function TButtonCallbacks.HandleMouseDown;
+function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean;
 begin
   if inherited HandleMouseDown(PointerX, PointerY, C) then
   begin
@@ -656,7 +656,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-function TButtonCallbacks.HandleMouseUp;
+function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean;
 begin
   if inherited HandleMouseUp(PointerX, PointerY, C) then
   begin
@@ -667,7 +667,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002152d }
-procedure TLabelCallbacks.Draw;
+procedure TLabelCallbacks.Draw(C: Pointer);
 var
   LabelView: UIBASE.TTextLabel absolute Self;
 begin
@@ -677,7 +677,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021572 }
-procedure TToggleCallbacks.Draw;
+procedure TToggleCallbacks.Draw(C: Pointer);
 var
   Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
@@ -696,7 +696,7 @@ end;
 
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
-procedure TExtendedToggleCallbacks.Draw;
+procedure TExtendedToggleCallbacks.Draw(C: Pointer);
 var
   Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
@@ -721,7 +721,7 @@ end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
-procedure TScenarioToggleCallbacks.Draw;
+procedure TScenarioToggleCallbacks.Draw(C: Pointer);
 var
   Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
@@ -747,7 +747,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x000216b5 }
-procedure TAlternateToggleCallbacks.Draw;
+procedure TAlternateToggleCallbacks.Draw(C: Pointer);
 var
   Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
@@ -765,7 +765,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002172f }
-procedure TTextInputCallbacks.Draw;
+procedure TTextInputCallbacks.Draw(C: Pointer);
 var
   InputView: UIBASE.TTextInputCallView absolute Self;
   DisplayText: string;
@@ -805,7 +805,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021838 }
-procedure TListCallbacks.Draw;
+procedure TListCallbacks.Draw(C: Pointer);
 type
   { One element suffices to scale by the 256-byte record-string size.
     A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then
@@ -878,7 +878,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
-procedure PayForConstructionSpeedup;
+procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 type
   PConstructionItemView = SCHLUSS.PPlacementNode;
 
@@ -1210,7 +1210,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002254d }
-procedure SetMapOrientation;
+procedure SetMapOrientation(Orientation: Byte);
 type
   TSessionMapState = SCHIRM.TMainWindowStateView;
   PSessionMapState = ^TSessionMapState;
@@ -1387,7 +1387,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022970 }
-procedure SaveAndDisableOtherWindows;
+procedure SaveAndDisableOtherWindows(KeepEnabledIndex: Word);
 type
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
@@ -1455,14 +1455,14 @@ end;
 
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00022ac7 }
-procedure ActivateModeButton;
+procedure ActivateModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonStates[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;
 
 { ADDRESS: MAIN 0x00022ade }
-procedure DeactivateModeButton;
+procedure DeactivateModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonStates[ButtonIndex] := 0;
   RefreshModeButtonBar;
@@ -1521,7 +1521,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022bc4 }
-procedure DeactivateModeAndSelectDefault;
+procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 begin
   MAP.ActiveMapToolMode := 22;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
@@ -1887,7 +1887,7 @@ const
   TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 
 { ADDRESS: MAIN 0x000236f8 }
-procedure LoadTimedEventsFromFile;
+procedure LoadTimedEventsFromFile(FilePath: string);
 var
   EventFile: Text;
   EventIndex: ShortInt;

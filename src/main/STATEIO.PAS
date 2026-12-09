@@ -26,7 +26,7 @@ const
   RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 
 { ADDRESS: MAIN 0x00000243 }
-procedure WriteTerrainSnapshot;
+procedure WriteTerrainSnapshot(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TerrainHeightMap^, TerrainGridBytes);
@@ -54,20 +54,20 @@ begin
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
-  BlockWrite(StateFile, MapOverlayFlags, 1);
+  BlockWrite(StateFile, MapOverlayFlags[0], 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
   BlockWrite(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
   BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
   BlockWrite(StateFile, GameFeatureFlags[1], 1);
-  BlockWrite(StateFile, GameFeatureFlags, 1);
-  BlockWrite(StateFile, NewsCategoryFlags01, 1);
+  BlockWrite(StateFile, GameFeatureFlags[0], 1);
+  BlockWrite(StateFile, NewsCategoryFlags01[0], 1);
   BlockWrite(StateFile, NewsCategoryFlags01[1], 1);
-  BlockWrite(StateFile, NewsCategoryFlags23, 1);
+  BlockWrite(StateFile, NewsCategoryFlags23[0], 1);
   BlockWrite(StateFile, NewsCategoryFlags23[1], 1);
   BlockWrite(StateFile, GameFeatureFlags[3], 1);
   BlockWrite(StateFile, GameFeatureFlags[4], 1);
   BlockWrite(StateFile, GameFeatureFlags[5], 1);
-  BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
+  BlockWrite(StateFile, NewsAudioAndPauseFlags[0], 1);
   BlockWrite(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
@@ -142,7 +142,7 @@ begin
   BlockWrite(StateFile, Pad608C, 2);
   BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
   BlockWrite(StateFile, UnknownMapSaveSpan6090, SizeOf(UnknownMapSaveSpan6090));
-  BlockWrite(StateFile, ActorUpdateFlags, 1);
+  BlockWrite(StateFile, ActorUpdateFlags[0], 1);
   BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
   BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
   BlockWrite(StateFile, DATEN.EconomyDifficulty, 2);

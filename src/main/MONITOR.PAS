@@ -243,6 +243,7 @@ begin
   FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
+
 { ADDRESS: MAIN 0x0009077a }
 procedure CloseNewsMonitor;
 var
@@ -279,6 +280,7 @@ begin
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
   end;
 end;
+
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
@@ -310,6 +312,7 @@ begin
   TV.tvimage.Refresh;
 end;
 {$F+}
+
 { ADDRESS: MAIN 0x00090a54 }
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
   FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
@@ -522,6 +525,7 @@ begin
   else
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(3);
 end;
+
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
@@ -533,6 +537,7 @@ begin
     Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;
 {$F+}
+
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 var
@@ -890,6 +895,7 @@ begin
   MonitorTitleBackground.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
 var
@@ -921,6 +927,7 @@ begin
   BlockWrite(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000925ea }
 procedure ReadNewsMonitorState(var StateFile: file);
 {$I-}
@@ -936,29 +943,30 @@ begin
   BlockRead(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000926b0 }
-procedure TFernseher.FormShow;
+procedure TFernseher.FormShow(Sender: TObject);
 begin
 end;
 
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 {$F-}
-{ ADDRESS: MAIN 0x000926b7 }
-procedure StopTV;
-begin
-  if MAP.NewsVideoPlaying = 1 then
+  { ADDRESS: MAIN 0x000926b7 }
+  procedure StopTV;
   begin
-    StopMonitorVideo;
-    if MAP.NewsSpeechOpen = 1 then
+    if MAP.NewsVideoPlaying = 1 then
     begin
-      TV.MediaPlayer2.Close;
-      ActivateWaveMixer;
-      SetWaveOutputVolume(MAP.WaveEffectsVolume);
-      MAP.NewsSpeechOpen := 0;
+      StopMonitorVideo;
+      if MAP.NewsSpeechOpen = 1 then
+      begin
+        TV.MediaPlayer2.Close;
+        ActivateWaveMixer;
+        SetWaveOutputVolume(MAP.WaveEffectsVolume);
+        MAP.NewsSpeechOpen := 0;
+      end;
     end;
   end;
-end;
 {$F+}
 begin
   if (Shift = []) or (Shift = [ssShift]) then
@@ -1083,7 +1091,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000929e2 }
-procedure TFernseher.FormHide;
+procedure TFernseher.FormHide(Sender: TObject);
 begin
   if MAP.NewsVideoPlaying <> 0 then StopMonitorVideo;
   ActivateWaveMixer;
@@ -1137,6 +1145,7 @@ begin
   Close(StateFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
 {$I-}
@@ -1178,6 +1187,7 @@ begin
   Close(StateFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);
 {$I-}
@@ -1200,6 +1210,7 @@ begin
   Close(StateFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00092dff }
 procedure LoadBuildingPositions;
 {$I-}
@@ -1224,6 +1235,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00092ed8 }
 procedure LoadBuildingNumbers;
 {$I-}
@@ -1256,6 +1268,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00092fbd }
 procedure LoadGroupPositions;
 {$I-}
@@ -1280,6 +1293,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00093098 }
 procedure LoadGroundNumbers;
 {$I-}
@@ -1304,6 +1318,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00093172 }
 procedure LoadGraphicPositions;
 {$I-}
@@ -1330,6 +1345,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00093256 }
 procedure LoadRoadPositions;
 {$I-}
@@ -1356,6 +1372,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x00093339 }
 procedure LoadRiverPositions;
 {$I-}
@@ -1382,6 +1399,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x0009341c }
 procedure LoadBuildingPrices;
 {$I-}
@@ -1413,6 +1431,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000934ee }
 procedure LoadBuildingData;
 {$I-}
@@ -1439,6 +1458,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x0009358f }
 procedure LoadBuildingNames;
 {$I-}
@@ -1477,6 +1497,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x000936b2 }
 procedure LoadBuildingCategoryNames;
 {$I-}
@@ -1496,6 +1517,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x0009375e }
 procedure LoadSabotageText;
 {$I-}
@@ -1517,6 +1539,7 @@ begin
   Close(DataFile);
 end;
 {$I+}
+
 { ADDRESS: MAIN 0x0009387c }
 procedure LoadErrorMessages;
 {$I-}
