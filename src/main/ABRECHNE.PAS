@@ -258,15 +258,13 @@ end;
 { ADDRESS: ENGLISH 0x00010555 }
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
-type
-  PScenarioFinanceHistoryView = ^TFinanceWindowStateView;
 var
   ScenarioWon: Boolean;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
-    2: ScenarioWon := SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 120000;
+    2: ScenarioWon := SumRecentFinanceHistory(1, PFinanceWindowStateView(@FinanceMenuFormPtr^)^) >= 120000;
     3:
       ScenarioWon :=
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) and
@@ -281,7 +279,7 @@ begin
     5: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
     6:
       ScenarioWon :=
-        (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000) and
+        (SumRecentFinanceHistory(1, PFinanceWindowStateView(@FinanceMenuFormPtr^)^) >= 12000) and
         (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;

@@ -122,7 +122,7 @@ type
 { ADDRESS: MAIN 0x000901bd }
 procedure PlayMonitorVideo(FileName: string);
 var
-  SavedTimer, SavedEnabled: Boolean;
+  SavedTimerEnabled, SavedMainEnabled: Boolean;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   InfoBox: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
@@ -130,12 +130,12 @@ begin
   if TV.Visible then
   begin
     DeactivateWaveMixer;
-    SavedTimer := Main.AnimationsTimer.Enabled;
+    SavedTimerEnabled := Main.AnimationsTimer.Enabled;
     Main.AnimationsTimer.Enabled := False;
-    SavedEnabled := Main.Enabled;
+    SavedMainEnabled := Main.Enabled;
     Main.Enabled := True;
     Main.SetFocus;
-    Main.Enabled := SavedEnabled;
+    Main.Enabled := SavedMainEnabled;
     App.ProcessMessages;
     Playback.Phase := 1;
     TV.Panel1.Height := 0;
@@ -150,7 +150,7 @@ begin
     TV.MediaPlayer1.Play;
     App.ProcessMessages;
     TV.Panel1.Height := 256;
-    Main.AnimationsTimer.Enabled := SavedTimer;
+    Main.AnimationsTimer.Enabled := SavedTimerEnabled;
   end;
 end;
 

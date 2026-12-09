@@ -1519,8 +1519,7 @@ begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
                   else
                   begin
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
-                      ActorIndex].Position.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value) <> 0 then
                       PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
@@ -1561,8 +1560,7 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
                         PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                           PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels + 3;
-                        if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
-                          ActorIndex].Position.X)^) <> 0 then
+                        if ANIM.IsPackedPositionVisible(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value) <> 0 then
                           PlaySoundEffect(24);
                       end;
                     end
@@ -1621,8 +1619,7 @@ begin
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
                   begin
-                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
-                      ActorIndex].Position.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value) <> 0 then
                       PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
@@ -1748,8 +1745,7 @@ begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                         PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels + 3;
-                      if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
-                        ActorIndex].Position.X)^) <> 0 then
+                      if ANIM.IsPackedPositionVisible(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value) <> 0 then
                         PlaySoundEffect(24);
                     end;
                   end

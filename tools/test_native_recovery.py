@@ -6645,12 +6645,12 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure PlayMonitorVideo('))
         self.assertIn('if TV.Visible then', body)
-        self.assertLess(body.index('SavedTimer := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
-        self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedEnabled;'))
+        self.assertLess(body.index('SavedTimerEnabled := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
+        self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedMainEnabled;'))
         self.assertEqual(body.count('App.ProcessMessages;'), 2)
         self.assertIn('PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName', body)
         self.assertLess(body.index('TV.MediaPlayer1.Open;'), body.index('TV.MediaPlayer1.Play;'))
-        self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimer;\n  end;\nend;'))
+        self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimerEnabled;\n  end;\nend;'))
 
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))

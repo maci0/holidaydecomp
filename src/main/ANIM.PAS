@@ -1144,7 +1144,6 @@ end;
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
-  PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..387] of Byte;
     Image: TImage;
@@ -1154,8 +1153,7 @@ var
   UnusedFrameWords: array[0..1] of Word;
   TileX, TileY: Integer;
 begin
-  MAP.SharedBitmapSlots.BackgroundCanvasDC :=
-    Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.SharedBitmapSlots.SceneBackgroundBitmap)^).Canvas.Handle;
+  MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;

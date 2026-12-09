@@ -2717,3 +2717,13 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: constants. GELDMENU sizes the `CloseLabelBank` allocation with `SizeOf(TFinanceCloseLabelView)` (256, as `SizeOf(string)` was), matching its sibling allocations. AUKTION's `SabotageRowToItem` bound is `SabotageActionCount - 1` (8, as before).
 - Tests: `test_native_recovery.py` expects `Bounds.Regions[...]` and the `Regions` field.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-38 aliases, casts and names
+
+- Asked: "continue until no more nitpicks"; round-38 reviewers A to G (every unit read; B, C, F and G clean).
+- Change: aliases. GELDMENU casts `MAP.GameCalendar` with `GFX.PCalendarTextView`, as SCHIRM, DATEN and MONITOR do, and drops its local `TFinanceCalendar`/`PFinanceCalendar`. ABRECHNE `HasPlayerWonScenario` uses GELDMENU's `PFinanceWindowStateView`, as the unit does at 100, and drops its local `PScenarioFinanceHistoryView`.
+- Change: casts. ANIM casts the `Pointer` field `MAP.SharedBitmapSlots.SceneBackgroundBitmap` straight to `Graphics.TBitmap`, as GAMELOAD and GFX do, and drops the unused `PBackgroundBitmapSlot`. EREIGN's four `IsPackedPositionVisible` tests pass `Position.Value`, the `TEventPoint` variant over the same bytes that the unit uses elsewhere, instead of `MAP.PLongIntValue(@...Position.X)^`; each now fits one line. All byte-checked.
+- Change: names. MONITOR `PlayMonitorVideo` saves into `SavedTimerEnabled`/`SavedMainEnabled` (were `SavedTimer`/`SavedEnabled`).
+- Declined: ENDE `@Window^` arguments to `Pointer` parameters; passing `Window` changed `holiday.exe` at byte 355.
+- Tests: `test_native_recovery.py` expects the MONITOR names; the `test_g10.py` completion probe declares `PFinanceWindowStateView` beside its stub `TFinanceWindowStateView`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

@@ -752,8 +752,6 @@ end;
 procedure DrawFinanceHistoryGraphs(var Window: TFinanceInteractionView);
 type
   TFinanceGraphColors = array[-3..8] of Byte;
-  TFinanceCalendar = GFX.TCalendarTextView;
-  PFinanceCalendar = ^TFinanceCalendar;
 var
   Scale, Origin, Span, Bottom, Top: Double;
   Width, Series, Sample: LongInt;
@@ -781,9 +779,9 @@ begin
                 Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin),
                 PFinanceWindowStateView(@Window)^);
         end;
-        DrawFinanceText(116, 2, GFX.GetEarlierCalendarMonthName(120, PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText(116, 2, GFX.GetEarlierCalendarMonthName(120, GFX.PCalendarTextView(MAP.GameCalendar)^) + ' ' +
             GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PFinanceItemTableView(@Window)^);
-        DrawFinanceText(117, 0, GFX.GetCalendarMonthName(PFinanceCalendar(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText(117, 0, GFX.GetCalendarMonthName(GFX.PCalendarTextView(MAP.GameCalendar)^) + ' ' +
             GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PFinanceItemTableView(@Window)^);
         case Window.ViewMode of
           2, 3:
