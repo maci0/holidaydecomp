@@ -939,20 +939,20 @@ begin
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
   TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), HeadingImageRow);
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).InfoImage), InfoStripRow);
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).ButtonImage), ButtonImageRow);
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Hauptbild), MainMapImageRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, HeadingImageRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).InfoImage, InfoStripRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).ButtonImage, ButtonImageRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Hauptbild, MainMapImageRow);
   InitializeVerticalMapScrollbar(MainControlLayoutRows[VerticalScrollbarRow].Left,
     MainControlLayoutRows[VerticalScrollbarRow].Top,
     MainControlLayoutRows[VerticalScrollbarRow].Width,
     MainControlLayoutRows[VerticalScrollbarRow].Height, @Window^);
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).Statusimage), StatusStripRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Statusimage, StatusStripRow);
   InitializeHorizontalMapScrollbar(MainControlLayoutRows[HorizontalScrollbarRow].Left,
     MainControlLayoutRows[HorizontalScrollbarRow].Top,
     MainControlLayoutRows[HorizontalScrollbarRow].Width,
     MainControlLayoutRows[HorizontalScrollbarRow].Height, @Window^);
-  ApplyMainControlLayoutRow(Pointer(THauptschirm(MAP.MainScreenFormPtr).eckimage), CompassButtonRow);
+  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).eckimage, CompassButtonRow);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
@@ -966,7 +966,7 @@ end;
 { ADDRESS: MAIN 0x00041e4f }
 procedure DrawMainWindowHeading(Window: Pointer);
 begin
-  GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,
+  GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, 1,
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 end;
@@ -1185,7 +1185,7 @@ begin
   Graphics.TBitmap(THauptschirm(@Window).PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
   THauptschirm(@Window).MainCompassToggle.Initialize(
     @THauptschirm(@Window).CompassBitmap, @THauptschirm(@Window).PressedCompassBitmap, '', 0, 9, 0, 0, 16, 16);
-  THauptschirm(@Window).MainCompassToggle.Enable(Pointer(THauptschirm(@Window).eckimage));
+  THauptschirm(@Window).MainCompassToggle.Enable(THauptschirm(@Window).eckimage);
   with TControl(Pointer(THauptschirm(@Window).CloseBild)) do
   begin
     Height := 16;
@@ -1206,10 +1206,10 @@ begin
   Graphics.TBitmap(THauptschirm(@Window).PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   THauptschirm(@Window).MainCloseButton.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
-  THauptschirm(@Window).MainCloseButton.Enable(Pointer(THauptschirm(@Window).CloseBild));
+  THauptschirm(@Window).MainCloseButton.Enable(THauptschirm(@Window).CloseBild);
   THauptschirm(@Window).MainMinimizeButton.Initialize(
     @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
-  THauptschirm(@Window).MainMinimizeButton.Enable(Pointer(THauptschirm(@Window).Kleinbild));
+  THauptschirm(@Window).MainMinimizeButton.Enable(THauptschirm(@Window).Kleinbild);
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
@@ -1422,35 +1422,35 @@ end;
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if ToggleSelectionAtPoint(X, Y, Pointer(eckimage), MainCompassToggle) <> 0 then
+  if ToggleSelectionAtPoint(X, Y, eckimage, MainCompassToggle) <> 0 then
     eckimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild)) then
+  if MainCloseButton.HandleMouseDown(X, Y, CloseBild) then
     CloseBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00043286 }
 procedure THauptschirm.CloseBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild)) then
+  if MainCloseButton.HandleMouseUp(X, Y, CloseBild) then
     CloseBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if MainMinimizeButton.HandleMouseDown(X, Y, Pointer(Kleinbild)) then
+  if MainMinimizeButton.HandleMouseDown(X, Y, Kleinbild) then
     Kleinbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild)) then
+  if MainMinimizeButton.HandleMouseUp(X, Y, Kleinbild) then
     Kleinbild.Refresh;
 end;
 end.

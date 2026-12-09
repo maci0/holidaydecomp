@@ -661,12 +661,12 @@ begin
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), ScrollBar) or
-      PurchaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
-      LocateButton.HandleMouseDown(X, Y, Pointer(bild)) or
-      DecreaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
-      IncreaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
-      CloseButton.HandleMouseDown(X, Y, Pointer(bild)) then
+    if UIBASE.HandleSliderMouseDown(X, Y, bild, ScrollBar) or
+      PurchaseButton.HandleMouseDown(X, Y, bild) or
+      LocateButton.HandleMouseDown(X, Y, bild) or
+      DecreaseButton.HandleMouseDown(X, Y, bild) or
+      IncreaseButton.HandleMouseDown(X, Y, bild) or
+      CloseButton.HandleMouseDown(X, Y, bild) then
       bild.Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
@@ -688,7 +688,7 @@ end;
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), ScrollBar) then
+  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X, Y, bild, ScrollBar) then
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
@@ -702,12 +702,12 @@ end;
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), ScrollBar) or
-    PurchaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    LocateButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    DecreaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    IncreaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    CloseButton.HandleMouseUp(X, Y, Pointer(bild)) then
+  if UIBASE.HandleSliderMouseUp(X, Y, bild, ScrollBar) or
+    PurchaseButton.HandleMouseUp(X, Y, bild) or
+    LocateButton.HandleMouseUp(X, Y, bild) or
+    DecreaseButton.HandleMouseUp(X, Y, bild) or
+    IncreaseButton.HandleMouseUp(X, Y, bild) or
+    CloseButton.HandleMouseUp(X, Y, bild) then
     bild.Refresh
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;

@@ -595,7 +595,7 @@ var
   DestinationDC, SourceDC: Word;
 begin
   DestinationDC := TImage(Window.MapImage).Canvas.Handle;
-  SourceDC := TBitmap(Window.MapTileAtlas).Canvas.Handle;
+  SourceDC := Window.MapTileAtlas.Canvas.Handle;
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
       WinProcs.BitBlt(DestinationDC, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
@@ -715,21 +715,21 @@ var
   SourceDC, DestinationDC: Word;
 begin
   DestinationDC := TImage(Window.MapImage).Canvas.Handle;
-  SourceDC := TBitmap(Window.ViewportOutlineBitmap).Canvas.Handle;
+  SourceDC := Window.ViewportOutlineBitmap.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
+      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
-      OutlineGeometry.Rows[ShortInt(MapFacing), 7],
-    OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceDC,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], SRCAND);
+      OutlineGeometry.Rows[MapFacing, 7],
+    OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
+    OutlineGeometry.Rows[MapFacing, 2], OutlineGeometry.Rows[MapFacing, 3], SRCAND);
   WinProcs.BitBlt(DestinationDC,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
+      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
-      OutlineGeometry.Rows[ShortInt(MapFacing), 7],
-    OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceDC,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], SRCINVERT);
+      OutlineGeometry.Rows[MapFacing, 7],
+    OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
+    OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5], SRCINVERT);
 end;
 
 { ADDRESS: MAIN 0x00171485 }
@@ -738,11 +738,11 @@ var
   OutlineX, OutlineY: Integer;
 begin
   OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6];
+    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6];
   OutlineY := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
-    Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[ShortInt(MapFacing), 7];
+    Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7];
   DrawOverviewPixels(OutlineX - 1, OutlineY - 1,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 0] + OutlineX, OutlineGeometry.Rows[ShortInt(MapFacing), 1] + OutlineY, Window);
+    OutlineGeometry.Rows[MapFacing, 0] + OutlineX, OutlineGeometry.Rows[MapFacing, 1] + OutlineY, Window);
 end;
 
 { ADDRESS: MAIN 0x00171504 }
@@ -939,9 +939,9 @@ begin
   if Button = mbLeft then
   begin
     if State.ReliefEnabled = 1 then
-      SourceDC := Graphics.TBitmap(Pointer(State.PressedReliefToggleBitmap)).Canvas.Handle
+      SourceDC := State.PressedReliefToggleBitmap.Canvas.Handle
     else
-      SourceDC := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
+      SourceDC := State.PressedSlopeToggleBitmap.Canvas.Handle;
     DestinationDC := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
@@ -968,9 +968,9 @@ begin
         MapBild.Refresh;
       end;
     if State.ReliefEnabled = 1 then
-      SourceDC := Graphics.TBitmap(Pointer(State.ReliefToggleBitmap)).Canvas.Handle
+      SourceDC := State.ReliefToggleBitmap.Canvas.Handle
     else
-      SourceDC := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
+      SourceDC := State.SlopeToggleBitmap.Canvas.Handle;
     DestinationDC := Umschaltbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
@@ -1060,7 +1060,7 @@ procedure StepOverviewVerticalScroll(ScrollDelta: Integer; var Window: TOverview
 var
   NewScrollValue: Integer;
 begin
-  NewScrollValue := Integer(Window.VerticalScrollValue) + ScrollDelta;
+  NewScrollValue := Window.VerticalScrollValue + ScrollDelta;
   if NewScrollValue < Window.VerticalScrollMinimum then
     NewScrollValue := Window.VerticalScrollMinimum
   else if NewScrollValue > Window.VerticalScrollMaximum then
@@ -1068,7 +1068,7 @@ begin
   EraseOverviewVerticalThumb(Window);
   Window.VerticalScrollValue := NewScrollValue;
   DrawOverviewVerticalThumb(Window);
-  PanOverviewMap(0, Integer(Window.VerticalScrollValue) - Integer(Window.MapScrollPixelY), Window);
+  PanOverviewMap(0, Window.VerticalScrollValue - Integer(Window.MapScrollPixelY), Window);
 end;
 
 { ADDRESS: MAIN 0x0017216e }
@@ -1384,7 +1384,7 @@ begin
   end
   else if HitTestOverviewControl(X, Y, 21, POverviewWindowView(Self)^) <> 0 then
   begin
-    SourceDC := TBitmap(POverviewWindowView(Self)^.PressedMenuAtlas).Canvas.Handle;
+    SourceDC := POverviewWindowView(Self)^.PressedMenuAtlas.Canvas.Handle;
     DestinationDC := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationDC,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
@@ -1492,7 +1492,7 @@ begin
     RestoreOverviewControlBitmap(Window.MenuImage, 15, Window.SmallMenuBitmap, Window);
   if Window.SelectedLayerControl <> 10 then
   begin
-    SourceDC := Graphics.TBitmap(Window.PressedMenuAtlas).Canvas.Handle;
+    SourceDC := Window.PressedMenuAtlas.Canvas.Handle;
     DestinationDC := TImage(Window.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Left,
       Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Top, 32, 32, SourceDC,
@@ -1687,9 +1687,9 @@ begin
     begin
       State.ActiveControl := 3;
       if State.LayoutIndex = 0 then
-        SourceDC := Graphics.TBitmap(State.SmallPressedHeadingBitmap).Canvas.Handle
+        SourceDC := State.SmallPressedHeadingBitmap.Canvas.Handle
       else
-        SourceDC := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
+        SourceDC := State.LargePressedHeadingBitmap.Canvas.Handle;
       DestinationDC := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16,
         SourceDC, 0, 0, SRCCOPY);

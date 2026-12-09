@@ -273,7 +273,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _free(4, "procedure DrawMainWindowHeading(Window: Pointer);")
-        self.assertIn("GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, 1,\n    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
@@ -342,7 +342,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_corner_press_uses_compass_toggle_and_image(self) -> None:
         body = _method("THauptschirm", "eckimageMouseDown")
-        expression = "ToggleSelectionAtPoint(X, Y, Pointer(eckimage), MainCompassToggle) <> 0"
+        expression = "ToggleSelectionAtPoint(X, Y, eckimage, MainCompassToggle) <> 0"
         self.assertIn("".join(expression.split()), "".join(body.split()))
         self.assertIn("eckimage.Refresh;", body)
 
@@ -353,17 +353,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         body = _method("THauptschirm", "CloseBildMouseUp")
-        self.assertIn("MainCloseButton.HandleMouseUp(X, Y, Pointer(CloseBild))", body)
+        self.assertIn("MainCloseButton.HandleMouseUp(X, Y, CloseBild)", body)
         self.assertIn("CloseBild.Refresh;", body)
 
     def test_close_button_press_uses_its_inline_receiver(self) -> None:
         body = _method("THauptschirm", "CloseBildMouseDown")
-        self.assertIn("MainCloseButton.HandleMouseDown(X, Y, Pointer(CloseBild))", body)
+        self.assertIn("MainCloseButton.HandleMouseDown(X, Y, CloseBild)", body)
         self.assertIn("CloseBild.Refresh;", body)
 
     def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
         body = _method("THauptschirm", "KleinbildMouseUp")
-        self.assertIn("MainMinimizeButton.HandleMouseUp(X, Y, Pointer(Kleinbild))", body)
+        self.assertIn("MainMinimizeButton.HandleMouseUp(X, Y, Kleinbild)", body)
         self.assertIn("Kleinbild.Refresh;", body)
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:

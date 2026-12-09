@@ -1062,17 +1062,17 @@ begin
   DATEN.ScenarioIndex := 1;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1081,11 +1081,11 @@ begin
   DATEN.ScenarioIndex := 1;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[0])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1101,17 +1101,17 @@ begin
   DATEN.ScenarioIndex := 2;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[1])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1120,11 +1120,11 @@ begin
   DATEN.ScenarioIndex := 2;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[1])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1140,17 +1140,17 @@ begin
   DATEN.ScenarioIndex := 3;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[2])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1159,11 +1159,11 @@ begin
   DATEN.ScenarioIndex := 3;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[2])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1179,17 +1179,17 @@ begin
   DATEN.ScenarioIndex := 4;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[3])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1198,11 +1198,11 @@ begin
   DATEN.ScenarioIndex := 4;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[3])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1218,17 +1218,17 @@ begin
   DATEN.ScenarioIndex := 5;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[4])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1237,11 +1237,11 @@ begin
   DATEN.ScenarioIndex := 5;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[4])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1257,17 +1257,17 @@ begin
   DATEN.ScenarioIndex := 6;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[5])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1276,11 +1276,11 @@ begin
   DATEN.ScenarioIndex := 6;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[5])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1295,17 +1295,17 @@ begin
   DATEN.ScenarioIndex := 8;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[6])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1318,17 +1318,17 @@ begin
   DATEN.ScenarioIndex := 9;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[7])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1341,17 +1341,17 @@ begin
   DATEN.ScenarioIndex := 10;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[8])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1364,17 +1364,17 @@ begin
   DATEN.ScenarioIndex := 11;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[9])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1387,17 +1387,17 @@ begin
   DATEN.ScenarioIndex := 12;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[10])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1410,17 +1410,17 @@ begin
   DATEN.ScenarioIndex := 13;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(Pointer(StartImage));
-    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(Pointer(StartImage));
+    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
+    UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := PShortString(@MAP.StartScenarioDescriptions[11])^;
     ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
@@ -1448,7 +1448,7 @@ procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
-  TImage(Window.StartImage).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
+  TImage(Window.StartImage).Canvas.Draw(0, 0, Window.BackgroundBitmap);
   Window.TerrainPresetRowSlider.Enable(Window.StartImage);
   Window.TerrainPresetColumnSlider.Enable(Window.StartImage);
   Window.OpponentCountSlider.Enable(Window.StartImage);

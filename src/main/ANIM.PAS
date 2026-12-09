@@ -1691,8 +1691,7 @@ begin
       end
   else
     for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
-      if (Slots^[ActorIndex].Kind = Kind) and (Slots^[ActorIndex].TileX = TileX) and
-        (Slots^[ActorIndex].TileY = TileY) then
+      if (Slots^[ActorIndex].Kind = Kind) and (Slots^[ActorIndex].TileX = TileX) and (Slots^[ActorIndex].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;
@@ -1704,8 +1703,7 @@ var
 begin
   HasAnyActorAtTile := False;
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
-    if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
-      (Slots^[ActorIndex].TileY = TileY) then
+    if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;
 

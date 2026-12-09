@@ -432,9 +432,6 @@ const
   HistorySizeCheck = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
   HistoriesSizeCheck = 1 div Ord(SizeOf(TFinanceHistoryTable) = 15400);
 
-type
-  PPoint = ^TPoint;
-
 { ADDRESS: MAIN 0x000e0820 }
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -448,7 +445,7 @@ begin
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
     FinancePressedButton := 6;
-    WinProcs.GetCursorPos(PPoint(@FinanceDragOffset.X)^);
+    WinProcs.GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
@@ -461,7 +458,7 @@ procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShif
 begin
   if (FinancePressedButton = 6) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(PPoint(@FinanceDragPosition.X)^);
+    WinProcs.GetCursorPos(FinanceDragPosition);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
     Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
   end;

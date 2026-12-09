@@ -98,7 +98,7 @@ type
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
   TInfoBoxState = object
-    Pad1D: array[1..30] of Byte;
+    Pad0: array[1..30] of Byte;
     StoredLeft: Word;
     StoredTop: Word;
     Pad22: array[1..346] of Byte;
