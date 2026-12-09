@@ -18,8 +18,7 @@ type
     case Byte of
       0: (PadBeforeFee: array[0..5] of Byte; Fee, Price: LongInt);
       1: (RequestedQuantity: LongInt; ClassZeroCount: Integer; UnitFee: LongInt);
-      2: (AllocatedQuantity, CategoryRequestedQuantity: LongInt;
-        ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
+      2: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;

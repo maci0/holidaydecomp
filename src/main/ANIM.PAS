@@ -1285,7 +1285,7 @@ type
   TTileDrawParametersView = packed record
     Prefix: array[0..1] of Byte;
     SpriteBase: array[0..9] of Byte;
-    Height, OffsetX, MaskX, MaskY, SourceX, SourceY, HeightBias, Left: Integer;
+    Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;
   end;
   TRenderHandles = array[0..8] of Word;
   TRenderString = string;
@@ -1470,8 +1470,8 @@ begin
                 Draw.SourceY := TileData.SourceY;
                 Draw.MaskX := TileData.MaskX;
                 Draw.MaskY := TileData.MaskY;
-                Draw.Width := TileData.OffsetX;
-                Draw.OffsetX := TileData.Left;
+                Draw.Width := TileData.Width;
+                Draw.OffsetX := TileData.OffsetX;
                 case DATEN.MapFacing of
                   0:
                     begin

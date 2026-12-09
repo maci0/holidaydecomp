@@ -550,9 +550,9 @@ type
     PadAfterScenario12Toggle: array[0..270] of Byte;
     Scenario13Toggle: TStartControlDispatchView;
     PadAfterScenario13Toggle: array[0..270] of Byte;
-    PadAfterScenarioControls: array[0..277] of Byte;
+    PadAfterScenarioControls: array[0..277] of Byte; { AuxiliaryButton }
 {$ELSE}
-    PadAfterScenario6Toggle: array[0..548] of Byte;
+    PadAfterScenario6Toggle: array[0..548] of Byte; { toggle tail and AuxiliaryButton }
 {$ENDIF}
     BackgroundBitmap: TBitmap;
     PlayerNameInput: DATEN.TTextInputCallbacks;

@@ -2423,7 +2423,7 @@ var
   OldSourceBitmap, OldDestBitmap: HBitmap;
   BitmapInfo: WinTypes.TBitmap;
   { Native frame has four further bytes with no reads or writes. }
-  UnresolvedLocal: array[0..3] of Byte;
+  UnusedFrameBytes: array[0..3] of Byte;
 begin
   SourceDC := CreateCompatibleDC(0);
   DestDC := CreateCompatibleDC(0);
@@ -2473,7 +2473,7 @@ var
   DC: HDC;
   Window: HWnd;
   { Native frame contains this unread region; its original declaration is unknown. }
-  UnresolvedLocals: array[0..63] of Byte;
+  UnusedFrameBytes: array[0..63] of Byte;
   SystemColorCount, HalfCount: Integer;
 begin
   Result := 0;
@@ -2531,7 +2531,8 @@ var
   Header: TBitmapInfoHeader;
   Info: PBitmapInfo;
   OldPalette: HPalette;
-  UnresolvedLocal: array[0..3] of Byte;
+  { Native frame has four further bytes with no reads or writes. }
+  UnusedFrameBytes: array[0..3] of Byte;
 begin
   Stream.Read(Header.biWidth, SizeOf(Header) - SizeOf(Header.biSize));
   Header.biSize := HeaderSize;
@@ -3273,7 +3274,7 @@ var
   Ext: TExtension;
   Format: PFileFormatView;
   { Native BP-0A word has no access in the complete body; original role unresolved. }
-  Reserved: Integer;
+  UnusedFrameWord: Integer;
   I: Integer;
   NewGraphic: TGraphic;
 begin
@@ -4561,6 +4562,7 @@ end;
 procedure TImageList.Draw(Canvas: TCanvas; X, Y: Integer; Index: Integer);
 var
   SourceRect, DestRect: TRect;
+  { Native frame reserves 8 bytes with no accesses in this complete body. }
   UnusedFrameBytes: array[0..7] of Byte;
   Info: TImageListEntry;
   OldMode: TCopyMode;
