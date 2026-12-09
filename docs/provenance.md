@@ -2331,3 +2331,7 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "continue until no more nitpicks"; the independent reviewer confirmed the third round resolved and found the remaining road-offset literals.
 - Change: 20 terrain literals in `ANIM` (`MatchesActorStepTerrain` and the path-transition block, lines 2380 to 2670) and `EREIGN.AdvanceEventActors` (lines 2194 to 2245) read `MAP.FirstRoadTerrainKind` (10, the base of the `TerrainTransitionsPtr` index) or `MAP.LastRiverBridgeTerrainKind` (58); the eight longer ANIM index lines break before the offset. Layout only: the `TSignedMapPoint` type in `UpdatePalmTreeGrowth` and a DATMENU `BitBlt` continuation get even indents.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: correction to the fourth review round entry
+
+- The round replaced 22 literals (18 in ANIM, 4 in EREIGN), not 20 (`git show ca03528e -- src/main/ANIM.PAS src/main/EREIGN.PAS`).
