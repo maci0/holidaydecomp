@@ -2829,3 +2829,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: EREIGN's sand-neighbour test (948-950) continues at +4 inside the open `((`, as the other `if ((... or` breaks in UBERMENU, UEMAP2 and EREIGN 1174-1175 do. Whitespace only; byte-checked.
 - Declined: GFX 1294/1308, EREIGN 519 and ANIM 1114 `X := (... -` continuations at +2; UEMAP2 470 missing `Integer(...)`; GAMELOAD/GFX `Pointer(Graphics.TBitmap.Create)` (round 35 pattern).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-52 unused parameter name
+
+- Asked: "continue until no more nitpicks"; round-52 reviewers A to G (every unit read at a53c63a8; all but G clean).
+- Change: INFOBOXU `InitializeInfoBoxEntryBitmaps` names its unread `Pointer` parameter `UnusedWindow`, as HIGHSCOR and UEMAP2 do for the same case (interface and implementation headers). Byte-checked.
+- Declined: renaming `InitializeInfoBoxEntryBitmaps` itself ("Entry" matches `DrawInfoGroup`); merging INFOBOXU's identical case arms 5 and 6 (jump-table layout).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

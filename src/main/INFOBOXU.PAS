@@ -171,7 +171,7 @@ procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
 procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 procedure LoadInfoBoxData(var Info: TInfoBoxState);
-procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
+procedure InitializeInfoBoxEntryBitmaps(UnusedWindow: Pointer);
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 procedure RedrawInfoBox(var Info: TInfoBoxState);
@@ -654,7 +654,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000717f3 }
-procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
+procedure InitializeInfoBoxEntryBitmaps(UnusedWindow: Pointer);
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[0] do
   begin
