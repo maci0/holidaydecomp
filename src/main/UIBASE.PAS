@@ -63,7 +63,7 @@ type
     Items: Pointer;
     SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean; virtual;
   end;
   TTextInputCallView = object(TBitmapControlCallView)
     InactiveFontIndex, ActiveFontIndex: Word;
@@ -75,7 +75,7 @@ type
   { Owning types: direct construction follows reviewed VMT providers per family. }
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
-   Top,Left,Width,Height:Integer;
+   Top, Left, Width, Height:Integer;
    Enabled:Byte;
     procedure Activate; virtual;
   end;
@@ -90,12 +90,12 @@ type
   end;
   TTextLabel = object(TBitmapControl)
    Text:string;
-   TextAlignment,FontIndex:Word;
+   TextAlignment, FontIndex:Word;
     constructor Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
       InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
   TBitmapPercentIndicator = object(TBitmapControl)
-   BaseBitmap,OverlayBitmap:POwnedBitmapReference;
+   BaseBitmap, OverlayBitmap:POwnedBitmapReference;
    Percent:LongInt;
     procedure Draw(C:Pointer); virtual;
     constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;
@@ -104,7 +104,7 @@ type
   PBitmapToggle = ^TBitmapToggle;
   TBitmapToggle = object(TTextLabel)
    Selected:Byte;
-   NormalBitmap,SelectedBitmap:POwnedBitmapReference;
+   NormalBitmap, SelectedBitmap:POwnedBitmapReference;
     procedure Draw(C:Pointer); virtual;
     procedure OnStateChange; virtual;
     constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
@@ -119,10 +119,10 @@ type
       InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
   TTextInput = object(TBitmapControl)
-   InactiveFontIndex,ActiveFontIndex:Word;
-   Focused,UnknownStateByte:Byte;
+   InactiveFontIndex, ActiveFontIndex:Word;
+   Focused, UnknownStateByte:Byte;
    Text:string;
-   Cursor,MaxLength:Byte;
+   Cursor, MaxLength:Byte;
     procedure Draw(C:Pointer); virtual;
     constructor Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
       InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
@@ -131,12 +131,12 @@ type
   PBitmapButton = ^TBitmapButton;
   TBitmapButton = object(TBitmapControl)
    Pressed:Byte;
-   NormalBitmap,PressedBitmap:POwnedBitmapReference;
+   NormalBitmap, PressedBitmap:POwnedBitmapReference;
    Text:string;
    FontIndex:Word;
     procedure Draw(C:Pointer); virtual;
-    function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;
-    function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;
+    function HandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean; virtual;
     constructor Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
       Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
       InitialHeight:Integer);
@@ -144,9 +144,9 @@ type
   TBitmapSlider = object(TBitmapControl)
    Horizontal:Byte;
    Images:array[0..5]of POwnedBitmapReference;
-   Minimum,Maximum,Value,Step,Page:LongInt;
+   Minimum, Maximum, Value, Step, Page:LongInt;
    InteractionState:Byte;
-   PointerX,PointerY:Integer;
+   PointerX, PointerY:Integer;
    Changed:Byte;
     procedure Draw(C:Pointer); virtual;
     procedure OnArrowPress; virtual;
@@ -160,12 +160,12 @@ type
   PBitmapList = ^TBitmapList;
   TBitmapList = object(TBitmapControl)
    BackgroundBitmap:POwnedBitmapReference;
-   NormalFontIndex,SelectedFontIndex,RowHeight,VisibleCapacity:Integer;
+   NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity:Integer;
    Items:Pointer;
-   SelectedIndex,ItemCount,FirstVisibleIndex:Integer;
+   SelectedIndex, ItemCount, FirstVisibleIndex:Integer;
     procedure Draw(C:Pointer); virtual;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean; virtual;
     destructor Destroy;
     constructor Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
       InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
@@ -193,8 +193,8 @@ type
   end;
   TBitmapButtonBaseMethods = object(TBitmapButton)
     procedure CallBaseDraw(C:Pointer);
-    function CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
-    function CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
+    function CallBaseHandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean;
+    function CallBaseHandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean;
   end;
   TBitmapSliderBaseMethods = object(TBitmapSlider)
     procedure CallBaseOnArrowPress;
@@ -205,7 +205,7 @@ type
   TBitmapListBaseMethods = object(TBitmapList)
     procedure CallBaseDraw(C:Pointer);
     procedure CallBaseOnSelectionChange;
-    function CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+    function CallBaseHandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
   end;
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
 
@@ -269,9 +269,9 @@ const
   ListSelectShift = $08;
   ListActivateShift = 72;
 
-function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin
-  CallBaseHandlePointerEvent := inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C);
+  CallBaseHandlePointerEvent := inherited HandlePointerEvent(PointerX, PointerY, ShiftState, C);
 end;
 
 procedure TBitmapListBaseMethods.CallBaseOnSelectionChange;
@@ -299,14 +299,14 @@ begin
   inherited OnArrowPress;
 end;
 
-function TBitmapButtonBaseMethods.CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
+function TBitmapButtonBaseMethods.CallBaseHandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean;
 begin
-  CallBaseHandleMouseUp := inherited HandleMouseUp(PointerX,PointerY,C);
+  CallBaseHandleMouseUp := inherited HandleMouseUp(PointerX, PointerY, C);
 end;
 
-function TBitmapButtonBaseMethods.CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
+function TBitmapButtonBaseMethods.CallBaseHandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean;
 begin
-  CallBaseHandleMouseDown := inherited HandleMouseDown(PointerX,PointerY,C);
+  CallBaseHandleMouseDown := inherited HandleMouseDown(PointerX, PointerY, C);
 end;
 
 procedure TBitmapButtonBaseMethods.CallBaseDraw(C:Pointer);
@@ -336,7 +336,7 @@ end;
 
 procedure TBitmapControlBaseMethods.CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
 begin
-  inherited RestoreBackground(C,Back);
+  inherited RestoreBackground(C, Back);
 end;
 
 procedure TBitmapControlBaseMethods.CallBaseDraw(C:Pointer);
@@ -346,7 +346,7 @@ end;
 
 procedure TBitmapControlBaseMethods.CallBaseDisable(C:Pointer;var Back:TBitmap);
 begin
-  inherited Disable(C,Back);
+  inherited Disable(C, Back);
 end;
 
 procedure TBitmapControlBaseMethods.CallBaseEnable(C:Pointer);
@@ -387,11 +387,11 @@ begin
   Receiver.CallBaseOnPageStep;
 end;
 
-function TBitmapListCallView.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean;
+function TBitmapListCallView.HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean;
 var
   Receiver: TBitmapListBaseMethods absolute Self;
 begin
-  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftState,Control);
+  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX, PointerY, ShiftState, Control);
 end;
 
 procedure TBitmapListCallView.OnSelectionChange;
@@ -419,7 +419,7 @@ procedure TBitmapControlCallView.Disable(C: Pointer; var Back: TBitmap);
 var
   Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseDisable(C,Back);
+  Receiver.CallBaseDisable(C, Back);
 end;
 
 procedure TBitmapControlCallView.Draw(C: Pointer);
@@ -433,7 +433,7 @@ procedure TBitmapControlCallView.RestoreBackground(C: Pointer; var Back: TBitmap
 var
   Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseRestoreBackground(C,Back);
+  Receiver.CallBaseRestoreBackground(C, Back);
 end;
 
 procedure DrawControlBase(Image: Pointer; var ControlStorage);
@@ -449,7 +449,7 @@ var
   Receiver: TBitmapListBaseMethods absolute ListStorage;
     Image: Pointer absolute ImageOffset;
 begin
-  HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftFlags,Image);
+  HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(PointerX, PointerY, ShiftFlags, Image);
 end;
 
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
@@ -487,14 +487,14 @@ function HandleButtonMouseDownBase(PointerX, PointerY: Word; Image: Pointer; var
 var
   Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
 begin
-  HandleButtonMouseDownBase := Receiver.CallBaseHandleMouseDown(PointerX,PointerY,Image);
+  HandleButtonMouseDownBase := Receiver.CallBaseHandleMouseDown(PointerX, PointerY, Image);
 end;
 
 function HandleButtonMouseUpBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
 var
   Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
 begin
-  HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX,PointerY,Image);
+  HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX, PointerY, Image);
 end;
 
 procedure NotifySliderArrowPressBase(ReceiverSelector, ReceiverOffset: Word);
@@ -568,14 +568,14 @@ begin end;
 procedure TBitmapControl.Enable(C:Pointer);
 var
   Bounds: TControlBoundsView absolute Self;
-begin if Enabled=0 then Draw(C);MarkControlEnabled(Bounds) end;
+begin if Enabled = 0 then Draw(C);MarkControlEnabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
 var
   Bounds: TControlBoundsView absolute Self;
-begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(Bounds) end;
+begin if Enabled <> 0 then RestoreBackground(C, Back);MarkControlDisabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }
@@ -590,7 +590,7 @@ var
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := Back.Canvas.Handle;
-  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,SRCCOPY);
+  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, Left, Top, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190181 }
@@ -602,7 +602,7 @@ constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef:POwnedBitmapReferen
     InitialWidth:Integer;
     InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   BaseBitmap := BaseBitmapRef;
   OverlayBitmap := OverlayBitmapRef;
   Percent := 0;
@@ -616,9 +616,9 @@ var
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := BaseBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
+  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, 0, 0, SRCCOPY);
   Src := OverlayBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,SRCCOPY);
+  WinProcs.BitBlt(Dest, Left, Top, LongInt(Width)*Percent div 100, Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x001902a2 }
@@ -626,7 +626,7 @@ end;
 constructor TTextLabel.Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
     InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   Text := Caption;
   TextAlignment := InitialTextAlignment;
   FontIndex := InitialFontIndex;
@@ -644,8 +644,8 @@ constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; In
     InitialTop:Integer;
     InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
-  GetMem(Items,SizeOf(TBitmapListItems));
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  GetMem(Items, SizeOf(TBitmapListItems));
   NormalFontIndex := InitialNormalFontIndex;
   SelectedFontIndex := InitialSelectedFontIndex;
   RowHeight := InitialRowHeight;
@@ -661,7 +661,7 @@ end;
 destructor TBitmapList.Destroy;
 begin
   inherited Destroy;
-  FreeMem(Items,SizeOf(TBitmapListItems));
+  FreeMem(Items, SizeOf(TBitmapListItems));
 end;
 
 { ADDRESS: ENGLISH 0x001903cc }
@@ -687,7 +687,7 @@ end;
 
 { ADDRESS: ENGLISH 0x00190431 }
 { ADDRESS: MAIN 0x00180431 }
-function TBitmapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+function TBitmapList.HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 var
   List: TBitmapList absolute Self;
     ClickedIndex: Integer;
@@ -726,7 +726,7 @@ var
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := BackgroundBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
+  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190552 }
@@ -744,7 +744,7 @@ constructor TBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference; Sele
     InitialTop:Integer;
     InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,InitialTop,InitialWidth,InitialHeight);
+  inherited Initialize(Caption, InitialTextAlignment, InitialFontIndex, InitialLeft, InitialTop, InitialWidth, InitialHeight);
   NormalBitmap := NormalBitmapRef;
   SelectedBitmap := SelectedBitmapRef;
   Selected := 0;
@@ -821,8 +821,8 @@ constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReferen
     InitialFontIndex:Word;
     InitialSelectedFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(NormalBitmapRef,SelectedBitmapRef,Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,
-      InitialTop,InitialWidth,InitialHeight);
+  inherited Initialize(NormalBitmapRef, SelectedBitmapRef, Caption, InitialTextAlignment, InitialFontIndex, InitialLeft,
+      InitialTop, InitialWidth, InitialHeight);
   SelectedFontIndex := InitialSelectedFontIndex;
 end;
 
@@ -866,7 +866,7 @@ constructor TBitmapButton.Initialize(NormalBitmapRef:POwnedBitmapReference; Pres
     InitialWidth:Integer;
     InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   NormalBitmap := NormalBitmapRef;
   PressedBitmap := PressedBitmapRef;
   Pressed := 0;
@@ -892,7 +892,7 @@ end;
 
 { ADDRESS: ENGLISH 0x00190958 }
 { ADDRESS: MAIN 0x00180958 }
-function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
+function TBitmapButton.HandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean;
 var
   Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
@@ -908,7 +908,7 @@ end;
 
 { ADDRESS: ENGLISH 0x00190998 }
 { ADDRESS: MAIN 0x00180998 }
-function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
+function TBitmapButton.HandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean;
 var
   Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
@@ -934,8 +934,8 @@ constructor TBitmapSlider.Initialize(DecreaseBitmapRef:POwnedBitmapReference; In
     InitialTop:Integer;
     InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
-  Horizontal := Byte(InitialWidth>=InitialHeight);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  Horizontal := Byte(InitialWidth >= InitialHeight);
   Images[DecreaseImageSlot] := DecreaseBitmapRef;
   Images[IncreaseImageSlot] := IncreaseBitmapRef;
   Images[DecreasePressedImageSlot] := DecreasePressedBitmapRef;
@@ -973,16 +973,16 @@ begin
     Src := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,Slider.Left,Slider.Top,Slider.Height,Slider.Height,Src,0,0,SRCCOPY)
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,Slider.Left,Slider.Top,Slider.Width,Slider.Width,Src,0,0,SRCCOPY);
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderIncreaseArrow then
     Src := POwnedBitmapReference(Slider.Images[IncreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,Slider.Left+Slider.Width-Slider.Height,Slider.Top,Slider.Height,Slider.Height,Src,0,0,SRCCOPY)
+    WinProcs.BitBlt(Dest, Slider.Left+Slider.Width-Slider.Height, Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,Slider.Left,Slider.Top+Slider.Height-Slider.Width,Slider.Width,Slider.Width,Src,0,0,SRCCOPY);
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top+Slider.Height-Slider.Width, Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   if Slider.Maximum - Slider.Minimum <> 0 then
   begin
     Src := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
@@ -1059,35 +1059,35 @@ var
     Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX,PointerY,Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
   begin
     Slider.PointerX := PointerX-Slider.Left;
     Slider.PointerY := PointerY-Slider.Top;
     if Slider.Horizontal <> 0 then
     begin
-      if Slider.PointerX <= Slider.Height then BeginSliderInteraction(SliderDecreaseArrow,SliderStorage)
+      if Slider.PointerX <= Slider.Height then BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
       else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderPageDecrease, SliderStorage)
       else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
         div (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerX <= Slider.Width-Slider.Height then BeginSliderInteraction(SliderPageIncrease,SliderStorage)
-      else BeginSliderInteraction(SliderIncreaseArrow,SliderStorage);
+      else if Slider.PointerX <= Slider.Width-Slider.Height then BeginSliderInteraction(SliderPageIncrease, SliderStorage)
+      else BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
       Slider.PointerX := Slider.PointerX-(Slider.Height+LongInt(Slider.Width-3*Slider.Height)
         *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
     end
     else
     begin
-      if Slider.PointerY <= Slider.Width then BeginSliderInteraction(SliderDecreaseArrow,SliderStorage)
+      if Slider.PointerY <= Slider.Width then BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
       else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderPageDecrease, SliderStorage)
       else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerY <= Slider.Height-Slider.Width then BeginSliderInteraction(SliderPageIncrease,SliderStorage)
-      else BeginSliderInteraction(SliderIncreaseArrow,SliderStorage);
+      else if Slider.PointerY <= Slider.Height-Slider.Width then BeginSliderInteraction(SliderPageIncrease, SliderStorage)
+      else BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
       Slider.PointerY := Slider.PointerY-(Slider.Width+LongInt(Slider.Height-3*Slider.Width)
         *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
     end;
@@ -1110,7 +1110,7 @@ var
     PreviousValue: LongInt;
 begin
   Slider.Changed := 0;
-  if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX,PointerY,Rect) and
+  if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX, PointerY, Rect) and
     (Slider.Maximum-Slider.Minimum
     <> 0) then
   begin
@@ -1151,33 +1151,33 @@ var
     Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX,PointerY,Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
   begin
     Slider.PointerX := PointerX-Slider.Left;
     Slider.PointerY := PointerY-Slider.Top;
     if Slider.Horizontal <> 0 then
     begin
-      if Slider.PointerX <= Slider.Height then FinishSliderInteraction(SliderDecreaseArrow,SliderStorage)
+      if Slider.PointerX <= Slider.Height then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
       else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderPageDecrease, SliderStorage)
       else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
         div (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(SliderPageIncrease,SliderStorage)
-      else FinishSliderInteraction(SliderIncreaseArrow,SliderStorage);
+      else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
+      else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
     end
     else
     begin
-      if Slider.PointerY <= Slider.Width then FinishSliderInteraction(SliderDecreaseArrow,SliderStorage)
+      if Slider.PointerY <= Slider.Width then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
       else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderPageDecrease, SliderStorage)
       else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(SliderPageIncrease,SliderStorage)
-      else FinishSliderInteraction(SliderIncreaseArrow,SliderStorage);
+      else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
+      else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
     end;
   end
   else if (Slider.Enabled <> 0) and (Slider.InteractionState <> SliderIdle) then
@@ -1214,7 +1214,7 @@ begin end;
 constructor TTextInput.Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
     InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
-  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   ActiveFontIndex := InitialActiveFontIndex;
   Focused := 0;
   InactiveFontIndex := InitialInactiveFontIndex;
@@ -1246,26 +1246,26 @@ begin
     Handled := True;
     case Key of
       65..90:
-        if 0 in Shift then InsertTextInputCharacter(ShortInt(Key),InputStorage)
-        else InsertTextInputCharacter(ShortInt(Key-65+97),InputStorage);
+        if 0 in Shift then InsertTextInputCharacter(ShortInt(Key), InputStorage)
+        else InsertTextInputCharacter(ShortInt(Key-65+97), InputStorage);
       222:
-        if 0 in Shift then InsertTextInputCharacter(-60,InputStorage) else InsertTextInputCharacter(-28,InputStorage);
+        if 0 in Shift then InsertTextInputCharacter(-60, InputStorage) else InsertTextInputCharacter(-28, InputStorage);
       192:
-        if 0 in Shift then InsertTextInputCharacter(-42,InputStorage) else InsertTextInputCharacter(-10,InputStorage);
+        if 0 in Shift then InsertTextInputCharacter(-42, InputStorage) else InsertTextInputCharacter(-10, InputStorage);
       186:
-        if 0 in Shift then InsertTextInputCharacter(-36,InputStorage) else InsertTextInputCharacter(-4,InputStorage);
+        if 0 in Shift then InsertTextInputCharacter(-36, InputStorage) else InsertTextInputCharacter(-4, InputStorage);
       219:
-        if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
-      48..57,32: InsertTextInputCharacter(ShortInt(Key),InputStorage);
-      96..105: InsertTextInputCharacter(ShortInt(Key+48-96),InputStorage);
+        if 0 in Shift then InsertTextInputCharacter(63, InputStorage) else InsertTextInputCharacter(-33, InputStorage);
+      48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
+      96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
       8: if Input.Cursor > 0 then
       begin
-        Delete(Input.Text,Input.Cursor,1);
+        Delete(Input.Text, Input.Cursor, 1);
         Dec(Input.Cursor)
       end;
       36: Input.Cursor := 0;
       35: Input.Cursor := Length(Input.Text);
-      46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
+      46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor+1, 1);
       37: if Input.Cursor > 0 then Dec(Input.Cursor);
       39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
       13:
@@ -1277,7 +1277,7 @@ begin
     end;
     if Handled then
     begin
-      Input.RestoreBackground(Image,Background);
+      Input.RestoreBackground(Image, Background);
       Input.Draw(Image)
     end;
     HandleTextInputKeyDown := Handled;
@@ -1316,10 +1316,10 @@ procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 var
   Input: TTextInputCallView absolute InputStorage;
 begin
-  if Length(Input.Text)<Input.MaxLength then
+  if Length(Input.Text) < Input.MaxLength then
   begin
     Inc(Input.Cursor);
-    Insert(Char(CharacterCode),Input.Text,Input.Cursor);
+    Insert(Char(CharacterCode), Input.Text, Input.Cursor);
   end;
 end;
 end.

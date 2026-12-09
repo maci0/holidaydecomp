@@ -91,22 +91,22 @@ type
     procedure Activate;virtual;
   end;
 {$IFDEF ENGLISH}
-  TStartScenario8Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario8Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TStartScenario9Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario9Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TStartScenario10Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario10Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TStartScenario11Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario11Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TStartScenario12Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario12Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
-  TStartScenario13Toggle=object(DATEN.TScenarioToggleCallbacks)
+  TStartScenario13Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
 {$ENDIF}
@@ -770,7 +770,7 @@ begin
   TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
   PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
-  PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive=1;
+  PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
   TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval := 1;
   TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;
@@ -1512,7 +1512,7 @@ procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
-  TImage(Window.StartImage).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
+  TImage(Window.StartImage).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
   Window.TerrainSetting1Slider.Enable(Window.StartImage);
   Window.TerrainSetting2Slider.Enable(Window.StartImage);
   Window.OpponentCountSlider.Enable(Window.StartImage);

@@ -24,7 +24,7 @@ type
   PByteValue = ^Byte;
   TPackedMapPointArgument = packed record
     case Byte of
-      0: (X,Y:Integer);
+      0: (X, Y:Integer);
       1: (Value:Pointer);
   end;
   TAuctionStateView = packed record
@@ -88,7 +88,7 @@ type
 
 
 procedure CloseAuctionWindow;
-procedure ScheduleAuction(Selector,Amount:LongInt);
+procedure ScheduleAuction(Selector, Amount:LongInt);
 procedure LoadAuctionTextResources;
 procedure FreeAuctionTextResources;
 procedure ReadAuctionState(var StateFile: file);
@@ -136,9 +136,9 @@ var
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
-function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;
+function PointInAuctionRegion(X, Y:Integer;RegionIndex:ShortInt):Boolean;
 begin
-  PointInAuctionRegion := GFX.PointWithinBounds(X,Y,
+  PointInAuctionRegion := GFX.PointWithinBounds(X, Y,
   Tables.AuctionRegions[RegionIndex].Left,
   Tables.AuctionRegions[RegionIndex].Top,
   Tables.AuctionRegions[RegionIndex].Right,
@@ -257,7 +257,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000508ac }
-procedure ScheduleAuction(Selector,Amount:LongInt);
+procedure ScheduleAuction(Selector, Amount:LongInt);
 var
   Unused: Word;
 begin
@@ -273,90 +273,90 @@ procedure SettleWinningAuctionBid;
 var
   ViewportPosition: LongInt;
 begin
-WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
+WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0], Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
- GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8,-Auction.Amounts[0],
+ GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8, -Auction.Amounts[0],
    @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
 end;
 ViewportPosition := MAP.PackedViewportOrigin;
 case Auction.Selector of
 7: begin
- MONITOR.QueueNewsMessage(37,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(37, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(113, Byte(Auction.Bidder));
 end;
 85: begin
- MONITOR.QueueNewsMessage(86,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(86, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(121, Byte(Auction.Bidder));
 end;
 10: begin
- MONITOR.QueueNewsMessage(11,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(11, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(30, Byte(Auction.Bidder));
 end;
 1: begin
- MONITOR.QueueNewsMessage(2,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(2, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
 end;
 6: begin
- MONITOR.QueueNewsMessage(39,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(39, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 end;
 8: begin
- MONITOR.QueueNewsMessage(40,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(40, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(111, Byte(Auction.Bidder));
 end;
 13: begin
- MONITOR.QueueNewsMessage(14,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(14, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(60, Byte(Auction.Bidder));
 end;
 16: begin
- MONITOR.QueueNewsMessage(17,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(17, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
 end;
 21: begin
- MONITOR.QueueNewsMessage(41,MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
-  Auction.Bidder,Auction.Amounts[0],0,
-  MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,True);
- SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition,Byte(Auction.Bidder));
- WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
+ MONITOR.QueueNewsMessage(41, MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
+  Auction.Bidder, Auction.Amounts[0], 0,
+  MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, True);
+ SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, Byte(Auction.Bidder));
+ WORLDOBJ.AdjustActorBalance(Auction.Amounts[0], Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
 end;
 22: begin
- MONITOR.QueueNewsMessage(42,MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
-  Auction.Bidder,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(42, MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
+  Auction.Bidder, Auction.Amounts[0], 0,
+  ViewportPosition, False);
  SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
   Byte(Auction.Bidder));
 end;
 60: begin
- MONITOR.QueueNewsMessage(61,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(61, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(110, Byte(Auction.Bidder));
 end;
 51: begin
- MONITOR.QueueNewsMessage(52,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(52, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(108, Byte(Auction.Bidder));
 end;
 19: begin
- MONITOR.QueueNewsMessage(20,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(20, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(37, Byte(Auction.Bidder));
 end;
 57: begin
- MONITOR.QueueNewsMessage(58,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(58, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(126, Byte(Auction.Bidder));
 end;
 54: begin
- MONITOR.QueueNewsMessage(55,Auction.Bidder,0,Auction.Amounts[0],0,
-  ViewportPosition,False);
+ MONITOR.QueueNewsMessage(55, Auction.Bidder, 0, Auction.Amounts[0], 0,
+  ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(125, Byte(Auction.Bidder));
 end;
 end;
@@ -556,16 +556,16 @@ end;
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 begin
   TAuktionsform(Auction.Form).Timer1.Enabled := False;
-  if Timer1.Tag=0 then CloseAuctionWindow;
+  if Timer1.Tag = 0 then CloseAuctionWindow;
   SettleWinningAuctionBid;
 end;
 
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
 begin
-  if MAP.NewsSpeechOpen=0 then begin
+  if MAP.NewsSpeechOpen = 0 then begin
     TAuktionsform(Auction.Form).Timer2.Enabled := False;
-    BeginAuction(LongInt(Auction.Selector),Auction.Amounts[0]);
+    BeginAuction(LongInt(Auction.Selector), Auction.Amounts[0]);
   end;
 end;
 
@@ -624,7 +624,7 @@ end;
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PointInAuctionRegion(X,Y,6) then begin
+  if PointInAuctionRegion(X, Y, 6) then begin
     Auction.PressedRegion := 6;
     Auction.BlitSourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
     Auction.TransferBlitDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
@@ -632,7 +632,7 @@ begin
     TAuktionsform(Auction.Form).leiste.Refresh;
     ResolveAuctionWithComputerBid;
   end;
-  if PointInAuctionRegion(X,Y,5) then begin
+  if PointInAuctionRegion(X, Y, 5) then begin
     Auction.PressedRegion := 5;
     GetCursorPos(DragOrigin);
     DragOrigin.X := DragOrigin.X - TAuktionsform(Auction.Form).Left;
@@ -662,7 +662,7 @@ end;
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (Auction.PressedRegion = 5) and (Auction.DoubleClickFlag = 0) then TAuktionsform(Auction.Form).ClientHeight := 316;
-  if PointInAuctionRegion(X,Y,6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
+  if PointInAuctionRegion(X, Y, 6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.TitleStripWorkBitmap := Graphics.TBitmap.Create;
   Auction.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
   Auction.TransferBlitDC := Auction.TitleStripWorkBitmap.Canvas.Handle;
@@ -681,7 +681,7 @@ procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButto
 begin
   if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
   if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then begin
-    if PointInAuctionRegion(X,Y,3) then begin
+    if PointInAuctionRegion(X, Y, 3) then begin
       Auction.PressedRegion := 3;
       Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
       Auction.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
@@ -694,7 +694,7 @@ begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 201, 18, 100, 0, 1, Auction.Texts^[11]);
       TAuktionsform(Auction.Form).knopfimage.Refresh;
     end;
-  end else if PointInAuctionRegion(X,Y,3) then begin
+  end else if PointInAuctionRegion(X, Y, 3) then begin
     if Auction.Amounts[0] div 20 + Auction.Amounts[0] <= Auction.Amounts[1] then begin
       Auction.PressedRegion := 3;
       Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
@@ -711,7 +711,7 @@ begin
       TAuktionsform(Auction.Form).knopfimage.Refresh;
     end else GFX.ShowStatusMessage(14);
   end;
-  if PointInAuctionRegion(X,Y,4) then begin
+  if PointInAuctionRegion(X, Y, 4) then begin
     Auction.PressedRegion := 4;
     Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
     Auction.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
@@ -731,7 +731,7 @@ end;
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then begin
-    if PointInAuctionRegion(X,Y,3) and (Auction.PressedRegion = 3) then begin
+    if PointInAuctionRegion(X, Y, 3) and (Auction.PressedRegion = 3) then begin
       Auction.Active := True;
       Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
       Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
@@ -750,8 +750,8 @@ begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, 1, Auction.Texts^[1]);
       TAuktionsform(Auction.Form).knopfimage.Refresh;
     end;
-  end else if PointInAuctionRegion(X,Y,3) and (Auction.PressedRegion = 3) then RaiseAuctionBid(1);
-  if PointInAuctionRegion(X,Y,4) and (Auction.PressedRegion = 4) and (Timer1.Tag = 0) then CloseAuctionWindow;
+  end else if PointInAuctionRegion(X, Y, 3) and (Auction.PressedRegion = 3) then RaiseAuctionBid(1);
+  if PointInAuctionRegion(X, Y, 4) and (Auction.PressedRegion = 4) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.PressedRegion := 0;
 end;
 
@@ -825,7 +825,7 @@ procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
- 27,32:
+ 27, 32:
  begin
    CloseAuctionWindow;
    ResolveAuctionWithComputerBid;

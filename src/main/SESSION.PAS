@@ -44,10 +44,10 @@ var
   DecayIndex: ShortInt;
 begin
   {$I-}
-  AssignFile(DataFile,MAP.GameDataDirectory+'MoDatyp.dat');
+  AssignFile(DataFile, MAP.GameDataDirectory+'MoDatyp.dat');
   Reset(DataFile);
   ReadLn(DataFile);
-  ReadLn(DataFile,C);
+  ReadLn(DataFile, C);
   case C of
     'E':MAP.LocaleMode:=2;
     'A':MAP.LocaleMode:=1;
@@ -55,54 +55,54 @@ begin
   else MAP.LocaleMode := 0;
   end;
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.CoarseMapEffectExtent);
+  ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
-  ReadLn(DataFile,PByteValue(@MAP.StructureOverviewPadding)^);
+  ReadLn(DataFile, PByteValue(@MAP.StructureOverviewPadding)^);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.RepairCostFactor);
+  ReadLn(DataFile, MAP.FinanceTerms.RepairCostFactor);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.CompanyChargeMultiplier);
+  ReadLn(DataFile, MAP.FinanceTerms.CompanyChargeMultiplier);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.AILoanStep);
+  ReadLn(DataFile, MAP.FinanceTerms.AILoanStep);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.LoanLimit);
+  ReadLn(DataFile, MAP.FinanceTerms.LoanLimit);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.LoanChargeFactor);
+  ReadLn(DataFile, MAP.FinanceTerms.LoanChargeFactor);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.FinanceTerms.InitialFunds);
+  ReadLn(DataFile, MAP.FinanceTerms.InitialFunds);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.TerrainRaiseToOneCost);
+  ReadLn(DataFile, MAP.TerrainRaiseToOneCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.TerrainRaiseAboveOneCost);
+  ReadLn(DataFile, MAP.TerrainRaiseAboveOneCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.TerrainLowerToZeroCost);
+  ReadLn(DataFile, MAP.TerrainLowerToZeroCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.TerrainLowerAboveZeroCost);
+  ReadLn(DataFile, MAP.TerrainLowerAboveZeroCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.ConstructionCosts.DemolitionPerTile);
+  ReadLn(DataFile, MAP.ConstructionCosts.DemolitionPerTile);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.ConstructionCosts.LinePlacementPerTile);
+  ReadLn(DataFile, MAP.ConstructionCosts.LinePlacementPerTile);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.TerrainEditKind12RemovalCost);
+  ReadLn(DataFile, MAP.TerrainEditKind12RemovalCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.EconomyModelState.Statistics.UnevenGroundCost);
+  ReadLn(DataFile, MAP.EconomyModelState.Statistics.UnevenGroundCost);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.EconomyModelState.Statistics.FixedCharge);
+  ReadLn(DataFile, MAP.EconomyModelState.Statistics.FixedCharge);
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.EconomyModelState.Statistics.StatisticsDivisor);
+  ReadLn(DataFile, MAP.EconomyModelState.Statistics.StatisticsDivisor);
   ReadLn(DataFile);
   for EntryIndex := 0 to 9 do
   begin
-    for ColumnIndex := 0 to 9 do Read(DataFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
+    for ColumnIndex := 0 to 9 do Read(DataFile, MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex, ColumnIndex]);
     ReadLn(DataFile);
   end;
   ReadLn(DataFile);
-  ReadLn(DataFile,MAP.EconomyModelState.RoadConnectionDivisor);
+  ReadLn(DataFile, MAP.EconomyModelState.RoadConnectionDivisor);
   ReadLn(DataFile);
-  for EntryIndex := -1 to 4 do Read(DataFile,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
+  for EntryIndex := -1 to 4 do Read(DataFile, MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for DecayIndex := 0 to 2 do Read(DataFile,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
+  for DecayIndex := 0 to 2 do Read(DataFile, MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
   ReadLn(DataFile);
   CloseFile(DataFile);
   {$I+}
@@ -125,24 +125,24 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
-    ReadLn(DataFile,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
   ReadLn(DataFile);
   for EntryIndex := 0 to 5 do
-    ReadLn(DataFile,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
   Reset(DataFile);
-  ReadLn(DataFile,Line);
+  ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
-  ReadLn(DataFile,Line);
+  ReadLn(DataFile, Line);
   TileOwnerDisplayNames[1] := Line;
   EntryIndex := 0;
   repeat
-    ReadLn(DataFile,Line);
+    ReadLn(DataFile, Line);
     Names[EntryIndex] := Line;
     Inc(EntryIndex);
   until Line='';
@@ -164,9 +164,9 @@ type
 
 procedure InitializeEconomyAndWindowTable;
 begin
-  GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
-  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
-  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(MAP.TRenovationCaptions));
+  GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
+  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(MAP.TAdvertisingCaptions));
+  GetMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
   LoadEconomyModelData;
   LoadEconomyLabelsAndPlayerNames;
   MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
@@ -197,12 +197,12 @@ end;
 
 {$F-}
 procedure WriteWindowStates(var StateFile:file);
-type TWindowStateView=packed record
+type TWindowStateView = packed record
   Pad:array[0..29]of Byte;
-  Left,Top,Width,Height:Integer;
+  Left, Top, Width, Height:Integer;
   Pad26:array[0..2]of Byte;
-  Visible,Enabled:Byte;
-  end;PWindowStateView=^TWindowStateView;
+  Visible, Enabled:Byte;
+  end;PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
   PWindowStateTable = ^TWindowStateTable;
 var
@@ -211,24 +211,24 @@ var
   SavedFlag: Byte;
 begin
   for WindowIndex := 0 to 16 do
-    if WindowIndex<>2 then
+    if WindowIndex <> 2 then
     begin
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
       begin
       GeometryValue := 0;
       SavedFlag := 0;
-      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Top;
-      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Left;
-      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Width;
-      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Height;
-      {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Visible;
-      {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Enabled;
-      {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Top;
+      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Left;
+      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Width;
+      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then GeometryValue := Height;
+      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Visible;
+      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then SavedFlag := Enabled;
+      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
       end;
     end;
 end;
@@ -247,28 +247,28 @@ var
   UnusedSlot: Pointer;
 begin
   for WindowIndex := 0 to 16 do
-    if WindowIndex<>2 then
+    if WindowIndex <> 2 then
     begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
       if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
       if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
       if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-      {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
       if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-      if(WindowIndex<>11)and(WindowIndex<>10)then
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then
       begin
-        Top := GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
-            GFX.MaxInt32(LongInt(Height),16));
-        Left := GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
+        Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
+            GFX.MaxInt32(LongInt(Height), 16));
+        Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
       end;
-      {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then
-        if(SavedFlag<>0)and(WindowIndex<>2)and(WindowIndex<>9)and(WindowIndex<>15)then Show
-        else if WindowIndex=15 then
+      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then
+        if(SavedFlag <> 0)and(WindowIndex <> 2)and(WindowIndex <> 9)and(WindowIndex <> 15)then Show
+        else if WindowIndex = 15 then
         begin
           if Visible then
           begin
@@ -276,10 +276,10 @@ begin
             UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
           end;
         end
-        else if WindowIndex=9 then
+        else if WindowIndex = 9 then
           if Visible then MONITOR.CloseNewsMonitor;
-      {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
-      if(WindowIndex<>11)and(WindowIndex<>10)then Enabled := Boolean(SavedFlag);
+      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+      if(WindowIndex <> 11)and(WindowIndex <> 10)then Enabled := Boolean(SavedFlag);
       end;
     end;
 end;
@@ -288,33 +288,33 @@ end;
 procedure WriteEconomyAndWindowStates(var StateFile:file);
 begin
   {$I-}
-  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
-  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
-  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
-  BlockWrite(StateFile,RenovationPeriods,8);
-  BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
-  BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
-  BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
-  BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
-  BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
-  BlockWrite(StateFile,MAP.FinanceTerms.LoanLimit,4);
-  BlockWrite(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
-  BlockWrite(StateFile,MAP.FinanceTerms.InitialFunds,4);
-  BlockWrite(StateFile,MAP.TerrainRaiseToOneCost,4);
-  BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
-  BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
-  BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
-  BlockWrite(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
-  BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
-  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
-  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
-  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
-  BlockWrite(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
-  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
-  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
-  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
-  BlockWrite(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
-  BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
+  BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
+  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
+  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockWrite(StateFile, RenovationPeriods, 8);
+  BlockWrite(StateFile, MAP.CoarseMapEffectExtent, 1);
+  BlockWrite(StateFile, MAP.StructureOverviewPadding, 1);
+  BlockWrite(StateFile, MAP.FinanceTerms.RepairCostFactor, 4);
+  BlockWrite(StateFile, MAP.FinanceTerms.CompanyChargeMultiplier, 4);
+  BlockWrite(StateFile, MAP.FinanceTerms.AILoanStep, 4);
+  BlockWrite(StateFile, MAP.FinanceTerms.LoanLimit, 4);
+  BlockWrite(StateFile, MAP.FinanceTerms.LoanChargeFactor, 4);
+  BlockWrite(StateFile, MAP.FinanceTerms.InitialFunds, 4);
+  BlockWrite(StateFile, MAP.TerrainRaiseToOneCost, 4);
+  BlockWrite(StateFile, MAP.TerrainRaiseAboveOneCost, 4);
+  BlockWrite(StateFile, MAP.TerrainLowerToZeroCost, 4);
+  BlockWrite(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
+  BlockWrite(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
+  BlockWrite(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockWrite(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
+  BlockWrite(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
+  BlockWrite(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);
+  BlockWrite(StateFile, MAP.EconomyModelState.Statistics.StatisticsMatrix^, SizeOf(MAP.TEconomyStatisticsMatrix));
+  BlockWrite(StateFile, MAP.EconomyModelState.RoadConnectionDivisor, 1);
+  BlockWrite(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
+  BlockWrite(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
+  BlockWrite(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
+  BlockWrite(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
   {$I+}
   WriteWindowStates(StateFile);
 end;
@@ -322,33 +322,33 @@ end;
 procedure ReadEconomyAndWindowStates(var StateFile:file);
 begin
   {$I-}
-  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
-  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
-  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
-  BlockRead(StateFile,RenovationPeriods,8);
-  BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
-  BlockRead(StateFile,MAP.StructureOverviewPadding,1);
-  BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
-  BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
-  BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
-  BlockRead(StateFile,MAP.FinanceTerms.LoanLimit,4);
-  BlockRead(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
-  BlockRead(StateFile,MAP.FinanceTerms.InitialFunds,4);
-  BlockRead(StateFile,MAP.TerrainRaiseToOneCost,4);
-  BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
-  BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
-  BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
-  BlockRead(StateFile,MAP.ConstructionCosts.DemolitionPerTile,4);
-  BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
-  BlockRead(StateFile,MAP.EconomyModelState.Statistics.UnevenGroundCost,4);
-  BlockRead(StateFile,MAP.EconomyModelState.Statistics.FixedCharge,4);
-  BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsDivisor,4);
-  BlockRead(StateFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^,SizeOf(MAP.TEconomyStatisticsMatrix));
-  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
-  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
-  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
-  BlockRead(StateFile,MAP.EconomyModelState.CategoryCosts^,SizeOf(MAP.TAICategoryCostTable));
-  BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
+  BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);
+  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
+  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockRead(StateFile, RenovationPeriods, 8);
+  BlockRead(StateFile, MAP.CoarseMapEffectExtent, 1);
+  BlockRead(StateFile, MAP.StructureOverviewPadding, 1);
+  BlockRead(StateFile, MAP.FinanceTerms.RepairCostFactor, 4);
+  BlockRead(StateFile, MAP.FinanceTerms.CompanyChargeMultiplier, 4);
+  BlockRead(StateFile, MAP.FinanceTerms.AILoanStep, 4);
+  BlockRead(StateFile, MAP.FinanceTerms.LoanLimit, 4);
+  BlockRead(StateFile, MAP.FinanceTerms.LoanChargeFactor, 4);
+  BlockRead(StateFile, MAP.FinanceTerms.InitialFunds, 4);
+  BlockRead(StateFile, MAP.TerrainRaiseToOneCost, 4);
+  BlockRead(StateFile, MAP.TerrainRaiseAboveOneCost, 4);
+  BlockRead(StateFile, MAP.TerrainLowerToZeroCost, 4);
+  BlockRead(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
+  BlockRead(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
+  BlockRead(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockRead(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
+  BlockRead(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
+  BlockRead(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);
+  BlockRead(StateFile, MAP.EconomyModelState.Statistics.StatisticsMatrix^, SizeOf(MAP.TEconomyStatisticsMatrix));
+  BlockRead(StateFile, MAP.EconomyModelState.RoadConnectionDivisor, 1);
+  BlockRead(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
+  BlockRead(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
+  BlockRead(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
+  BlockRead(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
   {$I+}
   RestoreWindowStates(StateFile);
 end;
@@ -401,9 +401,9 @@ type
   TBuildMenuStatusByteView = BAUMENU.TBuildMenuHit;
   PBuildMenuStatusByteView = ^TBuildMenuStatusByteView;
 begin
-  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
+  if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-      if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
+      if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
       begin
         MAP.ActiveMapToolMode := 22;
         ActivateModeButton(22);
@@ -449,10 +449,10 @@ end;
 
 procedure ToggleSelectedModeButton;
 begin
-  if MAP.MainMenuItemIndex<>23 then
+  if MAP.MainMenuItemIndex <> 23 then
   begin
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
-    if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)]=1 then
+    if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex)of
@@ -490,7 +490,7 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex)>=6)and(ShortInt(MAP.MainMenuItemIndex)<=22)then DeactivateMappedModeButton(
+      if (ShortInt(MAP.MainMenuItemIndex) >= 6)and(ShortInt(MAP.MainMenuItemIndex) <= 22)then DeactivateMappedModeButton(
         MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex)of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
@@ -503,7 +503,7 @@ begin
         3:begin MAP.NewsCenterOnEvent := 0;
           MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
         end;
-        4:GELDMENU.OpenFinanceView(0,GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
+        4:GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
         5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6:MAP.ActiveMapToolMode := 6;
         7:MAP.ActiveMapToolMode := 7;

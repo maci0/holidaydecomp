@@ -25,19 +25,19 @@ var
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
-    0: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
-    1: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
-    2: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
-    3: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
+    0: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X, CursorCell.Y, Actor, Cost);
+    1: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y, Actor, Cost);
+    2: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y - 1, Actor, Cost);
+    3: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
   MAP.Slots^[0].Kind := 0;
   if EditResult = 0 then begin
-    WORLDOBJ.AdjustActorBalance(-Cost,Actor);
+    WORLDOBJ.AdjustActorBalance(-Cost, Actor);
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
+    ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
-  end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
+  end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
 {$F+}
@@ -51,19 +51,19 @@ var
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
-    0: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y,Actor,Cost);
-    1: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y,Actor,Cost);
-    2: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1,CursorCell.Y - 1,Actor,Cost);
-    3: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X,CursorCell.Y - 1,Actor,Cost);
+    0: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X, CursorCell.Y, Actor, Cost);
+    1: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y, Actor, Cost);
+    2: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y - 1, Actor, Cost);
+    3: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
   MAP.Slots^[0].Kind := 0;
   if EditResult = 0 then begin
-    WORLDOBJ.AdjustActorBalance(-Cost,Actor);
+    WORLDOBJ.AdjustActorBalance(-Cost, Actor);
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell),Cost);
+    ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
-  end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
+  end else if EditResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
 {$F+}
@@ -74,7 +74,7 @@ var
   CursorCell: TPackedMapPointArgument;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
-  WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value,Actor);
+  WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
 {$F+}
 
@@ -86,11 +86,11 @@ var
   Cost: LongInt;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
-  PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,MAP.SelectedConstructionKindByte,Actor,Cost);
+  PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = 0 then begin
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
-    WORLDOBJ.PlaceConstruction(LongInt(CursorCell),MAP.SelectedConstructionKindByte,Actor,11,Cost);
-  end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
+    WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
+  end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);
 end;
 {$F+}
@@ -178,7 +178,7 @@ var
   Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
-  SOUND.RequestSabotageAtTile(1,Auction.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);
+  SOUND.RequestSabotageAtTile(1, Auction.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
 end;
 {$F+}
 

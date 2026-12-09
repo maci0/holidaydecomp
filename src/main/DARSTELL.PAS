@@ -42,11 +42,11 @@ type
   PSlopeRotationRows = ^TSlopeRotationRows;
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
-procedure ScrollMapView(X,Y:Integer);
+procedure ScrollMapView(X, Y:Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
-function IsMapTileVisible(TileX,TileY:Integer):Boolean;
+function IsMapTileVisible(TileX, TileY:Integer):Boolean;
 procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
 procedure RedrawBottomMapRows(RowCount: Integer);
 procedure RedrawTopMapRows(RowCount: Integer);
@@ -92,8 +92,8 @@ procedure DrawActiveModeButton(Index: ShortInt);
 begin
   MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-  BitBlt(MAP.MainMapCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,25,25,
-    MAP.ModeButtonCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,SRCCOPY);
+  BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
+    MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
 end;
 
 
@@ -102,24 +102,24 @@ procedure DrawInactiveModeButtons(Index: ShortInt);
 const
   AllModeButtons = 23;
 begin
-  if Index=AllModeButtons then
+  if Index = AllModeButtons then
   begin
     MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,0,0,640,25,MAP.ModeButtonCanvasHandle,0,0,SRCCOPY);
+    BitBlt(MAP.MainMapCanvasHandle, 0, 0, 640, 25, MAP.ModeButtonCanvasHandle, 0, 0, SRCCOPY);
   end
   else
   begin
     MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,25,25,
-      MAP.ModeButtonCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,SRCCOPY);
+    BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
+      MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
   end;
 end;
 
 
 { ADDRESS: MAIN 0x000a0144 }
-procedure ScrollMapView(X,Y:Integer);
+procedure ScrollMapView(X, Y:Integer);
 type
   TScrollMapFormView = packed record
     Pad0: array[0..387] of Byte;
@@ -133,7 +133,7 @@ type
 var
   Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
 begin
-  if DATEN.MapOrientationSetFlag<>0 then
+  if DATEN.MapOrientationSetFlag <> 0 then
   begin
     DATEN.MapOrientationSetFlag := 0;
     RenderFullMapView;
@@ -141,135 +141,135 @@ begin
   else
     case MapFacing of
       0:begin
-        if (Y=0) and (X<>0) and (Abs(X)<18) then
+        if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X>0 then
+          if X > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-X*32,Dimensions.Height,
-              MainMapCanvasHandle,X*32,0,SRCCOPY);
-            RedrawMapColumnRange(21-X-1-1,20);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-X*32, Dimensions.Height,
+              MainMapCanvasHandle, X*32, 0, SRCCOPY);
+            RedrawMapColumnRange(21-X-1-1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,X*(-32),0,X*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
-            RedrawMapColumnRange(0,-X-1);
+            WinProcs.BitBlt(MainMapCanvasHandle, X*(-32), 0, X*32+Dimensions.Width, Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            RedrawMapColumnRange(0, -X-1);
           end;
         end
-        else if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y>0 then
+          if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Dimensions.Height-Y*16,
-              MainMapCanvasHandle,0,Y*16,SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Dimensions.Height-Y*16,
+              MainMapCanvasHandle, 0, Y*16, SRCCOPY);
             RedrawBottomMapRows(Y+1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,Y*(-16),Dimensions.Width,Y*16+Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*(-16), Dimensions.Width, Y*16+Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-Y);
           end;
         end
         else RenderFullMapView;
       end;
       1:begin
-        if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y>0 then
+          if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-Y*32,Dimensions.Height,
-              MainMapCanvasHandle,Y*32,0,SRCCOPY);
-            RedrawMapColumnRange(21-Y-1-1,20);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width-Y*32, Dimensions.Height,
+              MainMapCanvasHandle, Y*32, 0, SRCCOPY);
+            RedrawMapColumnRange(21-Y-1-1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,Y*(-32),0,Y*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
-            RedrawMapColumnRange(0,-Y-1);
+            WinProcs.BitBlt(MainMapCanvasHandle, Y*(-32), 0, Y*32+Dimensions.Width, Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            RedrawMapColumnRange(0, -Y-1);
           end;
         end
-        else if (Y=0) and (X<>0) and (Abs(X)<18) then
+        else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X<0 then
+          if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,X*16+Dimensions.Height,
-              MainMapCanvasHandle,0,X*(-16),SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, X*16+Dimensions.Height,
+              MainMapCanvasHandle, 0, X*(-16), SRCCOPY);
             RedrawBottomMapRows(-X+1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,X*16,Dimensions.Width,Dimensions.Height-X*16,
-              MainMapCanvasHandle,0,0,SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X*16, Dimensions.Width, Dimensions.Height-X*16,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(X);
           end;
         end
         else RenderFullMapView;
       end;
       2:begin
-        if (Y=0) and (X<>0) and (Abs(X)<18) then
+        if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X<0 then
+          if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,X*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,X*(-32),0,SRCCOPY);
-            RedrawMapColumnRange(X+21-1-1,20);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X*32+Dimensions.Width, Dimensions.Height,
+              MainMapCanvasHandle, X*(-32), 0, SRCCOPY);
+            RedrawMapColumnRange(X+21-1-1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,X*32,0,Dimensions.Width-X*32,Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
-            RedrawMapColumnRange(0,X-1);
+            WinProcs.BitBlt(MainMapCanvasHandle, X*32, 0, Dimensions.Width-X*32, Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            RedrawMapColumnRange(0, X-1);
           end;
         end
-        else if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y<0 then
+          if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Y*16+Dimensions.Height,
-              MainMapCanvasHandle,0,Y*(-16),SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Y*16+Dimensions.Height,
+              MainMapCanvasHandle, 0, Y*(-16), SRCCOPY);
             RedrawBottomMapRows(-Y+1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,Y*16,Dimensions.Width,Dimensions.Height-Y*16,
-              MainMapCanvasHandle,0,0,SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y*16, Dimensions.Width, Dimensions.Height-Y*16,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(Y);
           end;
         end
         else RenderFullMapView;
       end;
       3:begin
-        if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if Y<0 then
+          if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,0,Y*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,Y*(-32),0,SRCCOPY);
-            RedrawMapColumnRange(Y+21-1-1,20);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y*32+Dimensions.Width, Dimensions.Height,
+              MainMapCanvasHandle, Y*(-32), 0, SRCCOPY);
+            RedrawMapColumnRange(Y+21-1-1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,Y*32,0,Dimensions.Width-Y*32,Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
-            RedrawMapColumnRange(0,Y-1);
+            WinProcs.BitBlt(MainMapCanvasHandle, Y*32, 0, Dimensions.Width-Y*32, Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            RedrawMapColumnRange(0, Y-1);
           end;
         end
-        else if (Y=0) and (X<>0) and (Abs(X)<18) then
+        else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
           MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
-          if X>0 then RenderFullMapView
+          if X > 0 then RenderFullMapView
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle,0,X*(-16),Dimensions.Width,X*16+Dimensions.Height,
-              MainMapCanvasHandle,0,0,SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X*(-16), Dimensions.Width, X*16+Dimensions.Height,
+              MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-X);
           end;
         end
@@ -283,15 +283,15 @@ end;
 function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
   case Byte(DATEN.MapFacing) of
-    0: GetViewCornerHeight := TerrainHeightMap^[X,Y];
+    0: GetViewCornerHeight := TerrainHeightMap^[X, Y];
     1: if X >= 1 then
-        GetViewCornerHeight := TerrainHeightMap^[X-1,Y]
+        GetViewCornerHeight := TerrainHeightMap^[X-1, Y]
       else GetViewCornerHeight := 0;
     2: if (X >= 1) and (Y >= 1) then
-        GetViewCornerHeight := TerrainHeightMap^[X-1,Y-1]
+        GetViewCornerHeight := TerrainHeightMap^[X-1, Y-1]
       else GetViewCornerHeight := 0;
     3: if Y >= 1 then
-        GetViewCornerHeight := TerrainHeightMap^[X,Y-1]
+        GetViewCornerHeight := TerrainHeightMap^[X, Y-1]
       else GetViewCornerHeight := 0;
   end;
 end;
@@ -452,7 +452,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
-procedure RenderMapColumns(First,Last,Shift:Integer);
+procedure RenderMapColumns(First, Last, Shift:Integer);
 type
   TMapColumnRenderState = packed record
     Tables: array[0..8] of Pointer;
@@ -486,9 +486,9 @@ type
   PRenderCoordinateRows27 = ^TRenderCoordinateRows27;
   TRenderSteps = MAP.TViewportSteps;
   PRenderSteps = ^TRenderSteps;
-  TRenderOwnerRects = array[1..3,1..8] of TRenderRects;
+  TRenderOwnerRects = array[1..3, 1..8] of TRenderRects;
   PRenderOwnerRects = ^TRenderOwnerRects;
-  TRenderDamageRects = array[1..3,0..10] of TRenderRects;
+  TRenderDamageRects = array[1..3, 0..10] of TRenderRects;
   PRenderDamageRects = ^TRenderDamageRects;
   TGraphicPositionView = packed record
     Pad0: array[0..649] of Byte;
@@ -528,9 +528,9 @@ type
   PRenderImage = ^TRenderImage;
   TRenderDcs = array[0..16] of Word;
 const
-  GroupSpriteSizeCheck = 1 div Ord(SizeOf(TGroupSpritePositions)=SizeOf(MAP.TGroupPositionTable));
-  RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions)=SizeOf(MAP.TRoadPositionTable));
-  RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions)=SizeOf(MAP.TRiverPositionTable));
+  GroupSpriteSizeCheck = 1 div Ord(SizeOf(TGroupSpritePositions) = SizeOf(MAP.TGroupPositionTable));
+  RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions) = SizeOf(MAP.TRoadPositionTable));
+  RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
   Palette, Level: Byte;
@@ -554,41 +554,41 @@ begin
   DATEN.ActorFrameEnabled := 0;
   CacheBitmapCanvasHandles;
   MainMapCanvasHandle := PRenderImage(MainScreenFormPtr)^.Image.Canvas.Handle;
-  if Shift<0 then R.LimitY := (-Shift)*16 else R.LimitY := Size.Height;
-  if Shift>0 then StartRow := 26-Shift else StartRow := 0;
+  if Shift < 0 then R.LimitY := (-Shift)*16 else R.LimitY := Size.Height;
+  if Shift > 0 then StartRow := 26-Shift else StartRow := 0;
   R.ScreenX := First*32;
   R.ColumnParity := ((First mod 2)+Integer(ViewportParityBias)) mod 2;
-  if Shift<0 then
-    BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,(-Shift)*16,MainMapCanvasHandle,0,0,BLACKNESS)
-  else if Shift>0 then
-    BitBlt(MainMapCanvasHandle,R.ScreenX,StartRow*16,(Last+1-First)*32,
-      Size.Height-StartRow*16,MainMapCanvasHandle,0,0,BLACKNESS)
-  else BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,Size.Height,MainMapCanvasHandle,0,0,BLACKNESS);
+  if Shift < 0 then
+    BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last+1-First)*32, (-Shift)*16, MainMapCanvasHandle, 0, 0, BLACKNESS)
+  else if Shift > 0 then
+    BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow*16, (Last+1-First)*32,
+      Size.Height-StartRow*16, MainMapCanvasHandle, 0, 0, BLACKNESS)
+  else BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last+1-First)*32, Size.Height, MainMapCanvasHandle, 0, 0, BLACKNESS);
   for R.Column := First to Last do
   begin
     R.ScreenY := StartRow*16+(-16);
-    R.WorldX := PRenderCoordinateRows20(R.Tables[5])^[MapFacing,R.ColumnParity,R.Column]+ViewportOriginXSigned+
-      PRenderCoordinateRows27(R.Tables[6])^[MapFacing,R.ColumnParity,StartRow];
-    R.WorldY := PRenderCoordinateRows20(R.Tables[7])^[MapFacing,R.ColumnParity,R.Column]+ViewportOriginYSigned+
-      PRenderCoordinateRows27(R.Tables[8])^[MapFacing,R.ColumnParity,StartRow];
+    R.WorldX := PRenderCoordinateRows20(R.Tables[5])^[MapFacing, R.ColumnParity, R.Column]+ViewportOriginXSigned+
+      PRenderCoordinateRows27(R.Tables[6])^[MapFacing, R.ColumnParity, StartRow];
+    R.WorldY := PRenderCoordinateRows20(R.Tables[7])^[MapFacing, R.ColumnParity, R.Column]+ViewportOriginYSigned+
+      PRenderCoordinateRows27(R.Tables[8])^[MapFacing, R.ColumnParity, StartRow];
     R.Parity := (1-R.ColumnParity+StartRow) mod 2;
     R.BaseMask := False;
     repeat
       Painted := 0;
-      if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= 250) and (R.WorldY <= 250) then
       begin
-        R.LandHeight := GetViewCornerHeight(R.WorldX,R.WorldY);
-        R.LandKind := PRenderByteRows19(R.Tables[0])^[MapFacing,TerrainSlopeKindMap^[R.WorldX,R.WorldY]];
-        R.Tile := TerrainBaseKindMap^[R.WorldX,R.WorldY];
-        R.Kind := StructureTileKindMap^[R.WorldX,R.WorldY];
-        R.Phase := TileVisualVariantMap^[R.WorldX,R.WorldY];
-        if DATEN.LowTerrainDamageActive<>0 then
-          case GetMinCellHeight(R.WorldX,R.WorldY) of
+        R.LandHeight := GetViewCornerHeight(R.WorldX, R.WorldY);
+        R.LandKind := PRenderByteRows19(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
+        R.Tile := TerrainBaseKindMap^[R.WorldX, R.WorldY];
+        R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
+        R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
+        if DATEN.LowTerrainDamageActive <> 0 then
+          case GetMinCellHeight(R.WorldX, R.WorldY) of
             0:begin
-              if R.Tile>=55 then R.Tile := 2;
+              if R.Tile >= 55 then R.Tile := 2;
               R.LandHeight := 1;
               case R.LandKind of
-                8,9,11:R.LandKind := R.LandKind-4;
+                8, 9, 11:R.LandKind := R.LandKind-4;
                 10:
                 begin
                   R.LandKind := 6;
@@ -596,7 +596,7 @@ begin
                 end;
               else R.LandKind := 16;
               end;
-              if R.Kind<>12 then
+              if R.Kind <> 12 then
               begin
                 R.Phase := 0;
                 R.Kind := 255;
@@ -611,7 +611,7 @@ begin
                 80:R.Tile := 86;
               else R.Tile := 2;
               end;
-              if R.Kind<>12 then
+              if R.Kind <> 12 then
               begin
                 R.Phase := 0;
                 R.Kind := 255;
@@ -619,7 +619,7 @@ begin
               else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             end;
           end;
-        if R.Kind=255 then
+        if R.Kind = 255 then
         begin
           AllowGround := True;
           HasObject := False;
@@ -628,48 +628,48 @@ begin
         begin
           HasObject := True;
           ObjectIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PTileRenderDefinitions(
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod PTileRenderDefinitions(
             TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-          if Objects^[ObjectIndex].Ground=1 then AllowGround := True else AllowGround := False;
+          if Objects^[ObjectIndex].Ground = 1 then AllowGround := True else AllowGround := False;
         end;
         if AllowGround then
-          if R.Tile>=10 then
+          if R.Tile >= 10 then
           begin
-            if R.Tile<55 then
+            if R.Tile < 55 then
             begin
-              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing,R.Tile-10+0];
+              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.Tile-10+0];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
-              if R.DestY<=R.LimitY then
+              if R.DestY <= R.LimitY then
               begin
 if R.BaseMask then
           begin
-            BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Terrain.Road^[TileIndex].MaskY,SRCAND);
+            BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
+    Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].MaskY, SRCAND);
             R.BaseMask := False;
           end;
-          BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.Road^[TileIndex].Height),GroundAtlasDC,Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
-    Terrain.Road^[TileIndex].ImageY,SRCPAINT);
+          BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
+    Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.Road^[TileIndex].ImageY, SRCPAINT);
           Painted := 1;
               end;
             end
-            else if R.Tile<=94 then
+            else if R.Tile <= 94 then
             begin
-              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing,R.Tile-55];
+              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.Tile-55];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
-              if R.DestY<=R.LimitY then
+              if R.DestY <= R.LimitY then
               begin
 if R.BaseMask then
           begin
-            BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Terrain.River^[TileIndex].MaskY,SRCAND);
+            BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
+    Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].MaskY, SRCAND);
             R.BaseMask := False;
           end;
-          BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
-    Terrain.River^[TileIndex].Height),GroundAtlasDC,Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
-    Terrain.River^[TileIndex].ImageY,SRCPAINT);
+          BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
+    Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
+    Terrain.River^[TileIndex].ImageY, SRCPAINT);
           Painted := 1;
               end;
             end;
@@ -677,41 +677,41 @@ if R.BaseMask then
           else
           begin
             GroundIndex := Background.First[R.Tile]+R.LandKind;
-            if R.Kind=255 then TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+R.Phase
+            if R.Kind = 255 then TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+R.Phase
             else TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+
               Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             ImageTop := Integer(R.LandHeight)*9+DATEN.TerrainSlopeHeights.Values[R.LandKind];
             R.DestY := R.ScreenY-ImageTop;
-            if R.DestY<=R.LimitY then
+            if R.DestY <= R.LimitY then
             begin
 if R.BaseMask then
           begin
-            BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].MaskX+
-    Integer(R.Parity)*32,Roots.Group^[TileIndex].MaskY,SRCAND);
+            BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity],
+    MinInt32(Roots.Group^[TileIndex].Height, R.LimitY-R.DestY), GroundAtlasDC, Roots.Group^[TileIndex].MaskX+
+    Integer(R.Parity)*32, Roots.Group^[TileIndex].MaskY, SRCAND);
             R.BaseMask := False;
           end;
-          BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    MinInt32(Roots.Group^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Group^[TileIndex].ImageX+
-    Integer(R.Parity)*32,Roots.Group^[TileIndex].ImageY,SRCPAINT);
+          BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity],
+    MinInt32(Roots.Group^[TileIndex].Height, R.LimitY-R.DestY), GroundAtlasDC, Roots.Group^[TileIndex].ImageX+
+    Integer(R.Parity)*32, Roots.Group^[TileIndex].ImageY, SRCPAINT);
           Painted := 1;
             end;
           end;
         if HasObject then
         begin
-          R.Height := GetMaxCellHeight(R.WorldX,R.WorldY);
-          if (R.LandKind<>16) and (Objects^[ObjectIndex].Roof=1) then
+          R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
+          if (R.LandKind <> 16) and (Objects^[ObjectIndex].Roof = 1) then
           begin
             ImageTop := R.Height*9+Background.Top;
-            if R.LandHeight=R.Height then ImageHeight := Background.RoofHeight-9
+            if R.LandHeight = R.Height then ImageHeight := Background.RoofHeight-9
             else ImageHeight := Background.RoofHeight;
             R.DestY := R.ScreenY-ImageTop;
-            if R.DestY<=R.LimitY then
+            if R.DestY <= R.LimitY then
             begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
-    Integer(R.Parity)*32+Background.MaskX,Background.MaskY,SRCAND);
+    Integer(R.Parity)*32+Background.MaskX, Background.MaskY, SRCAND);
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
-    Integer(R.Parity)*32+Background.SourceX,Background.SourceY,SRCPAINT);
+    Integer(R.Parity)*32+Background.SourceX, Background.SourceY, SRCPAINT);
               R.BaseMask := True;
               Painted := 1;
             end;
@@ -722,55 +722,55 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
           R.HalfWidth := Objects^[TileIndex].HalfWidth;
           R.Span := (1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
           R.DestY := R.ScreenY-ImageTop;
-          if R.DestY<=R.LimitY then
+          if R.DestY <= R.LimitY then
           begin
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
-    Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
-    Objects^[TileIndex].MaskY,SRCAND);
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
-    Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
-    Objects^[TileIndex].SourceY,SRCINVERT);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
+    Objects^[TileIndex].Height), Dcs[ObjectSheet], Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
+    Objects^[TileIndex].MaskY, SRCAND);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
+    Objects^[TileIndex].Height), Dcs[ObjectSheet], Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
+    Objects^[TileIndex].SourceY, SRCINVERT);
             Painted := 1;
           end;
-          if Objects^[TileIndex].Overlay>=1 then
-            if DATEN.OwnershipOverlayFlag<>0 then
+          if Objects^[TileIndex].Overlay >= 1 then
+            if DATEN.OwnershipOverlayFlag <> 0 then
             begin
-              Palette := Palettes.Values[TileOwnerIdMap^[R.WorldX,R.WorldY]];
-              ImageTop := R.Height*9+PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Top;
-              R.HalfWidth := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].HalfWidth;
+              Palette := Palettes.Values[TileOwnerIdMap^[R.WorldX, R.WorldY]];
+              ImageTop := R.Height*9+PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Top;
+              R.HalfWidth := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].HalfWidth;
               R.Span := (1-R.Parity*2)*(32-R.HalfWidth-
-                PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Width2*R.Parity);
-              ImageHeight := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Height;
+                PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Width2*R.Parity);
+              ImageHeight := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Height;
               R.DestY := R.ScreenY-ImageTop;
-              if R.DestY<=R.LimitY then
+              if R.DestY <= R.LimitY then
               begin
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
-    GroundAtlasDC,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskX+(32-R.HalfWidth)*R.Parity,
-    PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskY,SRCAND);
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
-    GroundAtlasDC,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
-    Palette].SourceX+(32-R.HalfWidth)*R.Parity,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
-    Palette].SourceY,SRCPAINT);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY, ImageHeight),
+    GroundAtlasDC, PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskX+(32-R.HalfWidth)*R.Parity,
+    PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskY, SRCAND);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY, ImageHeight),
+    GroundAtlasDC, PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
+    Palette].SourceX+(32-R.HalfWidth)*R.Parity, PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
+    Palette].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end
-            else if DATEN.MapOverlayFlags[1]<>0 then
+            else if DATEN.MapOverlayFlags[1] <> 0 then
             begin
-              Level := MinInt32(10,Integer(TileRatingMap^[R.WorldX,R.WorldY]) div 10);
-              ImageTop := R.Height*9+PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].Top;
-              R.HalfWidth := PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].HalfWidth;
+              Level := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
+              ImageTop := R.Height*9+PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].Top;
+              R.HalfWidth := PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].HalfWidth;
               R.Span := (1-R.Parity*2)*(32-R.HalfWidth-
-                PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].Width2*R.Parity);
-              ImageHeight := PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].Height;
+                PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].Width2*R.Parity);
+              ImageHeight := PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].Height;
               R.DestY := R.ScreenY-ImageTop;
-              if R.DestY<=R.LimitY then
+              if R.DestY <= R.LimitY then
               begin
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
-    GroundAtlasDC,PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskX+(32-R.HalfWidth)*R.Parity,
-    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskY,SRCAND);
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
-    GroundAtlasDC,PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceX+(32-R.HalfWidth)*R.Parity,
-    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceY,SRCPAINT);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY, ImageHeight),
+    GroundAtlasDC, PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskX+(32-R.HalfWidth)*R.Parity,
+    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskY, SRCAND);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY, ImageHeight),
+    GroundAtlasDC, PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceX+(32-R.HalfWidth)*R.Parity,
+    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end;
@@ -779,49 +779,49 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
       else
       begin
         R.DestY := R.ScreenY;
-        if DATEN.LowTerrainDamageActive<>0 then R.DestY := R.DestY-9;
-        if R.DestY<=R.LimitY then
+        if DATEN.LowTerrainDamageActive <> 0 then R.DestY := R.DestY-9;
+        if R.DestY <= R.LimitY then
         begin
-BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),GroundAtlasDC,
-    Integer(R.Parity)*32+Roots.Graphic^.SourceX,Roots.Graphic^.SourceY,SRCPAINT);
+BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY, 32), GroundAtlasDC,
+    Integer(R.Parity)*32+Roots.Graphic^.SourceX, Roots.Graphic^.SourceY, SRCPAINT);
           Painted := 1;
         end;
       end;
       R.ScreenY := R.ScreenY+16;
-      R.WorldX := R.WorldX+PRenderSteps(R.Tables[3])^[MapFacing,R.Parity];
-      R.WorldY := R.WorldY+PRenderSteps(R.Tables[4])^[MapFacing,R.Parity];
+      R.WorldX := R.WorldX+PRenderSteps(R.Tables[3])^[MapFacing, R.Parity];
+      R.WorldY := R.WorldY+PRenderSteps(R.Tables[4])^[MapFacing, R.Parity];
       R.Parity := 1-R.Parity;
-    until Painted=0;
+    until Painted = 0;
     for R.Step := 1 to 15 do
     begin
-      if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= 250) and (R.WorldY <= 250) then
       begin
-        R.LandHeight := TerrainHeightMap^[R.WorldX,R.WorldY];
-        R.Kind := StructureTileKindMap^[R.WorldX,R.WorldY];
-        R.Phase := TileVisualVariantMap^[R.WorldX,R.WorldY];
-        if R.Kind<>255 then
+        R.LandHeight := TerrainHeightMap^[R.WorldX, R.WorldY];
+        R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
+        R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
+        if R.Kind <> 255 then
         begin
-          R.Height := GetMaxCellHeight(R.WorldX,R.WorldY);
+          R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
           TileIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PTileRenderDefinitions(
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod PTileRenderDefinitions(
             TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           ImageTop := R.Height*9+Objects^[TileIndex].Top;
           R.DestY := R.ScreenY-ImageTop;
-          if R.DestY<=R.LimitY then
+          if R.DestY <= R.LimitY then
           begin
             R.HalfWidth := Objects^[TileIndex].HalfWidth;
             R.Span := (1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].ObjectSheetIndex;
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
-    Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,SRCAND);
-BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
-    Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].SourceY,SRCPAINT);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, R.LimitY-R.DestY, Dcs[ObjectSheet],
+    Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].MaskY, SRCAND);
+BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, R.LimitY-R.DestY, Dcs[ObjectSheet],
+    Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].SourceY, SRCPAINT);
           end;
         end;
       end;
       R.ScreenY := R.ScreenY+16;
-      R.WorldX := R.WorldX+PRenderSteps(R.Tables[3])^[MapFacing,R.Parity];
-      R.WorldY := R.WorldY+PRenderSteps(R.Tables[4])^[MapFacing,R.Parity];
+      R.WorldX := R.WorldX+PRenderSteps(R.Tables[3])^[MapFacing, R.Parity];
+      R.WorldY := R.WorldY+PRenderSteps(R.Tables[4])^[MapFacing, R.Parity];
       R.Parity := 1-R.Parity;
     end;
     R.ScreenX := R.ScreenX+32;
@@ -857,8 +857,8 @@ begin
       LastColumn := FirstColumn+TileWidth+TileHeight-1;
       LowerRow := TileX-ViewX+TileY-ViewY+1;
       UpperRow := LowerRow+TileWidth+TileHeight-1-1;
-      LowerBoundHeight := GetMaxCellHeight(TileX,TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
+      LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
     end;
     2: begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
@@ -867,8 +867,8 @@ begin
       Projection := TileX-ViewX+TileY-ViewY+1;
       UpperRow := 26-Projection;
       LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
-      UpperBoundHeight := GetMaxCellHeight(TileX,TileY);
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY+TileHeight-1);
+      UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
     end;
     1: begin
       FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
@@ -876,8 +876,8 @@ begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
       UpperRow := 19-Projection;
       LowerRow := UpperRow-TileWidth-TileHeight+1;
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
     end;
     3: begin
       Projection := TileX-ViewX+(TileY-ViewY)-1;
@@ -886,16 +886,16 @@ begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
       LowerRow := Projection;
       UpperRow := Projection+TileWidth+TileHeight-1;
-      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
-      UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1, TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX, TileY+TileHeight-1);
     end;
   end;
-  if IsProjectedMapRangeVisible(FirstColumn,LastColumn,LowerRow,UpperRow,LowerBoundHeight,UpperBoundHeight) then
-    RedrawMapColumnRange(FirstColumn,LastColumn);
+  if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight) then
+    RedrawMapColumnRange(FirstColumn, LastColumn);
 end;
 
 { ADDRESS: MAIN 0x000a245b }
-function IsMapTileVisible(TileX,TileY:Integer):Boolean;
+function IsMapTileVisible(TileX, TileY:Integer):Boolean;
 var
   Projection, FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight: Integer;
   ViewX: Integer absolute ViewportOriginX;
@@ -908,8 +908,8 @@ begin
       LastColumn := FirstColumn+1;
       LowerRow := TileX-ViewX+TileY-ViewY+1;
       UpperRow := LowerRow;
-      FirstHeight := GetMaxCellHeight(TileX,TileY);
-      LastHeight := GetMaxCellHeight(TileX,TileY);
+      FirstHeight := GetMaxCellHeight(TileX, TileY);
+      LastHeight := GetMaxCellHeight(TileX, TileY);
     end;
     2:begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
@@ -918,8 +918,8 @@ begin
       Projection := TileX-ViewX+TileY-ViewY+1;
       UpperRow := 26-Projection;
       LowerRow := 26-Projection;
-      FirstHeight := GetMaxCellHeight(TileX,TileY);
-      LastHeight := GetMaxCellHeight(TileX,TileY);
+      FirstHeight := GetMaxCellHeight(TileX, TileY);
+      LastHeight := GetMaxCellHeight(TileX, TileY);
     end;
     1:begin
       FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
@@ -927,8 +927,8 @@ begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
       UpperRow := 19-Projection;
       LowerRow := UpperRow-1;
-      FirstHeight := GetMaxCellHeight(TileX,TileY);
-      LastHeight := GetMaxCellHeight(TileX,TileY);
+      FirstHeight := GetMaxCellHeight(TileX, TileY);
+      LastHeight := GetMaxCellHeight(TileX, TileY);
     end;
     3:begin
       Projection := TileX-ViewX+(TileY-ViewY)-1;
@@ -937,11 +937,11 @@ begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
       LowerRow := Projection;
       UpperRow := Projection+1;
-      FirstHeight := GetMaxCellHeight(TileX,TileY);
-      LastHeight := GetMaxCellHeight(TileX,TileY);
+      FirstHeight := GetMaxCellHeight(TileX, TileY);
+      LastHeight := GetMaxCellHeight(TileX, TileY);
     end;
   end;
-  if IsProjectedMapRangeVisible(FirstColumn,LastColumn,LowerRow,UpperRow,FirstHeight,LastHeight) then
+  if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight) then
     IsMapTileVisible := True
   else IsMapTileVisible := False;
 end;
@@ -1018,8 +1018,8 @@ begin
   begin
     for TableRow := 0 to 18 do
       begin
-        Read(RenderDataFile,ByteValue);
-        SlopeRotations^[RotationIndex,TableRow] := ByteValue;
+        Read(RenderDataFile, ByteValue);
+        SlopeRotations^[RotationIndex, TableRow] := ByteValue;
       end;
     ReadLn(RenderDataFile);
   end;
@@ -1028,8 +1028,8 @@ begin
   begin
     for TableRow := 0 to 39 do
       begin
-        Read(RenderDataFile,ByteValue);
-        UpperGroundRotations^[RotationIndex,TableRow] := ByteValue;
+        Read(RenderDataFile, ByteValue);
+        UpperGroundRotations^[RotationIndex, TableRow] := ByteValue;
       end;
     ReadLn(RenderDataFile);
   end;
@@ -1038,8 +1038,8 @@ begin
   begin
     for TableRow := 0 to 44 do
       begin
-        Read(RenderDataFile,ByteValue);
-        LowerGroundRotations^[RotationIndex,TableRow] := ByteValue;
+        Read(RenderDataFile, ByteValue);
+        LowerGroundRotations^[RotationIndex, TableRow] := ByteValue;
       end;
     ReadLn(RenderDataFile);
   end;
@@ -1047,16 +1047,16 @@ begin
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
       begin
-        Read(RenderDataFile,IntegerValue);
-        RowStepsX^[RotationIndex,TableRow] := IntegerValue;
+        Read(RenderDataFile, IntegerValue);
+        RowStepsX^[RotationIndex, TableRow] := IntegerValue;
       end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
       begin
-        Read(RenderDataFile,IntegerValue);
-        RowStepsY^[RotationIndex,TableRow] := IntegerValue;
+        Read(RenderDataFile, IntegerValue);
+        RowStepsY^[RotationIndex, TableRow] := IntegerValue;
       end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1065,8 +1065,8 @@ begin
     begin
       for EntryIndex := 0 to 19 do
         begin
-          Read(RenderDataFile,IntegerValue);
-          ColumnOffsetsX^[RotationIndex,TableRow,EntryIndex] := IntegerValue;
+          Read(RenderDataFile, IntegerValue);
+          ColumnOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
         end;
       ReadLn(RenderDataFile);
     end;
@@ -1076,8 +1076,8 @@ begin
     begin
       for EntryIndex := 0 to 26 do
         begin
-          Read(RenderDataFile,IntegerValue);
-          RowOffsetsX^[RotationIndex,TableRow,EntryIndex] := IntegerValue;
+          Read(RenderDataFile, IntegerValue);
+          RowOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
         end;
       ReadLn(RenderDataFile);
     end;
@@ -1087,8 +1087,8 @@ begin
     begin
       for EntryIndex := 0 to 19 do
         begin
-          Read(RenderDataFile,IntegerValue);
-          ColumnOffsetsY^[RotationIndex,TableRow,EntryIndex] := IntegerValue;
+          Read(RenderDataFile, IntegerValue);
+          ColumnOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
         end;
       ReadLn(RenderDataFile);
     end;
@@ -1098,8 +1098,8 @@ begin
     begin
       for EntryIndex := 0 to 26 do
         begin
-          Read(RenderDataFile,IntegerValue);
-          RowOffsetsY^[RotationIndex,TableRow,EntryIndex] := IntegerValue;
+          Read(RenderDataFile, IntegerValue);
+          RowOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
         end;
       ReadLn(RenderDataFile);
     end;
@@ -1108,8 +1108,8 @@ begin
     for EntryIndex := 0 to 10 do
     begin
       for RectangleWordIndex := 0 to 11 do
-        begin Read(RenderDataFile,IntegerValue);
-    DamageRectangleWords^[TableRow,EntryIndex,RectangleWordIndex] := IntegerValue; end;
+        begin Read(RenderDataFile, IntegerValue);
+    DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1117,8 +1117,8 @@ begin
     for EntryIndex := 1 to 8 do
     begin
       for RectangleWordIndex := 0 to 11 do
-        begin Read(RenderDataFile,IntegerValue);
-    OwnerMarkRectangleWords^[TableRow,EntryIndex,RectangleWordIndex] := IntegerValue; end;
+        begin Read(RenderDataFile, IntegerValue);
+    OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
       ReadLn(RenderDataFile);
     end;
   Close(RenderDataFile);
@@ -1162,36 +1162,36 @@ end;
 procedure WriteRenderState(var StateFile:File);
 {$I-}
 begin
-  BlockWrite(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
-  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
-  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
-  BlockWrite(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
-  BlockWrite(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
-  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
-  BlockWrite(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
-  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
-  BlockWrite(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
-  BlockWrite(StateFile,RenderSpanWidth,2);
-  BlockWrite(StateFile,RenderHalfWidth,2);
-  BlockWrite(StateFile,RenderObjectElevation,2);
-  BlockWrite(StateFile,RenderRowParity,2);
-  BlockWrite(StateFile,RenderColumnParity,2);
-  BlockWrite(StateFile,RenderExtraRowIndex,2);
-  BlockWrite(StateFile,RenderColumnIndex,2);
-  BlockWrite(StateFile,RenderScreenX,2);
-  BlockWrite(StateFile,RenderScreenY,2);
-  BlockWrite(StateFile,RenderDestinationY,2);
-  BlockWrite(StateFile,RenderLimitY,2);
-  BlockWrite(StateFile,RenderWorldX,2);
-  BlockWrite(StateFile,RenderWorldY,2);
-  BlockWrite(StateFile,RenderGroundMaskPending,1);
-  BlockWrite(StateFile,RenderTerrainElevation,1);
-  BlockWrite(StateFile,RenderSlopeKind,1);
-  BlockWrite(StateFile,RenderGroundKind,1);
-  BlockWrite(StateFile,RenderStructureKind,1);
-  BlockWrite(StateFile,RenderTileVariant,1);
-  BlockWrite(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
-  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
+  BlockWrite(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
+  BlockWrite(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotationRows));
+  BlockWrite(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotationRows));
+  BlockWrite(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
+  BlockWrite(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
+  BlockWrite(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile, RowTileXOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockWrite(StateFile, ColumnTileYOffsetsPtr^, SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile, RowTileYOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockWrite(StateFile, RenderSpanWidth, 2);
+  BlockWrite(StateFile, RenderHalfWidth, 2);
+  BlockWrite(StateFile, RenderObjectElevation, 2);
+  BlockWrite(StateFile, RenderRowParity, 2);
+  BlockWrite(StateFile, RenderColumnParity, 2);
+  BlockWrite(StateFile, RenderExtraRowIndex, 2);
+  BlockWrite(StateFile, RenderColumnIndex, 2);
+  BlockWrite(StateFile, RenderScreenX, 2);
+  BlockWrite(StateFile, RenderScreenY, 2);
+  BlockWrite(StateFile, RenderDestinationY, 2);
+  BlockWrite(StateFile, RenderLimitY, 2);
+  BlockWrite(StateFile, RenderWorldX, 2);
+  BlockWrite(StateFile, RenderWorldY, 2);
+  BlockWrite(StateFile, RenderGroundMaskPending, 1);
+  BlockWrite(StateFile, RenderTerrainElevation, 1);
+  BlockWrite(StateFile, RenderSlopeKind, 1);
+  BlockWrite(StateFile, RenderGroundKind, 1);
+  BlockWrite(StateFile, RenderStructureKind, 1);
+  BlockWrite(StateFile, RenderTileVariant, 1);
+  BlockWrite(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleWords));
+  BlockWrite(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}
 
@@ -1199,36 +1199,36 @@ end;
 procedure ReadRenderState(var StateFile:File);
 {$I-}
 begin
-  BlockRead(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
-  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
-  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
-  BlockRead(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
-  BlockRead(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
-  BlockRead(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
-  BlockRead(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
-  BlockRead(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
-  BlockRead(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
-  BlockRead(StateFile,RenderSpanWidth,2);
-  BlockRead(StateFile,RenderHalfWidth,2);
-  BlockRead(StateFile,RenderObjectElevation,2);
-  BlockRead(StateFile,RenderRowParity,2);
-  BlockRead(StateFile,RenderColumnParity,2);
-  BlockRead(StateFile,RenderExtraRowIndex,2);
-  BlockRead(StateFile,RenderColumnIndex,2);
-  BlockRead(StateFile,RenderScreenX,2);
-  BlockRead(StateFile,RenderScreenY,2);
-  BlockRead(StateFile,RenderDestinationY,2);
-  BlockRead(StateFile,RenderLimitY,2);
-  BlockRead(StateFile,RenderWorldX,2);
-  BlockRead(StateFile,RenderWorldY,2);
-  BlockRead(StateFile,RenderGroundMaskPending,1);
-  BlockRead(StateFile,RenderTerrainElevation,1);
-  BlockRead(StateFile,RenderSlopeKind,1);
-  BlockRead(StateFile,RenderGroundKind,1);
-  BlockRead(StateFile,RenderStructureKind,1);
-  BlockRead(StateFile,RenderTileVariant,1);
-  BlockRead(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
-  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
+  BlockRead(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
+  BlockRead(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotationRows));
+  BlockRead(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotationRows));
+  BlockRead(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
+  BlockRead(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
+  BlockRead(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile, RowTileXOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockRead(StateFile, ColumnTileYOffsetsPtr^, SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile, RowTileYOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockRead(StateFile, RenderSpanWidth, 2);
+  BlockRead(StateFile, RenderHalfWidth, 2);
+  BlockRead(StateFile, RenderObjectElevation, 2);
+  BlockRead(StateFile, RenderRowParity, 2);
+  BlockRead(StateFile, RenderColumnParity, 2);
+  BlockRead(StateFile, RenderExtraRowIndex, 2);
+  BlockRead(StateFile, RenderColumnIndex, 2);
+  BlockRead(StateFile, RenderScreenX, 2);
+  BlockRead(StateFile, RenderScreenY, 2);
+  BlockRead(StateFile, RenderDestinationY, 2);
+  BlockRead(StateFile, RenderLimitY, 2);
+  BlockRead(StateFile, RenderWorldX, 2);
+  BlockRead(StateFile, RenderWorldY, 2);
+  BlockRead(StateFile, RenderGroundMaskPending, 1);
+  BlockRead(StateFile, RenderTerrainElevation, 1);
+  BlockRead(StateFile, RenderSlopeKind, 1);
+  BlockRead(StateFile, RenderGroundKind, 1);
+  BlockRead(StateFile, RenderStructureKind, 1);
+  BlockRead(StateFile, RenderTileVariant, 1);
+  BlockRead(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleWords));
+  BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}
 end.

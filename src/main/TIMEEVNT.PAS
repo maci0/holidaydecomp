@@ -174,35 +174,35 @@ var
   RowText: string;
 begin
   {$I-}
-  AssignFile(EventFile,FilePath);
+  AssignFile(EventFile, FilePath);
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
+    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
   end;
   CloseFile(EventFile);
   {$I+}
@@ -219,36 +219,36 @@ var
 begin
   {$I-}
   MAP.EventClockStorage := 0;
-  GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
-  AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
+  GetMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
+  AssignFile(EventFile, MAP.GameDataDirectory+'ereignis.dat');
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin
-    if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText,1,EventTextFieldWidth));
-    Delete(RowText,1,EventTextFieldWidth);
+    if not Eof(EventFile) then ReadLn(EventFile, RowText) else Halt(0);
+    MAP.TimedEventTablePtr^[EventIndex].StartThreshold := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].LastStartTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
+    MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    Delete(RowText, 1, EventTextFieldWidth);
   end;
   CloseFile(EventFile);
   {$I+}

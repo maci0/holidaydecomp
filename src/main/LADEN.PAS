@@ -23,7 +23,7 @@ type
   end;
   TLoaderMapList = object(DATEN.TListCallbacks)
     procedure Activate;virtual;
-    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
+    function HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
   end;
 
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
@@ -74,9 +74,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-function TLoaderMapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+function TLoaderMapList.HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin
-  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C) then
+  if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, C) then
     HandlePointerEvent := True
   else
     HandlePointerEvent := False;
@@ -311,11 +311,11 @@ end;
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if Selector.HandlePointerEvent(X,Y,Byte(Shift),Pointer(Bild))
-     or CancelButton.HandleMouseDown(X,Y,Pointer(Bild))
-     or LoadButton.HandleMouseDown(X,Y,Pointer(Bild))
-     or DownButton.HandleMouseDown(X,Y,Pointer(Bild))
-     or UpButton.HandleMouseDown(X,Y,Pointer(Bild)) then
+  if Selector.HandlePointerEvent(X, Y, Byte(Shift), Pointer(Bild))
+     or CancelButton.HandleMouseDown(X, Y, Pointer(Bild))
+     or LoadButton.HandleMouseDown(X, Y, Pointer(Bild))
+     or DownButton.HandleMouseDown(X, Y, Pointer(Bild))
+     or UpButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 
 end;
@@ -323,10 +323,10 @@ end;
 { ADDRESS: MAIN 0x00073ef5 }
 procedure TLadenForm.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if LoadButton.HandleMouseUp(X,Y,Pointer(Bild))
-     or CancelButton.HandleMouseUp(X,Y,Pointer(Bild))
-     or DownButton.HandleMouseUp(X,Y,Pointer(Bild))
-     or UpButton.HandleMouseUp(X,Y,Pointer(Bild)) then
+  if LoadButton.HandleMouseUp(X, Y, Pointer(Bild))
+     or CancelButton.HandleMouseUp(X, Y, Pointer(Bild))
+     or DownButton.HandleMouseUp(X, Y, Pointer(Bild))
+     or UpButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 
 end;

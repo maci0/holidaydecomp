@@ -58,7 +58,7 @@ begin
   TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
   SourceDC := TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
   DestDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
-  WinProcs.BitBlt(DestDC,0,0,TForm(PauseWindow).ClientWidth,TForm(PauseWindow).ClientHeight,SourceDC,0,0,SRCCOPY);
+  WinProcs.BitBlt(DestDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight, SourceDC, 0, 0, SRCCOPY);
   TForm(PauseWindow).Show;
 end;
 

@@ -67,7 +67,7 @@ end;
 { ADDRESS: MAIN 0x0008355f }
 procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
-  GetMem(TWasNunForm(@Window).ProgressMessageBuffer,SizeOf(TProgressMessageTable));
+  GetMem(TWasNunForm(@Window).ProgressMessageBuffer, SizeOf(TProgressMessageTable));
   LoadProgressMessages(@Window);
   TWasNunForm(@Window).ProgressBackgroundBitmap := TBitmap.Create;
   TWasNunForm(@Window).ProgressPercentBaseBitmap := TBitmap.Create;
@@ -77,7 +77,7 @@ begin
   TWasNunForm(@Window).ProgressPercentOverlayBitmap.LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
   UIBASE.PNativeProgressPercentIndicator(@TWasNunForm(@Window).ProgressIndicator)^.Initialize(
         @TWasNunForm(@Window).ProgressPercentBaseBitmap,
-        @TWasNunForm(@Window).ProgressPercentOverlayBitmap,50,60,100,20);
+        @TWasNunForm(@Window).ProgressPercentOverlayBitmap, 50, 60, 100, 20);
   TWasNunForm(@Window).ProgressMessageText:='';
   TWasNunForm(@Window).ProgressPercent := 0;
   with TWasNunForm(@Window).Bild do
@@ -134,9 +134,9 @@ end;
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
   InitializeProgressWindow(Window);
-  TWasNunForm(@Window).Bild.Canvas.Draw(0,0,TWasNunForm(@Window).ProgressBackgroundBitmap);
+  TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
   PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(Pointer(TWasNunForm(@Window).Bild));
-  DrawProgressWindow('',0,Window);
+  DrawProgressWindow('', 0, Window);
   TForm(@Window).Show;
 end;
 

@@ -2180,3 +2180,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: the user's goal text, as above.
 - Change: `type` and `const` section lines in 23 units that packed several entries, put an entry on the section keyword line or lacked spacing now hold one entry each, written `Name = Value;`, with `] of` spaced; field lines of multi-line records read `Names: Type;` (417 insertions, 313 deletions). One-line records stay on one line with normalized spacing, so probe tests that copy them by line still find them. Typed constants and lines with comments, strings, variant parts or procedural types kept their form.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: spaced commas and comparisons
+
+- Asked: the user's goal text, as above.
+- Change: in 23 units, 2,082 lines gained a space after commas and around `=`, `<>`, `<`, `>`, `<=` and `>=` where none was present, outside strings and comments. Existing spacing, including column alignment, is kept; lines that would pass 127 characters kept their form. Whitespace only (`git diff -w` is empty).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

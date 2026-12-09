@@ -289,11 +289,11 @@ var
   Suffix: string[3];
 begin
   case MAP.LocaleMode of
-    1,2:
+    1, 2:
       case Calendar.Day of
-        1,21,31:Suffix := FirstOrdinalSuffix;
-        2,22:Suffix := SecondOrdinalSuffix;
-        3,23:Suffix := ThirdOrdinalSuffix;
+        1, 21, 31:Suffix := FirstOrdinalSuffix;
+        2, 22:Suffix := SecondOrdinalSuffix;
+        3, 23:Suffix := ThirdOrdinalSuffix;
       else Suffix := DefaultOrdinalSuffix;
       end;
     0:Suffix := DayPeriod;
