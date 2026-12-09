@@ -18,7 +18,7 @@ type
   TStartOpponentCountSlider = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
-  TStartTerrainIterationsSlider = object(DATEN.TSliderCallbacks)
+  TStartRiverCountSlider = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
   TStartEconomyLevelSlider = object(DATEN.TSliderCallbacks)
@@ -285,7 +285,7 @@ type
       MaximumHighWord: Word;
       Value: LongInt;
   end;
-  TTerrainIterationsSliderView = packed record
+  TRiverCountSliderView = packed record
       SliderPrefixBeforeMinimum: array[0..35] of Byte;
       Minimum: LongInt;
       MaximumLowWord: Word;
@@ -334,8 +334,8 @@ type
     PadAfterTerrainSetting2Slider: array[0..13] of Byte;
     OpponentCountSlider: TOpponentCountSliderView;
     PadAfterOpponentCountSlider: array[0..13] of Byte;
-    TerrainIterationsSlider: TTerrainIterationsSliderView;
-    PadAfterTerrainIterationsSlider: array[0..13] of Byte;
+    RiverCountSlider: TRiverCountSliderView;
+    PadAfterRiverCountSlider: array[0..13] of Byte;
     StartGameButton: Pointer;
     PadAfterStartGameButton: array[0..273] of Byte;
     ScenarioModeButton: Pointer;
@@ -455,8 +455,8 @@ type
     PadAfterTerrainSetting2Slider: array[0..50] of Byte;
     OpponentCountSlider: TStartControlDispatchView;
     PadAfterOpponentCountSlider: array[0..50] of Byte;
-    TerrainIterationsSlider: TStartControlDispatchView;
-    PadAfterTerrainIterationsSlider: array[0..50] of Byte;
+    RiverCountSlider: TStartControlDispatchView;
+    PadAfterRiverCountSlider: array[0..50] of Byte;
     StartGameButton: TStartControlDispatchView;
     PadAfterStartGameButton: array[0..266] of Byte;
     ScenarioModeButton: TStartControlDispatchView;
@@ -610,7 +610,7 @@ type
     TerrainSetting1Slider: TStartTerrainSetting1Slider;
     TerrainSetting2Slider: TStartTerrainSetting2Slider;
     OpponentCountSlider: TStartOpponentCountSlider;
-    TerrainIterationsSlider: TStartTerrainIterationsSlider;
+    RiverCountSlider: TStartRiverCountSlider;
     StartGameButton: TStartGameButton;
     ScenarioModeButton: TStartScenarioModeButton;
     LoadGameButton: TStartLoadButton;
@@ -746,7 +746,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
-procedure TStartTerrainIterationsSlider.Activate;
+procedure TStartRiverCountSlider.Activate;
 begin
   DATEN.GeneratedRiverCount := Word(Value);
 end;
@@ -806,7 +806,7 @@ begin
     TerrainSetting1Slider.Disable(StartImage, @BackgroundBitmap);
     TerrainSetting2Slider.Disable(StartImage, @BackgroundBitmap);
     OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
-    TerrainIterationsSlider.Disable(StartImage, @BackgroundBitmap);
+    RiverCountSlider.Disable(StartImage, @BackgroundBitmap);
     UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
@@ -885,7 +885,7 @@ begin
     TerrainSetting1Slider.Enable(StartImage);
     TerrainSetting2Slider.Enable(StartImage);
     OpponentCountSlider.Enable(StartImage);
-    TerrainIterationsSlider.Enable(StartImage);
+    RiverCountSlider.Enable(StartImage);
     UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
   end;
     StartGameButton.Draw(StartImage);
@@ -1513,7 +1513,7 @@ begin
   Window.TerrainSetting1Slider.Enable(Window.StartImage);
   Window.TerrainSetting2Slider.Enable(Window.StartImage);
   Window.OpponentCountSlider.Enable(Window.StartImage);
-  Window.TerrainIterationsSlider.Enable(Window.StartImage);
+  Window.RiverCountSlider.Enable(Window.StartImage);
   Window.StartGameButton.Enable(Window.StartImage);
   Window.EconomyLevelSlider.Enable(Window.StartImage);
   Window.GameTitleRowRightLabel.Enable(Window.StartImage);
@@ -1751,7 +1751,7 @@ begin
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, 322, 194, 96, 16);
-  PNativeStartTerrainIterationsSlider(@Window.TerrainIterationsSlider)^.Initialize(
+  PNativeStartRiverCountSlider(@Window.RiverCountSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, 322, 280, 96, 16);
@@ -1896,7 +1896,7 @@ begin
     Maximum := 2;
     Value := DATEN.EconomyDifficulty;
   end;
-  with TStartform(@Window).TerrainIterationsSlider do
+  with TStartform(@Window).RiverCountSlider do
   begin
     Minimum := 0;
     Maximum := 10;
@@ -1980,7 +1980,7 @@ begin
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
-        TerrainIterationsSlider) or
+        RiverCountSlider) or
         StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
       AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
       ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
@@ -2020,7 +2020,7 @@ begin
       TerrainSetting1Slider) or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
-        TerrainIterationsSlider) or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+        RiverCountSlider) or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
       AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
       ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
         LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
@@ -2058,7 +2058,7 @@ begin
       TerrainSetting1Slider) or
        UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild),
-         TerrainIterationsSlider) or
+         RiverCountSlider) or
        UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), EconomyLevelSlider) then
       TControl(@PStartImageView(Bild)^).Refresh;
 end;
@@ -2073,7 +2073,7 @@ begin
       TerrainSetting1Slider) or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
       UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild),
-        TerrainIterationsSlider) or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+        RiverCountSlider) or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
       AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
       ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
         LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or

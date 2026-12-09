@@ -311,7 +311,7 @@ begin
   case Actor of
     0:
       begin
-        AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
+        AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuState(BuildMenuFormPtr^));
         case BuildingKind of
           96, 100, 104:
             begin
@@ -330,7 +330,7 @@ begin
         end;
       end;
     1:
-      AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
+      AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuState(BuildMenuFormPtr^));
     2, 3, 4, 5, 6, 7:
       AssignActorBuildingChoice(BuildingKind, Actor);
   end;

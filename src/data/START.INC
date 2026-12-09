@@ -21,10 +21,10 @@ type
   PNativeStartOpponentCountSlider = ^TNativeStartOpponentCountSlider;
   TNativeStartOpponentCountSlider = object(TStartOpponentCountSlider) end;
 const
-  StartTerrainIterationsSliderVMTAnchor: packed record end = ();
+  StartRiverCountSliderVMTAnchor: packed record end = ();
 type
-  PNativeStartTerrainIterationsSlider = ^TNativeStartTerrainIterationsSlider;
-  TNativeStartTerrainIterationsSlider = object(TStartTerrainIterationsSlider) end;
+  PNativeStartRiverCountSlider = ^TNativeStartRiverCountSlider;
+  TNativeStartRiverCountSlider = object(TStartRiverCountSlider) end;
 const
   StartGameButtonVMTAnchor: packed record end = ();
 type
@@ -178,8 +178,8 @@ var
   BytesStartTerrainSetting2SliderVMT: array[0..39] of Byte absolute StartTerrainSetting2SliderVMTAnchor;
   StartOpponentCountSliderVMT: UIBASE.TControlVMT8 absolute StartOpponentCountSliderVMTAnchor;
   BytesStartOpponentCountSliderVMT: array[0..39] of Byte absolute StartOpponentCountSliderVMTAnchor;
-  StartTerrainIterationsSliderVMT: UIBASE.TControlVMT8 absolute StartTerrainIterationsSliderVMTAnchor;
-  BytesStartTerrainIterationsSliderVMT: array[0..39] of Byte absolute StartTerrainIterationsSliderVMTAnchor;
+  StartRiverCountSliderVMT: UIBASE.TControlVMT8 absolute StartRiverCountSliderVMTAnchor;
+  BytesStartRiverCountSliderVMT: array[0..39] of Byte absolute StartRiverCountSliderVMTAnchor;
   StartGameButtonVMT: UIBASE.TControlVMT7 absolute StartGameButtonVMTAnchor;
   BytesStartGameButtonVMT: array[0..35] of Byte absolute StartGameButtonVMTAnchor;
   StartScenarioModeButtonVMT: UIBASE.TControlVMT7 absolute StartScenarioModeButtonVMTAnchor;

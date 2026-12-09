@@ -19,7 +19,7 @@ class OverviewFilesTest(unittest.TestCase):
         self._check_loader("UEMAP2", "LoadOverviewCaptionsAndBounds", "TOverviewWindowView", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
-        self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBuildMenuHit", 3, 0x080F, 907, 46, 15, b"Baumenu")
+        self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBuildMenuState", 3, 0x080F, 907, 46, 15, b"Baumenu")
 
     def _check_loader(self, unit, procedure, record_name, native_segment, native_entry, size, call_count, provider_count, stem):
         source = (ROOT / "src/main" / (unit + ".PAS")).read_text()

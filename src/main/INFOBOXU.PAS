@@ -111,7 +111,7 @@ type
     TextAlignments: PInfoBoxTextAlignments;
     Labels: PInfoBoxTerrainLabels;
     StoredHeight, StoredWidth: Integer;
-    Kind, Terrain, TerrainGroup, DisplayMode, UnreadDisplayByte, Rate: Byte;
+    Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, UnreadDisplayByte, Rate: Byte;
     Money: LongInt;
     Pad1AB: array[0..3] of Byte;
     Capacity: Integer;
@@ -195,7 +195,7 @@ type
     InfoTextAlignments: PInfoBoxTextAlignments;
     InfoLabels: PInfoBoxTerrainLabels;
     InfoStoredHeight, InfoStoredWidth: Integer;
-    InfoKind, InfoTerrain, InfoTerrainGroup, InfoDisplayMode, InfoUnreadDisplayByte, InfoRate: Byte;
+    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoUnreadDisplayByte, InfoRate: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
     InfoCapacity: Integer;
@@ -268,8 +268,8 @@ begin
       if Info.Kind = ConstructionSiteTileKind then
         Text := BuildingLongNamesPtr^[Info.Special^.Kind]
       else
-        case Info.TerrainGroup of
-          WaterTerrainKind: if Info.Terrain = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
+        case Info.BaseTerrainKind of
+          WaterTerrainKind: if Info.MaxTerrainCornerHeight = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
           GrassTerrainKind: Text := Info.Labels^[2];
           SandTerrainKind: Text := Info.Labels^[3];
           GrassSandTerrainKind: Text := Info.Labels^[4];
@@ -303,7 +303,7 @@ begin
     11: Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
           IntToStr(Info.Special^.TicksRemaining) + ' ' +
           DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
-    12: Text := IntToStr(Info.Terrain * 3);
+    12: Text := IntToStr(Info.MaxTerrainCornerHeight * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.Board1Total);
     16: Text := IntToStr(Info.Region^.LandTileCount);

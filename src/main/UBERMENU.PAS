@@ -106,7 +106,7 @@ type
   PMenuControlCalls = ^TMenuControlCalls;
 
 procedure RefreshMenu;
-procedure DrawMenuRows(SelectedMode: Word);
+procedure DrawMenuRows(UnusedMode: Word);
 procedure MenuControlNoOp(UnusedReceiver: Pointer);
 procedure HideMenu(Window: Pointer);
 procedure ShowMenu(var State: TMenuWindowState);
@@ -291,7 +291,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
-procedure DrawMenuRows(SelectedMode: Word);
+procedure DrawMenuRows(UnusedMode: Word);
 type
   TMenuRowColorView = packed record
     Prefix: array[0..379] of Byte;
@@ -1111,7 +1111,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00102e6a }
-procedure RefreshConstructionTileAndNeighbors(TileX, TileY: Word);
+procedure PlaceConstructionCrossingTile(TileX, TileY: Word);
 begin
   if CanPlaceConstructionCrossingTile(TileX, TileY) then
   begin
@@ -1335,7 +1335,7 @@ begin
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(TileX, TileY);
+                PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
               end;
@@ -1352,7 +1352,7 @@ begin
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(TileX, TileY);
+                PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
               end;
@@ -1373,7 +1373,7 @@ begin
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(TileX, TileY);
+                PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
               end;
@@ -1390,7 +1390,7 @@ begin
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
-                RefreshConstructionTileAndNeighbors(TileX, TileY);
+                PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
               end;

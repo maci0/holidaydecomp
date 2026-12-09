@@ -560,7 +560,7 @@ begin
   while FirstChildCursor <> nil do
   begin
     with FirstChildCursor^ do
-      if TileOwnerIdMap^[Row, Col] = ActorIndex then
+      if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
         AccountingTotal := ComputeBuildingCurrentValue(FirstChildCursor) + AccountingTotal;
     FirstChildCursor := FirstChildCursor^.Next;
   end;
@@ -568,7 +568,7 @@ begin
   while SecondChildCursor <> nil do
   begin
     with SecondChildCursor^ do
-      if TileOwnerIdMap^[Row, Col] = ActorIndex then
+      if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
         AccountingTotal := ComputeBuildingCurrentValue(SecondChildCursor) + AccountingTotal;
     SecondChildCursor := SecondChildCursor^.Next;
   end;
@@ -1298,7 +1298,7 @@ begin
               TileRatingMap^[G.FootprintX, G.FootprintY] := G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX, TileY, Footprints^[Kind].Width+TileX-1,
+            UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width+TileX-1,
               Footprints^[Kind].Height+TileY-1,
             @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1] <> 0 then
@@ -1678,7 +1678,7 @@ begin
               TileRatingMap^[G.FootprintX, G.FootprintY] := G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX, TileY, Footprints^[Kind].Width+TileX-1,
+            UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width+TileX-1,
               Footprints^[Kind].Height+TileY-1,
             @PAccountingViewportByte(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1] <> 0 then
@@ -1934,13 +1934,13 @@ begin
   while FirstChildCursor <> nil do
   begin
     with FirstChildCursor^ do
-      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row, Col]] > 0) and
+      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
-          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row, Col]] = 0) then
+          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if TileOwnerIdMap^[Row, Col] = 1 then
+        if TileOwnerIdMap^[SignedX, SignedY] = 1 then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[Row, Col]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
@@ -1952,13 +1952,13 @@ begin
   while SecondChildCursor <> nil do
   begin
     with SecondChildCursor^ do
-      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row, Col]] > 0) and
+      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
-          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[Row, Col]] = 0) then
+          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if TileOwnerIdMap^[Row, Col] = 1 then
+        if TileOwnerIdMap^[SignedX, SignedY] = 1 then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[Row, Col]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;

@@ -221,7 +221,7 @@ def _linked_symbols():
                                ' StartTerrainSetting1Slider:TNativeStartTerrainSetting1Slider;\n'
                                ' StartTerrainSetting2Slider:TNativeStartTerrainSetting2Slider;\n'
                                ' StartOpponentCountSlider:TNativeStartOpponentCountSlider;\n'
-                               ' StartTerrainIterationsSlider:TNativeStartTerrainIterationsSlider;\n'
+                               ' StartRiverCountSlider:TNativeStartRiverCountSlider;\n'
                                ' StartEconomyLevelSlider:TNativeStartEconomyLevelSlider;\n'
                                ' StartGameButton:TNativeStartGameButton;\n'
                                ' StartAuxiliaryButton:TNativeStartAuxiliaryButton;\n'
@@ -231,7 +231,7 @@ def _linked_symbols():
                                ' StartTextInput:TNativeStartTextInput;\n'
                                ' EndingResumeButton:TNativeEndingResumeButton;\n'
                                ' EndingScoresButton:TNativeEndingScoresButton;\n'
-                               ' EndingReplayButton:TNativeEndingReplayButton;\n'
+                               ' EndingQuitButton:TNativeEndingQuitButton;\n'
                                ' EndingStartMenuButton:TNativeEndingStartMenuButton;\n'
                                ' EndingCloseButton:TNativeEndingCloseButton;\n'
                                ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
@@ -326,7 +326,7 @@ def _linked_symbols():
                                " StartTerrainSetting1Slider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartTerrainSetting2Slider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartOpponentCountSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
-                               " StartTerrainIterationsSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " StartRiverCountSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartEconomyLevelSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartGameButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " StartAuxiliaryButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
@@ -336,7 +336,7 @@ def _linked_symbols():
                                " StartTextInput.Initialize(0,'',0,0,0,0,0,0);\n"
                                " EndingResumeButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " EndingScoresButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
-                               " EndingReplayButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " EndingQuitButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " EndingStartMenuButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " EndingCloseButton.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " SouthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -425,7 +425,7 @@ def _linked_symbols():
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
-            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
+            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('ENDE', ('PointInEndMenuRegion',)),
             ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
@@ -443,7 +443,7 @@ def _linked_symbols():
             ('UIBASE', ('TBitmapList.Destroy',)),
             ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
-            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearFlatWaterTile',
+            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'ActivateMappedModeButton', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearFlatWaterTile',
                        'FindClearRegionTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
@@ -466,7 +466,7 @@ def _linked_symbols():
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
             ('EREIGN', ('MatchesActorEventSite',)),
-            ('SCHLUSS', ('RebuildRegionChildLists', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingReplayButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
+            ('SCHLUSS', ('RebuildRegionChildLists', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
             ('BAUEN', ('ComputeRandomizedBidBudget', 'ComputeActorAuctionBidLimit', 'MatchesBuildingChoiceRule', 'TryOffsetBuildCoordinate',
                        'TrySelectActorBuildCategory', 'ChooseActorBuildCategory', 'QueueBuildRouteStartsAroundFootprint', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate', 'TryPrepareQueuedBuildPosition', 'ClassifyBuildRouteTile',
@@ -2194,9 +2194,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x1C0A, 'StartMode0ToggleVMT'), (0x1C2A, 'StartMode1ToggleVMT'), (0x1C4A, 'StartMode2ToggleVMT'), (0x1D92, 'StartScenario1ToggleVMT'), (0x1DB2, 'StartScenario2ToggleVMT'), (0x1DD2, 'StartScenario3ToggleVMT'), (0x1DF2, 'StartScenario4ToggleVMT'), (0x1E12, 'StartScenario5ToggleVMT'), (0x1E32, 'StartScenario6ToggleVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((0x1ADA, 'StartTerrainSetting1SliderVMT'), (0x1B02, 'StartTerrainSetting2SliderVMT'), (0x1B2A, 'StartOpponentCountSliderVMT'), (0x1B52, 'StartTerrainIterationsSliderVMT'), (0x1C6A, 'StartEconomyLevelSliderVMT'), (0x1B7A, 'StartGameButtonVMT'), (0x1AB6, 'StartAuxiliaryButtonVMT'), (0x1B9E, 'StartScenarioModeButtonVMT'), (0x1BC2, 'StartLoadButtonVMT'), (0x1BE6, 'StartExitButtonVMT'), (0x14AE, 'StartTextInputVMT')):
+        for address, name in ((0x1ADA, 'StartTerrainSetting1SliderVMT'), (0x1B02, 'StartTerrainSetting2SliderVMT'), (0x1B2A, 'StartOpponentCountSliderVMT'), (0x1B52, 'StartRiverCountSliderVMT'), (0x1C6A, 'StartEconomyLevelSliderVMT'), (0x1B7A, 'StartGameButtonVMT'), (0x1AB6, 'StartAuxiliaryButtonVMT'), (0x1B9E, 'StartScenarioModeButtonVMT'), (0x1BC2, 'StartLoadButtonVMT'), (0x1BE6, 'StartExitButtonVMT'), (0x14AE, 'StartTextInputVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((0x2522, 'EndingResumeButtonVMT'), (0x2546, 'EndingScoresButtonVMT'), (0x256A, 'EndingReplayButtonVMT'), (0x258E, 'EndingStartMenuButtonVMT'), (0x25B2, 'EndingCloseButtonVMT')):
+        for address, name in ((0x2522, 'EndingResumeButtonVMT'), (0x2546, 'EndingScoresButtonVMT'), (0x256A, 'EndingQuitButtonVMT'), (0x258E, 'EndingStartMenuButtonVMT'), (0x25B2, 'EndingCloseButtonVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x150A, 'CompassVMT4'), (0x152A, 'CloseVMT4'), (0x154E, 'MiniVMT4'),
                               (0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
@@ -6861,13 +6861,13 @@ class NativeRecoveryTest(unittest.TestCase):
                  (6, 0x23D3, 1413, 463, 'GFX.DrawBitmapText', []),
                  (23, 0x29A2, 1119, 398, 'UEMAP2.TUebersichtsmap2.MenubildMouseDown', []),
                  (23, 0x1504, 48, 19, 'UEMAP2.RefreshOverviewMapArea', []),
-                 (23, 0x1534, 48, 19, 'UEMAP2.RefreshOverviewMode4Area', []),
+                 (23, 0x1534, 48, 19, 'UEMAP2.RefreshOverviewTileRatingArea', []),
                  (23, 0x1564, 48, 19, 'UEMAP2.RefreshOverviewPlacementArea', []),
                  (23, 0x1594, 48, 19, 'UEMAP2.RefreshOverviewRemovalArea', []),
-                 (23, 0x15C4, 48, 19, 'UEMAP2.RefreshOverviewMode2Area', []),
+                 (23, 0x15C4, 48, 19, 'UEMAP2.RefreshOverviewCoarseValueArea', []),
                  (23, 0x15F4, 48, 19, 'UEMAP2.RefreshOverviewRouteArea', []),
                  (23, 0x1624, 48, 19, 'UEMAP2.RefreshOverviewChangedArea', []),
-                 (23, 0x1654, 48, 19, 'UEMAP2.RefreshOverviewModes1To4Area', []),
+                 (23, 0x1654, 48, 19, 'UEMAP2.RefreshOverviewLayers1To4Area', []),
                  (18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
@@ -6906,7 +6906,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x014D, 17, 7, 'START.TStartTerrainSetting1Slider.Activate', []),
                  (11, 0x015E, 17, 7, 'START.TStartTerrainSetting2Slider.Activate', []),
                  (11, 0x016F, 137, 47, 'START.TStartOpponentCountSlider.Activate', []),
-                 (11, 0x01F8, 17, 7, 'START.TStartTerrainIterationsSlider.Activate', []),
+                 (11, 0x01F8, 17, 7, 'START.TStartRiverCountSlider.Activate', []),
                  (11, 0x0209, 17, 7, 'START.TStartEconomyLevelSlider.Activate', []),
                  (11, 0x021A, 150, 50, 'START.TStartGameButton.Activate', []),
                  (11, 0x02B0, 7, 4, 'START.TStartAuxiliaryButton.Activate', []),
@@ -7094,7 +7094,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x01B3, 44, 18, 'SCHLUSS.TEndingScoresButton.Activate', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.CloseEndingWindow', []),
                  (13, 0x0180, 51, 17, 'SCHLUSS.TEndingResumeButton.Activate', []),
-                 (13, 0x01DF, 34, 13, 'SCHLUSS.TEndingReplayButton.Activate', []),
+                 (13, 0x01DF, 34, 13, 'SCHLUSS.TEndingQuitButton.Activate', []),
                  (13, 0x0201, 23, 9, 'SCHLUSS.TEndingStartMenuButton.Activate', []),
                  (13, 0x0218, 34, 13, 'SCHLUSS.TEndingCloseButton.Activate', []),
                  (13, 0x17AD, 197, 66, 'SCHLUSS.FinishEndingMovie', []),

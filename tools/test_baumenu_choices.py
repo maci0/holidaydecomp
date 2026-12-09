@@ -30,7 +30,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
-                                          + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildMenuHit;\n"
+                                          + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildMenuState;\n"
                                           "implementation\nuses MAP,DataVal,GFX;\nvar\n" + mode_map + "\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
         data = flat_data_source()

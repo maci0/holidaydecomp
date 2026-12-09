@@ -432,8 +432,8 @@ end;
 
 const
   HistorySampleCapacity = 120;
-  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
-  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
+  HistorySizeCheck = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
+  HistoriesSizeCheck = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 
 type
   PPoint = ^TPoint;
@@ -925,7 +925,7 @@ end;
 { ADDRESS: MAIN 0x000e1f79 }
 procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
 const
-  PaintViewSize14 = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
+  PaintViewSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var
   Src, Dst: Word;
   N: ShortInt;
@@ -1104,8 +1104,8 @@ end;
 { ADDRESS: MAIN 0x000e28d3 }
 procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);
 const
-  MenuLabelsSize14 = 1 div Ord(SizeOf(TFinanceWindowLabels) = $1900);
-  ShortLabelsSize14 = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
+  MenuLabelsSizeCheck = 1 div Ord(SizeOf(TFinanceWindowLabels) = $1900);
+  ShortLabelsSizeCheck = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
 begin

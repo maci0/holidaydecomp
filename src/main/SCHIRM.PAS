@@ -30,8 +30,8 @@ type
     TagBits: Pointer;
   end;
   PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
-  { What MAP.EndFormPtr points at: FormKeyDown, ToggleModeButtonFromKeyboard and the close
-    buttons read the Byte at +0x180; extent unknown, nothing allocated. }
+  { What MAP.EndFormPtr points at: FormKeyDown, TMainCloseButton.Activate and
+    CloseButtonDblClick read the Byte at +0x180; extent unknown, nothing allocated. }
   TEndMenuQuitStateView = packed record
     Pad: array[0..383] of Byte; { 0x000 .. 0x17f }
     QuitInProgress: Byte;       { 0x180 }

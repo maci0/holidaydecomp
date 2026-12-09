@@ -464,7 +464,7 @@ type
     ScreenX: Word;
     ScreenY, DestY, LimitY, WorldX, WorldY: Integer;
     BaseMask: Boolean;
-    LandHeight, LandKind, Tile, Kind, Phase: Byte;
+    LandHeight, SlopeKind, GroundKind, Kind, Phase: Byte;
     Damage, OwnerMarks: Pointer;
   end;
   TRenderRects = GFX.TBuildingSpritePosition;
@@ -579,23 +579,23 @@ begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= 250) and (R.WorldY <= 250) then
       begin
         R.LandHeight := GetViewCornerHeight(R.WorldX, R.WorldY);
-        R.LandKind := PRenderByteRows19(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
-        R.Tile := TerrainBaseKindMap^[R.WorldX, R.WorldY];
+        R.SlopeKind := PRenderByteRows19(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
+        R.GroundKind := TerrainBaseKindMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
         R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
         if DATEN.StormSurgeActive <> 0 then
           case GetMinCellHeight(R.WorldX, R.WorldY) of
             0:begin
-              if R.Tile >= FirstRiverBridgeTerrainKind then R.Tile := WaterTerrainKind;
+              if R.GroundKind >= FirstRiverBridgeTerrainKind then R.GroundKind := WaterTerrainKind;
               R.LandHeight := 1;
-              case R.LandKind of
-                8, 9, 11:R.LandKind := R.LandKind-4;
+              case R.SlopeKind of
+                8, 9, 11:R.SlopeKind := R.SlopeKind-4;
                 10:
                   begin
-                    R.LandKind := 6;
+                    R.SlopeKind := 6;
                     Inc(R.LandHeight);
                   end;
-              else R.LandKind := 16;
+              else R.SlopeKind := 16;
               end;
               if R.Kind <> PalmTreeTileKind then
               begin
@@ -605,12 +605,12 @@ begin
               else R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             end;
             1:begin
-              case R.Tile of
-                71:R.Tile := 83;
-                74:R.Tile := 84;
-                77:R.Tile := 85;
-                80:R.Tile := 86;
-              else R.Tile := WaterTerrainKind;
+              case R.GroundKind of
+                71:R.GroundKind := 83;
+                74:R.GroundKind := 84;
+                77:R.GroundKind := 85;
+                80:R.GroundKind := 86;
+              else R.GroundKind := WaterTerrainKind;
               end;
               if R.Kind <> PalmTreeTileKind then
               begin
@@ -634,12 +634,12 @@ begin
           if Objects^[ObjectIndex].Ground = 1 then AllowGround := True else AllowGround := False;
         end;
         if AllowGround then
-          if R.Tile >= FirstRoadTerrainKind then
+          if R.GroundKind >= FirstRoadTerrainKind then
           begin
-            if R.Tile < FirstRiverBridgeTerrainKind then
+            if R.GroundKind < FirstRiverBridgeTerrainKind then
             begin
-              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.Tile - FirstRoadTerrainKind + 0];
-              R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
+              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
+              R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestY <= R.LimitY then
               begin
                 if R.BaseMask then
@@ -655,10 +655,10 @@ begin
                 Painted := 1;
               end;
             end
-            else if R.Tile <= LastRiverTerrainKind then
+            else if R.GroundKind <= LastRiverTerrainKind then
             begin
-              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.Tile - FirstRiverBridgeTerrainKind];
-              R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
+              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
+              R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestY <= R.LimitY then
               begin
                 if R.BaseMask then
@@ -677,11 +677,11 @@ begin
           end
           else
           begin
-            GroundIndex := Background.First[R.Tile]+R.LandKind;
+            GroundIndex := Background.First[R.GroundKind]+R.SlopeKind;
             if R.Kind = 255 then TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+R.Phase
             else TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite)+
               Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
-            ImageTop := Integer(R.LandHeight)*9+DATEN.TerrainSlopeHeights.Values[R.LandKind];
+            ImageTop := Integer(R.LandHeight)*9+DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
             R.DestY := R.ScreenY-ImageTop;
             if R.DestY <= R.LimitY then
             begin
@@ -701,7 +701,7 @@ begin
         if HasObject then
         begin
           R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
-          if (R.LandKind <> 16) and (Objects^[ObjectIndex].Roof = 1) then
+          if (R.SlopeKind <> 16) and (Objects^[ObjectIndex].Roof = 1) then
           begin
             ImageTop := R.Height*9+Background.Top;
             if R.LandHeight = R.Height then ImageHeight := Background.RoofHeight-9

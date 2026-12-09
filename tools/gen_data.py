@@ -39,13 +39,13 @@ GAME_DATA_END = 0x3E6A
 COMPILER_CONTROL_TYPES = {
     0x2522: ('SCHLUSS.TEndingResumeButton', 'TNativeEndingResumeButton'),
     0x2546: ('SCHLUSS.TEndingScoresButton', 'TNativeEndingScoresButton'),
-    0x256A: ('SCHLUSS.TEndingReplayButton', 'TNativeEndingReplayButton'),
+    0x256A: ('SCHLUSS.TEndingQuitButton', 'TNativeEndingQuitButton'),
     0x258E: ('SCHLUSS.TEndingStartMenuButton', 'TNativeEndingStartMenuButton'),
     0x25B2: ('SCHLUSS.TEndingCloseButton', 'TNativeEndingCloseButton'),
     0x1ADA: ('START.TStartTerrainSetting1Slider', 'TNativeStartTerrainSetting1Slider'),
     0x1B02: ('START.TStartTerrainSetting2Slider', 'TNativeStartTerrainSetting2Slider'),
     0x1B2A: ('START.TStartOpponentCountSlider', 'TNativeStartOpponentCountSlider'),
-    0x1B52: ('START.TStartTerrainIterationsSlider', 'TNativeStartTerrainIterationsSlider'),
+    0x1B52: ('START.TStartRiverCountSlider', 'TNativeStartRiverCountSlider'),
     0x1C6A: ('START.TStartEconomyLevelSlider', 'TNativeStartEconomyLevelSlider'),
     0x1B7A: ('START.TStartGameButton', 'TNativeStartGameButton'),
     0x1AB6: ('START.TStartAuxiliaryButton', 'TNativeStartAuxiliaryButton'),
@@ -302,8 +302,8 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B52: ('StartTerrainIterationsSliderVMT', 62, (
-        'START.TStartTerrainIterationsSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1B52: ('StartRiverCountSliderVMT', 62, (
+        'START.TStartRiverCountSlider.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
@@ -744,8 +744,8 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x256A: ('EndingReplayButtonVMT', 278, (
-        'SCHLUSS.TEndingReplayButton.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x256A: ('EndingQuitButtonVMT', 278, (
+        'SCHLUSS.TEndingQuitButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),

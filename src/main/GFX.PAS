@@ -24,7 +24,7 @@ type
   TStatusMessageTable = array[1..31] of String;
   PStatusMessageTable = ^TStatusMessageTable;
   { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
-    are the two Byte counters 0x00EB advances, +6 the Word page they report. }
+    are the two Byte counters 0x00EB advances, +6 the Word year GetCalendarYear returns. }
   TCalendarFieldsView = packed record
     MonthNamePointerByte0, MonthNamePointerByte1, MonthNamePointerByte2, MonthNamePointerByte3: Byte;
     Day, Month: Byte;
@@ -54,10 +54,9 @@ type
     X: Word;
     Y: Word;
   end;
-  { The cell GetEarlierCalendarMonthName walks: Ptr at +0 is loaded with les di, and B4/B5/W6
-    sit at +4/+5/+6 exactly as in TCalendarFieldsView. The grid is 16-byte stride: the
-    element size is what shl ax,4 scales by, TCalendarTextView fills the first 8 bytes,
-    and the second 8 are never touched by GetEarlierCalendarMonthName or TCalendarState.Initialize. }
+  { The record GetEarlierCalendarMonthName reads: MonthNames at +0 is loaded with les di and
+    indexes a TMonthNameTable, whose 16-byte String[15] entries are what shl ax,4 scales by;
+    Day, Month and Year sit at +4/+5/+6 exactly as in TCalendarFieldsView. }
   TCalendarTextView = packed record
     MonthNames: Pointer;
     Day, Month: Byte;
@@ -985,7 +984,7 @@ begin
       MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
     end;
-  UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, TileX - Radius)),
+  UEMAP2.RefreshOverviewCoarseValueArea(Word(MaxInt32(0, TileX - Radius)),
     Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(250, TileX + Radius)),
     Word(MinInt32(250, TileY + Radius)), @PByteValue(MAP.OverviewMapFormPtr)^);
 end;
@@ -1655,7 +1654,7 @@ begin
   WASNUN.UpdateProgressPercent(72, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   AUKTION.LoadAuctionTextResources;
   WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1744,7 +1743,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
   SABOTAGE.FreeSabotageData;
-  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WORLDOBJ.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;

@@ -1668,10 +1668,9 @@ var
   TileX: Byte;
   PendingCount: Word;
   CurrentStep: Byte;
-  { Nested helpers: discovery entries 22:0x239A / 22DD / 233B,
-    pushed-BP static-link protocol (round 675). This whole procedure is the
-    middle frame of RebuildLandRegions (round 680): Count and S1..S3 resolve through
-    the static link instead of a parameter. }
+  { Nested helpers (22:0x239A / 22DD / 233B) use the pushed-BP static link. This whole
+    procedure is the middle frame of RebuildLandRegions: PendingCount and the Pending*
+    lists resolve through the static link instead of a parameter. }
 { ADDRESS: MAIN 0x001622dd }
   procedure PushState(NextStep: Byte);
   begin

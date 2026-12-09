@@ -189,13 +189,13 @@ procedure DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel
 procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
 procedure EraseOverviewViewportOutline(var Window: TOverviewWindowView);
 procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewTileRatingArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewMode2Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewCoarseValueArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewLayers1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
     ExpandLayerBounds: Byte; Window: Pointer);
 procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
@@ -749,7 +749,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171534 }
-procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewTileRatingArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
   RedrawOverviewMapCellRect(16, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
@@ -770,7 +770,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001715c4 }
-procedure RefreshOverviewMode2Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewCoarseValueArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
   RedrawOverviewMapCellRect(4, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
@@ -791,7 +791,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171654 }
-procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewLayers1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
   RedrawOverviewMapCellRect(30, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;

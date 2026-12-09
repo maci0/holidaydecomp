@@ -77,7 +77,7 @@ DATA_BINDINGS = {91: ('DATEN.MusicOptionBytes', 1),
  31992: ('Forms.Application', 2)}
 GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (3, 14458): 'DATEN.ApplyAudioAndRefreshWindows',
- (4, 351): 'BAUMENU.ResetBuildMode14Value',
+ (4, 351): 'BAUMENU.ResetBuildMode14Scroll',
  (4, 9934): 'BAUMENU.RemoveBuildMenuChoice',
  (5, 9473): 'SCHIRM.InitializeMainWindowControls',
  (5, 10299): 'SCHIRM.ActivateMainWindowAfterStartup',
@@ -464,7 +464,7 @@ class EnglishBackgroundTest(unittest.TestCase):
         for owner, entry, size, symbol, cleanup in (
                 (2, 0x1D5, 44, "BACKGROU.RemoveEventVenueBuildingChoices", None),
                 (2, 0x201, 161, "BACKGROU.RemoveScenarioBuildingChoices", None),
-                (3, 0x15F, 21, "BAUMENU.ResetBuildMode14Value", 4),
+                (3, 0x15F, 21, "BAUMENU.ResetBuildMode14Scroll", 4),
                 (22, 2, 15, "BAUEN.SetScenario10BuildingChoiceCount", 0)):
             with self.subTest(helper=symbol):
                 self.compare(owner, entry, size, self.unique(symbol), providers, bindings, cleanup)

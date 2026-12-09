@@ -239,7 +239,7 @@ begin
   WASNUN.UpdateProgressPercent(72, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   AUKTION.LoadAuctionTextResources;
   WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -315,7 +315,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
   SABOTAGE.FreeSabotageData;
-  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
+  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WORLDOBJ.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;

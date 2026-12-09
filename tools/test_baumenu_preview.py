@@ -29,7 +29,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}\ninterface\nuses Graphics,ExtCtrls;\n" + types + declaration
             + "\nprocedure InspectViews(var A,B,C,D,E,F,G,H,I);\n"
-            + "var ProbeObj:TBuildMenuHit;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
+            + "var ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")

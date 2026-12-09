@@ -11,10 +11,10 @@ type
   PNativeEndingScoresButton = ^TNativeEndingScoresButton;
   TNativeEndingScoresButton = object(TEndingScoresButton) end;
 const
-  EndingReplayButtonVMTAnchor: packed record end = ();
+  EndingQuitButtonVMTAnchor: packed record end = ();
 type
-  PNativeEndingReplayButton = ^TNativeEndingReplayButton;
-  TNativeEndingReplayButton = object(TEndingReplayButton) end;
+  PNativeEndingQuitButton = ^TNativeEndingQuitButton;
+  TNativeEndingQuitButton = object(TEndingQuitButton) end;
 const
   EndingStartMenuButtonVMTAnchor: packed record end = ();
 type
@@ -222,8 +222,8 @@ var
   BytesEndingResumeButtonVMT: array[0..35] of Byte absolute EndingResumeButtonVMTAnchor;
   EndingScoresButtonVMT: UIBASE.TControlVMT7 absolute EndingScoresButtonVMTAnchor;
   BytesEndingScoresButtonVMT: array[0..35] of Byte absolute EndingScoresButtonVMTAnchor;
-  EndingReplayButtonVMT: UIBASE.TControlVMT7 absolute EndingReplayButtonVMTAnchor;
-  BytesEndingReplayButtonVMT: array[0..35] of Byte absolute EndingReplayButtonVMTAnchor;
+  EndingQuitButtonVMT: UIBASE.TControlVMT7 absolute EndingQuitButtonVMTAnchor;
+  BytesEndingQuitButtonVMT: array[0..35] of Byte absolute EndingQuitButtonVMTAnchor;
   EndingStartMenuButtonVMT: UIBASE.TControlVMT7 absolute EndingStartMenuButtonVMTAnchor;
   BytesEndingStartMenuButtonVMT: array[0..35] of Byte absolute EndingStartMenuButtonVMTAnchor;
   EndingCloseButtonVMT: UIBASE.TControlVMT7 absolute EndingCloseButtonVMTAnchor;

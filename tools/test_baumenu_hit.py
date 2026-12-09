@@ -106,7 +106,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure DrawSelectedBuildingDetails(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
-            + "var ProbeObj:TBuildMenuHit;ProbeForm:TBaumenue;\n"
+            + "var ProbeObj:TBuildMenuState;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
             + "procedure DrawSelectedBuildingDetails(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"

@@ -509,7 +509,7 @@ begin
             DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
             TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
             RemoveScenarioBuildingChoices;
-            BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildMenuHit(MAP.BuildMenuFormPtr)^);
+            BAUMENU.ResetBuildMode14Scroll(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
           end;
           13:begin
             DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;

@@ -909,7 +909,7 @@ begin
     DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
         .Width,
         PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-    UEMAP2.RefreshOverviewModes1To4Area(
+    UEMAP2.RefreshOverviewLayers1To4Area(
         CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
         PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height,
         @PByte(MAP.OverviewMapFormPtr)^);

@@ -15,7 +15,7 @@ type
   TEndingScoresButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  TEndingReplayButton = object(DATEN.TButtonCallbacks)
+  TEndingQuitButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
   TEndingStartMenuButton = object(DATEN.TButtonCallbacks)
@@ -33,7 +33,7 @@ type
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Boolean of
       False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
-      True: (Row, Col: SmallInt);
+      True: (SignedX, SignedY: SmallInt);
   end;
   PRegionChildReference = ^TRegionChildReference;
   TRegionChildReference = packed record
@@ -205,7 +205,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d01df }
-procedure TEndingReplayButton.Activate;
+procedure TEndingQuitButton.Activate;
 begin
   EndingWindow.Bild.Hide;
   PlayQuitMovie(PEndingWindowView(EndingWindow)^);
@@ -524,7 +524,7 @@ begin
     @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 15, 294, 90, 22);
   PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
     @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 119, 294, 90, 22);
-  PNativeEndingReplayButton(@Window.SummaryButtons[3])^.Initialize(
+  PNativeEndingQuitButton(@Window.SummaryButtons[3])^.Initialize(
     @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 223, 294, 90, 22);
   PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
     @Window.Bitmaps[SummaryButtonBitmapSlot], @Window.Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 327, 294, 90, 22);
@@ -1541,14 +1541,14 @@ begin
   FirstChild := FirstHead;
   while FirstChild <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.Row, FirstChild^.Col));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.SignedX, FirstChild^.SignedY));
     PrependFirstRegionChildReference(Parent^.FirstChildReferences, FirstChild);
     FirstChild := FirstChild^.Next;
   end;
   SecondChild := SecondHead;
   while SecondChild <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.Row, SecondChild^.Col));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.SignedX, SecondChild^.SignedY));
     PrependSecondRegionChildReference(Parent^.SecondChildReferences, SecondChild);
     SecondChild := SecondChild^.Next;
   end;

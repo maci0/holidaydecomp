@@ -333,12 +333,12 @@ stride. The helper writes seven to row 10's first byte. Its local
 TBuildingChoiceTable is a non-owning view, not another allocation or a claim
 that every byte in a row is a count.
 
-ResetBuildMode14Value receives the existing build-menu view. Its F1ED pointer
+ResetBuildMode14Scroll receives the existing build-menu view. Its F1ED pointer
 uses the existing Integer array with lower bound 9, so index 14 is the native
 word at displacement 10. The reset's broader purpose remains unresolved.
 Neither helper changes pointer ownership, storage extents or field widths.
 
-Build-menu mouse, keyboard and collapse handlers share TBuildMenuHit with the
+Build-menu mouse, keyboard and collapse handlers share TBuildMenuState with the
 menu helpers. The class retains its 127-byte private backing, including the
 original unaligned pointer positions exposed by the packed view.
 

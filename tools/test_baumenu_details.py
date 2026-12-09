@@ -29,7 +29,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes,SysUtils;\n" + types
             + "\n" + declaration + "\n" + "\n".join(helpers)
-            + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeObj:TBuildMenuHit;\nimplementation\nuses MAP,GFX;\n"
+            + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX;\n"
             "procedure Inspect(var A,B,C,D,E,F);begin end;\n"
             + "\n".join(h + "begin end;" for h in helpers) + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
