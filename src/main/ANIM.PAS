@@ -3287,7 +3287,8 @@ const
   ActorSlotSize = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
   SharedSlotSize = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
   SignedSlotSize = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
-var Index, GridColumn: Integer;
+var
+  Index, GridColumn: Integer;
 begin
   GetMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
   GetMem(Slots, SizeOf(MAP.TActorStates));

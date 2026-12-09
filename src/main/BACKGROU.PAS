@@ -139,7 +139,8 @@ type
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
-var ActorIndex:Integer;
+var
+  ActorIndex: Integer;
 begin
 {$IFDEF ENGLISH}
  case Word(Timer1.Tag)of

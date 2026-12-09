@@ -270,7 +270,8 @@ end;
 
 { ADDRESS: MAIN 0x00080192 }
 function TFileList.HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; Image:Pointer):Boolean;
-var Selection:TFileListSelectionView absolute Self;
+var
+  Selection: TFileListSelectionView absolute Self;
 begin
   if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,Image) then begin
     HandlePointerEvent := True;
@@ -327,7 +328,8 @@ end;
 
 { ADDRESS: MAIN 0x00080327 }
 procedure RestoreFileMenuRegionBackground(RegionIndex: ShortInt; Window: PMenuImageView);
-var SourceDC,DestDC:Word;
+var
+  SourceDC, DestDC: Word;
 begin
   SourceDC := TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
   DestDC := TImage(Window^.Image).Canvas.Handle;
@@ -408,7 +410,8 @@ end;
 { ADDRESS: ENGLISH 0x000805c3 }
 { ADDRESS: MAIN 0x000805a4 }
 procedure DrawPressedFileMenuButton(RegionIndex:ShortInt; Window:PMenuImageView);
-var SourceDC,DestDC:Word;
+var
+  SourceDC, DestDC: Word;
 begin
 {$IFDEF ENGLISH}
   DestDC := TImage(Window^.Image).Canvas.Handle;
@@ -967,7 +970,8 @@ end;
 {$F+}
 { ADDRESS: ENGLISH 0x0008110c }
 procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
-var Prompt: string;
+var
+  Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
      (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then begin
@@ -1009,7 +1013,8 @@ end;
 { ADDRESS: ENGLISH 0x00081287 }
 { ADDRESS: MAIN 0x00080fbd }
 procedure ClearFileMenuMapCache;
-var FollowingNode: PFileNameNode;
+var
+  FollowingNode: PFileNameNode;
 begin
   while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do begin
     FollowingNode := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^^.Next;
@@ -1023,7 +1028,8 @@ end;
 { ADDRESS: ENGLISH 0x000812c9 }
 { ADDRESS: MAIN 0x00080fff }
 procedure PrependFileMenuMapName(FileName: string);
-var FileNameNode: PFileNameNode;
+var
+  FileNameNode: PFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TFileNameNode));
   FileNameNode^.Next := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
@@ -1036,7 +1042,9 @@ end;
 { ADDRESS: ENGLISH 0x00081339 }
 { ADDRESS: MAIN 0x0008106f }
 function GetFileMenuMapNameAt(Index: Integer): string;
-var NodeIndex: Integer; Node: PFileNameNode;
+var
+  NodeIndex: Integer;
+  Node: PFileNameNode;
 begin
   NodeIndex := 0;
   Node := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
@@ -1053,7 +1061,9 @@ end;
 { ADDRESS: ENGLISH 0x000813af }
 { ADDRESS: MAIN 0x000810e5 }
 procedure ScanFileMenuMaps;
-var Search: TSearchRec; FileCount: Integer;
+var
+  Search: TSearchRec;
+  FileCount: Integer;
 begin
   ClearFileMenuMapCache;
   FileCount := 0;
@@ -1074,7 +1084,8 @@ end;
 { ADDRESS: ENGLISH 0x0008143f }
 { ADDRESS: MAIN 0x00081175 }
 procedure PopulateFileMenuMapList(Window: PFileMenuControlView);
-var RowIndex: Integer;
+var
+  RowIndex: Integer;
 begin
   if MAP.FileMenuState.MapListCached = 0 then begin
     ScanFileMenuMaps;
@@ -1121,7 +1132,8 @@ end;
 
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow;
-var SourceDC,DestDC:Word;
+var
+  SourceDC, DestDC: Word;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));

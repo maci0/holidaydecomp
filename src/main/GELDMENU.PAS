@@ -491,7 +491,8 @@ end;
 
 { ADDRESS: MAIN 0x000e09f7 }
 procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var ItemIndex: ShortInt;
+var
+  ItemIndex: ShortInt;
 begin
   if Button = mbLeft then
     if OPTIONEN.PControlDispatchView(@FinanceMenuButton)^.HandleMouseDown(X, Y, MenuImage) then
@@ -516,7 +517,8 @@ end;
 { ADDRESS: MAIN 0x000e0ad5 }
 procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 { Original two-byte frame; local name and type are unresolved. }
-var Reserved: Integer;
+var
+  Reserved: Integer;
 begin
 end;
 
@@ -583,7 +585,8 @@ end;
 
 { ADDRESS: MAIN 0x000e0cef }
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PFinanceItemTableView);
-var SourceDC, DestDC: Word;
+var
+  SourceDC, DestDC: Word;
 begin
   SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
   DestDC := GetFinanceItemImageDC(ItemIndex, Window^);
@@ -600,7 +603,8 @@ end;
 
 { ADDRESS: MAIN 0x000e0dea }
 procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TFinanceItemTableView);
-var Image: Pointer;
+var
+  Image: Pointer;
 begin
   case Style of
     4, 7, 5, 6:
@@ -642,7 +646,8 @@ end;
 
 { ADDRESS: MAIN 0x000e1178 }
 procedure DrawFinancePressedItem(ItemIndex: ShortInt; var Window: TFinanceItemTableView);
-var SourceDC, DestinationDC: Word;
+var
+  SourceDC, DestinationDC: Word;
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
   case ItemIndex of
@@ -694,7 +699,8 @@ end;
 
 { ADDRESS: MAIN 0x000e1452 }
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
-var ItemIndex: ShortInt;
+var
+  ItemIndex: ShortInt;
 begin
   Window.AccountValues[FinanceAccountPeriodTotal] := 0;
   for ItemIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
@@ -707,7 +713,8 @@ end;
 
 { ADDRESS: MAIN 0x000e14b4 }
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
-var DestDC, SourceDC: Word;
+var
+  DestDC, SourceDC: Word;
 begin
   DestDC := Window.Image.Canvas.Handle;
   SourceDC := Window.Bitmaps[FinanceGraphColorsBitmap].Canvas.Handle;
@@ -818,7 +825,8 @@ end;
 
 { ADDRESS: MAIN 0x000e1ba5 }
 procedure HideFinanceValueControls(var Window: TFinanceInteractionView);
-var Finance: TFinanceWindowStateView absolute Window;
+var
+  Finance: TFinanceWindowStateView absolute Window;
 begin
   case Finance.ViewMode of
     0: ;
@@ -858,7 +866,8 @@ const
   CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
   ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280);
   WindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
-var Finance: TFinanceWindowStateView absolute Window;
+var
+  Finance: TFinanceWindowStateView absolute Window;
 begin
   case Finance.ViewMode of
     0:
@@ -940,7 +949,8 @@ end;
 
 { ADDRESS: MAIN 0x000e210a }
 procedure RecordFinanceHistorySample(Window: Pointer);
-var ActorIndex: Byte;
+var
+  ActorIndex: Byte;
 begin
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[2] do
   begin
@@ -992,7 +1002,8 @@ end;
 
 { ADDRESS: MAIN 0x000e2617 }
 procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
-var ReservedStackWord: Word;
+var
+  ReservedStackWord: Word;
 begin
   if TControl(@Window).Height > 0 then
     RefreshFinanceAccountTotals(Window);
@@ -1000,7 +1011,8 @@ end;
 
 { ADDRESS: MAIN 0x000e2630 }
 procedure RefreshFinanceSelection(var Window: TFinanceWindowStateView);
-var ReservedStackWord: Word;
+var
+  ReservedStackWord: Word;
 begin
   if TControl(@Window).Height > 0 then
     RefreshFinanceAccountTotals(Window);
@@ -1009,7 +1021,8 @@ end;
 
 { ADDRESS: MAIN 0x000e2653 }
 procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
-var PreviousIndex, CurrentIndex: ShortInt;
+var
+  PreviousIndex, CurrentIndex: ShortInt;
 begin
   PreviousIndex := FinanceAccountArrayLow;
   CurrentIndex := FinanceAccountPeriodFirst;
@@ -1024,7 +1037,8 @@ end;
 
 { ADDRESS: MAIN 0x000e269d }
 procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
-var PreviousIndex, CurrentIndex: ShortInt;
+var
+  PreviousIndex, CurrentIndex: ShortInt;
 begin
   RefreshFinanceAccountTotals(Window^);
   PreviousIndex := FinanceAccountArrayLow;
@@ -1206,8 +1220,10 @@ end;
 procedure InitializeFinanceWindow(var Window);
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
-var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
-  Finance:TFinanceWindowStateView absolute Window;
+var
+  AccountIndex, GraphIndex: ShortInt;
+  SampleIndex, SeriesIndex: Integer;
+  Finance: TFinanceWindowStateView absolute Window;
 begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));

@@ -762,7 +762,8 @@ end;
 
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
-var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
+var
+  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
   DATEN.PlayerNames[0] := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
   SessionLabel.Text := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
@@ -1559,7 +1560,9 @@ end;
 { ADDRESS: ENGLISH 0x000b2c38 }
 { ADDRESS: MAIN 0x000b1ed0 }
 procedure LoadStartWindowText(Window: PStartWindowTextView);
-var TextFile: Text; Line: string;
+var
+  TextFile: Text;
+  Line: string;
 begin
   {$I-}
   Assign(TextFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
@@ -1682,7 +1685,8 @@ end;
 { ADDRESS: ENGLISH 0x000b378f }
 { ADDRESS: MAIN 0x000b27e6 }
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
-var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
+var
+  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
   Window.BackgroundBitmap := TBitmap.Create;
   Window.SliderDecreaseBitmap := TBitmap.Create;

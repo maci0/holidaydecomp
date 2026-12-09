@@ -164,7 +164,8 @@ end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Base: TPoint absolute MAP.WindowDragOffset;
+var
+  Base: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
@@ -960,7 +961,8 @@ end;
 procedure TBaumenue.FormCreate;
 type TBuildMenuGameDirectoryPath = string[144];
 { Native capacity145 includes the existing prefix and following layout padding. }
-var Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
+var
+  Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
 begin
   PBuildMenuHit(Self)^.MenuBitmaps.GrassBackground := Graphics.TBitmap.Create;
   PBuildMenuHit(Self)^.MenuBitmaps.SandBackground := Graphics.TBitmap.Create;
@@ -1395,7 +1397,8 @@ end;
 
 { ADDRESS: MAIN 0x00033d8d }
 procedure ReadCursorMapCell(var OutputPoint);
-var Cursor: TPoint;
+var
+  Cursor: TPoint;
 begin
   WinProcs.GetCursorPos(Cursor);
   ScreenPointToMapCell(Cursor.Y, Cursor.X, OutputPoint);
@@ -1403,7 +1406,8 @@ end;
 
 { ADDRESS: MAIN 0x00033dad }
 procedure ReadCursorMapCellAbovePointer(var OutputPoint);
-var Cursor: TPoint;
+var
+  Cursor: TPoint;
 begin
   WinProcs.GetCursorPos(Cursor);
   Cursor.Y := Cursor.Y - 16;

@@ -40,7 +40,8 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00083a45 }
 procedure ShowPauseWindow(PauseWindow:Pointer);
-var SourceDC,DestDC:HDC;
+var
+  SourceDC, DestDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));

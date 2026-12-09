@@ -166,7 +166,10 @@ end;
 
 procedure LoadTimedEventsFromFile;
 const EventTextFieldWidth = 10;
-var EventFile:Text;EventIndex:ShortInt;RowText:string;
+var
+  EventFile: Text;
+  EventIndex: ShortInt;
+  RowText: string;
 begin
   {$I-}
   AssignFile(EventFile,FilePath);
@@ -205,7 +208,10 @@ end;
 
 procedure AllocateAndLoadTimedEvents;
 const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
-var EventFile:Text;EventIndex:ShortInt;RowText:string;
+var
+  EventFile: Text;
+  EventIndex: ShortInt;
+  RowText: string;
 begin
   {$I-}
   MAP.EventClockStorage := 0;

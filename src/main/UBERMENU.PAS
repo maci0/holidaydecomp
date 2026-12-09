@@ -297,17 +297,17 @@ type
     Values:array[Boolean]of Word;
   end;
 var
-  Colors:TMenuRowColorView absolute SCHLUSS.Data3200;
-  Unused:Integer;
-  FirstChild,SecondChild:PMenuEntryView;
-  Count,Index:Integer;
-  Menu:Tumenuform absolute MenuWindowOffset;
-  Mode:Word absolute MenuMode;
-  Selected:Integer absolute MenuSelectedIndex;
-  Entries:PMenuEntryTable absolute MenuEntriesOffset;
-  Last:Integer absolute MenuLastEntryIndex;
-  FirstChildHead:PMenuEntryView absolute FirstRegionChildHeadOffset;
-  SecondChildHead:PMenuEntryView absolute SecondRegionChildHeadOffset;
+  Colors: TMenuRowColorView absolute SCHLUSS.Data3200;
+  Unused: Integer;
+  FirstChild, SecondChild: PMenuEntryView;
+  Count, Index: Integer;
+  Menu: Tumenuform absolute MenuWindowOffset;
+  Mode: Word absolute MenuMode;
+  Selected: Integer absolute MenuSelectedIndex;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
+  Last: Integer absolute MenuLastEntryIndex;
+  FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
+  SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused := 0;
   BitBlt(Menu.bild.Canvas.Handle,0,47,290,201,
@@ -475,9 +475,9 @@ end;
 { ADDRESS: MAIN 0x00100ea8 }
 procedure ShowMenu(var State:TMenuWindowState);
 var
-  Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Mode:Word absolute MenuMode;
-  Menu:Pointer absolute MenuWindowOffset;
+  Texts: PMenuTextLines absolute MenuTextTablePointer;
+  Mode: Word absolute MenuMode;
+  Menu: Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
   TForm(@State).Top := (Integer(DisplayHeight)-State.Height) div 2;
@@ -504,10 +504,10 @@ end;
 { ADDRESS: MAIN 0x00101141 }
 procedure LoadMenuText(UnusedReceiver:Pointer);
 var
-  DataFile:Text;
-  DataLine:String[255];
-  FilePath:String[22] absolute TextFilesDirectory;
-  Texts:PMenuTextLines absolute MenuTextTablePointer;
+  DataFile: Text;
+  DataLine: String[255];
+  FilePath: String[22] absolute TextFilesDirectory;
+  Texts: PMenuTextLines absolute MenuTextTablePointer;
 {$I-}
 begin
   Assign(DataFile,FilePath+'umenu.txt');
@@ -546,10 +546,10 @@ const
     (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
 var
-  Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Entries:Pointer absolute MenuEntriesOffset;
-  Mode:Integer absolute MenuMode;
-  Selection:Integer absolute MenuSelectedIndex;
+  Texts: PMenuTextLines absolute MenuTextTablePointer;
+  Entries: Pointer absolute MenuEntriesOffset;
+  Mode: Integer absolute MenuMode;
+  Selection: Integer absolute MenuSelectedIndex;
 begin
   Mode := 0;
   Selection := 0;
@@ -644,10 +644,10 @@ end;
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Mode:Integer absolute MenuMode;
-  Index:Integer absolute MenuSelectedIndex;
+  Mode: Integer absolute MenuMode;
+  Index: Integer absolute MenuSelectedIndex;
 {$IFDEF ENGLISH}
-  PreviousMode:Integer;
+  PreviousMode: Integer;
 {$ENDIF}
 begin
   TitleDragging := 0;
@@ -741,10 +741,10 @@ end;
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
-  Menu:Tumenuform absolute MenuWindowOffset;
-  Mode:Integer absolute MenuMode;
-  Index:Integer absolute MenuSelectedIndex;
-  Limit:Integer absolute MenuLastEntryIndex;
+  Menu: Tumenuform absolute MenuWindowOffset;
+  Mode: Integer absolute MenuMode;
+  Index: Integer absolute MenuSelectedIndex;
+  Limit: Integer absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -1166,9 +1166,9 @@ end;
 function TryPlaceOwnedTileLine(Owner,StartX,StartY,EndX,EndY:Byte;
   var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 var
-  TileX,TileY:Byte;
-  Changed:Boolean;
-  StartDirection,EndDirection:Integer;
+  TileX, TileY: Byte;
+  Changed: Boolean;
+  StartDirection, EndDirection: Integer;
 begin
   NewCount := 0;
   DATEN.ActorFrameEnabled := 0;

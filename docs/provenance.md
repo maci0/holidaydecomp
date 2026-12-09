@@ -2167,3 +2167,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Evidence: `.scratch/run/longrun.log` ("playing 11:12:36", "no ending after 2 h 13:12:45"), 24 screenshots in `.scratch/run` (not committed); samples 6 to 24 cycle through four presenter frames. Afterwards the padded-name links were removed (55), no `MAPS/Last.map` existed, `output/holiday/setup.dat` equals its backup and `SOUND/HIGHSCOR.WAV` hashes `cfee9cf5…`.
 - Correction to the re-indent entry above: the commit changed 17 units, not 15.
 - Verified with `make docs-check`.
+
+## 2026-12-09: one variable declaration per line
+
+- Asked: the user's goal text, as above.
+- Change: `var` section lines in 29 units that packed several declarations, put a declaration on the `var` line, sat at column 0 or lacked spacing now hold one declaration each, indented under `var`, written `Names: Type;` (557 insertions, 316 deletions). Declaration order is unchanged, so frame and data layouts are unchanged. Lines with comments, strings, initializers, records or procedural types, and lines that would pass 127 characters, kept their form.
+- Tests: one `test_recovered_forms.py` anchor follows the new layout.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

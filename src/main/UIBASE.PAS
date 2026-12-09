@@ -360,87 +360,101 @@ begin
 end;
 
 procedure TBitmapToggleCallView.OnStateChange;
-var Receiver: TBitmapToggleBaseMethods absolute Self;
+var
+  Receiver: TBitmapToggleBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnStateChange;
 end;
 
 procedure TBitmapSliderCallView.OnArrowPress;
-var Receiver: TBitmapSliderBaseMethods absolute Self;
+var
+  Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnArrowPress;
 end;
 
 procedure TBitmapSliderCallView.OnRelease;
-var Receiver: TBitmapSliderBaseMethods absolute Self;
+var
+  Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnRelease;
 end;
 
 procedure TBitmapSliderCallView.OnPageStep;
-var Receiver: TBitmapSliderBaseMethods absolute Self;
+var
+  Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnPageStep;
 end;
 
 function TBitmapListCallView.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean;
-var Receiver:TBitmapListBaseMethods absolute Self;
+var
+  Receiver: TBitmapListBaseMethods absolute Self;
 begin
   HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftState,Control);
 end;
 
 procedure TBitmapListCallView.OnSelectionChange;
-var Receiver: TBitmapListBaseMethods absolute Self;
+var
+  Receiver: TBitmapListBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnSelectionChange;
 end;
 
 procedure TBitmapControlCallView.Activate;
-var Receiver: TBitmapControlBaseMethods absolute Self;
+var
+  Receiver: TBitmapControlBaseMethods absolute Self;
 begin
   Receiver.CallBaseActivate;
 end;
 
 procedure TBitmapControlCallView.Enable(C: Pointer);
-var Receiver: TBitmapControlBaseMethods absolute Self;
+var
+  Receiver: TBitmapControlBaseMethods absolute Self;
 begin
   Receiver.CallBaseEnable(C);
 end;
 
 procedure TBitmapControlCallView.Disable(C: Pointer; var Back: TBitmap);
-var Receiver: TBitmapControlBaseMethods absolute Self;
+var
+  Receiver: TBitmapControlBaseMethods absolute Self;
 begin
   Receiver.CallBaseDisable(C,Back);
 end;
 
 procedure TBitmapControlCallView.Draw(C: Pointer);
-var Receiver: TPercentIndicatorBaseMethods absolute Self;
+var
+  Receiver: TPercentIndicatorBaseMethods absolute Self;
 begin
   Receiver.CallBaseDraw(C);
 end;
 
 procedure TBitmapControlCallView.RestoreBackground(C: Pointer; var Back: TBitmap);
-var Receiver: TBitmapControlBaseMethods absolute Self;
+var
+  Receiver: TBitmapControlBaseMethods absolute Self;
 begin
   Receiver.CallBaseRestoreBackground(C,Back);
 end;
 
 procedure DrawControlBase(Image: Pointer; var ControlStorage);
-var Receiver: TBitmapControlBaseMethods absolute ControlStorage;
+var
+  Receiver: TBitmapControlBaseMethods absolute ControlStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;
 
 function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word; var
   ListStorage: TControlBoundsView): Boolean;
-var Receiver: TBitmapListBaseMethods absolute ListStorage;
-    Image:Pointer absolute ImageOffset;
+var
+  Receiver: TBitmapListBaseMethods absolute ListStorage;
+    Image: Pointer absolute ImageOffset;
 begin
   HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftFlags,Image);
 end;
 
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
-var Receiver: TBitmapListBaseMethods absolute ListStorage;
+var
+  Receiver: TBitmapListBaseMethods absolute ListStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;
@@ -451,7 +465,8 @@ begin
 end;
 
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
-var Receiver: TBitmapToggleBaseMethods absolute ToggleStorage;
+var
+  Receiver: TBitmapToggleBaseMethods absolute ToggleStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;
@@ -462,19 +477,22 @@ begin
 end;
 
 procedure DrawBitmapButtonBase(Image: Pointer; var ButtonStorage);
-var Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
+var
+  Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;
 
 function HandleButtonMouseDownBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
-var Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
+var
+  Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
 begin
   HandleButtonMouseDownBase := Receiver.CallBaseHandleMouseDown(PointerX,PointerY,Image);
 end;
 
 function HandleButtonMouseUpBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
-var Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
+var
+  Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
 begin
   HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX,PointerY,Image);
 end;
@@ -495,7 +513,8 @@ begin
 end;
 
 procedure DrawTextInputBase(Image: Pointer; var InputStorage);
-var Receiver: TTextInputBaseMethods absolute InputStorage;
+var
+  Receiver: TTextInputBaseMethods absolute InputStorage;
 begin
   Receiver.CallBaseDraw(Image);
 end;
@@ -547,13 +566,15 @@ begin end;
 { ADDRESS: ENGLISH 0x001900ba }
 { ADDRESS: MAIN 0x001800ba }
 procedure TBitmapControl.Enable(C:Pointer);
-var Bounds:TControlBoundsView absolute Self;
+var
+  Bounds: TControlBoundsView absolute Self;
 begin if Enabled=0 then Draw(C);MarkControlEnabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
-var Bounds:TControlBoundsView absolute Self;
+var
+  Bounds: TControlBoundsView absolute Self;
 begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(Bounds) end;
 
 { ADDRESS: ENGLISH 0x00190116 }
@@ -564,7 +585,8 @@ begin end;
 { ADDRESS: ENGLISH 0x0019011d }
 { ADDRESS: MAIN 0x0018011d }
 procedure TBitmapControl.RestoreBackground(C:Pointer;var Back:TBitmap);
-var Dest,Src:Word;
+var
+  Dest, Src: Word;
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := Back.Canvas.Handle;
@@ -589,7 +611,8 @@ end;
 { ADDRESS: ENGLISH 0x001901dc }
 { ADDRESS: MAIN 0x001801dc }
 procedure TBitmapPercentIndicator.Draw(C:Pointer);
-var Dest,Src:Word;
+var
+  Dest, Src: Word;
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := BaseBitmap^.Canvas.Handle;
@@ -665,7 +688,8 @@ end;
 { ADDRESS: ENGLISH 0x00190431 }
 { ADDRESS: MAIN 0x00180431 }
 function TBitmapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
-var List: TBitmapList absolute Self;
+var
+  List: TBitmapList absolute Self;
     ClickedIndex: Integer;
     Rect: TControlBoundsView absolute Self;
 begin
@@ -697,7 +721,8 @@ end;
 { ADDRESS: ENGLISH 0x001904ed }
 { ADDRESS: MAIN 0x001804ed }
 procedure TBitmapList.Draw(C:Pointer);
-var Dest,Src:Word;
+var
+  Dest, Src: Word;
 begin
   Dest := TImage(C).Canvas.Handle;
   Src := BackgroundBitmap^.Canvas.Handle;
@@ -728,7 +753,8 @@ end;
 { ADDRESS: ENGLISH 0x001905d6 }
 { ADDRESS: MAIN 0x001805d6 }
 procedure TBitmapToggle.Draw(C:Pointer);
-var Dest, Src: Word;
+var
+  Dest, Src: Word;
   Toggle: TBitmapToggle absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
@@ -743,7 +769,8 @@ end;
 { ADDRESS: ENGLISH 0x00190666 }
 { ADDRESS: MAIN 0x00180666 }
 function SelectBitmapToggleAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Boolean;
-var Toggle: TBitmapToggleCallView absolute ToggleStorage;
+var
+  Toggle: TBitmapToggleCallView absolute ToggleStorage;
     Rect: TControlBoundsView absolute ToggleStorage;
 begin
   if ControlContainsPoint(PointerX, PointerY, Rect) and (Toggle.Selected = 0) then
@@ -760,7 +787,8 @@ end;
 { ADDRESS: ENGLISH 0x001906c7 }
 { ADDRESS: MAIN 0x001806c7 }
 procedure SelectBitmapToggle(Image: Pointer; var ToggleStorage);
-var Toggle: TBitmapToggleCallView absolute ToggleStorage;
+var
+  Toggle: TBitmapToggleCallView absolute ToggleStorage;
 begin
   Toggle.Selected := 1;
   Toggle.OnStateChange;
@@ -801,7 +829,8 @@ end;
 { ADDRESS: ENGLISH 0x00190797 }
 { ADDRESS: MAIN 0x00180797 }
 function ToggleSelectionAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Byte;
-var Toggle: TBitmapToggleCallView absolute ToggleStorage;
+var
+  Toggle: TBitmapToggleCallView absolute ToggleStorage;
     Rect: TControlBoundsView absolute ToggleStorage;
 begin
   if ControlContainsPoint(PointerX, PointerY, Rect) then
@@ -818,7 +847,8 @@ end;
 { ADDRESS: ENGLISH 0x001907fa }
 { ADDRESS: MAIN 0x001807fa }
 procedure ToggleBitmapSelection(Image: Pointer; var ToggleStorage);
-var Toggle: TBitmapToggleCallView absolute ToggleStorage;
+var
+  Toggle: TBitmapToggleCallView absolute ToggleStorage;
 begin
   Toggle.Selected := Byte(Toggle.Selected = 0);
   Toggle.OnStateChange;
@@ -847,7 +877,8 @@ end;
 { ADDRESS: ENGLISH 0x001908cb }
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C:Pointer);
-var Dest, Src: Word;
+var
+  Dest, Src: Word;
   Button: TBitmapButton absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
@@ -862,7 +893,8 @@ end;
 { ADDRESS: ENGLISH 0x00190958 }
 { ADDRESS: MAIN 0x00180958 }
 function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
-var Button: TBitmapButton absolute Self;
+var
+  Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
   if ControlContainsPoint(PointerX, PointerY, Rect) then
@@ -877,7 +909,8 @@ end;
 { ADDRESS: ENGLISH 0x00190998 }
 { ADDRESS: MAIN 0x00180998 }
 function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
-var Button: TBitmapButton absolute Self;
+var
+  Button: TBitmapButton absolute Self;
     Rect: TControlBoundsView absolute Self;
 begin
   if Button.Pressed <> 0 then
@@ -926,7 +959,8 @@ end;
 { ADDRESS: ENGLISH 0x00190aec }
 { ADDRESS: MAIN 0x00180aec }
 procedure TBitmapSlider.Draw(C:Pointer);
-var Dest, Src: Word;
+var
+  Dest, Src: Word;
     Slider: TBitmapSlider absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
@@ -966,7 +1000,8 @@ end;
 { ADDRESS: ENGLISH 0x00190e21 }
 { ADDRESS: MAIN 0x00180e21 }
 procedure BeginSliderInteraction(HitPart: Byte; var SliderStorage);
-var Slider: TBitmapSliderCallView absolute SliderStorage;
+var
+  Slider: TBitmapSliderCallView absolute SliderStorage;
 begin
   Slider.InteractionState := HitPart;
   case Slider.InteractionState of
@@ -995,7 +1030,8 @@ end;
 { ADDRESS: ENGLISH 0x00190f10 }
 { ADDRESS: MAIN 0x00180f10 }
 procedure FinishSliderInteraction(HitPart: Byte; var SliderStorage);
-var Slider: TBitmapSliderCallView absolute SliderStorage;
+var
+  Slider: TBitmapSliderCallView absolute SliderStorage;
 begin
   if Slider.InteractionState = HitPart then
     case Slider.InteractionState of
@@ -1018,7 +1054,8 @@ end;
 { ADDRESS: ENGLISH 0x00190fe3 }
 { ADDRESS: MAIN 0x00180fe3 }
 function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
-var Slider: TBitmapSliderCallView absolute SliderStorage;
+var
+  Slider: TBitmapSliderCallView absolute SliderStorage;
     Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
@@ -1066,7 +1103,8 @@ end;
 { ADDRESS: ENGLISH 0x001913b0 }
 { ADDRESS: MAIN 0x001813b0 }
 function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
-var Slider: TBitmapSliderCallView absolute SliderStorage;
+var
+  Slider: TBitmapSliderCallView absolute SliderStorage;
     Rect: TControlBoundsView absolute SliderStorage;
     HorizontalTravel, VerticalTravel: Integer;
     PreviousValue: LongInt;
@@ -1108,7 +1146,8 @@ end;
 { ADDRESS: ENGLISH 0x001915f7 }
 { ADDRESS: MAIN 0x001815f7 }
 function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
-var Slider: TBitmapSliderCallView absolute SliderStorage;
+var
+  Slider: TBitmapSliderCallView absolute SliderStorage;
     Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
@@ -1195,7 +1234,8 @@ begin inherited Draw(C) end;
 function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
   Boolean;
 type TUiShift = set of 0..15;
-var Input: TTextInputCallView absolute InputStorage;
+var
+  Input: TTextInputCallView absolute InputStorage;
     Background: TBitmap absolute BackgroundSlot;
     Handled: Boolean;
     Shift: TUiShift absolute ShiftFlags;
@@ -1247,7 +1287,8 @@ end;
 { ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
-var Input: TTextInputCallView absolute InputStorage;
+var
+  Input: TTextInputCallView absolute InputStorage;
     Rect: TControlBoundsView absolute InputStorage;
     Background: TBitmap absolute BackgroundSlot;
 begin
@@ -1271,7 +1312,8 @@ end;
 { ADDRESS: ENGLISH 0x00191cc1 }
 { ADDRESS: MAIN 0x00181cc1 }
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
-var Input:TTextInputCallView absolute InputStorage;
+var
+  Input: TTextInputCallView absolute InputStorage;
 begin
   if Length(Input.Text)<Input.MaxLength then
   begin

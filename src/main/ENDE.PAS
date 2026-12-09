@@ -71,7 +71,8 @@ end;
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 type
   PEndMenuBitmapSlot = ^Pointer;
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
   Dest := TEndeform(Window).EndeImage.Canvas.Handle;
@@ -127,7 +128,8 @@ end;
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
   PEndMenuPointerSlot = ^Pointer;
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   Dest := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
@@ -288,7 +290,8 @@ type
   TBitmapDirectoryPath = string;
   PEndMenuExtent = ^Integer;
   PEndMenuReceiverByte = ^Byte;
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);

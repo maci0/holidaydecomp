@@ -508,7 +508,8 @@ end;
 
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   if Shift = [ssLeft] then
   begin
@@ -554,7 +555,8 @@ end;
 
 { ADDRESS: MAIN 0x00040fa2 }
 procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var ThumbOffset: LongInt;
+var
+  ThumbOffset: LongInt;
 begin
   if (ssLeft in Shift) and (VerticalThumbDragging <> 0) and
      (Y > 16) and (NSScrollbild.Height - 16 > Y) then
@@ -573,7 +575,8 @@ end;
 
 { ADDRESS: MAIN 0x000410b6 }
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   if DownArrowPressed <> 0 then
   begin
@@ -683,7 +686,8 @@ end;
 
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   if Shift = [ssLeft] then
   begin
@@ -729,7 +733,9 @@ end;
 
 { ADDRESS: MAIN 0x0004172a }
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var ThumbOffset: Integer; Reserved: Word;
+var
+  ThumbOffset: Integer;
+  Reserved: Word;
 begin
   if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and
      (X > 16) and (WOScrollbild.Width - 16 > X) then
@@ -748,7 +754,8 @@ end;
 
 { ADDRESS: MAIN 0x0004181f }
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   if RightArrowPressed <> 0 then
   begin
@@ -794,7 +801,8 @@ end;
 
 { ADDRESS: MAIN 0x00041984 }
 procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Cursor: TPoint;
+var
+  Cursor: TPoint;
 begin
   if Shift = [] then HasPointerShiftState := 0
   else HasPointerShiftState := 1;
@@ -1234,7 +1242,8 @@ end;
 
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
-var SavedTagBits: Pointer;
+var
+  SavedTagBits: Pointer;
 begin
   SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
@@ -1311,7 +1320,8 @@ end;
 
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var Reserved: Word;
+var
+  Reserved: Word;
 
 {$F-}
 { ADDRESS: MAIN 0x00042d31 }
@@ -1340,7 +1350,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00042daa }
 procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
-var SavedTagBits: Pointer;
+var
+  SavedTagBits: Pointer;
 begin
   MAP.MainMenuItemIndex := Byte(ModeIndex);
   SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;

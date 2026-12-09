@@ -245,7 +245,11 @@ type
 procedure LoadEconomyModelData;
 type
   PByteValue=^Byte;
-var DataFile:Text;C:Char;EntryIndex,ColumnIndex:Integer;DecayIndex:ShortInt;
+var
+  DataFile: Text;
+  C: Char;
+  EntryIndex, ColumnIndex: Integer;
+  DecayIndex: ShortInt;
 begin
   {$I-}
   AssignFile(DataFile,MAP.GameDataDirectory+'MoDatyp.dat');
@@ -322,7 +326,12 @@ type
   PAdvertisingCaptions=^TAdvertisingCaptions;
   TRenovationCaptions=MAP.TRenovationCaptions;
   PRenovationCaptions=^TRenovationCaptions;
-var DataFile:Text;EntryIndex,NameCount:Integer;Names:array[0..50]of string[12];Line:string;ActorIndex,Step:Integer;
+var
+  DataFile: Text;
+  EntryIndex, NameCount: Integer;
+  Names: array[0..50]of string[12];
+  Line: string;
+  ActorIndex, Step: Integer;
 begin
   {$I-}
   AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
@@ -404,7 +413,10 @@ type TWindowStateView=packed record
   Visible,Enabled:Byte;
   end;PWindowStateView=^TWindowStateView;
   TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
-var WindowIndex:ShortInt;GeometryValue:Integer;SavedFlag:Byte;
+var
+  WindowIndex: ShortInt;
+  GeometryValue: Integer;
+  SavedFlag: Byte;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex<>2 then
@@ -436,7 +448,11 @@ procedure RestoreWindowStates(var StateFile:file);
 type
   TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
   PWindowPointer=^Pointer;
-var WindowIndex:ShortInt;SavedFlag:Byte;GeometryValue:Integer;UnusedSlot:Pointer;
+var
+  WindowIndex: ShortInt;
+  SavedFlag: Byte;
+  GeometryValue: Integer;
+  UnusedSlot: Pointer;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex<>2 then
@@ -561,7 +577,8 @@ function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
   TSessionMoney=GELDMENU.TFinanceWindowStateView;
   PSessionMoney=^TSessionMoney;
-var Score:LongInt;
+var
+  Score: LongInt;
 begin
   Score := GFX.MinInt32(100,GFX.MaxInt32(0,
       (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
@@ -579,7 +596,8 @@ end;
 
 { ADDRESS: MAIN 0x00021129 }
 procedure SetTileKind12;
-var Region:Pointer;
+var
+  Region: Pointer;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
   Inc(SCHLUSS.PRegionState(Region)^.Kind12AndFootprintCount);
@@ -603,7 +621,8 @@ end;
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearMiddleTileAtPosition;
 type TSessionInput = packed record Lo, Hi: Word; end;
-var XY: TSessionInput absolute Position;
+var
+  XY: TSessionInput absolute Position;
 begin
   MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := 255;
   MAP.TileVisualVariantMap^[XY.Lo, XY.Hi] := Random(1);
@@ -616,7 +635,9 @@ end;
 procedure UpdateRandomType12Tiles;
 type
  TSignedMapPoint=packed record X,Y:Integer;end;
-var Row,Col,SampleIndex:Integer;P:TSignedMapPoint;
+var
+  Row, Col, SampleIndex: Integer;
+  P: TSignedMapPoint;
 begin
  for SampleIndex := 1 to 30 do
  begin
@@ -651,7 +672,8 @@ end;
 
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw;
-var Button:UIBASE.TBitmapButton absolute Self;
+var
+  Button: UIBASE.TBitmapButton absolute Self;
 begin
   inherited Draw(C);
   if Button.Pressed<>0 then
@@ -688,7 +710,8 @@ end;
 
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw;
-var LabelView:UIBASE.TTextLabel absolute Self;
+var
+  LabelView: UIBASE.TTextLabel absolute Self;
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C,LabelView.FontIndex,LabelView.Left,LabelView.Top+2,
@@ -697,7 +720,8 @@ end;
 
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw;
-var Toggle:UIBASE.TBitmapToggle absolute Self;
+var
+  Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
@@ -715,7 +739,8 @@ end;
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw;
-var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
+var
+  Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
   inherited Draw(C);
   if Toggle.Selected<>0 then
@@ -739,7 +764,8 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
 procedure TScenarioToggleCallbacks.Draw;
-var Toggle:UIBASE.TExtendedBitmapToggle absolute Self;
+var
+  Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
  inherited Draw(C);
  if Toggle.Selected<>0 then
@@ -766,7 +792,8 @@ end;
 
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw;
-var Toggle:UIBASE.TBitmapToggle absolute Self;
+var
+  Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C,Toggle.FontIndex,Toggle.Left+Toggle.Height+16,
@@ -783,7 +810,9 @@ end;
 
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw;
-var InputView:UIBASE.TTextInputCallView absolute Self;DisplayText:string;
+var
+  InputView: UIBASE.TTextInputCallView absolute Self;
+  DisplayText: string;
 begin
   inherited Draw(C);
   if InputView.Focused<>0 then
@@ -837,7 +866,7 @@ type
     ItemCount, FirstVisibleIndex: Integer;
   end;
 var
-  ListState:TListItemsView absolute Self;
+  ListState: TListItemsView absolute Self;
   ItemIndex: Integer;
   VisibleRow: Word;
 begin
@@ -918,7 +947,8 @@ end;
 
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
-var SteppedPrice:LongInt;
+var
+  SteppedPrice: LongInt;
 begin
   if Price<640 then SteppedPrice := Price+40
   else if Price<2560 then SteppedPrice := Price+160
@@ -1255,9 +1285,13 @@ type
  TSessionControlTable=array[0..16]of TForm;
  PSessionControlTable=^TSessionControlTable;
 {$IFDEF ENGLISH}
-var WindowIndex:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
+var
+  WindowIndex: ShortInt;
+  RequiredMediaPresent: Boolean;
+  MessageText: string;
 {$ELSE}
-var WindowIndex:ShortInt;
+var
+  WindowIndex: ShortInt;
 {$ENDIF}
 begin
  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
@@ -1471,7 +1505,8 @@ end;
 
 { ADDRESS: MAIN 0x00022af5 }
 procedure RefreshModeButtonBar;
-var ButtonIndex: ShortInt;
+var
+  ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 22 do
     if MAP.ModeButtonStates[ButtonIndex] <> 0 then
@@ -1835,7 +1870,10 @@ end;
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile;
 const EventTextFieldWidth = 10;
-var EventFile:Text;EventIndex:ShortInt;RowText:string;
+var
+  EventFile: Text;
+  EventIndex: ShortInt;
+  RowText: string;
 begin
   {$I-}
   AssignFile(EventFile,FilePath);
@@ -1875,7 +1913,10 @@ end;
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
 const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
-var EventFile:Text;EventIndex:ShortInt;RowText:string;
+var
+  EventFile: Text;
+  EventIndex: ShortInt;
+  RowText: string;
 begin
   {$I-}
   MAP.EventClockStorage := 0;

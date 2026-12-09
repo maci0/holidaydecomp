@@ -129,7 +129,11 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
 procedure SortHighScoreTables;
-var TempScore:LongInt; TempText:string; Pass,RowIndex:Integer; CategoryIndex:ShortInt;
+var
+  TempScore: LongInt;
+  TempText: string;
+  Pass, RowIndex: Integer;
+  CategoryIndex: ShortInt;
 begin
 {$IFDEF ENGLISH}
   for CategoryIndex := 0 to 13 do
@@ -230,7 +234,8 @@ end;
 { ADDRESS: ENGLISH 0x000d055d }
 { ADDRESS: MAIN 0x00081ca7 }
 procedure THighScoreClearButton.Activate;
-var RowIndex: Integer;
+var
+  RowIndex: Integer;
 begin
   for RowIndex := 0 to 9 do begin
     PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
@@ -247,7 +252,9 @@ end;
 { ADDRESS: ENGLISH 0x000d05ff }
 { ADDRESS: MAIN 0x00081d49 }
 procedure RedrawHighScoreRows(Window:Pointer);
-var ReservedDC:Word; RowIndex:Integer;
+var
+  ReservedDC: Word;
+  RowIndex: Integer;
 begin
  WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle,0,48,640,160,
   Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle,0,48,SRCCOPY);
@@ -539,7 +546,9 @@ end;
 { ADDRESS: ENGLISH 0x000d1adf }
 { ADDRESS: MAIN 0x000824a8 }
 procedure ReadHighScoreFiles;
-var ScoreFile: file; IoStatus: Integer;
+var
+  ScoreFile: file;
+  IoStatus: Integer;
 {$IFDEF ENGLISH}
   RowIndex: Integer;
 {$ENDIF}
@@ -588,7 +597,9 @@ end;
 { ADDRESS: ENGLISH 0x000d1e08 }
 { ADDRESS: MAIN 0x00082517 }
 procedure WriteHighScoreFiles;
-var ScoreFile: file; IoStatus: Integer;
+var
+  ScoreFile: file;
+  IoStatus: Integer;
 {$IFDEF ENGLISH}
   RowIndex: Integer;
 {$ENDIF}
@@ -797,7 +808,8 @@ end;
 { ADDRESS: ENGLISH 0x000d29ac }
 { ADDRESS: MAIN 0x00082bf0 }
 procedure InitializeHighScoreWindow(var Window:TScoreBitmapView);
-var ReservedFrameWords:array[0..2]of Word;
+var
+  ReservedFrameWords: array[0..2]of Word;
 begin
   SortHighScoreTables(@Window);
   Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;

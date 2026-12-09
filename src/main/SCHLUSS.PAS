@@ -1388,7 +1388,10 @@ end;
 
 { ADDRESS: MAIN 0x000d27a5 }
 function MergeRegions(TargetId, SourceId: Word): Word;
-var HalfX,MapY:Byte;SourceRegion,TargetRegion:PRegionState;Index:Word;
+var
+  HalfX, MapY: Byte;
+  SourceRegion, TargetRegion: PRegionState;
+  Index: Word;
 begin
   if TargetId=0 then MergeRegions := SourceId
   else if (SourceId=0) or (SourceId=TargetId) then MergeRegions := TargetId

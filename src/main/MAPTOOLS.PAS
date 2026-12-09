@@ -18,9 +18,10 @@ uses SABOTAGE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils,
 
 {$F-}
 procedure TryLowerTerrainAtCursor(Actor:Byte);
-var Cost:LongInt;
-EditResult:Word;
-CursorCell:TPoint;
+var
+  Cost: LongInt;
+  EditResult: Word;
+  CursorCell: TPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -43,9 +44,10 @@ end;
 
 {$F-}
 procedure TryRaiseTerrainAtCursor(Actor:Byte);
-var Cost:LongInt;
-EditResult:Word;
-CursorCell:TPoint;
+var
+  Cost: LongInt;
+  EditResult: Word;
+  CursorCell: TPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -68,7 +70,8 @@ end;
 
 {$F-}
 procedure DemolishAtCursor(Actor:Byte);
-var CursorCell:TPackedMapPointArgument;
+var
+  CursorCell: TPackedMapPointArgument;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value,Actor);
@@ -77,9 +80,10 @@ end;
 
 {$F-}
 procedure TryConstructionAtCursor(Actor:Byte);
-var CursorCell:TPoint;
-PlacementResult:Word;
-Cost:LongInt;
+var
+  CursorCell: TPoint;
+  PlacementResult: Word;
+  Cost: LongInt;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,MAP.SelectedConstructionKindByte,Actor,Cost);
@@ -170,7 +174,8 @@ end;
 
 {$F-}
 procedure RequestSelectedSabotageAtCursor;
-var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
+var
+  Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
   SOUND.RequestSabotageAtTile(1,Auction.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);

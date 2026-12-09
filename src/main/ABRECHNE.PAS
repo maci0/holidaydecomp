@@ -346,7 +346,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
-var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
+var
+  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
   if DATEN.EndingFinanceColorState[1]=0 then
@@ -643,12 +644,12 @@ end;
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState:Pointer);
 var
-  TileBalance:LongInt;
-  TransformedCategoryRows:array[0..2]of TAccountingBandRow;
-  CategoryIndex:ShortInt;
-  WeightedScoreSums,CapacitySums:TAccountingBandRow;
-  BandIndex:Integer;
-  CategoryLink:SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursor;
+  TileBalance: LongInt;
+  TransformedCategoryRows: array[0..2]of TAccountingBandRow;
+  CategoryIndex: ShortInt;
+  WeightedScoreSums, CapacitySums: TAccountingBandRow;
+  BandIndex: Integer;
+  CategoryLink: SCHLUSS.PRegionChildReference absolute RegionScoreLinkCursor;
 begin
   if RegionState<>nil then
     with SCHLUSS.PRegionState(RegionState)^ do
@@ -1032,16 +1033,16 @@ type
   PAccountingViewportByte=^Byte;
   TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
 var
-  G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
-  Financial:TAccountingFinancial absolute EconomyModelStorage;
-  BuildingRules:PAccountingKinds absolute BuildingAttributesPtr;
-  BuildingPrices:GFX.PBuildingPriceTable absolute BuildingPricesPtr;
-  Footprints:GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
-  RegionHead:PRegionAccountingState absolute RegionHeadOffset;
-  FirstChildHead:PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  SecondChildHead:PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
-  TimedEvents:MAP.PTimedEventRows absolute TimedEventTableStorage;
+  G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
+  Financial: TAccountingFinancial absolute EconomyModelStorage;
+  BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
+  BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
+  Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
+  RegionHead: PRegionAccountingState absolute RegionHeadOffset;
+  FirstChildHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  SecondChildHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  GlobalAccountingSlot: TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
+  TimedEvents: MAP.PTimedEventRows absolute TimedEventTableStorage;
 begin
   case Phase of
     2:begin
@@ -1888,12 +1889,12 @@ type
     ByOwnerId:array[0..8]of Byte;
   end;
 var
-  Reserved:Word;
-  RenovationPeriodView:TRenovationPeriodOwnerView absolute DATEN.PadData1200_00CA;
-  FirstChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
-  SecondChildCursor:SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
-  FirstChildHead:SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
-  SecondChildHead:SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
+  Reserved: Word;
+  RenovationPeriodView: TRenovationPeriodOwnerView absolute DATEN.PadData1200_00CA;
+  FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
+  SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
+  FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
+  SecondChildHead: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
 begin
   with PAccountingFinanceWindowView(FinanceMenuFormPtr)^ do
   begin
@@ -1948,7 +1949,7 @@ end;
 { ADDRESS: MAIN 0x00015307 }
 procedure DispatchAccountingTick;
 var
-  AccountingClock:TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+  AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 {$F-}
 { ADDRESS: MAIN 0x00015212 }
 procedure AdvancePlacementCountdowns;
@@ -1967,8 +1968,8 @@ type
   PInfoBoxViewportView=^TInfoBoxViewportView;
   PPlacementFootprintViews=GFX.PFootprintViews;
 var
-  Current,Following:TTimedPlacementPointerView;
-  PendingPlacements:PTimedPlacementView absolute PlacementHeadOffset;
+  Current, Following: TTimedPlacementPointerView;
+  PendingPlacements: PTimedPlacementView absolute PlacementHeadOffset;
 begin
   Current.Value := PendingPlacements;
   while Current.Value<>nil do

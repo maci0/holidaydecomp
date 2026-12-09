@@ -283,9 +283,14 @@ const
   MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
   MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
 {$IFDEF ENGLISH}
-var SetupFile:Text;SetupLine,MessageText:string;AdditionalEndingMoviesAvailable:Boolean;
+var
+  SetupFile: Text;
+  SetupLine, MessageText: string;
+  AdditionalEndingMoviesAvailable: Boolean;
 {$ELSE}
-var SetupFile:Text;SetupLine:string;
+var
+  SetupFile: Text;
+  SetupLine: string;
 {$ENDIF}
 begin
   if not FileExists('setup.dat')then
@@ -436,7 +441,8 @@ begin
 end;
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
-var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
+var
+  Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
   DATEN.ActorProcessingOptions.ActorUpdatesEnabled := 1;
   DATEN.ActorProcessingOptions.AnimationsEnabled := 1;

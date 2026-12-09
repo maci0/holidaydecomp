@@ -130,7 +130,7 @@ type
     Width,Height:Integer;
   end;
 var
-  Dimensions:TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
+  Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
 begin
   if DATEN.MapOrientationSetFlag<>0 then
   begin
@@ -531,24 +531,24 @@ const
   RoadSpriteSizeCheck=1 div Ord(SizeOf(TRoadSpritePositions)=SizeOf(MAP.TRoadPositionTable));
   RiverSpriteSizeCheck=1 div Ord(SizeOf(TRiverSpritePositions)=SizeOf(MAP.TRiverPositionTable));
 var
-  StartRow:Integer;
-  Palette,Level:Byte;
-  ObjectIndex,GroundIndex:Integer;
-  AllowGround,HasObject:Boolean;
-  R:TMapColumnRenderState absolute SlopeRotationTablePtr;
-  Roots:TRenderResourceRoots absolute GraphicResourceStorage;
-  Terrain:TTerrainSprites absolute TerrainPositionPointerStorage;
-  Objects:PRenderRectsArray absolute BuildingPositionPointerStorage;
-  Size:TRenderSize absolute DATEN.SlopeAndDisplayStorage;
-  Background:TRenderBackground absolute DATEN.PadData1200_0000;
-  HalfWidths:TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
-  Palettes:TRenderPalette absolute DATEN.EndingFinanceColorState;
-  Dcs:TRenderDcs absolute PalmAtlasDC;
-  Painted:Byte absolute RenderedTilePaintedStorage;
-  ObjectSheet:Word absolute RenderedObjectSheet;
-  TileIndex:Integer absolute SpriteDescriptorIndex;
-  ImageTop:Integer absolute ElevationPixelOffset;
-  ImageHeight:Integer absolute RenderedTileImageHeightStorage;
+  StartRow: Integer;
+  Palette, Level: Byte;
+  ObjectIndex, GroundIndex: Integer;
+  AllowGround, HasObject: Boolean;
+  R: TMapColumnRenderState absolute SlopeRotationTablePtr;
+  Roots: TRenderResourceRoots absolute GraphicResourceStorage;
+  Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
+  Objects: PRenderRectsArray absolute BuildingPositionPointerStorage;
+  Size: TRenderSize absolute DATEN.SlopeAndDisplayStorage;
+  Background: TRenderBackground absolute DATEN.PadData1200_0000;
+  HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
+  Palettes: TRenderPalette absolute DATEN.EndingFinanceColorState;
+  Dcs: TRenderDcs absolute PalmAtlasDC;
+  Painted: Byte absolute RenderedTilePaintedStorage;
+  ObjectSheet: Word absolute RenderedObjectSheet;
+  TileIndex: Integer absolute SpriteDescriptorIndex;
+  ImageTop: Integer absolute ElevationPixelOffset;
+  ImageHeight: Integer absolute RenderedTileImageHeightStorage;
 begin
   DATEN.ActorFrameEnabled := 0;
   CacheBitmapCanvasHandles;
@@ -845,7 +845,7 @@ end;
 { ADDRESS: MAIN 0x000a21f9 }
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 var
-  Projection,FirstColumn,LastColumn,LowerRow,UpperRow,LowerBoundHeight,UpperBoundHeight: Integer;
+  Projection, FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight: Integer;
   ViewX: Integer absolute ViewportOriginX;
   ViewY: Integer absolute ViewportOriginY;
   ViewBias: Integer absolute ViewportParityBias;
@@ -896,10 +896,10 @@ end;
 { ADDRESS: MAIN 0x000a245b }
 function IsMapTileVisible(TileX,TileY:Integer):Boolean;
 var
-  Projection,FirstColumn,LastColumn,LowerRow,UpperRow,FirstHeight,LastHeight:Integer;
-  ViewX:Integer absolute ViewportOriginX;
-  ViewY:Integer absolute ViewportOriginY;
-  ViewBias:Integer absolute ViewportParityBias;
+  Projection, FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight: Integer;
+  ViewX: Integer absolute ViewportOriginX;
+  ViewY: Integer absolute ViewportOriginY;
+  ViewBias: Integer absolute ViewportParityBias;
 begin
   case Byte(DATEN.MapFacing) of
     0:begin
@@ -991,7 +991,7 @@ type
   POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
 var
   RotationIndex: ShortInt;
-  TableRow,EntryIndex: Integer;
+  TableRow, EntryIndex: Integer;
   RectangleWordIndex: ShortInt;
   RenderDataFile: Text;
   ByteValue: Byte;

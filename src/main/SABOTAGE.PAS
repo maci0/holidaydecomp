@@ -101,7 +101,7 @@ end;
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var
-SourceDC,DestinationDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   DestinationDC := Saboimage.Canvas.Handle;
   case ControlIndex of
@@ -163,7 +163,7 @@ end;
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-CursorPoint: TPoint absolute MAP.WindowDragCursor;
+  CursorPoint: TPoint absolute MAP.WindowDragCursor;
 begin
   if (SabotageWindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then begin
     GetCursorPos(CursorPoint);
@@ -210,9 +210,9 @@ end;
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
 var
-ItemIndex:ShortInt;
-DisplayRow:Integer;
-SourceDC,DestinationDC:Word;
+  ItemIndex: ShortInt;
+  DisplayRow: Integer;
+  SourceDC, DestinationDC: Word;
 begin
   Schreibaufunpressedbutton(4,PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
   Schreibaufunpressedbutton(6,PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
@@ -276,7 +276,7 @@ end;
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
-SourceDC,DestinationDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
   DestinationDC := Saboimage.Canvas.Handle;
@@ -291,7 +291,7 @@ end;
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow;
 var
-SourceDC,DestinationDC:Word;
+  SourceDC, DestinationDC: Word;
 begin
   TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
   TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[0].Bottom;
@@ -324,13 +324,13 @@ end;
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
 var
-AuctionState:TAuctionStateView absolute MAP.AuctionStateStorage;
-FlagIndex:Integer;
-DataFile:Text;
-ActionIndex:ShortInt;
-Line:string;
-AllowedKindIndex:Integer;
-TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
+  AuctionState: TAuctionStateView absolute MAP.AuctionStateStorage;
+  FlagIndex: Integer;
+  DataFile: Text;
+  ActionIndex: ShortInt;
+  Line: string;
+  AllowedKindIndex: Integer;
+  TargetSelectionFlags: array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
   GetMem(MAP.SharedTextPointers.SabotageHeadingPtr,SizeOf(String));
   GetMem(MAP.SharedTextPointers.SabotageCancelPtr,SizeOf(String));
@@ -420,9 +420,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053a68 }
 procedure TryLowerTerrainAtCursor(Actor:Byte);
-var Cost:LongInt;
-EditResult:Word;
-CursorCell:TPoint;
+var
+  Cost: LongInt;
+  EditResult: Word;
+  CursorCell: TPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -448,9 +449,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053b7c }
 procedure TryRaiseTerrainAtCursor(Actor:Byte);
-var Cost:LongInt;
-EditResult:Word;
-CursorCell:TPoint;
+var
+  Cost: LongInt;
+  EditResult: Word;
+  CursorCell: TPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -476,7 +478,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor:Byte);
-var CursorCell:TPackedMapPointArgument;
+var
+  CursorCell: TPackedMapPointArgument;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value,Actor);
@@ -486,9 +489,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor:Byte);
-var CursorCell:TPoint;
-PlacementResult:Word;
-Cost:LongInt;
+var
+  CursorCell: TPoint;
+  PlacementResult: Word;
+  Cost: LongInt;
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X,CursorCell.Y,MAP.SelectedConstructionKindByte,Actor,Cost);
@@ -593,7 +597,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
-var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
+var
+  Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
   SOUND.RequestSabotageAtTile(1,Auction.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);

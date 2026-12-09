@@ -1014,7 +1014,8 @@ const
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume;
-var WaveResult: Word;
+var
+  WaveResult: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -1027,7 +1028,8 @@ end;
 
 { ADDRESS: MAIN 0x001424bc }
 procedure ApplyNewsVolume;
-var WaveResult: Word;
+var
+  WaveResult: Word;
     UnusedLongInt: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then

@@ -297,7 +297,8 @@ end;
 
 { ADDRESS: MAIN 0x0017038d }
 procedure OverviewPixelsToMapCell;
-var HalfProjectedX: Integer;
+var
+  HalfProjectedX: Integer;
 begin
   HalfProjectedX := (PixelX + Integer(Window.MapScrollPixelX)) div 2;
   CellY := ((PixelY + Integer(Window.MapScrollPixelY) - HalfProjectedX + 250 + 1000) div 2) - 500;
@@ -867,7 +868,8 @@ end;
 
 { ADDRESS: MAIN 0x00171a6e }
 procedure PanOverviewMap;
-var DestinationHandle: Word;
+var
+  DestinationHandle: Word;
 begin
   DestinationHandle := TImage(Window.MapImage).Canvas.Handle;
   if Integer(Window.MapScrollPixelX) + DeltaX > Window.HorizontalScrollMaximum then
@@ -996,7 +998,8 @@ end;
 
 { ADDRESS: MAIN 0x0017200e }
 procedure DrawOverviewVerticalThumb;
-var SourceHandle, DestinationHandle: Word;
+var
+  SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
@@ -1016,7 +1019,8 @@ end;
 
 { ADDRESS: MAIN 0x001720f2 }
 procedure StepOverviewVerticalScroll;
-var NewScrollValue: Integer;
+var
+  NewScrollValue: Integer;
 begin
   NewScrollValue := Integer(Window.VerticalScrollValue) + ScrollDelta;
   if NewScrollValue < Window.VerticalScrollMinimum then
@@ -1060,7 +1064,8 @@ end;
 { ADDRESS: MAIN 0x0017222b }
 procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
-var Src, Dest: Word;
+var
+  Src, Dest: Word;
 begin
   if Y < 16 then
   begin
@@ -1202,7 +1207,8 @@ end;
 
 { ADDRESS: MAIN 0x00172785 }
 procedure DrawOverviewHorizontalThumb;
-var SourceHandle, DestinationHandle: Word;
+var
+  SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
@@ -1222,7 +1228,8 @@ end;
 
 { ADDRESS: MAIN 0x00172869 }
 procedure StepOverviewHorizontalScroll;
-var NewScrollValue: Integer;
+var
+  NewScrollValue: Integer;
 begin
   NewScrollValue := Window.HorizontalScrollValue + ScrollDelta;
   if NewScrollValue < Window.HorizontalScrollMinimum then
@@ -1265,7 +1272,8 @@ end;
 
 { ADDRESS: MAIN 0x001729a2 }
 procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var SourceHandle, DestinationHandle: Word;
+var
+  SourceHandle, DestinationHandle: Word;
 begin
   if Button <> mbLeft then Exit;
   if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
@@ -1380,7 +1388,8 @@ end;
 
 { ADDRESS: MAIN 0x00172e99 }
 procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var FramePad: LongInt;
+var
+  FramePad: LongInt;
 begin
   case State.ActiveControl of
     12:
@@ -1466,7 +1475,8 @@ end;
 
 { ADDRESS: MAIN 0x001731f8 }
 procedure RestoreOverviewControlBitmap;
-var DestinationHandle, SourceHandle: Word;
+var
+  DestinationHandle, SourceHandle: Word;
 begin
   DestinationHandle := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
   SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
@@ -1628,7 +1638,8 @@ end;
 { ADDRESS: MAIN 0x00173ac3 }
 procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
-var Dest, Src: Word;
+var
+  Dest, Src: Word;
 begin
   if Integer(State.LayoutControlBounds^[State.LayoutIndex, 2].Right) >= X then
   begin

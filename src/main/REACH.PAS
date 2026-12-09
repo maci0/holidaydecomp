@@ -22,7 +22,8 @@ var
   Brush: TBrush;
   Pen: TPen;
   Font: TFont;
-  Graphic: TGraphic;     PolygonPoints: array[0..1] of TPoint;
+  Graphic: TGraphic;
+  PolygonPoints: array[0..1] of TPoint;
   Button: TButton;
   SpeedButton: TSpeedButton;
   EditControl: TEdit;

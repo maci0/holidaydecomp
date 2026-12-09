@@ -705,7 +705,9 @@ type
       0: (Value: LongInt);
       1: (X, Y: Integer);
   end;
-var Reserved0, P, Q, Reserved1: LongInt; Reserved2: Word;
+var
+  Reserved0, P, Q, Reserved1: LongInt;
+  Reserved2: Word;
 begin
   P := Coord;
   case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
@@ -1187,7 +1189,9 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00122c1f }
 function MatchesActorEventSite(ActorIndex: Word): Boolean;
-var StructureKind: Integer; BuildingOrigin: GFX.TMapPoint;
+var
+  StructureKind: Integer;
+  BuildingOrigin: GFX.TMapPoint;
 begin
   with MAP.PActorStates(MAP.Slots)^[ActorIndex] do
   begin

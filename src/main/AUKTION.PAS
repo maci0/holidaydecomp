@@ -259,7 +259,7 @@ end;
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector,Amount:LongInt);
 var
-  Unused:Word;
+  Unused: Word;
 begin
   Auction.Amounts[0] := Amount;
   Auction.Snapshot := Auction.Amounts[0];
@@ -271,7 +271,7 @@ end;
 { ADDRESS: MAIN 0x000508e7 }
 procedure SettleWinningAuctionBid;
 var
-ViewportPosition: LongInt;
+  ViewportPosition: LongInt;
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
@@ -367,8 +367,8 @@ end;
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var
-Attempt: Integer;
-Offer,Bidder: LongInt;
+  Attempt: Integer;
+  Offer, Bidder: LongInt;
 begin
   if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt32(Auction.Amounts[4],
     GFX.MaxInt32(Auction.Amounts[5],
@@ -393,7 +393,7 @@ end;
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
-BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
+  BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
   if (Selector = 21) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then begin
@@ -501,9 +501,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
-var ActorMap:TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
-Stamp: LongInt;
-SpriteY: Integer;
+var
+  ActorMap: TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
+  Stamp: LongInt;
+  SpriteY: Integer;
 begin
   TAuktionsform(Auction.Form).Timer3.Enabled := False;
   Auction.BidderSeat := ActorMap.Values[Bidder];
@@ -644,7 +645,7 @@ end;
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-CursorPoint: TPoint absolute MAP.WindowDragCursor;
+  CursorPoint: TPoint absolute MAP.WindowDragCursor;
 begin
   if (Auction.PressedRegion = 5) and (ssLeft in Shift) then begin
     GetCursorPos(CursorPoint);
@@ -758,9 +759,9 @@ end;
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
 var
-CaptionIndex: ShortInt;
-Line: string;
-DataFile: Text;
+  CaptionIndex: ShortInt;
+  Line: string;
+  DataFile: Text;
 begin
   GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');

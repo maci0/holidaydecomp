@@ -238,7 +238,10 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 type PShortString = ^String;
-var MonthIndex: Byte; DataFile: Text; MonthName: String;
+var
+  MonthIndex: Byte;
+  DataFile: Text;
+  MonthName: String;
 begin
   GetMem(MonthNames, SizeOf(TMonthNameTable));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
@@ -281,7 +284,8 @@ const
   DefaultOrdinalSuffix = 'th';
   DayPeriod = '.';
   DateSpace = ' ';
-var Suffix:string[3];
+var
+  Suffix: string[3];
 begin
   case MAP.LocaleMode of
     1,2:
@@ -565,7 +569,8 @@ end;
 
 { ADDRESS: MAIN 0x00060b76 }
 function RemoveByteBufferEntry;
-var Cursor: Byte;
+var
+  Cursor: Byte;
 begin
   if (GetByteBufferCount(@Buffer) >= Index) and (Index > 0) then
   begin
@@ -649,7 +654,8 @@ end;
 
 { ADDRESS: MAIN 0x00060d71 }
 function RemoveCoordinateQueueEntry;
-var EntryValue: Byte;
+var
+  EntryValue: Byte;
 begin
   EntryValue := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
   if (EntryValue <> 255) and
@@ -800,7 +806,9 @@ end;
 
 { ADDRESS: MAIN 0x000611a0 }
 function FormatScaledInteger(Value: LongInt): string;
-var Cents: LongInt; Sign: String[1];
+var
+  Cents: LongInt;
+  Sign: String[1];
 begin
   if Value < 0 then Sign := '-' else Sign := '';
   Value := Abs(Value);
@@ -874,7 +882,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000615d2 }
 function IsRegionTileEligible(RegionId, TileX, TileY: Word): Boolean;
-var Eligible: Boolean;
+var
+  Eligible: Boolean;
 begin
   Eligible := False;
   if IsValidMapPoint(Integer(TileX), Integer(TileY)) and
@@ -955,7 +964,8 @@ const
 
 { ADDRESS: MAIN 0x0006185d }
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
-var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
+var
+  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;
@@ -977,7 +987,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00061ae9 }
 procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
-var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
+var
+  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;
@@ -1062,7 +1073,8 @@ end;
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
 type TPackedMapPointView = packed record X, Y: Word; end;
-var Point: TPackedMapPointView absolute Position;
+var
+  Point: TPackedMapPointView absolute Position;
 begin
   IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
 end;
@@ -1091,7 +1103,8 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip;
-var DestinationCanvas, SourceCanvas: Word;
+var
+  DestinationCanvas, SourceCanvas: Word;
 begin
   SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
@@ -1101,7 +1114,8 @@ end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip;
-var DestinationCanvas, SourceCanvas: Word;
+var
+  DestinationCanvas, SourceCanvas: Word;
 begin
   SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
@@ -1145,7 +1159,8 @@ end;
 procedure ShowTileStatusMessage;
 const
   TileStatusMessageCount = 127;
-var Kind: Byte;
+var
+  Kind: Byte;
 begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
   if Kind < TileStatusMessageCount then
@@ -1341,7 +1356,10 @@ const
   GlyphsPerLine = 8;
   MetricFieldWidth = 5;
 type PFontDirectory = ^String;
-var LineIndex, GlyphInLine: Integer; MetricsFile: Text; MetricLine: String;
+var
+  LineIndex, GlyphInLine: Integer;
+  MetricsFile: Text;
+  MetricLine: String;
 begin
   Assign(MetricsFile, MAP.GameDataDirectory + 'fontdat1.dat');
   Reset(MetricsFile);

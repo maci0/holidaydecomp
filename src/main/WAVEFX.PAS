@@ -51,7 +51,8 @@ const
   StereoVolumeHighWordScale = $10000;
 
 procedure SetWaveOutputVolume;
-var WaveResult: Word;
+var
+  WaveResult: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -63,7 +64,8 @@ begin
 end;
 
 procedure ApplyNewsVolume;
-var WaveResult: Word;
+var
+  WaveResult: Word;
     UnusedLongInt: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then

@@ -37,7 +37,11 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
 procedure LoadEconomyModelData;
 type
   PByteValue=^Byte;
-var DataFile:Text;C:Char;EntryIndex,ColumnIndex:Integer;DecayIndex:ShortInt;
+var
+  DataFile: Text;
+  C: Char;
+  EntryIndex, ColumnIndex: Integer;
+  DecayIndex: ShortInt;
 begin
   {$I-}
   AssignFile(DataFile,MAP.GameDataDirectory+'MoDatyp.dat');
@@ -113,7 +117,12 @@ type
   PAdvertisingCaptions=^TAdvertisingCaptions;
   TRenovationCaptions=MAP.TRenovationCaptions;
   PRenovationCaptions=^TRenovationCaptions;
-var DataFile:Text;EntryIndex,NameCount:Integer;Names:array[0..50]of string[12];Line:string;ActorIndex,Step:Integer;
+var
+  DataFile: Text;
+  EntryIndex, NameCount: Integer;
+  Names: array[0..50]of string[12];
+  Line: string;
+  ActorIndex, Step: Integer;
 begin
   {$I-}
   AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
@@ -195,7 +204,10 @@ type TWindowStateView=packed record
   Visible,Enabled:Byte;
   end;PWindowStateView=^TWindowStateView;
   TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
-var WindowIndex:ShortInt;GeometryValue:Integer;SavedFlag:Byte;
+var
+  WindowIndex: ShortInt;
+  GeometryValue: Integer;
+  SavedFlag: Byte;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex<>2 then
@@ -226,7 +238,11 @@ procedure RestoreWindowStates(var StateFile:file);
 type
   TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
   PWindowPointer=^Pointer;
-var WindowIndex:ShortInt;SavedFlag:Byte;GeometryValue:Integer;UnusedSlot:Pointer;
+var
+  WindowIndex: ShortInt;
+  SavedFlag: Byte;
+  GeometryValue: Integer;
+  UnusedSlot: Pointer;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex<>2 then
@@ -355,7 +371,8 @@ begin
 end;
 
 procedure RefreshModeButtonBar;
-var ButtonIndex: ShortInt;
+var
+  ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 22 do
     if MAP.ModeButtonStates[ButtonIndex] <> 0 then

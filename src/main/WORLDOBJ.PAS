@@ -103,8 +103,8 @@ const
 var
     ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
     SecondEventNodeHead: PSecondListEventNodeView absolute MAP.SecondRegionChildHeadOffset;
-  First:PClassZeroEventNodeView;
-  Second:PSecondListEventNodeView;
+  First: PClassZeroEventNodeView;
+  Second: PSecondListEventNodeView;
 begin
   First := ClassZeroNodeHead;
   while First<>nil do
@@ -294,9 +294,9 @@ type
     PStatisticsVector = ^TStatisticsVector;
 var
     Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
-    TransformedVector:TStatisticsVector;
-    OutputIndex,InputIndex:Word;
-    RemainderCarry,Product:LongInt;
+    TransformedVector: TStatisticsVector;
+    OutputIndex, InputIndex: Word;
+    RemainderCarry, Product: LongInt;
 begin
   RemainderCarry := 0;
   TransformedVector.Total := 0;
@@ -381,7 +381,10 @@ end;
 
 { ADDRESS: MAIN 0x000f09f6 }
 procedure UpdateCellRegionMembership(TileX,TileY:Byte);
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
+var
+  Up, Right, Left, Down: Byte;
+  Parent: SCHLUSS.PRegionState;
+  ID: Word;
 begin
   if TileX>=1 then Up := MAP.TerrainHeightMap^[TileX-1,TileY] else Up := 0;
   if TileY>=1 then Left := MAP.TerrainHeightMap^[TileX,TileY-1] else Left := 0;
@@ -416,7 +419,10 @@ end;
 
 { ADDRESS: MAIN 0x000f0d00 }
 procedure RemoveCellFromRegion;
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;RegionId:Word;
+var
+  Up, Right, Left, Down: Byte;
+  Parent: SCHLUSS.PRegionState;
+  RegionId: Word;
 begin
   if TileX>=1 then Up := MAP.TerrainHeightMap^[TileX-1,TileY] else Up := 0;
   if TileY>=1 then Left := MAP.TerrainHeightMap^[TileX,TileY-1] else Left := 0;
@@ -447,9 +453,9 @@ end;
 { ADDRESS: MAIN 0x000f0eda }
 procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);
 var
-  Region:SCHLUSS.PRegionState;
-  Owner:Byte;
-  RegionId:Word;
+  Region: SCHLUSS.PRegionState;
+  Owner: Byte;
+  RegionId: Word;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX,TileY];
   RegionId := GFX.GetRegionIdAtCell(TileX,TileY);
@@ -509,9 +515,9 @@ end;
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
-  Region:SCHLUSS.PRegionState;
-  Owner:Byte;
-  RegionId:Word;
+  Region: SCHLUSS.PRegionState;
+  Owner: Byte;
+  RegionId: Word;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX,TileY];
   RegionId := GFX.GetRegionIdAtCell(TileX,TileY);
@@ -843,7 +849,8 @@ type
     TPositionWords = packed record LowWord,HighWord:Integer;end;
     TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
     PConstructionMenuRules = ^TConstructionMenuRules;
-var CoordinateWords:TPositionWords absolute Position;
+var
+  CoordinateWords: TPositionWords absolute Position;
 begin
   if Kind=12 then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
   else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,CategoryIndex);
@@ -871,7 +878,9 @@ type
   TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
   PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
 
-var TileX,TileY,Variant:Byte;Reserved:array[0..4]of Byte;
+var
+  TileX, TileY, Variant: Byte;
+  Reserved: array[0..4]of Byte;
 begin
   with PPlacementView(PlacementPtr)^ do
   begin
@@ -913,7 +922,7 @@ type
   TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
   PBuildingCapacityTable=^TBuildingCapacityTable;
 var
-  Owner:Byte;
+  Owner: Byte;
 begin
   ApplyCompletedPlacementTiles(PlacementPtr);
   with PPlacementView(PlacementPtr)^ do
@@ -941,9 +950,9 @@ type
   PLineRefreshFootprints=^TLineRefreshFootprints;
   TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
 var
-  TileY,TileX:SmallInt;
-  P:SCHLUSS.PRegionState;
-  Flags:TFlags absolute MAP.EconomyModelStorage;
+  TileY, TileX: SmallInt;
+  P: SCHLUSS.PRegionState;
+  Flags: TFlags absolute MAP.EconomyModelStorage;
 begin
   P := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX,StartY));
   if (MAP.PointerInput.DragStartTerrainKind<>2) and (MAP.PointerInput.DragStartTerrainKind<>3) then
@@ -963,10 +972,12 @@ end;
 
 { ADDRESS: MAIN 0x000f2396 }
 function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
-var LastX,LastY:Byte;Cost,Count:LongInt;
+var
+  LastX, LastY: Byte;
+  Cost, Count: LongInt;
   { Each Y word was pushed above its X word, forming a packed coordinate. }
-  PackedStart:LongInt absolute StartX;
-  PackedEnd:LongInt absolute EndX;
+  PackedStart: LongInt absolute StartX;
+  PackedEnd: LongInt absolute EndX;
 begin
   TryPlaceConstructionLine := False;
   if GFX.IsValidPackedMapPoint(PackedStart) and GFX.IsValidPackedMapPoint(PackedEnd) then
@@ -1331,7 +1342,7 @@ type
 var
     Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
     LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
-    ActorIndex:Word;
+    ActorIndex: Word;
 begin
   for ActorIndex := 2 to 8 do
   begin
