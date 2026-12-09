@@ -2377,9 +2377,9 @@ end;
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 begin
   if (DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < 10) or
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < MAP.FirstRoadTerrainKind) or
      ((DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > 58) and
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > MAP.LastRiverBridgeTerrainKind) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> 11) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2607,33 +2607,37 @@ begin
   begin
     case Direction of
       0: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathPositiveX;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathPositiveX;
       1: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathNegativeX;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathNegativeX;
       2: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathNegativeY;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathNegativeY;
       3: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathPositiveY;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathPositiveY;
     end;
   end
   else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2641,33 +2645,37 @@ begin
   begin
     case Direction of
       0: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathPositiveX;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathPositiveX;
       1: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathNegativeX;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathNegativeX;
       2: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathNegativeY;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathNegativeY;
       3: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
         SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
             PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
               PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10].NextPathPositiveY;
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
+                - MAP.FirstRoadTerrainKind].NextPathPositiveY;
     end;
   end;
   PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=

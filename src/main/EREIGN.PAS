@@ -2191,7 +2191,7 @@ begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.Slots^[Index].TileX + 1,
-                          MAP.Slots^[Index].TileY) - 10)].NextPathPositiveX;
+                          MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathPositiveX;
                     MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX + 1;
                   end
                   else
@@ -2208,7 +2208,7 @@ begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.Slots^[Index].TileX - 1,
-                          MAP.Slots^[Index].TileY) - 10)].NextPathNegativeX;
+                          MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathNegativeX;
                     MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX - 1;
                   end
                   else
@@ -2225,7 +2225,7 @@ begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.Slots^[Index].TileX,
-                          MAP.Slots^[Index].TileY - 1) - 10)].NextPathNegativeY;
+                          MAP.Slots^[Index].TileY - 1) - MAP.FirstRoadTerrainKind)].NextPathNegativeY;
                     MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY - 1;
                   end
                   else
@@ -2242,7 +2242,7 @@ begin
                     MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                       MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
                         MAP.Slots^[Index].TileX,
-                          MAP.Slots^[Index].TileY + 1) - 10)].NextPathPositiveY;
+                          MAP.Slots^[Index].TileY + 1) - MAP.FirstRoadTerrainKind)].NextPathPositiveY;
                     MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY + 1;
                   end
                   else

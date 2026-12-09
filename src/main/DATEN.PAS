@@ -639,7 +639,7 @@ end;
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdatePalmTreeGrowth;
 type
- TSignedMapPoint = packed record X, Y: Integer; end;
+  TSignedMapPoint = packed record X, Y: Integer; end;
 var
   Row, Col, SampleIndex: Integer;
   P: TSignedMapPoint;

@@ -1095,7 +1095,7 @@ begin
   SourceDC := TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
   DestDC := TImage(Dateimenuebild).Canvas.Handle;
   WinProcs.BitBlt(DestDC, 0, 0, TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth,
-   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight, SourceDC, 0, 0, SRCCOPY);
+    TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight, SourceDC, 0, 0, SRCCOPY);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(
    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
