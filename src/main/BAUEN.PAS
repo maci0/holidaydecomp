@@ -1085,6 +1085,13 @@ begin
   CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   InitialRegionInfo := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(InitialRegionId));
+{$IFDEF FREE_DATA}
+  if InitialRegionInfo = nil then
+  begin
+    FindDifferentIslandForActor := FindActorStartingIsland(Actor);
+    Exit;
+  end;
+{$ENDIF}
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y) = 0) or
     (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y))) or

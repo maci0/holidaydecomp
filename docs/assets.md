@@ -18,6 +18,22 @@ directories `SPRACHE1`, `SPRACHE2`, and `SPRACHE3` and additional media under
 recycle-bin content, and Windows runtime installers are listed as skipped.
 Run this on your own game media. Keep the local outputs out of source control.
 
+## Build with the replacement pack
+
+From this source checkout, build each edition with the free-data switch.
+
+```sh
+./build.sh main --free-data
+./build.sh english --free-data
+```
+
+This writes `dist/free-data/main/HOLIDAY.EXE` and
+`dist/free-data/english/HOLIDAY.EXE`. Pass the matching executable to the
+[replacement pack installer](https://github.com/maci0/holiday-free-data#running-a-source-build).
+The switch lets opponents retry their island search when a saved construction
+seed points into water. The default build retains the original behavior for
+byte comparisons.
+
 ## What the manifest records
 
 `manifest.json` lists the input files, their sizes, and the copied, skipped,
