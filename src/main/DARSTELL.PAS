@@ -460,7 +460,7 @@ type
     Span, HalfWidth: Word;
     ObjectElevation: Integer;
     Parity: Word;
-    ColumnParity, Step, Column: Integer;
+    ColumnParity, ExtraRow, Column: Integer;
     ScreenX: Word;
     ScreenY, DestY, LimitY, WorldX, WorldY: Integer;
     GroundMaskPending: Boolean;
@@ -475,16 +475,16 @@ type
   PRenderRiverSprites = PRiverSpritePositions;
   TRenderBases = MAP.TGroundFrameEntries;
   PRenderBases = ^TRenderBases;
-  TRenderByteRows19 = TSlopeRotationRows;
-  PRenderByteRows19 = ^TRenderByteRows19;
-  TRenderByteRows40 = TUpperGroundRotations;
-  PRenderByteRows40 = ^TRenderByteRows40;
-  TRenderByteRows45 = TLowerGroundRotations;
-  PRenderByteRows45 = ^TRenderByteRows45;
-  TRenderCoordinateRows20 = MAP.TViewportColumnOffsets;
-  PRenderCoordinateRows20 = ^TRenderCoordinateRows20;
-  TRenderCoordinateRows27 = MAP.TViewportRowOffsets;
-  PRenderCoordinateRows27 = ^TRenderCoordinateRows27;
+  TRenderSlopeRotations = TSlopeRotationRows;
+  PRenderSlopeRotations = ^TRenderSlopeRotations;
+  TRenderUpperGroundRotations = TUpperGroundRotations;
+  PRenderUpperGroundRotations = ^TRenderUpperGroundRotations;
+  TRenderLowerGroundRotations = TLowerGroundRotations;
+  PRenderLowerGroundRotations = ^TRenderLowerGroundRotations;
+  TRenderColumnOffsets = MAP.TViewportColumnOffsets;
+  PRenderColumnOffsets = ^TRenderColumnOffsets;
+  TRenderRowOffsets = MAP.TViewportRowOffsets;
+  PRenderRowOffsets = ^TRenderRowOffsets;
   TRenderSteps = MAP.TViewportSteps;
   PRenderSteps = ^TRenderSteps;
   TRenderOwnerRects = array[1..3, 1..8] of TRenderRects;
@@ -577,10 +577,10 @@ begin
   for R.Column := First to Last do
   begin
     R.ScreenY := StartRow * 16 + (-16);
-    R.WorldX := PRenderCoordinateRows20(R.Tables[5])^[MapFacing, R.ColumnParity, R.Column] + ViewportOriginXSigned +
-      PRenderCoordinateRows27(R.Tables[6])^[MapFacing, R.ColumnParity, StartRow];
-    R.WorldY := PRenderCoordinateRows20(R.Tables[7])^[MapFacing, R.ColumnParity, R.Column] + ViewportOriginYSigned +
-      PRenderCoordinateRows27(R.Tables[8])^[MapFacing, R.ColumnParity, StartRow];
+    R.WorldX := PRenderColumnOffsets(R.Tables[5])^[MapFacing, R.ColumnParity, R.Column] + ViewportOriginXSigned +
+      PRenderRowOffsets(R.Tables[6])^[MapFacing, R.ColumnParity, StartRow];
+    R.WorldY := PRenderColumnOffsets(R.Tables[7])^[MapFacing, R.ColumnParity, R.Column] + ViewportOriginYSigned +
+      PRenderRowOffsets(R.Tables[8])^[MapFacing, R.ColumnParity, StartRow];
     R.Parity := (1 - R.ColumnParity + StartRow) mod 2;
     R.GroundMaskPending := False;
     repeat
@@ -588,7 +588,7 @@ begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.TerrainElevation := GetViewCornerHeight(R.WorldX, R.WorldY);
-        R.SlopeKind := PRenderByteRows19(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
+        R.SlopeKind := PRenderSlopeRotations(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
         R.GroundKind := TerrainBaseKindMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
         R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
@@ -662,7 +662,7 @@ begin
             if R.GroundKind < FirstRiverBridgeTerrainKind then
             begin
               { The "+ 0" is kept: dropping it changes the generated code. }
-              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
+              TileIndex := PRenderLowerGroundRotations(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
               R.DestY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestY <= R.LimitY then
               begin
@@ -681,7 +681,7 @@ begin
             end
             else if R.GroundKind <= LastRiverTerrainKind then
             begin
-              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
+              TileIndex := PRenderUpperGroundRotations(R.Tables[1])^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
               R.DestY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestY <= R.LimitY then
               begin
@@ -832,7 +832,7 @@ begin
       R.WorldY := R.WorldY + PRenderSteps(R.Tables[4])^[MapFacing, R.Parity];
       R.Parity := 1 - R.Parity;
     until Painted = 0;
-    for R.Step := 1 to 15 do
+    for R.ExtraRow := 1 to 15 do
     begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
       begin
@@ -940,7 +940,7 @@ end;
 { ADDRESS: MAIN 0x000a245b }
 function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 var
-  Projection, FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight: Integer;
+  Projection, FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight: Integer;
   ViewX: Integer absolute ViewportOriginX;
   ViewY: Integer absolute ViewportOriginY;
   ViewBias: Integer absolute ViewportParityBias;
@@ -952,8 +952,8 @@ begin
         LastColumn := FirstColumn + 1;
         LowerRow := TileX - ViewX + TileY - ViewY + 1;
         UpperRow := LowerRow;
-        FirstHeight := GetMaxCellHeight(TileX, TileY);
-        LastHeight := GetMaxCellHeight(TileX, TileY);
+        LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
       end;
     2:
       begin
@@ -963,8 +963,8 @@ begin
         Projection := TileX - ViewX + TileY - ViewY + 1;
         UpperRow := 26 - Projection;
         LowerRow := 26 - Projection;
-        FirstHeight := GetMaxCellHeight(TileX, TileY);
-        LastHeight := GetMaxCellHeight(TileX, TileY);
+        LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
       end;
     1:
       begin
@@ -973,8 +973,8 @@ begin
         Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
         UpperRow := 19 - Projection;
         LowerRow := UpperRow - 1;
-        FirstHeight := GetMaxCellHeight(TileX, TileY);
-        LastHeight := GetMaxCellHeight(TileX, TileY);
+        LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
       end;
     3:
       begin
@@ -984,11 +984,11 @@ begin
         Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
         LowerRow := Projection;
         UpperRow := Projection + 1;
-        FirstHeight := GetMaxCellHeight(TileX, TileY);
-        LastHeight := GetMaxCellHeight(TileX, TileY);
+        LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
+        UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
       end;
   end;
-  if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight) then
+  if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight) then
     IsMapTileVisible := True
   else
     IsMapTileVisible := False;

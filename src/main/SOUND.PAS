@@ -252,10 +252,10 @@ begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = ConstructionSiteTileKind then
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for TileX :=
-        Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1) do
-        for TileY :=
-          Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1) do
+      for TileX := Byte(Coord.Lo) to
+        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1) do
+        for TileY := Byte(Coord.Hi) to
+          Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,

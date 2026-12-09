@@ -145,7 +145,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
         self.assertIn("DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];", body)
-        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :="))
+        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :="))
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
@@ -287,7 +287,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = _free(4, "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);")
-        self.assertIn("MAP.MainMenuItemIndex := Byte(ModeIndex);", body)
+        self.assertIn("MAP.MainMenuItemIndex := ModeIndex;", body)
         self.assertIn("  var\n    SavedTagBits: Pointer;", body)
         self.assertLess(body.index("^.TagBits := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.TagBits := SavedTagBits;"))
@@ -322,7 +322,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = _free(4, "procedure RotateMapAndRefreshCompass(Orientation: Byte);")
-        self.assertIn("DATEN.SetMapOrientation(Byte(Orientation));", body)
+        self.assertIn("DATEN.SetMapOrientation(Orientation);", body)
         self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:

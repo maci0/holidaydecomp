@@ -59,15 +59,15 @@ type
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
 type
-  TCurrentCaption = string;
-  PCurrentCaption = ^TCurrentCaption;
+  TCurrencyText = string;
+  PCurrencyText = ^TCurrencyText;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
+  PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
 end;
 

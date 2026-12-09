@@ -228,7 +228,7 @@ type
 {$I DATMENU.INC}
 
 {$IFDEF ENGLISH}
-procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
+procedure DeleteSelectedMapFile(var Window: TFileMenuControlView);
 {$ENDIF}
 
 implementation
@@ -910,12 +910,12 @@ end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x0008110c }
-procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
+procedure DeleteSelectedMapFile(var Window: TFileMenuControlView);
 var
   Prompt: string;
 begin
-  if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
-    (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
+  if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
+    (Integer(Window.Scroll.SelectedRowIndex) >= 1) then
   begin
     case MAP.LocaleMode of
       0: Prompt := 'Wirklich loeschen?';
@@ -926,19 +926,19 @@ begin
     begin
       Screen.Cursor := crHourGlass;
       DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
-        MenuState.Scroll.FileNames^[Integer(MenuState.Scroll.SelectedRowIndex)] + '.map');
+        Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
-      UIBASE.PBitmapList(@MenuState.Scroll)^.RestoreBackground(
-        Pointer(TDateimenue(@MenuState).Dateimenuebild),
+      UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(
+        Pointer(TDateimenue(@Window).Dateimenuebild),
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
-      PopulateFileMenuMapList(@MenuState);
-      UIBASE.PBitmapList(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
+      PopulateFileMenuMapList(@Window);
+      UIBASE.PBitmapList(@Window.Scroll)^.Draw(Pointer(TDateimenue(@Window).Dateimenuebild));
       Screen.Cursor := crDefault;
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.RestoreBackground(
         Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
-      TDateimenue(@MenuState).Dateimenuebild.Refresh;
+      TDateimenue(@Window).Dateimenuebild.Refresh;
     end;
   end;
 end;
@@ -1067,8 +1067,8 @@ begin
   DrawFileMenuButtonCaption(17, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top + 1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left, 1, 1,
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
+    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ENDIF}
 end;
 

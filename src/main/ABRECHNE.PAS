@@ -2118,10 +2118,10 @@ var
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-  FilePath: string[144] absolute GameDataPathHead;
+  DataDirectory: string[144] absolute GameDataPathHead;
 begin
   {$I-}
-  Assign(DataFile, FilePath + 'abrechne.dat');
+  Assign(DataFile, DataDirectory + 'abrechne.dat');
   Reset(DataFile);
   for BoundIndex := 0 to 37 do
   begin

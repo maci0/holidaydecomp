@@ -330,7 +330,7 @@ private
     SaveToFile writes it to the supplied file.
     LoadFromStream and SaveToStream are stream equivalents (e.g. TBlobStream).
     LoadFromClipboardFormat replaces the image and raises on unsupported formats.
-    SaveToClipboardFormats converts the image or raises if conversion is unsupported.
+    SaveToClipboardFormat converts the image or raises if conversion is unsupported.
     Height and Width are native, unstretched dimensions.
     OnChange runs whenever the graphic changes. }
 
@@ -377,15 +377,13 @@ private
     LoadFromFile selects the graphic class by file extension and raises if unknown.
     SaveToFile writes to disk.
     LoadFromClipboardFormat reads the supplied handle/format or raises if unsupported.
-    SaveToClipboardFormats allocates a global handle and writes native clipboard
-    formats (CF_BITMAP, CF_METAFILE, etc.). Formats lists written formats.
-    Returns items written to Formats/Datas, or the count if either array is nil.
+    SaveToClipboardFormat returns the contents as a clipboard format, data handle and palette.
     SupportsClipboardFormat reports whether LoadFromClipboardFormat accepts a format.
     Assign copies the supplied TPicture, usually for TPicture properties.
     RegisterFileFormat and RegisterClipboardFormat register classes for their loaders.
     Height and Width are native, unstretched dimensions. Graphic is the contained object.
     Bitmap and Icon replace mismatched contents with a blank bitmap or icon.
-    Metafile replaces contents with a blank metafile when they are not already a bitmap. }
+    Metafile replaces contents with a blank metafile when they are not already a metafile. }
   TPicture = class(TPersistent)
 private
   FGraphic: TGraphic; { offset 4 }
@@ -850,7 +848,6 @@ procedure WriteIcon(Stream: TStream; Icon: HICON; WriteLength: Boolean); forward
 {$F+}
 
 
-{ Partial owning source scaffold. Unrecovered methods remain empty stubs. }
 
 {$F-}
 
@@ -867,7 +864,6 @@ procedure WriteIcon(Stream: TStream; Icon: HICON; WriteLength: Boolean); forward
 
 
 
-{ Native constructor, destructor and virtual override remain unrecovered. }
 
 
 
@@ -879,7 +875,6 @@ procedure WriteIcon(Stream: TStream; Icon: HICON; WriteLength: Boolean); forward
 
 
 
-{ Native handle registration uses an Integer sentinel and counted list slots. }
 
 
 

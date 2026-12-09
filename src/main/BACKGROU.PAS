@@ -246,16 +246,14 @@ begin
           Timer1.Tag := 420;
       end;
     410:
-      begin
 {$IFDEF FREE_DATA}
-        if AVIPlaybackFinished(FilmMediaPlayer) then
+      if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
-        if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+      if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
-        begin
-          Timer1.Tag := 420;
-          Timer1.Interval := 1;
-        end;
+      begin
+        Timer1.Tag := 420;
+        Timer1.Interval := 1;
       end;
     420:
       begin
@@ -366,16 +364,14 @@ begin
         FilmPanel.BringToFront;
       end;
     1113:
-      begin
 {$IFDEF FREE_DATA}
-        if AVIPlaybackFinished(FilmMediaPlayer) then
+      if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
-        if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+      if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
-        begin
-          Timer1.Tag := 1120;
-          Timer1.Interval := 1;
-        end;
+      begin
+        Timer1.Tag := 1120;
+        Timer1.Interval := 1;
       end;
     1120:
       begin
@@ -683,16 +679,14 @@ begin
           Timer1.Tag := 420;
       end;
     410:
-      begin
 {$IFDEF FREE_DATA}
-        if AVIPlaybackFinished(FilmMediaPlayer) then
+      if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
-        if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+      if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
-        begin
-          Timer1.Tag := 420;
-          Timer1.Interval := 1;
-        end;
+      begin
+        Timer1.Tag := 420;
+        Timer1.Interval := 1;
       end;
     420:
       begin
@@ -805,16 +799,14 @@ begin
         FilmPanel.BringToFront;
       end;
     1113:
-      begin
 {$IFDEF FREE_DATA}
-        if AVIPlaybackFinished(FilmMediaPlayer) then
+      if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
-        if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
+      if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
-        begin
-          Timer1.Tag := 1120;
-          Timer1.Interval := 1;
-        end;
+      begin
+        Timer1.Tag := 1120;
+        Timer1.Interval := 1;
       end;
     1120:
       begin

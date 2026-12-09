@@ -39,7 +39,7 @@ type
     CollapseButton: TCompassCollapseButton;
     Drag: TCompassDragState;
   public
-    { GFX calls this receiver helper too. }
+    { InitializeGameSubsystems calls this (GFX; GAMELOAD in the English build). }
     procedure InitializeCompass;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

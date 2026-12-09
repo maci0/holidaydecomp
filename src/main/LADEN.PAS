@@ -34,7 +34,7 @@ type
   TLadenForm = class(TForm)
     Bild: TImage;
   private
-    Selector: TLoaderMapList;
+    MapList: TLoaderMapList;
     UpButton: TLoaderUpButton;
     DownButton: TLoaderDownButton;
     LoadButton: TLoaderLoadButton;
@@ -83,7 +83,7 @@ end;
 { ADDRESS: MAIN 0x000736d5 }
 procedure TLoaderUpButton.Activate;
 begin
-  with TLadenForm(LoadGameFormPtr).Selector do
+  with TLadenForm(LoadGameFormPtr).MapList do
   begin
     if CanScrollBackward then
     begin
@@ -100,7 +100,7 @@ end;
 { ADDRESS: MAIN 0x00073776 }
 procedure TLoaderDownButton.Activate;
 begin
-  with TLadenForm(LoadGameFormPtr).Selector do
+  with TLadenForm(LoadGameFormPtr).MapList do
   begin
     if CanScrollForward then
     begin
@@ -126,7 +126,7 @@ end;
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 begin
-  if HasValidListSelection(PMapListSelectionView(@TLadenForm(LoadGameFormPtr).Selector)^) then
+  if HasValidListSelection(PMapListSelectionView(@TLadenForm(LoadGameFormPtr).MapList)^) then
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
@@ -217,7 +217,7 @@ begin
     ScanMapFiles;
     MapFileCache.Loaded := True;
   end;
-  with TLadenForm(@Loader).Selector do
+  with TLadenForm(@Loader).MapList do
   begin
     for RowIndex := 1 to MapFileCache.Count do
       PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
@@ -236,7 +236,7 @@ type
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
   DATEN.SelectedMapFileName :=
-    PMapFileNameRows(TLadenForm(@State).Selector.Items)^[TLadenForm(@State).Selector.SelectedIndex] + '.map';
+    PMapFileNameRows(TLadenForm(@State).MapList.Items)^[TLadenForm(@State).MapList.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
@@ -261,7 +261,7 @@ begin
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.SharedButtonBitmaps[2], @MAP.SharedButtonBitmaps[3],
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
-  PNativeLoaderMapList(@Selector)^.Initialize(
+  PNativeLoaderMapList(@MapList)^.Initialize(
     @MAP.SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
     @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 57, 159, 28, 17);
@@ -278,10 +278,10 @@ begin
   Top := Integer(MAP.DisplayHeight) - Height;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  Selector.Enable(Pointer(Bild));
-  if Selector.CanScrollBackward then
+  MapList.Enable(Pointer(Bild));
+  if MapList.CanScrollBackward then
     UpButton.Enable(Pointer(Bild));
-  if Selector.CanScrollForward then
+  if MapList.CanScrollForward then
     DownButton.Enable(Pointer(Bild));
   LoadButton.Enable(Pointer(Bild));
   CancelButton.Enable(Pointer(Bild));
@@ -301,7 +301,7 @@ end;
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if Selector.HandlePointerEvent(X, Y, Byte(Shift), Pointer(Bild)) or
+  if MapList.HandlePointerEvent(X, Y, Byte(Shift), Pointer(Bild)) or
     CancelButton.HandleMouseDown(X, Y, Pointer(Bild)) or LoadButton.HandleMouseDown(X, Y, Pointer(Bild)) or
     DownButton.HandleMouseDown(X, Y, Pointer(Bild)) or UpButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;

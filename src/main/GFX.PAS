@@ -1132,23 +1132,23 @@ end;
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
 var
-  DestinationCanvas, SourceCanvas: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
-  DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
-    SourceCanvas, Left, 0, SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
+  DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
+    SourceDC, Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
 var
-  DestinationCanvas, SourceCanvas: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
-  DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
-    SourceCanvas, Left, 0, SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
+  DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
+    SourceDC, Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00062211 }

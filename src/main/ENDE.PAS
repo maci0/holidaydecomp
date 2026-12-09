@@ -163,7 +163,6 @@ type
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-  begin
     if PointInEndMenuRegion(X, Y, 1) then
     begin
       MAP.EndMenuResources.PressedControlId := 1;
@@ -193,7 +192,6 @@ begin
       PCursorPoint(@MAP.WindowDragOffset)^.Y := PCursorPoint(@MAP.WindowDragOffset)^.Y - Top;
       Height := 16;
     end;
-  end;
 end;
 
 { ADDRESS: MAIN 0x000438d4 }
@@ -376,15 +374,15 @@ end;
 { ADDRESS: MAIN 0x00043ea6 }
 procedure InitializeCommonTextResources;
 type
-  TCurrentCaption = string;
-  PCurrentCaption = ^TCurrentCaption;
+  TCurrencyText = string;
+  PCurrencyText = ^TCurrencyText;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
+  PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
 end;
 

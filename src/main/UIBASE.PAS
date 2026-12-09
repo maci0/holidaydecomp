@@ -587,11 +587,11 @@ end;
 { ADDRESS: MAIN 0x0018011d }
 procedure TBitmapControl.RestoreBackground(C: Pointer; var Back: TBitmap);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  Dest := TImage(C).Canvas.Handle;
-  Src := Back.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, Left, Top, SRCCOPY);
+  DestinationDC := TImage(C).Canvas.Handle;
+  SourceDC := Back.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, Left, Top, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190181 }
@@ -609,13 +609,13 @@ end;
 { ADDRESS: MAIN 0x001801dc }
 procedure TBitmapPercentIndicator.Draw(C: Pointer);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  Dest := TImage(C).Canvas.Handle;
-  Src := BaseBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, 0, 0, SRCCOPY);
-  Src := OverlayBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Left, Top, LongInt(Width) * Percent div 100, Height, Src, 0, 0, SRCCOPY);
+  DestinationDC := TImage(C).Canvas.Handle;
+  SourceDC := BaseBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
+  SourceDC := OverlayBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, Top, LongInt(Width) * Percent div 100, Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x001902a2 }
@@ -716,11 +716,11 @@ end;
 { ADDRESS: MAIN 0x001804ed }
 procedure TBitmapList.Draw(C: Pointer);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  Dest := TImage(C).Canvas.Handle;
-  Src := BackgroundBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, 0, 0, SRCCOPY);
+  DestinationDC := TImage(C).Canvas.Handle;
+  SourceDC := BackgroundBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190552 }
@@ -744,16 +744,16 @@ end;
 { ADDRESS: MAIN 0x001805d6 }
 procedure TBitmapToggle.Draw(C: Pointer);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
   Toggle: TBitmapToggle absolute Self;
 begin
-  Dest := TImage(C).Canvas.Handle;
+  DestinationDC := TImage(C).Canvas.Handle;
   if Toggle.Selected <> 0 then
-    Src := Toggle.SelectedBitmap^.Canvas.Handle
+    SourceDC := Toggle.SelectedBitmap^.Canvas.Handle
   else
-    Src := Toggle.NormalBitmap^.Canvas.Handle;
+    SourceDC := Toggle.NormalBitmap^.Canvas.Handle;
   { The original passes Height for both the blit width and height. }
-  WinProcs.BitBlt(Dest, Toggle.Left, Toggle.Top, Toggle.Height, Toggle.Height, Src, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Toggle.Left, Toggle.Top, Toggle.Height, Toggle.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190666 }
@@ -863,15 +863,15 @@ end;
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C: Pointer);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
   Button: TBitmapButton absolute Self;
 begin
-  Dest := TImage(C).Canvas.Handle;
+  DestinationDC := TImage(C).Canvas.Handle;
   if Button.Pressed <> 0 then
-    Src := Button.PressedBitmap^.Canvas.Handle
+    SourceDC := Button.PressedBitmap^.Canvas.Handle
   else
-    Src := Button.NormalBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Button.Left, Button.Top, Button.Width, Button.Height, Src, 0, 0, SRCCOPY);
+    SourceDC := Button.NormalBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Button.Left, Button.Top, Button.Width, Button.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190958 }
@@ -942,48 +942,48 @@ end;
 { ADDRESS: MAIN 0x00180aec }
 procedure TBitmapSlider.Draw(C: Pointer);
 var
-  Dest, Src: Word;
+  DestinationDC, SourceDC: Word;
   Slider: TBitmapSlider absolute Self;
 begin
-  Dest := TImage(C).Canvas.Handle;
-  Src := POwnedBitmapReference(Slider.Images[TrackImageSlot])^.Canvas.Handle;
+  DestinationDC := TImage(C).Canvas.Handle;
+  SourceDC := POwnedBitmapReference(Slider.Images[TrackImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,
-      Src, 0, 0, SRCCOPY)
+    WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,
+      SourceDC, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top + Slider.Width, Slider.Width, Slider.Height - 2 * Slider.Width,
-      Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top + Slider.Width, Slider.Width, Slider.Height - 2 * Slider.Width,
+      SourceDC, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderDecreaseArrow then
-    Src := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
+    SourceDC := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
   else
-    Src := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
+    SourceDC := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
+    WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top, Slider.Height, Slider.Height, SourceDC, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top, Slider.Width, Slider.Width, SourceDC, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderIncreaseArrow then
-    Src := POwnedBitmapReference(Slider.Images[IncreasePressedImageSlot])^.Canvas.Handle
+    SourceDC := POwnedBitmapReference(Slider.Images[IncreasePressedImageSlot])^.Canvas.Handle
   else
-    Src := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
+    SourceDC := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left + Slider.Width - Slider.Height, Slider.Top, Slider.Height, Slider.Height,
-      Src, 0, 0, SRCCOPY)
+    WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Width - Slider.Height, Slider.Top, Slider.Height, Slider.Height,
+      SourceDC, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top + Slider.Height - Slider.Width, Slider.Width, Slider.Width,
-      Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top + Slider.Height - Slider.Width, Slider.Width, Slider.Width,
+      SourceDC, 0, 0, SRCCOPY);
   if Slider.Maximum - Slider.Minimum <> 0 then
   begin
-    Src := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
+    SourceDC := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
     if Slider.Horizontal <> 0 then
-      WinProcs.BitBlt(Dest,
+      WinProcs.BitBlt(DestinationDC,
         LongInt(Slider.Left + Slider.Height) + LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div
           (Slider.Maximum - Slider.Minimum),
-        Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
+        Slider.Top, Slider.Height, Slider.Height, SourceDC, 0, 0, SRCCOPY)
     else
-      WinProcs.BitBlt(Dest, Slider.Left,
+      WinProcs.BitBlt(DestinationDC, Slider.Left,
         LongInt(Slider.Top + Slider.Width) + LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div
           (Slider.Maximum - Slider.Minimum),
-        Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
+        Slider.Width, Slider.Width, SourceDC, 0, 0, SRCCOPY);
   end;
 end;
 

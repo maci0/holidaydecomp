@@ -1033,19 +1033,17 @@ begin
         RedrawInfoBox(State);
       end;
     4:
-      begin
-        with View.ClassifiedNode.Ptr^ do
-          if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
-          begin
-            if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
-              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-                GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
-            else
-              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-                GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
-            RedrawInfoBox(State);
-          end;
-      end;
+      with View.ClassifiedNode.Ptr^ do
+        if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
+        begin
+          if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
+            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
+          else
+            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
+          RedrawInfoBox(State);
+        end;
     3:
       begin
         DATEN.PayForConstructionSpeedup(View.Placement.Ptr, 1);

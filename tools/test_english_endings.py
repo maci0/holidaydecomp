@@ -168,7 +168,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_text_loader_nested_helper_and_prefix(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "LoadEndingText", 0x294, 2233, 874, "\nbegin\n  Assign(TextFile,")
+            "LoadEndingText", 0x294, 2233, 874, "\nbegin\n  Assign(CaptionFile,")
         self.assertEqual(ai[0].op_str, "0x400, 0")
         capture, sdk, excluded = self.bindings(), self.sdk(), set()
         code, native = self.image.seg_bytes(owner - 1), self.native.seg_bytes(14)

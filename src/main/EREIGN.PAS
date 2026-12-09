@@ -649,7 +649,7 @@ begin
 end;
 
 var
-  TargetDC: Word absolute MAP.MainMapCanvasHandle;
+  DestinationDC: Word absolute MAP.MainMapCanvasHandle;
   SourceDC: Word absolute MAP.SharedBitmapStorage;
 
 { ADDRESS: MAIN 0x00121836 }
@@ -660,14 +660,14 @@ var
   PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
 begin
   if Slots^[0].Kind <> 0 then
-    WinProcs.BitBlt(TargetDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
+    WinProcs.BitBlt(DestinationDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
       Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, SourceDC,
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
   if PreviewActorCount = 0 then
     goto Done;
   { The "+ 1 - 1" is kept: dropping it changes the generated code. }
   for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
-    WinProcs.BitBlt(TargetDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
+    WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
       Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
       Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
 Done:
@@ -680,7 +680,7 @@ var
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
-      WinProcs.BitBlt(TargetDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
+      WinProcs.BitBlt(DestinationDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenWidth,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight, SourceDC,

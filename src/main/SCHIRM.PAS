@@ -423,16 +423,16 @@ end;
 { ADDRESS: MAIN 0x00040a55 }
 procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Left := Left;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Top := Top;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Height := Height;
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := THauptschirm(Window).NSScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, THauptschirm(Window).NSScrollbild.Width,
-    THauptschirm(Window).NSScrollbild.Height, Src, 0, 0, SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(Window).NSScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, THauptschirm(Window).NSScrollbild.Width,
+    THauptschirm(Window).NSScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00040b0f }
@@ -465,24 +465,24 @@ end;
 { ADDRESS: MAIN 0x00040bf4 }
 procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
-  Dest := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, Src, 0, 16, SRCAND);
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, Src, 16, 16, SRCINVERT);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, SourceDC, 0, 16, SRCAND);
+  WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, SourceDC, 16, 16, SRCINVERT);
   THauptschirm(@Window).NSScrollbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00040c8b }
 procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := THauptschirm(Window).NSScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
-    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(Window).NSScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
+    SourceDC, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00040cf7 }
@@ -508,14 +508,14 @@ end;
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   if Shift = [ssLeft] then
     if Y <= 16 then
     begin
-      Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
-      Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
+      DestinationDC := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       UpArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -523,9 +523,9 @@ begin
     end
     else if NSScrollbild.Height - 16 <= Y then
     begin
-      Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
-      Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
+      DestinationDC := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
       DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -570,21 +570,21 @@ end;
 { ADDRESS: MAIN 0x000410b6 }
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   if DownArrowPressed <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, NSScrollbild.Height - 16, SRCCOPY);
+    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    DestinationDC := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, NSScrollbild.Height - 16, SRCCOPY);
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
   if UpArrowPressed <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    DestinationDC := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -595,16 +595,16 @@ end;
 { ADDRESS: MAIN 0x000411dd }
 procedure InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Left := Left;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Top := Top;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Height := Height;
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := THauptschirm(Window).WOScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, THauptschirm(Window).WOScrollbild.Width,
-    THauptschirm(Window).WOScrollbild.Height, Src, 0, 0, SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(Window).WOScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, THauptschirm(Window).WOScrollbild.Width,
+    THauptschirm(Window).WOScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00041297 }
@@ -637,24 +637,24 @@ end;
 { ADDRESS: MAIN 0x0004137c }
 procedure DrawHorizontalMapScrollbarThumb(var Window: TMainWindowStateView);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
-  Dest := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, Src, 0, 0, SRCAND);
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, Src, 20, 0, SRCINVERT);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, SourceDC, 0, 0, SRCAND);
+  WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
   THauptschirm(@Window).WOScrollbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00041413 }
 procedure RestoreHorizontalMapScrollbarBackground(Window: Pointer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := THauptschirm(Window).WOScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
-    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, SRCCOPY);
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  DestinationDC := THauptschirm(Window).WOScrollbild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
+    SourceDC, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x0004147f }
@@ -680,14 +680,14 @@ end;
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   if Shift = [ssLeft] then
     if X <= 16 then
     begin
-      Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
-      Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceDC := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
+      DestinationDC := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       LeftArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -695,9 +695,9 @@ begin
     end
     else if WOScrollbild.Width - 16 <= X then
     begin
-      Src := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
-      Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceDC := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
+      DestinationDC := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationDC, WOScrollbild.Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -744,21 +744,21 @@ end;
 { ADDRESS: MAIN 0x0004181f }
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceDC, DestinationDC: Word;
 begin
   if RightArrowPressed <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-    Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, WOScrollbild.Width - 16, 0, SRCCOPY);
+    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    DestinationDC := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationDC, WOScrollbild.Width - 16, 0, 16, 16, SourceDC, WOScrollbild.Width - 16, 0, SRCCOPY);
     RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
   if LeftArrowPressed <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-    Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    DestinationDC := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -1310,7 +1310,7 @@ var
   { ADDRESS: MAIN 0x00042d31 }
   procedure RotateMapAndRefreshCompass(Orientation: Byte);
   begin
-    DATEN.SetMapOrientation(Byte(Orientation));
+    DATEN.SetMapOrientation(Orientation);
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
   end;
 
@@ -1332,7 +1332,7 @@ var
   var
     SavedTagBits: Pointer;
   begin
-    MAP.MainMenuItemIndex := Byte(ModeIndex);
+    MAP.MainMenuItemIndex := ModeIndex;
     SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
     PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
     Application.ProcessMessages;

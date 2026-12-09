@@ -234,7 +234,7 @@ type
   TEndingTextPath = string[144];
   PEndingTextPath = ^TEndingTextPath;
 var
-  TextFile: Text;
+  CaptionFile: Text;
   TextLine: string;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 
@@ -253,35 +253,35 @@ var
 {$F+}
 
 begin
-  Assign(TextFile,
+  Assign(CaptionFile,
 {$IFDEF ENGLISH}
     PEndingTextPath(@MAP.UpgradeDirectoryPath)^ +
 {$ELSE}
     PEndingTextPath(@MAP.TextFilesDirectory)^ +
 {$ENDIF}
     'Schluss.txt');
-  Reset(TextFile);
-  ReadLn(TextFile, TextLine);
+  Reset(CaptionFile);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[1].Text := TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[2].Text := TextLine;
   if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
   begin
-    ReadLn(TextFile, TextLine);
+    ReadLn(CaptionFile, TextLine);
     Window.SummaryLabels[3].Text := TextLine;
-    ReadLn(TextFile);
+    ReadLn(CaptionFile);
   end
   else
   begin
-    ReadLn(TextFile);
-    ReadLn(TextFile, TextLine);
+    ReadLn(CaptionFile);
+    ReadLn(CaptionFile, TextLine);
     Window.SummaryLabels[3].Text := TextLine;
   end;
   if DATEN.ScenarioStateFlags[1] <> 0 then
   begin
-    ReadLn(TextFile, TextLine);
+    ReadLn(CaptionFile, TextLine);
     Window.SummaryLabels[4].Text := TextLine;
-    SkipEndingTextLines(@TextFile,
+    SkipEndingTextLines(@CaptionFile,
 {$IFDEF ENGLISH}
       28
 {$ELSE}
@@ -291,9 +291,9 @@ begin
   end
   else
   begin
-    ReadLn(TextFile);
+    ReadLn(CaptionFile);
     if DATEN.EndingFinanceColorState[1] = 0 then
-      SkipEndingTextLines(@TextFile,
+      SkipEndingTextLines(@CaptionFile,
 {$IFDEF ENGLISH}
         14
 {$ELSE}
@@ -304,98 +304,98 @@ begin
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
         begin
-          ReadLn(TextFile, TextLine);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 13);
+          SkipEndingTextLines(@CaptionFile, 13);
         end;
       7:
         begin
-          ReadLn(TextFile);
-          ReadLn(TextFile, TextLine);
+          ReadLn(CaptionFile);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 12);
+          SkipEndingTextLines(@CaptionFile, 12);
         end;
       1:
         begin
-          SkipEndingTextLines(@TextFile, 2);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 2);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 11);
+          SkipEndingTextLines(@CaptionFile, 11);
         end;
       2:
         begin
-          SkipEndingTextLines(@TextFile, 3);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 3);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 10);
+          SkipEndingTextLines(@CaptionFile, 10);
         end;
       3:
         begin
-          SkipEndingTextLines(@TextFile, 4);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 4);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 9);
+          SkipEndingTextLines(@CaptionFile, 9);
         end;
       4:
         begin
-          SkipEndingTextLines(@TextFile, 5);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 5);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 8);
+          SkipEndingTextLines(@CaptionFile, 8);
         end;
       5:
         begin
-          SkipEndingTextLines(@TextFile, 6);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 6);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 7);
+          SkipEndingTextLines(@CaptionFile, 7);
         end;
       6:
         begin
-          SkipEndingTextLines(@TextFile, 7);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 7);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 6);
+          SkipEndingTextLines(@CaptionFile, 6);
         end;
       8:
         begin
-          SkipEndingTextLines(@TextFile, 8);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 8);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 5);
+          SkipEndingTextLines(@CaptionFile, 5);
         end;
       9:
         begin
-          SkipEndingTextLines(@TextFile, 9);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 9);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 4);
+          SkipEndingTextLines(@CaptionFile, 4);
         end;
       10:
         begin
-          SkipEndingTextLines(@TextFile, 10);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 10);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 3);
+          SkipEndingTextLines(@CaptionFile, 3);
         end;
       11:
         begin
-          SkipEndingTextLines(@TextFile, 11);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 11);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 2);
+          SkipEndingTextLines(@CaptionFile, 2);
         end;
       12:
         begin
-          SkipEndingTextLines(@TextFile, 12);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 12);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 1);
+          SkipEndingTextLines(@CaptionFile, 1);
         end;
       13:
         begin
-          SkipEndingTextLines(@TextFile, 13);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 13);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
         end;
     end;
@@ -403,62 +403,62 @@ begin
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
         begin
-          ReadLn(TextFile, TextLine);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 7);
+          SkipEndingTextLines(@CaptionFile, 7);
         end;
       7:
         begin
-          ReadLn(TextFile);
-          ReadLn(TextFile, TextLine);
+          ReadLn(CaptionFile);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 6);
+          SkipEndingTextLines(@CaptionFile, 6);
         end;
       1:
         begin
-          SkipEndingTextLines(@TextFile, 2);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 2);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 5);
+          SkipEndingTextLines(@CaptionFile, 5);
         end;
       2:
         begin
-          SkipEndingTextLines(@TextFile, 3);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 3);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 4);
+          SkipEndingTextLines(@CaptionFile, 4);
         end;
       3:
         begin
-          SkipEndingTextLines(@TextFile, 4);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 4);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 3);
+          SkipEndingTextLines(@CaptionFile, 3);
         end;
       4:
         begin
-          SkipEndingTextLines(@TextFile, 5);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 5);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 2);
+          SkipEndingTextLines(@CaptionFile, 2);
         end;
       5:
         begin
-          SkipEndingTextLines(@TextFile, 6);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 6);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(@TextFile, 1);
+          SkipEndingTextLines(@CaptionFile, 1);
         end;
       6:
         begin
-          SkipEndingTextLines(@TextFile, 7);
-          ReadLn(TextFile, TextLine);
+          SkipEndingTextLines(@CaptionFile, 7);
+          ReadLn(CaptionFile, TextLine);
           Window.SummaryLabels[4].Text := TextLine;
         end;
     end;
 {$ENDIF}
     if DATEN.EndingFinanceColorState[1] <> 0 then
-      SkipEndingTextLines(@TextFile,
+      SkipEndingTextLines(@CaptionFile,
 {$IFDEF ENGLISH}
         14
 {$ELSE}
@@ -466,30 +466,30 @@ begin
 {$ENDIF}
         );
   end;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[5].Text := TextLine + ' ' + GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[5].Text := Window.SummaryLabels[5].Text + ' ' + TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[6].Text := TextLine + ' ' +
     IntToStr(GELDMENU.SumRecentFinanceHistory(1, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[6].Text := Window.SummaryLabels[6].Text + ' ' + TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[7].Text := TextLine + ' ' + IntToStr(Score.RatingScore);
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[7].Text := Window.SummaryLabels[7].Text + ' ' + TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[8].Text := TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryButtons[1].Text := TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryButtons[2].Text := TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryButtons[3].Text := TextLine;
-  ReadLn(TextFile, TextLine);
+  ReadLn(CaptionFile, TextLine);
   Window.SummaryButtons[4].Text := TextLine;
-  Close(TextFile);
+  Close(CaptionFile);
 end;
 {$I+}
 
@@ -1314,7 +1314,7 @@ procedure CountRegionLandAndPalmTiles;
 var
   TileX, TileY: Byte;
   RegionId: Word;
-  Node: PRegionState;
+  Region: PRegionState;
 begin
   for TileY := 0 to MAP.LastMapTileIndex do
     for TileX := 0 to MAP.LastMapTileIndex do
@@ -1322,10 +1322,10 @@ begin
       RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
       if (RegionId > 0) and (MAP.TerrainHeightMap^[TileX, TileY] > 0) then
       begin
-        Node := FindRegionById(RegionId);
-        Inc(Node^.LandTileCount);
+        Region := FindRegionById(RegionId);
+        Inc(Region^.LandTileCount);
         if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
-          Inc(Node^.PalmAndFootprintCount);
+          Inc(Region^.PalmAndFootprintCount);
       end;
     end;
 end;

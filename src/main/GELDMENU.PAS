@@ -731,11 +731,11 @@ begin
     Delta := X2 - X1;
     Step := Delta / (Y2 - Y1);
     Interpolated := X1;
-    DrawFinanceGraphPoint(ColorIndex, X1, Y1, PFinanceWindowStateView(@Window)^);
+    DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
     for Coordinate := Y1 + 1 to Y2 do
     begin
       Interpolated := Interpolated + Step;
-      DrawFinanceGraphPoint(ColorIndex, Round(Interpolated), Coordinate, PFinanceWindowStateView(@Window)^);
+      DrawFinanceGraphPoint(ColorIndex, Round(Interpolated), Coordinate, Window);
     end;
   end
   else
@@ -743,11 +743,11 @@ begin
     Delta := Y2 - Y1;
     Step := Delta / (X2 - X1);
     Interpolated := Y1;
-    DrawFinanceGraphPoint(ColorIndex, X1, Y1, PFinanceWindowStateView(@Window)^);
+    DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
     for Coordinate := X1 + 1 to X2 do
     begin
       Interpolated := Interpolated + Step;
-      DrawFinanceGraphPoint(ColorIndex, Coordinate, Round(Interpolated), PFinanceWindowStateView(@Window)^);
+      DrawFinanceGraphPoint(ColorIndex, Coordinate, Round(Interpolated), Window);
     end;
   end;
 end;
@@ -903,7 +903,7 @@ var
   SelectedItemIndex: ShortInt;
   Finance: TFinanceWindowStateView absolute Window;
 begin
-  RestoreFinanceItemBackground(8, PFinanceItemTableView(@Window));
+  RestoreFinanceItemBackground(8, @Window);
   SourceDC := Finance.Bitmaps[FinancePressedMenuBitmap].Canvas.Handle;
   DestinationDC := Finance.Menu.Canvas.Handle;
   SelectedItemIndex := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];

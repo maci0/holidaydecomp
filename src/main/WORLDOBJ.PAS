@@ -168,33 +168,33 @@ const
   MaxBalance = MaxLongInt;
   MinBalance = -2147483647 - 1;
 var
-  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
+  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
 begin
   if (DATEN.EndingFinanceColorState[0] = 0) and (Actor >= 1) and
     (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
-    if (Amount > 0) and (Balance[Actor] > 0) then
+    if (Amount > 0) and (Balances[Actor] > 0) then
     begin
-      if MaxBalance - Balance[Actor] - Amount < 0 then
-        Balance[Actor] := MaxBalance
+      if MaxBalance - Balances[Actor] - Amount < 0 then
+        Balances[Actor] := MaxBalance
       else
-        Balance[Actor] := Balance[Actor] + Amount;
+        Balances[Actor] := Balances[Actor] + Amount;
     end
-    else if (Amount < 0) and (Balance[Actor] < 0) then
+    else if (Amount < 0) and (Balances[Actor] < 0) then
     begin
-      if MinBalance - Balance[Actor] - Amount > 0 then
-        Balance[Actor] := MinBalance
+      if MinBalance - Balances[Actor] - Amount > 0 then
+        Balances[Actor] := MinBalance
       else
-        Balance[Actor] := Balance[Actor] + Amount;
+        Balances[Actor] := Balances[Actor] + Amount;
     end
     else
-      Balance[Actor] := Balance[Actor] + Amount;
+      Balances[Actor] := Balances[Actor] + Amount;
     if Actor = 1 then
-      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1]) + ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[1]) + ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
     if (Actor > 1) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
-        1: Balance[Actor] := Balance[Actor] - Amount div 6;
-        2: Balance[Actor] := Balance[Actor] - Amount div 3;
+        1: Balances[Actor] := Balances[Actor] - Amount div 6;
+        2: Balances[Actor] := Balances[Actor] - Amount div 3;
       end;
   end;
 end;
@@ -483,7 +483,7 @@ begin
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
   if RegionId <> 0 then
   begin
-    Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
+    Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       6:
         Region^.PalmAndFootprintCount :=
@@ -559,7 +559,7 @@ begin
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
   if RegionId <> 0 then
   begin
-    Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
+    Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       6:
         Region^.PalmAndFootprintCount :=
