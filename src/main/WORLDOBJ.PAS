@@ -101,26 +101,26 @@ const
 var
   ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
   ClassOneOrTwoNodeHead: PClassOneOrTwoEventNodeView absolute MAP.SecondRegionChildHeadOffset;
-  First: PClassZeroEventNodeView;
-  Second: PClassOneOrTwoEventNodeView;
+  ClassZeroNode: PClassZeroEventNodeView;
+  ClassOneOrTwoNode: PClassOneOrTwoEventNodeView;
 begin
-  First := ClassZeroNodeHead;
-  while First <> nil do
+  ClassZeroNode := ClassZeroNodeHead;
+  while ClassZeroNode <> nil do
   begin
-    with First^ do
+    with ClassZeroNode^ do
       if LongInt(FramePhase) = (LongInt(X) + LongInt(Y)) mod SpawnPhaseCount then
         if Random(ChancePercentRange) < (LongInt(ClassZeroCount) * ChancePercentRange) div
           LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
           EREIGN.SpawnActorsForTileKind(XY);
-    First := First^.Next;
+    ClassZeroNode := ClassZeroNode^.Next;
   end;
-  Second := ClassOneOrTwoNodeHead;
-  while Second <> nil do
+  ClassOneOrTwoNode := ClassOneOrTwoNodeHead;
+  while ClassOneOrTwoNode <> nil do
   begin
-    with Second^ do
+    with ClassOneOrTwoNode^ do
       if LongInt(FramePhase) = (LongInt(X) * LongInt(Y)) mod SpawnPhaseCount then
         if AllocatedPercent > Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(XY);
-    Second := Second^.Next;
+    ClassOneOrTwoNode := ClassOneOrTwoNode^.Next;
   end;
 end;
 
@@ -722,8 +722,8 @@ var
   Found: Boolean;
   Point: GFX.TMapPoint;
   PackedTile: LongInt absolute TileX;
-  First: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
-  Second: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
+  FirstHead: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
@@ -732,7 +732,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        FirstChild := First;
+        FirstChild := FirstHead;
         while (FirstChild <> nil) and not Found do
         begin
           if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
@@ -750,7 +750,7 @@ begin
       end;
     1, 2:
       begin
-        SecondChild := Second;
+        SecondChild := SecondHead;
         while (SecondChild <> nil) and not Found do
         begin
           if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then

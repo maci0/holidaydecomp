@@ -833,7 +833,7 @@ begin
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end
   else
-    Hauptbild.Cursor := 0;
+    Hauptbild.Cursor := crDefault;
 end;
 
 { ADDRESS: MAIN 0x00041ae6 }
@@ -861,7 +861,7 @@ begin
     HasPointerShiftState := 0
   else
     HasPointerShiftState := 1;
-  Hauptbild.Cursor := 0;
+  Hauptbild.Cursor := crDefault;
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then PlaceSelectedConstructionLine;
     22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
@@ -1046,8 +1046,7 @@ begin
             Cursor.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left +
-                TControl(@Prefix[0]).Left,
+            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left + TControl(@Prefix[0]).Left,
               Integer(Rects^[LayoutIndex, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + MenuImage.Top,
               Hints.Overview[OverviewItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);

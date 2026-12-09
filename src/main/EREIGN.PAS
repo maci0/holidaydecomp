@@ -1219,12 +1219,12 @@ const
   HeightDataSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
-  Deferred: Boolean;
+  SkipSpriteUpdate: Boolean;
   MovementData: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
   HalfSpriteWidth: Integer absolute MAP.ActorSpriteHalfWidth;
 begin
-  Deferred := False;
+  SkipSpriteUpdate := False;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorEventSlots(MAP.Slots)^[ActorIndex].Kind of
       7, 8, 9:
@@ -1250,10 +1250,10 @@ begin
                 end;
               61:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > MovementData.Ranges[0].LastFrame then
-                  Deferred := True;
+                  SkipSpriteUpdate := True;
               62:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > MovementData.Ranges[4].LastFrame then
-                  Deferred := True;
+                  SkipSpriteUpdate := True;
               28:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > MovementData.Ranges[9].LastFrame then
                 begin
@@ -1571,7 +1571,7 @@ begin
                       ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value,
                         MAP.ExplosionActorKind);
                       ANIM.RemoveActorSlot(ActorIndex);
-                      Deferred := True;
+                      SkipSpriteUpdate := True;
                     end;
                   end
                   else
@@ -1698,7 +1698,7 @@ begin
                   else
                   begin
                     ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
-                    Deferred := True;
+                    SkipSpriteUpdate := True;
                     ANIM.RemoveActorSlot(ActorIndex);
                   end;
                 61: ;
@@ -1807,7 +1807,7 @@ begin
                 end;
             end;
           if (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 27) and
-            (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 35) and (not Deferred) then
+            (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 35) and (not SkipSpriteUpdate) then
           begin
             HalfSpriteWidth :=
               ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
@@ -1842,7 +1842,7 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
           end
-          else if Deferred then
+          else if SkipSpriteUpdate then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
               61:
                 begin

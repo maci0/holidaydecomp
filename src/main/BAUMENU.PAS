@@ -545,10 +545,10 @@ procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
-  Bank: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
   { The terrain placement rule also selects the preview background. }
-  if Bank^[Selected].TerrainPlacementRule = 0 then
+  if PlacementRules^[Selected].TerrainPlacementRule = 0 then
     SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;

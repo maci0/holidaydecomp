@@ -22,7 +22,7 @@ type
   PMonthNameTable = ^TMonthNameTable;
   TStatusMessageTable = array[1..31] of string;
   PStatusMessageTable = ^TStatusMessageTable;
-  { The cursor record GetCalendarDay, GetCalendarMonth and GetCalendarYear read: +4 and +5
+  { The calendar record GetCalendarDay, GetCalendarMonth and GetCalendarYear read: +4 and +5
     are the two Byte counters AdvanceCalendarDay advances, +6 the Word year GetCalendarYear returns. }
   TCalendarFieldsView = packed record
     MonthNamePointerByte0, MonthNamePointerByte1, MonthNamePointerByte2, MonthNamePointerByte3: Byte;

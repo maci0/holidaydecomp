@@ -252,6 +252,7 @@ begin
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
+      { +6 is region 0 Bottom. }
       Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
     MAP.EndMenuResources.PressedControlId := 0;
   end;
@@ -288,6 +289,7 @@ begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
+  { +4 and +6 are region 0 (the whole window) Right and Bottom. }
   Top := (Integer(MAP.DisplayHeight) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
   Left := (Integer(MAP.DisplayWidth) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
   Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;

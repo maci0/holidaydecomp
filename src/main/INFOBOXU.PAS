@@ -116,7 +116,7 @@ type
     Pad1AB: array[0..3] of Byte;
     Capacity: Integer;
     UnreadBeforePlacement: Byte;
-    Special: PInfoBoxPlacementView;
+    Placement: PInfoBoxPlacementView;
     Building: PInfoBoxBuildingView;
     Region: PInfoBoxRegionView;
     Bitmaps: array[0..8] of Graphics.TBitmap;
@@ -199,7 +199,7 @@ type
     InfoUnreadAfterMoney: array[0..3] of Byte;
     InfoCapacity: Integer;
     InfoUnreadBeforePlacement: Byte;
-    InfoSpecial: PInfoBoxPlacementView;
+    InfoPlacement: PInfoBoxPlacementView;
     InfoBuilding: PInfoBoxBuildingView;
     InfoRegion: PInfoBoxRegionView;
     InfoBitmaps: array[0..8] of Graphics.TBitmap;
@@ -265,7 +265,7 @@ begin
       end;
     1:
       if Info.Kind = ConstructionSiteTileKind then
-        Text := BuildingLongNamesPtr^[Info.Special^.Kind]
+        Text := BuildingLongNamesPtr^[Info.Placement^.Kind]
       else
         case Info.BaseTerrainKind of
           WaterTerrainKind:
@@ -305,7 +305,7 @@ begin
     10: Text := IntToStr(Info.Condition * 100 div 127);
     11:
       Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
-        IntToStr(Info.Special^.TicksRemaining) + ' ' +
+        IntToStr(Info.Placement^.TicksRemaining) + ' ' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.MaxTerrainCornerHeight * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
@@ -713,12 +713,12 @@ type
     PreferRegionSelection: Byte;
     Pad181: array[0..31] of Byte;
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
-    Mode: ShortInt;
+    DisplayMode: ShortInt;
     DistanceLookupValue, Condition: Byte;
     TotalValue, UnitValue: LongInt;
     CountOrPercent: Integer;
     ValueRatioScore: Byte;
-    Placement, ClassNode, Region: Pointer;
+    Placement, ClassifiedNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
     TileX, TileY: Integer;
   end;
@@ -730,7 +730,7 @@ begin
     if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.TileX, View.TileY) <> 0) then
     begin
       View.Region := FindRegionById(GetRegionIdAtCell(View.TileX, View.TileY));
-      View.Mode := 14;
+      View.DisplayMode := 14;
     end
     else
     begin
@@ -742,20 +742,20 @@ begin
         if ((View.BaseTerrainKind >= FirstRoadTerrainKind) and (View.BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
           ((View.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
             (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
-          View.Mode := 11
+          View.DisplayMode := 11
         else
-          View.Mode := 12;
+          View.DisplayMode := 12;
       end
       else
       begin
         { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
-        View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
+        View.DisplayMode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassID];
         if View.StructureKind <> ConstructionSiteTileKind then
         begin
           QueryClassifiedNodeValues(View.TileY, View.TileX, View.Condition,
             View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
-          View.ClassNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
+          View.ClassifiedNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
         end
         else
           View.Placement := FindPlacementContainingPoint(View.TileY, View.TileX);
@@ -764,7 +764,7 @@ begin
   end
   else
   begin
-    View.Mode := 12;
+    View.DisplayMode := 12;
     View.BaseTerrainKind := WaterTerrainKind;
     View.MaxTerrainCornerHeight := 0;
   end;
@@ -1004,8 +1004,6 @@ type
   end;
   TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
-  PTimedEventRows = MAP.PTimedEventRows;
-  PPTimedEventRows = ^PTimedEventRows;
 var
   UnusedFrameBytes: array[0..7] of Byte;
   View: TInfoBoxActionView absolute State;
@@ -1034,7 +1032,7 @@ begin
       end;
     4:
       with View.ClassifiedNode.Ptr^ do
-        if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
+        if MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
         begin
           if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,

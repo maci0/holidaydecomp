@@ -573,8 +573,8 @@ begin
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
       Size.Height - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height, MainMapCanvasHandle,
-      0, 0, BLACKNESS);
+    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
+      MainMapCanvasHandle, 0, 0, BLACKNESS);
   for R.Column := First to Last do
   begin
     R.ScreenY := StartRow * 16 + (-16);

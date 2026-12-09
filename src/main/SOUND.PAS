@@ -182,12 +182,12 @@ begin
       Amount := 0;
       Percent := 0;
     end;
-  DARSTELL.RedrawMapRect(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
+  DARSTELL.RedrawMapRect(OriginX, OriginY,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
   UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1,
-    @PChar(OverviewMapFormPtr)^);
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1, @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 

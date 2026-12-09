@@ -430,7 +430,7 @@ private
   { TMetafile }
   { TMetafile wraps Windows metafile rendering. Handle is the metafile handle.
     Inch is units per inch. Changing it changes coordinates, width and height.
-    New metafiles default to the Windows GDI device LOGPIXELSPERINCH. }
+    Inch 0 means no scaling: Width and Height return the stored size. }
 
   TMetafileImage = class(TObject)
 private
