@@ -1552,13 +1552,7 @@ begin
                   if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(
                     MAP.Slots)^[ActorIndex].Position.X)^) <> 0
                     then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(18);
+                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(18);
                   PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
@@ -1605,13 +1599,7 @@ SOUND.PlaySoundEffect
                       if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(
                         MAP.Slots)^[ActorIndex].Position.X)^)
                         <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(24);
+                          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(24);
                     end;
                   end
                   else
@@ -1665,13 +1653,7 @@ SOUND.PlaySoundEffect
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(
                       MAP.Slots)^[ActorIndex].Position.X)^) <>
                       0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(18);
+                        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
@@ -1807,13 +1789,7 @@ SOUND.PlaySoundEffect
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(
                       MAP.Slots)^[ActorIndex].Position.X)^) <>
                       0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(24);
+                        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(24);
                   end;
                 end
                 else

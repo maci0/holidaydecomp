@@ -1137,13 +1137,7 @@ procedure ShowStatusMessage;
 begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(12);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1160,13 +1154,7 @@ begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(12);
+        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
     end;
   end
   else

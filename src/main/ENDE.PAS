@@ -164,39 +164,21 @@ begin
       MAP.EndMenuResources.PressedControlId := 1;
       DrawPressedEndMenuButton(1, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.EndMenuResources.PressedControlId := 5;
       DrawPressedEndMenuButton(4, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.EndMenuResources.PressedControlId := 7;
       DrawPressedEndMenuButton(6, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     end
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
@@ -241,13 +223,7 @@ begin
     begin
       RestoreReleasedEndMenuButton(1, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 1) then
       begin
         Hide;
@@ -258,13 +234,7 @@ SOUND.PlaySoundEffect
     begin
       RestoreReleasedEndMenuButton(4, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 5) then
       begin
         Hide;
@@ -275,13 +245,7 @@ SOUND.PlaySoundEffect
     begin
       RestoreReleasedEndMenuButton(6, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;

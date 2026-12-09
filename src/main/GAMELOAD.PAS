@@ -222,13 +222,7 @@ procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;
-
-{$IFDEF ENGLISH}
-SESSION.ResetModeButtonStates
-{$ELSE}
-DATEN.ResetModeButtonStates
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ABRECHNE.InitializeAccountingTables;
@@ -255,25 +249,13 @@ DATEN.ResetModeButtonStates
   WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-
-{$IFDEF ENGLISH}
-TIMEEVNT.AllocateAndLoadTimedEvents
-{$ELSE}
-DATEN.AllocateAndLoadTimedEvents
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AllocateAndLoadTimedEvents;
   WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.UpdateProgressPercent(92, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.UpdateProgressPercent(94, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-
-{$IFDEF ENGLISH}
-MIDIPLAY.ResetMidiPlaylist
-{$ELSE}
-BAUMENU.ResetMidiPlaylist
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ResetMidiPlaylist;
   WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -288,32 +270,14 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.InitializeDummyCloseImage(DummyFormPtr^);
-
-{$IFDEF ENGLISH}
-SESSION.InitializeEconomyAndWindowTable
-{$ELSE}
-DATEN.InitializeEconomyAndWindowTable
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-
-{$IFDEF ENGLISH}
-WAVEFX.InitializeWaveMixer
-{$ELSE}
-SOUND.InitializeWaveMixer
-{$ENDIF}
-;
-
-{$IFDEF ENGLISH}
-COMMONTX.InitializeCommonTextResources
-{$ELSE}
-ENDE.InitializeCommonTextResources
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.InitializeWaveMixer;
+  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.InitializeCommonTextResources;
 end;
 
 procedure ReleaseGameResources;
@@ -321,29 +285,11 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-
-{$IFDEF ENGLISH}
-SESSION.FreeEconomyModelBuffers
-{$ELSE}
-DATEN.FreeEconomyModelBuffers
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
-
-{$IFDEF ENGLISH}
-WAVEFX.ShutdownWaveMixer
-{$ELSE}
-SOUND.ShutdownWaveMixer
-{$ENDIF}
-;
-
-{$IFDEF ENGLISH}
-COMMONTX.ReleaseCommonTextResources
-{$ELSE}
-ENDE.ReleaseCommonTextResources
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ShutdownWaveMixer;
+  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReleaseCommonTextResources;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;
 
@@ -379,22 +325,10 @@ begin
   AUKTION.FreeAuctionTextResources;
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
-
-{$IFDEF ENGLISH}
-MIDIPLAY.CloseMidiPlayer
-{$ELSE}
-BAUMENU.CloseMidiPlayer
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.CloseMidiPlayer;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
-
-{$IFDEF ENGLISH}
-TIMEEVNT.FreeTimedEventsTable
-{$ELSE}
-DATEN.FreeTimedEventsTable
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));

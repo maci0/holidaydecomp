@@ -1068,13 +1068,7 @@ begin
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollUpPressed := 1;
     NSScrollbild.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
     StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
     StartOverviewVerticalScroll(1, @POverviewWindowView(Self)^);
   end
@@ -1085,50 +1079,26 @@ SOUND.PlaySoundEffect
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
     NSScrollbild.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
     StepOverviewVerticalScroll(5, POverviewWindowView(Self)^);
     StartOverviewVerticalScroll(4, @POverviewWindowView(Self)^);
   end
   else if Y < GetOverviewVerticalThumbY(POverviewWindowView(Self)^) then
   begin
     StepOverviewVerticalScroll(-30, POverviewWindowView(Self)^);
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
     StartOverviewVerticalScroll(2, @POverviewWindowView(Self)^);
   end
   else if Y > GetOverviewVerticalThumbY(POverviewWindowView(Self)^) + 15 then
   begin
     StepOverviewVerticalScroll(30, POverviewWindowView(Self)^);
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
     StartOverviewVerticalScroll(3, @POverviewWindowView(Self)^);
   end
   else
   begin
     State.VerticalThumbGrabY := Y - GetOverviewVerticalThumbY(POverviewWindowView(Self)^);
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
     State.DraggingVerticalThumb := 1;
   end;
 end;
@@ -1439,13 +1409,7 @@ begin
         RestoreOverviewControlBitmap(Menubild, 21, State.SmallMenuBitmap, POverviewWindowView(Self)^);
       DrawOverviewCloseCaption(POverviewWindowView(Self)^);
       Menubild.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
       if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
         CloseOverviewWindow(POverviewWindowView(Self)^);
     end;
@@ -1676,13 +1640,7 @@ begin
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     end;
   end
   else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 3].Left) <= X then
@@ -1697,13 +1655,7 @@ SOUND.PlaySoundEffect
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     end;
   end
   else
@@ -1797,13 +1749,7 @@ procedure CloseOverviewWindow;
 begin
   PlaySoundEffect(14);
   TUebersichtsmap2(@Window).Height := 0;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(5);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(5);
   TControl(@MAP.MainScreenFormPtr^).BringToFront;
 end;
 

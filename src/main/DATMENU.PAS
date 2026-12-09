@@ -1156,13 +1156,7 @@ begin
   UIBASE.PBitmapList(@FileListState)^.Enable(Dateimenuebild);
   FileListUpButton.Enable(Dateimenuebild);
   FileListDownButton.Enable(Dateimenuebild);
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(0);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(0);
   TImage(Dateimenuebild).Refresh;
 end;
 

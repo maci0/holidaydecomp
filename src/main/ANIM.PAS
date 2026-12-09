@@ -302,13 +302,7 @@ begin
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28 + 22] + 24;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(1);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(1);
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
@@ -363,13 +357,7 @@ SOUND.PlaySoundEffect
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 12;
               Slots^[ActorIndex].SpriteIndex := 227;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(6);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(6);
             end;
             27:
             begin
@@ -386,13 +374,7 @@ SOUND.PlaySoundEffect
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 40;
               Slots^[ActorIndex].SpriteIndex := 239;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(30);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(30);
             end;
             28:
             begin
@@ -409,13 +391,7 @@ SOUND.PlaySoundEffect
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 259;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(25);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(25);
             end;
             29:
             begin
@@ -432,13 +408,7 @@ SOUND.PlaySoundEffect
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 267;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(7);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(7);
             end;
             30:
             begin
@@ -951,13 +921,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(42);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(42);
             end;
             60:
             begin
@@ -1213,13 +1177,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             72:
             begin
@@ -1244,13 +1202,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             73:
             begin
@@ -1275,13 +1227,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             74:
             begin
@@ -1306,13 +1252,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             75:
             begin
@@ -1337,13 +1277,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             76:
             begin
@@ -1368,13 +1302,7 @@ SOUND.PlaySoundEffect
                 0,
                 0);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(40);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
             end;
             77:
             begin

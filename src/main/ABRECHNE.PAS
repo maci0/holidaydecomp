@@ -1800,13 +1800,7 @@ begin
       for G.LoopIndex:=2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex]=0) then
         begin
-
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(MAP.ActorLiquidationEventIndex,G.LoopIndex,0,
+          {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex,G.LoopIndex,0,
             (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
           ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex]:=1;

@@ -65,13 +65,7 @@ end;
 procedure ClosePauseWindow(PauseWindow: Pointer);
 begin
   TForm(PauseWindow).Hide;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(1);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(1);
   DATEN.RestoreWindowEnabledStates;
   TPauseform(PauseWindow).PauseBitmap.Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;

@@ -926,13 +926,7 @@ end;
 procedure TStartExitButton.Activate;
 begin
   TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
-
-{$IFDEF ENGLISH}
-GAMELOAD.ReleaseGameResources
-{$ELSE}
-GFX.ReleaseGameResources
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
   Application.Terminate;
 end;
 
@@ -2094,13 +2088,7 @@ begin
 begin
   if (Shift = [ssAlt]) and (Key = 115) then begin
     Key := 255;
-
-{$IFDEF ENGLISH}
-GAMELOAD.ReleaseGameResources
-{$ELSE}
-GFX.ReleaseGameResources
-{$ENDIF}
-;
+    {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
     Application.Terminate;
   end
   else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then

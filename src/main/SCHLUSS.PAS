@@ -192,13 +192,7 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
   if PEndingWindowView(EndingWindow)^.MusicWasEnabled <> 0 then
-
-{$IFDEF ENGLISH}
-MIDIPLAY.StartMusicPlayback
-{$ELSE}
-BAUMENU.StartMusicPlayback
-{$ENDIF}
-;
+    {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StartMusicPlayback;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
@@ -600,13 +594,7 @@ begin
   Application.ProcessMessages;
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
-
-{$IFDEF ENGLISH}
-WAVEFX.DeactivateWaveMixer
-{$ELSE}
-SOUND.DeactivateWaveMixer
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
   WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
   WindowView.Filmplayer.Open;
   WindowView.Filmplayer.Play;
@@ -637,13 +625,7 @@ begin
   WindowView.MovieExitMode := 0;
   SCHIRM.PauseMainAnimationTimer;
   WindowView.MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
-
-{$IFDEF ENGLISH}
-MIDIPLAY.StopMusicPlayback
-{$ELSE}
-BAUMENU.StopMusicPlayback
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StopMusicPlayback;
   HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   MONITOR.CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
@@ -692,13 +674,7 @@ BAUMENU.StopMusicPlayback
     WindowView.MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'pleite.mid';
     WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPleite.avi';
   end;
-
-{$IFDEF ENGLISH}
-WAVEFX.DeactivateWaveMixer
-{$ELSE}
-SOUND.DeactivateWaveMixer
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
   WindowView.MusikPlayer.Open;
   WindowView.MusikPlayer.Play;
   WindowView.MusicActive := 1;
@@ -810,23 +786,11 @@ begin
           WindowView.Filmplayer.Close;
           WindowView.Panel1.Hide;
           CloseEndingWindow(PEndingWindowView(EndingWindow)^);
-
-{$IFDEF ENGLISH}
-GAMELOAD.ReleaseGameSession
-{$ELSE}
-GFX.ReleaseGameSession
-{$ENDIF}
-;
+          {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
           Halt(0);
         end;
     end;
-
-{$IFDEF ENGLISH}
-WAVEFX.ActivateWaveMixer
-{$ELSE}
-SOUND.ActivateWaveMixer
-{$ENDIF}
-;
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
   end;
 end;
 

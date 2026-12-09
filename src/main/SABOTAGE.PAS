@@ -168,13 +168,7 @@ end else if PointInSabotageControl(X,Y,SabotageListRegion) then begin
   Textefestlegen;
   Saboimage.Refresh;
  end;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+ {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 end;
 
@@ -210,20 +204,8 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
  if PointInSabotageControl(X,Y,SabotageCloseRegion) then begin TSabowin(WindowState.Form).Hide;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(21);
-
-{$IFDEF ENGLISH}
-SESSION.ActivateModeButton
-{$ELSE}
-DATEN.ActivateModeButton
-{$ENDIF}
-(22);
+ {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
+{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if WindowState.PressedControlIndex = SabotageCancelRegion then begin
  Malbuttonunpressed(SabotageCancelRegion); Saboimage.Refresh;
@@ -234,20 +216,8 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
  if PointInSabotageControl(X,Y,SabotageCancelRegion) then begin TSabowin(WindowState.Form).Hide;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(21);
-
-{$IFDEF ENGLISH}
-SESSION.ActivateModeButton
-{$ELSE}
-DATEN.ActivateModeButton
-{$ENDIF}
-(22);
+ {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
+{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if WindowState.PressedControlIndex = SabotageApplyRegion then begin
  Malbuttonunpressed(SabotageApplyRegion); Saboimage.Refresh;
@@ -372,26 +342,14 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[0].Left, Tables.Sabo
   Tables.SabotageControlBounds[0].Top, SourceDC, 0, 0, SRCCOPY);
 Textefestlegen;
 Saboimage.Refresh;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(13);
+{$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(13);
 end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
 var SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 begin
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(14);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;
 end;
@@ -459,20 +417,8 @@ begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
   27,32: begin TSabowin(WindowState.Form).Hide;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(21);
-
-{$IFDEF ENGLISH}
-SESSION.ActivateModeButton
-{$ELSE}
-DATEN.ActivateModeButton
-{$ENDIF}
-(22);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
+{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
   38: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then begin
    Dec(SelectionState.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
@@ -494,20 +440,8 @@ SOUND.PlaySoundEffect
 end else if (Shift = [ssAlt]) and (Key = 115) then begin
  Key := 255;
  TSabowin(WindowState.Form).Hide;
-
-{$IFDEF ENGLISH}
-SESSION.DeactivateModeButton
-{$ELSE}
-DATEN.DeactivateModeButton
-{$ENDIF}
-(21);
-
-{$IFDEF ENGLISH}
-SESSION.ActivateModeButton
-{$ELSE}
-DATEN.ActivateModeButton
-{$ENDIF}
-(22);
+ {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
+{$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22;
 end;
 end;

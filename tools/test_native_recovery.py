@@ -20,9 +20,9 @@ def _segment_routines(segment):
     return tuple(pascal_source.segment_routines(segment))
 
 def _german(text):
-    """*text* as the German edition compiles it: each `{$IFDEF ENGLISH}` call-owner guard
-    replaced by its `{$ELSE}` branch, without the indentation the guard dropped."""
-    return re.sub(r'\n\n\{\$IFDEF ENGLISH\}\n.*?\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}\n', r'\n\1', text, flags=re.S)
+    """*text* as the German edition compiles it: each one-line `{$IFDEF ENGLISH}` call-owner
+    guard replaced by its `{$ELSE}` branch."""
+    return re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1', text)
 
 def _method(cls, method):
     """(local declarations, statements) of form method *cls.method* in its committed unit."""

@@ -433,13 +433,7 @@ type
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
   if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));

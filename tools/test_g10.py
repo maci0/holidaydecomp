@@ -23,8 +23,10 @@ MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + (ROOT / 'src/main/UBERMENU.PAS')
 
 @cache
 def _segment_routines(segment):
-    # Probes bind flat data globals through `DataVal.`, as flat_data_references does.
-    return {routine_name(header): (header, flat_data_references(text))
+    # Probes compile the German arm of one-line call-owner guards and bind flat data
+    # globals through `DataVal.`, as flat_data_references does.
+    return {routine_name(header): (header, flat_data_references(
+                re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1', text)))
             for header, text in pascal_source.segment_routines(segment)}
 
 

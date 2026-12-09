@@ -651,13 +651,7 @@ function TButtonCallbacks.HandleMouseDown;
 begin
  if inherited HandleMouseDown(PointerX,PointerY,C)then
  begin
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
   HandleMouseDown:=True;
  end
  else HandleMouseDown:=False;
@@ -668,13 +662,7 @@ function TButtonCallbacks.HandleMouseUp;
 begin
  if inherited HandleMouseUp(PointerX,PointerY,C)then
  begin
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
   HandleMouseUp:=True;
  end
  else HandleMouseUp:=False;
@@ -703,13 +691,7 @@ end;
 procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 
 { ADDRESS: ENGLISH 0x00022446 }
@@ -733,13 +715,7 @@ end;
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 
 {$IFDEF ENGLISH}
@@ -784,13 +760,7 @@ end;
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
@@ -814,39 +784,21 @@ end;
 procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(8);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(10);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
@@ -893,13 +845,7 @@ end;
 procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(9);
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021931 }
@@ -1302,13 +1248,7 @@ begin
  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
  for WindowIndex:=0 to 16 do
   if(WindowIndex<>11)and(WindowIndex<>10)then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
-
-{$IFDEF ENGLISH}
-GAMELOAD.ReleaseGameSession
-{$ELSE}
-GFX.ReleaseGameSession
-{$ENDIF}
-;
+ {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
  TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
  repeat
@@ -1326,13 +1266,7 @@ GFX.ReleaseGameSession
  until RequiredMediaPresent;
 {$ENDIF}
  MONITOR.InitializeSessionOptions;
-
-{$IFDEF ENGLISH}
-GAMELOAD.InitializeGameResources
-{$ELSE}
-GFX.InitializeGameResources
-{$ENDIF}
-;
+ {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
@@ -1422,20 +1356,8 @@ type
  TSessionBuild=BAUMENU.TBuildMenuHit;
  PSessionBuild=^TSessionBuild;
 begin
-
-{$IFDEF ENGLISH}
-MIDIPLAY.SetMidiOutputVolume
-{$ELSE}
-BAUMENU.SetMidiOutputVolume
-{$ENDIF}
-(MAP.MidiVolumePercent);
-
-{$IFDEF ENGLISH}
-WAVEFX.SetWaveOutputVolume
-{$ELSE}
-SOUND.SetWaveOutputVolume
-{$ENDIF}
-(MAP.WaveEffectsVolume);
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
+ {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
  if MusicOptionsView.Enabled=0 then
  begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;

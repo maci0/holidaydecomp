@@ -291,7 +291,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("var SavedTagBits: Pointer;", body)
         self.assertLess(body.index("^.TagBits := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.TagBits := SavedTagBits;"))
-        self.assertLess(body.index("^.TagBits := SavedTagBits;"), body.index("DATEN.ToggleSelectedModeButton"))
+        self.assertLess(body.index("^.TagBits := SavedTagBits;"), body.index("{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"

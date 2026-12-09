@@ -851,13 +851,7 @@ begin
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.MainMenuItemIndex:=22;
-
-{$IFDEF ENGLISH}
-SESSION.ToggleSelectedModeButton
-{$ELSE}
-DATEN.ToggleSelectedModeButton
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
  end;
 end;
 

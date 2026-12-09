@@ -1042,22 +1042,12 @@ begin
           if PPTimedEventRows(@MAP.TimedEventTableStorage)^^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
-
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
+              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+                GFX.PBuildingPriceTable(BuildingPricesPtr)
                 ^[View.Kind].RevenueRate * 2, 0, TileY, TileX)
             else
-
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(MAP.BuildingAuctionEventIndex, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
+              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+                GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, TileY, TileX);
             RedrawInfoBox(State);
           end;
       end;

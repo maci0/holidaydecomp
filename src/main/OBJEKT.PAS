@@ -708,13 +708,7 @@ begin
                (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
             begin
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(1);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(1);
               PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
               PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := Frame.ProbeTileY;
@@ -809,13 +803,7 @@ SOUND.PlaySoundEffect
         if (IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0) and
     (PActorStateDispatchSlots(Slots)^[ActorIndex]
           .KindSpecificCounter = 0) then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(7);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(7);
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
 
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
@@ -1035,13 +1023,7 @@ SOUND.PlaySoundEffect
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 100;
                 PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := ResolveAdjacentKind88To107Heading(ActorIndex);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(35);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(35);
               end;
               if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificThirdWord)
@@ -1114,13 +1096,7 @@ SOUND.PlaySoundEffect
       end;
       0: begin
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(29);
+                {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(29);
         if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord < 220 then
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord :=
             PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord + 3
@@ -1534,13 +1510,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)
@@ -1556,13 +1526,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)
@@ -1578,13 +1542,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)
@@ -1600,13 +1558,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)
@@ -1622,13 +1574,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)
@@ -1644,13 +1590,7 @@ SOUND.PlaySoundEffect
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 9 then
           if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(41);
+            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(41);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
         ^[ActorIndex].KindSpecificLimit then
         RemoveActorSlot(ActorIndex)

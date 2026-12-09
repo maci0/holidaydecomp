@@ -802,13 +802,7 @@ begin
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
   begin
-
-{$IFDEF ENGLISH}
-MAPTOOLS.ApplySelectedMapTool
-{$ELSE}
-SABOTAGE.ApplySelectedMapTool
-{$ENDIF}
-;
+    {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
       16: BeginConstructionLineDrag;
       22: begin
@@ -1110,13 +1104,7 @@ DATEN.AdvanceTimedEvents
       CalendarTicks := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
-
-{$IFDEF ENGLISH}
-MIDIPLAY.UpdateMidiPlayback
-{$ELSE}
-BAUMENU.UpdateMidiPlayback
-{$ENDIF}
-;
+      {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.UpdateMidiPlayback;
     end;
     if LongInt(AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
     begin
@@ -1202,13 +1190,7 @@ begin
   SetViewportOriginFromScrollCoordinates(Window);
   SetVerticalMapScrollbarRange(0, 476, Window.ScrollCoordinateY, Window);
   SetHorizontalMapScrollbarRange(0, 481, Window.ScrollCoordinateX, Window);
-
-{$IFDEF ENGLISH}
-SESSION.RedrawModeButtons
-{$ELSE}
-DATEN.RedrawModeButtons
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.RedrawModeButtons;
   THauptschirm(@Window).CompassBitmap := Graphics.TBitmap.Create;
   THauptschirm(@Window).PressedCompassBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(THauptschirm(@Window).CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
@@ -1370,13 +1352,7 @@ begin
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
   Application.ProcessMessages;
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
-
-{$IFDEF ENGLISH}
-SESSION.ToggleSelectedModeButton
-{$ELSE}
-DATEN.ToggleSelectedModeButton
-{$ENDIF}
-;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
 end;
 {$F+}
 begin
