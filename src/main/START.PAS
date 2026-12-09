@@ -1964,71 +1964,71 @@ procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift:
 begin
 {$IFDEF ENGLISH}
   if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider)
-      or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), YellowToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PurpleToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), BlueToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario2Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario8Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario9Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario10Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle)
-      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
+    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider) or
+      StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), YellowToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PurpleToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), BlueToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario2Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario8Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario9Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario10Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle) or
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider)
-      or UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider)
-      or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), YellowToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PurpleToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), BlueToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario2Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle)
-      or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle)
-      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
+    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider) or
+      StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), YellowToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PurpleToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), BlueToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario2Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
 end;
@@ -2038,11 +2038,11 @@ end;
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting2Slider)
-      or UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting1Slider)
-      or UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), OpponentCountSlider)
-      or UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), RiverCountSlider)
-      or UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), EconomyLevelSlider) then
+    if UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), RiverCountSlider) or
+      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), EconomyLevelSlider) then
       TControl(@PStartImageView(Bild)^).Refresh;
 end;
 
@@ -2050,16 +2050,16 @@ end;
 { ADDRESS: MAIN 0x000b41fb }
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting2Slider)
-    or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting1Slider)
-    or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider)
-    or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider)
-    or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), RiverCountSlider)
-    or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    or AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    or ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    or LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    or ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild)) then
+  if UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), RiverCountSlider) or
+    StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+    AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+    ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+    LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+    ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild)) then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 

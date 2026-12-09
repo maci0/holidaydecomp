@@ -557,8 +557,7 @@ procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState
 var
   ThumbOffset: LongInt;
 begin
-  if (ssLeft in Shift) and (VerticalThumbDragging <> 0) and
-     (Y > 16) and (NSScrollbild.Height - 16 > Y) then
+  if (ssLeft in Shift) and (VerticalThumbDragging <> 0) and (Y > 16) and (NSScrollbild.Height - 16 > Y) then
   begin
     ThumbOffset := Y - VerticalThumbGrabOffset;
     if ThumbOffset < 0 then
@@ -581,8 +580,7 @@ begin
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
-      Src, 0, NSScrollbild.Height - 16, SRCCOPY);
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, NSScrollbild.Height - 16, SRCCOPY);
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -734,8 +732,7 @@ var
   ThumbOffset: Integer;
   Reserved: Word;
 begin
-  if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and
-     (X > 16) and (WOScrollbild.Width - 16 > X) then
+  if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and (X > 16) and (WOScrollbild.Width - 16 > X) then
   begin
     ThumbOffset := X - HorizontalThumbGrabOffset;
     if ThumbOffset < 0 then
@@ -758,8 +755,7 @@ begin
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
-      Src, WOScrollbild.Width - 16, 0, SRCCOPY);
+    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, WOScrollbild.Width - 16, 0, SRCCOPY);
     RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -1026,8 +1022,8 @@ begin
   begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
-      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
-          and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
+      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+        TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
       begin
         WinProcs.GetCursorPos(Cursor);
         for FinanceItem := 9 to 14 do
@@ -1035,19 +1031,17 @@ begin
               Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
               FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left
-                + TControl(@Prefix[0]).Left,
-              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top
-                + Image.Top,
-              Hints.Money[FinanceItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+            HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left + TControl(@Prefix[0]).Left,
+              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Image.Top, Hints.Money[FinanceItem],
+              DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
             Break;
           end;
       end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
-      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
-          and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
+      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+        TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
       begin
         WinProcs.GetCursorPos(Cursor);
         for OverviewItem := 16 to 20 do
@@ -1055,22 +1049,22 @@ begin
               Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
               OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left)
-                + Image.Left + TControl(@Prefix[0]).Left,
-              Integer(Rects^[Mode, OverviewItem].Bottom)
-                + TControl(@Prefix[0]).Top + Image.Top,
-              Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+            HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left) + Image.Left +
+              TControl(@Prefix[0]).Left,
+              Integer(Rects^[Mode, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + Image.Top,
+              Hints.Overview[OverviewItem],
+              DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
             Break;
           end;
       end;
-    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled
-      and (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
+    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and
+      (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
-      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
-          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
+      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y) and (Cursor.X >= Left) and
+        (Left + Width >= Cursor.X) then
       begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> 23 then
@@ -1138,16 +1132,16 @@ begin
     begin
       EREIGN.SpawnWorldAndViewportActors;
       ANIM.CollectAndSortVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
+        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
         EREIGN.UpdateMapToolPreview;
       ANIM.RenderSortedVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
+        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
         EREIGN.RenderConstructionPreview;
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
+        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
         EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
     end;

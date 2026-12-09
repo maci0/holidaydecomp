@@ -96,8 +96,9 @@ begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
-    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit)
-      and (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
+    IsActorBankrupt :=
+      (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit) and
+      (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
     IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
@@ -268,19 +269,21 @@ begin
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 120000;
     3:
-      ScenarioWon := (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[2] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[3] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[4] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[5] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[6] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0)
-         and (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
+      ScenarioWon :=
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[2] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[3] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[4] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[5] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[6] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0) and
+        (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
     4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
     5: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
     6:
-      ScenarioWon := (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000)
-         and (ComputeWeightedRegionScore > 70);
+      ScenarioWon :=
+        (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000) and
+        (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;
     9: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
@@ -290,8 +293,9 @@ begin
     13: ScenarioWon := AllRegionsMeetScenario13Threshold;
 {$ENDIF}
     7:
-      ScenarioWon := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
-         or (ComputeActorNetWorth(1) >= 1000000);
+      ScenarioWon :=
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001) or
+        (ComputeActorNetWorth(1) >= 1000000);
   end;
   HasPlayerWonScenario := ScenarioWon;
 end;
@@ -377,9 +381,9 @@ end;
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 begin
-  ComputeActorCompanyCharge := ActorStatusPtr^.ClassZeroValueTotals[ActorIndex] *
-    ActorStatusPtr^.AdvertisingLevels[ActorIndex]
-    * MAP.FinanceTerms.CompanyChargeMultiplier;
+  ComputeActorCompanyCharge :=
+    ActorStatusPtr^.ClassZeroValueTotals[ActorIndex] * ActorStatusPtr^.AdvertisingLevels[ActorIndex] *
+    MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
 { ADDRESS: MAIN 0x0001062c }
@@ -417,10 +421,11 @@ function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt):
 var
   TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateCategoryTargetValue := (LongInt(Percent) * (TargetBounds.CategoryUpperTargets[CategoryIndex] -
-    TargetBounds.CategoryLowerTargets[CategoryIndex]))
-    div PercentDivisor
-    + TargetBounds.CategoryLowerTargets[CategoryIndex];
+  InterpolateCategoryTargetValue :=
+    (LongInt(Percent) *
+      (TargetBounds.CategoryUpperTargets[CategoryIndex] -
+        TargetBounds.CategoryLowerTargets[CategoryIndex])) div PercentDivisor +
+    TargetBounds.CategoryLowerTargets[CategoryIndex];
 end;
 
 { ADDRESS: MAIN 0x00010776 }
@@ -481,8 +486,9 @@ function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div
-    TargetParameters.BaseTargetRange));
+  QuantizeBaseValueBand :=
+    MinInt32(9,
+      MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.BaseTargetRange));
 end;
 
 { ADDRESS: MAIN 0x000109c8 }
@@ -514,12 +520,12 @@ const
 begin
   with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice *
-        WeightedTargetPercent) div
+      ComputeBuildingCurrentValue :=
+        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * WeightedTargetPercent) div
         PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition)
-        div FallbackDivisor;
+      ComputeBuildingCurrentValue :=
+        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div FallbackDivisor;
 end;
 {$F+}
 
@@ -598,9 +604,11 @@ function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt)
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(MaximumPercent,
-    (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
-      + ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
+  ApplyWeightedScoreFactor :=
+    MaxInt32(0,
+      MinInt32(MaximumPercent,
+        (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score) +
+          ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
 end;
 
 { ADDRESS: MAIN 0x00010ea1 }
@@ -760,10 +768,9 @@ var
   Flag: Boolean;
 begin
   Flag := False;
-  if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId)
-    and (TerrainBaseKindMap^[X, Y] = SandTerrainKind) and (TerrainSlopeKindMap^[X, Y] = 16)
-    and (StructureTileKindMap^[X, Y] = 255) and (TileOwnerIdMap^[X, Y] = 0)
-    and (TerrainHeightMap^[X, Y] = 1) then
+  if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId) and
+    (TerrainBaseKindMap^[X, Y] = SandTerrainKind) and (TerrainSlopeKindMap^[X, Y] = 16) and
+    (StructureTileKindMap^[X, Y] = 255) and (TileOwnerIdMap^[X, Y] = 0) and (TerrainHeightMap^[X, Y] = 1) then
     Flag := True;
   IsClearGroundTileInRegion := Flag;
 end;
@@ -1062,8 +1069,8 @@ begin
             while G.FirstChildReferenceCursor <> nil do
             begin
               with G.FirstChildReferenceCursor^.Child^ do
-                Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] := Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]
-                  +BuildingRules^[Kind].Capacity;
+                Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] :=
+                  Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] +BuildingRules^[Kind].Capacity;
               G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
             end;
             for G.LoopIndex := 0 to 9 do Boards[0].Full.Total := Boards[0].Full.Total+Boards[0].Full.Bands[G.LoopIndex];
@@ -1225,11 +1232,11 @@ begin
         begin
           with G.FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX,
-                TileY]]+LongInt(AllocatedQuantity)*Fee
+              G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]]+LongInt(AllocatedQuantity)*Fee
             else
-              G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX,
-                TileY]]+LongInt(AllocatedQuantity)*Fee;
+              G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]]+LongInt(AllocatedQuantity)*Fee;
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1243,8 +1250,8 @@ begin
               G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]]+
                 BuildingPrices^[Kind].MaintenanceCost
             else
-              G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]]
-                +BuildingPrices^[Kind].MaintenanceCost;
+              G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] +BuildingPrices^[Kind].MaintenanceCost;
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1401,12 +1408,12 @@ begin
         begin
           with G.SecondChildCursor^ do
           begin
-            ValueRatioScore := ComputeCategoryValueRatioScore((Price*100) div
-              (LongInt(BuildingRules^[Kind].Capacity)*30), WeightedTargetPercent,
-              ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
-            ValueBand := QuantizeCategoryValueBand((Price*100) div (LongInt(BuildingRules^[
-              Kind].Capacity)*30),
-              ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
+            ValueRatioScore :=
+              ComputeCategoryValueRatioScore((Price*100) div (LongInt(BuildingRules^[Kind].Capacity)*30),
+                WeightedTargetPercent, ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
+            ValueBand :=
+              QuantizeCategoryValueBand((Price*100) div (LongInt(BuildingRules^[Kind].Capacity)*30),
+                ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
@@ -1602,8 +1609,8 @@ begin
                           G.ScratchValue mod Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
                         AllocatedQuantity :=
                           G.ScratchValue div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
-                        if G.CategoryBandRemainders[G.CategoryIndex,
-                          ValueBand] >= Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
+                        if G.CategoryBandRemainders[G.CategoryIndex, ValueBand] >=
+                          Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
                         begin
                           Inc(AllocatedQuantity);
                           G.CategoryBandRemainders[G.CategoryIndex, ValueBand] := G.CategoryBandRemainders[G.CategoryIndex,
@@ -1700,8 +1707,8 @@ begin
               G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]]+
                 BuildingPrices^[Kind].MaintenanceCost
             else
-              G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]]
-                +BuildingPrices^[Kind].MaintenanceCost;
+              G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] +BuildingPrices^[Kind].MaintenanceCost;
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
       end;

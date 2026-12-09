@@ -602,11 +602,11 @@ begin
         SourceHandle, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationHandle,
-      ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
-      PixelY * AtlasBackdropHeight + Integer(TopPixel),
-      Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
-        AtlasBackdropWidth + Integer(LeftPixel)),
-      AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
+      ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
+      Integer(LeftPixel), PixelY * AtlasBackdropHeight + Integer(TopPixel),
+      Integer(RightPixel) -
+      (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
+        Integer(LeftPixel)), AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -615,12 +615,16 @@ begin
         (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
       SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
-    ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
-    ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
-    Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
-      AtlasBackdropWidth + Integer(LeftPixel)),
-    Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) *
-      AtlasBackdropHeight + Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
+    ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
+    Integer(LeftPixel),
+    ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight +
+    Integer(TopPixel),
+    Integer(RightPixel) -
+    (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
+      Integer(LeftPixel)),
+    Integer(BottomPixel) -
+    (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight +
+      Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
@@ -1385,12 +1389,14 @@ begin
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Right
-      - POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Bottom
-      - POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top + 1, SourceHandle,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left
-      - POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left, 0, SRCCOPY);
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Right -
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Bottom -
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top + 1,
+      SourceHandle,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left, 0,
+      SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
     POverviewWindowView(Self)^.ActiveControl := 21;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -1508,10 +1514,10 @@ begin
   SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right)
-    - Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom)
-    - Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1, SourceHandle,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1, SourceHandle,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;

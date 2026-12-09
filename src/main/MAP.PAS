@@ -1120,8 +1120,8 @@ begin
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
-          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0)
-             and (Y + ScanY <= LastMapTileIndex) then
+          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and
+            (Y + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
@@ -1266,8 +1266,8 @@ begin
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
-          if (VertexX + ScanX >= 0) and (VertexX + ScanX <= LastMapTileIndex) and (VertexY + ScanY >= 0)
-             and (VertexY + ScanY <= LastMapTileIndex) then
+          if (VertexX + ScanX >= 0) and (VertexX + ScanX <= LastMapTileIndex) and (VertexY + ScanY >= 0) and
+            (VertexY + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
@@ -1388,8 +1388,8 @@ var
         PosY := OffsetY + Y + 1;
       end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1]
-        = PalmTreeTileKind then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] =
+        PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
         EditCost := EditCost + PalmRemovalCost;
@@ -1712,8 +1712,9 @@ var
             PushState(2);
             SetCell(TileX, TileY - 1);
           end
-          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY - 1] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
+            (TerrainHeightMap^[TileX + 1, TileY - 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
           begin
             PushState(2);
             SetCell(TileX + 1, TileY - 1);
@@ -1727,8 +1728,9 @@ var
           PushState(2);
           SetCell(TileX, TileY - 1);
         end
-        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and
+          (TerrainHeightMap^[TileX - 1, TileY - 1] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
         begin
           PushState(2);
           SetCell(TileX - 1, TileY - 1);
@@ -1744,8 +1746,9 @@ var
             PushState(3);
             SetCell(TileX, TileY + 1);
           end
-          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY + 1] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+          else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
+            (TerrainHeightMap^[TileX + 1, TileY + 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
           begin
             PushState(3);
             SetCell(TileX + 1, TileY + 1);
@@ -1759,8 +1762,9 @@ var
           PushState(3);
           SetCell(TileX, TileY + 1);
         end
-        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and
+          (TerrainHeightMap^[TileX - 1, TileY + 1] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
         begin
           PushState(3);
           SetCell(TileX - 1, TileY + 1);
@@ -1779,8 +1783,8 @@ var
           else
             ResumeStep := 4;
         end
-        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
-          and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
         begin
           PushState(4);
           SetCell(TileX - 2, TileY);
@@ -1790,8 +1794,8 @@ var
       4:
         if TileX mod 2 = 0 then
         begin
-          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 2, TileY] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 2, TileY] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
           begin
             PushState(5);
             SetCell(TileX + 2, TileY);
@@ -2039,9 +2043,9 @@ begin
         TerrainBaseKindMap^[X, Y] := GrassTerrainKind;
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
-        if TileVisualVariantMap^[X, Y]
-          >= Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]]
-            + TerrainSlopeKindMap^[X, Y]].FrameCount) then
+        if TileVisualVariantMap^[X, Y] >=
+          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X,
+                  Y]] + TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
     end;
 end;
@@ -2096,12 +2100,12 @@ begin
       else
       begin
         SlopeKind := 0;
-        while not ((TerrainHeightMap^[TileX, TileY]
-          + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX, TileY - 1])
-          and (TerrainHeightMap^[TileX, TileY]
-            + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY - 1])
-          and (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
-          and (SlopeKind <= LastSupportedSlopeKind) do
+        while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
+            TerrainHeightMap^[TileX, TileY - 1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+            TerrainHeightMap^[TileX - 1, TileY - 1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+            TerrainHeightMap^[TileX - 1, TileY])) and (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);
         if SlopeKind > LastSupportedSlopeKind then
           TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
@@ -2297,12 +2301,12 @@ begin
   end;
   ExtraPolygonCount := Random(30) + 20;
   for PathIndex := 1 to ExtraPolygonCount do
-    RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[PathSegmentCount, 2] - TerrainPathPointBounds[PathSegmentCount,
-      0]) * Random(PercentScale + 1) div
-      PercentScale + TerrainPathPointBounds[PathSegmentCount, 0],
-                LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
-      Random(PercentScale + 1) div PercentScale +
-      TerrainPathPointBounds[PathSegmentCount, 1], Random(3) + 2);
+    RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[PathSegmentCount, 2] -
+        TerrainPathPointBounds[PathSegmentCount, 0]) * Random(PercentScale + 1) div PercentScale +
+      TerrainPathPointBounds[PathSegmentCount, 0],
+      LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
+      Random(PercentScale + 1) div PercentScale + TerrainPathPointBounds[PathSegmentCount, 1],
+      Random(3) + 2);
 end;
 
 { ADDRESS: MAIN 0x0016404c }
@@ -2598,7 +2602,7 @@ var
     HeightScore: Word;
   begin
     if (CandidateX >= 1) and (CandidateY >= 1) and (CandidateX <= LastInteriorTileIndex) and
-    (CandidateY <= LastInteriorTileIndex) then
+      (CandidateY <= LastInteriorTileIndex) then
     begin
       if HasAdjacentRiverTile(CandidateX, CandidateY) then
         HeightScore := BlockedHeightScore
@@ -2882,8 +2886,8 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
-  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0)
-    or (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
+  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or
+    (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
     WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;

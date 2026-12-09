@@ -441,8 +441,8 @@ ScanColumns:
     ResultCode := MAP.StatusRoadInWay;
     goto AfterBaseChecks;
   end;
-  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[ScanX,
-    ScanY] <= MAP.LastRiverBridgeTerrainKind) then
+  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and
+    (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastRiverBridgeTerrainKind) then
   begin
     ResultCode := MAP.StatusBridgeInWay;
     goto AfterBaseChecks;
@@ -636,8 +636,8 @@ begin
   if IsValidPackedMapPoint(PackedTile) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index)
-      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(TileY)) = Index) then
+    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index) and
+      (AppendByteBufferEntry(Queue^.YCoordinates, Chr(TileY)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
       AppendCoordinateQueueEntry := 255;
@@ -1249,8 +1249,8 @@ CheckRemainingText:
   if Length(Text) <= CharacterIndex then
     goto StoreLineCount;
 ScanLineText:
-  while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width)
-    and (Length(Text) > CharacterIndex) do
+  while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
+    (Length(Text) > CharacterIndex) do
   begin
     if Text[CharacterIndex] = ' ' then
     begin

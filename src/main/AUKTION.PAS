@@ -162,8 +162,8 @@ begin
   if Auction.StageSpriteAnimating = True then
   begin
     WinProcs.BitBlt(Auction.AuctionImageDC, 194, 124, 54, 34, Auction.AnimationBitmapDC,
-      Tables.StageSpritePositions[Auction.StageSpriteFrame].X, Tables.StageSpritePositions[Auction.StageSpriteFrame].Y,
-      SRCCOPY);
+      Tables.StageSpritePositions[Auction.StageSpriteFrame].X,
+      Tables.StageSpritePositions[Auction.StageSpriteFrame].Y, SRCCOPY);
     Inc(Auction.StageSpriteFrame);
     if Auction.StageSpriteFrame = 5 then
       {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(20);
@@ -626,8 +626,7 @@ begin
               Tables.AuctionRegions[2].Top,
               340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
             GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 10, 128, 1, 1,
-              DATEN.TileOwnerDisplayNames[Auction.Bidder]
-              + ' ' + Auction.Texts^[9]);
+              DATEN.TileOwnerDisplayNames[Auction.Bidder] + ' ' + Auction.Texts^[9]);
             TAuktionsform(Auction.Form).Timer1.Enabled := True;
           end;
         end;
@@ -771,9 +770,8 @@ begin
       Auction.Active := True;
       Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
       Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-      WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
-        Auction.PanelBitmapDC, 0, 0,
-        SRCCOPY);
+      WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top,
+        340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1, Auction.Texts^[8]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
         GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +

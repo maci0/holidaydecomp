@@ -235,8 +235,9 @@ begin
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
-      FormattedMessage := FormattedMessage + Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][
-        TemplateCharIndex];
+      FormattedMessage :=
+        FormattedMessage +
+        Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
   until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] = '*';

@@ -306,10 +306,8 @@ var
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused := 0;
-  BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201,
-    Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-  BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16,
-    Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
   case Mode of
     0, 1:
       begin
@@ -424,18 +422,15 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-      BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25,
-        SourceDC, ButtonIndex*25+264, 0, SRCCOPY)
+      BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25, SourceDC, ButtonIndex*25+264, 0, SRCCOPY)
     else
       BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25,
         SourceDC, (ButtonIndex+1)*25+264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16,
-    Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+  BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
     0, 1:
-      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
-        Texts^[6]+'_'+Texts^[7]);
+      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6]+'_'+Texts^[7]);
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
@@ -695,16 +690,13 @@ end;
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild),
-    ScrollBar) then
+  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), ScrollBar) then
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(TitleDragPosition);
-    Left := MinInt32(Integer(DisplayWidth)-Width,
-      MaxInt32(0, TitleDragPosition.X-TitleDragOffset.X));
-    Top := MinInt32(Integer(DisplayHeight)-Height,
-      MaxInt32(0, TitleDragPosition.Y-TitleDragOffset.Y));
+    Left := MinInt32(Integer(DisplayWidth)-Width, MaxInt32(0, TitleDragPosition.X-TitleDragOffset.X));
+    Top := MinInt32(Integer(DisplayHeight)-Height, MaxInt32(0, TitleDragPosition.Y-TitleDragOffset.Y));
   end;
 end;
 

@@ -1191,8 +1191,8 @@ type
 begin
   case ClassCategories[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
     1..2:
-      if (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2)
-        and (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
+      if (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2) and
+        (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
         GetTileStatisticsCategory :=
           GFX.ClassSlotIndices[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
       else if SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then

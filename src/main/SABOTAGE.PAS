@@ -114,8 +114,8 @@ begin
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
     Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
-    Tables.SabotageControlBounds[ControlIndex].Bottom - Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0,
-    SRCCOPY);
+    Tables.SabotageControlBounds[ControlIndex].Bottom - Tables.SabotageControlBounds[ControlIndex].Top,
+    SourceDC, 0, 0, SRCCOPY);
   case ControlIndex of
     SabotageCancelRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
     SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);

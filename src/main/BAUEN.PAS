@@ -194,8 +194,7 @@ var
   ActorIndex: Integer;
 begin
   for ActorIndex := 1 to 8 do
-    MAP.AuctionDecisions.BidLimits[ActorIndex] :=
-      ComputeActorAuctionBidLimit(Byte(ActorIndex), Amount);
+    MAP.AuctionDecisions.BidLimits[ActorIndex] := ComputeActorAuctionBidLimit(Byte(ActorIndex), Amount);
 end;
 
 {$F-}
@@ -626,10 +625,12 @@ begin
   if SeedRegionId <> 0 then
     while not SiteFound and (Attempts <= 50) do
     begin
-      CandidateX := Random(SearchSpan)
-        + (SeedX - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
-      CandidateY := Random(SearchSpan)
-        + (SeedY - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
+      CandidateX :=
+        Random(SearchSpan) +
+        (SeedX - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
+      CandidateY :=
+        Random(SearchSpan) +
+        (SeedY - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         SiteFound := True;
@@ -740,10 +741,12 @@ begin
     BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width
-      + FootprintOrigin.X - 1 do
-      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height
-        + FootprintOrigin.Y - 1 do
+    for TileX :=
+      FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width +
+      FootprintOrigin.X - 1 do
+      for TileY :=
+        FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height +
+        FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -1611,8 +1614,8 @@ begin
   begin
     ChoiceCount := 0;
     for BuildingKind := 0 to 126 do
-      if MatchesBuildingChoiceRule(BuildingKind, RuleIndex)
-        and (PConstructionRules(BuildingAttributesPtr)^[BuildingKind].BuildChoiceExclusionCode = 0) then
+      if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and
+        (PConstructionRules(BuildingAttributesPtr)^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
         PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex, ChoiceCount] := BuildingKind;

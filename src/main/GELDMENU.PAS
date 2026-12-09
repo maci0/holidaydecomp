@@ -277,8 +277,7 @@ end;
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-    if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage,
-      FinanceValueToggle) <> 0 then
+    if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage, FinanceValueToggle) <> 0 then
       BildImage.Refresh
     else
       case FinanceViewMode of
@@ -442,8 +441,7 @@ type
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 begin
-  if (Button = mbLeft) and
-    (HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0) then
+  if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0) then
   begin
     FinancePressedButton := 5;
     DrawFinancePressedItem(5, PFinanceItemTableView(Self)^);
@@ -454,10 +452,8 @@ begin
   begin
     FinancePressedButton := 6;
     WinProcs.GetCursorPos(PPoint(@FinanceDragOffset.X)^);
-    FinanceDragOffset.X := FinanceDragOffset.X -
-      TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
-    FinanceDragOffset.Y := FinanceDragOffset.Y -
-      TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
+    FinanceDragOffset.X := FinanceDragOffset.X - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
+    FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
     FinanceTitleDoubleClick := Ord(ssDouble in Shift);
   end;
@@ -466,8 +462,7 @@ end;
 { ADDRESS: MAIN 0x000e08e0 }
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (FinancePressedButton = 6) and
-    (ssLeft in Shift) then
+  if (FinancePressedButton = 6) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PPoint(@FinanceDragPosition.X)^);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
@@ -481,8 +476,7 @@ end;
 procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 begin
-  if (Button = mbLeft) and
-    (FinancePressedButton = 5) then
+  if (Button = mbLeft) and (FinancePressedButton = 5) then
   begin
     RestoreFinanceReleasedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
@@ -596,15 +590,10 @@ var
 begin
   SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
   DestDC := GetFinanceItemImageDC(ItemIndex, Window^);
-  WinProcs.BitBlt(DestDC,
-    Window^.Items^[ItemIndex].Left,
-    Window^.Items^[ItemIndex].Top,
+  WinProcs.BitBlt(DestDC, Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top,
     Window^.Items^[ItemIndex].Right - Window^.Items^[ItemIndex].Left + 1,
-    Window^.Items^[ItemIndex].Bottom - Window^.Items^[ItemIndex].Top + 1,
-    SourceDC,
-    Window^.Items^[ItemIndex].Left,
-    Window^.Items^[ItemIndex].Top,
-    SRCCOPY);
+    Window^.Items^[ItemIndex].Bottom - Window^.Items^[ItemIndex].Top + 1, SourceDC,
+    Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000e0dea }
@@ -792,8 +781,9 @@ begin
           Top := Integer(PFinanceItemTableView(@Window)^.Items^[111].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width := Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1
-            - Integer(PFinanceItemTableView(@Window)^.Items^[111].Left);
+          Width :=
+            Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1 -
+            Integer(PFinanceItemTableView(@Window)^.Items^[111].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],

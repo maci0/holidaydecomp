@@ -999,8 +999,8 @@ begin
       end;
     1:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category]
-          = 0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] =
+          0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeDown(Fee)
         else
           with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceDown(Price);
@@ -1008,8 +1008,8 @@ begin
       end;
     2:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category]
-          = 0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] =
+          0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with View.ClassifiedNode.Ptr^ do

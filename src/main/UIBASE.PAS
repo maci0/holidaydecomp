@@ -950,11 +950,11 @@ begin
   Dest := TImage(C).Canvas.Handle;
   Src := POwnedBitmapReference(Slider.Images[TrackImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left+Slider.Height, Slider.Top, Slider.Width-2*Slider.Height, Slider.Height, Src, 0, 0,
-      SRCCOPY)
+    WinProcs.BitBlt(Dest, Slider.Left+Slider.Height, Slider.Top, Slider.Width-2*Slider.Height, Slider.Height,
+      Src, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top+Slider.Width, Slider.Width, Slider.Height-2*Slider.Width, Src, 0, 0,
-      SRCCOPY);
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top+Slider.Width, Slider.Width, Slider.Height-2*Slider.Width,
+      Src, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderDecreaseArrow then
     Src := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;

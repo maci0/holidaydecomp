@@ -406,27 +406,27 @@ begin
   if not (
 {$ENDIF}
     FileExists(MAP.GameDataDirectory+'Modatyp.dat') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abende.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abgeld.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abking.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'ableute.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abluxus.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'aboeko.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abpleite.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'absurfer.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'haitauch.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'miss.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'oel.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'piranhas.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'pleite.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'ratten.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'saufbier.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'spreng.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'stink.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'tennis.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'tuschel.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi')) then
+      FileExists(MAP.MovieDirectoryView.Directory+'abende.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'abgeld.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'abking.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'ableute.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'abluxus.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'aboeko.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'abpleite.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'absurfer.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'haitauch.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'miss.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'oel.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'piranhas.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'pleite.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'ratten.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'saufbier.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'spreng.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'stink.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'tennis.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'tuschel.avi') and
+      FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi')) then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}

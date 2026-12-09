@@ -345,9 +345,9 @@ begin
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
-          if Boolean(1)
-            and (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost
-              > WORLDOBJ.GetActorBalance(1)) then
+          if Boolean(1) and
+            (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
+              WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
             MAP.SabotagePiranhas:
@@ -1402,12 +1402,10 @@ begin
                         25:
                           if MatchesActorEventSite(ActorIndex) then
                           begin
-                            if MAP.PrimaryActorTileStateMap^[
-                              PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                            if MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                               PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                             begin
-                              MAP.PrimaryActorTileStateMap^[
-                                PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                              MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                               PActorEventSlots(MAP.Slots)^[ActorIndex].State := 26;
                               PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 0;
@@ -1449,12 +1447,10 @@ begin
                         31:
                           if MatchesActorEventSite(ActorIndex) then
                           begin
-                            if MAP.PrimaryActorTileStateMap^[
-                              PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                            if MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                               PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] = 255 then
                             begin
-                              MAP.PrimaryActorTileStateMap^[
-                                PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
+                              MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 0;
                               PActorEventSlots(MAP.Slots)^[ActorIndex].State := 32;
                               PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 2;
@@ -1819,13 +1815,12 @@ begin
                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY)
-              - PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 5
-              + (Integer(ANIM.GetViewCornerHeightOrZero(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9
-              + DATEN.TerrainSlopeHeights.Values[
-                ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) -
+              PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 5 +
+              (Integer(ANIM.GetViewCornerHeightOrZero(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+              DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SpriteIndex :=
               ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 131 +

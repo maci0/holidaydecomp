@@ -1069,11 +1069,11 @@ begin
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
 {$IFDEF ENGLISH}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category8Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
+       UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
+       UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
+       UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
+       UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
+       UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
 {$ENDIF}
      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
     Bild.Refresh;

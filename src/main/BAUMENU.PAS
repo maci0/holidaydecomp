@@ -316,9 +316,8 @@ begin
       begin
         PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
-            Integer(PBuildMenuState(Self)^.ChoiceCounts^[PBuildMenuState(Self)^.BuildMode]) -
-              DATEN.BuildMenuCycleKeys.VisibleRows[
-                PBuildMenuState(Self)^.LayoutIndex]),
+              Integer(PBuildMenuState(Self)^.ChoiceCounts^[PBuildMenuState(Self)^.BuildMode]) -
+              DATEN.BuildMenuCycleKeys.VisibleRows[PBuildMenuState(Self)^.LayoutIndex]),
             PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuState(Self)^);
       end;
@@ -579,8 +578,8 @@ begin
   GFX.DrawBitmapText(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
-    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, 1,
-      Caption);
+    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right -
+    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
@@ -654,8 +653,7 @@ begin
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
-              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode,
-                Index][0]], Obj)
+              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
               MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);
@@ -1143,8 +1141,8 @@ var
   MidiResultCode: Word;
 begin
   MAP.MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) *
-    StereoVolumeHighWordScale;
+  MAP.ScaledMidiVolume :=
+    MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,

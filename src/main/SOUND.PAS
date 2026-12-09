@@ -193,8 +193,9 @@ begin
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
-  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width)
-    + OriginX - 1, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1,
+  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1,
     @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
@@ -274,9 +275,9 @@ begin
     end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
-    for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
-      StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width)
-      + Coord.Lo - 1) do
+    for TileX :=
+      Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
+              Coord.Hi]].Width) + Coord.Lo - 1) do
       for TileY :=
         Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
           Coord.Hi]].Height) + Coord.Hi - 1) do
@@ -382,8 +383,7 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
   for ActorIndex := 47 to Integer(ActorSlotHighWater) do
-    if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or
-      (Slots^[ActorIndex].Kind = 45) then
+    if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or (Slots^[ActorIndex].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(ActorIndex);
       PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
@@ -484,8 +484,9 @@ begin
     if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
-        EventCompensationAmount := EventCompensationAmount
-          + PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+        EventCompensationAmount :=
+          EventCompensationAmount +
+          PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
       DemolishTileOrBuilding(Coordinate, 0);
     end;
@@ -692,16 +693,16 @@ begin
                 begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining
-                      + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
+                    TicksRemaining :=
+                      TicksRemaining +
+                      Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
                 end
                 else Delay := 0;
             end;
           MAP.SabotageSmearCampaign:
             case Delay of
               10:
-                ActorStatusPtr^.Ratings[Owner] :=
-                  GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
+                ActorStatusPtr^.Ratings[Owner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
             end;
         end;
         if Delay <= 0 then
@@ -786,11 +787,9 @@ begin
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap: begin end;
     MAP.SabotageConstructionDelay:
-      MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0,
-        XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSmearCampaign:
-      MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-        False);
+      MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
@@ -801,25 +800,21 @@ var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  ActorStatusPtr^.Ratings[Actor] :=
-    GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
+  ActorStatusPtr^.Ratings[Actor] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
     MAP.SabotagePiranhas:
       MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
         False);
     MAP.SabotageSharkDiver:
-      MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-        False);
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageConstructionDelay:
-      MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-        False);
+      MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSmearCampaign:
-      MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-        False);
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;

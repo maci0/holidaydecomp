@@ -321,7 +321,7 @@ begin
     11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
     52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
     MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
-    MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
+      MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     begin
       RotateTileKindAndFrame :=
@@ -631,9 +631,10 @@ begin
         else
         begin
           HasObject := True;
-          ObjectIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
-            + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
-              mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+          ObjectIndex :=
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex +
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
             AllowGround := True
           else
@@ -815,9 +816,10 @@ begin
         if R.Kind <> 255 then
         begin
           R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
-          TileIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
-            + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
-              mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+          TileIndex :=
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex +
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           ImageTop := R.Height*9+Objects^[TileIndex].Top;
           R.DestY := R.ScreenY-ImageTop;
           if R.DestY <= R.LimitY then
@@ -847,9 +849,9 @@ end;
 function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
   UpperBoundHeight: Integer): Boolean;
 begin
-  IsProjectedMapRangeVisible := (FirstColumn <= LastViewportColumn) and (LastColumn >= 0)
-    and (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow)
-    and (((LowerBoundHeight * 9) div 32) + 42 >= LowerRow);
+  IsProjectedMapRangeVisible :=
+    (FirstColumn <= LastViewportColumn) and (LastColumn >= 0) and
+    (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow) and (((LowerBoundHeight * 9) div 32) + 42 >= LowerRow);
 end;
 {$F+}
 

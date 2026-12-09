@@ -64,8 +64,7 @@ begin
   Position := Player.Position;
   Length := Player.Length;
   { AVI drivers may stop at the last frame index instead of the frame count. }
-  AVIPlaybackFinished := (Position = Length) or
-    ((Position = Length - 1) and (Player.Mode = mpStopped));
+  AVIPlaybackFinished := (Position = Length) or ((Position = Length - 1) and (Player.Mode = mpStopped));
 end;
 {$ENDIF}
 
