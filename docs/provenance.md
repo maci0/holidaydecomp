@@ -2850,3 +2850,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "continue until no more nitpicks"; round-54 reviewers A to G (every unit read at 8cec388a; all but A and F clean).
 - Change: ANIM `ClearTileActorsAndSpawnDemolition` names its `NormalizeMapPoint` result `Origin` (was `Spot`), as 35 of the tree's 51 such outputs are named. SOUND `BeginOilSpill` names its overlay of `MAP.OilSpillCenterX` `SpillCenter` (was `LastCoord`); `FinishOilSpill` reads the same storage as the spill centre. Byte-checked.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-55 DATEN var block
+
+- Asked: "continue until no more nitpicks"; round-55 reviewers A to G (every unit read at 0af9df0e; all but C clean).
+- Change: DATEN `ReturnToStartMenu` declares `WindowIndex` once and puts only the two English-only locals inside `{$IFDEF ENGLISH}`, as HIGHSCOR 521/570 do, instead of repeating the whole `var` block per language. Each edition keeps the same locals in the same order. Byte-checked.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

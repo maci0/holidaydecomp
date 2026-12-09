@@ -1234,14 +1234,11 @@ procedure ReturnToStartMenu;
 type
   TSessionControlTable = array[0..16] of TForm;
   PSessionControlTable = ^TSessionControlTable;
-{$IFDEF ENGLISH}
 var
   WindowIndex: ShortInt;
+{$IFDEF ENGLISH}
   RequiredMediaPresent: Boolean;
   MessageText: string;
-{$ELSE}
-var
-  WindowIndex: ShortInt;
 {$ENDIF}
 begin
   MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
