@@ -946,7 +946,7 @@ var
   Slider: TBitmapSlider absolute Self;
 begin
   DestinationDC := TImage(C).Canvas.Handle;
-  SourceDC := POwnedBitmapReference(Slider.Images[TrackImageSlot])^.Canvas.Handle;
+  SourceDC := Slider.Images[TrackImageSlot]^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,
       SourceDC, 0, 0, SRCCOPY)
@@ -954,17 +954,17 @@ begin
     WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top + Slider.Width, Slider.Width, Slider.Height - 2 * Slider.Width,
       SourceDC, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderDecreaseArrow then
-    SourceDC := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
+    SourceDC := Slider.Images[DecreasePressedImageSlot]^.Canvas.Handle
   else
-    SourceDC := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
+    SourceDC := Slider.Images[DecreaseImageSlot]^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top, Slider.Height, Slider.Height, SourceDC, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(DestinationDC, Slider.Left, Slider.Top, Slider.Width, Slider.Width, SourceDC, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderIncreaseArrow then
-    SourceDC := POwnedBitmapReference(Slider.Images[IncreasePressedImageSlot])^.Canvas.Handle
+    SourceDC := Slider.Images[IncreasePressedImageSlot]^.Canvas.Handle
   else
-    SourceDC := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
+    SourceDC := Slider.Images[IncreaseImageSlot]^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Width - Slider.Height, Slider.Top, Slider.Height, Slider.Height,
       SourceDC, 0, 0, SRCCOPY)
@@ -973,7 +973,7 @@ begin
       SourceDC, 0, 0, SRCCOPY);
   if Slider.Maximum - Slider.Minimum <> 0 then
   begin
-    SourceDC := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
+    SourceDC := Slider.Images[ThumbImageSlot]^.Canvas.Handle;
     if Slider.Horizontal <> 0 then
       WinProcs.BitBlt(DestinationDC,
         LongInt(Slider.Left + Slider.Height) + LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div

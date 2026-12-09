@@ -597,7 +597,7 @@ begin
   case Style of
     4, 7, 5, 6: RestoreFinanceItemBackground(ItemIndex, @Window);
   end;
-  Image := SelectFinanceItemImage(ItemIndex, PFinanceWindowStateView(@Window));
+  Image := SelectFinanceItemImage(ItemIndex, @Window);
   case Style of
     2, 6:
       GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
@@ -889,7 +889,7 @@ end;
 { ADDRESS: MAIN 0x000e1f3f }
 procedure DrawFinanceHeading(var Window: TFinanceInteractionView);
 begin
-  RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
+  RestoreFinanceItemBackground(4, @Window);
   DrawFinanceText(7, 3, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[14],
     PFinanceItemTableView(@Window)^);
   Window.Image.Refresh;

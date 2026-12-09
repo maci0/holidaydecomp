@@ -1048,8 +1048,7 @@ begin
           begin
             HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left + TControl(@Prefix[0]).Left,
               Integer(Rects^[LayoutIndex, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + MenuImage.Top,
-              Hints.Overview[OverviewItem],
-              DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+              Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
             Break;
