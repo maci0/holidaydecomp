@@ -535,6 +535,9 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
+{$IFDEF FREE_DATA}
+  BackdropOnly: Boolean;
+{$ENDIF}
   Color, Level: Byte;
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
@@ -575,6 +578,13 @@ begin
   else
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$IFDEF FREE_DATA}
+  { Shared building frames can cover parts of adjacent tiles. }
+  for BackdropOnly := True downto False do
+  begin
+    R.ScreenX := First * 32;
+    R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
+{$ENDIF}
   for R.Column := First to Last do
   begin
     R.ScreenY := StartRow * 16 + (-16);
@@ -657,6 +667,13 @@ begin
           else
             AllowGround := False;
         end;
+{$IFDEF FREE_DATA}
+        if BackdropOnly then
+        begin
+          AllowGround := True;
+          HasObject := False;
+        end;
+{$ENDIF}
         if AllowGround then
           if R.GroundKind >= FirstRoadTerrainKind then
           begin
@@ -832,6 +849,9 @@ begin
       R.WorldY := R.WorldY + PRenderSteps(R.Tables[4])^[MapFacing, R.Parity];
       R.Parity := 1 - R.Parity;
     until Painted = 0;
+{$IFDEF FREE_DATA}
+    if not BackdropOnly then
+{$ENDIF}
     for R.ExtraRow := 1 to 15 do
     begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
@@ -853,9 +873,19 @@ begin
             R.HalfWidth := Objects^[TileIndex].HalfWidth;
             R.Span := (1 - R.Parity * 2) * (32 - R.HalfWidth - Objects^[TileIndex].Width2 * R.Parity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].ObjectSheetIndex;
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span, R.LimitY - R.DestY,
+            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height),
+{$ELSE}
+              R.LimitY - R.DestY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[TileIndex].MaskX + (32 - R.HalfWidth) * R.Parity, Objects^[TileIndex].MaskY, SRCAND);
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span, R.LimitY - R.DestY,
+            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height),
+{$ELSE}
+              R.LimitY - R.DestY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[TileIndex].SourceX + (32 - R.HalfWidth) * R.Parity,
               Objects^[TileIndex].SourceY, SRCPAINT);
           end;
@@ -869,6 +899,9 @@ begin
     R.ScreenX := R.ScreenX + 32;
     R.ColumnParity := 1 - R.ColumnParity;
   end;
+{$IFDEF FREE_DATA}
+  end;
+{$ENDIF}
   DATEN.ActorFrameEnabled := 1;
 end;
 
