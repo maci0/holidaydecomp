@@ -307,11 +307,13 @@ begin
       3: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       1, 2: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
+    { The original tests the dialog result although both branches halt. }
     if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then
       Halt(0)
     else
       Halt(0);
 {$ELSE}
+    { The original tests the dialog result although both branches halt. }
     if MessageDlg(MissingSetupMessage, mtInformation, [mbOK], 0) = mrOK then
       Halt(0)
     else
@@ -438,6 +440,7 @@ begin
     MessageDlg(MessageText, mtInformation, [mbOK], 0);
     Halt(0);
 {$ELSE}
+    { The original tests the dialog result although both branches halt. }
     if MessageDlg(MissingMediaMessage, mtInformation, [mbOK], 0) = mrOK then
       Halt(0)
     else

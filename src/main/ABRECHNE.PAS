@@ -1220,6 +1220,7 @@ begin
         G.FirstChildCursor := FirstChildHead;
         while G.FirstChildCursor <> nil do
         begin
+          { The empty test is kept: dropping it changes the generated code. }
           with G.FirstChildCursor^ do if TileOwnerIdMap^[TileX, TileY] = 1 then;
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;

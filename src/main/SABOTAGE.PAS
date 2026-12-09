@@ -396,6 +396,7 @@ begin
       Halt(0);
   Close(DataFile);
   MONITOR.LoadSabotageText;
+  { The one-pass loop is kept: a plain statement changes the generated code. }
   for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
   SelectionState.SelectedSabotageItem := 0;
   {$I+}

@@ -1096,6 +1096,7 @@ begin
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
       {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.UpdateMidiPlayback;
     end;
+    { The "* 1" is kept: dropping it changes the generated code. }
     if LongInt(AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
     begin
       AccountingTicks := 0;

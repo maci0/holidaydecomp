@@ -344,6 +344,7 @@ begin
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
+          { The "Boolean(1) and" is kept: dropping it changes the generated code. }
           if Boolean(1) and
             (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
               WORLDOBJ.GetActorBalance(1)) then
@@ -602,6 +603,7 @@ begin
       begin
         if ToolPreviewState.ActorCount = 0 then
           goto AfterLoop;
+        { The "+ 1 - 1" is kept: dropping it changes the generated code. }
         for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
         begin
           ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
@@ -659,6 +661,7 @@ begin
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
   if RestoreCount = 0 then
     goto Done;
+  { The "+ 1 - 1" is kept: dropping it changes the generated code. }
   for SlotIndex := 1 to RestoreCount + 1 - 1 do
     WinProcs.BitBlt(TargetDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
       Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,

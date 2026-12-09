@@ -645,6 +645,7 @@ begin
           begin
             if R.GroundKind < FirstRiverBridgeTerrainKind then
             begin
+              { The "+ 0" is kept: dropping it changes the generated code. }
               TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestY <= R.LimitY then

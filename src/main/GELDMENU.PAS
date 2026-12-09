@@ -1096,6 +1096,7 @@ begin
   case ShortInt(Window.ViewMode) of
     0:
       begin
+        { The one-pass loops are kept: plain statements change the generated code. }
         for ItemIndex := 28 to 28 do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);

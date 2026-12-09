@@ -484,6 +484,7 @@ begin
               end;
             1:
               begin
+                { The self-assignment is kept: dropping it changes the generated code. }
                 MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
                 DATEN.GameFeatureFlags[5] := 1;
@@ -914,6 +915,7 @@ begin
               end;
             1:
               begin
+                { The self-assignment is kept: dropping it changes the generated code. }
                 MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
                 DATEN.GameFeatureFlags[5] := 1;

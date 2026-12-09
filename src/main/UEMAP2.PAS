@@ -1863,6 +1863,7 @@ begin
     ReadLn(InputFile, DataLine)
   else
     Halt(0);
+  { The one-pass loop is kept: a plain statement changes the generated code. }
   for ControlIndex := 1 to 1 do
   begin
     if not Eof(InputFile) then
