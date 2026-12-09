@@ -460,7 +460,7 @@ type
     ScreenX: Word;
     ScreenY, DestY, LimitY, WorldX, WorldY: Integer;
     GroundMaskPending: Boolean;
-    TerrainElevation, SlopeKind, GroundKind, Kind, Phase: Byte;
+    TerrainElevation, SlopeKind, GroundKind, Kind, Variant: Byte;
     Damage, OwnerMarks: Pointer;
   end;
   TRenderRects = GFX.TBuildingSpritePosition;
@@ -578,7 +578,7 @@ begin
         R.SlopeKind := PSlopeRotationRows(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
         R.GroundKind := TerrainBaseKindMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
-        R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
+        R.Variant := TileVisualVariantMap^[R.WorldX, R.WorldY];
         if DATEN.StormSurgeActive <> 0 then
           case GetMinCellHeight(R.WorldX, R.WorldY) of
             0:
@@ -597,11 +597,11 @@ begin
                 end;
                 if R.Kind <> PalmTreeTileKind then
                 begin
-                  R.Phase := 0;
+                  R.Variant := 0;
                   R.Kind := 255;
                 end
                 else
-                  R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+                  R.Variant := Integer(R.Variant) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
             1:
               begin
@@ -615,11 +615,11 @@ begin
                 end;
                 if R.Kind <> PalmTreeTileKind then
                 begin
-                  R.Phase := 0;
+                  R.Variant := 0;
                   R.Kind := 255;
                 end
                 else
-                  R.Phase := Integer(R.Phase) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+                  R.Variant := Integer(R.Variant) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
               end;
           end;
 {$IFDEF FREE_DATA}
@@ -636,7 +636,7 @@ begin
           HasObject := True;
           ObjectIndex :=
             PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Variant)) mod
             PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
             AllowGround := True
@@ -690,10 +690,10 @@ begin
           begin
             GroundIndex := Background.SlopeTableOffsets[R.GroundKind] + R.SlopeKind;
             if R.Kind = 255 then
-              TileIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.Phase
+              TileIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.Variant
             else
               TileIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
-                Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+                Integer(R.Variant) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             ImageTop := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
             R.DestY := R.ScreenY - ImageTop;
             if R.DestY <= R.LimitY then
@@ -824,13 +824,13 @@ begin
       begin
         R.TerrainElevation := TerrainHeightMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
-        R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
+        R.Variant := TileVisualVariantMap^[R.WorldX, R.WorldY];
         if R.Kind <> 255 then
         begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           TileIndex :=
             PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase)) mod
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Variant)) mod
             PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           ImageTop := R.ObjectElevation * 9 + Objects^[TileIndex].Top;
           R.DestY := R.ScreenY - ImageTop;

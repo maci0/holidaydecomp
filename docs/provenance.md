@@ -2856,3 +2856,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "continue until no more nitpicks"; round-55 reviewers A to G (every unit read at 0af9df0e; all but C clean).
 - Change: DATEN `ReturnToStartMenu` declares `WindowIndex` once and puts only the two English-only locals inside `{$IFDEF ENGLISH}`, as HIGHSCOR 521/570 do, instead of repeating the whole `var` block per language. Each edition keeps the same locals in the same order. Byte-checked.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-56 render variant field
+
+- Asked: "continue until no more nitpicks"; round-56 reviewers A to G (every unit read at fd538d4e; all but F clean).
+- Change: DARSTELL `RenderMapColumns`'s local `TMapColumnRenderState` field over `MAP.RenderTileVariant` is `Variant` (was `Phase`); it is loaded only from `TileVisualVariantMap`, and the record's other fields already follow their MAP globals' names. Byte-checked.
+- Declined: DARSTELL `ViewX`/`ViewY` overlays next to MAP's `ViewportOrigin*Signed`; ANIM local `TMapImageWindowView` vs `TAnimationMapWindowView`; ABRECHNE 918-919 split case `else`; UBERMENU 1052 extra parentheses.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
