@@ -546,40 +546,15 @@ begin
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(5)) of
                   0:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(19);
+                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(19);
                   1:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(33);
+                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(33);
                   2:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(38);
+                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(38);
                   3:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(39);
+                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(39);
                   4:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(32);
+                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(32);
                 end;
             end;
             39:
@@ -1423,19 +1398,9 @@ SOUND.PlaySoundEffect
             if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
               case Word(Random(2)) of
                 0:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(22);
+                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(22);
                 1:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(23);
+                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(23);
               end;
           end;
           37:
@@ -1459,19 +1424,9 @@ SOUND.PlaySoundEffect
             if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
               case Word(Random(2)) of
                 0:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(21);
+                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(21);
                 1:
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(5);
+                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(5);
               end;
           end;
           42:

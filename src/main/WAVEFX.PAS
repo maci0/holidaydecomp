@@ -100,13 +100,13 @@ begin
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
-      for WaveIndex := 1 to 42 do
-        if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex] <> 0 then
-          WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
-            PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex]);
-      WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
-Done:
+    WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
+    for WaveIndex := 1 to 42 do
+      if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex] <> 0 then
+        WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
+          PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex]);
+    WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
+    Done:
   end;
 end;
 

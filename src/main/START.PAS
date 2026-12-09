@@ -1492,12 +1492,12 @@ end;
 { ADDRESS: MAIN 0x000b19df }
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
-begin
-  Self.Hide;
-  PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := 700;
-  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
-  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
-end;
+  begin
+    Self.Hide;
+    PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := 700;
+    TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
+    TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000b1a29 }
@@ -2085,14 +2085,14 @@ end;
 { ADDRESS: MAIN 0x000b4381 }
 procedure TStartform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-begin
-  if (Shift = [ssAlt]) and (Key = 115) then begin
-    Key := 255;
-    {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
-    Application.Terminate;
-  end
-  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
-    TControl(@PStartImageView(Bild)^).Refresh;
-end;
+  begin
+    if (Shift = [ssAlt]) and (Key = 115) then begin
+      Key := 255;
+      {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
+      Application.Terminate;
+    end
+    else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
+      TControl(@PStartImageView(Bild)^).Refresh;
+  end;
 end;
 end.

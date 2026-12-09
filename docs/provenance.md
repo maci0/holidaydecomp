@@ -2152,3 +2152,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Not covered: routines that mix steps or put statements at column 0 (BACKGROU, AUKTION, SABOTAGE and others) need a structural re-indent.
 - Tests: one `test_english_setup.py` source anchor follows the new indentation.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: structural re-indent and the last folded guards
+
+- Asked: the user's goal text, as above.
+- Guards: 29 call-owner guards still folded over five lines without a leading blank line (ABRECHNE 3, ANIM 9, AUKTION 4, EREIGN 2, GELDMENU 2, SABOTAGE 7, SCHIRM 1, UBERMENU 1) now read as one statement, as in the earlier one-line guard change; no folded call-owner guard remains.
+- Re-indent: statement parts of routines with a statement at column 0 or at an odd column were re-indented from their block structure, two spaces per level, with `begin` at its owner's level (one level past a case label) and case `else` at the `case` level; continuation lines keep their offset from their statement. 15 units changed, mostly AUKTION, SABOTAGE, SESSION, DATEN, GFX and MAPTOOLS. Routines with a multi-line `{$IFDEF}` arm in their statements, routines the parser could not read to the final `end`, and routines whose re-indented lines would pass 127 characters kept their layout. Apart from the guards, the change is whitespace only.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

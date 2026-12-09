@@ -827,13 +827,13 @@ begin
         1: DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel -
           CoarseMapEffectExtent, CoarseMapEffectExtent
-    + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
-           else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
+          else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
           -
-    Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
-  Byte(StructureOverviewPadding) + BottomPixel, @Window)
-           else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
+          Byte(StructureOverviewPadding) + BottomPixel, @Window)
+          else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
       end;
@@ -845,13 +845,13 @@ begin
         1: DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel -
           CoarseMapEffectExtent, CoarseMapEffectExtent
-    + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
-           else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
+          else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
           -
-    Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
-  Byte(StructureOverviewPadding) + BottomPixel, @Window)
-           else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
+          Byte(StructureOverviewPadding) + BottomPixel, @Window)
+          else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
       end;

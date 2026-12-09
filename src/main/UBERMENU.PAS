@@ -437,9 +437,9 @@ begin
     Menu.BackgroundBitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
-           DrawBitmapText(Menu.bild,9,180,249,103,0,1,
-             Texts^[6]+'_'+Texts^[7]);
-         end;
+      DrawBitmapText(Menu.bild,9,180,249,103,0,1,
+        Texts^[6]+'_'+Texts^[7]);
+    end;
   else
     DrawBitmapText(Menu.bild,9,180,249,103,0,1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
@@ -1371,12 +1371,7 @@ begin
       end;
   end;
   if (Owner=1) and Changed then
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
-(17);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(17);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;
   TryPlaceOwnedTileLine := Changed;

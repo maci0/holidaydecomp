@@ -284,14 +284,14 @@ begin
   case Byte(DATEN.MapFacing) of
     0: GetViewCornerHeight := TerrainHeightMap^[X,Y];
     1: if X >= 1 then
-         GetViewCornerHeight := TerrainHeightMap^[X-1,Y]
-       else GetViewCornerHeight := 0;
+        GetViewCornerHeight := TerrainHeightMap^[X-1,Y]
+      else GetViewCornerHeight := 0;
     2: if (X >= 1) and (Y >= 1) then
-         GetViewCornerHeight := TerrainHeightMap^[X-1,Y-1]
-       else GetViewCornerHeight := 0;
+        GetViewCornerHeight := TerrainHeightMap^[X-1,Y-1]
+      else GetViewCornerHeight := 0;
     3: if Y >= 1 then
-         GetViewCornerHeight := TerrainHeightMap^[X,Y-1]
-       else GetViewCornerHeight := 0;
+        GetViewCornerHeight := TerrainHeightMap^[X,Y-1]
+      else GetViewCornerHeight := 0;
   end;
 end;
 
@@ -852,42 +852,42 @@ var
 begin
   case Byte(DATEN.MapFacing) of
     0: begin
-         FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-         LastColumn := FirstColumn+TileWidth+TileHeight-1;
-         LowerRow := TileX-ViewX+TileY-ViewY+1;
-         UpperRow := LowerRow+TileWidth+TileHeight-1-1;
-         LowerBoundHeight := GetMaxCellHeight(TileX,TileY);
-         UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
-       end;
+      FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+      LastColumn := FirstColumn+TileWidth+TileHeight-1;
+      LowerRow := TileX-ViewX+TileY-ViewY+1;
+      UpperRow := LowerRow+TileWidth+TileHeight-1-1;
+      LowerBoundHeight := GetMaxCellHeight(TileX,TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
+    end;
     2: begin
-         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-         FirstColumn := 19-(Projection+TileWidth+TileHeight-1);
-         LastColumn := 19-Projection;
-         Projection := TileX-ViewX+TileY-ViewY+1;
-         UpperRow := 26-Projection;
-         LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
-         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
-         UpperBoundHeight := GetMaxCellHeight(TileX,TileY);
-       end;
+      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+      FirstColumn := 19-(Projection+TileWidth+TileHeight-1);
+      LastColumn := 19-Projection;
+      Projection := TileX-ViewX+TileY-ViewY+1;
+      UpperRow := 26-Projection;
+      LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
+      UpperBoundHeight := GetMaxCellHeight(TileX,TileY);
+    end;
     1: begin
-         FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
-         LastColumn := FirstColumn+TileWidth+TileHeight-1;
-         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-         UpperRow := 19-Projection;
-         LowerRow := UpperRow-TileWidth-TileHeight+1;
-         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
-         UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
-       end;
+      FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
+      LastColumn := FirstColumn+TileWidth+TileHeight-1;
+      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+      UpperRow := 19-Projection;
+      LowerRow := UpperRow-TileWidth-TileHeight+1;
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
+    end;
     3: begin
-         Projection := TileX-ViewX+(TileY-ViewY)-1;
-         FirstColumn := 25-(Projection+TileWidth+TileHeight-1);
-         LastColumn := 25-Projection;
-         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-         LowerRow := Projection;
-         UpperRow := Projection+TileWidth+TileHeight-1;
-         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
-         UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
-       end;
+      Projection := TileX-ViewX+(TileY-ViewY)-1;
+      FirstColumn := 25-(Projection+TileWidth+TileHeight-1);
+      LastColumn := 25-Projection;
+      Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+      LowerRow := Projection;
+      UpperRow := Projection+TileWidth+TileHeight-1;
+      LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
+      UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
+    end;
   end;
   if IsProjectedMapRangeVisible(FirstColumn,LastColumn,LowerRow,UpperRow,LowerBoundHeight,UpperBoundHeight) then
     RedrawMapColumnRange(FirstColumn,LastColumn);

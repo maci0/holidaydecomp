@@ -1816,29 +1816,14 @@ begin
         G.ScratchValue := ComputeActorNetWorth(1);
         if G.ScratchValue>100000 then
           if TimedEvents^[12].StartThreshold=1 then
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
+            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
           else if G.ScratchValue>1000000 then
             if TimedEvents^[16].StartThreshold=1 then
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(16,1,0,1000000,0,ViewportOriginY,
+              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(16,1,0,1000000,0,ViewportOriginY,
               ViewportOriginX)
             else if G.ScratchValue>10000000 then
               if TimedEvents^[18].StartThreshold=1 then
-{$IFDEF ENGLISH}
-TIMEEVNT.ArmTimedEvent
-{$ELSE}
-DATEN.ArmTimedEvent
-{$ENDIF}
-(18,1,0,10000000,0,ViewportOriginY,
+                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(18,1,0,10000000,0,ViewportOriginY,
                 ViewportOriginX);
       end;
     end;

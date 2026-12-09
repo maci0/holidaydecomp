@@ -1089,12 +1089,7 @@ begin
     Inc(CalendarTicks);
     case CalendarTicks of
       1:
-{$IFDEF ENGLISH}
-TIMEEVNT.AdvanceTimedEvents
-{$ELSE}
-DATEN.AdvanceTimedEvents
-{$ENDIF}
-;
+        {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.UpdateClassZeroNodeKind36Tiles;
