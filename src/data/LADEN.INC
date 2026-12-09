@@ -1,39 +1,39 @@
 { Canonical initializers and views for the owning game unit. }
 
 const
-  SelectorVmt7Anchor: packed record end = ();
+  LoaderMapListVMTAnchor: packed record end = ();
 type
   PNativeLoaderMapList = ^TNativeLoaderMapList;
   TNativeLoaderMapList = object(TLoaderMapList) end;
 const
-  UpVmt7Anchor: packed record end = ();
+  LoaderUpButtonVMTAnchor: packed record end = ();
 type
   PNativeLoaderUpButton = ^TNativeLoaderUpButton;
   TNativeLoaderUpButton = object(TLoaderUpButton) end;
 const
-  DownVmt7Anchor: packed record end = ();
+  LoaderDownButtonVMTAnchor: packed record end = ();
 type
   PNativeLoaderDownButton = ^TNativeLoaderDownButton;
   TNativeLoaderDownButton = object(TLoaderDownButton) end;
 const
-  CancelVmt7Anchor: packed record end = ();
+  LoaderCancelButtonVMTAnchor: packed record end = ();
 type
   PNativeLoaderCancelButton = ^TNativeLoaderCancelButton;
   TNativeLoaderCancelButton = object(TLoaderCancelButton) end;
 const
-  LoadVmt7Anchor: packed record end = ();
+  LoaderLoadButtonVMTAnchor: packed record end = ();
 type
   PNativeLoaderLoadButton = ^TNativeLoaderLoadButton;
   TNativeLoaderLoadButton = object(TLoaderLoadButton) end;
 
 var
-  SelectorVmt7: UIBASE.TControlVMT7 absolute SelectorVmt7Anchor;
-  BytesSelectorVmt7: array[0..35] of Byte absolute SelectorVmt7Anchor;
-  UpVmt7: UIBASE.TControlVMT7 absolute UpVmt7Anchor;
-  BytesUpVmt7: array[0..35] of Byte absolute UpVmt7Anchor;
-  DownVmt7: UIBASE.TControlVMT7 absolute DownVmt7Anchor;
-  BytesDownVmt7: array[0..35] of Byte absolute DownVmt7Anchor;
-  CancelVmt7: UIBASE.TControlVMT7 absolute CancelVmt7Anchor;
-  BytesCancelVmt7: array[0..35] of Byte absolute CancelVmt7Anchor;
-  LoadVmt7: UIBASE.TControlVMT7 absolute LoadVmt7Anchor;
-  BytesLoadVmt7: array[0..35] of Byte absolute LoadVmt7Anchor;
+  LoaderMapListVMT: UIBASE.TControlVMT7 absolute LoaderMapListVMTAnchor;
+  BytesLoaderMapListVMT: array[0..35] of Byte absolute LoaderMapListVMTAnchor;
+  LoaderUpButtonVMT: UIBASE.TControlVMT7 absolute LoaderUpButtonVMTAnchor;
+  BytesLoaderUpButtonVMT: array[0..35] of Byte absolute LoaderUpButtonVMTAnchor;
+  LoaderDownButtonVMT: UIBASE.TControlVMT7 absolute LoaderDownButtonVMTAnchor;
+  BytesLoaderDownButtonVMT: array[0..35] of Byte absolute LoaderDownButtonVMTAnchor;
+  LoaderCancelButtonVMT: UIBASE.TControlVMT7 absolute LoaderCancelButtonVMTAnchor;
+  BytesLoaderCancelButtonVMT: array[0..35] of Byte absolute LoaderCancelButtonVMTAnchor;
+  LoaderLoadButtonVMT: UIBASE.TControlVMT7 absolute LoaderLoadButtonVMTAnchor;
+  BytesLoaderLoadButtonVMT: array[0..35] of Byte absolute LoaderLoadButtonVMTAnchor;

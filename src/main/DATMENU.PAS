@@ -55,9 +55,9 @@ type
   PScoreControlView = ^TScoreControlView;
 const
 {$IFDEF ENGLISH}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $1329);
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = 4905);
 {$ELSE}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $C8D);
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = 3213);
 {$ENDIF}
 type
 {$IFDEF ENGLISH}
@@ -140,7 +140,7 @@ type
     UpButton, DownButton: UIBASE.TBitmapButton;
   end;
 const
-  FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = $4E0);
+  FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = 1248);
 type
   PFileMenuControlView = ^TFileMenuControlView;
   TFileList = object(DATEN.TListCallbacks)
@@ -895,7 +895,6 @@ begin
 end;
 
 {$IFDEF ENGLISH}
-{$F+}
 { ADDRESS: ENGLISH 0x0008110c }
 procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
 var

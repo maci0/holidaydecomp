@@ -40,6 +40,10 @@ type
   TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
   PSlopeRotationRows = ^TSlopeRotationRows;
+const
+  { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
+  AllModeButtons = 23;
+
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure ScrollMapView(X, Y: Integer);
@@ -96,8 +100,6 @@ end;
 
 { ADDRESS: MAIN 0x000a0074 }
 procedure DrawInactiveModeButtons(Index: ShortInt);
-const
-  AllModeButtons = 23;
 begin
   if Index = AllModeButtons then
   begin
@@ -329,8 +331,8 @@ begin
     begin
       RotateTileKindAndFrame :=
         RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintWidth,
-          PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame
-          mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
+          PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight,
+          Frame mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
       case MapFacing of
         1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
       end;
@@ -580,7 +582,7 @@ begin
     R.BaseMask := False;
     repeat
       Painted := 0;
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= 250) and (R.WorldY <= 250) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.LandHeight := GetViewCornerHeight(R.WorldX, R.WorldY);
         R.SlopeKind := PRenderByteRows19(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
@@ -636,7 +638,7 @@ begin
           HasObject := True;
           ObjectIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
             + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
-            mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+              mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
             AllowGround := True
           else
@@ -809,7 +811,7 @@ begin
     until Painted = 0;
     for R.Step := 1 to 15 do
     begin
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= 250) and (R.WorldY <= 250) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.LandHeight := TerrainHeightMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
@@ -819,7 +821,7 @@ begin
           R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
           TileIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
             + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
-            mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
+              mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           ImageTop := R.Height*9+Objects^[TileIndex].Top;
           R.DestY := R.ScreenY-ImageTop;
           if R.DestY <= R.LimitY then

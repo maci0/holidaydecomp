@@ -64,10 +64,10 @@ type
   TSabotageActions = array[0..8] of TSabotageActionView;
   PSabotageActions = ^TSabotageActions;
 const
-  PreviewActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
-  SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
-  FootprintTableSize = 1 div Ord(SizeOf(GFX.TAllocatedFootprintTable) = 2032);
-  BuildingKindsSize = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
+  PreviewActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
+  SabotageActionsSizeCheck = 1 div Ord(SizeOf(TSabotageActions) = 5058);
+  FootprintTableSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedFootprintTable) = 2032);
+  BuildingKindsSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
 var
   ScanX, ScanY, SlotIndex: Integer;
   ConstructionCost: LongInt;
@@ -310,8 +310,8 @@ begin
     Origin.Y := MAP.HoveredTileY;
     if Origin.X < 0 then Origin.X := 0;
     if Origin.Y < 0 then Origin.Y := 0;
-    if Origin.X > 250 then Origin.X := 250;
-    if Origin.Y > 250 then Origin.Y := 250;
+    if Origin.X > MAP.LastMapTileIndex then Origin.X := MAP.LastMapTileIndex;
+    if Origin.Y > MAP.LastMapTileIndex then Origin.Y := MAP.LastMapTileIndex;
     if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < 255) and
          (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
@@ -933,8 +933,8 @@ type
     Tail: array[0..63] of Byte;
   end;
 const
-  SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
-  SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
+  SpawnOffsetPairViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
+  SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
   GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, Reserved0, Reserved1, Reserved2: Integer;
   PackedTile: LongInt absolute X;
@@ -943,8 +943,8 @@ var
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
   begin
-    X := Random(250);
-    Y := Random(250);
+    X := Random(MAP.LastMapTileIndex);
+    Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
@@ -957,8 +957,8 @@ begin
           (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
         X := X - 3;
     end;
-    X := Random(250);
-    Y := Random(250);
+    X := Random(MAP.LastMapTileIndex);
+    Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
@@ -971,7 +971,7 @@ begin
       begin
         X := MAP.IsometricGrid[GridColumn, GridRow].X + Integer(MAP.ViewportOriginX);
         Y := MAP.IsometricGrid[GridColumn, GridRow].Y + Integer(MAP.ViewportOriginY);
-        if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
+        if (X < MAP.LastMapTileIndex) and (X > 0) and (Y < MAP.LastMapTileIndex) and (Y > 0) then
           case DUMMY.ReadBoundedStructureTileKind(X, Y) of
             112:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
@@ -1235,13 +1235,13 @@ type
   TActorEventSlots = array[0..1600] of TActorEventSlot;
   PActorEventSlots = ^TActorEventSlots;
 const
-  ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
-  ActionsSize18 = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
-  SpritesSize18 = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = $3AB2);
-  GridSize18 = 1 div Ord(SizeOf(MAP.TTileByteGrid) = $F619);
-  EventDataSize18 = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
-  FrameDataSize18 = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = $420);
-  HeightDataSize18 = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
+  ActorsSizeCheck = 1 div Ord(SizeOf(TActorEventSlots) = 64040);
+  ActionsSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
+  SpritesSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
+  GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
+  EventDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
+  FrameDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
+  HeightDataSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   Reserved0, Direction, Reserved1, Reserved2: Integer;
   Deferred: Boolean;
@@ -1909,10 +1909,10 @@ const
   FirstUpdatedActorSlot = 36;
   LastActorSlotIndex = 1600;
   SoundEffectCount = 42;
-  SoundCountdownViewSize = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
-  EventActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
-  ActorPathsSize = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = $1D60);
-  TerrainTransitionsSize = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
+  SoundCountdownViewSizeCheck = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
+  EventActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
+  ActorPathsSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);
+  TerrainTransitionsSizeCheck = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
   Index, RoadPieceIndex, Reserved0, Reserved1, Reserved2: Integer;
   SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;

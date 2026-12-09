@@ -9,8 +9,11 @@ interface
 
 uses Classes;
 
-type
+const
+  { Map grids index tiles 0..LastMapTileIndex on both axes. }
+  LastMapTileIndex = 250;
 
+type
   TGroundFrameEntry = packed record
     FrameCount: Word;
     FirstSprite: Word;
@@ -28,9 +31,9 @@ type
   end;
   TMapByteValues = array[0..$88B8] of Byte;
   PMapByteValues = ^TMapByteValues;
-  TTileByteGrid = array[0..250, 0..250] of Byte;
+  TTileByteGrid = array[0..LastMapTileIndex, 0..LastMapTileIndex] of Byte;
   PTileByteGrid = ^TTileByteGrid;
-  TTileWordGrid = array[0..125, 0..250] of Word;
+  TTileWordGrid = array[0..125, 0..LastMapTileIndex] of Word;
   PTileWordGrid = ^TTileWordGrid;
   TObjectSlotView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
@@ -516,7 +519,7 @@ const
   GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
-  ActorSortEntriesSizeCheck = 1 div Ord(SizeOf(TActorSortEntries) = $258C);
+  ActorSortEntriesSizeCheck = 1 div Ord(SizeOf(TActorSortEntries) = 9612);
   GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
@@ -964,9 +967,9 @@ function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
   end;
 
 begin
-  if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= 250 - VertexX - 2) and
+  if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
      (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
-     (TerrainHeightMap^[VertexX, VertexY] <= 250 - VertexY - 2) then
+     (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexY - 2) then
   begin
     RaiseHeightRecursive(VertexX, VertexY);
     RaiseHeightWithinBounds := 0;
@@ -1105,19 +1108,24 @@ begin
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if TerrainHeightMap^[X, Y] >= 20 then EditResult := StatusMaximumHeight
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then EditResult := StatusNearSouthEastEdge
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then EditResult := StatusNearNorthEastEdge
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then EditResult := StatusNearNorthWestEdge
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - Y)) then EditResult := StatusNearSouthWestEdge
+    if TerrainHeightMap^[X, Y] >= 20 then
+      EditResult := StatusMaximumHeight
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(LastMapTileIndex - X)) then
+      EditResult := StatusNearSouthEastEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then
+      EditResult := StatusNearNorthEastEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then
+      EditResult := StatusNearNorthWestEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(LastMapTileIndex - Y)) then
+      EditResult := StatusNearSouthWestEdge
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
-          if (X + ScanX >= 0) and (X + ScanX <= 250) and (Y + ScanY >= 0)
-             and (Y + ScanY <= 250) then
+          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0)
+             and (Y + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
@@ -1139,8 +1147,8 @@ begin
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
-        for ScanX := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32(250, X + 20)) do
-          for ScanY := Integer(MaxInt32(0, Y - 20)) to Integer(MinInt32(250, Y + 20)) do
+        for ScanX := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32(LastMapTileIndex, X + 20)) do
+          for ScanY := Integer(MaxInt32(0, Y - 20)) to Integer(MinInt32(LastMapTileIndex, Y + 20)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
@@ -1246,19 +1254,24 @@ begin
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
-    if TerrainHeightMap^[VertexX, VertexY] >= 20 then EditResult := StatusMaximumHeight
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexX)) then EditResult := StatusNearSouthEastEdge
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then EditResult := StatusNearNorthEastEdge
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then EditResult := StatusNearNorthWestEdge
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexY)) then EditResult := StatusNearSouthWestEdge
+    if TerrainHeightMap^[VertexX, VertexY] >= 20 then
+      EditResult := StatusMaximumHeight
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(LastMapTileIndex - VertexX)) then
+      EditResult := StatusNearSouthEastEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then
+      EditResult := StatusNearNorthEastEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then
+      EditResult := StatusNearNorthWestEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(LastMapTileIndex - VertexY)) then
+      EditResult := StatusNearSouthWestEdge
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
-          if (VertexX + ScanX >= 0) and (VertexX + ScanX <= 250) and (VertexY + ScanY >= 0)
-             and (VertexY + ScanY <= 250) then
+          if (VertexX + ScanX >= 0) and (VertexX + ScanX <= LastMapTileIndex) and (VertexY + ScanY >= 0)
+             and (VertexY + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
@@ -1277,8 +1290,8 @@ begin
       PropagateFreeTerrainRaise(0, 0);
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(250, VertexX + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(250, VertexY + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexX + 20)) do
+          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexY + 20)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
@@ -1469,7 +1482,7 @@ begin
   PosY := Y;
   EditResult := 0;
   EditCost := 0;
-  if (X >= 0) and (X <= 250) and (Y >= 0) and (Y <= 250) then
+  if (X >= 0) and (X <= LastMapTileIndex) and (Y >= 0) and (Y <= LastMapTileIndex) then
   begin
     if TerrainHeightMap^[X, Y] <= 0 then
       EditResult := StatusAlreadyDeep
@@ -1502,9 +1515,9 @@ begin
       if EditResult = 0 then
       begin
         for ScanX := Integer(GFX.MaxInt32(0, X - 20)) to
-                  Integer(GFX.MinInt32(250, X + 20)) do
+                  Integer(GFX.MinInt32(LastMapTileIndex, X + 20)) do
           for ScanY := Integer(GFX.MaxInt32(0, Y - 20)) to
-                    Integer(GFX.MinInt32(250, Y + 20)) do
+                    Integer(GFX.MinInt32(LastMapTileIndex, Y + 20)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
@@ -1593,7 +1606,7 @@ var
   end;
 begin
   EditResult := 0;
-  if (VertexX >= 0) and (VertexX <= 250) and (VertexY >= 0) and (VertexY <= 250) then
+  if (VertexX >= 0) and (VertexX <= LastMapTileIndex) and (VertexY >= 0) and (VertexY <= LastMapTileIndex) then
   begin
     if TerrainHeightMap^[VertexX, VertexY] <= 0 then
       EditResult := StatusAlreadyDeep
@@ -1622,8 +1635,8 @@ begin
       PropagateFreeTerrainLower(0, 0);
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(250, VertexX + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(250, VertexY + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexX + 20)) do
+          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexY + 20)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
@@ -1833,11 +1846,11 @@ begin
   GetMem(PendingTileYs, PendingBufferBytes);
   GetMem(PendingSteps, PendingBufferBytes);
   NextRegionId := 1;
-  for ScanRow := 0 to 250 do
+  for ScanRow := 0 to LastMapTileIndex do
     for ScanColumn := 0 to 125 do
       TileRegionIdHalfMap^[ScanColumn, ScanRow] := UnassignedRegionId;
-  for ScanRow := 0 to 250 do
-    for ScanColumn := 0 to 250 do
+  for ScanRow := 0 to LastMapTileIndex do
+    for ScanColumn := 0 to LastMapTileIndex do
       if ScanColumn mod 2 = 0 then
       begin
         if (TerrainHeightMap^[ScanColumn, ScanRow] = 0) and
@@ -1869,7 +1882,7 @@ var
   StepCost: LongInt;
 begin
   TotalCost := 0;
-  if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
+  if (X > 0) and (Y > 0) and (X < LastMapTileIndex) and (Y < LastMapTileIndex) then
   begin
     EditResult := 0;
     while (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) do
@@ -1893,7 +1906,7 @@ var
   StepCost: LongInt;
 begin
   TotalCost := 0;
-  if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
+  if (X > 0) and (Y > 0) and (X < LastMapTileIndex) and (Y < LastMapTileIndex) then
   begin
     EditResult := 0;
     if (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) then
@@ -1919,7 +1932,7 @@ var
   EditResult: Word;
 begin
   EditResult := 0;
-  if (VertexX > 0) and (VertexY > 0) and (VertexX < 250) and (VertexY < 250) then
+  if (VertexX > 0) and (VertexY > 0) and (VertexX < LastMapTileIndex) and (VertexY < LastMapTileIndex) then
   begin
     while (TerrainHeightMap^[VertexX, VertexY] < TargetHeight) and (EditResult = 0) do
       EditResult := RaiseTerrainVertexFree(VertexX, VertexY);
@@ -2003,9 +2016,9 @@ procedure ResetMapLayers;
 var
   Col, Row: Byte;
 begin
-  for Row := 0 to 250 do
+  for Row := 0 to LastMapTileIndex do
   begin
-    for Col := 0 to 250 do
+    for Col := 0 to LastMapTileIndex do
     begin
       TerrainHeightMap^[Col, Row] := 0;
       TerrainSlopeKindMap^[Col, Row] := 16;
@@ -2016,7 +2029,7 @@ begin
       TileRatingMap^[Col, Row] := 0;
     end;
   end;
-  for Row := 0 to 250 do
+  for Row := 0 to LastMapTileIndex do
     for Col := 0 to 125 do
       TileRegionIdHalfMap^[Col, Row] := 0;
   HighestRegionId := 0;
@@ -2148,7 +2161,6 @@ type
   TTerrainPolygonPoint = packed record X, Y: Integer; end;
 const
   PolygonRadiusLimit = 50;
-  LastTerrainIndex = 250;
   PolygonRaiseHeightLimit = 20;
 var
   CornerMinusXMinusY: TTerrainPolygonPoint;
@@ -2198,8 +2210,8 @@ var
   end;
 begin
   Radius := GFX.MinInt32(Radius, PolygonRadiusLimit);
-  if (CenterX > Radius) and (CenterY > Radius) and (LastTerrainIndex - Radius > CenterX) and
-    (LastTerrainIndex - Radius > CenterY) then
+  if (CenterX > Radius) and (CenterY > Radius) and (LastMapTileIndex - Radius > CenterX) and
+    (LastMapTileIndex - Radius > CenterY) then
   begin
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
@@ -2977,8 +2989,6 @@ end;
 
 { ADDRESS: MAIN 0x001652a4 }
 procedure ApplyInitialCoarseMapEffects;
-const
-  LastGridIndex = 250;
 var
   ScanTileX: Byte;
   ScanTileY: Byte;
@@ -2997,8 +3007,8 @@ var
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, StructureTileKindMap^[TileX, TileY], 0);
   end;
 begin
-  for ScanTileX := 0 to LastGridIndex do
-    for ScanTileY := 0 to LastGridIndex do
+  for ScanTileX := 0 to LastMapTileIndex do
+    for ScanTileY := 0 to LastMapTileIndex do
       ApplyInitialCoarseCellEffects(ScanTileX, ScanTileY);
 end;
 {$F+}
@@ -3052,7 +3062,7 @@ var
   Outcome: Byte;
   InputPoint: WORLDOBJ.TConstructionPoint absolute X;
 begin
-  if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
+  if (X > 0) and (X < LastMapTileIndex) and (Y > 0) and (Y < LastMapTileIndex) then
   begin
     FirstPoint := InputPoint;
     SecondPoint := InputPoint;

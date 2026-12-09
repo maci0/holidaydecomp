@@ -619,10 +619,11 @@ begin
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
 end;
 
-{ ADDRESS: MAIN 0x00031917 }
-procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuState);
 const
   ChoiceRowHeight = 15;
+
+{ ADDRESS: MAIN 0x00031917 }
+procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuState);
 var
   RowTop: Integer;
 begin
@@ -821,8 +822,6 @@ end;
 
 { ADDRESS: MAIN 0x0003237f }
 procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuState);
-const
-  ChoiceRowHeight = 15;
 begin
   ListY := ListY div ChoiceRowHeight;
   ListY := Obj.FirstVisibleChoice^[Obj.BuildMode] + ListY;
@@ -1360,7 +1359,7 @@ begin
     PBuildMenuRowOffsets(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
   NextParity := 1 - Parity;
   repeat
-    if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+    if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
       SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
@@ -1380,7 +1379,7 @@ begin
       NextParity := 1 - NextParity;
       WorldX := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
       WorldY := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
-      if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+      if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
         SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,

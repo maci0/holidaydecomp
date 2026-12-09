@@ -536,10 +536,11 @@ program retains the compiler-owned tables and asserts zero-size anchors.
 
 ## Compiler-owned compass tables
 
-DataVal's SouthVmt7, EastVmt7, NorthVmt7 and WestVmt7 views occupy native
-DS:18FA, 191A, 193A and 195A. Each has a 32-byte compiler VMT for an empty
-native-layout descendant of the corresponding KOMPASS direction toggle type.
-MouseVmt7 is the 36-byte collapse-button table at DS:197A. All five replace
+DataVal's CompassSouthToggleVMT, CompassEastToggleVMT, CompassNorthToggleVMT
+and CompassWestToggleVMT views occupy native DS:18FA, 191A, 193A and 195A.
+Each has a 32-byte compiler VMT for an empty native-layout descendant of the
+corresponding KOMPASS direction toggle type. CompassCollapseButtonVMT is the
+36-byte collapse-button table at DS:197A. All five replace
 manual typed-constant owners without adding storage. Their anchor records have
 zero size; the managed rows classify the emitted tables as compiler literals.
 

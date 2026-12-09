@@ -198,19 +198,19 @@ type
     PadBeforeScenario6ToggleText: array[0..25] of Byte;
     Scenario6ToggleText: string;
 {$IFDEF ENGLISH}
-    PadBeforeScenario8Text: array[0..25] of Byte;
+    PadBeforeScenario8ToggleText: array[0..25] of Byte;
     Scenario8ToggleText: string;
-    PadBeforeScenario9Text: array[0..25] of Byte;
+    PadBeforeScenario9ToggleText: array[0..25] of Byte;
     Scenario9ToggleText: string;
-    PadBeforeScenario10Text: array[0..25] of Byte;
+    PadBeforeScenario10ToggleText: array[0..25] of Byte;
     Scenario10ToggleText: string;
-    PadBeforeScenario11Text: array[0..25] of Byte;
+    PadBeforeScenario11ToggleText: array[0..25] of Byte;
     Scenario11ToggleText: string;
-    PadBeforeScenario12Text: array[0..25] of Byte;
+    PadBeforeScenario12ToggleText: array[0..25] of Byte;
     Scenario12ToggleText: string;
-    PadBeforeScenario13Text: array[0..25] of Byte;
+    PadBeforeScenario13ToggleText: array[0..25] of Byte;
     Scenario13ToggleText: string;
-    PadAfterScenario13Text: array[0..34] of Byte;
+    PadAfterScenario13ToggleText: array[0..34] of Byte;
 {$ELSE}
     PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
 {$ENDIF}
@@ -540,17 +540,17 @@ type
 {$IFDEF ENGLISH}
     PadAfterScenario6Toggle: array[0..270] of Byte;
     Scenario8Toggle: TStartControlDispatchView;
-    PadAfterHScenario8: array[0..270] of Byte;
+    PadAfterScenario8Toggle: array[0..270] of Byte;
     Scenario9Toggle: TStartControlDispatchView;
-    PadAfterHScenario9: array[0..270] of Byte;
+    PadAfterScenario9Toggle: array[0..270] of Byte;
     Scenario10Toggle: TStartControlDispatchView;
-    PadAfterHScenario10: array[0..270] of Byte;
+    PadAfterScenario10Toggle: array[0..270] of Byte;
     Scenario11Toggle: TStartControlDispatchView;
-    PadAfterHScenario11: array[0..270] of Byte;
+    PadAfterScenario11Toggle: array[0..270] of Byte;
     Scenario12Toggle: TStartControlDispatchView;
-    PadAfterHScenario12: array[0..270] of Byte;
+    PadAfterScenario12Toggle: array[0..270] of Byte;
     Scenario13Toggle: TStartControlDispatchView;
-    PadAfterHScenario13: array[0..270] of Byte;
+    PadAfterScenario13Toggle: array[0..270] of Byte;
     PadAfterScenarioControls: array[0..277] of Byte;
 {$ELSE}
     PadAfterScenario6Toggle: array[0..548] of Byte;
@@ -778,7 +778,7 @@ end;
 { ADDRESS: MAIN 0x000b02cf }
 procedure TStartScenarioModeButton.Activate;
 var
-  ReservedStackLong: LongInt;
+  UnusedFrameLong: LongInt;
 begin
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
   begin

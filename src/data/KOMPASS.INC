@@ -1,27 +1,27 @@
 { Canonical initializers and views for the owning game unit. }
 
 const
-  SouthVmt7Anchor: packed record end = ();
+  CompassSouthToggleVMTAnchor: packed record end = ();
 type
   PNativeCompassSouthToggle = ^TNativeCompassSouthToggle;
   TNativeCompassSouthToggle = object(TCompassSouthToggle) end;
 const
-  EastVmt7Anchor: packed record end = ();
+  CompassEastToggleVMTAnchor: packed record end = ();
 type
   PNativeCompassEastToggle = ^TNativeCompassEastToggle;
   TNativeCompassEastToggle = object(TCompassEastToggle) end;
 const
-  NorthVmt7Anchor: packed record end = ();
+  CompassNorthToggleVMTAnchor: packed record end = ();
 type
   PNativeCompassNorthToggle = ^TNativeCompassNorthToggle;
   TNativeCompassNorthToggle = object(TCompassNorthToggle) end;
 const
-  WestVmt7Anchor: packed record end = ();
+  CompassWestToggleVMTAnchor: packed record end = ();
 type
   PNativeCompassWestToggle = ^TNativeCompassWestToggle;
   TNativeCompassWestToggle = object(TCompassWestToggle) end;
 const
-  CollapseVmt7Anchor: packed record end = ();
+  CompassCollapseButtonVMTAnchor: packed record end = ();
 type
   PNativeCompassCollapseButton = ^TNativeCompassCollapseButton;
   TNativeCompassCollapseButton = object(TCompassCollapseButton) end;
@@ -52,15 +52,15 @@ const
     $03, $00, $01, $02, $05, $04);
 
 var
-  SouthVmt7: UIBASE.TControlVMT6 absolute SouthVmt7Anchor;
-  BytesSouthVmt7: array[0..31] of Byte absolute SouthVmt7Anchor;
-  EastVmt7: UIBASE.TControlVMT6 absolute EastVmt7Anchor;
-  BytesEastVmt7: array[0..31] of Byte absolute EastVmt7Anchor;
-  NorthVmt7: UIBASE.TControlVMT6 absolute NorthVmt7Anchor;
-  BytesNorthVmt7: array[0..31] of Byte absolute NorthVmt7Anchor;
-  WestVmt7: UIBASE.TControlVMT6 absolute WestVmt7Anchor;
-  BytesWestVmt7: array[0..31] of Byte absolute WestVmt7Anchor;
-  CollapseVmt7: UIBASE.TControlVMT7 absolute CollapseVmt7Anchor;
-  BytesCollapseVmt7: array[0..35] of Byte absolute CollapseVmt7Anchor;
+  CompassSouthToggleVMT: UIBASE.TControlVMT6 absolute CompassSouthToggleVMTAnchor;
+  BytesCompassSouthToggleVMT: array[0..31] of Byte absolute CompassSouthToggleVMTAnchor;
+  CompassEastToggleVMT: UIBASE.TControlVMT6 absolute CompassEastToggleVMTAnchor;
+  BytesCompassEastToggleVMT: array[0..31] of Byte absolute CompassEastToggleVMTAnchor;
+  CompassNorthToggleVMT: UIBASE.TControlVMT6 absolute CompassNorthToggleVMTAnchor;
+  BytesCompassNorthToggleVMT: array[0..31] of Byte absolute CompassNorthToggleVMTAnchor;
+  CompassWestToggleVMT: UIBASE.TControlVMT6 absolute CompassWestToggleVMTAnchor;
+  BytesCompassWestToggleVMT: array[0..31] of Byte absolute CompassWestToggleVMTAnchor;
+  CompassCollapseButtonVMT: UIBASE.TControlVMT7 absolute CompassCollapseButtonVMTAnchor;
+  BytesCompassCollapseButtonVMT: array[0..35] of Byte absolute CompassCollapseButtonVMTAnchor;
   NewsCategoryWords15And16: array[0..1] of Word absolute NewsCategoryWords15And16Bytes;
   NewsCategoryByMessageKind: array[0..89] of Word absolute NewsCategoryTableStartBytes;

@@ -243,7 +243,7 @@ var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
   GeometryValue: Integer;
-  UnusedSlot: Pointer;
+  UnusedFramePointer: Pointer;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
@@ -384,7 +384,7 @@ end;
 
 procedure RedrawModeButtons;
 begin
-  DARSTELL.DrawInactiveModeButtons(23);
+  DARSTELL.DrawInactiveModeButtons(DARSTELL.AllModeButtons);
   RefreshModeButtonBar;
 end;
 

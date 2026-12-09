@@ -46,11 +46,15 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LA
 
 const
   SabotageNoPressedControl = 0;
+  SabotageWindowRegion = 0;
   SabotageTitleRegion = 1;
   SabotageCloseRegion = 2;
+  SabotagePreviewRegion = 3;
   SabotageCancelRegion = 4;
   SabotageApplyRegion = 6;
   SabotageListRegion = 12;
+  SabotageNameRegion = 13;
+  SabotageDetailsRegion = 14;
 
 var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
@@ -75,16 +79,16 @@ end;
 procedure TSabowin.Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 3,
-    Tables.SabotageControlBounds[ControlIndex].Top + 2, Tables.SabotageControlBounds[ControlIndex].Right -
-    Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
+    Tables.SabotageControlBounds[ControlIndex].Top + 2,
+    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052b9f }
 procedure TSabowin.Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 2,
-    Tables.SabotageControlBounds[ControlIndex].Top + 1, Tables.SabotageControlBounds[ControlIndex].Right -
-    Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
+    Tables.SabotageControlBounds[ControlIndex].Top + 1,
+    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052c18 }
@@ -110,8 +114,8 @@ begin
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
     Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
-    Tables.SabotageControlBounds[ControlIndex].Bottom -
-    Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, SRCCOPY);
+    Tables.SabotageControlBounds[ControlIndex].Bottom - Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0,
+    SRCCOPY);
   case ControlIndex of
     SabotageCancelRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
     SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
@@ -227,7 +231,7 @@ begin
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
-    TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
+    TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
 end;
 
 { ADDRESS: MAIN 0x00053079 }
@@ -258,40 +262,43 @@ begin
         SabotageActions^[ItemIndex].Name);
     Inc(DisplayRow);
   end;
-  ErneuerFenster(13);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[13].Left, Tables.SabotageControlBounds[13].Top,
-    Tables.SabotageControlBounds[13].Right -
-    Tables.SabotageControlBounds[13].Left, 0, 1,
+  ErneuerFenster(SabotageNameRegion);
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageNameRegion].Left,
+    Tables.SabotageControlBounds[SabotageNameRegion].Top,
+    Tables.SabotageControlBounds[SabotageNameRegion].Right - Tables.SabotageControlBounds[SabotageNameRegion].Left, 0, 1,
     SabotageActions^[SelectionState.SelectedSabotageItem].Name);
-  ErneuerFenster(14);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left, Tables.SabotageControlBounds[14].Top,
-    Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1,
+  ErneuerFenster(SabotageDetailsRegion);
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Top,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
     SabotageActions^[SelectionState.SelectedSabotageItem].Description);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
-    Tables.SabotageControlBounds[14].Bottom - 56, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1, SabotageWindowState.DetailLabels^[0]);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
-    Tables.SabotageControlBounds[14].Bottom - 42, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1,
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 56,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
+    SabotageWindowState.DetailLabels^[0]);
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 42,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
     SabotageActions^[SelectionState.SelectedSabotageItem].Description2);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
-    Tables.SabotageControlBounds[14].Bottom - 28, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1, SabotageWindowState.DetailLabels^[1]);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
-    Tables.SabotageControlBounds[14].Bottom - 14, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1,
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 28,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
+    SabotageWindowState.DetailLabels^[1]);
+  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 14,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
     GFX.FormatScaledInteger(SabotageActions^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
-    PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+      PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
   SabotageWindowState.PreviewBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);
   SourceDC := SabotageWindowState.PreviewBitmap.Canvas.Handle;
   DestinationDC := Saboimage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
-    Tables.SabotageControlBounds[3].Right - Tables.SabotageControlBounds[3].Left,
-    Tables.SabotageControlBounds[3].Bottom -
-    Tables.SabotageControlBounds[3].Top, SourceDC, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
+    Tables.SabotageControlBounds[SabotagePreviewRegion].Top,
+    Tables.SabotageControlBounds[SabotagePreviewRegion].Right - Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
+    Tables.SabotageControlBounds[SabotagePreviewRegion].Bottom - Tables.SabotageControlBounds[SabotagePreviewRegion].Top,
+    SourceDC, 0, 0, SRCCOPY);
   SabotageWindowState.PreviewBitmap.Free;
   TSabowin(SabotageWindowState.Form).Saboimage.Refresh;
 end;
@@ -306,9 +313,8 @@ begin
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
     Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
-    Tables.SabotageControlBounds[ControlIndex].Bottom -
-    Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, Tables.SabotageControlBounds[ControlIndex].Left,
-      Tables.SabotageControlBounds[ControlIndex].Top, SRCCOPY);
+    Tables.SabotageControlBounds[ControlIndex].Bottom - Tables.SabotageControlBounds[ControlIndex].Top, SourceDC,
+    Tables.SabotageControlBounds[ControlIndex].Left, Tables.SabotageControlBounds[ControlIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000534a2 }
@@ -316,20 +322,21 @@ procedure TSabowin.FormShow;
 var
   SourceDC, DestinationDC: Word;
 begin
-  TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
-  TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[0].Bottom;
-  TSabowin(SabotageWindowState.Form).ClientWidth := Tables.SabotageControlBounds[0].Right;
-  TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
+  TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
+  TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+  TSabowin(SabotageWindowState.Form).ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
+  TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
   SabotageWindowState.BackgroundBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
   SabotageWindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
   DestinationDC := Saboimage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,
-    Tables.SabotageControlBounds[0].Right - Tables.SabotageControlBounds[0].Left,
-    Tables.SabotageControlBounds[0].Bottom -
-    Tables.SabotageControlBounds[0].Top, SourceDC, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotageWindowRegion].Left,
+    Tables.SabotageControlBounds[SabotageWindowRegion].Top,
+    Tables.SabotageControlBounds[SabotageWindowRegion].Right - Tables.SabotageControlBounds[SabotageWindowRegion].Left,
+    Tables.SabotageControlBounds[SabotageWindowRegion].Bottom - Tables.SabotageControlBounds[SabotageWindowRegion].Top,
+    SourceDC, 0, 0, SRCCOPY);
   Textefestlegen;
   Saboimage.Refresh;
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(13);
@@ -347,7 +354,6 @@ end;
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
 var
-  AuctionState: TAuctionStateView absolute MAP.AuctionStateStorage;
   FlagIndex: Integer;
   DataFile: Text;
   ActionIndex: ShortInt;
@@ -393,7 +399,7 @@ begin
   Close(DataFile);
   MONITOR.LoadSabotageText;
   for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
-  AuctionState.SelectedSabotageItem := 0;
+  SelectionState.SelectedSabotageItem := 0;
 end;
 {$I+}
 
@@ -403,7 +409,7 @@ begin
   FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(String));
   FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(String));
   FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(String));
-  FreeMem(MAP.SabotageActionsPtr, SizeOf(TSabotageListEntries));
+  FreeMem(SabotageActions, SizeOf(TSabotageListEntries));
   FreeMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
 end;
 
@@ -606,11 +612,9 @@ end;
 
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
-var
-  Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
-  SOUND.RequestSabotageAtTile(1, Auction.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
+  SOUND.RequestSabotageAtTile(1, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
 end;
 {$F+}
 

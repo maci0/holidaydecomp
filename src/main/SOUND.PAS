@@ -247,8 +247,8 @@ procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 var
   TileX, TileY: Byte;
 begin
-  for TileX := 0 to 250 do
-    for TileY := 0 to 250 do
+  for TileX := 0 to MAP.LastMapTileIndex do
+    for TileY := 0 to MAP.LastMapTileIndex do
       if MAP.TileOwnerIdMap^[TileX, TileY] = OldOwner then
         MAP.TileOwnerIdMap^[TileX, TileY] := NewOwner;
   SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
@@ -341,8 +341,8 @@ var
 begin
   for AttemptIndex := 0 to 1000 do
   begin
-    Coord.X := Random(250);
-    Coord.Y := Random(250);
+    Coord.X := Random(MAP.LastMapTileIndex);
+    Coord.Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = WaterTerrainKind) and
       (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = 16) and
       ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = SandTerrainKind) or
@@ -407,8 +407,8 @@ var
 begin
   SavedFlag := DATEN.GameFeatureFlags[1];
   DATEN.GameFeatureFlags[1] := 0;
-  for TileX := 0 to 250 do
-    for TileY := 0 to 250 do
+  for TileX := 0 to MAP.LastMapTileIndex do
+    for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
         ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
           (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
@@ -435,8 +435,8 @@ var
 begin
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   EventCompensationAmount := 0;
-  for TileX := 0 to 250 do
-    for TileY := 0 to 250 do
+  for TileX := 0 to MAP.LastMapTileIndex do
+    for TileY := 0 to MAP.LastMapTileIndex do
       if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
       begin
         if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
@@ -487,8 +487,8 @@ var
 begin
   for SampleIndex := 1 to 100 do
   begin
-    TileX := Random(250);
-    TileY := Random(250);
+    TileX := Random(MAP.LastMapTileIndex);
+    TileY := Random(MAP.LastMapTileIndex);
     if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
@@ -1032,7 +1032,7 @@ end;
 procedure ApplyNewsVolume;
 var
   WaveResult: Word;
-  UnusedLongInt: LongInt;
+  UnusedFrameLong: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -1175,10 +1175,10 @@ begin
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
-    Info.Size := 20;
+    Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
-    Config.Size := 10;
+    Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);

@@ -108,6 +108,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\nprocedure DrawSelectedBuildingDetails(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeObj:TBuildMenuState;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
+            + "const ChoiceRowHeight=15;\n"
             + "procedure DrawSelectedBuildingDetails(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "procedure InspectBitmapStorage(var A,B,C,D,E,F);begin end;\n"

@@ -607,16 +607,16 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControlBase.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground')),
-    0x150A: ('CompassVMT4', 280, (
+    0x150A: ('MainCompassToggleVMT', 280, (
         'SCHIRM.TMainCompassToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
-    0x152A: ('CloseVMT4', 278, (
+    0x152A: ('MainCloseButtonVMT', 278, (
         'SCHIRM.TMainCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x154E: ('MiniVMT4', 278, (
+    0x154E: ('MainMinimizeButtonVMT', 278, (
         'SCHIRM.TMainMinimizeButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
@@ -640,23 +640,23 @@ CONTROL_VMTS = {
         'DATMENU.TFileNameInput.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground')),
-    0x18FA: ('SouthVmt7', 280, (
+    0x18FA: ('CompassSouthToggleVMT', 280, (
         'KOMPASS.TCompassSouthToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
-    0x191A: ('EastVmt7', 280, (
+    0x191A: ('CompassEastToggleVMT', 280, (
         'KOMPASS.TCompassEastToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
-    0x193A: ('NorthVmt7', 280, (
+    0x193A: ('CompassNorthToggleVMT', 280, (
         'KOMPASS.TCompassNorthToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
-    0x195A: ('WestVmt7', 280, (
+    0x195A: ('CompassWestToggleVMT', 280, (
         'KOMPASS.TCompassWestToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
-    0x197A: ('CollapseVmt7', 278, (
+    0x197A: ('CompassCollapseButtonVMT', 278, (
         'KOMPASS.TCompassCollapseButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
@@ -666,27 +666,27 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x1E52: ('SelectorVmt7', 33, (
+    0x1E52: ('LoaderMapListVMT', 33, (
         'LADEN.TLoaderMapList.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
         'LADEN.TLoaderMapList.HandlePointerEvent')),
-    0x1E76: ('UpVmt7', 278, (
+    0x1E76: ('LoaderUpButtonVMT', 278, (
         'LADEN.TLoaderUpButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x1E9A: ('DownVmt7', 278, (
+    0x1E9A: ('LoaderDownButtonVMT', 278, (
         'LADEN.TLoaderDownButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x1EBE: ('CancelVmt7', 278, (
+    0x1EBE: ('LoaderCancelButtonVMT', 278, (
         'LADEN.TLoaderCancelButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x1EE2: ('LoadVmt7', 278, (
+    0x1EE2: ('LoaderLoadButtonVMT', 278, (
         'LADEN.TLoaderLoadButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',

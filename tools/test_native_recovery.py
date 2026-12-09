@@ -131,14 +131,16 @@ def _linked_symbols():
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
                                ' NativeTableCheck=1 div Ord((SizeOf(CalendarStateVMTAnchor)+\n'
                                '  SizeOf(CreditCloseButtonVMTAnchor)+SizeOf(ProgressPercentIndicatorVMTAnchor))=0);\n'
-                               ' MainAnchorCheck=1 div Ord((SizeOf(CompassVMT4Anchor)+\n'
-                               '  SizeOf(CloseVMT4Anchor)+SizeOf(MiniVMT4Anchor))=0);\n'
+                               ' MainAnchorCheck=1 div Ord((SizeOf(MainCompassToggleVMTAnchor)+\n'
+                               '  SizeOf(MainCloseButtonVMTAnchor)+SizeOf(MainMinimizeButtonVMTAnchor))=0);\n'
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
-                               ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
-                               '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(CollapseVmt7Anchor))=0);\n'
-                               ' LoaderAnchorCheck=1 div Ord((SizeOf(SelectorVmt7Anchor)+SizeOf(UpVmt7Anchor)+\n'
-                               '  SizeOf(DownVmt7Anchor)+SizeOf(CancelVmt7Anchor)+SizeOf(LoadVmt7Anchor))=0);\n'
+                               ' CompassAnchorCheck=1 div Ord((SizeOf(CompassSouthToggleVMTAnchor)+\n'
+                               '  SizeOf(CompassEastToggleVMTAnchor)+SizeOf(CompassNorthToggleVMTAnchor)+\n'
+                               '  SizeOf(CompassWestToggleVMTAnchor)+SizeOf(CompassCollapseButtonVMTAnchor))=0);\n'
+                               ' LoaderAnchorCheck=1 div Ord((SizeOf(LoaderMapListVMTAnchor)+SizeOf(LoaderUpButtonVMTAnchor)+\n'
+                               '  SizeOf(LoaderDownButtonVMTAnchor)+SizeOf(LoaderCancelButtonVMTAnchor)+\n'
+                               '  SizeOf(LoaderLoadButtonVMTAnchor))=0);\n'
                                ' ScoreAnchorCheck=1 div Ord((\n'
                                '  SizeOf(ScoreCloseButtonVMTAnchor)+\n'
                                '  SizeOf(ScoreBackButtonVMTAnchor)+\n'
@@ -2198,11 +2200,11 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x2522, 'EndingResumeButtonVMT'), (0x2546, 'EndingScoresButtonVMT'), (0x256A, 'EndingQuitButtonVMT'), (0x258E, 'EndingStartMenuButtonVMT'), (0x25B2, 'EndingCloseButtonVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((0x150A, 'CompassVMT4'), (0x152A, 'CloseVMT4'), (0x154E, 'MiniVMT4'),
-                              (0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
-                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'CollapseVmt7'),
-                              (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
-                              (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
+        for address, name in ((0x150A, 'MainCompassToggleVMT'), (0x152A, 'MainCloseButtonVMT'), (0x154E, 'MainMinimizeButtonVMT'),
+                              (0x18FA, 'CompassSouthToggleVMT'), (0x191A, 'CompassEastToggleVMT'),
+                              (0x193A, 'CompassNorthToggleVMT'), (0x195A, 'CompassWestToggleVMT'), (0x197A, 'CompassCollapseButtonVMT'),
+                              (0x1E52, 'LoaderMapListVMT'), (0x1E76, 'LoaderUpButtonVMT'), (0x1E9A, 'LoaderDownButtonVMT'),
+                              (0x1EBE, 'LoaderCancelButtonVMT'), (0x1EE2, 'LoaderLoadButtonVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((8606, 'OptionsSoundEffectsEnabledToggleVMT'), (8678, 'OptionsNewsAudioEnabledToggleVMT'), (8750, 'OptionsNewsCategory0EnabledToggleVMT'), (8782, 'OptionsNewsCategory1EnabledToggleVMT'), (8814, 'OptionsNewsCategory2EnabledToggleVMT'), (8846, 'OptionsNewsCategory3EnabledToggleVMT'), (8878, 'OptionsAutoFinanceDisplayToggleVMT'), (8910, 'OptionsAuctionStartPromptToggleVMT'), (8942, 'OptionsContextHintsEnabledToggleVMT'), (8974, 'OptionsAnimationsEnabledToggleVMT'), (9046, 'OptionsDifficultyLinkedToggleVMT'), (9078, 'OptionsOwnershipOverlayToggleVMT'), (9110, 'OptionsDamageOverlayToggleVMT'), (9142, 'OptionsNoOverlayToggleVMT'), (8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsNewsVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
@@ -6387,7 +6389,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        self.assertIn('GridSize18 = 1 div Ord(SizeOf(MAP.TTileByteGrid) = $F619);', source)
+        self.assertIn('GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);', source)
         self.assertIn('MAP.PrimaryActorTileStateMap^[', source)
 
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
@@ -7814,7 +7816,7 @@ class NativeRecoveryTest(unittest.TestCase):
         decl, body = next(row for row in _segment_routines(9)
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
-        self.assertIn('= TSharedMonitorControlBounds;', body)
+        self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', body)
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
         self.assertIn('  TSharedMonitorBounds = packed record AMin, BMin, AMax, BMax: Integer; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'

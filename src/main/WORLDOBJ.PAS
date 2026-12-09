@@ -321,7 +321,7 @@ end;
 { ADDRESS: MAIN 0x000f08b2 }
 procedure AllocateGlobalStatisticsState;
 var
-  UnusedWord: Word;
+  UnusedFrameWord: Word;
 begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
@@ -457,7 +457,8 @@ begin
       Dec(Parent^.LandTileCount);
       if Integer(TileX) mod 2 = 0 then
       begin
-        if (TileX<250) and (MAP.TerrainHeightMap^[TileX+1, TileY]=0) then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
+        if (TileX<MAP.LastMapTileIndex) and (MAP.TerrainHeightMap^[TileX+1, TileY]=0) then
+          MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
       end
       else if MAP.TerrainHeightMap^[TileX-1, TileY] = 0 then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
     end;
@@ -993,10 +994,10 @@ begin
   P := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
   if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
     P^.SecondaryRegionCount := P^.SecondaryRegionCount+GFX.MaxInt32(Abs(StartX-EndX), Abs(StartY-EndY))+1;
-  for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX)-5+1-4), 250)) to
-                  SmallInt(GFX.MaxInt32(GFX.MinInt32(250, GFX.MaxInt32(StartX, EndX)+5-1), 0)) do
-    for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY)-5+1-4), 250)) to
-                    SmallInt(GFX.MaxInt32(GFX.MinInt32(250, GFX.MaxInt32(StartY, EndY)+5-1), 0)) do
+  for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX)-5+1-4), MAP.LastMapTileIndex)) to
+                  SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartX, EndX)+5-1), 0)) do
+    for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY)-5+1-4), MAP.LastMapTileIndex)) to
+                    SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartY, EndY)+5-1), 0)) do
       if (MAP.StructureTileKindMap^[TileX, TileY] < 127) and (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
           MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(TileX, TileY,

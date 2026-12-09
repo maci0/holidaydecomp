@@ -110,20 +110,10 @@ type
   PWordValue = ^Word;
 {$IFNDEF ENGLISH}
 procedure LoadEconomyLabelsAndPlayerNames;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure InitializeEconomyAndWindowTable;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure FreeEconomyModelBuffers;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure WriteEconomyAndWindowStates(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ReadEconomyAndWindowStates(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ResetSessionFlags;
 {$ENDIF}
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
@@ -153,56 +143,22 @@ procedure EnableGameWindowsIfUnblocked;
 procedure RestoreAndFocusGameWindows;
 {$IFNDEF ENGLISH}
 procedure ActivateModeButton(ButtonIndex: ShortInt);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure DeactivateModeButton(ButtonIndex: ShortInt);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure RefreshModeButtonBar;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure RedrawModeButtons;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure RestoreBuildOrDefaultMode;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure HandleModeButtonClick;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ToggleSelectedModeButton;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ResetModeButtonStates;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure WriteModeButtonStates(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ReadModeButtonStates(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure AdvanceTimedEvents;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure LoadTimedEventsFromFile(FilePath: string);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure AllocateAndLoadTimedEvents;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure FreeTimedEventsTable;
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ReadTimedEventsState(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure WriteTimedEventsState(var StateFile: file);
 {$ENDIF}
 
@@ -451,7 +407,7 @@ var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
   GeometryValue: Integer;
-  UnusedSlot: Pointer;
+  UnusedFramePointer: Pointer;
 begin
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
@@ -643,8 +599,8 @@ var
 begin
   for SampleIndex := 1 to 30 do
   begin
-    TileX := Random(250);
-    TileY := Random(250);
+    TileX := Random(MAP.LastMapTileIndex);
+    TileY := Random(MAP.LastMapTileIndex);
     if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
     begin
       case Integer(MAP.TileVisualVariantMap^[TileX, TileY]) mod
@@ -936,9 +892,9 @@ begin
       SignedTicksRemaining :=
         GFX.MinInt32(LongInt(SignedTicksRemaining),
           GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
-            GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-              Kind].InitialCountdown div 4)
-              div 2))+ LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+            GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
+              GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
+            LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = 1 then
       begin
@@ -1527,7 +1483,7 @@ end;
 { ADDRESS: MAIN 0x00022b3b }
 procedure RedrawModeButtons;
 begin
-  DARSTELL.DrawInactiveModeButtons(23);
+  DARSTELL.DrawInactiveModeButtons(DARSTELL.AllModeButtons);
   RefreshModeButtonBar;
 end;
 
@@ -1765,8 +1721,6 @@ begin
   {$I+}
 end;
 
-{$ENDIF}
-{$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt;
   PositionY, PositionX: Word);
@@ -1928,10 +1882,12 @@ begin
     end;
 end;
 
-{ ADDRESS: MAIN 0x000236f8 }
-procedure LoadTimedEventsFromFile;
 const
   EventTextFieldWidth = 10;
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+
+{ ADDRESS: MAIN 0x000236f8 }
+procedure LoadTimedEventsFromFile;
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -1977,9 +1933,6 @@ end;
 
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
-const
-  EventTextFieldWidth = 10;
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -2027,16 +1980,12 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
-const
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
-const
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
@@ -2048,8 +1997,6 @@ end;
 
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
-const
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);

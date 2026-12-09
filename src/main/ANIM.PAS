@@ -1666,8 +1666,9 @@ begin
       end;
   else
     if (Slots^[ActorIndex].Kind <> 0) and (PSignedActorSlots(Slots)^[ActorIndex].TileX > 0) and
-       (PSignedActorSlots(Slots)^[ActorIndex].TileX < 250) and (PSignedActorSlots(Slots)^[ActorIndex].TileY > 0) and
-       (PSignedActorSlots(Slots)^[ActorIndex].TileY < 250) then
+       (PSignedActorSlots(Slots)^[ActorIndex].TileX < MAP.LastMapTileIndex) and
+       (PSignedActorSlots(Slots)^[ActorIndex].TileY > 0) and
+       (PSignedActorSlots(Slots)^[ActorIndex].TileY < MAP.LastMapTileIndex) then
     begin
       PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
@@ -1971,10 +1972,11 @@ begin
                 + GetRotatedTileVariant(TileX, TileY)].FirstSprite)
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
             SpriteOrActorIndex :=
-              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
-                + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY)
-              div DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
-                TileY)].FramePeriod
+              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+                GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
+              DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
+                DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[
+                  DUMMY.ReadBoundedStructureTileKind(TileX, TileY)].FramePeriod
           else SpriteOrActorIndex :=
             Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
               + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
@@ -2058,15 +2060,15 @@ begin
         begin
           SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + TileX;
           SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
-          if (SampleX > 0) and (SampleX < 250) and (SampleY > 0) and (SampleY < 250) then
+          if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
           begin
             Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
             if Draw.Kind < 254 then
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex + Frame
-                mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex +
+                Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
@@ -2153,15 +2155,15 @@ begin
       begin
         SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + TileX;
         SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
-        if (SampleX > 0) and (SampleX < 250) and (SampleY > 0) and (SampleY < 250) then
+        if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
         begin
           Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
           if Draw.Kind < 254 then
           begin
             Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-            Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex + Frame
-              mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
+            Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex +
+              Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
             if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((Slots^[SpriteOrActorIndex].Kind >= 17)
                 and (Slots^[SpriteOrActorIndex].Kind <= 22)
                 and (Patterns^[Draw.Pattern].Occlusion = 2)) then
@@ -3175,8 +3177,8 @@ begin
       Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
-      PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[RowIndex].Values[SpriteWordIndex] := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[RowIndex].Values[SpriteWordIndex] :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
   end;
@@ -3197,8 +3199,8 @@ begin
         Halt(0);
       for FrameByteIndex := 0 to 3 do
       begin
-        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := StrToInt(Copy(DataLine, 1,
-          AnimationFieldWidth));
+        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] :=
+          StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
         Delete(DataLine, 1, AnimationFieldWidth);
       end;
       Inc(EntryIndex);
@@ -3229,14 +3231,14 @@ begin
         Readln(AnimationFile, DataLine)
       else
         Halt(0);
-      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].X :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].Y := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].Y :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].Direction := StrToInt(Copy(
-        DataLine, 1, AnimationFieldWidth));
+      PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[RowIndex, EntryIndex].Direction :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
   Close(AnimationFile);
@@ -3249,14 +3251,14 @@ begin
         Readln(AnimationFile, DataLine)
       else
         Halt(0);
-      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].X :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].Y := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].Y :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].Direction := StrToInt(Copy(DataLine, 1,
-        AnimationFieldWidth));
+      PAnimationFrames(CompactActorFrameTablePtr)^[RowIndex, EntryIndex].Direction :=
+        StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
   Close(AnimationFile);
@@ -3267,7 +3269,6 @@ end;
 { ADDRESS: MAIN 0x0011868c }
 procedure InitializeAnimationSubsystem;
 const
-  LastMapTileIndex = 250;
   LastReservedActorSlot = 35;
   ActorSlotSizeCheck = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
   SharedSlotSizeCheck = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
@@ -3284,8 +3285,8 @@ begin
   GetMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));
   GetMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   GetMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
-  for Index := 0 to LastMapTileIndex do
-    for GridColumn := 0 to LastMapTileIndex do
+  for Index := 0 to MAP.LastMapTileIndex do
+    for GridColumn := 0 to MAP.LastMapTileIndex do
     begin
       PrimaryActorTileStateMap^[Index, GridColumn] := 255;
       SecondaryActorTileStateMap^[Index, GridColumn] := 255;

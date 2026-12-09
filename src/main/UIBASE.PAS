@@ -262,7 +262,7 @@ const
   IncreasePressedImageSlot = 3;
   ThumbImageSlot = 4;
   TrackImageSlot = 5;
-  ListSelectShift = $08;
+  ListSelectShift = 8;
   ListActivateShift = 72;
 
 function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean;
@@ -974,13 +974,15 @@ begin
   begin
     Src := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
     if Slider.Horizontal <> 0 then
-      WinProcs.BitBlt(Dest, LongInt(Slider.Left+Slider.Height)+LongInt(Slider.Width-3*Slider.Height)*
-        (Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum), Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
+      WinProcs.BitBlt(Dest,
+        LongInt(Slider.Left+Slider.Height)+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
+          (Slider.Maximum-Slider.Minimum),
+        Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
     else
-      WinProcs.BitBlt(Dest, Slider.Left, LongInt(Slider.Top+Slider.Width)+LongInt(Slider.Height-3*Slider.Width)*
-        (Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum), Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Dest, Slider.Left,
+        LongInt(Slider.Top+Slider.Width)+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+          (Slider.Maximum-Slider.Minimum),
+        Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   end;
 end;
 
@@ -1060,8 +1062,8 @@ begin
       else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
-        div (Slider.Maximum-Slider.Minimum) then
+      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
         BeginSliderInteraction(SliderThumb, SliderStorage)
       else if Slider.PointerX <= Slider.Width-Slider.Height then BeginSliderInteraction(SliderPageIncrease, SliderStorage)
       else BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
@@ -1151,8 +1153,8 @@ begin
       else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
         (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
-        div (Slider.Maximum-Slider.Minimum) then
+      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
         FinishSliderInteraction(SliderThumb, SliderStorage)
       else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
       else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);

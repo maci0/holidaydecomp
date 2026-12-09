@@ -596,9 +596,9 @@ begin
   SourceHandle := TBitmap(Window.MapTileAtlas).Canvas.Handle;
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
-      WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel), PixelY *
-        AtlasBackdropHeight + Integer(TopPixel),
-        AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
+        PixelY * AtlasBackdropHeight + Integer(TopPixel), AtlasBackdropWidth, AtlasBackdropHeight,
+        SourceHandle, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationHandle,
       ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
@@ -609,8 +609,10 @@ begin
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
-      AtlasBackdropWidth, Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div
-        AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
+      AtlasBackdropWidth,
+      Integer(BottomPixel) -
+        (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
+      SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
     ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -1006,8 +1008,8 @@ begin
   ScrollValue := Window.VerticalScrollValue;
   TrackStartY := 16;
   TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
-  ThumbY := ((ScrollValue - MinimumScrollValue) * (TrackEndY - TrackStartY) + (MaximumScrollValue -
-    MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
+  ThumbY := ((ScrollValue - MinimumScrollValue) * (TrackEndY - TrackStartY) +
+    (MaximumScrollValue - MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewVerticalThumbY := ThumbY;
 end;
 
@@ -1021,8 +1023,8 @@ begin
   ThumbPixelY := ThumbY;
   TrackStartY := 16;
   TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
-  ScrollValue := ((ThumbPixelY - TrackStartY) * (MaximumScrollValue - MinimumScrollValue) + (TrackEndY -
-    TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
+  ScrollValue := ((ThumbPixelY - TrackStartY) * (MaximumScrollValue - MinimumScrollValue) +
+    (TrackEndY - TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
   OverviewVerticalThumbYToScrollValue := ScrollValue;
 end;
 
@@ -1162,7 +1164,7 @@ procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseBu
   X, Y: Integer);
 var
   { Native unused four-byte frame. }
-  Pad4: LongInt;
+  UnusedFrameLong: LongInt;
 begin
   if State.ScrollDownPressed <> 0 then
   begin
@@ -1215,8 +1217,8 @@ begin
   TrackStartX := 16;
   TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
-  ThumbX := ((ScrollValue - MinimumScrollValue) * (TrackEndX - TrackStartX) + (MaximumScrollValue -
-    MinimumScrollValue) * TrackStartX) div (MaximumScrollValue - MinimumScrollValue);
+  ThumbX := ((ScrollValue - MinimumScrollValue) * (TrackEndX - TrackStartX) +
+    (MaximumScrollValue - MinimumScrollValue) * TrackStartX) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewHorizontalThumbX := ThumbX;
 end;
 
@@ -1231,8 +1233,8 @@ begin
   TrackStartX := 16;
   TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
-  ScrollValue := ((ThumbPixelX - TrackStartX) * (MaximumScrollValue - MinimumScrollValue) + (TrackEndX -
-    TrackStartX) * MinimumScrollValue) div (TrackEndX - TrackStartX);
+  ScrollValue := ((ThumbPixelX - TrackStartX) * (MaximumScrollValue - MinimumScrollValue) +
+    (TrackEndX - TrackStartX) * MinimumScrollValue) div (TrackEndX - TrackStartX);
   OverviewHorizontalThumbXToScrollValue := ScrollValue;
 end;
 
@@ -1402,7 +1404,7 @@ procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState
 var
   ThumbPixelX, NewScrollValue: Integer;
   { Native unused stack slot. }
-  Pad6: Integer;
+  UnusedFrameWord: Integer;
 begin
   if ssLeft in Shift then
     if State.ActiveControl = 13 then
@@ -1419,7 +1421,7 @@ end;
 { ADDRESS: MAIN 0x00172e99 }
 procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  FramePad: LongInt;
+  UnusedFrameLong: LongInt;
 begin
   case State.ActiveControl of
     12:
@@ -1592,7 +1594,7 @@ type
   end;
   POverviewPanAnchorView = ^TOverviewPanAnchorView;
 var
-  FramePad: LongInt;
+  UnusedFrameLong: LongInt;
   Cursor: TPoint;
 begin
   if Shift = [ssLeft] then
@@ -1600,8 +1602,8 @@ begin
     EraseOverviewViewportOutline(POverviewWindowView(Self)^);
     X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
     Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
-    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
-      Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
+    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
+      (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
       Integer(POverviewWindowView(Self)^.MapScrollPixelY);
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
@@ -1632,7 +1634,7 @@ end;
 { ADDRESS: MAIN 0x001739b1 }
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-  FramePadA, FramePadB: LongInt;
+  UnusedFrameLongA, UnusedFrameLongB: LongInt;
 begin
   if X < 0 then Exit;
   if X > POverviewWindowView(Self)^.MapImage^.Width then Exit;
@@ -1642,8 +1644,8 @@ begin
   EraseOverviewViewportOutline(POverviewWindowView(Self)^);
   X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
   Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
-    Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
+  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
+    (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
     Integer(POverviewWindowView(Self)^.MapScrollPixelY);
   X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;

@@ -16,19 +16,9 @@ type
   PSharedMonitorHeader = ^TSharedMonitorHeader;
   TSharedMonitorPlane = array[0..89] of string;
   PSharedMonitorPlane = ^TSharedMonitorPlane;
-  { Shared 9:0x0A54 / 9:0x1FFD record, 0x11c = 20 + 256 + 8 = 284 bytes.
-    Ten Words at 0x00..0x12, $FFFF empty at 0x00/0x02, a short string at
-    0x14..0x113 and position values at 0x114..0x11b. Callers initialize it.
-    1FFD clears the header and FillChars the 255-byte field. It never reads
-    the array: es:[di + ...] stores and four es:[di] VMT reads through
-    0x6650, 0x666c, 0x6666 and 0x6658 bypass 0x663a.
-    0A54 tail writes: rel 0x1a0, 0x1a5, 0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304, 0x309.
-    Reads: rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344, 0x355, 0x469, 0x47a,
-    0x58e, 0x59f, 0x6b3, 0x6c4. Each sees native loader zero or a prior
-    0A54 store. Neither body touches the final string byte at 0x113.
-    1FFD must clear the header before 0A54 tests 0x00/0x02 for $FFFF at
-    rel 0x1e/0x25. Its sole caller is GFX 6:0x36E5. The 46 0A54 sites are
-    in DATEN, AUKTION and SOUND. }
+  { One of the 26 news queue entries (284 bytes). LoadNewsMonitorResources marks every entry
+    free (Stamp = -1, DateText 'kein Datum'). QueueNewsMessage writes the first free entry;
+    when none before the last is free it shifts entries 1..25 down one and writes entry 25. }
   TNewsQueueEntry = packed record
     Stamp: LongInt;
     FirstNameIndex, SecondNameIndex: Word;
@@ -125,8 +115,6 @@ var
 
 type
   PShortString = ^string;
-  TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = TSharedMonitorControlBounds;
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
@@ -294,14 +282,12 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
-type
-  TMonitorMarkerPos = TSharedMonitorControlBounds;
 var
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  MarkerPos: TMonitorMarkerPos absolute KOMPASS.Data1A00_0000;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  MarkerPos: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
@@ -484,8 +470,8 @@ var
   Kind, OffsetX, OffsetY: Integer;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   if MAP.NewsQueueEmptyFlag = 0 then
   begin
@@ -539,10 +525,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
-type
-  TMonitorControlBoundsView = TSharedMonitorControlBounds;
 var
-  Bounds: TMonitorControlBoundsView absolute KOMPASS.Data1A00_0000;
+  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   IsMonitorControlHit := PointWithinBounds(X, Y,
     Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
@@ -551,12 +535,10 @@ end;
 {$F+}
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
-type
-  TMonitorBounds = TSharedMonitorControlBounds;
 var
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TMonitorBounds absolute KOMPASS.Data1A00_0000;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if MAP.NewsVideoPlaying = 1 then
@@ -705,8 +687,8 @@ end;
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 var
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
-  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5) then
@@ -729,11 +711,11 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TMonitorFarWords = packed record Offset, Selector: Word; end;
+  TNewsVolumeWords = packed record Low, High: Word; end;
 var
-  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
-  Mixer: TMonitorFarWords absolute MAP.NewsVolume;
+  NewsVolumeWords: TNewsVolumeWords absolute MAP.NewsVolume;
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
@@ -743,7 +725,7 @@ begin
         if MAP.NewsSpeechOpen = 1 then
         begin
           {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ApplyNewsVolume(Mixer.Selector, Mixer.Offset);
+          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ApplyNewsVolume(NewsVolumeWords.High, NewsVolumeWords.Low);
           TV.MediaPlayer2.Play;
         end;
         MAP.NewsSpeechStartStateBytes[0] := 1;

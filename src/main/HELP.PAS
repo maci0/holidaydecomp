@@ -14,7 +14,7 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 {$ENDIF}
 
 procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
-procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
+procedure ReleaseContextHintBitmap(HintForm: PImageBitmapFormView);
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 procedure CollapseControlHeight(const Control: TControl);
 
@@ -53,7 +53,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
-procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
+procedure ReleaseContextHintBitmap(HintForm: PImageBitmapFormView);
 begin
   THelpform(HintForm).HintBitmap.Free;
 end;

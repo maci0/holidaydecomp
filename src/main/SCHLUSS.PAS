@@ -224,10 +224,6 @@ begin
   PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;
 
-{$F-}
-{ SkipEndingTextLines is defined in LoadEndingText below. }
-{$F+}
-
 { ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure LoadEndingText(var Window: TEndingWindowView);
@@ -1336,8 +1332,8 @@ var
   RegionId: Word;
   Node: PRegionState;
 begin
-  for TileY := 0 to 250 do
-    for TileX := 0 to 250 do
+  for TileY := 0 to MAP.LastMapTileIndex do
+    for TileX := 0 to MAP.LastMapTileIndex do
     begin
       RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
       if (RegionId > 0) and (MAP.TerrainHeightMap^[TileX, TileY] > 0) then
@@ -1426,7 +1422,7 @@ begin
       end;
     end;
     for HalfX := 0 to 125 do
-      for MapY := 0 to 250 do
+      for MapY := 0 to MAP.LastMapTileIndex do
         if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then
           MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
     RemoveRegionAndCompactIds(SourceId);
@@ -1469,7 +1465,7 @@ begin
       Prev^.Next^.RegionId := RegionId;
     end;
     for HalfX := 0 to 125 do
-      for MapY := 0 to 250 do
+      for MapY := 0 to MAP.LastMapTileIndex do
         if MAP.TileRegionIdHalfMap^[HalfX, MapY] = MAP.HighestRegionId then
           MAP.TileRegionIdHalfMap^[HalfX, MapY] := RegionId;
   end;

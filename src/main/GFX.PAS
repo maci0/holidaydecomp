@@ -400,8 +400,9 @@ var
   ResultCode: Word;
 begin
   ResultCode := 0;
-  if (OriginX < 0) or (OriginY < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 > 250)
-    or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > 250) then
+  if (OriginX < 0) or (OriginY < 0) or
+    (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
+    (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
   begin
     ResultCode := MAP.StatusOutsideMap;
     goto Done;
@@ -885,7 +886,7 @@ var
   CellOffset: Integer;
   Kind: Word;
   FootprintWidth: Integer;
-  UnusedStackWord: Word;
+  UnusedFrameWord: Word;
 begin
   Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
   CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod
@@ -974,7 +975,7 @@ end;
 { ADDRESS: MAIN 0x0006180d }
 function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 begin
-  if (TileX >= 0) and (TileX <= 250) and (TileY >= 0) and (TileY <= 250) then
+  if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) then
     GetCoarseMapValue := CoarseMapValues^[TileX div 2, TileY div 2]
   else
     GetCoarseMapValue := 0;
@@ -1005,8 +1006,8 @@ begin
         MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
     end;
   UEMAP2.RefreshOverviewCoarseValueArea(Word(MaxInt32(0, TileX - Radius)),
-    Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(250, TileX + Radius)),
-    Word(MinInt32(250, TileY + Radius)), @PByteValue(MAP.OverviewMapFormPtr)^);
+    Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(MAP.LastMapTileIndex, TileX + Radius)),
+    Word(MinInt32(MAP.LastMapTileIndex, TileY + Radius)), @PByteValue(MAP.OverviewMapFormPtr)^);
 end;
 
 {$F-}
@@ -1067,7 +1068,7 @@ end;
 { ADDRESS: MAIN 0x00061e62 }
 function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 begin
-  if (TileX < 0) or (TileX > 250) or (TileY < 0) or (TileY > 250) then
+  if (TileX < 0) or (TileX > MAP.LastMapTileIndex) or (TileY < 0) or (TileY > MAP.LastMapTileIndex) then
     GetRegionIdAtCell := 0
   else if TileRegionIdHalfMap^[TileX div 2, TileY] > 0 then
     GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY]
@@ -1088,7 +1089,7 @@ end;
 { ADDRESS: MAIN 0x00061f93 }
 function IsValidMapPoint(X, Y: Integer): Boolean;
 begin
-  if (X < 0) or (X > 250) or (Y < 0) or (Y > 250) then
+  if (X < 0) or (X > MAP.LastMapTileIndex) or (Y < 0) or (Y > MAP.LastMapTileIndex) then
     IsValidMapPoint := False
   else
     IsValidMapPoint := True;
@@ -1108,7 +1109,7 @@ end;
 { ADDRESS: MAIN 0x00061fdb }
 function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
+  if (TileX <= 0) or (TileX >= MAP.LastMapTileIndex) or (TileY <= 0) or (TileY >= MAP.LastMapTileIndex) then
     GetMaxCellHeight := 0
   else
     GetMaxCellHeight := MaxInt32(TerrainHeightMap^[TileX, TileY],
@@ -1119,7 +1120,7 @@ end;
 { ADDRESS: MAIN 0x0006208d }
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 begin
-  if (TileX <= 0) or (TileX >= 250) or (TileY <= 0) or (TileY >= 250) then
+  if (TileX <= 0) or (TileX >= MAP.LastMapTileIndex) or (TileY <= 0) or (TileY >= MAP.LastMapTileIndex) then
     GetMinCellHeight := 0
   else
     GetMinCellHeight := MinInt32(TerrainHeightMap^[TileX, TileY],
@@ -1767,7 +1768,7 @@ begin
   DATEN.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));
+  HELP.ReleaseContextHintBitmap(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   HIGHSCOR.ReleaseHighScoreResources(@PByteValue(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

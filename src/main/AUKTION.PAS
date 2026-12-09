@@ -450,8 +450,8 @@ begin
     Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
     WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
     Auction.WorkBitmap.Free;
-    GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 1, Tables.AuctionRegions[5].Right -
-      Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
+    GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 1,
+      Tables.AuctionRegions[5].Right - Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
     Auction.WorkBitmap := Graphics.TBitmap.Create;
     Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
@@ -702,8 +702,8 @@ begin
   Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
   WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.TransferBlitDC, 0, 0, SRCCOPY);
   Auction.TitleStripWorkBitmap.Free;
-  GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 0, Tables.AuctionRegions[5].Right -
-    Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
+  GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 0,
+    Tables.AuctionRegions[5].Right - Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
   TAuktionsform(Auction.Form).leiste.Refresh;
   Auction.PressedRegion := 0;
 end;

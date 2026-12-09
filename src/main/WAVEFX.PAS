@@ -66,7 +66,7 @@ end;
 procedure ApplyNewsVolume;
 var
   WaveResult: Word;
-  UnusedLongInt: LongInt;
+  UnusedFrameLong: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -204,10 +204,10 @@ begin
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
-    Info.Size := 20;
+    Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
-    Config.Size := 10;
+    Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);

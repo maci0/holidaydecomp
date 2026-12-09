@@ -441,38 +441,38 @@ updated_at = "2026-11-12T23:39:28+00:00"
 ["MAIN.0x0022150a"]
 storage_kind = "literal"
 type = "TControlVMT6"
-name = "CompassVMT4"
+name = "MainCompassToggleVMT"
 size = 32
 section = ".data"
 file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
-note = "Compiler-owned TNativeMainCompassToggle VMT. CompassVMT4Anchor has zero size; its aliases view the following 32-byte table. Native header and all six providers are checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeMainCompassToggle VMT. MainCompassToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022152a"]
 storage_kind = "literal"
 type = "TControlVMT7"
-name = "CloseVMT4"
+name = "MainCloseButtonVMT"
 size = 36
 section = ".data"
 file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
-note = "Compiler-owned TNativeMainCloseButton VMT. CloseVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeMainCloseButton VMT. MainCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022154e"]
 storage_kind = "literal"
 type = "TControlVMT7"
-name = "MiniVMT4"
+name = "MainMinimizeButtonVMT"
 size = 36
 section = ".data"
 file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
-note = "Compiler-owned TNativeMainMinimizeButton VMT. MiniVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeMainMinimizeButton VMT. MainMinimizeButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022178a"]
 file = "src/main/DATMENU.PAS"
@@ -703,124 +703,124 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002218fa"]
-name = "SouthVmt7"
+name = "CompassSouthToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassSouthToggle VMT. SouthVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassSouthToggle VMT. CompassSouthToggleVMTAnchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022191a"]
-name = "EastVmt7"
+name = "CompassEastToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassEastToggle VMT. EastVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassEastToggle VMT. CompassEastToggleVMTAnchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022193a"]
-name = "NorthVmt7"
+name = "CompassNorthToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassNorthToggle VMT. NorthVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassNorthToggle VMT. CompassNorthToggleVMTAnchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022195a"]
-name = "WestVmt7"
+name = "CompassWestToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassWestToggle VMT. WestVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassWestToggle VMT. CompassWestToggleVMTAnchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x0022197a"]
-name = "CollapseVmt7"
+name = "CompassCollapseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassCollapseButton VMT. CollapseVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassCollapseButton VMT. CompassCollapseButtonVMTAnchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-09T10:01:10+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221e52"]
-name = "SelectorVmt7"
+name = "LoaderMapListVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeLoaderMapList VMT. SelectorVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeLoaderMapList VMT. LoaderMapListVMTAnchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221e76"]
-name = "UpVmt7"
+name = "LoaderUpButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeLoaderUpButton VMT. UpVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeLoaderUpButton VMT. LoaderUpButtonVMTAnchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221e9a"]
-name = "DownVmt7"
+name = "LoaderDownButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeLoaderDownButton VMT. DownVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeLoaderDownButton VMT. LoaderDownButtonVMTAnchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221ebe"]
-name = "CancelVmt7"
+name = "LoaderCancelButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeLoaderCancelButton VMT. CancelVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeLoaderCancelButton VMT. LoaderCancelButtonVMTAnchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221ee2"]
-name = "LoadVmt7"
+name = "LoaderLoadButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeLoaderLoadButton VMT. LoadVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeLoaderLoadButton VMT. LoaderLoadButtonVMTAnchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:37:03+00:00"
 
 ["MAIN.0x00221492"]
 name = "LabelVMT2"

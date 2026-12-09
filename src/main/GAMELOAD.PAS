@@ -308,7 +308,7 @@ begin
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));
+  HELP.ReleaseContextHintBitmap(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   HIGHSCOR.ReleaseHighScoreResources(@PByteValue(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

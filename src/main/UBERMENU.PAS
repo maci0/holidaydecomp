@@ -75,8 +75,8 @@ type
     DecreasePressedBitmap: Graphics.TBitmap;
     IncreaseBitmap: Graphics.TBitmap;
     IncreasePressedBitmap: Graphics.TBitmap;
-    ScrollLeftBitmap: Graphics.TBitmap;
-    ScrollRightBitmap: Graphics.TBitmap;
+    ScrollThumbBitmap: Graphics.TBitmap;
+    ScrollTrackBitmap: Graphics.TBitmap;
     MenuButtonBitmap: Graphics.TBitmap;
     MenuButtonPressedBitmap: Graphics.TBitmap;
     CloseBitmap: Graphics.TBitmap;
@@ -133,7 +133,7 @@ type
     ScrollDownBitmap, ScrollDownPressedBitmap: Graphics.TBitmap;
     DecreaseBitmap, DecreasePressedBitmap: Graphics.TBitmap;
     IncreaseBitmap, IncreasePressedBitmap: Graphics.TBitmap;
-    ScrollLeftBitmap, ScrollRightBitmap: Graphics.TBitmap;
+    ScrollThumbBitmap, ScrollTrackBitmap: Graphics.TBitmap;
     MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;
     CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;
     PurchaseButton: TMenuPurchaseButton;
@@ -358,9 +358,8 @@ begin
               BuildingShortNamesPtr^[BuildingKind]);
             BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
               Menu.MenuOffBitmap.Canvas.Handle,
-              (9-(((LongInt(ClassZeroCount)*100 div
-                GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
-                div 10))*32, 0,
+              (9 - (((LongInt(ClassZeroCount)*100 div
+                GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10))*32, 0,
               SRCCOPY);
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
               IntToStr(LongInt(ClassZeroCount)*100 div
@@ -563,8 +562,8 @@ begin
   Tumenuform(@State).DecreasePressedBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).IncreaseBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).IncreasePressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollLeftBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollRightBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollThumbBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollTrackBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).MenuButtonBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).MenuButtonPressedBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).CloseBitmap := Graphics.TBitmap.Create;
@@ -580,8 +579,8 @@ begin
   Tumenuform(@State).DecreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibblnkpr.bmp');
   Tumenuform(@State).IncreaseBitmap.LoadFromFile(BitmapDirectory+'ibbrts.bmp');
   Tumenuform(@State).IncreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibbrtspr.bmp');
-  Tumenuform(@State).ScrollLeftBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
-  Tumenuform(@State).ScrollRightBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
+  Tumenuform(@State).ScrollThumbBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
+  Tumenuform(@State).ScrollTrackBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
   Tumenuform(@State).MenuButtonBitmap.LoadFromFile(BitmapDirectory+'menubu.bmp');
   Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory+'menubupr.bmp');
   Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory+'menuexit.bmp');
@@ -589,7 +588,7 @@ begin
   Tumenuform(@State).MenuOffBitmap.LoadFromFile(BitmapDirectory+'menuaus.bmp');
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap, @Tumenuform(@State).ScrollDownBitmap,
     @Tumenuform(@State).ScrollUpPressedBitmap, @Tumenuform(@State).ScrollDownPressedBitmap,
-    @Tumenuform(@State).ScrollLeftBitmap, @Tumenuform(@State).ScrollRightBitmap, 299, 49, 16, 197);
+    @Tumenuform(@State).ScrollThumbBitmap, @Tumenuform(@State).ScrollTrackBitmap, 299, 49, 16, 197);
   Tumenuform(@State).ScrollBar.Minimum := 0;
   Tumenuform(@State).ScrollBar.Value := 0;
   PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
@@ -629,8 +628,8 @@ begin
   Tumenuform(Window).DecreasePressedBitmap.Free;
   Tumenuform(Window).IncreaseBitmap.Free;
   Tumenuform(Window).IncreasePressedBitmap.Free;
-  Tumenuform(Window).ScrollLeftBitmap.Free;
-  Tumenuform(Window).ScrollRightBitmap.Free;
+  Tumenuform(Window).ScrollThumbBitmap.Free;
+  Tumenuform(Window).ScrollTrackBitmap.Free;
   Tumenuform(Window).MenuButtonBitmap.Free;
   Tumenuform(Window).MenuButtonPressedBitmap.Free;
   Tumenuform(Window).CloseBitmap.Free;

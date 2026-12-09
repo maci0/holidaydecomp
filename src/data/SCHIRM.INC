@@ -1,17 +1,17 @@
 { Canonical initializers and views for the owning game unit. }
 
 const
-  CompassVMT4Anchor: packed record end = ();
+  MainCompassToggleVMTAnchor: packed record end = ();
 type
   PNativeMainCompassToggle = ^TNativeMainCompassToggle;
   TNativeMainCompassToggle = object(TMainCompassToggle) end;
 const
-  CloseVMT4Anchor: packed record end = ();
+  MainCloseButtonVMTAnchor: packed record end = ();
 type
   PNativeMainCloseButton = ^TNativeMainCloseButton;
   TNativeMainCloseButton = object(TMainCloseButton) end;
 const
-  MiniVMT4Anchor: packed record end = ();
+  MainMinimizeButtonVMTAnchor: packed record end = ();
 type
   PNativeMainMinimizeButton = ^TNativeMainMinimizeButton;
   TNativeMainMinimizeButton = object(TMainMinimizeButton) end;
@@ -52,12 +52,12 @@ type
   end;
 
 var
-  CompassVMT4: UIBASE.TControlVMT6 absolute CompassVMT4Anchor;
-  BytesCompassVMT4: array[0..31] of Byte absolute CompassVMT4Anchor;
-  CloseVMT4: UIBASE.TControlVMT7 absolute CloseVMT4Anchor;
-  BytesCloseVMT4: array[0..35] of Byte absolute CloseVMT4Anchor;
-  MiniVMT4: UIBASE.TControlVMT7 absolute MiniVMT4Anchor;
-  BytesMiniVMT4: array[0..35] of Byte absolute MiniVMT4Anchor;
+  MainCompassToggleVMT: UIBASE.TControlVMT6 absolute MainCompassToggleVMTAnchor;
+  BytesMainCompassToggleVMT: array[0..31] of Byte absolute MainCompassToggleVMTAnchor;
+  MainCloseButtonVMT: UIBASE.TControlVMT7 absolute MainCloseButtonVMTAnchor;
+  BytesMainCloseButtonVMT: array[0..35] of Byte absolute MainCloseButtonVMTAnchor;
+  MainMinimizeButtonVMT: UIBASE.TControlVMT7 absolute MainMinimizeButtonVMTAnchor;
+  BytesMainMinimizeButtonVMT: array[0..35] of Byte absolute MainMinimizeButtonVMTAnchor;
   PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;
   Data1600: array[0..511] of Byte absolute PadData1600_0000_L0000;
   InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;

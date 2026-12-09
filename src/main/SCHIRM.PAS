@@ -258,7 +258,7 @@ end;
 { ADDRESS: MAIN 0x00040550 }
 procedure IslandInfoButtonHook;
 var
-  ReservedFrame: LongInt;
+  UnusedFrameLong: LongInt;
 begin
 end;
 
@@ -911,12 +911,24 @@ begin
   end;
 end;
 
+const
+  { MainControlLayoutRows indexes. }
+  WindowRow = 0;
+  HeadingImageRow = 2;
+  InfoStripRow = 4;
+  ButtonImageRow = 5;
+  MainMapImageRow = 6;
+  VerticalScrollbarRow = 7;
+  StatusStripRow = 8;
+  HorizontalScrollbarRow = 9;
+  CompassButtonRow = 10;
+
 { ADDRESS: MAIN 0x00041c58 }
 procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 begin
   if TitleDoubleClick = 0 then
-    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;
+    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[WindowRow].Height;
 end;
 
 {$F-}
@@ -936,16 +948,6 @@ end;
 
 { ADDRESS: MAIN 0x00041ce9 }
 procedure ApplyMainWindowLayout(Window: Pointer);
-const
-  WindowRow = 0;
-  HeadingImageRow = 2;
-  InfoStripRow = 4;
-  ButtonImageRow = 5;
-  MainMapImageRow = 6;
-  VerticalScrollbarRow = 7;
-  StatusStripRow = 8;
-  HorizontalScrollbarRow = 9;
-  CompassButtonRow = 10;
 begin
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
@@ -978,7 +980,8 @@ end;
 procedure DrawMainWindowHeading(Window: Pointer);
 begin
   GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,
-    MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
+    MainControlLayoutRows[HeadingImageRow].Width, 1, 1,
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
@@ -1090,7 +1093,7 @@ begin
       end;
     end;
     if not Found then
-      HELP.CollapseControlHeight(TControl(@PMainWindowStateView(MAP.ContextHintFormSlot.FormPointer)^));
+      HELP.CollapseControlHeight(TControl(@GFX.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   end;
   if DATEN.NewsAudioAndPauseFlags[1] = 0 then
   begin
@@ -1239,7 +1242,7 @@ procedure ActivateMainWindowAfterStartup(Window: Pointer);
 begin
   DATEN.RestoreGameWindowsOnActivate := 1;
   THauptschirm(Window).AnimationsTimer.Enabled := True;
-  TControl(Window).Height := MainControlLayoutRows[0].Height;
+  TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;
 end;
 
 { ADDRESS: MAIN 0x00042866 }

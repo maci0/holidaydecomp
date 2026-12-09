@@ -200,7 +200,7 @@ end;
 { ADDRESS: MAIN 0x001304ca }
 function IsOutsideInnerMapBounds(UnusedInput, TileX, TileY: Integer): Boolean;
 begin
-  if (TileX > 0) and (TileX < 250) and (TileY > 0) and (TileY < 250) then
+  if (TileX > 0) and (TileX < MAP.LastMapTileIndex) and (TileY > 0) and (TileY < MAP.LastMapTileIndex) then
     IsOutsideInnerMapBounds := False
   else
     IsOutsideInnerMapBounds := True;
@@ -651,7 +651,6 @@ var
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
-  FrameRanges: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -690,8 +689,8 @@ begin
             begin
               Frame.ProbeTileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX + Rotations.Steps[DATEN.MapFacing, 0];
               Frame.ProbeTileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY + Rotations.Steps[DATEN.MapFacing, 1];
-              if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < 250) and (Frame.ProbeTileY > 0) and
-                (Frame.ProbeTileY < 250) then
+              if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < MAP.LastMapTileIndex) and (Frame.ProbeTileY > 0) and
+                (Frame.ProbeTileY < MAP.LastMapTileIndex) then
               begin
                 if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = WaterTerrainKind) and
                   (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
@@ -1026,11 +1025,13 @@ begin
                   if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
                     Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X < 250) and
+                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X <
+                       MAP.LastMapTileIndex) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
                        Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y < 250) then
+                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y <
+                       MAP.LastMapTileIndex) then
                   begin
                     PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
                       PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
@@ -1108,7 +1109,7 @@ begin
               begin
                 Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit);
                 if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit >
-                  FrameRanges.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].LastFrame then
+                  Directions.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].LastFrame then
                 begin
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := 0;
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
@@ -1139,7 +1140,7 @@ begin
                       PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 1;
                   end;
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit :=
-                    FrameRanges.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].InitialFrame;
+                    Directions.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].InitialFrame;
                 end;
               end;
           end;

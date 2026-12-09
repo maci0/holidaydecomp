@@ -125,7 +125,7 @@ type
     SelectedItem: TFinanceSelectedItems;
   end;
 const
-  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);
+  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = 74);
 
 type
   TFinanceWindowStateView = packed record
@@ -148,7 +148,7 @@ type
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
-  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
+  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 
 function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TFinanceItemTableView): Byte;
 function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceWindowStateView): Pointer;
@@ -253,7 +253,6 @@ type
 
 const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
-  FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 begin
   DATEN.EndingFinanceColorState[2] := Selected;
   PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption.Text :=
@@ -434,7 +433,7 @@ end;
 const
   HistorySampleCapacity = 120;
   HistorySizeCheck = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
-  HistoriesSizeCheck = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
+  HistoriesSizeCheck = 1 div Ord(SizeOf(TFinanceHistoryTable) = 15400);
 
 type
   PPoint = ^TPoint;
@@ -680,7 +679,7 @@ const
   RecentSampleLimit = 12;
 var
   SampleIndex: Byte;
-  ReservedStackByte: Byte;
+  UnusedFrameByte: Byte;
   Total: LongInt;
 begin
   with Window.HistoryGraphs^[4] do
@@ -873,7 +872,6 @@ procedure RefreshFinanceValueCaptions(var Window: TFinanceInteractionView);
 const
   CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
   ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280);
-  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var
   Finance: TFinanceWindowStateView absolute Window;
 begin
@@ -925,23 +923,21 @@ end;
 
 { ADDRESS: MAIN 0x000e1f79 }
 procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
-const
-  PaintViewSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var
-  Src, Dst: Word;
-  N: ShortInt;
+  SourceDC, DestDC: Word;
+  SelectedItemIndex: ShortInt;
   Finance: TFinanceWindowStateView absolute Window;
 begin
   RestoreFinanceItemBackground(8, PFinanceItemTableView(@Window));
-  Src := Finance.Bitmaps[FinancePressedMenuBitmap].Canvas.Handle;
-  Dst := Finance.Menu.Canvas.Handle;
-  N := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];
-  WinProcs.BitBlt(Dst,
-    Finance.ItemBounds^[N].Left, Finance.ItemBounds^[N].Top,
-    Finance.ItemBounds^[N].Right - Finance.ItemBounds^[N].Left + 1,
-    Finance.ItemBounds^[N].Bottom - Finance.ItemBounds^[N].Top + 1,
-    Src, Finance.ItemBounds^[N].Left - Finance.ItemBounds^[9].Left,
-    Finance.ItemBounds^[N].Top - Finance.ItemBounds^[9].Top, SRCCOPY);
+  SourceDC := Finance.Bitmaps[FinancePressedMenuBitmap].Canvas.Handle;
+  DestDC := Finance.Menu.Canvas.Handle;
+  SelectedItemIndex := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];
+  WinProcs.BitBlt(DestDC,
+    Finance.ItemBounds^[SelectedItemIndex].Left, Finance.ItemBounds^[SelectedItemIndex].Top,
+    Finance.ItemBounds^[SelectedItemIndex].Right - Finance.ItemBounds^[SelectedItemIndex].Left + 1,
+    Finance.ItemBounds^[SelectedItemIndex].Bottom - Finance.ItemBounds^[SelectedItemIndex].Top + 1,
+    SourceDC, Finance.ItemBounds^[SelectedItemIndex].Left - Finance.ItemBounds^[9].Left,
+    Finance.ItemBounds^[SelectedItemIndex].Top - Finance.ItemBounds^[9].Top, SRCCOPY);
   RestoreFinanceReleasedItem(15, Window);
   OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Draw(Finance.Menu);
   Finance.Menu.Repaint;
@@ -1009,7 +1005,7 @@ end;
 { ADDRESS: MAIN 0x000e2617 }
 procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
 var
-  ReservedStackWord: Word;
+  UnusedFrameWord: Word;
 begin
   if TControl(@Window).Height > 0 then
     RefreshFinanceAccountTotals(Window);
@@ -1018,7 +1014,7 @@ end;
 { ADDRESS: MAIN 0x000e2630 }
 procedure RefreshFinanceSelection(var Window: TFinanceWindowStateView);
 var
-  ReservedStackWord: Word;
+  UnusedFrameWord: Word;
 begin
   if TControl(@Window).Height > 0 then
     RefreshFinanceAccountTotals(Window);
@@ -1103,7 +1099,7 @@ end;
 { ADDRESS: MAIN 0x000e28d3 }
 procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);
 const
-  MenuLabelsSizeCheck = 1 div Ord(SizeOf(TFinanceWindowLabels) = $1900);
+  MenuLabelsSizeCheck = 1 div Ord(SizeOf(TFinanceWindowLabels) = 6400);
   ShortLabelsSizeCheck = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
@@ -1231,8 +1227,6 @@ end;
 
 { ADDRESS: MAIN 0x000e2e6c }
 procedure InitializeFinanceWindow(var Window);
-const
-  FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var
   AccountIndex, GraphIndex: ShortInt;
   SampleIndex, SeriesIndex: Integer;

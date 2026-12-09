@@ -819,7 +819,7 @@ end;
 { ADDRESS: MAIN 0x00082bf0 }
 procedure InitializeHighScoreWindow(var Window: TScoreBitmapView);
 var
-  ReservedFrameWords: array[0..2] of Word;
+  UnusedFrameWords: array[0..2] of Word;
 begin
   SortHighScoreTables(@Window);
   Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;

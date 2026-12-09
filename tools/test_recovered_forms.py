@@ -96,7 +96,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = _free(4, "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
         self.assertIn("DATEN.RestoreGameWindowsOnActivate := 1;", body)
         self.assertIn("THauptschirm(Window).AnimationsTimer.Enabled := True;", body)
-        self.assertIn("TControl(Window).Height := MainControlLayoutRows[0].Height;", body)
+        self.assertIn("TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
@@ -274,7 +274,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _free(4, "procedure DrawMainWindowHeading(Window: Pointer);")
         self.assertIn("GFX.DrawBitmapText(Pointer(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild), 1, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
+        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, 1,\n    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
@@ -375,7 +375,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseUp")
         self.assertIn("if TitleDoubleClick = 0 then", body)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[WindowRow].Height;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = _free(17, "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
@@ -387,8 +387,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
         body = _free(17, "procedure InitializeAnimationSubsystem;")
         self.assertEqual(body.count("GetMem("), 9)
-        self.assertIn("LastMapTileIndex = 250;", body)
-        self.assertIn("for Index := 0 to LastMapTileIndex do\n    for GridColumn := 0 to LastMapTileIndex do", body)
+        self.assertIn("  LastMapTileIndex = 250;", _unit("MAP"))
+        self.assertIn("for Index := 0 to MAP.LastMapTileIndex do\n    for GridColumn := 0 to MAP.LastMapTileIndex do", body)
         self.assertIn("  LastActorSlotIndex = 1600;", _unit("ANIM"))
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
         self.assertIn("LastReservedActorSlot = 35;", body)

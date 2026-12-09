@@ -102,18 +102,18 @@ begin
     PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
     PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
     PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
-    for TileX := 1 to 250 do
-      for TileY := 1 to 250 do
+    for TileX := 1 to MAP.LastMapTileIndex do
+      for TileY := 1 to MAP.LastMapTileIndex do
         if TileOwnerIdMap^[TileX, TileY] = Actor then
         begin
           PConstructionCoords(MAP.AIConstruction.CandidatePoints)^[Actor] := TileCoord;
           { Aliased stores preserve the native early exit from both for loops. }
-          TileCoord.X := 250;
-          TileCoord.Y := 250;
+          TileCoord.X := MAP.LastMapTileIndex;
+          TileCoord.Y := MAP.LastMapTileIndex;
         end;
   end;
-  for TileX := 1 to 250 do
-    for TileY := 1 to 250 do
+  for TileX := 1 to MAP.LastMapTileIndex do
+    for TileY := 1 to MAP.LastMapTileIndex do
     begin
       Actor := TileOwnerIdMap^[TileX, TileY];
       if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
@@ -263,12 +263,12 @@ begin
   Success := True;
   case Direction of
     0:
-      if (250 - Distance) >= Coordinate.Y then
+      if (MAP.LastMapTileIndex - Distance) >= Coordinate.Y then
         Coordinate.Y := Distance + Coordinate.Y
       else
         Success := False;
     1:
-      if (250 - Distance) >= Coordinate.X then
+      if (MAP.LastMapTileIndex - Distance) >= Coordinate.X then
         Coordinate.X := Distance + Coordinate.X
       else
         Success := False;
@@ -485,8 +485,8 @@ begin
   SeedRegionId := GetRegionIdAtCell(CandidateX, CandidateY);
   while not SeedFound and (Attempts < 100) do
   begin
-    CandidateX := MinInt32(250, MaxInt32(0, Random(5) + (CandidateX - 1 - 1)));
-    CandidateY := MinInt32(250, MaxInt32(0, Random(5) + (CandidateY - 1 - 1)));
+    CandidateX := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateX - 1 - 1)));
+    CandidateY := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateY - 1 - 1)));
     if LongInt(SmallInt(GetRegionIdAtCell(CandidateX, CandidateY))) = LongInt(SeedRegionId) then
     begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
@@ -996,9 +996,9 @@ begin
   begin
     Inc(Attempts);
     case Random(4) of
-      0: CandidateCoord.X := GFX.MinInt32(250, CandidateCoord.X + Random(20));
+      0: CandidateCoord.X := GFX.MinInt32(MAP.LastMapTileIndex, CandidateCoord.X + Random(20));
       1: CandidateCoord.X := GFX.MaxInt32(0, CandidateCoord.X - Random(20));
-      2: CandidateCoord.Y := GFX.MinInt32(250, CandidateCoord.Y + Random(20));
+      2: CandidateCoord.Y := GFX.MinInt32(MAP.LastMapTileIndex, CandidateCoord.Y + Random(20));
       3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(20));
     end;
     RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
@@ -1040,9 +1040,9 @@ begin
   begin
     Inc(Attempts);
     case Random(4) of
-      0: CandidateCoord.X := GFX.MinInt32(250, CandidateCoord.X + Random(15));
+      0: CandidateCoord.X := GFX.MinInt32(MAP.LastMapTileIndex, CandidateCoord.X + Random(15));
       1: CandidateCoord.X := GFX.MaxInt32(0, CandidateCoord.X - Random(15));
-      2: CandidateCoord.Y := GFX.MinInt32(250, CandidateCoord.Y + Random(15));
+      2: CandidateCoord.Y := GFX.MinInt32(MAP.LastMapTileIndex, CandidateCoord.Y + Random(15));
       3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(15));
     end;
   end;
@@ -1345,7 +1345,7 @@ const
   SellBuildingText = 'WLTGebaeudeverkaufen';
 var
   BuildingOrigin: TMapPoint;
-  UnusedFrameValue: LongInt;
+  UnusedFrameLong: LongInt;
   LoanRequestFlags: TActorFlags absolute MAP.ActorLoanRequestFlags;
   DemolitionTarget: TBuildCoordinate;
   BuildingKind: Byte;
