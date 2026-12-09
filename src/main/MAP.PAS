@@ -18,8 +18,11 @@ const
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
   ActorSlotHighWaterStart = 47;
-  { Sound effects are numbered 1..SoundEffectCount. }
+  { Sound effects are numbered 1..SoundEffectCount. PlaySoundEffect plays the two aliases
+    past that range as effects 3 and 2; they have no wave of their own. }
   SoundEffectCount = 42;
+  SoundEffect3Alias = 43;
+  SoundEffect2Alias = 44;
 
 type
   TGroundFrameEntry = packed record
@@ -309,8 +312,8 @@ type
     Prefix: array[0..145] of Byte;
     Directory: TGameDirectoryPath;
   end;
-  TAdvertisingCaptions = array[0..7] of String[20];
-  TRenovationCaptions = array[0..5] of String[20];
+  TAdvertisingCaptions = array[0..7] of string[20];
+  TRenovationCaptions = array[0..5] of string[20];
   TWindowUiStateView = packed record
     EnabledStates: array[0..16] of Byte;
     UnresolvedAfterEnabledStates: Byte;
@@ -401,18 +404,18 @@ const
 type
   TSpriteRenderStateView = packed record
     Prefix: array[0..5] of Byte;
-    MaskX, MaskY, Width, SourceX, SourceY, Top, Left, BaseY, Height, DrawHeight: Integer;
+    SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: Integer;
     Sheet, Pattern, OffsetX, Elevation: Integer;
     UnresolvedBeforeKind: array[0..3] of Byte;
     Kind: Byte;
     UnresolvedAfterKind: Byte;
-    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY, ClipSourceX, ClipSourceY: Integer;
+    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: Integer;
     UnresolvedBeforeClipPosition: array[0..1] of Byte;
     ClipX, ClipY: Integer;
   end;
   TSpriteBackgroundScratchView = packed record
     Prefix: array[0..39] of Byte;
-    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY: Word;
+    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY: Word;
     SkippedBeforeScreen: array[0..5] of Byte;
     ScreenX, ScreenY: Integer;
     UnresolvedTail: array[0..1] of Byte;

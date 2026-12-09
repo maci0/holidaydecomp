@@ -52,9 +52,9 @@ type
   end;
   TAnimationSpriteMetrics = packed record
     case Byte of
-      0: (Height, Width, MaskX, MaskY, SourceX, SourceY: Integer;
+      0: (Height, Width, SourceX, SourceY, MaskX, MaskY: Integer;
         UnresolvedBytes: array[0..7] of Byte; SheetIndex: Integer);
-      1: (UnsignedHeight, UnsignedWidth, UnsignedMaskX, UnsignedMaskY: Word);
+      1: (UnsignedHeight, UnsignedWidth, UnsignedSourceX, UnsignedSourceY: Word);
       2: (Values: array[0..10] of Integer);
   end;
   TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
@@ -1159,10 +1159,10 @@ begin
     PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
   MAP.SpriteBackgroundScratch.ClipWidth :=
     PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
-  MAP.SpriteBackgroundScratch.ClipMaskX :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedMaskX;
-  MAP.SpriteBackgroundScratch.ClipMaskY :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedMaskY;
+  MAP.SpriteBackgroundScratch.ClipSourceX :=
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
+  MAP.SpriteBackgroundScratch.ClipSourceY :=
+    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
       68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
@@ -1276,7 +1276,7 @@ type
   TTileDrawParametersView = packed record
     Prefix: array[0..1] of Byte;
     SpriteBase: array[0..9] of Byte;
-    Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;
+    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: Integer;
   end;
   TRenderHandles = array[0..8] of Word;
 var
@@ -1362,10 +1362,10 @@ begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
           Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
           Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
+          Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
           Source := MAP.GroundAtlasDC;
         end;
       1:
@@ -1373,10 +1373,10 @@ begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
           Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
           Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
+          Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
           Source := MAP.GroundAtlasDC;
         end;
       2:
@@ -1386,14 +1386,14 @@ begin
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
           Draw.ClipWidth :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipMaskX :=
-            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY :=
-            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Draw.ClipSourceX :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
           Draw.ClipSourceY :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Draw.ClipMaskX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
           Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
@@ -1403,10 +1403,10 @@ begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
           Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
           Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
+          Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
           Source := MAP.GroundAtlasDC;
         end;
       4:
@@ -1416,22 +1416,22 @@ begin
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
           Draw.ClipWidth :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipMaskX :=
-            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY :=
-            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Draw.ClipSourceX :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
           Draw.ClipSourceY :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Draw.ClipMaskX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCAND);
+      Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCINVERT);
+      Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
       if Slots^[SpriteOrActorIndex].Kind <> 59 then
@@ -1452,10 +1452,10 @@ begin
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 Draw.DrawHeight := TileData.Height;
-                Draw.SourceX := TileData.SourceX;
-                Draw.SourceY := TileData.SourceY;
                 Draw.MaskX := TileData.MaskX;
                 Draw.MaskY := TileData.MaskY;
+                Draw.SourceX := TileData.SourceX;
+                Draw.SourceY := TileData.SourceY;
                 Draw.Width := TileData.Width;
                 Draw.OffsetX := TileData.OffsetX;
                 case DATEN.MapFacing of
@@ -1504,14 +1504,14 @@ begin
                   else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
                   begin
                     Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
-                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                     Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                     Draw.Left := Draw.ClipX;
                   end
                   else
                   begin
-                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                     Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                     Draw.Width := Draw.ClipWidth;
                     Draw.Left := Draw.ClipX;
                   end;
@@ -1520,14 +1520,14 @@ begin
                   else
                   begin
                     Draw.DrawHeight := Draw.ClipHeight;
-                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                     Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCAND);
+                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCAND);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCINVERT);
+                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCINVERT);
                 end;
               end;
             end;
@@ -1553,10 +1553,10 @@ begin
               Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
               Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
               Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
-              Draw.SourceX := Patterns^[Draw.Pattern].AndX;
-              Draw.SourceY := Patterns^[Draw.Pattern].AndY;
-              Draw.MaskX := Patterns^[Draw.Pattern].XorX;
-              Draw.MaskY := Patterns^[Draw.Pattern].XorY;
+              Draw.MaskX := Patterns^[Draw.Pattern].AndX;
+              Draw.MaskY := Patterns^[Draw.Pattern].AndY;
+              Draw.SourceX := Patterns^[Draw.Pattern].XorX;
+              Draw.SourceY := Patterns^[Draw.Pattern].XorY;
               Draw.Width := Patterns^[Draw.Pattern].Width;
               Draw.OffsetX := Patterns^[Draw.Pattern].ShiftX;
               case DATEN.MapFacing of
@@ -1612,14 +1612,14 @@ begin
                 else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
                 begin
                   Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
-                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                   Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                   Draw.Left := Draw.ClipX;
                 end
                 else
                 begin
-                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                   Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
                   Draw.Width := Draw.ClipWidth;
                   Draw.Left := Draw.ClipX;
                 end;
@@ -1635,21 +1635,21 @@ begin
                 else if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
                 begin
                   Draw.DrawHeight := Draw.DrawHeight + Draw.Top - Draw.ClipY;
-                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.Top := Draw.ClipY;
                 end
                 else
                 begin
                   Draw.DrawHeight := Draw.ClipHeight;
-                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.Top := Draw.ClipY;
                 end;
                 WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCAND);
+                  Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
                 WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCINVERT);
+                  Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
               end;
             end;
           end;
@@ -2079,10 +2079,10 @@ begin
       case Random(3) of
         0: PlaySoundEffect(2);
         1: PlaySoundEffect(15);
-        2: PlaySoundEffect(44);
+        2: PlaySoundEffect(SoundEffect2Alias);
       end;
     17: PlaySoundEffect(4);
-    18: PlaySoundEffect(43);
+    18: PlaySoundEffect(SoundEffect3Alias);
     19, 20: PlaySoundEffect(3);
   end;
 end;
