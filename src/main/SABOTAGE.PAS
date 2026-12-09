@@ -270,16 +270,14 @@ begin
     SabotageActions^[SelectionState.SelectedSabotageItem].Description);
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
     Tables.SabotageControlBounds[14].Bottom - 56, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1,
-    SabotageWindowState.DetailLabels^[0]);
+    Tables.SabotageControlBounds[14].Left, 0, 1, SabotageWindowState.DetailLabels^[0]);
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
     Tables.SabotageControlBounds[14].Bottom - 42, Tables.SabotageControlBounds[14].Right -
     Tables.SabotageControlBounds[14].Left, 0, 1,
     SabotageActions^[SelectionState.SelectedSabotageItem].Description2);
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
     Tables.SabotageControlBounds[14].Bottom - 28, Tables.SabotageControlBounds[14].Right -
-    Tables.SabotageControlBounds[14].Left, 0, 1,
-    SabotageWindowState.DetailLabels^[1]);
+    Tables.SabotageControlBounds[14].Left, 0, 1, SabotageWindowState.DetailLabels^[1]);
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
     Tables.SabotageControlBounds[14].Bottom - 14, Tables.SabotageControlBounds[14].Right -
     Tables.SabotageControlBounds[14].Left, 0, 1,

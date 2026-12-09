@@ -604,22 +604,20 @@ begin
       ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
       PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
-      AtlasBackdropWidth + Integer(LeftPixel)),
+        AtlasBackdropWidth + Integer(LeftPixel)),
       AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth, Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div
-      AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
-      SourceHandle, 0, 0, SRCCOPY);
+        AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
     ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
     Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
-    AtlasBackdropWidth + Integer(LeftPixel)),
+      AtlasBackdropWidth + Integer(LeftPixel)),
     Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) *
-    AtlasBackdropHeight + Integer(TopPixel)),
-    SourceHandle, 0, 0, SRCCOPY);
+      AtlasBackdropHeight + Integer(TopPixel)), SourceHandle, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
@@ -1155,8 +1153,7 @@ begin
       else if NSScrollbild.Height - 14 < ThumbPixelY then
         ThumbPixelY := NSScrollbild.Height - 14;
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POverviewWindowView(Self)^) -
-        Integer(State.MapScrollPixelY)),
-                  POverviewWindowView(Self)^);
+        Integer(State.MapScrollPixelY)), POverviewWindowView(Self)^);
     end;
 end;
 
@@ -1619,11 +1616,11 @@ begin
     POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
       TImage(POverviewWindowView(Self)^.MapImage).Left +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Right) -
-      Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
+        Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
     POverviewPanAnchorView(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
       TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
-      Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
+        Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
     WinProcs.GetCursorPos(Cursor);
     PanOverviewMap(-POverviewPanAnchorView(Self)^.X + Cursor.X, -POverviewPanAnchorView(Self)^.Y + Cursor.Y,
       POverviewWindowView(Self)^);
@@ -1822,11 +1819,10 @@ procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
 begin
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-    Window.MapImageWidth div 2, 1002 -
-    Window.MapImageWidth), 0);
+      Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - Window.MapImageHeight div 2,
-    502 - Window.MapImageHeight), 0);
+      502 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   SelectOverviewLayer(10, Window);
@@ -1972,10 +1968,10 @@ begin
   TForm(@Window).Left := 0;
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-    Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
+      Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 -
-    Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
+      Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   TForm(@Window).Show;

@@ -285,7 +285,7 @@ begin
       + Coord.Lo - 1) do
       for TileY :=
         Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
-        Coord.Hi]].Height) + Coord.Hi - 1) do
+          Coord.Hi]].Height) + Coord.Hi - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,

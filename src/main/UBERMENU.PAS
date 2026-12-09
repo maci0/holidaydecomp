@@ -672,16 +672,11 @@ begin
       bild.Refresh;
     end;
     if UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), ScrollBar) or
-      PurchaseButton.HandleMouseDown(
-        X, Y, Pointer(bild)) or
-      LocateButton.HandleMouseDown(
-        X, Y, Pointer(bild)) or
-      DecreaseButton.HandleMouseDown(
-        X, Y, Pointer(bild)) or
-      IncreaseButton.HandleMouseDown(
-        X, Y, Pointer(bild)) or
-      CloseButton.HandleMouseDown(
-        X, Y, Pointer(bild)) then
+      PurchaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
+      LocateButton.HandleMouseDown(X, Y, Pointer(bild)) or
+      DecreaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
+      IncreaseButton.HandleMouseDown(X, Y, Pointer(bild)) or
+      CloseButton.HandleMouseDown(X, Y, Pointer(bild)) then
       bild.Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
@@ -721,16 +716,11 @@ end;
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), ScrollBar) or
-    PurchaseButton.HandleMouseUp(
-        X, Y, Pointer(bild)) or
-    LocateButton.HandleMouseUp(
-        X, Y, Pointer(bild)) or
-    DecreaseButton.HandleMouseUp(
-        X, Y, Pointer(bild)) or
-    IncreaseButton.HandleMouseUp(
-        X, Y, Pointer(bild)) or
-    CloseButton.HandleMouseUp(
-        X, Y, Pointer(bild)) then
+    PurchaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    LocateButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    DecreaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    IncreaseButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    CloseButton.HandleMouseUp(X, Y, Pointer(bild)) then
     bild.Refresh
   else if (TitleDragging <> 0) and (TitleCollapsed = 0) then
     Height := TitleExpandedHeight;

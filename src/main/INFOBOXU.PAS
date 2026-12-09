@@ -259,8 +259,7 @@ begin
   case RowIndex of
     0:
       case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
-        0, 1, 2: Text := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) +
-          '_*';
+        0, 1, 2: Text := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
       else Text := BuildingLongNamesPtr^[Info.Kind];
       end;
     1:
@@ -284,9 +283,9 @@ begin
           LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: Text := Info.Labels^[9];
         end;
     2: ;
-    3: Text :=
-      DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
-      PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
+    3:
+      Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
+        PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
     5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
     6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);

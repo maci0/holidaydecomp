@@ -1019,7 +1019,7 @@ begin
   begin
     if (Actor = 1)
       and (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(StartY, EndY)-GFX.MinInt32(StartY, EndY)+1,
-      GFX.MaxInt32(StartX, EndX)-GFX.MinInt32(StartX, EndX)+1) > GetActorBalance(1)) then
+        GFX.MaxInt32(StartX, EndX)-GFX.MinInt32(StartX, EndX)+1) > GetActorBalance(1)) then
     begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;
@@ -1047,8 +1047,8 @@ begin
         GFX.ShowTileStatusMessage(StartY, StartX)
       else if (MAP.TerrainBaseKindMap^[StartX,
         StartY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[StartX,
-        StartY] <= MAP.LastRiverTerrainKind) and not (MAP.TerrainBaseKindMap^[StartX,
-        StartY] in DATEN.RestrictedLineTerrainKinds) then
+          StartY] <= MAP.LastRiverTerrainKind) and not (MAP.TerrainBaseKindMap^[StartX,
+            StartY] in DATEN.RestrictedLineTerrainKinds) then
         GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
     Point.X := LastX;
     Point.Y := LastY;

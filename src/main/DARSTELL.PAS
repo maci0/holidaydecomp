@@ -329,8 +329,8 @@ begin
     begin
       RotateTileKindAndFrame :=
         RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintWidth,
-        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame
-        mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
+          PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame
+          mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
       case MapFacing of
         1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
       end;

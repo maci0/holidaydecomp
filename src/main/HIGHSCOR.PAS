@@ -902,8 +902,7 @@ begin
   Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory+'straknpr.bmp');
   PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-      PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1],
-        9, 528, 265, 100, 20);
+      PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1], 9, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(

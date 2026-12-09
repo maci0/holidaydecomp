@@ -472,8 +472,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, Src, 0, 16, SRCAND);
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 16, 16, SRCINVERT);
+  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, Src, 16, 16, SRCINVERT);
   THauptschirm(@Window).NSScrollbild.Refresh;
 end;
 
@@ -651,8 +650,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, Src, 0, 0, SRCAND);
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 20, 0, SRCINVERT);
+  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, Src, 20, 0, SRCINVERT);
   THauptschirm(@Window).WOScrollbild.Refresh;
 end;
 
@@ -836,10 +834,8 @@ begin
   end
   else if Shift = [ssRight] then
   begin
-    MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
-      Hauptbild.Width div 2;
-    MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
-      Hauptbild.Height div 2;
+    MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
+    MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     ScrollMainMapViewport((-MapPanAnchor.X + Cursor.X) div 32,

@@ -667,8 +667,8 @@ begin
           begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               SpriteCycle.SpriteOffsets[(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter +
-              PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
-              + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
+                PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+                + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
           end;
         end;
       MAP.WhaleActorKind:
@@ -769,8 +769,8 @@ begin
           else
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               SpriteCycle.SpriteOffsets[(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter +
-              PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
-              + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
+                PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+                + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
         end;
       28:
         begin
@@ -898,7 +898,7 @@ begin
           if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
             Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
              (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-            Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
+               Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
           begin
             Routing := 0;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
@@ -972,7 +972,7 @@ begin
             if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
               Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
               (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-              Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
+                Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
             begin
               if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord = 0 then
               begin
@@ -994,7 +994,7 @@ begin
                   if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =
                     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord)
                     and (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY =
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord) then
+                      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord) then
                   begin
                     PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Finish;
                     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 100;
@@ -1005,7 +1005,7 @@ begin
                   if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =
                     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificThirdWord)
                     and (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY =
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord) then
+                      PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord) then
                     RemoveActorSlot(ActorIndex);
                 end
                 else
@@ -1026,11 +1026,11 @@ begin
                   if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
                     Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X < 250) and
+                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X < 250) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
+                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
                      (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y < 250) then
+                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y < 250) then
                   begin
                     PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
                       PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;

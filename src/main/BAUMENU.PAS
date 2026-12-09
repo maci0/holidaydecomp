@@ -317,7 +317,7 @@ begin
           GFX.MinInt32(GFX.MaxInt32(0,
             Integer(PBuildMenuState(Self)^.ChoiceCounts^[PBuildMenuState(Self)^.BuildMode]) -
               DATEN.BuildMenuCycleKeys.VisibleRows[
-            PBuildMenuState(Self)^.LayoutIndex]),
+                PBuildMenuState(Self)^.LayoutIndex]),
             PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuState(Self)^);
       end;
@@ -558,8 +558,7 @@ begin
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
-    SourceDC, X0, Y0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031502 }
@@ -606,7 +605,7 @@ begin
     MAP.SelectedConstructionKindWord].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
     MAP.BuildingCategoryNamesPtr^[
-    GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category], Obj);
+      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category], Obj);
   DrawBuildMenuControlText(20, 2, 9,
     GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].MaintenanceCost),
     Obj);
@@ -654,7 +653,7 @@ begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
               MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode,
-              Index][0]], Obj)
+                Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
               MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);

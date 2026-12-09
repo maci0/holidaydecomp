@@ -332,7 +332,7 @@ begin
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
-            Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
+              Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -346,7 +346,7 @@ begin
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
-            Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
+              Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -360,7 +360,7 @@ begin
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
-            Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
+              Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -370,7 +370,7 @@ begin
       begin
         PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
           PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
-          Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
+            Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
         ChoiceSelected := True;
       end;
   end;
@@ -709,8 +709,8 @@ var
 begin
   PlacementResult :=
     GFX.ValidateTilePlacement(PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
-    PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
-    Actor, ConstructionCost);
+      PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
+      Actor, ConstructionCost);
   if PlacementResult = MAP.StatusPlayerCannotAfford then
     PlacementResult := 0;
   if PlacementResult = 0 then
@@ -895,7 +895,7 @@ begin
   begin
     QueueCount :=
       GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[
-      Actor]));
+        Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -912,7 +912,7 @@ begin
   begin
     QueueCount :=
       GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[
-      Actor]));
+        Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;

@@ -666,16 +666,16 @@ begin
       if Board0.Total > 0 then
         CompositePercent := ApplyWeightedScoreFactor(
           ApplyWeightedScoreFactor(
-          ApplyWeightedScoreFactor(
-          ApplyWeightedScoreFactor(
-          ApplyWeightedScoreFactor(
-          ApplyWeightedScoreFactor(
-          ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24), NormalizeScorePercent(
-            WeightedMeanPercent, 25), 25),
-           NormalizeScorePercent((Board0.CategoryValues[4]*50) div Board0.Total, 26), 26),
-           NormalizeScorePercent((Board0.CategoryValues[3]*50) div Board0.Total, 27), 27),
-           NormalizeScorePercent((Board0.CategoryValues[5]*50) div Board0.Total, 28), 28),
-           NormalizeScorePercent((Board0.CategoryValues[7]*50) div Board0.Total, 29), 29),
+            ApplyWeightedScoreFactor(
+              ApplyWeightedScoreFactor(
+                ApplyWeightedScoreFactor(
+                  ApplyWeightedScoreFactor(
+                    ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24), NormalizeScorePercent(
+                      WeightedMeanPercent, 25), 25),
+                    NormalizeScorePercent((Board0.CategoryValues[4]*50) div Board0.Total, 26), 26),
+                  NormalizeScorePercent((Board0.CategoryValues[3]*50) div Board0.Total, 27), 27),
+                NormalizeScorePercent((Board0.CategoryValues[5]*50) div Board0.Total, 28), 28),
+              NormalizeScorePercent((Board0.CategoryValues[7]*50) div Board0.Total, 29), 29),
            NormalizeScorePercent((Board0.CategoryValues[8]*50) div Board0.Total, 30), 30),
            NormalizeScorePercent((Board0.CategoryValues[9]*50) div Board0.Total, 31), 31)
       else CompositePercent := TileCountBalancePercent;
@@ -690,9 +690,9 @@ begin
           if Board0.Bands[BandIndex] > 0 then
             BandCompositePercents[BandIndex] := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
-              ApplyWeightedScoreFactor(
-              ApplyWeightedScoreFactor(50, NormalizeScorePercent(BandScoreInputs[BandIndex], 32), 32),
-               NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 33), 33),
+                ApplyWeightedScoreFactor(
+                  ApplyWeightedScoreFactor(50, NormalizeScorePercent(BandScoreInputs[BandIndex], 32), 32),
+                  NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 33), 33),
                NormalizeScorePercent((Board0.CategoryRows[1].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 34), 34),
                NormalizeScorePercent((Board0.CategoryRows[2].Bands[BandIndex]*50) div Board0.Bands[BandIndex], 35), 35)
           else BandCompositePercents[BandIndex] := 50;
@@ -1126,15 +1126,15 @@ begin
               begin
                 G.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
-                  ApplyWeightedScoreFactor(
-                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3), LongInt(
-                  BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
-                  NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
-                  NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
+                    ApplyWeightedScoreFactor(
+                      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3), LongInt(
+                        BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
+                      NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
+                    NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
                   NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 7), 7);
                 G.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
-                  G.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
+                    G.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                   (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);
               end;
@@ -1339,8 +1339,7 @@ begin
           with G.RegionCursor^ do
           begin
             GlobalAccountingSlot.State^.SecondBoard.Full.Total :=
-              GlobalAccountingSlot.State^.SecondBoard.Full.Total+
-              Boards[1].Full.Total;
+              GlobalAccountingSlot.State^.SecondBoard.Full.Total+ Boards[1].Full.Total;
             for G.LoopIndex := 0 to 9 do
               GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex] :=
                 GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex]+Boards[1].Full.Bands[G.LoopIndex];
@@ -1453,29 +1452,29 @@ begin
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
                   G.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
-                    ApplyWeightedScoreFactor(
-                    ApplyWeightedScoreFactor(
-                    ApplyWeightedScoreFactor(50,
-                      NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-                      Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)), 13), 13),
-                     NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
+                      ApplyWeightedScoreFactor(
+                        ApplyWeightedScoreFactor(
+                          ApplyWeightedScoreFactor(50,
+                            NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
+                              Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)), 13), 13),
+                          NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
                       Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])), 14),
-                        14),
-                     NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
+                          14),
+                        NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
                      NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16), 16),
                      NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 17), 17)
                 else G.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
-                  ApplyWeightedScoreFactor(
-                  ApplyWeightedScoreFactor(50,
-                    NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])), 18), 18),
-                  NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
-                  NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20), 20),
+                    ApplyWeightedScoreFactor(
+                      ApplyWeightedScoreFactor(50,
+                        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
+                          Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])), 18), 18),
+                      NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
+                    NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20), 20),
                   NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 21), 21);
                 G.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
-                  LongInt(ValueRatioScore), 22), G.FirstWeightedScore, 23);
+                    LongInt(ValueRatioScore), 22), G.FirstWeightedScore, 23);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                   (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);
               end;
@@ -1762,8 +1761,7 @@ begin
           begin
             with G.FirstChildCursor^ do
               ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
-                ClassZeroValueTotals[TileOwnerIdMap^[TileX,
-                TileY]]+BuildingRules^[Kind].Capacity;
+                ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]]+BuildingRules^[Kind].Capacity;
             G.FirstChildCursor := G.FirstChildCursor^.Next;
           end;
           G.SecondChildCursor := SecondChildHead;
@@ -1771,8 +1769,7 @@ begin
           begin
             with G.SecondChildCursor^ do
               ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
-                ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX,
-                TileY]]+BuildingRules^[Kind].Capacity;
+                ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]]+BuildingRules^[Kind].Capacity;
             G.SecondChildCursor := G.SecondChildCursor^.Next;
           end;
         end;
@@ -2005,10 +2002,10 @@ begin
       if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active <> 0) and
         (Current.Value^.CellX <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
         (Current.Value^.CellY <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.CellX
-  >PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
-        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.CellY
-  >PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
+          PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
+          PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       WORLDOBJ.CompleteTimedPlacement(Current.Value);
     end;

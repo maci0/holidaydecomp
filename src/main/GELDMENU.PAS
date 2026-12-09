@@ -492,8 +492,7 @@ begin
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
-    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height :=
-      FinanceItemBounds^[0].Bottom + 1;
+    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := FinanceItemBounds^[0].Bottom + 1;
   FinancePressedButton := 0;
 end;
 
@@ -1320,11 +1319,9 @@ begin
     Finance.WindowLabels^[31],
     0, 9, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
-    0, 9, 10, 124, 200, 18);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[22], 0, 9, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
-    0, 9, 20, 145, 190, 18);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[23], 0, 9, 20, 145, 190, 18);
   DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',
     2, 9, 266, 145, 104, 18);

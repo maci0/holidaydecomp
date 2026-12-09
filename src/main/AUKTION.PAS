@@ -345,8 +345,7 @@ begin
       begin
         MONITOR.QueueNewsMessage(MAP.NewsResortBoughtOut,
           MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
-          Auction.Bidder, Auction.Amounts[0], 0,
-          ViewportPosition, False);
+          Auction.Bidder, Auction.Amounts[0], 0, ViewportPosition, False);
         SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
           Byte(Auction.Bidder));
       end;
@@ -391,7 +390,7 @@ var
 begin
   if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt32(Auction.Amounts[4],
     GFX.MaxInt32(Auction.Amounts[5],
-    GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
+      GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
   begin
     for Attempt := 0 to 100 do
     begin

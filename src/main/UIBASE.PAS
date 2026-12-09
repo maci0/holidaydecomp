@@ -234,8 +234,8 @@ procedure FinishSliderInteraction(HitPart: Byte; var SliderStorage);
 function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
-function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
-  Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot;
+  var InputStorage): Boolean;
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 
@@ -1226,8 +1226,8 @@ end;
 
 { ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
-function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
-  Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot;
+  var InputStorage): Boolean;
 type
   TUiShift = set of 0..15;
 var

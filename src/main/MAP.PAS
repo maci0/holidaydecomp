@@ -2058,7 +2058,7 @@ begin
       begin
         if TileVisualVariantMap^[X, Y]
           >= Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]]
-          + TerrainSlopeKindMap^[X, Y]].FrameCount) then
+            + TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
       end;
     end;
@@ -2120,7 +2120,7 @@ begin
         while not ((TerrainHeightMap^[TileX, TileY]
           + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX, TileY - 1])
           and (TerrainHeightMap^[TileX, TileY]
-          + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY - 1])
+            + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY - 1])
           and (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
           and (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);
@@ -2281,40 +2281,40 @@ begin
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
-        PathPoints[PathIndex].X
-           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]))
-           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn] div 2);
+        PathPoints[PathIndex].X +
+        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn])) -
+        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
-        PathPoints[PathIndex].Y
-           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]))
-           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn] div 2);
+        PathPoints[PathIndex].Y +
+        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn])) -
+        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
         Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]) + 1);
+          TerrainPresetColumn]) + 1);
     end;
     for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow,
       TerrainPresetColumn] do
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
-        PathPoints[PathIndex].X
-           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]))
-           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn] div 2);
+        PathPoints[PathIndex].X +
+        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn])) -
+        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
-        PathPoints[PathIndex].Y
-           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]))
-           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-        TerrainPresetColumn] div 2);
+        PathPoints[PathIndex].Y +
+        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn])) -
+        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+          TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
         Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
-        TerrainPresetColumn]) + 1);
+          TerrainPresetColumn]) + 1);
     end;
   end;
   ExtraPolygonCount := Random(30) + 20;
@@ -2671,8 +2671,7 @@ end;
 function SumCellCornerHeights(TileX, TileY: Integer): Word;
 begin
   SumCellCornerHeights := TerrainHeightMap^[TileX, TileY] + TerrainHeightMap^[TileX, TileY - 1] +
-    TerrainHeightMap^[TileX - 1, TileY] +
-    TerrainHeightMap^[TileX - 1, TileY - 1];
+    TerrainHeightMap^[TileX - 1, TileY] + TerrainHeightMap^[TileX - 1, TileY - 1];
 end;
 
 { ADDRESS: MAIN 0x00164786 }
@@ -2939,7 +2938,7 @@ begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
             TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
               PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
-              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
+                PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
           end;
       end;
     end;

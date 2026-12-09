@@ -1110,15 +1110,13 @@ begin
     case Key of
       37:
         begin
-          NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
-            NewsVolumeSlider.Minimum);
+          NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1, NewsVolumeSlider.Minimum);
           NewsVolumeSlider.Activate;
           NewsVolumeSlider.Draw(Pointer(bild));
         end;
       39:
         begin
-          NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
-            NewsVolumeSlider.Maximum);
+          NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1, NewsVolumeSlider.Maximum);
           NewsVolumeSlider.Activate;
           NewsVolumeSlider.Draw(Pointer(bild));
         end;

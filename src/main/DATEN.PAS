@@ -604,7 +604,7 @@ begin
   GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[TileX, TileY] :=
     MAP.TileVisualVariantMap^[TileX,
-    TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod)+8;
+      TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod)+8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
@@ -685,8 +685,7 @@ begin
               Button.Width, 0, 1, Button.Text)
   else
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
-              (Button.Height-14) div 2+Button.Top,
-              Button.Width, 0, 1, Button.Text);
+              (Button.Height-14) div 2+Button.Top, Button.Width, 0, 1, Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -936,10 +935,10 @@ begin
     begin
       SignedTicksRemaining :=
         GFX.MinInt32(LongInt(SignedTicksRemaining),
-        GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
-        GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-        Kind].InitialCountdown div 4)
-        div 2))+ LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+          GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+            GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+              Kind].InitialCountdown div 4)
+              div 2))+ LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = 1 then
       begin
