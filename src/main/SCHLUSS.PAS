@@ -471,8 +471,8 @@ begin
   ReadLn(TextFile, TextLine);
   Window.SummaryLabels[5].Text := Window.SummaryLabels[5].Text + ' ' + TextLine;
   ReadLn(TextFile, TextLine);
-  Window.SummaryLabels[6].Text := TextLine + ' ' + IntToStr(GELDMENU.SumRecentFinanceHistory(1,
-    GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
+  Window.SummaryLabels[6].Text := TextLine + ' ' +
+    IntToStr(GELDMENU.SumRecentFinanceHistory(1, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
   ReadLn(TextFile, TextLine);
   Window.SummaryLabels[6].Text := Window.SummaryLabels[6].Text + ' ' + TextLine;
   ReadLn(TextFile, TextLine);
@@ -881,8 +881,8 @@ begin
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Next := Head;
   end;
   Head := Node;
@@ -917,8 +917,8 @@ begin
     CellX := TileX;
     CellY := TileY;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Condition := 127;
     Next := Head;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
@@ -1374,7 +1374,7 @@ function MergeRegions(TargetId, SourceId: Word): Word;
 var
   HalfX, MapY: Byte;
   SourceRegion, TargetRegion: PRegionState;
-  Index: Word;
+  BandIndex: Word;
 begin
   if TargetId = 0 then
     MergeRegions := SourceId
@@ -1401,10 +1401,10 @@ begin
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
-      for Index := 0 to 9 do
+      for BandIndex := 0 to 9 do
       begin
-        BandCompositePercents[Index] := 50;
-        BandScoreInputs[Index] := 50;
+        BandCompositePercents[BandIndex] := 50;
+        BandScoreInputs[BandIndex] := 50;
       end;
     end;
     for HalfX := 0 to MAP.LastHalfTileIndex do

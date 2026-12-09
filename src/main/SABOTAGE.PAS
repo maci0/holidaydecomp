@@ -639,7 +639,7 @@ begin
     13: TryConstructionForMapTool13;
     14: TryConstructionForMapTool14;
     15: TryConstructionForMapTool15;
-    16: begin end;
+    16: ;
     17: TryConstructionForMapTool17;
     18: TryConstructionForMapTool18;
     19: TryConstructionForMapTool19;

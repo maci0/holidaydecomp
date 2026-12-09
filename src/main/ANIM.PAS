@@ -829,12 +829,10 @@ begin
             end;
           42:
             AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + 380,
-              1, 1, 1, Byte(Kind), 0,
-              10, 0, 0, 0, 0, 0);
+              1, 1, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
           70:
             AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + 380,
-              1, 1, 1, Byte(Kind), 0,
-              100, 0, 0, 0, 0, 0);
+              1, 1, 1, Byte(Kind), 0, 100, 0, 0, 0, 0, 0);
           43, 44, 45:
             begin
               AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + 399, 1, 0, 1, Byte(Kind), 0,
@@ -1140,8 +1138,7 @@ begin
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
         ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-        ScreenY :=
-          Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
           Integer(ElevationPixelOffset) + ((1 - Integer(ViewportParityBias)) shl 4);
       end;
   end;
@@ -1971,7 +1968,6 @@ var
 begin
   if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
     PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
-  begin
     case Direction of
       0:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2009,8 +2005,7 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
               MAP.FirstRoadTerrainKind].NextPathPositiveY;
-    end;
-  end
+    end
   else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
     PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
     case Direction of
@@ -2070,7 +2065,6 @@ end;
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 begin
   if MatchesActorStepTerrain(Direction, ActorIndex) = False then
-  begin
     case MotionState of
       5, 7, 9, 11:
         if Word(Random(100)) < 60 then
@@ -2083,8 +2077,7 @@ begin
       ClearActorTileLayers(ActorIndex);
       PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
       PlaceActorStateInTileLayer(ActorIndex);
-    end;
-  end
+    end
   else if ((PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255) and
       (SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
         PActorStates(Slots)^[ActorIndex].KindSpecificState)) or

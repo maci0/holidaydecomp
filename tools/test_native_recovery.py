@@ -4772,7 +4772,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['SecondChildAccountingCursor'], (data_owner, symbols['FirstChildAccountingCursor'][1] + 4))
         providers = {(1, offset): 'ABRECHNE.' + _native_symbols()[1, offset]
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
-        providers.update({(2, 0x11CD): 'PlaceTouristTile', (2, 0x122F): 'ClearMiddleTileAtPosition',
+        providers.update({(2, 0x11CD): 'PlaceTouristTile', (2, 0x122F): 'ClearTouristTileAtPosition',
                           (10, 0x21F9): 'RedrawMapRect', (23, 0x1624): 'RefreshOverviewChangedArea',
                           (23, 0x1564): 'RefreshOverviewPlacementArea'})
         native_calls = decompile.internal_call_address_targets(native)
@@ -4782,7 +4782,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (1, 0x19EA, 104, 'ABRECHNE.AddTouristTileNearNode'),
                 (1, 0x1A52, 47, 'ABRECHNE.RemoveLastStoredTouristTile'),
                 (1, 0x1AEA, 97, 'ABRECHNE.AdjustStoredTouristTileCount'),
-                (2, 0x11CD, 98, 'PlaceTouristTile'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
+                (2, 0x11CD, 98, 'PlaceTouristTile'), (2, 0x122F, 111, 'ClearTouristTileAtPosition'),
                 (15, 0x267E, 188, 'WORLDOBJ.ClearStoredNodeAuxiliaryTiles')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
@@ -7510,10 +7510,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.WriteCoreGameState(StateFile);', body)
         self.assertIn('SCHLUSS.WriteRegionState(StateFile);', body)
         self.assertIn('Close(StateFile);\n  Reset(StateFile, 1);\n  Seek(StateFile, FileSize(StateFile));', body)
-        self.assertIn('MONITOR.WriteNewsMonitorState(StateFile);', body)
+        self.assertIn('\n  WriteNewsMonitorState(StateFile);', body)
         self.assertIn('SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(StateFile);'), 2)
-        self.assertLess(body.index('Seek(StateFile, FileSize(StateFile));'), body.index('MONITOR.WriteNewsMonitorState(StateFile);'))
+        self.assertLess(body.index('Seek(StateFile, FileSize(StateFile));'), body.index('\n  WriteNewsMonitorState(StateFile);'))
         self.assertNotIn('BlockRead', body)
 
     def test_house_load_sequence_keeps_header_and_file_receiver_order(self) -> None:
@@ -7522,10 +7522,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Assign(StateFile, FileName);\n  Reset(StateFile, 1);\n  BlockRead(StateFile, Header, 6);', body)
         self.assertIn('STATEIO.ReadCoreGameState(StateFile);', body)
         self.assertIn('SCHLUSS.ReadRegionState(StateFile);', body)
-        self.assertIn('MONITOR.ReadNewsMonitorState(StateFile);', body)
+        self.assertIn('\n  ReadNewsMonitorState(StateFile);', body)
         self.assertIn('SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(StateFile);'), 1)
-        self.assertLess(body.index('MONITOR.ReadNewsMonitorState(StateFile);'), body.index('SCHIRM.ReadMainWindowState'))
+        self.assertLess(body.index('\n  ReadNewsMonitorState(StateFile);'), body.index('SCHIRM.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 

@@ -707,7 +707,10 @@ begin
             R.DestY := R.ScreenY - ImageTop;
             if R.DestY <= R.LimitY then
             begin
+              { Clear overlapping edges before compositing replacement terrain. }
+{$IFNDEF FREE_DATA}
               if R.GroundMaskPending then
+{$ENDIF}
               begin
                 WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity],
                   MinInt32(Roots.Group^[TileIndex].Height, R.LimitY - R.DestY), GroundAtlasDC,

@@ -307,9 +307,7 @@ begin
           ViewportPosition, False);
         SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
       end;
-    6:
-      MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
-        ViewportPosition, False);
+    6: MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0, ViewportPosition, False);
     8:
       begin
         MONITOR.QueueNewsMessage(MAP.NewsIslandOpenSigned, Auction.Bidder, 0, Auction.Amounts[0], 0,
@@ -387,8 +385,8 @@ var
   Offer, Bidder: LongInt;
 begin
   if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt32(Auction.Amounts[4],
-    GFX.MaxInt32(Auction.Amounts[5],
-      GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
+        GFX.MaxInt32(Auction.Amounts[5],
+          GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
     for Attempt := 0 to 100 do
     begin
       Offer := Auction.Amounts[0] + (Auction.Amounts[0] div 20) * LongInt(Random(20));
@@ -408,7 +406,7 @@ end;
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
-  BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
+  ItemBitmapNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
   if (Selector = 21) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
@@ -455,7 +453,7 @@ begin
     Auction.AuctionAnimationBitmap := Graphics.TBitmap.Create;
     Auction.AuctionAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
     Auction.WorkBitmap := Graphics.TBitmap.Create;
-    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + BuildingNames^[Integer(Selector)]);
+    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + ItemBitmapNames^[Integer(Selector)]);
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
     Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
     WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
@@ -518,12 +516,12 @@ end;
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
-  ActorMap: TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
+  BidderSeatMap: TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
   Stamp: LongInt;
   SpriteY: Integer;
 begin
   TAuktionsform(Auction.Form).Timer3.Enabled := False;
-  Auction.BidderSeat := ActorMap.Values[Bidder];
+  Auction.BidderSeat := BidderSeatMap.Values[Bidder];
   Auction.Phase := 0;
   Auction.Amounts[0] := Auction.Amounts[0] div 20 + Auction.Amounts[0];
   Auction.Snapshot := Auction.Amounts[0];

@@ -510,7 +510,7 @@ begin
   YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
 {$IFDEF FREE_DATA}
   PreviewScale := 100;
-  if (Kind in [40..51, 81..86]) and (Defs^[Kind].ObjectSheetIndex = 4) then
+  if (Frames^[FirstTile].Ground = 0) and (Frames^[FirstTile].Height = 48) then
   begin
     WholeWidth := WholeWidth + 2;
     PreviewScale := ((ClipWidth - 8) * 100) div WholeWidth;
@@ -700,11 +700,9 @@ begin
           (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
-            DrawBuildChoiceRow(Row, 1,
-              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj)
+            DrawBuildChoiceRow(Row, 1, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj)
           else
-            DrawBuildChoiceRow(Row, 0,
-              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);
+            DrawBuildChoiceRow(Row, 0, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);
           Inc(Row);
           Inc(Index);
         end;
@@ -1006,8 +1004,7 @@ begin
   Obj.MenuImage.Refresh;
   TBaumenue(@Obj).BringToFront;
   Obj.ActiveToolLayoutShown := 1;
-  TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
-    Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
+  TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left, Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   PlaySoundEffect(13);
 end;

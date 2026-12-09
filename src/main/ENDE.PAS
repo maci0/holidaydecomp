@@ -71,18 +71,18 @@ procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer)
 type
   PEndMenuBitmapSlot = ^Pointer;
 var
-  Src, Dest: Word;
+  SourceDC, DestDC: Word;
 begin
-  Src := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
-  Dest := TEndeform(Window).EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
+  SourceDC := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
+  DestDC := TEndeform(Window).EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(DestDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
-    Src,
+    SourceDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, SRCCOPY);
 end;
@@ -126,21 +126,21 @@ procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
   PEndMenuPointerSlot = ^Pointer;
 var
-  Src, Dest: Word;
+  SourceDC, DestDC: Word;
 begin
-  Dest := TEndeform(Window).EndeImage.Canvas.Handle;
+  DestDC := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
-    1: Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
+    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    6, 4: SourceDC := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
-  WinProcs.BitBlt(Dest,
+  WinProcs.BitBlt(DestDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1, Src, 0, 0, SRCCOPY);
+      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ButtonIndex of
     6:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
@@ -289,7 +289,7 @@ type
   PEndMenuExtent = ^Integer;
   PEndMenuReceiverByte = ^Byte;
 var
-  Src, Dest: Word;
+  SourceDC, DestDC: Word;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
@@ -306,9 +306,9 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
-  Src := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
-  Dest := EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, SRCCOPY);
+  SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
+  DestDC := EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(DestDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
   DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
   EndeImage.Refresh;
 end;

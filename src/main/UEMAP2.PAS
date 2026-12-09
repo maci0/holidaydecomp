@@ -852,7 +852,6 @@ procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel
 begin
   if Window.LayerIndex in Layers then
     if Window.ReliefEnabled = 1 then
-    begin
       case Window.LayerIndex of
         0: DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         1: DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -871,8 +870,7 @@ begin
             DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-      end;
-    end
+      end
     else
       case Window.LayerIndex of
         0: DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -936,17 +934,17 @@ end;
 { ADDRESS: MAIN 0x00171c74 }
 procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceHandle, DestinationHandle: Word;
 begin
   if Button = mbLeft then
   begin
     if State.ReliefEnabled = 1 then
-      Src := Graphics.TBitmap(Pointer(State.PressedReliefToggleBitmap)).Canvas.Handle
+      SourceHandle := Graphics.TBitmap(Pointer(State.PressedReliefToggleBitmap)).Canvas.Handle
     else
-      Src := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
-    Dest := Umschaltbild.Canvas.Handle;
+      SourceHandle := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
+    DestinationHandle := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
   end;
@@ -955,7 +953,7 @@ end;
 { ADDRESS: MAIN 0x00171d21 }
 procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceHandle, DestinationHandle: Word;
 begin
   if Button = mbLeft then
   begin
@@ -970,11 +968,11 @@ begin
         MapBild.Refresh;
       end;
     if State.ReliefEnabled = 1 then
-      Src := Graphics.TBitmap(Pointer(State.ReliefToggleBitmap)).Canvas.Handle
+      SourceHandle := Graphics.TBitmap(Pointer(State.ReliefToggleBitmap)).Canvas.Handle
     else
-      Src := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
-    Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceHandle := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
+    DestinationHandle := Umschaltbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(10);
     State.ActiveControl := 0;
@@ -1104,13 +1102,13 @@ end;
 { ADDRESS: MAIN 0x0017222b }
 procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Src, Dest: Word;
+  SourceHandle, DestinationHandle: Word;
 begin
   if Y < 16 then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+    SourceHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
+    DestinationHandle := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     State.ScrollUpPressed := 1;
     NSScrollbild.Refresh;
     PlaySoundEffect(9);
@@ -1119,9 +1117,9 @@ begin
   end
   else if NSScrollbild.Height - 16 <= Y then
   begin
-    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
+    SourceHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
+    DestinationHandle := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, NSScrollbild.Height - 16, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
     NSScrollbild.Refresh;
     PlaySoundEffect(9);
@@ -1669,16 +1667,16 @@ end;
 { ADDRESS: MAIN 0x00173ac3 }
 procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Dest, Src: Word;
+  DestinationHandle, SourceHandle: Word;
 begin
   if Integer(State.LayoutControlBounds^[State.LayoutIndex, 2].Right) >= X then
   begin
     if ssLeft in Shift then
     begin
       State.ActiveControl := 2;
-      Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-      Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
+      SourceHandle := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+      DestinationHandle := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
       PlaySoundEffect(8);
     end;
@@ -1689,11 +1687,12 @@ begin
     begin
       State.ActiveControl := 3;
       if State.LayoutIndex = 0 then
-        Src := Graphics.TBitmap(State.SmallPressedHeadingBitmap).Canvas.Handle
+        SourceHandle := Graphics.TBitmap(State.SmallPressedHeadingBitmap).Canvas.Handle
       else
-        Src := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
-      Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, SRCCOPY);
+        SourceHandle := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
+      DestinationHandle := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(DestinationHandle, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16,
+        SourceHandle, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
       PlaySoundEffect(8);
     end;

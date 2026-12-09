@@ -295,7 +295,7 @@ type
   end;
 var
   Colors: TMenuRowColorView absolute SCHLUSS.Data3200;
-  Unused: Integer;
+  UnusedFrameWord: Integer;
   FirstChild, SecondChild: PMenuEntryView;
   Count, Index: Integer;
   Menu: Tumenuform absolute MenuWindowOffset;
@@ -306,7 +306,7 @@ var
   FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
-  Unused := 0;
+  UnusedFrameWord := 0;
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
   case Mode of
@@ -919,10 +919,10 @@ end;
 { ADDRESS: MAIN 0x0010261a }
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
-  UnusedWord: Word;
+  UnusedFrameWord: Word;
   TerrainKind: Word;
 begin
-  UnusedWord := 0;
+  UnusedFrameWord := 0;
   TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     16:
@@ -1213,7 +1213,7 @@ function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
 var
   TileX, TileY: Byte;
   Changed: Boolean;
-  StartDirection, EndDirection: Integer;
+  StartSlopeKind, EndSlopeKind: Integer;
 begin
   NewCount := 0;
   DATEN.ActorFrameEnabled := 0;
@@ -1323,13 +1323,13 @@ begin
       while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do Dec(TileY);
       Inc(TileY);
     end;
-    StartDirection := ReadBoundedTerrainSlopeKind(StartX, StartY);
-    EndDirection := ReadBoundedTerrainSlopeKind(TileX, TileY);
+    StartSlopeKind := ReadBoundedTerrainSlopeKind(StartX, StartY);
+    EndSlopeKind := ReadBoundedTerrainSlopeKind(TileX, TileY);
     Changed := False;
-    if ((StartDirection = 0) and (EndDirection = 2)) or
-      ((StartDirection = 2) and (EndDirection = 0)) or
-      ((StartDirection = 1) and (EndDirection = 3)) or
-      ((StartDirection = 3) and (EndDirection = 1)) then
+    if ((StartSlopeKind = 0) and (EndSlopeKind = 2)) or
+      ((StartSlopeKind = 2) and (EndSlopeKind = 0)) or
+      ((StartSlopeKind = 1) and (EndSlopeKind = 3)) or
+      ((StartSlopeKind = 3) and (EndSlopeKind = 1)) then
       if CanPlaceConstructionCrossingTile(StartX, StartY) then
       begin
         TileX := StartX;

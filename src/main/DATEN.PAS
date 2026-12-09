@@ -118,7 +118,7 @@ procedure ResetSessionFlags;
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);
 procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
-procedure ClearMiddleTileAtPosition(Position: LongInt);
+procedure ClearTouristTileAtPosition(Position: LongInt);
 procedure UpdatePalmTreeGrowth;
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
@@ -454,8 +454,8 @@ procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
-  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockWrite(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
+  BlockWrite(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockWrite(StateFile, RenovationPeriods, 8);
   BlockWrite(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockWrite(StateFile, MAP.StructureOverviewPadding, 1);
@@ -489,8 +489,8 @@ procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
-  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockRead(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
+  BlockRead(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockRead(StateFile, RenovationPeriods, 8);
   BlockRead(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockRead(StateFile, MAP.StructureOverviewPadding, 1);
@@ -577,17 +577,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002122f }
-procedure ClearMiddleTileAtPosition(Position: LongInt);
+procedure ClearTouristTileAtPosition(Position: LongInt);
 type
-  TSessionInput = packed record Lo, Hi: Word; end;
+  TPackedMapPointView = packed record X, Y: Word; end;
 var
-  XY: TSessionInput absolute Position;
+  XY: TPackedMapPointView absolute Position;
 begin
-  MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := 255;
-  MAP.TileVisualVariantMap^[XY.Lo, XY.Hi] := Random(1);
-  MAP.TileOwnerIdMap^[XY.Lo, XY.Hi] := 0;
-  DARSTELL.RedrawMapRect(XY.Lo, XY.Hi, 1, 1);
-  UEMAP2.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.OverviewMapFormPtr^);
+  MAP.StructureTileKindMap^[XY.X, XY.Y] := 255;
+  MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
+  MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
+  DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
+  UEMAP2.RefreshOverviewPlacementArea(XY.X, XY.Y, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }

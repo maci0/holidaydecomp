@@ -341,8 +341,7 @@ begin
         if Byte(ScenarioModeFlag) <> 0 then
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
           DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
         end;
         TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -475,8 +474,7 @@ begin
             13: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:
@@ -782,8 +780,7 @@ begin
         if Byte(ScenarioModeFlag) <> 0 then
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
           DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
         end;
         TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -910,8 +907,7 @@ begin
             6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:

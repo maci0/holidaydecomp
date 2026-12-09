@@ -23,7 +23,7 @@ type
   end;
   TLoaderMapList = object(DATEN.TListCallbacks)
     procedure Activate; virtual;
-    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
   end;
 
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
@@ -72,9 +72,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean;
+function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
 begin
-  if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, C) then
+  if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, Image) then
     HandlePointerEvent := True
   else
     HandlePointerEvent := False;
@@ -235,8 +235,8 @@ type
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
-  DATEN.SelectedMapFileName := PMapFileNameRows(TLadenForm(@State).Selector.Items)^
-    [TLadenForm(@State).Selector.SelectedIndex] + '.map';
+  DATEN.SelectedMapFileName :=
+    PMapFileNameRows(TLadenForm(@State).Selector.Items)^[TLadenForm(@State).Selector.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;

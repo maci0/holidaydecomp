@@ -275,12 +275,12 @@ begin
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi -
-      1);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
+        Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi -
-      1, @PChar(OverviewMapFormPtr)^);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
+        Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
   end;
 end;
 
@@ -394,7 +394,7 @@ begin
     for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
           ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
-              (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
+            (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
@@ -425,8 +425,7 @@ begin
         if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
         begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
-            EventCompensationAmount :=
-              EventCompensationAmount +
+            EventCompensationAmount := EventCompensationAmount +
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
@@ -476,8 +475,7 @@ begin
     if not (StructureTileKindMap^[TileX, TileY] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
-        EventCompensationAmount :=
-          EventCompensationAmount +
+        EventCompensationAmount := EventCompensationAmount +
           PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
       DemolishTileOrBuilding(Coordinate, 0);
@@ -640,11 +638,11 @@ type
 var
   EventIndex: Integer;
   Node: SCHLUSS.PPlacementNode;
-  Events: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
-  Phases: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
+  SabotageEvents: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
+  BuildingEvents: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
 begin
   for EventIndex := 1 to SabotageEventSlotCount do
-    with Events^[EventIndex] do
+    with SabotageEvents^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
@@ -685,8 +683,7 @@ begin
                 begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining :=
-                      TicksRemaining +
+                    TicksRemaining := TicksRemaining +
                       Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
                 end
                 else
@@ -703,7 +700,7 @@ begin
           Dec(Delay);
       end;
   for EventIndex := 1 to BuildingEventSlotCount do
-    with Phases^[EventIndex] do
+    with BuildingEvents^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
@@ -777,7 +774,7 @@ begin
     MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageRunwaySoap: begin end;
+    MAP.SabotageRunwaySoap: ;
     MAP.SabotageConstructionDelay:
       MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSmearCampaign:
@@ -1159,14 +1156,14 @@ var
   Error, WaveIndex: Word;
   { Native unused frame region; original declaration is unresolved. }
   UnusedFrameBytes: array[0..513] of Byte;
-  Result: Word;
+  WaveResult: Word;
   FileName: array[0..101] of Char;
   Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
   LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    Result := waveOutGetVolume(0, @Wave.StereoVolume);
+    WaveResult := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;

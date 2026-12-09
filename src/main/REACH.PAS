@@ -123,7 +123,7 @@ var
   ImageControl: TImage;
   Timer: TTimer;
   MediaPlayer: TMediaPlayer;
-  UnusedOpenDialog: TOpenDialog;
+  UnusedFrameOpenDialog: TOpenDialog;
   SaveDialog: TSaveDialog;
   ColorDialog: TColorDialog;
   FontDialog: TFontDialog;
@@ -135,7 +135,7 @@ var
   LongResult: LongInt;
   TextValue: string;
   BooleanResult: Boolean;
-  UnusedHandle: THandle;
+  UnusedFrameHandle: THandle;
   Picture: TPicture;
   Icon: TIcon;
   Metafile: TMetafile;
@@ -322,7 +322,7 @@ begin
   Timer.Interval := 1000;
   BitmapButton := TBitBtn.Create(nil);
   BitmapButton.Kind := bkOK;
-  BitmapButton.ModalResult := mrOk;
+  BitmapButton.ModalResult := mrOK;
   BitmapButton.NumGlyphs := 2;
   BitmapButton.Layout := blGlyphLeft;
   BitmapButton.Spacing := 4;

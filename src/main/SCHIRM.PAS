@@ -1115,8 +1115,7 @@ begin
   end;
   if DATEN.TerrainEventFlags.EarthquakeActive = 1 then
   begin
-    TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) +
-      LongInt(Word(Random(7))) - 3;
+    TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) + LongInt(Word(Random(7))) - 3;
     TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Word(Random(7))) - 3;
     if AccountingTicks = 1 then SOUND.ApplyEarthquakeDamageBatch;
   end;

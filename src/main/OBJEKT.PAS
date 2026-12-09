@@ -197,7 +197,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001304ca }
-function IsOutsideInnerMapBounds(UnusedInput, TileX, TileY: Integer): Boolean;
+function IsOutsideInnerMapBounds(UnusedActorIndex, TileX, TileY: Integer): Boolean;
 begin
   if (TileX > 0) and (TileX < MAP.LastMapTileIndex) and (TileY > 0) and (TileY < MAP.LastMapTileIndex) then
     IsOutsideInnerMapBounds := False

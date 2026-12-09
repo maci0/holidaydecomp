@@ -1188,8 +1188,7 @@ begin
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <=
-              Integer(SelectedRowIndex) then
+            if FirstVisibleRow + UIBASE.PBitmapList(@List[0])^.VisibleCapacity <= Integer(SelectedRowIndex) then
               Inc(FirstVisibleRow);
             UIBASE.PBitmapList(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
           end;

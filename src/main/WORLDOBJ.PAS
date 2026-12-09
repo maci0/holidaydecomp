@@ -379,7 +379,7 @@ procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
   Parent: SCHLUSS.PRegionState;
-  ID: Word;
+  RegionId: Word;
 begin
   if TileX >= 1 then
     Up := MAP.TerrainHeightMap^[TileX - 1, TileY]
@@ -405,13 +405,13 @@ begin
     if Right > 0 then Right := Byte(GFX.GetRegionIdAtCell(TileX, TileY + 1));
     if Left > 0 then Left := Byte(GFX.GetRegionIdAtCell(TileX, TileY - 1));
     if Down > 0 then Down := Byte(GFX.GetRegionIdAtCell(TileX + 1, TileY));
-    ID := Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up, Down), Right), Left));
-    if ((Up = 0) or (Up = ID)) and ((Down = 0) or (Down = ID)) and
-      ((Right = 0) or (Right = ID)) and ((Left = 0) or (Left = ID)) then
+    RegionId := Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up, Down), Right), Left));
+    if ((Up = 0) or (Up = RegionId)) and ((Down = 0) or (Down = RegionId)) and
+      ((Right = 0) or (Right = RegionId)) and ((Left = 0) or (Left = RegionId)) then
     begin
-      Parent := SCHLUSS.FindRegionById(ID);
+      Parent := SCHLUSS.FindRegionById(RegionId);
       Inc(Parent^.LandTileCount);
-      MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := ID;
+      MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := RegionId;
     end
     else
     begin
@@ -658,7 +658,7 @@ begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
-    Point.Y]].ClassID] of
+        Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -728,7 +728,7 @@ begin
   GFX.NormalizeMapPoint(PackedTile, Point);
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
-    Point.Y]].ClassID] of
+        Point.Y]].ClassID] of
     0:
       begin
         FirstChild := First;
@@ -822,7 +822,7 @@ begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
-    Point.Y]].ClassID] of
+        Point.Y]].ClassID] of
     0:
       begin
         FirstChild := FirstHead;
@@ -1095,7 +1095,7 @@ begin
             if (NodeX = TileX) and (NodeY = TileY) then
             begin
               for TileIndex := 1 to AuxiliaryTileCount do
-                DATEN.ClearMiddleTileAtPosition(LongInt(AuxiliaryTilePositions[TileIndex]));
+                DATEN.ClearTouristTileAtPosition(LongInt(AuxiliaryTilePositions[TileIndex]));
               Current := nil;
             end
             else
@@ -1386,6 +1386,7 @@ begin
       end;
     1:
       begin
+        { The self-assignment is kept: dropping it changes the generated code. }
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
         DATEN.GameFeatureFlags[5] := 1;

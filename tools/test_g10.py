@@ -2574,7 +2574,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           (body.splitlines()[0] + '\n' if offset == 0x1B4B else '') +
                           'procedure PlaceTouristTile(A0,A1:Word;A2:Byte);\n'
-                          'procedure ClearMiddleTileAtPosition(Position:LongInt);\n'
+                          'procedure ClearTouristTileAtPosition(Position:LongInt);\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\n'
                           'function IsValidMapPoint(A,B:Integer):Boolean;\n'
                           'function GetRegionIdAtCell(A,B:Integer):Word;\nimplementation\n'
@@ -2585,7 +2585,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'Gap5518:array[0..$19EF]of Byte;\n'
                           'PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor:Word;\n'
                           'procedure PlaceTouristTile(A0,A1:Word;A2:Byte);begin end;\n'
-                          'procedure ClearMiddleTileAtPosition(Position:LongInt);begin end;\n'
+                          'procedure ClearTouristTileAtPosition(Position:LongInt);begin end;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n'
                           'function IsValidMapPoint(A,B:Integer):Boolean;begin IsValidMapPoint:=True;end;\n'
                           'function GetRegionIdAtCell(A,B:Integer):Word;begin GetRegionIdAtCell:=0;end;\n{$F-}\n' +
@@ -2890,9 +2890,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-pair-forward-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
-                          'procedure ClearMiddleTileAtPosition(Position:LongInt);\nimplementation\n'
+                          'procedure ClearTouristTileAtPosition(Position:LongInt);\nimplementation\n'
                           'var FirstChildAccountingCursor: Pointer; Anchor: Word;\n'
-                          'procedure ClearMiddleTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
+                          'procedure ClearTouristTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\n'
                           'begin RemoveLastStoredTouristTile; Anchor := Ofs(FirstChildAccountingCursor); end;\nend.\n')
         add_tourist_tile_probe_types(source)

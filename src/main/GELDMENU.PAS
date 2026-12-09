@@ -463,10 +463,8 @@ begin
   if (FinancePressedButton = 6) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PPoint(@FinanceDragPosition.X)^);
-    Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
-      GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
-    Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
-      GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
+    Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
+    Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
   end;
 end;
 
@@ -696,8 +694,7 @@ begin
   Window.AccountValues[FinanceAccountPeriodTotal] := 0;
   for ItemIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
     Window.AccountValues[FinanceAccountPeriodTotal] :=
-      Window.AccountValues[ItemIndex] +
-      Window.AccountValues[FinanceAccountPeriodTotal];
+      Window.AccountValues[ItemIndex] + Window.AccountValues[FinanceAccountPeriodTotal];
   RefreshFinanceAccountSummary(Window);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
 end;
@@ -778,8 +775,7 @@ begin
           Top := Integer(PFinanceItemTableView(@Window)^.Items^[111].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width :=
-            Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1 -
+          Width := Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1 -
             Integer(PFinanceItemTableView(@Window)^.Items^[111].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
@@ -827,8 +823,7 @@ begin
         if Finance.ValueToggle.Enabled <> 0 then
           OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
         if Finance.PrimaryCaption.Enabled <> 0 then
-          OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
-            @Finance.Bitmaps[FinanceMode1Bitmap]);
+          OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
         if Finance.SecondaryCaption.Enabled <> 0 then
           OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
             @Finance.Bitmaps[FinanceMode1Bitmap]);
@@ -837,17 +832,14 @@ begin
       end;
   else
     if Finance.ValueToggle.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image,
-        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.PrimaryCaption.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
-        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.SecondaryCaption.Enabled <> 0 then
       OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
         @Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.ValueCaption.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image,
-        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
   end;
 end;
 
@@ -1360,12 +1352,8 @@ begin
     case Key of
       VK_RETURN, VK_ESCAPE: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
-      VK_LEFT:
-        SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)],
-          PFinanceInteractionView(Self)^);
-      VK_RIGHT:
-        SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
-          PFinanceInteractionView(Self)^);
+      VK_LEFT: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)], PFinanceInteractionView(Self)^);
+      VK_RIGHT: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)], PFinanceInteractionView(Self)^);
       Ord('1'):
         if FinanceViewMode <> 0 then
           SetFinanceViewMode(0, PFinanceInteractionView(Self)^);

@@ -515,7 +515,7 @@ type
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
 const
-  FallbackDivisor = 127;
+  FullCondition = 127;
 begin
   with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
@@ -524,7 +524,7 @@ begin
         PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value
     else
       ComputeBuildingCurrentValue :=
-        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div FallbackDivisor;
+        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div FullCondition;
 end;
 {$F+}
 
@@ -885,7 +885,7 @@ var
 begin
   with Node^ do
   begin
-    ClearMiddleTileAtPosition(TilePositions[TileCount]);
+    ClearTouristTileAtPosition(TilePositions[TileCount]);
     Dec(TileCount);
   end;
 end;
@@ -1259,8 +1259,8 @@ begin
         begin
           with G.FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] +
-                BuildingPrices^[Kind].MaintenanceCost
+              G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
               G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
                 G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
@@ -1726,8 +1726,8 @@ begin
         begin
           with G.SecondChildCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
-              G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] +
-                BuildingPrices^[Kind].MaintenanceCost
+              G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
+                G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
               G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
                 G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
@@ -2119,7 +2119,7 @@ var
   DataFile: Text;
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   FilePath: string[144] absolute GameDataPathHead;
 begin
   {$I-}
@@ -2134,17 +2134,17 @@ begin
     ReadLn(DataFile, Bounds.PercentUpper^[BoundIndex]);
   end;
   ReadLn(DataFile);
-  ReadLn(DataFile, Arithmetic.BaseLower);
+  ReadLn(DataFile, TargetParameters.BaseLower);
   ReadLn(DataFile);
-  ReadLn(DataFile, Arithmetic.BaseUpper);
-  Arithmetic.BaseTargetRange := Arithmetic.BaseUpper - Arithmetic.BaseLower;
-  ReadLn(DataFile);
-  for AccountingCategoryIndex := 0 to 9 do
-    Read(DataFile, Arithmetic.CategoryLowerTargets[AccountingCategoryIndex]);
-  ReadLn(DataFile);
+  ReadLn(DataFile, TargetParameters.BaseUpper);
+  TargetParameters.BaseTargetRange := TargetParameters.BaseUpper - TargetParameters.BaseLower;
   ReadLn(DataFile);
   for AccountingCategoryIndex := 0 to 9 do
-    Read(DataFile, Arithmetic.CategoryUpperTargets[AccountingCategoryIndex]);
+    Read(DataFile, TargetParameters.CategoryLowerTargets[AccountingCategoryIndex]);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  for AccountingCategoryIndex := 0 to 9 do
+    Read(DataFile, TargetParameters.CategoryUpperTargets[AccountingCategoryIndex]);
   Close(DataFile);
   {$I+}
 end;
@@ -2153,15 +2153,15 @@ end;
 procedure InitializeAccountingTables;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
-  Init: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+  AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
-  Init.DayMark := 0;
-  Init.Tick := 0;
+  AccountingClock.DayMark := 0;
+  AccountingClock.Tick := 0;
 end;
 
 { ADDRESS: MAIN 0x0001582f }

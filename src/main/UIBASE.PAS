@@ -685,10 +685,10 @@ function TBitmapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: By
 var
   List: TBitmapList absolute Self;
   ClickedIndex: Integer;
-  Rect: TControlBoundsView absolute Self;
+  Bounds: TControlBoundsView absolute Self;
 begin
   HandlePointerEvent := False;
-  if ControlContainsPoint(PointerX, PointerY, Rect) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) then
     if ShiftState = ListActivateShift then
     begin
       ClickedIndex := (Integer(PointerY) - List.Top) div List.RowHeight + List.FirstVisibleIndex;
@@ -761,9 +761,9 @@ end;
 function SelectBitmapToggleAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Boolean;
 var
   Toggle: TBitmapToggleCallView absolute ToggleStorage;
-  Rect: TControlBoundsView absolute ToggleStorage;
+  Bounds: TControlBoundsView absolute ToggleStorage;
 begin
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Toggle.Selected = 0) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) and (Toggle.Selected = 0) then
   begin
     Toggle.Selected := 1;
     Toggle.OnStateChange;
@@ -820,9 +820,9 @@ end;
 function ToggleSelectionAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Byte;
 var
   Toggle: TBitmapToggleCallView absolute ToggleStorage;
-  Rect: TControlBoundsView absolute ToggleStorage;
+  Bounds: TControlBoundsView absolute ToggleStorage;
 begin
-  if ControlContainsPoint(PointerX, PointerY, Rect) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) then
   begin
     Toggle.Selected := Byte(Toggle.Selected = 0);
     Toggle.OnStateChange;
@@ -879,9 +879,9 @@ end;
 function TBitmapButton.HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean;
 var
   Button: TBitmapButton absolute Self;
-  Rect: TControlBoundsView absolute Self;
+  Bounds: TControlBoundsView absolute Self;
 begin
-  if ControlContainsPoint(PointerX, PointerY, Rect) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) then
   begin
     Button.Pressed := 1;
     Button.Draw(C);
@@ -896,13 +896,13 @@ end;
 function TBitmapButton.HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean;
 var
   Button: TBitmapButton absolute Self;
-  Rect: TControlBoundsView absolute Self;
+  Bounds: TControlBoundsView absolute Self;
 begin
   if Button.Pressed <> 0 then
   begin
     Button.Pressed := 0;
     Button.Draw(C);
-    if ControlContainsPoint(PointerX, PointerY, Rect) then Button.Activate;
+    if ControlContainsPoint(PointerX, PointerY, Bounds) then Button.Activate;
     HandleMouseUp := True;
   end
   else
@@ -923,6 +923,7 @@ begin
   Images[IncreasePressedImageSlot] := IncreasePressedBitmapRef;
   Images[ThumbImageSlot] := ThumbBitmapRef;
   Images[TrackImageSlot] := TrackBitmapRef;
+  { The repeated stores are kept: dropping them changes the generated code. }
   Top := InitialTop;
   Left := InitialLeft;
   Width := InitialWidth;
@@ -1049,10 +1050,10 @@ end;
 function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 var
   Slider: TBitmapSliderCallView absolute SliderStorage;
-  Rect: TControlBoundsView absolute SliderStorage;
+  Bounds: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum - Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) and (Slider.Maximum - Slider.Minimum <> 0) then
   begin
     Slider.PointerX := PointerX - Slider.Left;
     Slider.PointerY := PointerY - Slider.Top;
@@ -1104,12 +1105,12 @@ end;
 function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 var
   Slider: TBitmapSliderCallView absolute SliderStorage;
-  Rect: TControlBoundsView absolute SliderStorage;
+  Bounds: TControlBoundsView absolute SliderStorage;
   HorizontalTravel, VerticalTravel: Integer;
   PreviousValue: LongInt;
 begin
   Slider.Changed := 0;
-  if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX, PointerY, Rect) and
+  if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX, PointerY, Bounds) and
     (Slider.Maximum - Slider.Minimum <> 0) then
   begin
     PreviousValue := Slider.Value;
@@ -1152,10 +1153,10 @@ end;
 function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
 var
   Slider: TBitmapSliderCallView absolute SliderStorage;
-  Rect: TControlBoundsView absolute SliderStorage;
+  Bounds: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum - Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) and (Slider.Maximum - Slider.Minimum <> 0) then
   begin
     Slider.PointerX := PointerX - Slider.Left;
     Slider.PointerY := PointerY - Slider.Top;
@@ -1261,7 +1262,7 @@ begin
         if 0 in Shift then
           InsertTextInputCharacter(ShortInt(Key), InputStorage)
         else
-          InsertTextInputCharacter(ShortInt(Key - 65 + 97), InputStorage);
+          InsertTextInputCharacter(ShortInt(Key - Ord('A') + Ord('a')), InputStorage);
       222: { German-layout key for A-umlaut (Latin-1 196 and 228) }
         if 0 in Shift then
           InsertTextInputCharacter(-60, InputStorage)
@@ -1319,10 +1320,10 @@ end;
 function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 var
   Input: TTextInputCallView absolute InputStorage;
-  Rect: TControlBoundsView absolute InputStorage;
+  Bounds: TControlBoundsView absolute InputStorage;
   Background: TBitmap absolute BackgroundSlot;
 begin
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Input.Focused = 0) then
+  if ControlContainsPoint(PointerX, PointerY, Bounds) and (Input.Focused = 0) then
   begin
     Input.Focused := 1;
     Input.RestoreBackground(Image, Background);

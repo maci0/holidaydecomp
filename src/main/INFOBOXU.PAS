@@ -400,7 +400,7 @@ begin
         with Info.Building^ do
           DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
-            DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
 end;
 
@@ -1031,8 +1031,7 @@ begin
         if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] = 0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
-          with View.ClassifiedNode.Ptr^ do
-            Price := DATEN.StepPriceUp(Price, Kind);
+          with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceUp(Price, Kind);
         RedrawInfoBox(State);
       end;
     4:

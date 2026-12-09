@@ -35,9 +35,9 @@ type
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
   { NormalizeMapPoint indexes this 16-byte record and reads Width (+6) and VariantSpan (+10)
-    as words. DARSTELL's TTileRenderDefinitionView has bytes there and MAP's TMapTilePoint
-    does not fit, so GFX keeps its own. The fields are Integer because the body divides by
-    them signed (cdq/idiv, not xor dx,dx/div). }
+    as words. DARSTELL's TTileRenderDefinitionView splits +6 and +8 into bytes, so GFX keeps
+    its own. The fields are Integer because the body divides by them signed (cdq/idiv, not
+    xor dx,dx/div). }
   TMultiTileFootprintView = packed record
     VariantCount, QuarterTurnKind: Word;
     FirstObjectIndex: Integer;

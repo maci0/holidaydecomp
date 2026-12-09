@@ -677,13 +677,13 @@ begin
         (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 0);
+              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 0);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 1);
+              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 1);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 2);
+              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 2);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 3);
+              @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 3);
       end;
 end;
 

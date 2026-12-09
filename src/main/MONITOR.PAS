@@ -237,8 +237,7 @@ begin
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
-      FormattedMessage :=
-        FormattedMessage +
+      FormattedMessage := FormattedMessage +
         Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
@@ -923,6 +922,7 @@ begin
   BlockWrite(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
   BlockWrite(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  { Four bytes: NewsWindowLeft then NewsWindowTop. }
   BlockWrite(StateFile, MAP.NewsWindowLeft, 4);
   BlockWrite(StateFile, MAP.NewsCenterOnEvent, 1);
   BlockWrite(StateFile, MAP.NewsPressedRegionStorage[0], 1);
@@ -939,6 +939,7 @@ begin
   BlockRead(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
   BlockRead(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  { Four bytes: NewsWindowLeft then NewsWindowTop. }
   BlockRead(StateFile, MAP.NewsWindowLeft, 4);
   BlockRead(StateFile, MAP.NewsCenterOnEvent, 1);
   BlockRead(StateFile, MAP.NewsPressedRegionStorage[0], 1);
@@ -1138,14 +1139,14 @@ begin
   GFX.ReadGameCalendar(StateFile);
   BAUMENU.ReadCursorState(StateFile);
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ReadStateHook(StateFile);
-  MONITOR.ReadNewsMonitorState(StateFile);
+  ReadNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.ReadStateHook(StateFile);
   SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ReadStateHook(StateFile);
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
-  UEMAP2.ReadOverviewWindowState(StateFile, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
+  UEMAP2.ReadOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
   SOUND.ReadSoundEventState(StateFile);
   Close(StateFile);
   {$I+}
@@ -1180,7 +1181,7 @@ begin
   GFX.WriteGameCalendar(StateFile);
   BAUMENU.WriteCursorState(StateFile);
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile);
-  MONITOR.WriteNewsMonitorState(StateFile);
+  WriteNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile);
   SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile);

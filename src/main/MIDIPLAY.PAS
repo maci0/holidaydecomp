@@ -27,8 +27,7 @@ var
   MidiResultCode: Word;
 begin
   MAP.MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume :=
-    MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
+  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -78,7 +77,8 @@ begin
   for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin end;
+  { The empty test is kept: dropping it changes the generated code. }
+  if DATEN.MusicOptionsView.Enabled <> 0 then;
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }

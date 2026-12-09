@@ -379,11 +379,15 @@ begin
   end;
 {$ENDIF}
   ReadLn(SetupFile, SetupLine);
-  if SetupLine = '0' then MAP.BitmapDirectory := 'Grafik\'
-  else MAP.BitmapDirectory := MAP.InstallationDirectory + 'Grafik\';
+  if SetupLine = '0' then
+    MAP.BitmapDirectory := 'Grafik\'
+  else
+    MAP.BitmapDirectory := MAP.InstallationDirectory + 'Grafik\';
   ReadLn(SetupFile, SetupLine);
-  if SetupLine = 'L' then MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmlo\'
-  else MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
+  if SetupLine = 'L' then
+    MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmlo\'
+  else
+    MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
   ReadLn(SetupFile, SetupLine);
   DATEN.WaveAudioInstalled := Ord(SetupLine <> 'N');
   MAP.GraphicResources.LowQualitySound := 0;

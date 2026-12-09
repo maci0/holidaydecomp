@@ -181,14 +181,14 @@ var
   Error, WaveIndex: Word;
   { Native unused frame region; original declaration is unresolved. }
   UnusedFrameBytes: array[0..513] of Byte;
-  Result: Word;
+  WaveResult: Word;
   FileName: array[0..101] of Char;
   Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
   LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    Result := waveOutGetVolume(0, @Wave.StereoVolume);
+    WaveResult := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
