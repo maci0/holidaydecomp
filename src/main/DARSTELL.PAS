@@ -325,127 +325,127 @@ begin
     11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
     52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
     MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
-      MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
+    MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     begin
-    RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
-      ^[Tile.Kind].FootprintWidth,
-      PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame mod
-        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
-    case MapFacing of
-      1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
-    end;
-    case MapFacing of
-      2, 1:
-        case Tile.Kind of
-          40: Tile.Kind := 81;
-          44: Tile.Kind := 83;
-          48: Tile.Kind := 85;
-        end;
-    end;
-    case MapFacing of
-      2, 3:
-        case Tile.Kind of
-          41: Tile.Kind := 82;
-          45: Tile.Kind := 84;
-          49: Tile.Kind := 86;
-        end;
-    end;
-    case MapFacing of
-      2:
-      case Tile.Kind of
-      88: Tile.Kind := 90;
-      89: Tile.Kind := 91;
-      90: Tile.Kind := 88;
-      91: Tile.Kind := 89;
-      92: Tile.Kind := 94;
-      93: Tile.Kind := 95;
-      94: Tile.Kind := 92;
-      95: Tile.Kind := 93;
-      96: Tile.Kind := 98;
-      97: Tile.Kind := 99;
-      98: Tile.Kind := 96;
-      99: Tile.Kind := 97;
-      100: Tile.Kind := 102;
-      101: Tile.Kind := 103;
-      102: Tile.Kind := 100;
-      103: Tile.Kind := 101;
-      104: Tile.Kind := 106;
-      105: Tile.Kind := 107;
-      106: Tile.Kind := 104;
-      107: Tile.Kind := 105;
-      113: Tile.Kind := 115;
-      114: Tile.Kind := 116;
-      115: Tile.Kind := 113;
-      116: Tile.Kind := 114;
-      117: Tile.Kind := 119;
-      118: Tile.Kind := 120;
-      119: Tile.Kind := 117;
-      120: Tile.Kind := 118;
+      RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
+        ^[Tile.Kind].FootprintWidth,
+        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame mod
+          PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
+      case MapFacing of
+        1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
       end;
-      3:
-      case Tile.Kind of
-      88: Tile.Kind := 91;
-      89: Tile.Kind := 88;
-      90: Tile.Kind := 89;
-      91: Tile.Kind := 90;
-      92: Tile.Kind := 95;
-      93: Tile.Kind := 92;
-      94: Tile.Kind := 93;
-      95: Tile.Kind := 94;
-      96: Tile.Kind := 99;
-      97: Tile.Kind := 96;
-      98: Tile.Kind := 97;
-      99: Tile.Kind := 98;
-      100: Tile.Kind := 103;
-      101: Tile.Kind := 100;
-      102: Tile.Kind := 101;
-      103: Tile.Kind := 102;
-      104: Tile.Kind := 107;
-      105: Tile.Kind := 104;
-      106: Tile.Kind := 105;
-      107: Tile.Kind := 106;
-      113: Tile.Kind := 116;
-      114: Tile.Kind := 113;
-      115: Tile.Kind := 114;
-      116: Tile.Kind := 115;
-      117: Tile.Kind := 120;
-      118: Tile.Kind := 117;
-      119: Tile.Kind := 118;
-      120: Tile.Kind := 119;
+      case MapFacing of
+        2, 1:
+          case Tile.Kind of
+            40: Tile.Kind := 81;
+            44: Tile.Kind := 83;
+            48: Tile.Kind := 85;
+          end;
       end;
-      1:
-      case Tile.Kind of
-      88: Tile.Kind := 89;
-      89: Tile.Kind := 90;
-      90: Tile.Kind := 91;
-      91: Tile.Kind := 88;
-      92: Tile.Kind := 93;
-      93: Tile.Kind := 94;
-      94: Tile.Kind := 95;
-      95: Tile.Kind := 92;
-      96: Tile.Kind := 97;
-      97: Tile.Kind := 98;
-      98: Tile.Kind := 99;
-      99: Tile.Kind := 96;
-      100: Tile.Kind := 101;
-      101: Tile.Kind := 102;
-      102: Tile.Kind := 103;
-      103: Tile.Kind := 100;
-      104: Tile.Kind := 105;
-      105: Tile.Kind := 106;
-      106: Tile.Kind := 107;
-      107: Tile.Kind := 104;
-      113: Tile.Kind := 114;
-      114: Tile.Kind := 115;
-      115: Tile.Kind := 116;
-      116: Tile.Kind := 113;
-      117: Tile.Kind := 118;
-      118: Tile.Kind := 119;
-      119: Tile.Kind := 120;
-      120: Tile.Kind := 117;
+      case MapFacing of
+        2, 3:
+          case Tile.Kind of
+            41: Tile.Kind := 82;
+            45: Tile.Kind := 84;
+            49: Tile.Kind := 86;
+          end;
       end;
-    end;
+      case MapFacing of
+        2:
+          case Tile.Kind of
+            88: Tile.Kind := 90;
+            89: Tile.Kind := 91;
+            90: Tile.Kind := 88;
+            91: Tile.Kind := 89;
+            92: Tile.Kind := 94;
+            93: Tile.Kind := 95;
+            94: Tile.Kind := 92;
+            95: Tile.Kind := 93;
+            96: Tile.Kind := 98;
+            97: Tile.Kind := 99;
+            98: Tile.Kind := 96;
+            99: Tile.Kind := 97;
+            100: Tile.Kind := 102;
+            101: Tile.Kind := 103;
+            102: Tile.Kind := 100;
+            103: Tile.Kind := 101;
+            104: Tile.Kind := 106;
+            105: Tile.Kind := 107;
+            106: Tile.Kind := 104;
+            107: Tile.Kind := 105;
+            113: Tile.Kind := 115;
+            114: Tile.Kind := 116;
+            115: Tile.Kind := 113;
+            116: Tile.Kind := 114;
+            117: Tile.Kind := 119;
+            118: Tile.Kind := 120;
+            119: Tile.Kind := 117;
+            120: Tile.Kind := 118;
+          end;
+        3:
+          case Tile.Kind of
+            88: Tile.Kind := 91;
+            89: Tile.Kind := 88;
+            90: Tile.Kind := 89;
+            91: Tile.Kind := 90;
+            92: Tile.Kind := 95;
+            93: Tile.Kind := 92;
+            94: Tile.Kind := 93;
+            95: Tile.Kind := 94;
+            96: Tile.Kind := 99;
+            97: Tile.Kind := 96;
+            98: Tile.Kind := 97;
+            99: Tile.Kind := 98;
+            100: Tile.Kind := 103;
+            101: Tile.Kind := 100;
+            102: Tile.Kind := 101;
+            103: Tile.Kind := 102;
+            104: Tile.Kind := 107;
+            105: Tile.Kind := 104;
+            106: Tile.Kind := 105;
+            107: Tile.Kind := 106;
+            113: Tile.Kind := 116;
+            114: Tile.Kind := 113;
+            115: Tile.Kind := 114;
+            116: Tile.Kind := 115;
+            117: Tile.Kind := 120;
+            118: Tile.Kind := 117;
+            119: Tile.Kind := 118;
+            120: Tile.Kind := 119;
+          end;
+        1:
+          case Tile.Kind of
+            88: Tile.Kind := 89;
+            89: Tile.Kind := 90;
+            90: Tile.Kind := 91;
+            91: Tile.Kind := 88;
+            92: Tile.Kind := 93;
+            93: Tile.Kind := 94;
+            94: Tile.Kind := 95;
+            95: Tile.Kind := 92;
+            96: Tile.Kind := 97;
+            97: Tile.Kind := 98;
+            98: Tile.Kind := 99;
+            99: Tile.Kind := 96;
+            100: Tile.Kind := 101;
+            101: Tile.Kind := 102;
+            102: Tile.Kind := 103;
+            103: Tile.Kind := 100;
+            104: Tile.Kind := 105;
+            105: Tile.Kind := 106;
+            106: Tile.Kind := 107;
+            107: Tile.Kind := 104;
+            113: Tile.Kind := 114;
+            114: Tile.Kind := 115;
+            115: Tile.Kind := 116;
+            116: Tile.Kind := 113;
+            117: Tile.Kind := 118;
+            118: Tile.Kind := 119;
+            119: Tile.Kind := 120;
+            120: Tile.Kind := 117;
+          end;
+      end;
     end;
   end;
 end;
@@ -1030,57 +1030,57 @@ begin
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 18 do
-      begin
-        Read(RenderDataFile, ByteValue);
-        SlopeRotations^[RotationIndex, TableRow] := ByteValue;
-      end;
+    begin
+      Read(RenderDataFile, ByteValue);
+      SlopeRotations^[RotationIndex, TableRow] := ByteValue;
+    end;
     ReadLn(RenderDataFile);
   end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 39 do
-      begin
-        Read(RenderDataFile, ByteValue);
-        UpperGroundRotations^[RotationIndex, TableRow] := ByteValue;
-      end;
+    begin
+      Read(RenderDataFile, ByteValue);
+      UpperGroundRotations^[RotationIndex, TableRow] := ByteValue;
+    end;
     ReadLn(RenderDataFile);
   end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
   begin
     for TableRow := 0 to 44 do
-      begin
-        Read(RenderDataFile, ByteValue);
-        LowerGroundRotations^[RotationIndex, TableRow] := ByteValue;
-      end;
+    begin
+      Read(RenderDataFile, ByteValue);
+      LowerGroundRotations^[RotationIndex, TableRow] := ByteValue;
+    end;
     ReadLn(RenderDataFile);
   end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
-      begin
-        Read(RenderDataFile, IntegerValue);
-        RowStepsX^[RotationIndex, TableRow] := IntegerValue;
-      end;
+    begin
+      Read(RenderDataFile, IntegerValue);
+      RowStepsX^[RotationIndex, TableRow] := IntegerValue;
+    end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
-      begin
-        Read(RenderDataFile, IntegerValue);
-        RowStepsY^[RotationIndex, TableRow] := IntegerValue;
-      end;
+    begin
+      Read(RenderDataFile, IntegerValue);
+      RowStepsY^[RotationIndex, TableRow] := IntegerValue;
+    end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
   for RotationIndex := 0 to LastRotationIndex do
     for TableRow := 0 to 1 do
     begin
       for EntryIndex := 0 to 19 do
-        begin
-          Read(RenderDataFile, IntegerValue);
-          ColumnOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
-        end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        ColumnOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1088,10 +1088,10 @@ begin
     for TableRow := 0 to 1 do
     begin
       for EntryIndex := 0 to 26 do
-        begin
-          Read(RenderDataFile, IntegerValue);
-          RowOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
-        end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        RowOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1099,10 +1099,10 @@ begin
     for TableRow := 0 to 1 do
     begin
       for EntryIndex := 0 to 19 do
-        begin
-          Read(RenderDataFile, IntegerValue);
-          ColumnOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
-        end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        ColumnOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1110,10 +1110,10 @@ begin
     for TableRow := 0 to 1 do
     begin
       for EntryIndex := 0 to 26 do
-        begin
-          Read(RenderDataFile, IntegerValue);
-          RowOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
-        end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        RowOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1121,8 +1121,8 @@ begin
     for EntryIndex := 0 to 10 do
     begin
       for RectangleWordIndex := 0 to 11 do
-        begin Read(RenderDataFile, IntegerValue);
-    DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
+      begin Read(RenderDataFile, IntegerValue);
+        DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1130,8 +1130,8 @@ begin
     for EntryIndex := 1 to 8 do
     begin
       for RectangleWordIndex := 0 to 11 do
-        begin Read(RenderDataFile, IntegerValue);
-    OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
+      begin Read(RenderDataFile, IntegerValue);
+        OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
       ReadLn(RenderDataFile);
     end;
   Close(RenderDataFile);

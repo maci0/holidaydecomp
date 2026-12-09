@@ -1411,7 +1411,7 @@ begin
       SecondaryRegionCount := SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;
       PalmAndFootprintCount :=
           PalmAndFootprintCount+SourceRegion^.PalmAndFootprintCount;
-        LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
+      LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
       AppendFirstRegionChildReferences(FirstChildReferences, SourceRegion^.FirstChildReferences);
       AppendSecondRegionChildReferences(SecondChildReferences, SourceRegion^.SecondChildReferences);
       TileCountBalancePercent := 50;
@@ -1419,12 +1419,12 @@ begin
       WeightedMeanPercent := 50;
       for Index := 0 to 9 do
       begin
-          BandCompositePercents[Index] := 50;
-          BandScoreInputs[Index] := 50;
+        BandCompositePercents[Index] := 50;
+        BandScoreInputs[Index] := 50;
       end;
     end;
     for HalfX := 0 to 125 do for MapY := 0 to 250 do
-      if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
+        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
     RemoveRegionAndCompactIds(SourceId);
     MergeRegions := TargetRegion^.RegionId;
   end;

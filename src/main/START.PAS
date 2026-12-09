@@ -2078,7 +2078,7 @@ begin
       ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
         LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
       ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-  then
+    then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 

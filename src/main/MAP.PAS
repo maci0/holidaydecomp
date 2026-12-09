@@ -2128,13 +2128,13 @@ begin
       else
       begin
         SlopeKind := 0;
-          while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
-    TileY - 1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
-    1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
-    and (SlopeKind <= LastSupportedSlopeKind) do
-            Inc(SlopeKind);
+        while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
+          TileY - 1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
+          1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
+          and (SlopeKind <= LastSupportedSlopeKind) do
+          Inc(SlopeKind);
         if SlopeKind > LastSupportedSlopeKind then
           TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
         else
@@ -2221,7 +2221,7 @@ begin
       begin
         PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
         PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] := TerrainHeightMap^[OffsetX +
-    CenterX, OffsetY + CenterY];
+          CenterX, OffsetY + CenterY];
       end;
     CornerMinusXMinusY.X := -(LongInt(Random(Radius) + 1));
     CornerMinusXMinusY.Y := -(LongInt(Random(Radius) + 1));
@@ -2248,7 +2248,7 @@ begin
           Dec(OffsetX);
         LastEdgeX := OffsetX;
         for OffsetX := FirstEdgeX to LastEdgeX do
-            PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
+          PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
       end;
     end;
     for OffsetX := -Radius to Radius do
@@ -2256,7 +2256,7 @@ begin
         repeat
         until (Integer(PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
                  PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
-    TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
+          TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
               (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
               (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
   end;
@@ -2285,62 +2285,62 @@ begin
   for PathIndex := 0 to PathSegmentCount - 1 do
   begin
     PathPoints[PathIndex].X := TerrainPathPointBounds[PathIndex, 0] + Random(TerrainPathPointBounds[PathIndex, 2] -
-    TerrainPathPointBounds[PathIndex, 0]);
+      TerrainPathPointBounds[PathIndex, 0]);
     PathPoints[PathIndex].Y := TerrainPathPointBounds[PathIndex, 1] + Random(TerrainPathPointBounds[PathIndex, 3] -
-    TerrainPathPointBounds[PathIndex, 1]);
+      TerrainPathPointBounds[PathIndex, 1]);
   end;
   PathPoints[PathSegmentCount] := PathPoints[0];
   for PathIndex := 0 to PathSegmentCount - 1 do
   begin
     for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonCountSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] do
+      TerrainPresetColumn] do
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
-    PathPoints[PathIndex].X
+        PathPoints[PathIndex].X
            + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]))
+        TerrainPresetColumn]))
            - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] div 2);
+        TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
-    PathPoints[PathIndex].Y
+        PathPoints[PathIndex].Y
            + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]))
+        TerrainPresetColumn]))
            - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] div 2);
+        TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
-    Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]) + 1);
+        Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
+        TerrainPresetColumn]) + 1);
     end;
     for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] do
+      TerrainPresetColumn] do
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
-    PathPoints[PathIndex].X
+        PathPoints[PathIndex].X
            + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]))
+        TerrainPresetColumn]))
            - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] div 2);
+        TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
-    PathPoints[PathIndex].Y
+        PathPoints[PathIndex].Y
            + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]))
+        TerrainPresetColumn]))
            - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
-    TerrainPresetColumn] div 2);
+        TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
-    Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
-    TerrainPresetColumn]) + 1);
+        Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
+        TerrainPresetColumn]) + 1);
     end;
   end;
   ExtraPolygonCount := Random(30) + 20;
   for PathIndex := 1 to ExtraPolygonCount do
     RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[PathSegmentCount, 2] - TerrainPathPointBounds[PathSegmentCount,
-    0]) * Random(PercentScale + 1) div
-    PercentScale + TerrainPathPointBounds[PathSegmentCount, 0],
+      0]) * Random(PercentScale + 1) div
+      PercentScale + TerrainPathPointBounds[PathSegmentCount, 0],
                 LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
-    Random(PercentScale + 1) div PercentScale +
-    TerrainPathPointBounds[PathSegmentCount, 1],
+      Random(PercentScale + 1) div PercentScale +
+      TerrainPathPointBounds[PathSegmentCount, 1],
                 Random(3) + 2);
 end;
 {$F+}
@@ -2404,289 +2404,289 @@ var
 begin
   BaseKind := TerrainBaseKindMap^[TileX, TileY];
   SlopeKind := TerrainSlopeKindMap^[TileX, TileY];
-    GraphicIndex := 255;
-    case IncomingDirection of
-      0:
-        begin
-          case OutgoingDirection of
-            0:
-              begin
-                case SlopeKind of
-                  16:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 4;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 5;
-                          end;
-                      end;
+  GraphicIndex := 255;
+  case IncomingDirection of
+    0:
+      begin
+        case OutgoingDirection of
+          0:
+            begin
+              case SlopeKind of
+                16:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 4;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 5;
+                        end;
                     end;
-                  3:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 25;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 26;
-                          end;
-                        GrassSandTerrainKind:
-                          begin
-                            GraphicIndex := 27;
-                          end;
-                        WaterTerrainKind:
-                          begin
-                            GraphicIndex := 31;
-                          end;
-                      end;
+                  end;
+                3:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 25;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 26;
+                        end;
+                      GrassSandTerrainKind:
+                        begin
+                          GraphicIndex := 27;
+                        end;
+                      WaterTerrainKind:
+                        begin
+                          GraphicIndex := 31;
+                        end;
                     end;
-                end;
+                  end;
               end;
-            1:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 12;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 13;
-                    end;
-                end;
+            end;
+          1:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 12;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 13;
+                  end;
               end;
-            3:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 10;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 11;
-                    end;
-                end;
+            end;
+          3:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 10;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 11;
+                  end;
               end;
-          end;
+            end;
         end;
-      1:
-        begin
-          case OutgoingDirection of
-            0:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 8;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 9;
-                    end;
-                end;
+      end;
+    1:
+      begin
+        case OutgoingDirection of
+          0:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 8;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 9;
+                  end;
               end;
-            1:
-              begin
-                case SlopeKind of
-                  16:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 6;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 7;
-                          end;
-                      end;
+            end;
+          1:
+            begin
+              case SlopeKind of
+                16:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 6;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 7;
+                        end;
                     end;
-                  0:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 16;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 17;
-                          end;
-                        GrassSandTerrainKind:
-                          begin
-                            GraphicIndex := 18;
-                          end;
-                        WaterTerrainKind:
-                          begin
-                            GraphicIndex := 28;
-                          end;
-                      end;
+                  end;
+                0:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 16;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 17;
+                        end;
+                      GrassSandTerrainKind:
+                        begin
+                          GraphicIndex := 18;
+                        end;
+                      WaterTerrainKind:
+                        begin
+                          GraphicIndex := 28;
+                        end;
                     end;
-                end;
+                  end;
               end;
-            2:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 10;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 11;
-                    end;
-                end;
+            end;
+          2:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 10;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 11;
+                  end;
               end;
-          end;
+            end;
         end;
-      2:
-        begin
-          case OutgoingDirection of
-            1:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 14;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 15;
-                    end;
-                end;
+      end;
+    2:
+      begin
+        case OutgoingDirection of
+          1:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 14;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 15;
+                  end;
               end;
-            2:
-              begin
-                case SlopeKind of
-                  16:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 4;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 5;
-                          end;
-                      end;
+            end;
+          2:
+            begin
+              case SlopeKind of
+                16:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 4;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 5;
+                        end;
                     end;
-                  1:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 19;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 20;
-                          end;
-                        GrassSandTerrainKind:
-                          begin
-                            GraphicIndex := 21;
-                          end;
-                        WaterTerrainKind:
-                          begin
-                            GraphicIndex := 29;
-                          end;
-                      end;
+                  end;
+                1:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 19;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 20;
+                        end;
+                      GrassSandTerrainKind:
+                        begin
+                          GraphicIndex := 21;
+                        end;
+                      WaterTerrainKind:
+                        begin
+                          GraphicIndex := 29;
+                        end;
                     end;
-                end;
+                  end;
               end;
-            3:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 8;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 9;
-                    end;
-                end;
+            end;
+          3:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 8;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 9;
+                  end;
               end;
-          end;
+            end;
         end;
-      3:
-        begin
-          case OutgoingDirection of
-            0:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 14;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 15;
-                    end;
-                end;
+      end;
+    3:
+      begin
+        case OutgoingDirection of
+          0:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 14;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 15;
+                  end;
               end;
-            2:
-              begin
-                case BaseKind of
-                  SandTerrainKind:
-                    begin
-                      GraphicIndex := 12;
-                    end;
-                  GrassTerrainKind:
-                    begin
-                      GraphicIndex := 13;
-                    end;
-                end;
+            end;
+          2:
+            begin
+              case BaseKind of
+                SandTerrainKind:
+                  begin
+                    GraphicIndex := 12;
+                  end;
+                GrassTerrainKind:
+                  begin
+                    GraphicIndex := 13;
+                  end;
               end;
-            3:
-              begin
-                case SlopeKind of
-                  16:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 6;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 7;
-                          end;
-                      end;
+            end;
+          3:
+            begin
+              case SlopeKind of
+                16:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 6;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 7;
+                        end;
                     end;
-                  2:
-                    begin
-                      case BaseKind of
-                        SandTerrainKind:
-                          begin
-                            GraphicIndex := 22;
-                          end;
-                        GrassTerrainKind:
-                          begin
-                            GraphicIndex := 23;
-                          end;
-                        GrassSandTerrainKind:
-                          begin
-                            GraphicIndex := 24;
-                          end;
-                        WaterTerrainKind:
-                          begin
-                            GraphicIndex := 30;
-                          end;
-                      end;
+                  end;
+                2:
+                  begin
+                    case BaseKind of
+                      SandTerrainKind:
+                        begin
+                          GraphicIndex := 22;
+                        end;
+                      GrassTerrainKind:
+                        begin
+                          GraphicIndex := 23;
+                        end;
+                      GrassSandTerrainKind:
+                        begin
+                          GraphicIndex := 24;
+                        end;
+                      WaterTerrainKind:
+                        begin
+                          GraphicIndex := 30;
+                        end;
                     end;
-                end;
+                  end;
               end;
-          end;
+            end;
         end;
-    end;
+      end;
+  end;
   { 40 leaves, 28 distinct values }
   if GraphicIndex <> 255 then
   begin
@@ -3066,14 +3066,14 @@ begin
           else
             TileVisualVariantMap^[Col, Row] := Random(2);
         end;
-      if StructureTileKindMap^[Col, Row] = 255 then
-        if Random(100) < DATEN.InitialPalmTreeChance then
-        begin
-          StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
-          TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
-        end;
+        if StructureTileKindMap^[Col, Row] = 255 then
+          if Random(100) < DATEN.InitialPalmTreeChance then
+          begin
+            StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
+            TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
+              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
+              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
+          end;
       end;
     end;
 end;
@@ -3091,7 +3091,7 @@ begin
     for TileY := 1 to LastInteriorTileIndex do
     begin
       HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
-    TerrainHeightMap^[TileX, TileY - 1] -
+        TerrainHeightMap^[TileX, TileY - 1] -
              TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
       if HeightDifferenceFromNeighbors >= 3 then
         LowerHeightAboveZero(TileX, TileY)
@@ -3102,7 +3102,7 @@ begin
     for TileY := LastInteriorTileIndex downto 1 do
     begin
       HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
-    TerrainHeightMap^[TileX, TileY - 1] -
+        TerrainHeightMap^[TileX, TileY - 1] -
              TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
       if HeightDifferenceFromNeighbors >= 3 then
         LowerHeightAboveZero(TileX, TileY)

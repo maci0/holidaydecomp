@@ -710,7 +710,7 @@ begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
                     TicksRemaining := TicksRemaining + Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind]
-            .InitialCountdown);
+                      .InitialCountdown);
                 end
                 else Delay := 0;
             end;
@@ -1236,13 +1236,13 @@ end;
 { ADDRESS: MAIN 0x00143145 }
 procedure WriteStateHook;
 begin
-  { Native callback intentionally has no operations. }
+{ Native callback intentionally has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
 procedure ReadStateHook;
 begin
-  { Native callback intentionally has no operations. }
+{ Native callback intentionally has no operations. }
 end;
 {$ENDIF}
 

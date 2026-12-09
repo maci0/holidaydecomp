@@ -112,7 +112,7 @@ begin
     with First^ do
       if LongInt(FramePhase) = (LongInt(X)+LongInt(Y)) mod SpawnPhaseCount then
         if Random(ChancePercentRange) < (LongInt(ClassZeroCount)*ChancePercentRange) div
-        LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
+          LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
           EREIGN.SpawnActorsForTileKind(XY);
     First := First^.Next;
   end;
@@ -468,8 +468,8 @@ begin
       6:Region^.PalmAndFootprintCount :=
           Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(
               MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-      else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(
-          MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(
+        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:begin
@@ -530,8 +530,8 @@ begin
       6:Region^.PalmAndFootprintCount :=
           Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(
               MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-      else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(
-          MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(
+        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:begin
@@ -723,8 +723,8 @@ begin
   end;
   if not Found then
   begin
-      ConditionValue := 0;
-      TotalValue := 0;
+    ConditionValue := 0;
+    TotalValue := 0;
   end;
 end;
 
@@ -892,7 +892,7 @@ begin
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
                 LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
         59:if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then Variant := 1 else Variant := 0;
-        else Variant := 0;
+      else Variant := 0;
       end
     else Variant := 0;
     for TileY := Byte(CellY) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
@@ -992,42 +992,42 @@ begin
           EndX)-GFX.MinInt32(StartX,
           EndX)+1) > GetActorBalance(1)) then
     begin
-        GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-        MAP.DragPreviewActiveFlag := 0;
+      GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
+      MAP.DragPreviewActiveFlag := 0;
     end
     else
-      if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
+    if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
+    begin
+      TryPlaceConstructionLine := True;
+      RefreshRegionNodeStatesAroundLine(StartX, StartY, LastX, LastY);
+      UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByte(MAP.OverviewMapFormPtr)^);
+      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX,
+        LastX)-1),
+        SmallInt(GFX.MinInt32(StartY,
+        LastY)-1),
+        SmallInt(GFX.MaxInt32(StartX,
+        LastX)+1),
+        SmallInt(GFX.MaxInt32(StartY,
+        LastY)+1));
+      Cost := MAP.ConstructionCosts.LinePlacementPerTile*Count;
+      AdjustActorBalance(-Cost, Actor);
+      if Actor = 1 then
       begin
-        TryPlaceConstructionLine := True;
-        RefreshRegionNodeStatesAroundLine(StartX, StartY, LastX, LastY);
-        UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByte(MAP.OverviewMapFormPtr)^);
-        DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX,
-          LastX)-1),
-          SmallInt(GFX.MinInt32(StartY,
-          LastY)-1),
-          SmallInt(GFX.MaxInt32(StartX,
-          LastX)+1),
-          SmallInt(GFX.MaxInt32(StartY,
-          LastY)+1));
-        Cost := MAP.ConstructionCosts.LinePlacementPerTile*Count;
-        AdjustActorBalance(-Cost, Actor);
-        if Actor = 1 then
-        begin
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-              GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
-          GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-          ANIM.SpawnFloatingValueIndicator(PackedEnd, Cost);
-        end;
-      end
-      else if Actor = 1 then
-        if (MAP.StructureTileKindMap^[StartX, StartY] <> 255) and (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
-            (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
-          GFX.ShowTileStatusMessage(StartY, StartX)
-        else if (MAP.TerrainBaseKindMap^[StartX,
-          StartY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[StartX,
-          StartY] <= MAP.LastRiverTerrainKind) and not (MAP.TerrainBaseKindMap^[StartX,
-          StartY] in DATEN.RestrictedLineTerrainKinds) then
-          GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
+            GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        ANIM.SpawnFloatingValueIndicator(PackedEnd, Cost);
+      end;
+    end
+    else if Actor = 1 then
+      if (MAP.StructureTileKindMap^[StartX, StartY] <> 255) and (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
+          (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
+        GFX.ShowTileStatusMessage(StartY, StartX)
+      else if (MAP.TerrainBaseKindMap^[StartX,
+        StartY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[StartX,
+        StartY] <= MAP.LastRiverTerrainKind) and not (MAP.TerrainBaseKindMap^[StartX,
+        StartY] in DATEN.RestrictedLineTerrainKinds) then
+        GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
     Point.X := LastX;
     Point.Y := LastY;
   end
@@ -1134,213 +1134,213 @@ begin
         if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else
-        if Kind <> MAP.ConstructionSiteTileKind then
+      if Kind <> MAP.ConstructionSiteTileKind then
+      begin
+        if Kind in DATEN.BasePriceCappedBuildingKinds then
         begin
-          if Kind in DATEN.BasePriceCappedBuildingKinds then
-          begin
-            if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
-          end
-          else
-          begin
-            Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
-            if (GetActorBalance(Actor) < Cost) and (Actor = 1) then
-            begin
-              GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-            end
-            else
-            begin
-              AdjustActorBalance(-Cost, Actor);
-              if Actor = 1 then
-              begin
-                GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-                  GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
-                GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-              end;
-
-              GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
-              if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
-              ClearStoredNodeAuxiliaryTiles(Origin.Y, Origin.X);
-              RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
-              ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
-              RemoveTileRegionContributions(Byte(Origin.X), Byte(Origin.Y), Kind);
-              for TileX := Byte(Origin.X) to
-                Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1) do
-                for TileY := Byte(Origin.Y) to
-                  Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1) do
-                begin
-                  MAP.StructureTileKindMap^[TileX, TileY] := 255;
-                  MAP.TileVisualVariantMap^[TileX, TileY] := 0;
-                  MAP.RefreshTerrainTile(TileX, TileY);
-                  MAP.TileOwnerIdMap^[TileX, TileY] := 0;
-                  MAP.TileRatingMap^[TileX, TileY] := 0;
-                end;
-              DARSTELL.RedrawMapRect(Origin.X, Origin.Y,
-                GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
-                GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-              UEMAP2.RefreshOverviewPlacementArea(Origin.X, Origin.Y,
-                GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1,
-                GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
-                @PByte(MAP.OverviewMapFormPtr)^);
-
-              ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
-            end;
-          end;
+          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
         end
         else
         begin
-          Node := PPlacementView(FindPlacementContainingPoint(Pos.Y, Pos.X));
-          with Node^ do
+          Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
+          if (GetActorBalance(Actor) < Cost) and (Actor = 1) then
           begin
-            for ScanX := CellX to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1 do
-              for ScanY := CellY to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1 do
-              begin
-                ANIM.ClearTileActorsAndSpawnDemolition(ScanY, ScanX);
-                MAP.StructureTileKindMap^[ScanX, ScanY] := 255;
-                MAP.TileVisualVariantMap^[ScanX, ScanY] := 0;
-                MAP.RefreshTerrainTile(Byte(ScanX), Byte(ScanY));
-                MAP.TileOwnerIdMap^[ScanX, ScanY] := 0;
-                MAP.TileRatingMap^[ScanX, ScanY] := 0;
-                ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
-              end;
-            Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
-              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
+            GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
+          end
+          else
+          begin
             AdjustActorBalance(-Cost, Actor);
             if Actor = 1 then
             begin
               GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
                 GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
               GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-              ANIM.SpawnFloatingValueIndicator(PackedPosition, Cost);
             end;
-            DARSTELL.RedrawMapBetweenPoints(CellX, CellY,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1);
-            UEMAP2.RefreshOverviewPlacementArea(CellX, CellY,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1,
+
+            GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
+            if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
+            ClearStoredNodeAuxiliaryTiles(Origin.Y, Origin.X);
+            RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
+            ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
+            RemoveTileRegionContributions(Byte(Origin.X), Byte(Origin.Y), Kind);
+            for TileX := Byte(Origin.X) to
+              Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1) do
+              for TileY := Byte(Origin.Y) to
+                Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1) do
+              begin
+                MAP.StructureTileKindMap^[TileX, TileY] := 255;
+                MAP.TileVisualVariantMap^[TileX, TileY] := 0;
+                MAP.RefreshTerrainTile(TileX, TileY);
+                MAP.TileOwnerIdMap^[TileX, TileY] := 0;
+                MAP.TileRatingMap^[TileX, TileY] := 0;
+              end;
+            DARSTELL.RedrawMapRect(Origin.X, Origin.Y,
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
+            UEMAP2.RefreshOverviewPlacementArea(Origin.X, Origin.Y,
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1,
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
               @PByte(MAP.OverviewMapFormPtr)^);
 
+            ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
           end;
-          SCHLUSS.RemovePlacementNode(Node);
         end;
+      end
+      else
+      begin
+        Node := PPlacementView(FindPlacementContainingPoint(Pos.Y, Pos.X));
+        with Node^ do
+        begin
+          for ScanX := CellX to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1 do
+            for ScanY := CellY to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1 do
+            begin
+              ANIM.ClearTileActorsAndSpawnDemolition(ScanY, ScanX);
+              MAP.StructureTileKindMap^[ScanX, ScanY] := 255;
+              MAP.TileVisualVariantMap^[ScanX, ScanY] := 0;
+              MAP.RefreshTerrainTile(Byte(ScanX), Byte(ScanY));
+              MAP.TileOwnerIdMap^[ScanX, ScanY] := 0;
+              MAP.TileRatingMap^[ScanX, ScanY] := 0;
+              ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
+            end;
+          Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
+            LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
+          AdjustActorBalance(-Cost, Actor);
+          if Actor = 1 then
+          begin
+            GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
+              GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+            GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+            ANIM.SpawnFloatingValueIndicator(PackedPosition, Cost);
+          end;
+          DARSTELL.RedrawMapBetweenPoints(CellX, CellY,
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1);
+          UEMAP2.RefreshOverviewPlacementArea(CellX, CellY,
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1,
+            @PByte(MAP.OverviewMapFormPtr)^);
+
+        end;
+        SCHLUSS.RemovePlacementNode(Node);
+      end;
     end
     else
-      if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRoadTerrainKind) and
-        (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
+    if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRoadTerrainKind) and
+      (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
+    begin
+      if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
       begin
-        if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
-        begin
-          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
-        end
-        else
-          if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
-          begin
-            GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-          end
-          else
-          begin
-            AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
-            ANIM.ClearTileActorsAndSpawnDemolition(Pos.Y, Pos.X);
-            if Actor = 1 then
-            begin
-              GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,
-                GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
-              GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-              ANIM.SpawnFloatingValueIndicator(LongInt(Pos), MAP.ConstructionCosts.DemolitionPerTile);
-            end;
-            MAP.TileOwnerIdMap^[Pos.X, Pos.Y] := 0;
-            if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRiverBridgeTerrainKind) and
-              (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
-            begin
-              MAP.StructureTileKindMap^[Pos.X, Pos.Y] := 255;
-              case MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] - MAP.FirstRiverBridgeTerrainKind of
-                0: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 59;
-                1: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 61;
-                2: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 60;
-                3: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 62;
-              end;
-            end
-            else MAP.RefreshTerrainTile(Byte(Pos.X), Byte(Pos.Y));
-            UBERMENU.RefreshAdjacentConstructionTiles(Pos.X, Pos.Y);
-            DARSTELL.RedrawMapBetweenPoints(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1);
-            UEMAP2.RefreshOverviewRemovalArea(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1, @PByte(MAP.OverviewMapFormPtr)^);
-            ANIM.ClearToolPreviewActorSlots(Pos.Y, Pos.X);
-          end;
+        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
-      else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstBridgeSpanTerrainKind) and
-        (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastBridgeSpanTerrainKind) then
+      else
+      if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
       begin
-        if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
+        GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
+      end
+      else
+      begin
+        AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
+        ANIM.ClearTileActorsAndSpawnDemolition(Pos.Y, Pos.X);
+        if Actor = 1 then
         begin
-          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
-        end
-        else
-        begin
-          Accum := 0;
-          ScanPoint := Pos;
-          FirstPoint := Pos;
-          case MAP.TileVisualVariantMap^[Pos.X, Pos.Y] of
-            2, 4:
-              begin
-                Dec(ScanX);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
-                begin
-                  ClearDemolitionSegmentTile(ScanY, ScanX);
-                  FirstPoint := ScanPoint;
-                  Dec(ScanX);
-                end;
-              end;
-            3, 5:
-              begin
-                Inc(ScanY);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
-                begin
-                  ClearDemolitionSegmentTile(ScanY, ScanX);
-                  FirstPoint := ScanPoint;
-                  Inc(ScanY);
-                end;
-              end;
-          end;
-          ScanPoint := Pos;
-          case MAP.TileVisualVariantMap^[Pos.X, Pos.Y] of
-            0, 4:
-              begin
-                Inc(ScanX);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
-                begin
-                  ClearDemolitionSegmentTile(ScanY, ScanX);
-                  Inc(ScanX);
-                end;
-                Dec(ScanX);
-              end;
-            1, 5:
-              begin
-                Dec(ScanY);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
-                begin
-                  ClearDemolitionSegmentTile(ScanY, ScanX);
-                  Dec(ScanY);
-                end;
-                Inc(ScanY);
-              end;
-          end;
-          ClearDemolitionSegmentTile(Pos.Y, Pos.X);
-          UBERMENU.RefreshAdjacentConstructionTiles(FirstPoint.X, FirstPoint.Y);
-          UBERMENU.RefreshAdjacentConstructionTiles(ScanX, ScanY);
-          DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
-            SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
-            SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1));
-          UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
-            SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
-            SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1),
-            @PByte(MAP.OverviewMapFormPtr)^);
+          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,
+            GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+          GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          ANIM.SpawnFloatingValueIndicator(LongInt(Pos), MAP.ConstructionCosts.DemolitionPerTile);
         end;
+        MAP.TileOwnerIdMap^[Pos.X, Pos.Y] := 0;
+        if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRiverBridgeTerrainKind) and
+          (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
+        begin
+          MAP.StructureTileKindMap^[Pos.X, Pos.Y] := 255;
+          case MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] - MAP.FirstRiverBridgeTerrainKind of
+            0: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 59;
+            1: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 61;
+            2: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 60;
+            3: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 62;
+          end;
+        end
+        else MAP.RefreshTerrainTile(Byte(Pos.X), Byte(Pos.Y));
+        UBERMENU.RefreshAdjacentConstructionTiles(Pos.X, Pos.Y);
+        DARSTELL.RedrawMapBetweenPoints(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1);
+        UEMAP2.RefreshOverviewRemovalArea(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1, @PByte(MAP.OverviewMapFormPtr)^);
+        ANIM.ClearToolPreviewActorSlots(Pos.Y, Pos.X);
+      end;
+    end
+    else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstBridgeSpanTerrainKind) and
+      (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastBridgeSpanTerrainKind) then
+    begin
+      if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
+      begin
+        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
-      else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
+      else
+      begin
+        Accum := 0;
+        ScanPoint := Pos;
+        FirstPoint := Pos;
+        case MAP.TileVisualVariantMap^[Pos.X, Pos.Y] of
+          2, 4:
+            begin
+              Dec(ScanX);
+              while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
+              begin
+                ClearDemolitionSegmentTile(ScanY, ScanX);
+                FirstPoint := ScanPoint;
+                Dec(ScanX);
+              end;
+            end;
+          3, 5:
+            begin
+              Inc(ScanY);
+              while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
+              begin
+                ClearDemolitionSegmentTile(ScanY, ScanX);
+                FirstPoint := ScanPoint;
+                Inc(ScanY);
+              end;
+            end;
+        end;
+        ScanPoint := Pos;
+        case MAP.TileVisualVariantMap^[Pos.X, Pos.Y] of
+          0, 4:
+            begin
+              Inc(ScanX);
+              while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
+              begin
+                ClearDemolitionSegmentTile(ScanY, ScanX);
+                Inc(ScanX);
+              end;
+              Dec(ScanX);
+            end;
+          1, 5:
+            begin
+              Dec(ScanY);
+              while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
+              begin
+                ClearDemolitionSegmentTile(ScanY, ScanX);
+                Dec(ScanY);
+              end;
+              Inc(ScanY);
+            end;
+        end;
+        ClearDemolitionSegmentTile(Pos.Y, Pos.X);
+        UBERMENU.RefreshAdjacentConstructionTiles(FirstPoint.X, FirstPoint.Y);
+        UBERMENU.RefreshAdjacentConstructionTiles(ScanX, ScanY);
+        DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
+          SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
+          SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1));
+        UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
+          SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
+          SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1),
+          @PByte(MAP.OverviewMapFormPtr)^);
+      end;
+    end
+    else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end;
 end;
 

@@ -65,10 +65,10 @@ var
 function PointInSabotageControl(X, Y: Integer; ControlIndex: ShortInt): Boolean;
 begin
   PointInSabotageControl := GFX.PointWithinBounds(X, Y,
-  Tables.SabotageControlBounds[ControlIndex].Left,
-  Tables.SabotageControlBounds[ControlIndex].Top,
-  Tables.SabotageControlBounds[ControlIndex].Right,
-  Tables.SabotageControlBounds[ControlIndex].Bottom);
+    Tables.SabotageControlBounds[ControlIndex].Left,
+    Tables.SabotageControlBounds[ControlIndex].Top,
+    Tables.SabotageControlBounds[ControlIndex].Right,
+    Tables.SabotageControlBounds[ControlIndex].Bottom);
 end;
 {$F+}
 
@@ -152,11 +152,11 @@ begin
     SabotageWindowState.PressedControlIndex := SabotageListRegion;
     if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <=
       SabotageActionCount - 1 then begin
-      SelectionState.SelectedSabotageItem := Tables.SabotageRowToItem[(Y -
-        Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
-      Textefestlegen;
-      Saboimage.Refresh;
-    end;
+        SelectionState.SelectedSabotageItem := Tables.SabotageRowToItem[(Y -
+          Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
+        Textefestlegen;
+        Saboimage.Refresh;
+      end;
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
   end;
 end;

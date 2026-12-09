@@ -302,23 +302,23 @@ begin
   RestoreVerticalMapScrollbarBackground(@Window);
   RestoreHorizontalMapScrollbarBackground(@Window);
   case DATEN.MapFacing of
-      0: begin
-        Window.VerticalPosition := Window.ScrollCoordinateY;
-        Window.HorizontalPosition := Window.ScrollCoordinateX;
-      end;
-      1: begin
-        Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateX;
-        Window.HorizontalPosition := Window.ScrollCoordinateY;
-      end;
-      2: begin
-        Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateY;
-        Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateX;
-      end;
-      3: begin
-        Window.VerticalPosition := Window.ScrollCoordinateX;
-        Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateY;
-      end;
+    0: begin
+      Window.VerticalPosition := Window.ScrollCoordinateY;
+      Window.HorizontalPosition := Window.ScrollCoordinateX;
     end;
+    1: begin
+      Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateX;
+      Window.HorizontalPosition := Window.ScrollCoordinateY;
+    end;
+    2: begin
+      Window.VerticalPosition := Window.VerticalMaximum - Window.ScrollCoordinateY;
+      Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateX;
+    end;
+    3: begin
+      Window.VerticalPosition := Window.ScrollCoordinateX;
+      Window.HorizontalPosition := Window.HorizontalMaximum - Window.ScrollCoordinateY;
+    end;
+  end;
   DrawVerticalMapScrollbarThumb(Window);
   DrawHorizontalMapScrollbarThumb(Window);
 end;
@@ -1027,47 +1027,47 @@ begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
     begin
-    if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
-        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
-    begin
-      WinProcs.GetCursorPos(Cursor);
-      for FinanceItem := 9 to 14 do
-        if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-            FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
-        begin
-          HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left
-              + TControl(@Prefix[0]).Left,
-            Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top
-              + Image.Top,
-            Hints.Money[FinanceItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
-          TWinControl(@Prefix[0]).SetFocus;
-          Found := True;
-          Break;
-        end;
-    end;
+      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
+          and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
+      begin
+        WinProcs.GetCursorPos(Cursor);
+        for FinanceItem := 9 to 14 do
+          if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+              Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+              FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
+          begin
+            HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left
+                + TControl(@Prefix[0]).Left,
+              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top
+                + Image.Top,
+              Hints.Money[FinanceItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+            TWinControl(@Prefix[0]).SetFocus;
+            Found := True;
+            Break;
+          end;
+      end;
     end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
     begin
-    if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
-        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
-    begin
-      WinProcs.GetCursorPos(Cursor);
-      for OverviewItem := 16 to 20 do
-        if UEMAP2.HitTestOverviewControl(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-            OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
-        begin
-          HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left)
-              + Image.Left + TControl(@Prefix[0]).Left,
-            Integer(Rects^[Mode, OverviewItem].Bottom)
-              + TControl(@Prefix[0]).Top + Image.Top,
-            Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
-          TWinControl(@Prefix[0]).SetFocus;
-          Found := True;
-          Break;
-        end;
-    end;
+      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
+          and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
+      begin
+        WinProcs.GetCursorPos(Cursor);
+        for OverviewItem := 16 to 20 do
+          if UEMAP2.HitTestOverviewControl(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+              Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+              OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
+          begin
+            HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left)
+                + Image.Left + TControl(@Prefix[0]).Left,
+              Integer(Rects^[Mode, OverviewItem].Bottom)
+                + TControl(@Prefix[0]).Top + Image.Top,
+              Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+            TWinControl(@Prefix[0]).SetFocus;
+            Found := True;
+            Break;
+          end;
+      end;
     end;
     if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and (PMainWindowStateView(
       Self)^.TitleDoubleClick = 0) then

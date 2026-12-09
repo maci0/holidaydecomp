@@ -82,10 +82,10 @@ begin
   TWasNunForm(@Window).ProgressPercent := 0;
   with TWasNunForm(@Window).Bild do
   begin
-      Height := 100;
-      Width := 200;
-      Top := 0;
-      Left := 0;
+    Height := 100;
+    Width := 200;
+    Top := 0;
+    Left := 0;
   end;
   TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
   TForm(@Window).Width := TWasNunForm(@Window).Bild.Width;

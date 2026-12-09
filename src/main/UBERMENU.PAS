@@ -355,27 +355,27 @@ begin
     if Index <= Last then
       case Mode of
         0, 1:with Entries^[Index]^ do
-        begin
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
-            BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
-            Menu.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(ClassZeroCount)*100 div
-              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
-              div 10))*32, 0,
-            SRCCOPY);
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
-            IntToStr(LongInt(ClassZeroCount)*100 div
-              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-          BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
-            Menu.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
-            IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count*16+48, 100, 0, 2,
-            GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
-        end;
+          begin
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
+              BuildingShortNamesPtr^[BuildingKind]);
+            BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
+              Menu.MenuOffBitmap.Canvas.Handle,
+              (9-(((LongInt(ClassZeroCount)*100 div
+                GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity)-1)
+                div 10))*32, 0,
+              SRCCOPY);
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
+              IntToStr(LongInt(ClassZeroCount)*100 div
+                GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+            BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
+              Menu.MenuOffBitmap.Canvas.Handle,
+              (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
+              IntToStr(LongInt(Condition)*100 div 127));
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count*16+48, 100, 0, 2,
+              GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
+                GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+          end;
       else
         with Entries^[Index]^ do
         begin
@@ -400,7 +400,7 @@ begin
   if Selected <= Last then
     case Mode of
       0, 1:with Entries^[Selected]^ do
-        DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1, GFX.FormatScaledInteger(UnitFee div 4));
+          DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1, GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
         DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1,
@@ -856,29 +856,29 @@ begin
     TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
       59:
-      begin
-        TerrainKind := 55;
-        StructureTileKindMap^[TileX, TileY] := 11;
-        TileVisualVariantMap^[TileX, TileY] := 0;
-      end;
+        begin
+          TerrainKind := 55;
+          StructureTileKindMap^[TileX, TileY] := 11;
+          TileVisualVariantMap^[TileX, TileY] := 0;
+        end;
       60:
-      begin
-        TerrainKind := 57;
-        StructureTileKindMap^[TileX, TileY] := 11;
-        TileVisualVariantMap^[TileX, TileY] := 2;
-      end;
+        begin
+          TerrainKind := 57;
+          StructureTileKindMap^[TileX, TileY] := 11;
+          TileVisualVariantMap^[TileX, TileY] := 2;
+        end;
       61:
-      begin
-        TerrainKind := 56;
-        StructureTileKindMap^[TileX, TileY] := 11;
-        TileVisualVariantMap^[TileX, TileY] := 1;
-      end;
+        begin
+          TerrainKind := 56;
+          StructureTileKindMap^[TileX, TileY] := 11;
+          TileVisualVariantMap^[TileX, TileY] := 1;
+        end;
       62:
-      begin
-        TerrainKind := 58;
-        StructureTileKindMap^[TileX, TileY] := 11;
-        TileVisualVariantMap^[TileX, TileY] := 3;
-      end;
+        begin
+          TerrainKind := 58;
+          StructureTileKindMap^[TileX, TileY] := 11;
+          TileVisualVariantMap^[TileX, TileY] := 3;
+        end;
     end;
     SelectConnectedConstructionTile := TerrainKind;
   end
@@ -959,29 +959,29 @@ begin
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
-    begin
-      TerrainKind := 95;
-      StructureTileKindMap^[TileX, TileY] := 52;
-      TileVisualVariantMap^[TileX, TileY] := 0;
-    end;
+      begin
+        TerrainKind := 95;
+        StructureTileKindMap^[TileX, TileY] := 52;
+        TileVisualVariantMap^[TileX, TileY] := 0;
+      end;
     1:
-    begin
-      TerrainKind := 96;
-      StructureTileKindMap^[TileX, TileY] := 52;
-      TileVisualVariantMap^[TileX, TileY] := 1;
-    end;
+      begin
+        TerrainKind := 96;
+        StructureTileKindMap^[TileX, TileY] := 52;
+        TileVisualVariantMap^[TileX, TileY] := 1;
+      end;
     2:
-    begin
-      TerrainKind := 97;
-      StructureTileKindMap^[TileX, TileY] := 52;
-      TileVisualVariantMap^[TileX, TileY] := 2;
-    end;
+      begin
+        TerrainKind := 97;
+        StructureTileKindMap^[TileX, TileY] := 52;
+        TileVisualVariantMap^[TileX, TileY] := 2;
+      end;
     3:
-    begin
-      TerrainKind := 98;
-      StructureTileKindMap^[TileX, TileY] := 52;
-      TileVisualVariantMap^[TileX, TileY] := 3;
-    end;
+      begin
+        TerrainKind := 98;
+        StructureTileKindMap^[TileX, TileY] := 52;
+        TileVisualVariantMap^[TileX, TileY] := 3;
+      end;
   end;
   SelectConstructionCrossingTile := TerrainKind;
 end;

@@ -64,14 +64,15 @@ end;
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 begin
   if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then begin
-  THelpform(@HintForm).HintKind := Kind;
-  THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
-  GFX.DrawBitmapText(Pointer(THelpform(@HintForm).Bild), 9, 0, 1, 150, 1, 1, DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
-  TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight)-16)));
-  TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth)-TForm(@HintForm).Width)));
-  TForm(@HintForm).Enabled := False;
-  TForm(@HintForm).Height := 16;
-  TControl(@HintForm).BringToFront;
+    THelpform(@HintForm).HintKind := Kind;
+    THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
+    GFX.DrawBitmapText(Pointer(THelpform(@HintForm).Bild), 9, 0, 1, 150, 1, 1,
+      DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
+    TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight)-16)));
+    TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth)-TForm(@HintForm).Width)));
+    TForm(@HintForm).Enabled := False;
+    TForm(@HintForm).Height := 16;
+    TControl(@HintForm).BringToFront;
   end;
   DATEN.UnresolvedHelpSetting := 10;
 end;

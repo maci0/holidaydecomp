@@ -1014,10 +1014,10 @@ begin
   Slider.InteractionState := HitPart;
   case Slider.InteractionState of
     SliderDecreaseArrow, SliderIncreaseArrow:
-    begin
-      Slider.Changed := 1;
-      Slider.OnArrowPress
-    end;
+      begin
+        Slider.Changed := 1;
+        Slider.OnArrowPress
+      end;
     SliderPageDecrease: begin
       Slider.Value := Slider.Value - Slider.Page;
       if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
@@ -1267,21 +1267,21 @@ begin
       48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
       96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
       8: if Input.Cursor > 0 then
-      begin
-        Delete(Input.Text, Input.Cursor, 1);
-        Dec(Input.Cursor)
-      end;
+        begin
+          Delete(Input.Text, Input.Cursor, 1);
+          Dec(Input.Cursor)
+        end;
       36: Input.Cursor := 0;
       35: Input.Cursor := Length(Input.Text);
       46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor+1, 1);
       37: if Input.Cursor > 0 then Dec(Input.Cursor);
       39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
       13:
-      begin
-        Input.Activate;
-        Input.Focused := 0
-      end;
-      else Handled := False;
+        begin
+          Input.Activate;
+          Input.Focused := 0
+        end;
+    else Handled := False;
     end;
     if Handled then
     begin

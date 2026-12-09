@@ -282,7 +282,7 @@ begin
         end;
     2: ;
     3: Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(
-    @Info.PackedMapPoint)^.TileX,
+      @Info.PackedMapPoint)^.TileX,
       PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
     5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
@@ -393,17 +393,17 @@ type
   PInfoFooterRules = ^TInfoFooterRules;
 begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-  case Group of
-    1:
-      DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
-    2:
-      with Info.Building^ do
+    case Group of
+      1:
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-          FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' '
-          + DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
-  end;
+          FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
+          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+      2:
+        with Info.Building^ do
+          DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
+            FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' '
+            + DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+    end;
 end;
 
 type
@@ -479,11 +479,11 @@ begin
   else Halt;
   for RowIndex := 0 to 16 do
   begin
-  if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
-  else Halt;
+    if not Eof(DataFile) then
+    begin
+      Readln(DataFile, Line);
+    end
+    else Halt;
     for Column := 0 to 8 do
     begin
       PInfoBoxGeometryWords(Info.TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
@@ -522,11 +522,11 @@ begin
   else Halt;
   for RowIndex := 0 to 16 do
   begin
-  if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
-  else Halt;
+    if not Eof(DataFile) then
+    begin
+      Readln(DataFile, Line);
+    end
+    else Halt;
     for AlignmentColumn := 0 to 2 do
     begin
       if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignCenter
@@ -599,11 +599,11 @@ begin
   for RowIndex := 0 to 16 do
     for Pair := 0 to 1 do
     begin
-  if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
-  else Halt;
+      if not Eof(DataFile) then
+      begin
+        Readln(DataFile, Line);
+      end
+      else Halt;
       Info.TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
@@ -613,11 +613,11 @@ begin
   else Halt;
   for LabelIndex := 0 to 9 do
   begin
-  if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
-  else Halt;
+    if not Eof(DataFile) then
+    begin
+      Readln(DataFile, Line);
+    end
+    else Halt;
     Info.Labels^[LabelIndex] := Line;
   end;
   Readln(DataFile);

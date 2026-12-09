@@ -217,20 +217,20 @@ begin
     begin
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
       begin
-      GeometryValue := 0;
-      SavedFlag := 0;
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
-      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
-      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        GeometryValue := 0;
+        SavedFlag := 0;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
+        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
+        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
       end;
     end;
 end;
@@ -253,35 +253,35 @@ begin
     begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
-      begin
-        Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
-            GFX.MaxInt32(LongInt(Height), 16));
-        Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
-      end;
-      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
-        if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
-        else if WindowIndex = 15 then
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
-          if Visible then
+          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
+              GFX.MaxInt32(LongInt(Height), 16));
+          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
+        end;
+        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then
+          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
+          else if WindowIndex = 15 then
           begin
-            UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-            UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-          end;
-        end
-        else if WindowIndex = 9 then
-          if Visible then MONITOR.CloseNewsMonitor;
-      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
+            if Visible then
+            begin
+              UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+              UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+            end;
+          end
+          else if WindowIndex = 9 then
+            if Visible then MONITOR.CloseNewsMonitor;
+        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
 end;
@@ -405,23 +405,23 @@ type
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-      if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-      begin
-        MAP.ActiveMapToolMode := 22;
-        ActivateModeButton(22);
-        BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
-      end
-      else
-      begin
-        BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        ActivateMappedModeButton(MAP.ActiveMapToolMode);
-      end;
-  end
-  else
+    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := 22;
       ActivateModeButton(22);
+      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+    end
+    else
+    begin
+      BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+      ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
+  end
+  else
+  begin
+    MAP.ActiveMapToolMode := 22;
+    ActivateModeButton(22);
+  end;
   MAP.DragPreviewActiveFlag := 0;
 end;
 

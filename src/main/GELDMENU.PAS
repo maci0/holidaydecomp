@@ -811,20 +811,20 @@ begin
           GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PFinanceItemTableView(@Window)^);
         case Window.ViewMode of
           2, 3:
-          begin
-            DrawFinanceText(113, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
-              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-            DrawFinanceText(114, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
-              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-            DrawFinanceText(115, 2, GFX.FormatScaledInteger(MinValue) + '_' +
-              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-          end;
+            begin
+              DrawFinanceText(113, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
+                DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+              DrawFinanceText(114, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
+                DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+              DrawFinanceText(115, 2, GFX.FormatScaledInteger(MinValue) + '_' +
+                DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+            end;
           4, 5:
-          begin
-            DrawFinanceText(113, 0, IntToStr(MaxValue), PFinanceItemTableView(@Window)^);
-            DrawFinanceText(114, 0, IntToStr((MaxValue + MinValue) div 2), PFinanceItemTableView(@Window)^);
-            DrawFinanceText(115, 0, IntToStr(MinValue), PFinanceItemTableView(@Window)^);
-          end;
+            begin
+              DrawFinanceText(113, 0, IntToStr(MaxValue), PFinanceItemTableView(@Window)^);
+              DrawFinanceText(114, 0, IntToStr((MaxValue + MinValue) div 2), PFinanceItemTableView(@Window)^);
+              DrawFinanceText(115, 0, IntToStr(MinValue), PFinanceItemTableView(@Window)^);
+            end;
         end;
       end;
   end;
@@ -878,26 +878,26 @@ var
 begin
   case Finance.ViewMode of
     0:
-    begin
-      if Finance.ValueToggle.Enabled = 0 then
-        Finance.ValueToggle.Enable(Finance.Image);
-      Finance.ValueToggle.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
-      Finance.ValueToggle.Draw(Finance.Image);
-      if Finance.PrimaryCaption.Enabled = 0 then
-        Finance.PrimaryCaption.Enable(Finance.Image);
-      Finance.PrimaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
-      Finance.PrimaryCaption.Draw(Finance.Image);
-      if Finance.SecondaryCaption.Enabled = 0 then
-        Finance.SecondaryCaption.Enable(Finance.Image);
-      Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
-      Finance.SecondaryCaption.Draw(Finance.Image);
-      Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
-      if Finance.ValueCaption.Enabled = 0 then
-        Finance.ValueCaption.Enable(Finance.Image);
-      Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
-      Finance.ValueCaption.Draw(Finance.Image);
-    end;
+      begin
+        if Finance.ValueToggle.Enabled = 0 then
+          Finance.ValueToggle.Enable(Finance.Image);
+        Finance.ValueToggle.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
+        Finance.ValueToggle.Draw(Finance.Image);
+        if Finance.PrimaryCaption.Enabled = 0 then
+          Finance.PrimaryCaption.Enable(Finance.Image);
+        Finance.PrimaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
+        Finance.PrimaryCaption.Draw(Finance.Image);
+        if Finance.SecondaryCaption.Enabled = 0 then
+          Finance.SecondaryCaption.Enable(Finance.Image);
+        Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
+        Finance.SecondaryCaption.Draw(Finance.Image);
+        Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
+          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+        if Finance.ValueCaption.Enabled = 0 then
+          Finance.ValueCaption.Enable(Finance.Image);
+        Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.Bitmaps[FinanceMode0Bitmap]);
+        Finance.ValueCaption.Draw(Finance.Image);
+      end;
   end;
 end;
 
@@ -964,7 +964,7 @@ begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorBalance(ActorIndex) -
-    WORLDOBJ.GetActorLoanBalance(ActorIndex);
+        WORLDOBJ.GetActorLoanBalance(ActorIndex);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue);
       MinValue := GFX.MinInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MinValue);
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
@@ -1072,32 +1072,32 @@ var
 begin
   case Window.ViewMode of
     0:
-    begin
-      DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+      begin
+        DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+                PFinanceItemTableView(@Window)^);
+        DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
+        DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
+        for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
+          if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
+            DrawFinanceText(ItemIndex, 4,
+              GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
+              PFinanceItemTableView(@Window)^)
+          else
+            DrawFinanceText(ItemIndex, 7,
+              GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
               PFinanceItemTableView(@Window)^);
-      DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-      DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
-      for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
-        if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
-          DrawFinanceText(ItemIndex, 4,
-            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
-    PFinanceItemTableView(@Window)^)
-        else
-          DrawFinanceText(ItemIndex, 7,
-            GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
-    PFinanceItemTableView(@Window)^);
-    end;
+      end;
     1:
       for ItemIndex := FinanceAccountArrayLow to FinanceAccountNet do
         if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4,
             GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
-    PFinanceItemTableView(@Window)^)
+            PFinanceItemTableView(@Window)^)
         else
           DrawFinanceText(ItemIndex, 7,
             GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
-    PFinanceItemTableView(@Window)^);
+            PFinanceItemTableView(@Window)^);
   end;
 end;
 
@@ -1111,35 +1111,35 @@ var
 begin
   case ShortInt(Window.ViewMode) of
     0:
-    begin
-      for ItemIndex := 28 to 28 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := 30 to 30 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := 29 to 29 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := 51 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := 79 to 81 do
-        DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := FinanceTakeLoanLabelIndex to FinanceRepayLoanLabelIndex do
-        DrawFinanceText(ItemIndex, 1, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-    end;
+      begin
+        for ItemIndex := 28 to 28 do
+          DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := 30 to 30 do
+          DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := 29 to 29 do
+          DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := 51 to 52 do
+          DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := 79 to 81 do
+          DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := FinanceTakeLoanLabelIndex to FinanceRepayLoanLabelIndex do
+          DrawFinanceText(ItemIndex, 1, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+      end;
     1:
-    begin
-      for ItemIndex := 34 to 52 do
-        DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
-          PFinanceItemTableView(@Window)^);
-      for ItemIndex := 53 to 81 do
-        DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
-          PFinanceItemTableView(@Window)^);
-    end;
+      begin
+        for ItemIndex := 34 to 52 do
+          DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
+            PFinanceItemTableView(@Window)^);
+        for ItemIndex := 53 to 81 do
+          DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
+            PFinanceItemTableView(@Window)^);
+      end;
     2, 3, 4, 5:
       DrawFinanceText(112, 1, DATEN.PContextHintRows(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.ViewMode)]],
         PFinanceItemTableView(@Window)^);
@@ -1240,35 +1240,35 @@ begin
   for GraphIndex := 2 to 5 do
     case GraphIndex of
       2, 3:
-      begin
-        Finance.HistoryGraphs^[GraphIndex].MinValue := -1;
-        Finance.HistoryGraphs^[GraphIndex].MaxValue := 1;
-        Finance.HistoryGraphs^[GraphIndex].Count := 1;
-        Finance.HistoryGraphs^[GraphIndex].First := 0;
-        for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to HistorySampleCapacity - 1 do
-            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
-      end;
+        begin
+          Finance.HistoryGraphs^[GraphIndex].MinValue := -1;
+          Finance.HistoryGraphs^[GraphIndex].MaxValue := 1;
+          Finance.HistoryGraphs^[GraphIndex].Count := 1;
+          Finance.HistoryGraphs^[GraphIndex].First := 0;
+          for SeriesIndex := 1 to 8 do
+            for SampleIndex := 0 to HistorySampleCapacity - 1 do
+              Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
+        end;
       4:
-      begin
-        Finance.HistoryGraphs^[GraphIndex].MinValue := 0;
-        Finance.HistoryGraphs^[GraphIndex].MaxValue := 2;
-        Finance.HistoryGraphs^[GraphIndex].Count := 1;
-        Finance.HistoryGraphs^[GraphIndex].First := 0;
-        for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to HistorySampleCapacity - 1 do
-            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
-      end;
+        begin
+          Finance.HistoryGraphs^[GraphIndex].MinValue := 0;
+          Finance.HistoryGraphs^[GraphIndex].MaxValue := 2;
+          Finance.HistoryGraphs^[GraphIndex].Count := 1;
+          Finance.HistoryGraphs^[GraphIndex].First := 0;
+          for SeriesIndex := 1 to 8 do
+            for SampleIndex := 0 to HistorySampleCapacity - 1 do
+              Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
+        end;
       5:
-      begin
-        Finance.HistoryGraphs^[GraphIndex].MinValue := 1;
-        Finance.HistoryGraphs^[GraphIndex].MaxValue := 100;
-        Finance.HistoryGraphs^[GraphIndex].Count := 1;
-        Finance.HistoryGraphs^[GraphIndex].First := 0;
-        for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to HistorySampleCapacity - 1 do
-            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 50;
-      end;
+        begin
+          Finance.HistoryGraphs^[GraphIndex].MinValue := 1;
+          Finance.HistoryGraphs^[GraphIndex].MaxValue := 100;
+          Finance.HistoryGraphs^[GraphIndex].Count := 1;
+          Finance.HistoryGraphs^[GraphIndex].First := 0;
+          for SeriesIndex := 1 to 8 do
+            for SampleIndex := 0 to HistorySampleCapacity - 1 do
+              Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 50;
+        end;
     end;
   LoadFinanceWindowData(PFinanceItemTableView(@Window)^);
   for AccountIndex := FinanceAccountArrayLow to FinanceAccountPeriodTotal do Finance.AccountValues[AccountIndex] := 0;
@@ -1377,17 +1377,17 @@ begin
       39: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
         PFinanceInteractionView(Self)^);
       49: if FinanceViewMode <> 0 then
-        SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
       50: if FinanceViewMode <> 1 then
-        SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
       51: if FinanceViewMode <> 2 then
-        SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
       52: if FinanceViewMode <> 3 then
-        SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
       53: if FinanceViewMode <> 4 then
-        SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
       54: if FinanceViewMode <> 5 then
-        SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
+          SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
     end

@@ -115,12 +115,12 @@ procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
-  6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex,
-      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex,
-      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+    6:
+      DrawReleasedEndMenuButtonCaption(ButtonIndex,
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+    4:
+      DrawReleasedEndMenuButtonCaption(ButtonIndex,
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -134,8 +134,8 @@ begin
   Dest := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
-  1: Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-  6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
+    1: Src := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -146,10 +146,10 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, SRCCOPY);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex,
-      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex,
-      DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+    6: DrawPressedEndMenuButtonCaption(ButtonIndex,
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+    4: DrawPressedEndMenuButtonCaption(ButtonIndex,
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -329,21 +329,21 @@ end;
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-  32, 27:
-    if QuitInProgress = 0 then
-    begin
-      Hide;
-      ResumeMainAnimationTimer;
-    end;
-  13:
-    begin
-      Hide;
-      QuitInProgress := 1;
-      Application.ProcessMessages;
-      MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
-      QuitInProgress := 0;
-    end;
+    32, 27:
+      if QuitInProgress = 0 then
+      begin
+        Hide;
+        ResumeMainAnimationTimer;
+      end;
+    13:
+      begin
+        Hide;
+        QuitInProgress := 1;
+        Application.ProcessMessages;
+        MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
+        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
+        QuitInProgress := 0;
+      end;
   end;
 end;
 

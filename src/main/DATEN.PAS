@@ -426,20 +426,20 @@ begin
     begin
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
       begin
-      GeometryValue := 0;
-      SavedFlag := 0;
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
-      {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
-      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
-      {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        GeometryValue := 0;
+        SavedFlag := 0;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
+        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
+        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
       end;
     end;
 end;
@@ -463,35 +463,35 @@ begin
     begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-      {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
-      if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
-      begin
-        Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
-            GFX.MaxInt32(LongInt(Height), 16));
-        Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
-      end;
-      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
-        if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
-        else if WindowIndex = 15 then
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
-          if Visible then
+          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
+              GFX.MaxInt32(LongInt(Height), 16));
+          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
+        end;
+        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then
+          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
+          else if WindowIndex = 15 then
           begin
-            UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-            UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-          end;
-        end
-        else if WindowIndex = 9 then
-          if Visible then MONITOR.CloseNewsMonitor;
-      {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
+            if Visible then
+            begin
+              UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+              UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+            end;
+          end
+          else if WindowIndex = 9 then
+            if Visible then MONITOR.CloseNewsMonitor;
+        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
 end;
@@ -699,7 +699,7 @@ function TButtonCallbacks.HandleMouseDown;
 begin
   if inherited HandleMouseDown(PointerX, PointerY, C) then
   begin
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
     HandleMouseDown := True;
   end
   else HandleMouseDown := False;
@@ -710,7 +710,7 @@ function TButtonCallbacks.HandleMouseUp;
 begin
   if inherited HandleMouseUp(PointerX, PointerY, C) then
   begin
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
     HandleMouseUp := True;
   end
   else HandleMouseUp := False;
@@ -752,13 +752,13 @@ var
 begin
   inherited Draw(C);
   if Toggle.Selected <> 0 then
-  GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left+Toggle.Height+16,
-            (Toggle.Height-12) div 2+Toggle.Top,
-            Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
+    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left+Toggle.Height+16,
+              (Toggle.Height-12) div 2+Toggle.Top,
+              Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
   else
-  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-            (Toggle.Height-12) div 2+Toggle.Top,
-            Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
+              (Toggle.Height-12) div 2+Toggle.Top,
+              Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -939,17 +939,17 @@ begin
   begin
     with PConstructionItemView(ConstructionItem)^ do
     begin
-    SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining), GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
-        GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
-            .InitialCountdown div 4) div 2))+
-        LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
-    WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
-    if Actor = 1 then
-    begin
-      GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
-          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-      ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
-    end;
+      SignedTicksRemaining := GFX.MinInt32(LongInt(SignedTicksRemaining), GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+          GFX.ClampNonNegative(LongInt((SignedTicksRemaining-GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind]
+              .InitialCountdown div 4) div 2))+
+          LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+      WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
+      if Actor = 1 then
+      begin
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
+            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
+      end;
     end;
   end
   else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
@@ -1115,7 +1115,7 @@ begin
       end;
       if Found = 0 then
         Inc(TileY);
-      end;
+    end;
     Inc(Radius);
   end;
   if Found = 0 then
@@ -1250,16 +1250,16 @@ begin
             MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2) and
             (SmallInt(PTileClassViews(
             MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
-          GetTileStatisticsCategory := GFX.ClassSlotIndices[SmallInt(PTileClassViews(
-            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
+        GetTileStatisticsCategory := GFX.ClassSlotIndices[SmallInt(PTileClassViews(
+          MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
       else if SmallInt(PTileClassViews(
             MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
-          case Byte(TileKind) of
-            28:GetTileStatisticsCategory := 9;
-            32:GetTileStatisticsCategory := 7;
-            33:GetTileStatisticsCategory := 8;
-          else GetTileStatisticsCategory := 10;
-          end
+        case Byte(TileKind) of
+          28:GetTileStatisticsCategory := 9;
+          32:GetTileStatisticsCategory := 7;
+          33:GetTileStatisticsCategory := 8;
+        else GetTileStatisticsCategory := 10;
+        end
       else GetTileStatisticsCategory := 10;
   else GetTileStatisticsCategory := 10;
   end;
@@ -1272,18 +1272,18 @@ type
   PSessionMapState = ^TSessionMapState;
   PSessionImage = SCHIRM.POverviewRefreshTargetView;
 begin
-    ANIM.ClearToolPreviewActors;
-    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    MapFacing := ShortInt(Orientation);
-    SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
-    MapOrientationSetFlag := 1;
-    SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
-    SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
-    ANIM.RenderAnimationFrame;
-    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-        BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
+  ANIM.ClearToolPreviewActors;
+  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  MapFacing := ShortInt(Orientation);
+  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
+  MapOrientationSetFlag := 1;
+  SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
+  ANIM.RenderAnimationFrame;
+  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+    BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
@@ -1414,7 +1414,7 @@ type
   end;
   PSessionMoney = ^TSessionMoney;
 begin
-    {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
   if MusicOptionsView.Enabled = 0 then
   begin
@@ -1558,23 +1558,23 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-      if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-      begin
-        MAP.ActiveMapToolMode := 22;
-        ActivateModeButton(22);
-        BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
-      end
-      else
-      begin
-        BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        ActivateMappedModeButton(MAP.ActiveMapToolMode);
-      end;
-  end
-  else
+    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := 22;
       ActivateModeButton(22);
+      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+    end
+    else
+    begin
+      BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+      ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
+  end
+  else
+  begin
+    MAP.ActiveMapToolMode := 22;
+    ActivateModeButton(22);
+  end;
   MAP.DragPreviewActiveFlag := 0;
 end;
 

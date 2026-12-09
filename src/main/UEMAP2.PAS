@@ -345,10 +345,10 @@ begin
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
-    if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
-      GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
-    else
-      GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
+  if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
+    GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
+  else
+    GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
 end;
 
 { ADDRESS: MAIN 0x001705f8 }
@@ -466,8 +466,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureReliefAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].ClassID shl 1) + 2
+    GetStructureReliefAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+      CellY]].ClassID shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
@@ -511,8 +511,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-  GetStructureSlopeAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
-    CellY]].ClassID shl 1) + 2
+    GetStructureSlopeAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+      CellY]].ClassID shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;
@@ -599,20 +599,20 @@ begin
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
       WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel), PixelY *
-    AtlasBackdropHeight + Integer(TopPixel),
+        AtlasBackdropHeight + Integer(TopPixel),
         AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationHandle,
       ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
       PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
-    AtlasBackdropWidth + Integer(LeftPixel)),
+      AtlasBackdropWidth + Integer(LeftPixel)),
       AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth, Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div
-    AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
+      AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
       SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
@@ -1148,7 +1148,7 @@ begin
       else if NSScrollbild.Height - 14 < ThumbPixelY then
         ThumbPixelY := NSScrollbild.Height - 14;
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POverviewWindowView(Self)^) -
-    Integer(State.MapScrollPixelY)),
+        Integer(State.MapScrollPixelY)),
                   POverviewWindowView(Self)^);
     end;
 end;
@@ -1379,12 +1379,12 @@ begin
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Right -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Bottom -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top + 1,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top + 1,
             SourceHandle,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
             0, SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
     POverviewWindowView(Self)^.ActiveControl := 21;
@@ -1418,36 +1418,36 @@ var
 begin
   case State.ActiveControl of
     12:
-    begin
-      if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 12, State.LargeMenuBitmap, POverviewWindowView(Self)^)
-      else
-        RestoreOverviewControlBitmap(Menubild, 12, State.SmallMenuBitmap, POverviewWindowView(Self)^);
-      Menubild.Refresh;
-    end;
+      begin
+        if State.LayoutIndex = 0 then
+          RestoreOverviewControlBitmap(Menubild, 12, State.LargeMenuBitmap, POverviewWindowView(Self)^)
+        else
+          RestoreOverviewControlBitmap(Menubild, 12, State.SmallMenuBitmap, POverviewWindowView(Self)^);
+        Menubild.Refresh;
+      end;
     14:
-    begin
-      if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 14, State.LargeMenuBitmap, POverviewWindowView(Self)^)
-      else
-        RestoreOverviewControlBitmap(Menubild, 14, State.SmallMenuBitmap, POverviewWindowView(Self)^);
-      Menubild.Refresh;
-    end;
+      begin
+        if State.LayoutIndex = 0 then
+          RestoreOverviewControlBitmap(Menubild, 14, State.LargeMenuBitmap, POverviewWindowView(Self)^)
+        else
+          RestoreOverviewControlBitmap(Menubild, 14, State.SmallMenuBitmap, POverviewWindowView(Self)^);
+        Menubild.Refresh;
+      end;
     16..20:
       if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
         SelectOverviewLayer(State.ActiveControl, POverviewWindowView(Self)^);
     21:
-    begin
-      if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 21, State.LargeMenuBitmap, POverviewWindowView(Self)^)
-      else
-        RestoreOverviewControlBitmap(Menubild, 21, State.SmallMenuBitmap, POverviewWindowView(Self)^);
-      DrawOverviewCloseCaption(POverviewWindowView(Self)^);
-      Menubild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
-      if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
-        CloseOverviewWindow(POverviewWindowView(Self)^);
-    end;
+      begin
+        if State.LayoutIndex = 0 then
+          RestoreOverviewControlBitmap(Menubild, 21, State.LargeMenuBitmap, POverviewWindowView(Self)^)
+        else
+          RestoreOverviewControlBitmap(Menubild, 21, State.SmallMenuBitmap, POverviewWindowView(Self)^);
+        DrawOverviewCloseCaption(POverviewWindowView(Self)^);
+        Menubild.Refresh;
+        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+        if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
+          CloseOverviewWindow(POverviewWindowView(Self)^);
+      end;
   end;
   State.ActiveControl := 0;
   StopOverviewHorizontalScroll(@POverviewWindowView(Self)^);
@@ -1601,7 +1601,7 @@ begin
     X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
     Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
-    Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
+      Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
       Integer(POverviewWindowView(Self)^.MapScrollPixelY);
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
@@ -1616,11 +1616,11 @@ begin
     POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
       TImage(POverviewWindowView(Self)^.MapImage).Left +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Right) -
-    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
+      Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
     POverviewPanAnchorView(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
       TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
-    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
+      Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
     WinProcs.GetCursorPos(Cursor);
     PanOverviewMap(-POverviewPanAnchorView(Self)^.X + Cursor.X, -POverviewPanAnchorView(Self)^.Y + Cursor.Y,
       POverviewWindowView(Self)^);
@@ -1698,9 +1698,9 @@ begin
     State.ActiveControl := 1;
     WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
     PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
+      TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
+      TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
     State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
@@ -1868,7 +1868,7 @@ begin
     for BoundIndex := 0 to 3 do
     begin
       PPressedAtlasBoundWords(Window.PressedLayerAtlasBounds)^[ControlIndex, BoundIndex] :=
-    StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
+        StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
       Delete(DataLine, 1, BoundsFieldWidth);
     end;
   end;
@@ -1880,7 +1880,7 @@ begin
       for BoundIndex := 0 to 3 do
       begin
         PLayoutBoundWords(Window.LayoutControlBounds)^[Layout, ControlIndex, BoundIndex] :=
-    StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
+          StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
         Delete(DataLine, 1, BoundsFieldWidth);
       end;
     end;

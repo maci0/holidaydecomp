@@ -896,14 +896,14 @@ procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);
 begin
   if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
         (Integer(Window.Scroll.SelectedRowIndex) >= 1) then begin
-    Screen.Cursor := crHourGlass;
-    DATEN.RestoreMainMapScrollbarBackgrounds;
-    MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
-        Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
-    Screen.Cursor := crDefault;
-    DATEN.RefreshGameWindowState;
-    TControl(@Window).BringToFront;
-  end;
+      Screen.Cursor := crHourGlass;
+      DATEN.RestoreMainMapScrollbarBackgrounds;
+      MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
+          Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
+      Screen.Cursor := crDefault;
+      DATEN.RefreshGameWindowState;
+      TControl(@Window).BringToFront;
+    end;
 end;
 
 {$IFDEF ENGLISH}

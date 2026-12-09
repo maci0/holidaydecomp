@@ -588,7 +588,7 @@ begin
   DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     MAP.SelectedConstructionKindWord].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  MAP.BuildingCategoryNamesPtr^[GFX.PPlacementTileRuleTable(
+    MAP.BuildingCategoryNamesPtr^[GFX.PPlacementTileRuleTable(
     MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord]
     .Category], Obj);
   DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
@@ -638,11 +638,11 @@ begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
               MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode,
-            Index][0]], Obj)
+              Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
               MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode,
-            Index][0]], Obj);
+              Index][0]], Obj);
           Inc(Row);
           Inc(Index);
         end;
@@ -832,26 +832,26 @@ begin
   begin
     Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
     case BuildingKind of
-    113, 117, 88, 92, 96, 100, 104:
-    begin
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
-    end;
+      113, 117, 88, 92, 96, 100, 104:
+        begin
+          Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
+          Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
+          Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
+        end;
     else if GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind <> BuildingKind then
-    begin
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
-    end
-    else
-    begin
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
-      Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
-    end;
+      begin
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
+          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
+          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
+      end
+      else
+      begin
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
+        Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
+      end;
     end;
     Inc(Obj.ChoiceCounts^[Mode]);
     Inc(Obj.SelectableCount[Mode]);
@@ -1219,13 +1219,13 @@ end;
 { ADDRESS: MAIN 0x000338f6 }
 procedure WriteStateHook;
 begin
-  { Native body is empty; retain the four-byte far argument cleanup. }
+{ Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }
 procedure ReadStateHook;
 begin
-  { Native body is empty; retain the four-byte far argument cleanup. }
+{ Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 {$ENDIF}

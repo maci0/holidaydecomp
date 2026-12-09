@@ -1377,7 +1377,7 @@ begin
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
       PGlyphByteTable(MAP.FontGlyphColumns)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
-    Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
+        Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
   end;
@@ -1390,7 +1390,7 @@ begin
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
       PGlyphByteTable(MAP.FontGlyphAdvances)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
-    Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
+        Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
   end;
