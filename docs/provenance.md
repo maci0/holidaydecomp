@@ -2206,3 +2206,7 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: the user's goal text, as above.
 - Change: 16 comparisons and assignments of `StructureTileKindMap` or `ReadBoundedStructureTileKind` against 12 or 31 in ANIM, EREIGN, GFX, SOUND, UBERMENU, UEMAP2 and WORLDOBJ now read `PalmTreeTileKind` or `ConstructionSiteTileKind` (declared in MAP). `UBERMENU`'s `14: TileKind := 12` stays numeric: it is a construction-bank offset, not a structure kind. The g10 probe for `CanExtendConstructionDragLine` declares `PalmTreeTileKind` so it still compiles standalone.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: correction to the structure-kind literal entry
+
+- The preceding entry's count is wrong: 14 comparison and assignment sites changed, not 16 (`.scratch/kind_literals.py` lists 3 in WORLDOBJ, 1 in UEMAP2, 2 each in GFX, UBERMENU and EREIGN, 1 in ANIM, 3 in SOUND).
