@@ -47,7 +47,8 @@ procedure InitializeDummyCloseImage(var FormStorage);
 begin
   TDummyForm(@FormStorage).CloseBitmap := TBitmap.Create;
   TDummyForm(@FormStorage).CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-  with TDummyForm(@FormStorage).Bild do begin
+  with TDummyForm(@FormStorage).Bild do
+  begin
     Height := 16;
     Width := 16;
     Top := 0;

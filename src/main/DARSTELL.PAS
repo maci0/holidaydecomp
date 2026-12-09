@@ -1121,8 +1121,10 @@ begin
     for EntryIndex := 0 to 10 do
     begin
       for RectangleWordIndex := 0 to 11 do
-      begin Read(RenderDataFile, IntegerValue);
-        DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   if not Eof(RenderDataFile) then ReadLn(RenderDataFile) else Halt(0);
@@ -1130,8 +1132,10 @@ begin
     for EntryIndex := 1 to 8 do
     begin
       for RectangleWordIndex := 0 to 11 do
-      begin Read(RenderDataFile, IntegerValue);
-        OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue; end;
+      begin
+        Read(RenderDataFile, IntegerValue);
+        OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+      end;
       ReadLn(RenderDataFile);
     end;
   Close(RenderDataFile);

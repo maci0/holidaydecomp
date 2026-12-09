@@ -599,11 +599,11 @@ begin
   PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
     @Tumenuform(@State).MenuButtonBitmap, @Tumenuform(@State).MenuButtonPressedBitmap, Texts^[10], 9, 96, 261, 80, 20);
   PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
-    @Tumenuform(@State).DecreaseBitmap, @Tumenuform(@State).DecreasePressedBitmap,'', 9, 182, 265, 16, 16);
+    @Tumenuform(@State).DecreaseBitmap, @Tumenuform(@State).DecreasePressedBitmap, '', 9, 182, 265, 16, 16);
   PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
-    @Tumenuform(@State).IncreaseBitmap, @Tumenuform(@State).IncreasePressedBitmap,'', 9, 267, 265, 16, 16);
+    @Tumenuform(@State).IncreaseBitmap, @Tumenuform(@State).IncreasePressedBitmap, '', 9, 267, 265, 16, 16);
   PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
-    @SharedButtonBitmaps[0], @SharedButtonBitmaps[1],'', 9, 0, 0, 16, 16);
+    @SharedButtonBitmaps[0], @SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   MenuControlNoOp(@State);
   TForm(@State).Height := 320;
   TForm(@State).Width := 320;

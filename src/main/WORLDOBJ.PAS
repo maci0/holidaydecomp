@@ -98,11 +98,11 @@ type
       1: (XY: LongInt);
   end;
 const
-    SpawnPhaseCount = 30;
-    ChancePercentRange = 100;
+  SpawnPhaseCount = 30;
+  ChancePercentRange = 100;
 var
-    ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
-    SecondEventNodeHead: PSecondListEventNodeView absolute MAP.SecondRegionChildHeadOffset;
+  ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
+  SecondEventNodeHead: PSecondListEventNodeView absolute MAP.SecondRegionChildHeadOffset;
   First: PClassZeroEventNodeView;
   Second: PSecondListEventNodeView;
 begin
@@ -444,7 +444,7 @@ begin
       Dec(Parent^.LandTileCount);
       if Integer(TileX) mod 2 = 0 then
       begin
-        if (TileX<250) and (MAP.TerrainHeightMap^[TileX+1,TileY]=0) then MAP.TileRegionIdHalfMap^[TileX div 2,TileY] := 0;
+        if (TileX<250) and (MAP.TerrainHeightMap^[TileX+1, TileY]=0) then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
       end
       else if MAP.TerrainHeightMap^[TileX-1, TileY] = 0 then MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
     end;
@@ -935,7 +935,7 @@ begin
             MAP.EconomyModelState.CategoryCosts^[Owner, SignedCategoryIndex]-
             LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
-    if Kind in[111..124] then
+    if Kind in [111..124] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
     else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
       MAP.ActorStatusPtr^.Ratings[Owner] :=

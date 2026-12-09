@@ -31,9 +31,11 @@ begin
     3: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
   MAP.Slots^[0].Kind := 0;
-  if EditResult = 0 then begin
+  if EditResult = 0 then
+  begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
@@ -57,9 +59,11 @@ begin
     3: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
   MAP.Slots^[0].Kind := 0;
-  if EditResult = 0 then begin
+  if EditResult = 0 then
+  begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
@@ -87,7 +91,8 @@ var
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
-  if PlacementResult = 0 then begin
+  if PlacementResult = 0 then
+  begin
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(31);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)

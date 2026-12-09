@@ -227,10 +227,16 @@ begin
         begin
           Inc(TemplateCharIndex);
           case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
-            '1': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
-              Inc(TemplateCharIndex); end;
-            '2': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].SecondAmount);
-              Inc(TemplateCharIndex); end;
+            '1':
+              begin
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
+                Inc(TemplateCharIndex);
+              end;
+            '2':
+              begin
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].SecondAmount);
+                Inc(TemplateCharIndex);
+              end;
           end;
           FormattedMessage := FormattedMessage + ' ';
         end;

@@ -36,8 +36,8 @@ end;
 
 procedure AdvanceTimedEvents;
 var
-    Index: ShortInt;
-    Position: MAP.TTimedEventWordPair;
+  Index: ShortInt;
+  Position: MAP.TTimedEventWordPair;
 begin
   Inc(MAP.EventClockStorage);
   for Index := 0 to MAP.TimedEventCount - 1 do

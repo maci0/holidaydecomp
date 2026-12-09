@@ -239,7 +239,8 @@ var
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if PBuildMenuState(Self)^.PressedControl = 2 then
-    if ssLeft in Shift then begin
+    if ssLeft in Shift then
+    begin
       WinProcs.GetCursorPos(CursorPos);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
@@ -812,7 +813,8 @@ const
 begin
   ListY := ListY div ChoiceRowHeight;
   ListY := Obj.FirstVisibleChoice^[Obj.BuildMode] + ListY;
-  if (ListY >= 0) and (Obj.SelectableCount[Obj.BuildMode] - 1 >= ListY) then begin
+  if (ListY >= 0) and (Obj.SelectableCount[Obj.BuildMode] - 1 >= ListY) then
+  begin
     Obj.SelectedChoice[Obj.BuildMode] := ListY;
     DrawBuildMenuChoiceList(Obj);
     DrawSelectedBuildingDetails(Obj);
@@ -1183,7 +1185,8 @@ end;
 { ADDRESS: MAIN 0x00033814 }
 procedure CloseMidiPlayer;
 begin
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then
+  begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -1209,7 +1212,8 @@ end;
 { ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then
+  begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
     DATEN.MusicOptionsView.Enabled := 0;

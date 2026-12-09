@@ -273,7 +273,8 @@ function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte
 var
   Selection: TFileListSelectionView absolute Self;
 begin
-  if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, Image) then begin
+  if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, Image) then
+  begin
     HandlePointerEvent := True;
     if (Integer(Selection.SelectedRowIndex) <= Selection.RowCount) and (Integer(Selection.SelectedRowIndex) >= 1) then
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text :=
@@ -289,8 +290,10 @@ end;
 { ADDRESS: MAIN 0x00080244 }
 procedure TFileListUpButton.Activate;
 begin
-  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
-    if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then begin
+  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
+  begin
+    if UIBASE.PBitmapList(@List[0])^.CanScrollBackward then
+    begin
       Dec(FirstVisibleRow);
       UIBASE.PBitmapList(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
     end;
@@ -300,8 +303,10 @@ end;
 { ADDRESS: MAIN 0x00080286 }
 procedure TFileListDownButton.Activate;
 begin
-  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do begin
-    if UIBASE.PBitmapList(@List[0])^.CanScrollForward then begin
+  with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
+  begin
+    if UIBASE.PBitmapList(@List[0])^.CanScrollForward then
+    begin
       Inc(FirstVisibleRow);
       UIBASE.PBitmapList(@List[0])^.Draw(Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
     end;
@@ -375,7 +380,8 @@ begin
 {$IFDEF ENGLISH}
   RestoreFileMenuRegionBackground(RegionIndex, @Window^);
   case RegionIndex of
-    8: DrawFileMenuButtonCaption(RegionIndex,DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+    8: DrawFileMenuButtonCaption(RegionIndex, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],
+      @Window^);
     10: DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
     13: DrawFileMenuButtonCaption(RegionIndex,
@@ -392,7 +398,8 @@ begin
 {$ELSE}
   RestoreFileMenuRegionBackground(RegionIndex, @Window^);
   case RegionIndex of
-    8: DrawFileMenuButtonCaption(RegionIndex,DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+    8: DrawFileMenuButtonCaption(RegionIndex, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],
+      @Window^);
     10: DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
     13: DrawFileMenuButtonCaption(RegionIndex,
@@ -826,7 +833,8 @@ end;
 { ADDRESS: MAIN 0x00080cd3 }
 procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if Key = 13 then begin
+  if Key = 13 then
+  begin
     if MAP.FileMenuState.NameEntryAction = 1 then
       ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^)
     else if MAP.FileMenuState.NameEntryAction = 0 then
@@ -862,8 +870,10 @@ end;
 { ADDRESS: MAIN 0x00080e03 }
 procedure ActivateFileMenuSave(var Window: TFileMenuControlView);
 begin
-  if Window.NameInput.Focused <> 0 then begin
-    if IsValidSaveFileBaseName(Window.NameInput.Text) then begin
+  if Window.NameInput.Focused <> 0 then
+  begin
+    if IsValidSaveFileBaseName(Window.NameInput.Text) then
+    begin
       Screen.Cursor := crHourGlass;
       MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
       MAP.FileMenuState.MapListCached := 0;
@@ -882,7 +892,9 @@ begin
 {$ELSE}
     end else MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
 {$ENDIF}
-  end else begin
+  end
+  else
+  begin
     Window.NameInput.Focused := 1;
     Window.NameInput.RestoreBackground(PMenuImageView(@Window)^.Image,
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
@@ -895,15 +907,16 @@ end;
 procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);
 begin
   if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
-        (Integer(Window.Scroll.SelectedRowIndex) >= 1) then begin
-      Screen.Cursor := crHourGlass;
-      DATEN.RestoreMainMapScrollbarBackgrounds;
-      MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
-          Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
-      Screen.Cursor := crDefault;
-      DATEN.RefreshGameWindowState;
-      TControl(@Window).BringToFront;
-    end;
+        (Integer(Window.Scroll.SelectedRowIndex) >= 1) then
+  begin
+    Screen.Cursor := crHourGlass;
+    DATEN.RestoreMainMapScrollbarBackgrounds;
+    MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
+        Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
+    Screen.Cursor := crDefault;
+    DATEN.RefreshGameWindowState;
+    TControl(@Window).BringToFront;
+  end;
 end;
 
 {$IFDEF ENGLISH}
@@ -914,13 +927,15 @@ var
   Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
-     (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then begin
+     (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
+     begin
     case MAP.LocaleMode of
       0: Prompt := 'Wirklich loeschen?';
       3: Prompt := 'Vous '#234'tes s'#251'r?';
       1, 2: Prompt := 'Are you sure?';
     end;
-    if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then begin
+    if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
+    begin
       Screen.Cursor := crHourGlass;
       DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
         MenuState.Scroll.FileNames^[Integer(MenuState.Scroll.SelectedRowIndex)] + '.map');
@@ -956,7 +971,8 @@ procedure ClearFileMenuMapCache;
 var
   FollowingNode: PFileNameNode;
 begin
-  while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do begin
+  while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do
+  begin
     FollowingNode := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^^.Next;
     FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, SizeOf(TFileNameNode));
     PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FollowingNode;
@@ -988,7 +1004,8 @@ var
 begin
   NodeIndex := 0;
   Node := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
-  while (NodeIndex < Index) and (Node <> nil) do begin
+  while (NodeIndex < Index) and (Node <> nil) do
+  begin
     Inc(NodeIndex);
     Node := Node^.Next;
   end;
@@ -1007,11 +1024,13 @@ var
 begin
   ClearFileMenuMapCache;
   FileCount := 0;
-  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', faAnyFile, Search) = 0 then begin
+  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', faAnyFile, Search) = 0 then
+  begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependFileMenuMapName(Search.Name);
     FileCount := 1;
-    while FindNext(Search) = 0 do begin
+    while FindNext(Search) = 0 do
+    begin
       Delete(Search.Name, Length(Search.Name) - 3, 4);
       PrependFileMenuMapName(Search.Name);
       Inc(FileCount);
@@ -1027,11 +1046,13 @@ procedure PopulateFileMenuMapList(Window: PFileMenuControlView);
 var
   RowIndex: Integer;
 begin
-  if MAP.FileMenuState.MapListCached = 0 then begin
+  if MAP.FileMenuState.MapListCached = 0 then
+  begin
     ScanFileMenuMaps;
     MAP.FileMenuState.MapListCached := 1;
   end;
-  with Window^.Scroll do begin
+  with Window^.Scroll do
+  begin
     for RowIndex := 1 to Integer(MAP.FileMenuState.MapCount) do
       FileNames^[RowIndex] := GetFileMenuMapNameAt(RowIndex - 1);
     RowCount := Integer(MAP.FileMenuState.MapCount);
@@ -1100,10 +1121,10 @@ begin
   PNativeFileList(@FileListState)^.Initialize(
    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
   PNativeFileListDownButton(@FileListDownButton)^.Initialize(
-   @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6],'', 9, 130, 159, 28, 17);
+   @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 130, 159, 28, 17);
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
-   @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8],'', 9, 130, 25, 28, 17);
-  PNativeFileNameInput(@FileNameInput)^.Initialize(8,'', 9, 11, 8, 90, 79, 19);
+   @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 130, 25, 28, 17);
+  PNativeFileNameInput(@FileNameInput)^.Initialize(8, '', 9, 11, 8, 90, 79, 19);
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached := 0;
   PopulateFileMenuMapList(@PFileMenuControlView(Self)^);

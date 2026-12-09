@@ -84,7 +84,8 @@ end;
 { ADDRESS: ENGLISH 0x00023d45 }
 procedure CloseMidiPlayer;
 begin
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then
+  begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -110,7 +111,8 @@ end;
 { ADDRESS: ENGLISH 0x00023df6 }
 procedure StopMusicPlayback;
 begin
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then
+  begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
     DATEN.MusicOptionsView.Enabled := 0;

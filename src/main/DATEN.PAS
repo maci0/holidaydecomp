@@ -1632,18 +1632,24 @@ begin
         14:RestoreBuildOrDefaultMode;
         15:RestoreBuildOrDefaultMode;
         16:RestoreBuildOrDefaultMode;
-        17:begin RestoreBuildOrDefaultMode;
-          MAP.DragPreviewActiveFlag := 0;
-        end;
+        17:
+          begin
+            RestoreBuildOrDefaultMode;
+            MAP.DragPreviewActiveFlag := 0;
+          end;
         18:RestoreBuildOrDefaultMode;
         19:RestoreBuildOrDefaultMode;
         20:RestoreBuildOrDefaultMode;
-        21:begin TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
-          RestoreBuildOrDefaultMode;
-        end;
-        22:begin ActivateModeButton(22);
-          MAP.ActiveMapToolMode := 22;
-        end;
+        21:
+          begin
+            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+            RestoreBuildOrDefaultMode;
+          end;
+        22:
+          begin
+            ActivateModeButton(22);
+            MAP.ActiveMapToolMode := 22;
+          end;
       end;
     end
     else
@@ -1653,63 +1659,95 @@ begin
         MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
         0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
-        1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
-          PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
-        end;
-        2:begin PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^ := Pointer(OPTIONEN.TOptionenform.Create(Application));
-          OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).ShowOptionsWindow;
-        end;
-        3:begin MAP.NewsCenterOnEvent := 0;
-          MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
-        end;
+        1:
+          begin
+            MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
+            PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
+          end;
+        2:
+          begin
+            PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^ := Pointer(OPTIONEN.TOptionenform.Create(Application));
+            OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).ShowOptionsWindow;
+          end;
+        3:
+          begin
+            MAP.NewsCenterOnEvent := 0;
+            MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
+          end;
         4:GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
         5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6:MAP.ActiveMapToolMode := 6;
         7:MAP.ActiveMapToolMode := 7;
         8:MAP.ActiveMapToolMode := 8;
-        9:begin MAP.ActiveMapToolMode := 9;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        10:begin MAP.ActiveMapToolMode := 10;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        11:begin MAP.ActiveMapToolMode := 11;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        12:begin MAP.ActiveMapToolMode := 12;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        13:begin MAP.ActiveMapToolMode := 13;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        14:begin MAP.ActiveMapToolMode := 14;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        15:begin MAP.ActiveMapToolMode := 15;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        16:begin MAP.ActiveMapToolMode := 16;
-          MAP.DragPreviewStartX := MAP.HoveredTileX;
-          MAP.DragPreviewStartY := MAP.HoveredTileY;
-          MAP.DragPreviewEnd.X := MAP.HoveredTileX;
-          MAP.DragPreviewEnd.Y := MAP.HoveredTileY;
-          MAP.SelectedConstructionKindWord := 1;
-        end;
-        17:begin MAP.ActiveMapToolMode := 17;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        18:begin MAP.ActiveMapToolMode := 18;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        19:begin MAP.ActiveMapToolMode := 19;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        20:begin MAP.ActiveMapToolMode := 20;
-          BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
-        end;
-        21:begin MAP.ActiveMapToolMode := 21;
-          TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
-        end;
+        9:
+          begin
+            MAP.ActiveMapToolMode := 9;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        10:
+          begin
+            MAP.ActiveMapToolMode := 10;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        11:
+          begin
+            MAP.ActiveMapToolMode := 11;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        12:
+          begin
+            MAP.ActiveMapToolMode := 12;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        13:
+          begin
+            MAP.ActiveMapToolMode := 13;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        14:
+          begin
+            MAP.ActiveMapToolMode := 14;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        15:
+          begin
+            MAP.ActiveMapToolMode := 15;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        16:
+          begin
+            MAP.ActiveMapToolMode := 16;
+            MAP.DragPreviewStartX := MAP.HoveredTileX;
+            MAP.DragPreviewStartY := MAP.HoveredTileY;
+            MAP.DragPreviewEnd.X := MAP.HoveredTileX;
+            MAP.DragPreviewEnd.Y := MAP.HoveredTileY;
+            MAP.SelectedConstructionKindWord := 1;
+          end;
+        17:
+          begin
+            MAP.ActiveMapToolMode := 17;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        18:
+          begin
+            MAP.ActiveMapToolMode := 18;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        19:
+          begin
+            MAP.ActiveMapToolMode := 19;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        20:
+          begin
+            MAP.ActiveMapToolMode := 20;
+            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+          end;
+        21:
+          begin
+            MAP.ActiveMapToolMode := 21;
+            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
+          end;
         22:MAP.ActiveMapToolMode := 22;
       end;
     end;

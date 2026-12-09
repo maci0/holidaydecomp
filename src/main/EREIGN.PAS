@@ -1283,12 +1283,16 @@ begin
                   Deferred := True;
               28:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Motion.Ranges[9].LastFrame then
-                begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
+                begin
+                  PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
+                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
+                end;
               33:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Motion.Ranges[12].LastFrame then
-                begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
+                begin
+                  PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
+                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
+                end;
             end;
             if (ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
               Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = 31) and
@@ -1636,10 +1640,16 @@ begin
                   end;
                 61: ;
                 62: ;
-                28: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
-                33: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
+                28:
+                  begin
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
+                  end;
+                33:
+                  begin
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
+                  end;
               end
             else
               case PActorEventSlots(MAP.Slots)^[ActorIndex].State of

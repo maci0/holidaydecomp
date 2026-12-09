@@ -310,7 +310,7 @@ begin
 {$ENDIF}
   end;
   {$I-}
-  AssignFile(SetupFile,'setup.dat');
+  AssignFile(SetupFile, 'setup.dat');
   Reset(SetupFile);
   ReadLn(SetupFile, SetupLine);
   MAP.InstallationDirectory := SetupLine;
@@ -340,7 +340,8 @@ begin
     MAP.SpeechDirectoryPaths[2] := MAP.InstallationDirectory+'spradeu3\';
   end;
     end;
-  else begin
+  else
+  begin
   if SetupLine='0' then
   begin
     MAP.SpeechDirectoryPaths[0] := 'sprache1\';

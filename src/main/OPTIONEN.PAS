@@ -987,12 +987,14 @@ begin
         UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle)
     then
     bild.Refresh
-  else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then begin
+  else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
+  begin
     Drag.Active := 1;
     GetCursorPos(PPoint(@Drag.OriginX)^);
     Drag.OriginX := Drag.OriginX - Left;
     Drag.OriginY := Drag.OriginY - Top;
-    if Drag.Latched = 0 then begin
+    if Drag.Latched = 0 then
+    begin
       Drag.SavedHeight := Height;
       Height := 16;
     end;
@@ -1011,7 +1013,8 @@ begin
     then
     bild.Refresh
   else if Drag.Active <> 0 then
-    if ssLeft in Shift then begin
+    if ssLeft in Shift then
+    begin
       GetCursorPos(PPoint(@Drag.CurrentX)^);
       Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
         GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));

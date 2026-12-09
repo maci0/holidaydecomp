@@ -43,7 +43,8 @@ procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 begin
   THelpform(HintForm).HintBitmap := TBitmap.Create;
   THelpform(HintForm).HintBitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
-  with THelpform(HintForm).Bild do begin
+  with THelpform(HintForm).Bild do
+  begin
     Top := 0;
     Left := 0;
     Width := 150;
@@ -63,7 +64,8 @@ end;
 { ADDRESS: MAIN 0x00083dc7 }
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 begin
-  if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then begin
+  if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then
+  begin
     THelpform(@HintForm).HintKind := Kind;
     THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
     GFX.DrawBitmapText(Pointer(THelpform(@HintForm).Bild), 9, 0, 1, 150, 1, 1,

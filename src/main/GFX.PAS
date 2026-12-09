@@ -265,10 +265,12 @@ end;
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
 begin
   Inc(Calendar.Day);
-  if CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
+  if CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then
+  begin
     Calendar.Day := 1;
     Inc(Calendar.Month);
-    if Calendar.Month > 12 then begin
+    if Calendar.Month > 12 then
+    begin
       Inc(Calendar.Year);
       Calendar.Month := 1;
     end;
@@ -785,10 +787,19 @@ var
   DecimalSep, GroupSep: Char;
 begin
   case MAP.LocaleMode of
-    0: begin DecimalSep := ','; GroupSep := '.'; end;
-    3: begin DecimalSep := '.'; GroupSep := '_'; end;
+    0:
+      begin
+        DecimalSep := ',';
+        GroupSep := '.';
+      end;
+    3:
+      begin
+        DecimalSep := '.';
+        GroupSep := '_';
+      end;
   else
-    DecimalSep := '.'; GroupSep := ',';
+    DecimalSep := '.';
+    GroupSep := ',';
   end;
   if S[1] = '-' then SignLength := 1 else SignLength := 0;
   while Length(S) - SignLength < 3 do
@@ -924,23 +935,30 @@ begin
   RegionId := GetRegionIdAtCell(FirstX, FirstY);
   Found := 0;
   Distance := 1;
-  while (Found = 0) and (Distance < 5) do begin
-    for ScanX := FirstX - Distance to LastX + Distance do begin
-      if IsRegionTileEligible(RegionId, ScanX, FirstY - Distance) then begin
+  while (Found = 0) and (Distance < 5) do
+  begin
+    for ScanX := FirstX - Distance to LastX + Distance do
+    begin
+      if IsRegionTileEligible(RegionId, ScanX, FirstY - Distance) then
+      begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, ScanX, LastY + Distance) then begin
+      if IsRegionTileEligible(RegionId, ScanX, LastY + Distance) then
+      begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
     end;
-    for ScanY := FirstY - Distance + 1 to LastY + Distance - 1 do begin
-      if IsRegionTileEligible(RegionId, FirstX - Distance, ScanY) then begin
+    for ScanY := FirstY - Distance + 1 to LastY + Distance - 1 do
+    begin
+      if IsRegionTileEligible(RegionId, FirstX - Distance, ScanY) then
+      begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;
-      if IsRegionTileEligible(RegionId, LastX + Distance, ScanY) then begin
+      if IsRegionTileEligible(RegionId, LastX + Distance, ScanY) then
+      begin
         Found := 1;
         FindEligibleRegionTileDistance := Distance;
       end;

@@ -785,7 +785,8 @@ var
 begin
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
   begin
-    if MAP.StartScenarioModeActive = 0 then begin
+    if MAP.StartScenarioModeActive = 0 then
+    begin
     MAP.StartScenarioModeActive := 1;
     DATEN.ScenarioIndex := 1;
     OpponentCountRowMiddleLabel.Disable(StartImage, @BackgroundBitmap);
@@ -826,7 +827,9 @@ begin
     Scenario11Toggle.Enable(StartImage);
     Scenario12Toggle.Enable(StartImage);
     Scenario13Toggle.Enable(StartImage);
-  end else begin
+  end
+  else
+  begin
     MAP.StartScenarioModeActive := 0;
     DATEN.ScenarioIndex := 0;
     ScenarioDescriptionLabel.Disable(StartImage, @BackgroundBitmap);
@@ -852,7 +855,9 @@ begin
     Scenario4Toggle.Enable(StartImage);
     Scenario5Toggle.Enable(StartImage);
     Scenario6Toggle.Enable(StartImage);
-  end else begin
+  end
+  else
+  begin
     MAP.StartScenarioModeActive := 0;
     DATEN.ScenarioIndex := 0;
     ScenarioDescriptionLabel.Disable(StartImage, @BackgroundBitmap);
@@ -965,7 +970,8 @@ var
   Index: Byte;
 begin
   for Index := 2 to 8 do
-    if PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] = SelectedColor then begin
+    if PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] = SelectedColor then
+    begin
       PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] := DATEN.EndingFinanceColorState[4];
       DATEN.EndingFinanceColorState[4] := SelectedColor;
     end;
@@ -1138,7 +1144,8 @@ procedure TStartScenario1Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 1;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1156,7 +1163,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 1;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1175,7 +1183,8 @@ procedure TStartScenario2Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 2;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1193,7 +1202,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 2;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1212,7 +1222,8 @@ procedure TStartScenario3Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 3;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1230,7 +1241,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 3;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1249,7 +1261,8 @@ procedure TStartScenario4Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 4;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1267,7 +1280,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 4;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1286,7 +1300,8 @@ procedure TStartScenario5Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 5;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1304,7 +1319,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 5;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1323,7 +1339,8 @@ procedure TStartScenario6Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 6;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1341,7 +1358,8 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 6;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
+  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1358,7 +1376,8 @@ end;
 procedure TStartScenario8Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 8;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1380,7 +1399,8 @@ end;
 procedure TStartScenario9Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 9;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1402,7 +1422,8 @@ end;
 procedure TStartScenario10Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 10;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1424,7 +1445,8 @@ end;
 procedure TStartScenario11Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 11;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1446,7 +1468,8 @@ end;
 procedure TStartScenario12Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 12;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1468,7 +1491,8 @@ end;
 procedure TStartScenario13Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 13;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do begin
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
+  begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -2087,7 +2111,8 @@ end;
 procedure TStartform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   begin
-    if (Shift = [ssAlt]) and (Key = 115) then begin
+    if (Shift = [ssAlt]) and (Key = 115) then
+    begin
       Key := 255;
       {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
       Application.Terminate;

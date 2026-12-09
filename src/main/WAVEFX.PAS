@@ -66,7 +66,7 @@ end;
 procedure ApplyNewsVolume;
 var
   WaveResult: Word;
-    UnusedLongInt: LongInt;
+  UnusedLongInt: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin

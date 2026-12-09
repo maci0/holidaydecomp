@@ -929,7 +929,8 @@ procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouse
 var
   Src, Dest: Word;
 begin
-  if Button = mbLeft then begin
+  if Button = mbLeft then
+  begin
     if State.ReliefEnabled = 1 then
       Src := Graphics.TBitmap(Pointer(State.PressedReliefToggleBitmap)).Canvas.Handle
     else
@@ -948,9 +949,11 @@ procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseBu
 var
   Src, Dest: Word;
 begin
-  if Button = mbLeft then begin
+  if Button = mbLeft then
+  begin
     if State.ActiveControl = 4 then
-      if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then begin
+      if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then
+      begin
         if State.ReliefEnabled = 1 then State.ReliefEnabled := 0 else State.ReliefEnabled := 1;
         RedrawWholeOverview(POverviewWindowView(Self)^);
         MapBild.Refresh;
@@ -1160,7 +1163,8 @@ var
   { Native unused four-byte frame. }
   Pad4: LongInt;
 begin
-  if State.ScrollDownPressed <> 0 then begin
+  if State.ScrollDownPressed <> 0 then
+  begin
     if State.LayoutIndex = 0 then
       RestoreOverviewControlBitmap(NSScrollbild, 8, State.LargeVerticalScrollBitmap, POverviewWindowView(Self)^)
     else
@@ -1168,7 +1172,8 @@ begin
     State.ScrollDownPressed := 0;
     NSScrollbild.Refresh;
   end;
-  if State.ScrollUpPressed <> 0 then begin
+  if State.ScrollUpPressed <> 0 then
+  begin
     if State.LayoutIndex = 0 then
       RestoreOverviewControlBitmap(NSScrollbild, 6, State.LargeVerticalScrollBitmap, POverviewWindowView(Self)^)
     else
@@ -1401,7 +1406,8 @@ var
   Pad6: Integer;
 begin
   if ssLeft in Shift then
-    if State.ActiveControl = 13 then begin
+    if State.ActiveControl = 13 then
+    begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
       if ThumbPixelX < 0 then ThumbPixelX := 0
       else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14 < ThumbPixelX then
@@ -1716,7 +1722,8 @@ type
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
 begin
   if ssLeft in Shift then
-    if State.ActiveControl = 1 then begin
+    if State.ActiveControl = 1 then
+    begin
       WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.Origin.X))));
@@ -2013,7 +2020,8 @@ begin
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = 115 then begin
+    if Key = 115 then
+    begin
       Key := 255;
       CloseOverviewWindow(POverviewWindowView(Self)^);
     end;

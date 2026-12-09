@@ -1083,7 +1083,8 @@ begin
       G.OwnerLedgerRows[9, 1] := G.OwnerLedgerRows[9, 1]-MAP.EconomyModelState.Statistics.FixedCharge;
       for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.ScratchValue := -G.OwnerLedgerRows[10,G.LoopIndex]+G.OwnerLedgerRows[9,G.LoopIndex]-G.OwnerLedgerRows[8,G.LoopIndex];
+        G.ScratchValue :=
+          -G.OwnerLedgerRows[10, G.LoopIndex] + G.OwnerLedgerRows[9, G.LoopIndex] - G.OwnerLedgerRows[8, G.LoopIndex];
         G.OwnerLedgerRows[11, G.LoopIndex] := G.OwnerLedgerRows[11, G.LoopIndex]+G.ScratchValue;
         WORLDOBJ.AdjustActorBalance(G.ScratchValue, Byte(G.LoopIndex));
       end;
@@ -1562,7 +1563,8 @@ begin
             for G.LoopIndex := 9 downto 0 do
             begin
               Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex] := MinInt32(
-                Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex],Boards[2].Full.Bands[G.LoopIndex]+G.Remainder);
+                Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex],
+                  Boards[2].Full.Bands[G.LoopIndex]+G.Remainder);
               G.Remainder := Boards[2].Full.Bands[G.LoopIndex]+G.Remainder
                 -Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex];
             end;

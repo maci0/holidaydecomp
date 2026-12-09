@@ -56,7 +56,8 @@ begin
   {$I-}
   Assign(MessageFile, PShortString(@MAP.TextFilesDirectory)^ + 'WasNun.txt');
   Reset(MessageFile);
-  for MessageIndex := 0 to 3 do begin
+  for MessageIndex := 0 to 3 do
+  begin
     ReadLn(MessageFile, MessageText);
     PProgressMessageTable(TWasNunForm(Window).ProgressMessageBuffer)^[MessageIndex] := MessageText;
   end;
