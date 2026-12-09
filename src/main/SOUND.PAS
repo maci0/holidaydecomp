@@ -179,22 +179,18 @@ begin
       StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
-  begin
     with Node^ do
     begin
       Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(NodeTileX, NodeTileY)));
       Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Board1.Total);
       Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
-    end;
-  end
+    end
   else if Kind in DATEN.ResetAmountBuildingKinds then
-  begin
     with Node^ do
     begin
       Amount := 0;
       Percent := 0;
     end;
-  end;
   DARSTELL.RedrawMapRect(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
   UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY, Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width)
@@ -262,7 +258,6 @@ var
   Coord: TPlacementLowHighWordPair absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = ConstructionSiteTileKind then
-  begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
       for TileX :=
@@ -276,8 +271,7 @@ begin
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
-    end;
-  end
+    end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
     for TileX := Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
@@ -322,10 +316,8 @@ begin
           AddBuildingToMatchingChoices(BuildingKind);
         end;
       end;
-    1:
-      AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuState(BuildMenuFormPtr^));
-    2, 3, 4, 5, 6, 7:
-      AssignActorBuildingChoice(BuildingKind, Actor);
+    1: AddBuildMenuChoice(BuildingKind, BAUMENU.TBuildMenuState(BuildMenuFormPtr^));
+    2, 3, 4, 5, 6, 7: AssignActorBuildingChoice(BuildingKind, Actor);
   end;
 end;
 
@@ -707,8 +699,9 @@ begin
             end;
           MAP.SabotageSmearCampaign:
             case Delay of
-              10: ActorStatusPtr^.Ratings[Owner] :=
-                GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
+              10:
+                ActorStatusPtr^.Ratings[Owner] :=
+                  GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
             end;
         end;
         if Delay <= 0 then
@@ -727,8 +720,9 @@ begin
                 case Delay of
                   55: ReplaceBuildingFootprintKind(Y, X, 112);
                   54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                  53: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                    GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
+                  53:
+                    ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                      GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                   52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                   2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                   1: ReplaceBuildingFootprintKind(Y, X, 111);
@@ -745,8 +739,9 @@ begin
                 51: SpawnSurfChampionshipActors(Y, X);
                 50: SpawnSurfChampionshipActors(Y, X);
                 49: SpawnSurfChampionshipActors(Y, X);
-                43: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
+                43:
+                  ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                    GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnSurfChampionshipActors(Y, X);
                 30: SpawnSurfChampionshipActors(Y, X);
@@ -761,8 +756,9 @@ begin
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
+                23:
+                  ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                    GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
                 20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -789,10 +785,12 @@ begin
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap: begin end;
-    MAP.SabotageConstructionDelay: MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0,
-      XY, False);
-    MAP.SabotageSmearCampaign: MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
+    MAP.SabotageConstructionDelay:
+      MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0,
+        XY, False);
+    MAP.SabotageSmearCampaign:
+      MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+        False);
     MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
@@ -806,18 +804,22 @@ begin
   ActorStatusPtr^.Ratings[Actor] :=
     GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
-    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageSharkDiver: MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
+    MAP.SabotagePiranhas:
+      MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+        False);
+    MAP.SabotageSharkDiver:
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+        False);
     MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageConstructionDelay: MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageSmearCampaign: MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
+    MAP.SabotageConstructionDelay:
+      MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+        False);
+    MAP.SabotageSmearCampaign:
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+        False);
     MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
@@ -977,12 +979,12 @@ end;
 
 { ADDRESS: MAIN 0x0014232f }
 procedure WriteSoundEventState(var StateFile: File);
-{$I-}
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
+  {$I-}
   BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   FillChar(Padding, SizeOf(Padding), 0);
   BlockWrite(StateFile, Padding, SizeOf(Padding));
@@ -990,25 +992,25 @@ begin
   BlockWrite(StateFile, EventCompensationEnabled, 1);
   BlockWrite(StateFile, OilSpillCenterX, 4);
   BlockWrite(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x001423c9 }
 procedure ReadSoundEventState(var StateFile: File);
-{$I-}
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
+  {$I-}
   BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   BlockRead(StateFile, Padding, SizeOf(Padding));
   BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
   BlockRead(StateFile, OilSpillCenterX, 4);
   BlockRead(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
+  {$I+}
 end;
-{$I+}
 
 const
   StereoVolumeHighWordScale = $10000;

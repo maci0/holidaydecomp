@@ -1065,8 +1065,7 @@ end;
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-    112..123, 49..57, 19:
-      SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
+    112..123, 49..57, 19: SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     39:
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuState(Self)^.BuildMode];

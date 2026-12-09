@@ -65,7 +65,8 @@ begin
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
-            2:if GameFeatureFlags[5] <> 0 then
+            2:
+              if GameFeatureFlags[5] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
@@ -101,11 +102,9 @@ begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
             4:
-              begin
-                MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
-                  0, Position.Value, False);
-              end;
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
             5:
               begin
                 Position := MAP.TimedEventTablePtr^[Index].Position;
@@ -135,7 +134,8 @@ begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
                 MAP.TimedEventTablePtr^[Index].Data);
             end;
-          2:if (TerrainEventFlags.StormSurgeActive <> 0) or
+          2:
+            if (TerrainEventFlags.StormSurgeActive <> 0) or
                     (TerrainEventFlags.EarthquakeActive <> 0) or
                     (TerrainEventFlags.OilSpillActive <> 0) then
             begin

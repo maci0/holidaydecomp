@@ -49,8 +49,9 @@ type
   TPlacementNode = packed record
     UnreadPrefixByte: Byte;
     case Boolean of
-      False: (CellX, CellY: SmallInt;
-        case Boolean of
+      False:
+        (CellX, CellY: SmallInt;
+          case Boolean of
           False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
           True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
       True: (PackedPosition: LongInt);
@@ -224,6 +225,7 @@ begin
   PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;
 
+{$I-}
 { ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure LoadEndingText(var Window: TEndingWindowView);
@@ -242,13 +244,11 @@ var
     PText = ^Text;
   var
     LineIndex: Word;
-{$I-}
   begin
     for LineIndex := 1 to LineCount do
       ReadLn(PText(Stream)^);
   end;
 {$F+}
-{$I-}
 begin
   Assign(TextFile,
 {$IFDEF ENGLISH}
@@ -1040,7 +1040,6 @@ begin
   begin
     Current := Head^.Next;
     while (Current <> nil) and not Found do
-    begin
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
       else
@@ -1048,7 +1047,6 @@ begin
         Prev := Current;
         Current := Current^.Next;
       end;
-    end;
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
@@ -1085,7 +1083,6 @@ begin
   begin
     Current := Head^.Next;
     while (Current <> nil) and not Found do
-    begin
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
       else
@@ -1093,7 +1090,6 @@ begin
         Prev := Current;
         Current := Current^.Next;
       end;
-    end;
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
@@ -1128,7 +1124,6 @@ begin
     begin
       Current := Head^.Next;
       while (Current <> nil) and not Found do
-      begin
         if Current = PPlacementNode(Placement) then
           Found := True
         else
@@ -1136,7 +1131,6 @@ begin
           Prev := Current;
           Current := Current^.Next;
         end;
-      end;
       if Found then
       begin
         Prev^.Next := Current^.Next;
@@ -1169,7 +1163,6 @@ begin
     begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
-      begin
         if Node^.Child = ChildNode then
           Found := True
         else
@@ -1177,7 +1170,6 @@ begin
           Prev := Node;
           Node := Node^.Next;
         end;
-      end;
       if Found then
       begin
         Prev^.Next := Node^.Next;
@@ -1209,7 +1201,6 @@ begin
     begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
-      begin
         if Node^.Child = ChildNode then
           Found := True
         else
@@ -1217,7 +1208,6 @@ begin
           Prev := Node;
           Node := Node^.Next;
         end;
-      end;
       if Found then
       begin
         Prev^.Next := Node^.Next;
@@ -1308,12 +1298,10 @@ begin
   Found := False;
   Current := Head;
   while (not Found) and (Current <> nil) do
-  begin
     if LongInt(Current^.RegionId) = LongInt(RegionId) then
       Found := True
     else
       Current := Current^.Next;
-  end;
   FindRegionById := Current;
 end;
 
@@ -1553,8 +1541,8 @@ var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
-{$I-}
 begin
+  {$I-}
   FreeFirstRegionChildList;
   BlockRead(StateFile, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
@@ -1570,8 +1558,8 @@ begin
     Current^.Next := Node;
     Current := Node;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadSecondRegionChildren(var StateFile: File);
@@ -1579,8 +1567,8 @@ var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
-{$I-}
 begin
+  {$I-}
   FreeSecondRegionChildList;
   BlockRead(StateFile, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
@@ -1596,8 +1584,8 @@ begin
     Current^.Next := Node;
     Current := Node;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteFirstRegionChildren(var StateFile: File);
@@ -1605,8 +1593,8 @@ var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
-{$I-}
 begin
+  {$I-}
   Current := Head;
   BlockWrite(StateFile, MAP.FirstRegionChildCount, 2);
   for NodeIndex := 1 to MAP.FirstRegionChildCount do
@@ -1614,8 +1602,8 @@ begin
     BlockWrite(StateFile, Current^, FirstRegionChildNodeBytes);
     Current := Current^.Next;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteSecondRegionChildren(var StateFile: File);
@@ -1623,8 +1611,8 @@ var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
-{$I-}
 begin
+  {$I-}
   Current := Head;
   BlockWrite(StateFile, MAP.SecondRegionChildCount, 2);
   for NodeIndex := 1 to MAP.SecondRegionChildCount do
@@ -1632,8 +1620,8 @@ begin
     BlockWrite(StateFile, Current^, SecondRegionChildNodeBytes);
     Current := Current^.Next;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var StateFile: File);
@@ -1641,8 +1629,8 @@ var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
   Node: PPlacementNode;
-{$I-}
 begin
+  {$I-}
   FreePlacementList;
   BlockRead(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
@@ -1652,8 +1640,8 @@ begin
     Node^.Next := Head;
     Head := Node;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var StateFile: File);
@@ -1661,8 +1649,8 @@ var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
   Current: PPlacementNode;
-{$I-}
 begin
+  {$I-}
   Current := Head;
   BlockWrite(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
@@ -1670,8 +1658,8 @@ begin
     BlockWrite(StateFile, Current^, PlacementNodeBytes);
     Current := Current^.Next;
   end;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d313e }
 procedure ReadRegionNodes(var StateFile: File);
@@ -1679,8 +1667,8 @@ var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionState;
-{$I-}
 begin
+  {$I-}
   FreeRegionList;
   BlockRead(StateFile, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
@@ -1701,8 +1689,8 @@ begin
     Current := Node;
   end;
   Current^.Next := nil;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000d3244 }
 procedure WriteRegionNodes(var StateFile: File);
@@ -1710,8 +1698,8 @@ var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Current: PRegionState;
-{$I-}
 begin
+  {$I-}
   BlockWrite(StateFile, MAP.HighestRegionId, 2);
   Current := Head;
   for NodeIndex := 1 to MAP.HighestRegionId do
@@ -1719,9 +1707,8 @@ begin
     BlockWrite(StateFile, Current^, SizeOf(TRegionState));
     Current := Current^.Next;
   end;
+  {$I+}
 end;
-{$I+}
-
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }

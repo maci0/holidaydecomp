@@ -22,7 +22,6 @@ uses ENDE, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCH
 {$F-}
 { ADDRESS: ENGLISH 0x00023e42 }
 procedure LoadCommonTextResources;
-{$I-}
 type
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
@@ -32,6 +31,7 @@ var
   Reserved: Byte; { Preserve the native gap before the second counter. }
   HintIndex: ShortInt;
 begin
+  {$I-}
 {$IFDEF ENGLISH}
   Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
@@ -49,9 +49,8 @@ begin
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
     ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
   Close(TextFile);
+  {$I+}
 end;
-{$I+}
-
 {$F+}
 
 type

@@ -453,31 +453,31 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
-        1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
-        2:OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
-        3:MONITOR.CloseNewsMonitor;
-        4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-        5:UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-        6:RestoreBuildOrDefaultMode;
-        7:RestoreBuildOrDefaultMode;
-        8:RestoreBuildOrDefaultMode;
-        9:RestoreBuildOrDefaultMode;
-        10:RestoreBuildOrDefaultMode;
-        11:RestoreBuildOrDefaultMode;
-        12:RestoreBuildOrDefaultMode;
-        13:RestoreBuildOrDefaultMode;
-        14:RestoreBuildOrDefaultMode;
-        15:RestoreBuildOrDefaultMode;
-        16:RestoreBuildOrDefaultMode;
+        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
+        1: PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
+        2: OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
+        3: MONITOR.CloseNewsMonitor;
+        4: GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        6: RestoreBuildOrDefaultMode;
+        7: RestoreBuildOrDefaultMode;
+        8: RestoreBuildOrDefaultMode;
+        9: RestoreBuildOrDefaultMode;
+        10: RestoreBuildOrDefaultMode;
+        11: RestoreBuildOrDefaultMode;
+        12: RestoreBuildOrDefaultMode;
+        13: RestoreBuildOrDefaultMode;
+        14: RestoreBuildOrDefaultMode;
+        15: RestoreBuildOrDefaultMode;
+        16: RestoreBuildOrDefaultMode;
         17:
           begin
             RestoreBuildOrDefaultMode;
             MAP.DragPreviewActiveFlag := 0;
           end;
-        18:RestoreBuildOrDefaultMode;
-        19:RestoreBuildOrDefaultMode;
-        20:RestoreBuildOrDefaultMode;
+        18: RestoreBuildOrDefaultMode;
+        19: RestoreBuildOrDefaultMode;
+        20: RestoreBuildOrDefaultMode;
         21:
           begin
             TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
@@ -496,7 +496,7 @@ begin
       if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
-        0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
+        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:
           begin
             MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
@@ -512,11 +512,11 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        4:GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
-        5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-        6:MAP.ActiveMapToolMode := 6;
-        7:MAP.ActiveMapToolMode := 7;
-        8:MAP.ActiveMapToolMode := 8;
+        4: GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
+        5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        6: MAP.ActiveMapToolMode := 6;
+        7: MAP.ActiveMapToolMode := 7;
+        8: MAP.ActiveMapToolMode := 8;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
@@ -586,7 +586,7 @@ begin
             MAP.ActiveMapToolMode := 21;
             TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
           end;
-        22:MAP.ActiveMapToolMode := 22;
+        22: MAP.ActiveMapToolMode := 22;
       end;
     end;
   end;

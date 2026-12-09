@@ -1004,7 +1004,6 @@ var
     QueueIndex := 1;
     Stopped := 0;
     while (QueueIndex <= RaisedCells^) and (Stopped = 0) do
-    begin
       if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
          (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
       begin
@@ -1013,7 +1012,6 @@ var
       end
       else
         Inc(QueueIndex);
-    end;
     IsRaisedTerrainCellQueued := Stopped;
   end;
   { ADDRESS: MAIN 0x0016025b }
@@ -1035,7 +1033,6 @@ var
     begin
       CellStatus := 0;
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
-      begin
         if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         begin
           PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
@@ -1043,7 +1040,6 @@ var
         end
         else
           CellStatus := StatusBuildingInWay;
-      end;
       if CellStatus = 0 then
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
           if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < FirstRiverBridgeTerrainKind then
@@ -1356,7 +1352,6 @@ var
   procedure PropagateTerrainLower(OffsetX, OffsetY: Integer);
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
-    begin
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
@@ -1368,9 +1363,7 @@ var
         PosX := OffsetX + X;
         PosY := OffsetY + Y;
       end;
-    end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> 255 then
-    begin
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := 255;
@@ -1382,9 +1375,7 @@ var
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y;
       end;
-    end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> 255 then
-    begin
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := 255;
@@ -1396,9 +1387,7 @@ var
         PosX := OffsetX + X;
         PosY := OffsetY + Y + 1;
       end;
-    end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
-    begin
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1]
         = PalmTreeTileKind then
       begin
@@ -1411,9 +1400,7 @@ var
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y + 1;
       end;
-    end;
     if EditResult = 0 then
-    begin
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
       begin
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
@@ -1450,7 +1437,6 @@ var
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y + 1;
       end;
-    end;
     if EditResult = 0 then
     begin
       Dec(PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
@@ -1735,23 +1721,20 @@ var
           else
             ResumeStep := 2;
         end
-        else
+        else if (TerrainHeightMap^[TileX, TileY - 1] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
         begin
-          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and
-            (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
-          begin
-            PushState(2);
-            SetCell(TileX, TileY - 1);
-          end
-          else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
-          begin
-            PushState(2);
-            SetCell(TileX - 1, TileY - 1);
-          end
-          else
-            ResumeStep := 2;
-        end;
+          PushState(2);
+          SetCell(TileX, TileY - 1);
+        end
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
+        begin
+          PushState(2);
+          SetCell(TileX - 1, TileY - 1);
+        end
+        else
+          ResumeStep := 2;
       2:
         if TileX mod 2 = 0 then
         begin
@@ -1770,23 +1753,20 @@ var
           else
             ResumeStep := 3;
         end
-        else
+        else if (TerrainHeightMap^[TileX, TileY + 1] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
         begin
-          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and
-            (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
-          begin
-            PushState(3);
-            SetCell(TileX, TileY + 1);
-          end
-          else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
-          begin
-            PushState(3);
-            SetCell(TileX - 1, TileY + 1);
-          end
-          else
-            ResumeStep := 3;
-        end;
+          PushState(3);
+          SetCell(TileX, TileY + 1);
+        end
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
+        begin
+          PushState(3);
+          SetCell(TileX - 1, TileY + 1);
+        end
+        else
+          ResumeStep := 3;
       3:
         if TileX mod 2 = 0 then
         begin
@@ -1799,17 +1779,14 @@ var
           else
             ResumeStep := 4;
         end
-        else
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
         begin
-          if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
-            and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
-          begin
-            PushState(4);
-            SetCell(TileX - 2, TileY);
-          end
-          else
-            ResumeStep := 4;
-        end;
+          PushState(4);
+          SetCell(TileX - 2, TileY);
+        end
+        else
+          ResumeStep := 4;
       4:
         if TileX mod 2 = 0 then
         begin
@@ -1822,17 +1799,14 @@ var
           else
             ResumeStep := 5;
         end
-        else
+        else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
+          (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
         begin
-          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
-            (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
-          begin
-            PushState(5);
-            SetCell(TileX + 1, TileY);
-          end
-          else
-            ResumeStep := 5;
-        end;
+          PushState(5);
+          SetCell(TileX + 1, TileY);
+        end
+        else
+          ResumeStep := 5;
       5:
         if PendingCount = 0 then
           FillFinished := 1
@@ -2017,7 +1991,6 @@ var
   Col, Row: Byte;
 begin
   for Row := 0 to LastMapTileIndex do
-  begin
     for Col := 0 to LastMapTileIndex do
     begin
       TerrainHeightMap^[Col, Row] := 0;
@@ -2028,7 +2001,6 @@ begin
       TileOwnerIdMap^[Col, Row] := 0;
       TileRatingMap^[Col, Row] := 0;
     end;
-  end;
   for Row := 0 to LastMapTileIndex do
     for Col := 0 to 125 do
       TileRegionIdHalfMap^[Col, Row] := 0;
@@ -2043,7 +2015,6 @@ end;
 procedure RefreshTerrainTile(X, Y: Byte);
 begin
   if GFX.IsValidMapPoint(X, Y) then
-  begin
     if StructureTileKindMap^[X, Y] = 255 then
     begin
       case GetMinCellHeight(X, Y) of
@@ -2068,14 +2039,11 @@ begin
         TerrainBaseKindMap^[X, Y] := GrassTerrainKind;
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
-      begin
         if TileVisualVariantMap^[X, Y]
           >= Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]]
             + TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
-      end;
     end;
-  end;
 end;
 
 const
@@ -2090,7 +2058,6 @@ var
   TileY: Integer;
 begin
   for TileY := FirstTileY to LastTileY + 1 do
-  begin
     for TileX := FirstTileX to LastTileX + 1 do
     begin
       SlopeKind := 0;
@@ -2109,7 +2076,6 @@ begin
       if TerrainBaseKindMap^[TileX, TileY] < FirstRoadTerrainKind then
         RefreshTerrainTile(Byte(TileX), Byte(TileY));
     end;
-  end;
 end;
 
 {$F-}
@@ -2377,11 +2343,9 @@ var
   CircleIndex: Integer;
 begin
   for CircleIndex := 1 to CircleCount do
-  begin
     ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25,
       Random(10) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn]),
       Random(15) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^[TerrainPresetRow, TerrainPresetColumn]), 15);
-  end;
 end;
 
 { ADDRESS: MAIN 0x0016424f }
@@ -2394,204 +2358,116 @@ begin
   GraphicIndex := 255;
   case IncomingDirection of
     0:
-      begin
-        case OutgoingDirection of
-          0:
-            begin
-              case SlopeKind of
-                16:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 4;
-                      GrassTerrainKind:
-                        GraphicIndex := 5;
-                    end;
-                  end;
-                3:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 25;
-                      GrassTerrainKind:
-                        GraphicIndex := 26;
-                      GrassSandTerrainKind:
-                        GraphicIndex := 27;
-                      WaterTerrainKind:
-                        GraphicIndex := 31;
-                    end;
-                  end;
-              end;
-            end;
-          1:
-            begin
+      case OutgoingDirection of
+        0:
+          case SlopeKind of
+            16:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 12;
-                GrassTerrainKind:
-                  GraphicIndex := 13;
+                SandTerrainKind: GraphicIndex := 4;
+                GrassTerrainKind: GraphicIndex := 5;
               end;
-            end;
-          3:
-            begin
+            3:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 10;
-                GrassTerrainKind:
-                  GraphicIndex := 11;
+                SandTerrainKind: GraphicIndex := 25;
+                GrassTerrainKind: GraphicIndex := 26;
+                GrassSandTerrainKind: GraphicIndex := 27;
+                WaterTerrainKind: GraphicIndex := 31;
               end;
-            end;
-        end;
+          end;
+        1:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 12;
+            GrassTerrainKind: GraphicIndex := 13;
+          end;
+        3:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 10;
+            GrassTerrainKind: GraphicIndex := 11;
+          end;
       end;
     1:
-      begin
-        case OutgoingDirection of
-          0:
-            begin
+      case OutgoingDirection of
+        0:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 8;
+            GrassTerrainKind: GraphicIndex := 9;
+          end;
+        1:
+          case SlopeKind of
+            16:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 8;
-                GrassTerrainKind:
-                  GraphicIndex := 9;
+                SandTerrainKind: GraphicIndex := 6;
+                GrassTerrainKind: GraphicIndex := 7;
               end;
-            end;
-          1:
-            begin
-              case SlopeKind of
-                16:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 6;
-                      GrassTerrainKind:
-                        GraphicIndex := 7;
-                    end;
-                  end;
-                0:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 16;
-                      GrassTerrainKind:
-                        GraphicIndex := 17;
-                      GrassSandTerrainKind:
-                        GraphicIndex := 18;
-                      WaterTerrainKind:
-                        GraphicIndex := 28;
-                    end;
-                  end;
-              end;
-            end;
-          2:
-            begin
+            0:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 10;
-                GrassTerrainKind:
-                  GraphicIndex := 11;
+                SandTerrainKind: GraphicIndex := 16;
+                GrassTerrainKind: GraphicIndex := 17;
+                GrassSandTerrainKind: GraphicIndex := 18;
+                WaterTerrainKind: GraphicIndex := 28;
               end;
-            end;
-        end;
+          end;
+        2:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 10;
+            GrassTerrainKind: GraphicIndex := 11;
+          end;
       end;
     2:
-      begin
-        case OutgoingDirection of
-          1:
-            begin
+      case OutgoingDirection of
+        1:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 14;
+            GrassTerrainKind: GraphicIndex := 15;
+          end;
+        2:
+          case SlopeKind of
+            16:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 14;
-                GrassTerrainKind:
-                  GraphicIndex := 15;
+                SandTerrainKind: GraphicIndex := 4;
+                GrassTerrainKind: GraphicIndex := 5;
               end;
-            end;
-          2:
-            begin
-              case SlopeKind of
-                16:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 4;
-                      GrassTerrainKind:
-                        GraphicIndex := 5;
-                    end;
-                  end;
-                1:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 19;
-                      GrassTerrainKind:
-                        GraphicIndex := 20;
-                      GrassSandTerrainKind:
-                        GraphicIndex := 21;
-                      WaterTerrainKind:
-                        GraphicIndex := 29;
-                    end;
-                  end;
-              end;
-            end;
-          3:
-            begin
+            1:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 8;
-                GrassTerrainKind:
-                  GraphicIndex := 9;
+                SandTerrainKind: GraphicIndex := 19;
+                GrassTerrainKind: GraphicIndex := 20;
+                GrassSandTerrainKind: GraphicIndex := 21;
+                WaterTerrainKind: GraphicIndex := 29;
               end;
-            end;
-        end;
+          end;
+        3:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 8;
+            GrassTerrainKind: GraphicIndex := 9;
+          end;
       end;
     3:
-      begin
-        case OutgoingDirection of
-          0:
-            begin
+      case OutgoingDirection of
+        0:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 14;
+            GrassTerrainKind: GraphicIndex := 15;
+          end;
+        2:
+          case BaseKind of
+            SandTerrainKind: GraphicIndex := 12;
+            GrassTerrainKind: GraphicIndex := 13;
+          end;
+        3:
+          case SlopeKind of
+            16:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 14;
-                GrassTerrainKind:
-                  GraphicIndex := 15;
+                SandTerrainKind: GraphicIndex := 6;
+                GrassTerrainKind: GraphicIndex := 7;
               end;
-            end;
-          2:
-            begin
+            2:
               case BaseKind of
-                SandTerrainKind:
-                  GraphicIndex := 12;
-                GrassTerrainKind:
-                  GraphicIndex := 13;
+                SandTerrainKind: GraphicIndex := 22;
+                GrassTerrainKind: GraphicIndex := 23;
+                GrassSandTerrainKind: GraphicIndex := 24;
+                WaterTerrainKind: GraphicIndex := 30;
               end;
-            end;
-          3:
-            begin
-              case SlopeKind of
-                16:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 6;
-                      GrassTerrainKind:
-                        GraphicIndex := 7;
-                    end;
-                  end;
-                2:
-                  begin
-                    case BaseKind of
-                      SandTerrainKind:
-                        GraphicIndex := 22;
-                      GrassTerrainKind:
-                        GraphicIndex := 23;
-                      GrassSandTerrainKind:
-                        GraphicIndex := 24;
-                      WaterTerrainKind:
-                        GraphicIndex := 30;
-                    end;
-                  end;
-              end;
-            end;
-        end;
+          end;
       end;
   end;
   { 40 leaves, 28 distinct values }
@@ -2623,14 +2499,10 @@ end;
 procedure StepCellInCardinalDirection(Cell: PMapTilePoint; Direction: Byte);
 begin
   case Direction of
-    0:
-      Inc(Cell^.Y);
-    1:
-      Inc(Cell^.X);
-    2:
-      Dec(Cell^.Y);
-    3:
-      Dec(Cell^.X);
+    0: Inc(Cell^.Y);
+    1: Inc(Cell^.X);
+    2: Dec(Cell^.Y);
+    3: Dec(Cell^.X);
   end;
 end;
 
@@ -2836,7 +2708,6 @@ begin
     NextDirection := IncomingDirection;
   end;
   if EditResult = 0 then
-  begin
     if CountAdjacentRiverTiles(RiverCell.Y, RiverCell.X) > 1 then
       EditResult := 1
     else
@@ -2850,7 +2721,6 @@ begin
       end;
       IncomingDirection := NextDirection;
     end;
-  end;
   AdvanceRiverOneTile := EditResult;
 end;
 
@@ -2928,12 +2798,10 @@ var
 begin
   for Row := 1 to LastInteriorTileIndex do
     for Col := 1 to LastInteriorTileIndex do
-    begin
       if (TerrainBaseKindMap^[Col, Row] = GrassTerrainKind) or (TerrainBaseKindMap^[Col, Row] = SandTerrainKind) or
          (TerrainBaseKindMap^[Col, Row] = GrassSandTerrainKind) then
       begin
         if TerrainBaseKindMap^[Col, Row] <> GrassSandTerrainKind then
-        begin
           if TerrainSlopeKindMap^[Col, Row] = 16 then
             case Random(6) of
               0..2: TileVisualVariantMap^[Col, Row] := 0;
@@ -2943,7 +2811,6 @@ begin
             end
           else
             TileVisualVariantMap^[Col, Row] := Random(2);
-        end;
         if StructureTileKindMap^[Col, Row] = 255 then
           if Random(100) < DATEN.InitialPalmTreeChance then
           begin
@@ -2953,7 +2820,6 @@ begin
                 PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
           end;
       end;
-    end;
 end;
 
 { ADDRESS: MAIN 0x00164fd1 }
@@ -3123,9 +2989,9 @@ begin
 end;
 
 {$F-}
+{$I-}
 { ADDRESS: MAIN 0x001656ce }
 procedure LoadMapDataGrids;
-{$I-}
 var
   MapFile: Text;
   { ADDRESS: MAIN 0x00165653 }
@@ -3159,7 +3025,6 @@ begin
   Close(MapFile);
 end;
 {$I+}
-
 {$F+}
 
 { ADDRESS: MAIN 0x00165788 }

@@ -162,7 +162,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 source = _unit(unit)
                 body = _find(pascal_source.routines(source), "procedure LoadCommonTextResources;")
                 self.assertIsNotNone(body)
-                self.assertIn("begin\n" + assign + "  Reset(TextFile);", body)
+                self.assertIn("begin\n  {$I-}\n" + assign + "  Reset(TextFile);", body)
                 self.assertIn("ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
                 self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)
                 self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
@@ -170,7 +170,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 self.assertEqual(body.count("ReadLn(TextFile);"), 3)
                 self.assertIn("Reserved: Byte;", body)
                 self.assertIn("{$I-}", body)
-                self.assertIn(body + "\n{$I+}\n", source)
+                self.assertIn("  {$I+}\nend;", body)
 
     def test_common_menu_caption_views_share_target_counts_without_storage(self) -> None:
         types = _unit("DATEN")

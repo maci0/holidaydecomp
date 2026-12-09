@@ -866,7 +866,6 @@ begin
       end;
     end
     else
-    begin
       case Window.LayerIndex of
         0: DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         1: DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -884,7 +883,6 @@ begin
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
       end;
-    end;
 end;
 
 { ADDRESS: MAIN 0x00171a49 }
@@ -1467,7 +1465,6 @@ var
   DestinationHandle, SourceHandle: Word;
 begin
   if ControlIndex <> 10 then
-  begin
     if Window.SelectedLayerControl = ControlIndex then
     begin
       Window.SelectedLayerControl := 10;
@@ -1484,7 +1481,6 @@ begin
         20: Window.LayerIndex := 4;
       end;
     end;
-  end;
   if Window.LayoutIndex = 0 then
     RestoreOverviewControlBitmap(Window.MenuImage, 15, Window.LargeMenuBitmap, Window)
   else

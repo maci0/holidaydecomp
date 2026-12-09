@@ -142,9 +142,11 @@ begin
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1, Src, 0, 0, SRCCOPY);
   case ButtonIndex of
-    6: DrawPressedEndMenuButtonCaption(ButtonIndex,
+    6:
+      DrawPressedEndMenuButtonCaption(ButtonIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-    4: DrawPressedEndMenuButtonCaption(ButtonIndex,
+    4:
+      DrawPressedEndMenuButtonCaption(ButtonIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
@@ -347,7 +349,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00043dc4 }
 procedure LoadCommonTextResources;
-{$I-}
 type
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
@@ -357,6 +358,7 @@ var
   Reserved: Byte; { Preserve the native gap before the second counter. }
   HintIndex: ShortInt;
 begin
+  {$I-}
   Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
   Reset(TextFile);
   ReadLn(TextFile);
@@ -370,9 +372,8 @@ begin
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
     ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
   Close(TextFile);
+  {$I+}
 end;
-{$I+}
-
 {$F+}
 
 { ADDRESS: MAIN 0x00043ea6 }

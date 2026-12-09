@@ -189,8 +189,8 @@ begin
       GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
     if (Actor > 1) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
-        1:Balance[Actor] := Balance[Actor]-Amount div 6;
-        2:Balance[Actor] := Balance[Actor]-Amount div 3;
+        1: Balance[Actor] := Balance[Actor]-Amount div 6;
+        2: Balance[Actor] := Balance[Actor]-Amount div 3;
       end;
   end;
 end;
@@ -479,10 +479,12 @@ begin
   begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      6:Region^.PalmAndFootprintCount :=
-        Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-    else Region^.SecondaryRegionCount :=
-      Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+      6:
+        Region^.PalmAndFootprintCount :=
+          Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else
+      Region^.SecondaryRegionCount :=
+        Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:
@@ -553,10 +555,12 @@ begin
   begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      6:Region^.PalmAndFootprintCount :=
-        Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-    else Region^.SecondaryRegionCount :=
-      Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+      6:
+        Region^.PalmAndFootprintCount :=
+          Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else
+      Region^.SecondaryRegionCount :=
+        Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:
@@ -653,7 +657,6 @@ begin
       begin
         Current := ClassZeroHead;
         while (Current <> nil) and not Found do
-        begin
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
             FindClassifiedNodeAtPoint := Current;
@@ -661,13 +664,11 @@ begin
           end
           else
             Current := Current^.Next;
-        end;
       end;
     1, 2:
       begin
         Current := ClassOneOrTwoHead;
         while (Current <> nil) and not Found do
-        begin
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
             FindClassifiedNodeAtPoint := Current;
@@ -675,7 +676,6 @@ begin
           end
           else
             Current := Current^.Next;
-        end;
       end;
   end;
 end;
@@ -924,7 +924,8 @@ begin
   begin
     if SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount) > 1 then
       case Kind of
-        MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind: Variant :=
+        MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind:
+          Variant :=
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
                 LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
         59:
@@ -1081,7 +1082,6 @@ begin
       begin
         Current := Head;
         while Current <> nil do
-        begin
           with Current^ do
             if (NodeX = TileX) and (NodeY = TileY) then
             begin
@@ -1091,7 +1091,6 @@ begin
             end
             else
               Current := Current^.Next;
-        end;
       end;
   end;
 end;
@@ -1159,9 +1158,7 @@ begin
         begin
           Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
           if (GetActorBalance(Actor) < Cost) and (Actor = 1) then
-          begin
-            GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-          end
+            GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
           else
           begin
             AdjustActorBalance(-Cost, Actor);
@@ -1244,9 +1241,7 @@ begin
         if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
-      begin
-        GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-      end
+        GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
       else
       begin
         AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
@@ -1420,8 +1415,8 @@ end;
 
 { ADDRESS: MAIN 0x000f33e5 }
 procedure WriteFinanceAndStatisticsState(var StateFile: File);
-{$I-}
 begin
+  {$I-}
   BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockWrite(StateFile, MAP.ActorLoanRequestFlags, 8);
@@ -1431,13 +1426,13 @@ begin
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.ClassZeroCounts, 32);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000f34ad }
 procedure ReadFinanceAndStatisticsState(var StateFile: File);
-{$I-}
 begin
+  {$I-}
   BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockRead(StateFile, MAP.ActorLoanRequestFlags, 8);
@@ -1447,6 +1442,6 @@ begin
   BlockRead(StateFile, MAP.ActorLedgerAndWave.ClassZeroCounts, 32);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
+  {$I+}
 end;
-{$I+}
 end.

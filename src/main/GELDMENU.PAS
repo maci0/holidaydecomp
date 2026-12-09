@@ -613,8 +613,7 @@ var
   Image: Pointer;
 begin
   case Style of
-    4, 7, 5, 6:
-      RestoreFinanceItemBackground(ItemIndex, @Window);
+    4, 7, 5, 6: RestoreFinanceItemBackground(ItemIndex, @Window);
   end;
   Image := SelectFinanceItemImage(ItemIndex, PFinanceWindowStateView(@Window));
   case Style of
@@ -1370,21 +1369,29 @@ begin
     case Key of
       13, 27: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
       32: TControl(MAP.MainScreenFormPtr).BringToFront;
-      37: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)],
-        PFinanceInteractionView(Self)^);
-      39: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
-        PFinanceInteractionView(Self)^);
-      49: if FinanceViewMode <> 0 then
+      37:
+        SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)],
+          PFinanceInteractionView(Self)^);
+      39:
+        SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
+          PFinanceInteractionView(Self)^);
+      49:
+        if FinanceViewMode <> 0 then
           SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
-      50: if FinanceViewMode <> 1 then
+      50:
+        if FinanceViewMode <> 1 then
           SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
-      51: if FinanceViewMode <> 2 then
+      51:
+        if FinanceViewMode <> 2 then
           SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
-      52: if FinanceViewMode <> 3 then
+      52:
+        if FinanceViewMode <> 3 then
           SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
-      53: if FinanceViewMode <> 4 then
+      53:
+        if FinanceViewMode <> 4 then
           SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
-      54: if FinanceViewMode <> 5 then
+      54:
+        if FinanceViewMode <> 5 then
           SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);

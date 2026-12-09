@@ -814,7 +814,6 @@ end;
 
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
-{$I-}
 var
   Unused128: array[0..127] of Byte;
   EntryIndex, TemplateIndex: Word;
@@ -828,6 +827,7 @@ var
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
+  {$I-}
   for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorPlane));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
@@ -893,8 +893,8 @@ begin
   MonitorButtonStrip.LoadFromFile(MAP.BitmapDirectory + 'tvknopf.BMP');
   MonitorTitleBackground := Graphics.TBitmap.Create;
   MonitorTitleBackground.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
@@ -914,8 +914,8 @@ end;
 
 { ADDRESS: MAIN 0x00092524 }
 procedure WriteNewsMonitorState(var StateFile: file);
-{$I-}
 begin
+  {$I-}
   BlockWrite(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockWrite(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
@@ -925,13 +925,13 @@ begin
   BlockWrite(StateFile, MAP.NewsPressedRegionStorage[0], 1);
   BlockWrite(StateFile, MAP.NewsMonitorCloseRequested, 1);
   BlockWrite(StateFile, MAP.NewsMonitorInputReady, 1);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000925ea }
 procedure ReadNewsMonitorState(var StateFile: file);
-{$I-}
 begin
+  {$I-}
   BlockRead(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockRead(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
@@ -941,8 +941,8 @@ begin
   BlockRead(StateFile, MAP.NewsPressedRegionStorage[0], 1);
   BlockRead(StateFile, MAP.NewsMonitorCloseRequested, 1);
   BlockRead(StateFile, MAP.NewsMonitorInputReady, 1);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000926b0 }
 procedure TFernseher.FormShow(Sender: TObject);
@@ -1108,11 +1108,11 @@ end;
 
 { ADDRESS: MAIN 0x00092a19 }
 procedure LoadSavedGame(FileName: string);
-{$I-}
 var
   StateFile: file;
   Header: array[0..255] of Byte;
 begin
+  {$I-}
   Assign(StateFile, FileName);
   Reset(StateFile, 1);
   BlockRead(StateFile, Header, 6);
@@ -1143,15 +1143,15 @@ begin
   UEMAP2.ReadOverviewWindowState(StateFile, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   SOUND.ReadSoundEventState(StateFile);
   Close(StateFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
-{$I-}
 var
   StateFile: file;
 begin
+  {$I-}
   Assign(StateFile, FileName);
   Rewrite(StateFile, 1);
   BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
@@ -1185,12 +1185,11 @@ begin
   UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSoundEventState(StateFile);
   Close(StateFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);
-{$I-}
 type
   TMonitorMapHeader = packed array[0..255] of Byte;
   TMonitorMapHeaders = packed record
@@ -1202,24 +1201,25 @@ var
   { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
   Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;
 begin
+  {$I-}
   Assign(StateFile, FileName);
   Rewrite(StateFile, 1);
   BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
   STATEIO.WriteTerrainSnapshot(StateFile);
   BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));
   Close(StateFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00092dff }
 procedure LoadBuildingPositions;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(DataFile);
   for RowIndex := 0 to 672 do
@@ -1233,12 +1233,11 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00092ed8 }
 procedure LoadBuildingNumbers;
-{$I-}
 type
   TBuildingNumberRows = array[0..126, 0..7] of Word;
   PBuildingNumberRows = ^TBuildingNumberRows;
@@ -1251,6 +1250,7 @@ var
   DataLine: string;
   Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(DataFile);
   for RowIndex := 0 to 126 do
@@ -1266,18 +1266,18 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00092fbd }
 procedure LoadGroupPositions;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(DataFile);
   for RowIndex := 0 to 140 do
@@ -1291,18 +1291,18 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00093098 }
 procedure LoadGroundNumbers;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(DataFile);
   for RowIndex := 0 to 94 do
@@ -1316,18 +1316,18 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00093172 }
 procedure LoadGraphicPositions;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(DataFile);
   for RowIndex := 0 to 132 do
@@ -1343,18 +1343,18 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00093256 }
 procedure LoadRoadPositions;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'straspos.dat');
   Reset(DataFile);
   for RowIndex := 0 to 44 do
@@ -1370,18 +1370,18 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00093339 }
 procedure LoadRiverPositions;
-{$I-}
 var
   RowIndex: Integer;
   FieldIndex: Integer;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(DataFile);
   for RowIndex := 0 to 39 do
@@ -1397,12 +1397,11 @@ begin
     end;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0009341c }
 procedure LoadBuildingPrices;
-{$I-}
 type
   TBuildingPriceRows = array[0..126, 0..3] of LongInt;
   PBuildingPriceRows = ^TBuildingPriceRows;
@@ -1415,6 +1414,7 @@ var
   UnusedLine: string;
   Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
+  {$I-}
 {$IFDEF ENGLISH}
   Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
 {$ELSE}
@@ -1429,12 +1429,11 @@ begin
     ReadLn(DataFile);
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000934ee }
 procedure LoadBuildingData;
-{$I-}
 type
   TBuildingAttributeRows = array[0..126, 0..9] of Word;
   PBuildingAttributeRows = ^TBuildingAttributeRows;
@@ -1447,6 +1446,7 @@ var
   UnusedLine: string;
   Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
+  {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'Hausdata.dat');
   Reset(DataFile);
   for RowIndex := 0 to 126 do
@@ -1456,18 +1456,18 @@ begin
     ReadLn(DataFile);
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0009358f }
 procedure LoadBuildingNames;
-{$I-}
 var
   NameIndex: Integer;
   DataFile: Text;
   DataLine: string;
   Done: Boolean;
 begin
+  {$I-}
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(DataFile);
   NameIndex := 0;
@@ -1495,17 +1495,17 @@ begin
     end;
   until Done;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000936b2 }
 procedure LoadBuildingCategoryNames;
-{$I-}
 var
   CategoryIndex: Integer;
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
@@ -1515,16 +1515,16 @@ begin
     MAP.BuildingCategoryNamesPtr^[CategoryIndex] := DataLine;
   end;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0009375e }
 procedure LoadSabotageText;
-{$I-}
 var
   DataFile: Text;
   DataLine: string;
 begin
+  {$I-}
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
@@ -1537,18 +1537,18 @@ begin
   ReadLn(DataFile, DataLine);
   PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := DataLine;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0009387c }
 procedure LoadErrorMessages;
-{$I-}
 var
   MessageIndex: Integer;
   DataFile: Text;
   DataLine: string;
   Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
+  {$I-}
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
   Reset(DataFile);
   for MessageIndex := 1 to 31 do
@@ -1561,6 +1561,6 @@ begin
     else
       Halt(0);
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 end.

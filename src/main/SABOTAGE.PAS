@@ -350,7 +350,6 @@ begin
   SabotageWindowState.PressedButtonBitmap.Free;
 end;
 
-{$I-}
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
 var
@@ -361,6 +360,7 @@ var
   AllowedKindIndex: Integer;
   TargetSelectionFlags: array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
+  {$I-}
   GetMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(String));
   GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(String));
   GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(String));
@@ -373,7 +373,6 @@ begin
   ReadLn(DataFile, Line);
   SabotageWindowState.DetailLabels^[1] := Line;
   for ActionIndex := 0 to SabotageActionCount - 1 do
-  begin
     if not EOF(DataFile) then
     begin
       ReadLn(DataFile, Line);
@@ -395,13 +394,12 @@ begin
     end
     else
       Halt(0);
-  end;
   Close(DataFile);
   MONITOR.LoadSabotageText;
   for FlagIndex := 0 to 0 do TargetSelectionFlags[FlagIndex] := 0;
   SelectionState.SelectedSabotageItem := 0;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
@@ -426,13 +424,15 @@ begin
           {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
           MAP.ActiveMapToolMode := 22;
         end;
-      38: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then
+      38:
+        if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then
         begin
           Dec(SelectionState.SelectedSabotageItem);
           Textefestlegen;
           Saboimage.Refresh;
         end;
-      40: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < SabotageActionCount - 1 then
+      40:
+        if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < SabotageActionCount - 1 then
         begin
           Inc(SelectionState.SelectedSabotageItem);
           Textefestlegen;

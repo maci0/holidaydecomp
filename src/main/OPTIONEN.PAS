@@ -724,13 +724,13 @@ end;
 
 { ADDRESS: MAIN 0x000c0ed0 }
 procedure TOptionenform.LoadOptionsText;
-{$I-}
 type
   PPath = ^string;
 var
   OptionsFile: System.Text;
   CaptionText: string;
 begin
+  {$I-}
   System.Assign(OptionsFile, PPath(@MAP.TextFilesDirectory)^ + 'Optionen.txt');
   System.Reset(OptionsFile);
   System.ReadLn(OptionsFile, CaptionText);
@@ -786,8 +786,8 @@ begin
   System.ReadLn(OptionsFile, CaptionText);
   CreditsButton.Text := CaptionText;
   System.Close(OptionsFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000c14f1 }
 procedure TOptionenform.InitializeOptionsWindow;

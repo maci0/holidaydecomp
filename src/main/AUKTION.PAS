@@ -308,10 +308,8 @@ begin
         SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
       end;
     6:
-      begin
-        MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
-          ViewportPosition, False);
-      end;
+      MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
+        ViewportPosition, False);
     8:
       begin
         MONITOR.QueueNewsMessage(MAP.NewsIslandOpenSigned, Auction.Bidder, 0, Auction.Amounts[0], 0,
@@ -416,9 +414,7 @@ var
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
   if (Selector = 21) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
-  begin
-    ResolveAuctionWithComputerBid;
-  end
+    ResolveAuctionWithComputerBid
   else
   begin
     TAuktionsform(Auction.Form).Timer1.Tag := 0;
@@ -730,7 +726,6 @@ begin
     end;
   end
   else if PointInAuctionRegion(X, Y, 3) then
-  begin
     if Auction.Amounts[0] div 20 + Auction.Amounts[0] <= Auction.Amounts[1] then
     begin
       Auction.PressedRegion := 3;
@@ -749,7 +744,6 @@ begin
     end
     else
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
-  end;
   if PointInAuctionRegion(X, Y, 4) then
   begin
     Auction.PressedRegion := 4;
@@ -798,7 +792,6 @@ begin
   Auction.PressedRegion := 0;
 end;
 
-{$I-}
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
 var
@@ -806,6 +799,7 @@ var
   Line: string;
   DataFile: Text;
 begin
+  {$I-}
   GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
   Reset(DataFile);
@@ -819,8 +813,8 @@ begin
   Auction.SideSpriteAnimating := False;
   Auction.StageSpriteFrame := 0;
   Auction.SideSpriteFrame := 0;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000524f1 }
 procedure FreeAuctionTextResources;
@@ -828,10 +822,10 @@ begin
   FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;
 
-{$I-}
 { ADDRESS: MAIN 0x00052506 }
 procedure ReadAuctionState(var StateFile: file);
 begin
+  {$I-}
   BlockRead(StateFile, Auction.Bidder, 2);
   BlockRead(StateFile, Auction.Amounts[0], 4);
   BlockRead(StateFile, Auction.BidderSeat, 2);
@@ -843,13 +837,13 @@ begin
   BlockRead(StateFile, Auction.Phase, 2);
   BlockRead(StateFile, Auction.Ticks, 4);
   BlockRead(StateFile, Auction.Limit, 4);
+  {$I+}
 end;
-{$I+}
 
-{$I-}
 { ADDRESS: MAIN 0x000525f4 }
 procedure WriteAuctionState(var StateFile: file);
 begin
+  {$I-}
   BlockWrite(StateFile, Auction.Bidder, 2);
   BlockWrite(StateFile, Auction.Amounts[0], 4);
   BlockWrite(StateFile, Auction.BidderSeat, 2);
@@ -861,8 +855,8 @@ begin
   BlockWrite(StateFile, Auction.Phase, 2);
   BlockWrite(StateFile, Auction.Ticks, 4);
   BlockWrite(StateFile, Auction.Limit, 4);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -876,7 +870,8 @@ begin
           ResolveAuctionWithComputerBid;
         end;
 {$IFNDEF ENGLISH}
-      13: if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
+      13:
+        if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
         begin
           Auction.Active := True;
           Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;

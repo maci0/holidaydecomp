@@ -543,8 +543,8 @@ begin
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
   case EconomyDifficulty of
-    0:Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-20));
-    1:Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
+    0: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-20));
+    1: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
   end;
   ComputePlayerRatingScore := Score;
 end;
@@ -607,14 +607,13 @@ begin
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
         8: Inc(MAP.TileVisualVariantMap^[TileX, TileY]);
         9: MAP.TileVisualVariantMap^[TileX, TileY] := MAP.TileVisualVariantMap^[TileX, TileY] - 9 + Random(8);
-      else
-        if Random(100) < 60 then
-        begin
-          MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
-            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
-          MAP.StructureTileKindMap^[TileX, TileY] := 255;
-          GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
-        end;
+      else if Random(100) < 60 then
+      begin
+        MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
+          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
+        MAP.StructureTileKindMap^[TileX, TileY] := 255;
+        GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
+      end;
       end;
       DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
     end
@@ -919,11 +918,10 @@ begin
   else if Price < 163840 then SteppedPrice := Price+10240
   else SteppedPrice := GFX.MinInt32(1000000, Price+40960);
   case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-    9, 10, 11:SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
-  else
-    if Kind in RevenueRateCappedBuildingKinds then
-      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
-    else SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
+    9, 10, 11: SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
+  else if Kind in RevenueRateCappedBuildingKinds then
+    SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+  else SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
   end;
   StepPriceUp := SteppedPrice;
 end;
@@ -1199,9 +1197,9 @@ begin
           GFX.ClassSlotIndices[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
       else if SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
         case Byte(TileKind) of
-          28:GetTileStatisticsCategory := 9;
-          32:GetTileStatisticsCategory := 7;
-          33:GetTileStatisticsCategory := 8;
+          28: GetTileStatisticsCategory := 9;
+          32: GetTileStatisticsCategory := 7;
+          33: GetTileStatisticsCategory := 8;
         else GetTileStatisticsCategory := 10;
         end
       else GetTileStatisticsCategory := 10;
@@ -1557,31 +1555,31 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
-        1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
-        2:OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
-        3:MONITOR.CloseNewsMonitor;
-        4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-        5:UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-        6:RestoreBuildOrDefaultMode;
-        7:RestoreBuildOrDefaultMode;
-        8:RestoreBuildOrDefaultMode;
-        9:RestoreBuildOrDefaultMode;
-        10:RestoreBuildOrDefaultMode;
-        11:RestoreBuildOrDefaultMode;
-        12:RestoreBuildOrDefaultMode;
-        13:RestoreBuildOrDefaultMode;
-        14:RestoreBuildOrDefaultMode;
-        15:RestoreBuildOrDefaultMode;
-        16:RestoreBuildOrDefaultMode;
+        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
+        1: PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
+        2: OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
+        3: MONITOR.CloseNewsMonitor;
+        4: GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        6: RestoreBuildOrDefaultMode;
+        7: RestoreBuildOrDefaultMode;
+        8: RestoreBuildOrDefaultMode;
+        9: RestoreBuildOrDefaultMode;
+        10: RestoreBuildOrDefaultMode;
+        11: RestoreBuildOrDefaultMode;
+        12: RestoreBuildOrDefaultMode;
+        13: RestoreBuildOrDefaultMode;
+        14: RestoreBuildOrDefaultMode;
+        15: RestoreBuildOrDefaultMode;
+        16: RestoreBuildOrDefaultMode;
         17:
           begin
             RestoreBuildOrDefaultMode;
             MAP.DragPreviewActiveFlag := 0;
           end;
-        18:RestoreBuildOrDefaultMode;
-        19:RestoreBuildOrDefaultMode;
-        20:RestoreBuildOrDefaultMode;
+        18: RestoreBuildOrDefaultMode;
+        19: RestoreBuildOrDefaultMode;
+        20: RestoreBuildOrDefaultMode;
         21:
           begin
             TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
@@ -1600,7 +1598,7 @@ begin
       if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
-        0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
+        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
         1:
           begin
             MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
@@ -1616,11 +1614,11 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        4:GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
-        5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-        6:MAP.ActiveMapToolMode := 6;
-        7:MAP.ActiveMapToolMode := 7;
-        8:MAP.ActiveMapToolMode := 8;
+        4: GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
+        5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        6: MAP.ActiveMapToolMode := 6;
+        7: MAP.ActiveMapToolMode := 7;
+        8: MAP.ActiveMapToolMode := 8;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
@@ -1690,7 +1688,7 @@ begin
             MAP.ActiveMapToolMode := 21;
             TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
           end;
-        22:MAP.ActiveMapToolMode := 22;
+        22: MAP.ActiveMapToolMode := 22;
       end;
     end;
   end;
@@ -1767,7 +1765,8 @@ begin
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
-            2:if GameFeatureFlags[5] <> 0 then
+            2:
+              if GameFeatureFlags[5] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
@@ -1803,11 +1802,9 @@ begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
             4:
-              begin
-                MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
-                  0, Position.Value, False);
-              end;
+              MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                0, Position.Value, False);
             5:
               begin
                 Position := MAP.TimedEventTablePtr^[Index].Position;
@@ -1837,7 +1834,8 @@ begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
                 MAP.TimedEventTablePtr^[Index].Data);
             end;
-          2:if (TerrainEventFlags.StormSurgeActive <> 0) or
+          2:
+            if (TerrainEventFlags.StormSurgeActive <> 0) or
                     (TerrainEventFlags.EarthquakeActive <> 0) or
                     (TerrainEventFlags.OilSpillActive <> 0) then
             begin

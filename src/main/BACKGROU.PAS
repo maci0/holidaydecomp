@@ -438,7 +438,7 @@ begin
         Timer1.Interval := 2;
         Timer1.Enabled := True;
       end;
-    1225:;
+    1225: ;
     1500:
       begin
         SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
@@ -458,18 +458,18 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
-            2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
-            3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
-            4:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
-            5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
-            6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
-            8:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
-            9:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Camper.his');
-            10:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
-            11:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
-            12:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
-            13:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
+            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
+            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
+            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
+            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
+            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
+            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
+            8: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
+            9: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Camper.his');
+            10: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
+            11: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
+            12: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
+            13: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
@@ -581,7 +581,7 @@ begin
           DATEN.NewsAudioAndPauseFlags[0] := 1;
           DATEN.MusicOptionsView.Enabled := 1;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1, 2, 3, 4, 5, 6, 7, 8, 11, 13:BAUEN.InitializeActorBuildSeeds;
+            1, 2, 3, 4, 5, 6, 7, 8, 11, 13: BAUEN.InitializeActorBuildSeeds;
           end;
           DATEN.ApplyAudioAndRefreshWindows;
         end;
@@ -874,7 +874,7 @@ begin
         Timer1.Interval := 2;
         Timer1.Enabled := True;
       end;
-    1225:;
+    1225: ;
     1500:
       begin
         SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
@@ -894,12 +894,12 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
-            2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
-            3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
-            4:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
-            5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
-            6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
+            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
+            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
+            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
+            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
+            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
+            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=

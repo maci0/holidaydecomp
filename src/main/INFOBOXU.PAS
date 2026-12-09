@@ -289,9 +289,10 @@ begin
     4: Text := GFX.FormatScaledInteger(Info.Money);
     5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
     6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
-    7: Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div
-      100) +
-         '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
+    7:
+      Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div
+        100) +
+           '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     8: Text := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
     9:
       with Info.Building^ do
@@ -302,7 +303,8 @@ begin
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Condition * 100 div 127);
-    11: Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+    11:
+      Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
           IntToStr(Info.Special^.TicksRemaining) + ' ' +
           DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.MaxTerrainCornerHeight * 3);
@@ -373,19 +375,13 @@ type
   PInfoHeaderNames = ^TInfoHeaderNames;
 begin
   if Group = 2 then
-  begin
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
-      begin
         DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0,
-          PInfoHeaderNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]);
-      end;
-  end
+          PInfoHeaderNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
-  begin
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0, Text);
-  end;
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -434,7 +430,6 @@ begin
   end;
 end;
 
-{$I-}
 { ADDRESS: MAIN 0x00070e13 }
 procedure LoadInfoBoxData(var Info: TInfoBoxState);
 type
@@ -460,6 +455,7 @@ var
   Spare: Word;
   FlagValue: Integer;
 begin
+  {$I-}
   AssignFile(DataFile, MAP.GameDataDirectory + 'Infobox.dat');
   Reset(DataFile);
   Readln(DataFile);
@@ -482,9 +478,7 @@ begin
   for RowIndex := 0 to 16 do
   begin
     if not Eof(DataFile) then
-    begin
-      Readln(DataFile, Line);
-    end
+      Readln(DataFile, Line)
     else Halt;
     for Column := 0 to 8 do
     begin
@@ -499,9 +493,7 @@ begin
   end
   else Halt;
   if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
+    Readln(DataFile, Line)
   else Halt;
   Info.WidthRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
@@ -511,9 +503,7 @@ begin
   end
   else Halt;
   if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
+    Readln(DataFile, Line)
   else Halt;
   Info.HeightRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
@@ -525,9 +515,7 @@ begin
   for RowIndex := 0 to 16 do
   begin
     if not Eof(DataFile) then
-    begin
-      Readln(DataFile, Line);
-    end
+      Readln(DataFile, Line)
     else Halt;
     for AlignmentColumn := 0 to 2 do
     begin
@@ -600,31 +588,23 @@ begin
   AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
+    Readln(DataFile, Line)
   else Halt;
   for RowIndex := 0 to 16 do
     for Pair := 0 to 1 do
     begin
       if not Eof(DataFile) then
-      begin
-        Readln(DataFile, Line);
-      end
+        Readln(DataFile, Line)
       else Halt;
       Info.TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
-  begin
-    Readln(DataFile, Line);
-  end
+    Readln(DataFile, Line)
   else Halt;
   for LabelIndex := 0 to 9 do
   begin
     if not Eof(DataFile) then
-    begin
-      Readln(DataFile, Line);
-    end
+      Readln(DataFile, Line)
     else Halt;
     Info.Labels^[LabelIndex] := Line;
   end;
@@ -651,8 +631,8 @@ begin
   for NameIndex := 0 to 9 do
     Readln(DataFile, PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[NameIndex]);
   CloseFile(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000717f3 }
 procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
@@ -792,7 +772,6 @@ begin
     if View.TextRowMasks^[View.DisplayMode, RowIndex] <> 0 then
       DrawInfoBoxTextRow(RowIndex, Info);
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
-  begin
     if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
     begin
       if (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and
@@ -807,7 +786,6 @@ begin
     end
     else
       DrawInfoGroup(7, Info);
-  end;
 end;
 
 { ADDRESS: MAIN 0x00071b92 }
@@ -1108,22 +1086,16 @@ var
   RawShift: Byte absolute Shift;
 begin
   if MONITOR.TFernseher(MAP.MonitorFormPtr).Visible then
-  begin
-    MONITOR.TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift);
-  end
+    MONITOR.TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
   else if (RawShift = 0) or (RawShift = 1) then
-  begin
     case Key of
       13, 27: HideInfoBox(@PInfoBoxState(Self)^);
-    end;
-  end
+    end
   else if RawShift = 2 then
-  begin
     if Key = 115 then
     begin
       Key := 255;
       HideInfoBox(@PInfoBoxState(Self)^);
     end;
-  end;
 end;
 end.

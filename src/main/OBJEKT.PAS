@@ -266,7 +266,6 @@ begin
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
         Permutations.Rows[RandomRow, ChoiceIndex]);
       for ProbeIndex := 0 to 4 do
-      begin
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
           (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
           IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
@@ -274,7 +273,6 @@ begin
           Clear := False;
           Break;
         end;
-      end;
       if Clear then
       begin
         PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 4;
@@ -662,12 +660,10 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               SpriteCycle.SpriteOffsets[(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter +
                 PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
                 + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
-          end;
         end;
       MAP.WhaleActorKind:
         begin
@@ -746,10 +742,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 239;
-          end;
         end;
       MAP.SharkActorKind:
         begin
@@ -775,10 +769,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 259;
-          end;
         end;
       29:
         begin
@@ -790,10 +782,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 267;
-          end;
         end;
       30:
         begin
@@ -802,10 +792,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 275;
-          end;
         end;
       31:
         begin
@@ -814,10 +802,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 283;
-          end;
         end;
       MAP.ConstructionSiteActorKind:
         begin
@@ -826,10 +812,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 339;
-          end;
         end;
       39:
         begin
@@ -838,10 +822,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 359;
-          end;
         end;
       40:
         begin
@@ -850,10 +832,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 8 + 364;
-          end;
         end;
       41:
         begin
@@ -862,10 +842,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 372;
-          end;
         end;
       32, 33:
         begin
@@ -1005,36 +983,31 @@ begin
                 if IsActorDirectionBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 1 then
                   ChooseActorDetourOrRemove(ActorIndex);
               end
-              else
+              else if IsActorDirectionTerrainBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+                ActorIndex) = 1 then
+                RemoveActorSlot(ActorIndex)
+              else if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+                Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X <
+                   MAP.LastMapTileIndex) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y <
+                   MAP.LastMapTileIndex) then
               begin
-                if IsActorDirectionTerrainBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 1 then
-                  RemoveActorSlot(ActorIndex)
-                else
-                begin
-                  if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                    Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
-                     (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X <
-                       MAP.LastMapTileIndex) and
-                     (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
-                     (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                       Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y <
-                       MAP.LastMapTileIndex) then
-                  begin
-                    PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
-                      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
-                    PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
-                      + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X,
-                      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY
-                      + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y] :=
-                      PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
-                    Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord);
-                  end
-                  else
-                    RemoveActorSlot(ActorIndex);
-                end;
-              end;
+                PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
+                PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+                  + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X,
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].TileY
+                  + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y] :=
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
+                Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord);
+              end
+              else
+                RemoveActorSlot(ActorIndex);
             end;
           end
           else
@@ -1081,17 +1054,15 @@ begin
                 end;
               end;
             1:
+              if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord > 0 then
               begin
-                if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord > 0 then
+                PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord :=
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord - 3;
+                if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord <= 0 then
                 begin
-                  PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord :=
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord - 3;
-                  if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord <= 0 then
-                  begin
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord := 0;
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 4;
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 20;
-                  end;
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord := 0;
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 4;
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 20;
                 end;
               end;
             2:
@@ -1142,10 +1113,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 432;
-          end;
         end;
       49:
         begin
@@ -1154,10 +1123,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 438;
-          end;
         end;
       50:
         begin
@@ -1166,10 +1133,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 447;
-          end;
         end;
       51:
         begin
@@ -1178,10 +1143,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 454;
-          end;
         end;
       52:
         begin
@@ -1315,10 +1278,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 2 + 502;
-          end;
         end;
       60:
         begin
@@ -1327,10 +1288,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 504;
-          end;
         end;
       61:
         begin
@@ -1339,10 +1298,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 514;
-          end;
         end;
       62:
         begin
@@ -1351,10 +1308,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 524;
-          end;
         end;
       63:
         begin
@@ -1363,10 +1318,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 533;
-          end;
         end;
       64:
         begin
@@ -1375,10 +1328,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter div 2 + 543;
-          end;
         end;
       65:
         begin
@@ -1387,10 +1338,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 553;
-          end;
         end;
       66:
         begin
@@ -1399,10 +1348,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 563;
-          end;
         end;
       67:
         begin
@@ -1411,10 +1358,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 573;
-          end;
         end;
       68:
         begin
@@ -1423,10 +1368,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 583;
-          end;
         end;
       69:
         begin
@@ -1435,10 +1378,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 593;
-          end;
         end;
       71:
         begin
@@ -1450,10 +1391,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 603;
-          end;
         end;
       72:
         begin
@@ -1465,10 +1404,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 613;
-          end;
         end;
       73:
         begin
@@ -1480,10 +1417,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 623;
-          end;
         end;
       74:
         begin
@@ -1495,10 +1430,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 633;
-          end;
         end;
       75:
         begin
@@ -1510,10 +1443,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 643;
-          end;
         end;
       76:
         begin
@@ -1525,10 +1456,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 653;
-          end;
         end;
       77:
         begin
@@ -1537,10 +1466,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 663;
-          end;
         end;
       78:
         begin
@@ -1549,10 +1476,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 673;
-          end;
         end;
       79:
         begin
@@ -1561,10 +1486,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 663;
-          end;
         end;
       80:
         begin
@@ -1573,10 +1496,8 @@ begin
             >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
             RemoveActorSlot(ActorIndex)
           else
-          begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter mod 10 + 663;
-          end;
         end;
     end;
   case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
@@ -1601,10 +1522,8 @@ begin
           >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
           RemoveActorSlot(ActorIndex)
         else
-        begin
           PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
             PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 219;
-        end;
       end;
     MAP.DemolitionActorKind:
       begin
@@ -1613,10 +1532,8 @@ begin
           >= PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit then
           RemoveActorSlot(ActorIndex)
         else
-        begin
           PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
             PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter + 331;
-        end;
       end;
     1:
       begin

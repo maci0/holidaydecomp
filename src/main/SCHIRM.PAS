@@ -513,7 +513,6 @@ var
   Src, Dest: Word;
 begin
   if Shift = [ssLeft] then
-  begin
     if Y <= 16 then
     begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
@@ -551,7 +550,6 @@ begin
       VerticalThumbDragging := 1;
       PreviousThumbOffset := Y - VerticalThumbGrabOffset;
     end;
-  end;
 end;
 
 { ADDRESS: MAIN 0x00040fa2 }
@@ -691,7 +689,6 @@ var
   Src, Dest: Word;
 begin
   if Shift = [ssLeft] then
-  begin
     if X <= 16 then
     begin
       Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
@@ -729,7 +726,6 @@ begin
       HorizontalThumbDragging := 1;
       PreviousThumbOffset := X - HorizontalThumbGrabOffset;
     end;
-  end;
 end;
 
 { ADDRESS: MAIN 0x0004172a }
@@ -823,15 +819,13 @@ begin
     end;
   end
   else if Shift = [ssLeft, ssDouble] then
-  begin
     case MAP.ActiveMapToolMode of
       22:
         begin
           MAP.WindowUiState.InfoBoxLatched := 1;
           ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
         end;
-    end;
-  end
+    end
   else if Shift = [ssRight] then
   begin
     MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
@@ -1032,7 +1026,6 @@ begin
   begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
-    begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
           and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
       begin
@@ -1052,9 +1045,7 @@ begin
             Break;
           end;
       end;
-    end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
-    begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
           and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
       begin
@@ -1074,7 +1065,6 @@ begin
             Break;
           end;
       end;
-    end;
     if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled
       and (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
@@ -1364,8 +1354,9 @@ var
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, 81: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
-        TForm(MAP.EndFormPtr).Show;
+      27, 81:
+        if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+          TForm(MAP.EndFormPtr).Show;
       49, 68: ToggleModeButtonFromKeyboard(0);
       50, 19, 80: ToggleModeButtonFromKeyboard(1);
       51, 79: ToggleModeButtonFromKeyboard(2);

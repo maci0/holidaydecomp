@@ -1158,18 +1158,15 @@ begin
       else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
       else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
     end
-    else
-    begin
-      if Slider.PointerY <= Slider.Width then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
-      else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
-        FinishSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
-        FinishSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
-      else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
-    end;
+    else if Slider.PointerY <= Slider.Width then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
+    else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+      (Slider.Maximum-Slider.Minimum) then
+      FinishSliderInteraction(SliderPageDecrease, SliderStorage)
+    else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+      (Slider.Maximum-Slider.Minimum) then
+      FinishSliderInteraction(SliderThumb, SliderStorage)
+    else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
+    else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
   end
   else if (Slider.Enabled <> 0) and (Slider.InteractionState <> SliderIdle) then
   begin
@@ -1266,7 +1263,8 @@ begin
           InsertTextInputCharacter(-33, InputStorage);
       48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
       96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
-      8: if Input.Cursor > 0 then
+      8:
+        if Input.Cursor > 0 then
         begin
           Delete(Input.Text, Input.Cursor, 1);
           Dec(Input.Cursor)

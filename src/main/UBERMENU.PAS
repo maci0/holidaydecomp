@@ -265,10 +265,8 @@ begin
   begin
     case MenuMode of
       0, 1:
-        begin
-          with Entries^[Index]^ do
-            Fee := StepFeeUp(Fee);
-        end;
+        with Entries^[Index]^ do
+          Fee := StepFeeUp(Fee);
     else
       with Entries^[Index]^ do Price := DATEN.StepPriceUp(Price, BuildingKind);
     end;
@@ -352,7 +350,8 @@ begin
     Index := Count+Menu.ScrollBar.Value;
     if Index <= Last then
       case Mode of
-        0, 1:with Entries^[Index]^ do
+        0, 1:
+          with Entries^[Index]^ do
           begin
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
@@ -396,7 +395,8 @@ begin
   end;
   if Selected <= Last then
     case Mode of
-      0, 1:with Entries^[Selected]^ do
+      0, 1:
+        with Entries^[Selected]^ do
           DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1, GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
@@ -434,10 +434,8 @@ begin
     Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
     0, 1:
-      begin
-        DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
-          Texts^[6]+'_'+Texts^[7]);
-      end;
+      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
+        Texts^[6]+'_'+Texts^[7]);
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
       GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
@@ -506,8 +504,8 @@ var
   DataLine: String[255];
   FilePath: String[22] absolute TextFilesDirectory;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-{$I-}
 begin
+  {$I-}
   Assign(DataFile, FilePath+'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
@@ -533,8 +531,8 @@ begin
   ReadLn(DataFile, DataLine);
   Texts^[10] := DataLine;
   Close(DataFile);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State: TMenuWindowState);
@@ -1254,7 +1252,6 @@ begin
           end;
         end
         else
-        begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileX >= EndX) do
           begin
             if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1269,7 +1266,6 @@ begin
             LastX := TileX;
             Dec(TileX);
           end;
-        end;
       end
       else
       begin
@@ -1292,7 +1288,6 @@ begin
           end;
         end
         else
-        begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileY >= EndY) do
           begin
             if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1307,7 +1302,6 @@ begin
             LastY := TileY;
             Dec(TileY);
           end;
-        end;
       end;
     end;
   end
@@ -1328,18 +1322,15 @@ begin
         Inc(TileX);
       end;
     end
+    else if StartY < EndY then
+    begin
+      while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY <= EndY) do Inc(TileY);
+      Dec(TileY);
+    end
     else
     begin
-      if StartY < EndY then
-      begin
-        while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY <= EndY) do Inc(TileY);
-        Dec(TileY);
-      end
-      else
-      begin
-        while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do Dec(TileY);
-        Inc(TileY);
-      end;
+      while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do Dec(TileY);
+      Inc(TileY);
     end;
     StartDirection := ReadBoundedTerrainSlopeKind(StartX, StartY);
     EndDirection := ReadBoundedTerrainSlopeKind(TileX, TileY);
@@ -1373,7 +1364,6 @@ begin
             end;
           end
           else
-          begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileX >= EndX) do
             begin
               if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1388,7 +1378,6 @@ begin
               LastX := TileX;
               Dec(TileX);
             end;
-          end;
         end
         else
         begin
@@ -1411,7 +1400,6 @@ begin
             end;
           end
           else
-          begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do
             begin
               if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1426,7 +1414,6 @@ begin
               LastY := TileY;
               Dec(TileY);
             end;
-          end;
         end;
       end;
   end;
@@ -1439,19 +1426,19 @@ end;
 
 { ADDRESS: MAIN 0x00103c3c }
 procedure WriteConstructionDragState(var Stream: File);
-{$I-}
 begin
+  {$I-}
   BlockWrite(Stream, PointerInput.DragStartTerrainKind, 1);
   BlockWrite(Stream, PointerInput.DragStartSlopeKind, 1);
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00103c6d }
 procedure ReadConstructionDragState(var Stream: File);
-{$I-}
 begin
+  {$I-}
   BlockRead(Stream, PointerInput.DragStartTerrainKind, 1);
   BlockRead(Stream, PointerInput.DragStartSlopeKind, 1);
+  {$I+}
 end;
-{$I+}
 end.

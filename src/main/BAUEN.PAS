@@ -488,7 +488,6 @@ begin
     CandidateX := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateX - 1 - 1)));
     CandidateY := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateY - 1 - 1)));
     if LongInt(SmallInt(GetRegionIdAtCell(CandidateX, CandidateY))) = LongInt(SeedRegionId) then
-    begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
       begin
         SeedFound := True;
@@ -502,7 +501,6 @@ begin
         SeedCoord.X := CandidateX;
         SeedCoord.Y := CandidateY;
       end;
-    end;
     Inc(Attempts);
   end;
   FindActorBuildSeedInRegion := SeedFound;
@@ -547,12 +545,10 @@ var
           else if TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind then
             IsBuildFootprintTerrainClear := False
           else if (BuildingKind >= MAP.FirstHarborTileKind) and (BuildingKind <= MAP.LastHarborTileKind) then
-          begin
             if GetMaxCellHeight(ScanX, ScanY) <> 1 then
               IsBuildFootprintTerrainClear := False
             else if GetMaxCellHeight(ScanX, ScanY) < 1 then
               IsBuildFootprintTerrainClear := False;
-          end;
     end;
 
     { ADDRESS: MAIN 0x001511f7 }
@@ -600,19 +596,15 @@ var
       end;
       case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
         11, 9:
-          begin
-            if HasNearbyOwnedClass01Tile then
-              MeetsActorBuildSiteRules := False;
-          end;
+          if HasNearbyOwnedClass01Tile then
+            MeetsActorBuildSiteRules := False;
       end;
     end;
 
   begin
     IsValidActorBuildSite := False;
     if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
-    begin
       if IsBuildFootprintTerrainClear then
-      begin
         if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
           IsValidActorBuildSite := True
         else if HasActorRoadCoverage(Actor, SiteX, SiteY,
@@ -622,8 +614,6 @@ var
           if MeetsActorBuildSiteRules then
             IsValidActorBuildSite := True;
         end;
-      end;
-    end;
   end;
 
 begin
@@ -941,7 +931,6 @@ begin
   QueueEmpty := False;
   Attempts := 1;
   while (Attempts <= 10) and not PositionFound and not QueueEmpty do
-  begin
     if SelectQueuedBuildCandidate(Actor) then
     begin
       RouteCoord := PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
@@ -965,7 +954,6 @@ begin
     end
     else
       QueueEmpty := True;
-  end;
   TryPrepareQueuedBuildPosition := PositionFound;
 end;
 
@@ -1075,8 +1063,7 @@ var
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(PActorByteTable(AIBuildStateTablePtr)^[Actor]) of
-    11:
-      AIBuildStateText := IdleText;
+    11: AIBuildStateText := IdleText;
     9:
       begin
         AIBuildStateText := FindStartingIslandText;
@@ -1203,7 +1190,6 @@ begin
       begin
         AIBuildStateText := BuildRoadText;
         if DragPreviewActiveFlag = 0 then
-        begin
           if ExtendActorBuildRoute(Actor) then
           begin
             if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
@@ -1222,7 +1208,6 @@ begin
           end
           else
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
-        end;
       end;
     10:
       begin
@@ -1352,10 +1337,8 @@ var
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(PActorByteTable(AITaskStateTablePtr)^[Actor]) of
-    0:
-      AdvanceActorBuildingState(Actor);
-    1:
-      AdvanceActorBuildingState(Actor);
+    0: AdvanceActorBuildingState(Actor);
+    1: AdvanceActorBuildingState(Actor);
     2:
       begin
         AIBuildStateText := PlanNextStepText;
@@ -1386,7 +1369,6 @@ begin
               NormalizeMapPoint(LongInt(DemolitionTarget), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> 255 then
-              begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
                     PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
@@ -1395,7 +1377,6 @@ begin
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
                     PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
                     BuildingOrigin.Y, BuildingOrigin.X);
-              end;
             end
             else
             begin
@@ -1419,8 +1400,7 @@ begin
           PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
         end;
       end;
-    3:
-      AIBuildStateText := SellBuildingText;
+    3: AIBuildStateText := SellBuildingText;
   end;
 end;
 {$F+}
@@ -1443,10 +1423,10 @@ var
 
 { ADDRESS: MAIN 0x00153080 }
 procedure WriteBuildState(var StateFile: File);
-{$I-}
 var
   Actor: Byte;
 begin
+  {$I-}
   BlockWrite(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
   BlockWrite(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
   BlockWrite(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
@@ -1476,15 +1456,15 @@ begin
   BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
   BlockWrite(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
   BlockWrite(StateFile, AIBuildStateText, SizeOf(String));
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x001532ec }
 procedure ReadBuildState(var StateFile: File);
-{$I-}
 var
   Actor: Byte;
 begin
+  {$I-}
   BlockRead(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
   BlockRead(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
   BlockRead(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
@@ -1514,8 +1494,8 @@ begin
   BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
   BlockRead(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
   BlockRead(StateFile, AIBuildStateText, SizeOf(String));
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x00153558 }
 procedure ResetActorBuildStates;
@@ -1565,7 +1545,6 @@ begin
 end;
 
 {$F-}
-{$I-}
 { ADDRESS: MAIN 0x001537da }
 procedure LoadActorBuildingRules;
 type
@@ -1576,6 +1555,7 @@ var
   RulesFile: TextFile;
   RuleValue: Integer;
 begin
+  {$I-}
   AssignFile(RulesFile, MAP.GameDataDirectory + 'Compbau.dat');
   Reset(RulesFile);
   for CategoryIndex := 0 to 12 do
@@ -1588,9 +1568,8 @@ begin
         PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := Byte(RuleValue);
     end;
   CloseFile(RulesFile);
+  {$I+}
 end;
-{$I+}
-
 {$F+}
 
 { ADDRESS: MAIN 0x0015388b }

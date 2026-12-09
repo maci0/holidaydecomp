@@ -232,7 +232,6 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
-{$I-}
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 type
@@ -242,6 +241,7 @@ var
   DataFile: Text;
   MonthName: String;
 begin
+  {$I-}
   GetMem(MonthNames, SizeOf(TMonthNameTable));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(DataFile);
@@ -257,8 +257,8 @@ begin
   Day := 1;
   Month := 1;
   Year := 1996;
+  {$I+}
 end;
-{$I+}
 
 { ADDRESS: MAIN 0x000600eb }
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
@@ -291,13 +291,13 @@ begin
   case MAP.LocaleMode of
     1, 2:
       case Calendar.Day of
-        1, 21, 31:Suffix := FirstOrdinalSuffix;
-        2, 22:Suffix := SecondOrdinalSuffix;
-        3, 23:Suffix := ThirdOrdinalSuffix;
+        1, 21, 31: Suffix := FirstOrdinalSuffix;
+        2, 22: Suffix := SecondOrdinalSuffix;
+        3, 23: Suffix := ThirdOrdinalSuffix;
       else Suffix := DefaultOrdinalSuffix;
       end;
-    0:Suffix := DayPeriod;
-    3:Suffix := '';
+    0: Suffix := DayPeriod;
+    3: Suffix := '';
   end;
   FormatCalendarDate := IntToStr(Calendar.Day)+Suffix+DateSpace+
     PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);
@@ -426,7 +426,6 @@ ScanColumns:
     goto NextRow;
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
-  begin
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
       (BuildingKind <> MAP.PalmTreeTileKind) then
     begin
@@ -435,7 +434,6 @@ ScanColumns:
         if Actor = 1 then
           ResultCode := MAP.StatusPlayerCannotAfford;
     end;
-  end;
   if ResultCode <> 0 then goto AfterBaseChecks;
   if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRoadTerrainKind) and
     (MAP.TerrainBaseKindMap^[ScanX, ScanY] < MAP.FirstRiverBridgeTerrainKind) then
@@ -472,22 +470,26 @@ ScanColumns:
     1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then ResultCode := MAP.StatusGrassOnly;
     2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = MAP.WaterTerrainKind then ResultCode := MAP.StatusWaterNotBuildable;
     3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
-    4: if ScanX = OriginX then
+    4:
+      if ScanX = OriginX then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
       else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
-    5: if ScanY = OriginY then
+    5:
+      if ScanY = OriginY then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
       else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
-    6: if ScanX = OriginX then
+    6:
+      if ScanX = OriginX then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
       else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
-    7: if ScanY = OriginY then
+    7:
+      if ScanY = OriginY then
       begin
         if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
@@ -503,22 +505,26 @@ AfterBaseChecks:
     2:
       if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3) then
         ResultCode := MAP.StatusCannotBuildHere;
-    4: if ScanX = OriginX then
+    4:
+      if ScanX = OriginX then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusCannotBuildHere;
-    5: if ScanY = OriginY then
+    5:
+      if ScanY = OriginY then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusCannotBuildHere;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
-    6: if ScanX = OriginX then
+    6:
+      if ScanX = OriginX then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusCannotBuildHere;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
-    7: if ScanY = OriginY then
+    7:
+      if ScanY = OriginY then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
@@ -531,8 +537,7 @@ NextColumn:
 NextRow:
   Inc(ScanY);
   goto ScanRows;
-Done:
-  ValidateTilePlacement := ResultCode;
+Done: ValidateTilePlacement := ResultCode;
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
@@ -1073,7 +1078,6 @@ begin
   else if TileRegionIdHalfMap^[TileX div 2, TileY] > 0 then
     GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY]
   else
-  begin
     case TerrainSlopeKindMap^[TileX, TileY] of
       0: GetRegionIdAtCell := TileRegionIdHalfMap^[(TileX - 1) div 2, TileY];
       1: GetRegionIdAtCell := TileRegionIdHalfMap^[TileX div 2, TileY + 1];
@@ -1082,7 +1086,6 @@ begin
     else
       GetRegionIdAtCell := 0;
     end;
-  end;
 end;
 
 { ADDRESS: ENGLISH 0x000630fb }
@@ -1281,10 +1284,8 @@ WrapAtLastSpace:
   Inc(LineIndex);
   Lines[LineIndex].EndIndex := CharacterIndex;
   case TextAlignment of
-    1:
-      Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-    2:
-      Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
+    1: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+    2: Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
   else
     Lines[LineIndex].OffsetX := 0;
   end;
@@ -1295,7 +1296,6 @@ FinishLine:
   Inc(LineIndex);
   Lines[LineIndex].EndIndex := CharacterIndex;
   if NoWordBreak <> 0 then
-  begin
     case TextAlignment of
       1:
         Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
@@ -1305,8 +1305,7 @@ FinishLine:
           PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
     else
       Lines[LineIndex].OffsetX := 0;
-    end;
-  end
+    end
   else
   begin
     if FitsFirstLine <> 0 then
@@ -1325,8 +1324,7 @@ FinishLine:
     end;
   AlignWrappedLine:
     case TextAlignment of
-      1:
-        Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+      1: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
       2:
         Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
           PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
@@ -1343,10 +1341,8 @@ StoreLineCount:
 AlignSingleCharacter:
   LineIndex := 1;
   case TextAlignment of
-    1:
-      Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
-    2:
-      Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
+    1: Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
+    2: Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
   else
     Lines[LineIndex].OffsetX := 0;
   end;
@@ -1374,7 +1370,6 @@ Finish:
 end;
 
 {$F-}
-{$I-}
 { ADDRESS: MAIN 0x00062972 }
 procedure LoadFontMetrics;
 const
@@ -1388,6 +1383,7 @@ var
   MetricsFile: Text;
   MetricLine: String;
 begin
+  {$I-}
   Assign(MetricsFile, MAP.GameDataDirectory + 'fontdat1.dat');
   Reset(MetricsFile);
   for LineIndex := 0 to MetricLineCount - 1 do
@@ -1420,9 +1416,8 @@ begin
     end;
   end;
   Close(MetricsFile);
+  {$I+}
 end;
-{$I+}
-
 {$F+}
 
 { ADDRESS: MAIN 0x00062b19 }
