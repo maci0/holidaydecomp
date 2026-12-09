@@ -170,25 +170,25 @@ begin
         MAP.SharedButtonBitmaps[6] := TBitmap.Create;
         MAP.SharedButtonBitmaps[7] := TBitmap.Create;
         MAP.SharedButtonBitmaps[8] := TBitmap.Create;
-        TBitmap(MAP.SharedButtonBitmaps[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[3]).LoadFromFile(MAP.BitmapDirectory+'datB1pr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[4]).LoadFromFile(MAP.BitmapDirectory+'datListe.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[5]).LoadFromFile(MAP.BitmapDirectory+'datDow.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[0]).LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[1]).LoadFromFile(MAP.BitmapDirectory + 'closepre.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[2]).LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[3]).LoadFromFile(MAP.BitmapDirectory + 'datB1pr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[4]).LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[5]).LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[6]).LoadFromFile(MAP.BitmapDirectory + 'datDowPr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[7]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[8]).LoadFromFile(MAP.BitmapDirectory + 'datUpPr.bmp');
         Timer1.Tag := 422;
         Timer1.Interval := 1;
       end;
     110:
       begin
-        WAVEFX.DeactivateWaveMixer;
+        DeactivateWaveMixer;
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
-        FilmPanel.Top := (Height-FilmPanel.Height) div 2;
-        FilmPanel.Left := (Width-FilmPanel.Width) div 2;
+        FilmPanel.Top := (Height - FilmPanel.Height) div 2;
+        FilmPanel.Left := (Width - FilmPanel.Width) div 2;
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -240,10 +240,12 @@ begin
         FilmPanel.Enabled := True;
         FilmPanel.Show;
         FilmPanel.BringToFront;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory+'sunflow.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'sunflow.avi';
         if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Open;
-        if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Play
-        else Timer1.Tag := 420;
+        if FilmMediaPlayer.Error = 0 then
+          FilmMediaPlayer.Play
+        else
+          Timer1.Tag := 420;
       end;
     410:
       begin
@@ -269,7 +271,7 @@ begin
       end;
     422:
       begin
-        MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory+'holiday.mid';
+        MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
         MusikMediaPlayer.Open;
         Timer1.Interval := 1;
         Timer1.Tag := 424;
@@ -283,15 +285,15 @@ begin
     430:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
         Timer1.Interval := 1;
         Timer1.Tag := 440;
       end;
@@ -304,15 +306,15 @@ begin
     450:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
         Timer1.Interval := 1;
         Timer1.Tag := 500;
       end;
@@ -322,7 +324,7 @@ begin
         Enabled := False;
         PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
         START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
-        WAVEFX.ActivateWaveMixer;
+        ActivateWaveMixer;
         START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
       end;
     700:
@@ -352,14 +354,16 @@ begin
         Timer1.Tag := 1113;
         Timer1.Interval := 200;
         Enabled := True;
-        WAVEFX.DeactivateWaveMixer;
+        DeactivateWaveMixer;
         backgroundimage.Enabled := True;
         FilmPanel.Enabled := True;
         TForm(MAP.DummyFormPtr).SetFocus;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory+'titel.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'titel.avi';
         FilmMediaPlayer.Open;
-        if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Play
-        else Timer1.Tag := 1120;
+        if FilmMediaPlayer.Error = 0 then
+          FilmMediaPlayer.Play
+        else
+          Timer1.Tag := 1120;
         Application.ProcessMessages;
         FilmPanel.Show;
         FilmPanel.BringToFront;
@@ -383,7 +387,7 @@ begin
         FilmPanel.Hide;
         Enabled := False;
         backgroundimage.Enabled := False;
-        WAVEFX.ActivateWaveMixer;
+        ActivateWaveMixer;
         GFX.ReleaseFontResources;
         GFX.InitializeFontResources;
         Timer1.Interval := 10;
@@ -392,15 +396,15 @@ begin
     1130:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
         Timer1.Interval := 10;
         Timer1.Tag := 1140;
       end;
@@ -448,7 +452,7 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
+          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -457,18 +461,18 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
-            8: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
-            9: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Camper.his');
-            10: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
-            11: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
-            12: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
-            13: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
+            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            8: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Weltwund.his');
+            9: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Camper.his');
+            10: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'BBonly.his');
+            11: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'PRWunder.his');
+            12: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Hurryup.his');
+            13: MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
@@ -477,7 +481,7 @@ begin
           case DATEN.EconomyDifficulty of
             0:
               begin
-                MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
+                MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit * 2;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
                 DATEN.GameFeatureFlags[5] := 0;
                 DATEN.PlayerRatingPenaltyFlag := 1;
@@ -505,77 +509,77 @@ begin
             1:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign1.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
             2:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign2.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
             3:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign3.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
             4:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign4.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
             5:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign5.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
             6:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign6.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
               end;
             8:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign7.dat');
                 RemoveScenarioBuildingChoices;
               end;
             9:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign8.dat');
               end;
             10:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign9.dat');
                 BAUEN.SetScenario10BuildingChoiceCount;
               end;
             11:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign10.dat');
                 RemoveEventVenueBuildingChoices;
               end;
             12:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
                 BAUMENU.ResetBuildMode14Scroll(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
               end;
             13:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;
-                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(PSessionPath(@MAP.UpgradeDirectoryPath)^ + 'ereign12.dat');
                 RemoveScenarioBuildingChoices;
               end;
           end;
-          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
           for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
-          for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do
+          for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
           GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
           DATEN.NewsAudioAndPauseFlags[0] := 1;
@@ -605,16 +609,16 @@ begin
         MAP.SharedButtonBitmaps[6] := TBitmap.Create;
         MAP.SharedButtonBitmaps[7] := TBitmap.Create;
         MAP.SharedButtonBitmaps[8] := TBitmap.Create;
-        TBitmap(MAP.SharedButtonBitmaps[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[3]).LoadFromFile(MAP.BitmapDirectory+'datB1pr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[4]).LoadFromFile(MAP.BitmapDirectory+'datListe.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[5]).LoadFromFile(MAP.BitmapDirectory+'datDow.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
-        SOUND.DeactivateWaveMixer;
+        TBitmap(MAP.SharedButtonBitmaps[0]).LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[1]).LoadFromFile(MAP.BitmapDirectory + 'closepre.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[2]).LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[3]).LoadFromFile(MAP.BitmapDirectory + 'datB1pr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[4]).LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[5]).LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[6]).LoadFromFile(MAP.BitmapDirectory + 'datDowPr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[7]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[8]).LoadFromFile(MAP.BitmapDirectory + 'datUpPr.bmp');
+        DeactivateWaveMixer;
         Timer1.Tag := 110;
         Timer1.Interval := 1;
       end;
@@ -622,8 +626,8 @@ begin
       begin
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
-        FilmPanel.Top := (Height-FilmPanel.Height) div 2;
-        FilmPanel.Left := (Width-FilmPanel.Width) div 2;
+        FilmPanel.Top := (Height - FilmPanel.Height) div 2;
+        FilmPanel.Left := (Width - FilmPanel.Width) div 2;
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -675,10 +679,12 @@ begin
         FilmPanel.Enabled := True;
         FilmPanel.Show;
         FilmPanel.BringToFront;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory+'sunflow.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'sunflow.avi';
         if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Open;
-        if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Play
-        else Timer1.Tag := 420;
+        if FilmMediaPlayer.Error = 0 then
+          FilmMediaPlayer.Play
+        else
+          Timer1.Tag := 420;
       end;
     410:
       begin
@@ -706,7 +712,7 @@ begin
       end;
     422:
       begin
-        MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory+'holiday.mid';
+        MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
         MusikMediaPlayer.Open;
         Timer1.Interval := 1;
         Timer1.Tag := 424;
@@ -720,15 +726,15 @@ begin
     430:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
         Timer1.Interval := 1;
         Timer1.Tag := 440;
       end;
@@ -741,15 +747,15 @@ begin
     450:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
         Timer1.Interval := 1;
         Timer1.Tag := 500;
       end;
@@ -759,7 +765,7 @@ begin
         Enabled := False;
         PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
         START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
-        SOUND.ActivateWaveMixer;
+        ActivateWaveMixer;
         START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
       end;
     700:
@@ -789,14 +795,16 @@ begin
         Timer1.Tag := 1113;
         Timer1.Interval := 200;
         Enabled := True;
-        SOUND.DeactivateWaveMixer;
+        DeactivateWaveMixer;
         backgroundimage.Enabled := True;
         FilmPanel.Enabled := True;
         TForm(MAP.DummyFormPtr).SetFocus;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory+'titel.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'titel.avi';
         FilmMediaPlayer.Open;
-        if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Play
-        else Timer1.Tag := 1120;
+        if FilmMediaPlayer.Error = 0 then
+          FilmMediaPlayer.Play
+        else
+          Timer1.Tag := 1120;
         Application.ProcessMessages;
         FilmPanel.Show;
         FilmPanel.BringToFront;
@@ -820,7 +828,7 @@ begin
         FilmPanel.Hide;
         Enabled := False;
         backgroundimage.Enabled := False;
-        SOUND.ActivateWaveMixer;
+        ActivateWaveMixer;
         GFX.ReleaseFontResources;
         GFX.InitializeFontResources;
         Timer1.Interval := 10;
@@ -829,15 +837,15 @@ begin
     1130:
       begin
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck64x48.BMP')
         else if (MAP.DisplayWidth = 1024) and (MAP.DisplayHeight = 768) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck10x76.BMP')
         else if (MAP.DisplayWidth = 1152) and (MAP.DisplayHeight = 870) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
-          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
+          backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
         Timer1.Interval := 10;
         Timer1.Tag := 1140;
       end;
@@ -885,7 +893,7 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
+          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -894,12 +902,12 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
+            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
@@ -908,7 +916,7 @@ begin
           case DATEN.EconomyDifficulty of
             0:
               begin
-                MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
+                MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit * 2;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
                 DATEN.GameFeatureFlags[5] := 0;
                 DATEN.PlayerRatingPenaltyFlag := 1;
@@ -936,41 +944,41 @@ begin
             1:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign1.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
             2:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign2.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
             3:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign3.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
             4:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign4.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
             5:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign5.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
             6:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign6.dat');
+                DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
               end;
           end;
-          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
           for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
-          for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do
+          for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
           GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
           DATEN.NewsAudioAndPauseFlags[0] := 1;

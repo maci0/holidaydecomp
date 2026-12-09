@@ -616,7 +616,7 @@ begin
   Src := BaseBitmap^.Canvas.Handle;
   WinProcs.BitBlt(Dest, Left, Top, Width, Height, Src, 0, 0, SRCCOPY);
   Src := OverlayBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Left, Top, LongInt(Width)*Percent div 100, Height, Src, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Dest, Left, Top, LongInt(Width) * Percent div 100, Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x001902a2 }
@@ -943,37 +943,41 @@ begin
   Dest := TImage(C).Canvas.Handle;
   Src := POwnedBitmapReference(Slider.Images[TrackImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left+Slider.Height, Slider.Top, Slider.Width-2*Slider.Height, Slider.Height,
+    WinProcs.BitBlt(Dest, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,
       Src, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top+Slider.Width, Slider.Width, Slider.Height-2*Slider.Width,
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top + Slider.Width, Slider.Width, Slider.Height - 2 * Slider.Width,
       Src, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderDecreaseArrow then
     Src := POwnedBitmapReference(Slider.Images[DecreasePressedImageSlot])^.Canvas.Handle
-  else Src := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
+  else
+    Src := POwnedBitmapReference(Slider.Images[DecreaseImageSlot])^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(Dest, Slider.Left, Slider.Top, Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   if Slider.InteractionState = SliderIncreaseArrow then
     Src := POwnedBitmapReference(Slider.Images[IncreasePressedImageSlot])^.Canvas.Handle
-  else Src := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
-  if Slider.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest, Slider.Left+Slider.Width-Slider.Height, Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
   else
-    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top+Slider.Height-Slider.Width, Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
+    Src := POwnedBitmapReference(Slider.Images[IncreaseImageSlot])^.Canvas.Handle;
+  if Slider.Horizontal <> 0 then
+    WinProcs.BitBlt(Dest, Slider.Left + Slider.Width - Slider.Height, Slider.Top, Slider.Height, Slider.Height,
+      Src, 0, 0, SRCCOPY)
+  else
+    WinProcs.BitBlt(Dest, Slider.Left, Slider.Top + Slider.Height - Slider.Width, Slider.Width, Slider.Width,
+      Src, 0, 0, SRCCOPY);
   if Slider.Maximum - Slider.Minimum <> 0 then
   begin
     Src := POwnedBitmapReference(Slider.Images[ThumbImageSlot])^.Canvas.Handle;
     if Slider.Horizontal <> 0 then
       WinProcs.BitBlt(Dest,
-        LongInt(Slider.Left+Slider.Height)+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-          (Slider.Maximum-Slider.Minimum),
+        LongInt(Slider.Left + Slider.Height) + LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div
+          (Slider.Maximum - Slider.Minimum),
         Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
     else
       WinProcs.BitBlt(Dest, Slider.Left,
-        LongInt(Slider.Top+Slider.Width)+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-          (Slider.Maximum-Slider.Minimum),
+        LongInt(Slider.Top + Slider.Width) + LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div
+          (Slider.Maximum - Slider.Minimum),
         Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   end;
 end;
@@ -1044,37 +1048,43 @@ var
   Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum - Slider.Minimum <> 0) then
   begin
-    Slider.PointerX := PointerX-Slider.Left;
-    Slider.PointerY := PointerY-Slider.Top;
+    Slider.PointerX := PointerX - Slider.Left;
+    Slider.PointerY := PointerY - Slider.Top;
     if Slider.Horizontal <> 0 then
     begin
-      if Slider.PointerX <= Slider.Height then BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
-      else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      if Slider.PointerX <= Slider.Height then
+        BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
+      else if Slider.PointerX <= Slider.Height +
+        LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         BeginSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      else if Slider.PointerX <= 2 * Slider.Height +
+        LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         BeginSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerX <= Slider.Width-Slider.Height then BeginSliderInteraction(SliderPageIncrease, SliderStorage)
-      else BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
-      Slider.PointerX := Slider.PointerX-(Slider.Height+LongInt(Slider.Width-3*Slider.Height)
-        *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
+      else if Slider.PointerX <= Slider.Width - Slider.Height then
+        BeginSliderInteraction(SliderPageIncrease, SliderStorage)
+      else
+        BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
+      Slider.PointerX := Slider.PointerX - (Slider.Height + LongInt(Slider.Width - 3 * Slider.Height) *
+        (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
     end
     else
     begin
-      if Slider.PointerY <= Slider.Width then BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
-      else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      if Slider.PointerY <= Slider.Width then
+        BeginSliderInteraction(SliderDecreaseArrow, SliderStorage)
+      else if Slider.PointerY <= Slider.Width +
+        LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         BeginSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      else if Slider.PointerY <= 2 * Slider.Width +
+        LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         BeginSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerY <= Slider.Height-Slider.Width then BeginSliderInteraction(SliderPageIncrease, SliderStorage)
-      else BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
-      Slider.PointerY := Slider.PointerY-(Slider.Width+LongInt(Slider.Height-3*Slider.Width)
-        *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
+      else if Slider.PointerY <= Slider.Height - Slider.Width then
+        BeginSliderInteraction(SliderPageIncrease, SliderStorage)
+      else
+        BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
+      Slider.PointerY := Slider.PointerY - (Slider.Width + LongInt(Slider.Height - 3 * Slider.Width) *
+        (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
     end;
   end;
   if Slider.Changed <> 0 then
@@ -1096,26 +1106,30 @@ var
 begin
   Slider.Changed := 0;
   if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX, PointerY, Rect) and
-    (Slider.Maximum-Slider.Minimum <> 0) then
+    (Slider.Maximum - Slider.Minimum <> 0) then
   begin
     PreviousValue := Slider.Value;
     if Slider.Horizontal <> 0 then
     begin
-      PointerX := PointerX-Slider.Left;
-      HorizontalTravel := PointerX-Slider.PointerX-Slider.Height;
-      if HorizontalTravel < 0 then HorizontalTravel := 0
-      else if HorizontalTravel > Slider.Width-3*Slider.Height then HorizontalTravel := Slider.Width-3*Slider.Height;
-      Slider.Value := (LongInt(HorizontalTravel)*(Slider.Maximum-Slider.Minimum)+(Slider.Width-3*Slider.Height) div 2) div
-        (Slider.Width-3*Slider.Height)+Slider.Minimum;
+      PointerX := PointerX - Slider.Left;
+      HorizontalTravel := PointerX - Slider.PointerX - Slider.Height;
+      if HorizontalTravel < 0 then
+        HorizontalTravel := 0
+      else if HorizontalTravel > Slider.Width - 3 * Slider.Height then HorizontalTravel := Slider.Width - 3 * Slider.Height;
+      Slider.Value :=
+        (LongInt(HorizontalTravel) * (Slider.Maximum - Slider.Minimum) + (Slider.Width - 3 * Slider.Height) div 2) div
+        (Slider.Width - 3 * Slider.Height) + Slider.Minimum;
     end
     else
     begin
-      PointerY := PointerY-Slider.Top;
-      VerticalTravel := PointerY-Slider.PointerY-Slider.Width;
-      if VerticalTravel < 0 then VerticalTravel := 0
-      else if VerticalTravel > Slider.Height-3*Slider.Width then VerticalTravel := Slider.Height-3*Slider.Width;
-      Slider.Value := (LongInt(VerticalTravel)*(Slider.Maximum-Slider.Minimum)+(Slider.Height-3*Slider.Width) div 2) div
-        (Slider.Height-3*Slider.Width)+Slider.Minimum;
+      PointerY := PointerY - Slider.Top;
+      VerticalTravel := PointerY - Slider.PointerY - Slider.Width;
+      if VerticalTravel < 0 then
+        VerticalTravel := 0
+      else if VerticalTravel > Slider.Height - 3 * Slider.Width then VerticalTravel := Slider.Height - 3 * Slider.Width;
+      Slider.Value :=
+        (LongInt(VerticalTravel) * (Slider.Maximum - Slider.Minimum) + (Slider.Height - 3 * Slider.Width) div 2) div
+        (Slider.Height - 3 * Slider.Width) + Slider.Minimum;
     end;
     Slider.Changed := Byte(PreviousValue <> Slider.Value);
   end;
@@ -1135,31 +1149,37 @@ var
   Rect: TControlBoundsView absolute SliderStorage;
 begin
   Slider.Changed := 0;
-  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Slider.Maximum - Slider.Minimum <> 0) then
   begin
-    Slider.PointerX := PointerX-Slider.Left;
-    Slider.PointerY := PointerY-Slider.Top;
+    Slider.PointerX := PointerX - Slider.Left;
+    Slider.PointerY := PointerY - Slider.Top;
     if Slider.Horizontal <> 0 then
     begin
-      if Slider.PointerX <= Slider.Height then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
-      else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      if Slider.PointerX <= Slider.Height then
+        FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
+      else if Slider.PointerX <= Slider.Height +
+        LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         FinishSliderInteraction(SliderPageDecrease, SliderStorage)
-      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum) then
+      else if Slider.PointerX <= 2 * Slider.Height +
+        LongInt(Slider.Width - 3 * Slider.Height) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
         FinishSliderInteraction(SliderThumb, SliderStorage)
-      else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
-      else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
+      else if Slider.PointerX <= Slider.Width - Slider.Height then
+        FinishSliderInteraction(SliderPageIncrease, SliderStorage)
+      else
+        FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
     end
-    else if Slider.PointerY <= Slider.Width then FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
-    else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-      (Slider.Maximum-Slider.Minimum) then
+    else if Slider.PointerY <= Slider.Width then
+      FinishSliderInteraction(SliderDecreaseArrow, SliderStorage)
+    else if Slider.PointerY <= Slider.Width +
+      LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
       FinishSliderInteraction(SliderPageDecrease, SliderStorage)
-    else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-      (Slider.Maximum-Slider.Minimum) then
+    else if Slider.PointerY <= 2 * Slider.Width +
+      LongInt(Slider.Height - 3 * Slider.Width) * (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum) then
       FinishSliderInteraction(SliderThumb, SliderStorage)
-    else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(SliderPageIncrease, SliderStorage)
-    else FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
+    else if Slider.PointerY <= Slider.Height - Slider.Width then
+      FinishSliderInteraction(SliderPageIncrease, SliderStorage)
+    else
+      FinishSliderInteraction(SliderIncreaseArrow, SliderStorage);
   end
   else if (Slider.Enabled <> 0) and (Slider.InteractionState <> SliderIdle) then
   begin
@@ -1233,8 +1253,10 @@ begin
     Handled := True;
     case Key of
       65..90:
-        if 0 in Shift then InsertTextInputCharacter(ShortInt(Key), InputStorage)
-        else InsertTextInputCharacter(ShortInt(Key-65+97), InputStorage);
+        if 0 in Shift then
+          InsertTextInputCharacter(ShortInt(Key), InputStorage)
+        else
+          InsertTextInputCharacter(ShortInt(Key - 65 + 97), InputStorage);
       222:
         if 0 in Shift then
           InsertTextInputCharacter(-60, InputStorage)
@@ -1256,7 +1278,7 @@ begin
         else
           InsertTextInputCharacter(-33, InputStorage);
       48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
-      96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
+      96..105: InsertTextInputCharacter(ShortInt(Key + 48 - 96), InputStorage);
       VK_BACK:
         if Input.Cursor > 0 then
         begin
@@ -1265,7 +1287,7 @@ begin
         end;
       VK_HOME: Input.Cursor := 0;
       VK_END: Input.Cursor := Length(Input.Text);
-      VK_DELETE: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor+1, 1);
+      VK_DELETE: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor + 1, 1);
       VK_LEFT: if Input.Cursor > 0 then Dec(Input.Cursor);
       VK_RIGHT: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
       VK_RETURN:
@@ -1273,7 +1295,8 @@ begin
           Input.Activate;
           Input.Focused := 0;
         end;
-    else Handled := False;
+    else
+      Handled := False;
     end;
     if Handled then
     begin

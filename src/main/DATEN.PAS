@@ -204,15 +204,16 @@ var
   DecayIndex: ShortInt;
 begin
   {$I-}
-  AssignFile(DataFile, MAP.GameDataDirectory+'MoDatyp.dat');
+  AssignFile(DataFile, MAP.GameDataDirectory + 'MoDatyp.dat');
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, C);
   case C of
-    'E':MAP.LocaleMode := 2;
-    'A':MAP.LocaleMode := 1;
-    'F':MAP.LocaleMode := 3;
-  else MAP.LocaleMode := 0;
+    'E': MAP.LocaleMode := 2;
+    'A': MAP.LocaleMode := 1;
+    'F': MAP.LocaleMode := 3;
+  else
+    MAP.LocaleMode := 0;
   end;
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
@@ -286,7 +287,7 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
@@ -295,7 +296,7 @@ begin
   for EntryIndex := 0 to 5 do
     ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'Namen.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
@@ -306,17 +307,17 @@ begin
     ReadLn(DataFile, Line);
     Names[EntryIndex] := Line;
     Inc(EntryIndex);
-  until Line='';
-  NameCount := EntryIndex-1;
+  until Line = '';
+  NameCount := EntryIndex - 1;
   CloseFile(DataFile);
   Step := PlayerNameSelectionStrides[Random(10)];
   EntryIndex := Random(NameCount);
   for ActorIndex := 2 to 8 do
   begin
     TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
-    EntryIndex := (EntryIndex+Step) mod NameCount;
+    EntryIndex := (EntryIndex + Step) mod NameCount;
   end;
-  for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
+  for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex + 1];
   {$I+}
 end;
 
@@ -423,13 +424,14 @@ begin
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
-          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
+          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) -
               GFX.MaxInt32(LongInt(Height), 16));
-          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
+          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
         end;
         {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
-          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
+          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
+            Show
           else if WindowIndex = 15 then
           begin
             if Visible then
@@ -535,15 +537,15 @@ var
   Score: LongInt;
 begin
   Score := GFX.MinInt32(100, GFX.MaxInt32(0,
-    (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
+    (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1]))) +
       GFX.MinInt32(100, GFX.MaxInt32(0,
-          GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
+          GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800)) +
       GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
   if PlayerRatingPenaltyFlag <> 0 then
-    Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
+    Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
   case EconomyDifficulty of
-    0: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-20));
-    1: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
+    0: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 20));
+    1: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
   end;
   ComputePlayerRatingScore := Score;
 end;
@@ -558,8 +560,8 @@ begin
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.PalmTreeTileKind;
   GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[TileX, TileY] :=
-    MAP.TileVisualVariantMap^[TileX,
-      TileY]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod)+8;
+    MAP.TileVisualVariantMap^[TileX, TileY] *
+    Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
@@ -606,13 +608,14 @@ begin
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
         8: Inc(MAP.TileVisualVariantMap^[TileX, TileY]);
         9: MAP.TileVisualVariantMap^[TileX, TileY] := MAP.TileVisualVariantMap^[TileX, TileY] - 9 + Random(8);
-      else if Random(100) < 60 then
-      begin
-        MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
-          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
-        MAP.StructureTileKindMap^[TileX, TileY] := 255;
-        GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
-      end;
+      else
+        if Random(100) < 60 then
+        begin
+          MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
+          MAP.StructureTileKindMap^[TileX, TileY] := 255;
+          GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
+        end;
       end;
       DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
     end
@@ -634,12 +637,12 @@ var
 begin
   inherited Draw(C);
   if Button.Pressed <> 0 then
-    GFX.DrawBitmapText(C, Button.FontIndex, Button.Left+1,
-      (Button.Height-14) div 2+Button.Top+1,
+    GFX.DrawBitmapText(C, Button.FontIndex, Button.Left + 1,
+      (Button.Height - 14) div 2 + Button.Top + 1,
       Button.Width, 0, 1, Button.Text)
   else
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
-      (Button.Height-14) div 2+Button.Top, Button.Width, 0, 1, Button.Text);
+      (Button.Height - 14) div 2 + Button.Top, Button.Width, 0, 1, Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -670,7 +673,7 @@ var
   LabelView: UIBASE.TTextLabel absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, LabelView.FontIndex, LabelView.Left, LabelView.Top+2,
+  GFX.DrawBitmapText(C, LabelView.FontIndex, LabelView.Left, LabelView.Top + 2,
     LabelView.Width, 0, LabelView.TextAlignment, LabelView.Text);
 end;
 
@@ -680,9 +683,9 @@ var
   Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-    (Toggle.Height-12) div 2+Toggle.Top,
-    Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
+    (Toggle.Height - 12) div 2 + Toggle.Top,
+    Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
@@ -700,13 +703,13 @@ var
 begin
   inherited Draw(C);
   if Toggle.Selected <> 0 then
-    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
+    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left + Toggle.Height + 16,
+      (Toggle.Height - 12) div 2 + Toggle.Top,
+      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text)
   else
-    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
+      (Toggle.Height - 12) div 2 + Toggle.Top,
+      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -740,7 +743,7 @@ end;
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  WAVEFX.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 {$ENDIF}
 
@@ -750,9 +753,9 @@ var
   Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-    (Toggle.Height-12) div 2+Toggle.Top,
-    Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
+    (Toggle.Height - 12) div 2 + Toggle.Top,
+    Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
@@ -772,13 +775,13 @@ begin
   if InputView.Focused <> 0 then
   begin
     DisplayText := InputView.Text;
-    Insert('|', DisplayText, InputView.Cursor+1);
+    Insert('|', DisplayText, InputView.Cursor + 1);
     GFX.DrawBitmapText(C, InputView.ActiveFontIndex, InputView.Left,
-      (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, DisplayText);
+      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, 1, DisplayText);
   end
   else
     GFX.DrawBitmapText(C, InputView.InactiveFontIndex, InputView.Left,
-      (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, InputView.Text);
+      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, 1, InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -827,8 +830,8 @@ begin
   inherited Draw(C);
   VisibleRow := 0;
   for ItemIndex := ListState.FirstVisibleIndex to
-            Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
-              LongInt(ListState.ItemCount))) do
+    Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
+      LongInt(ListState.ItemCount))) do
   begin
     if ItemIndex = ListState.SelectedIndex then
       DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
@@ -889,7 +892,7 @@ begin
     begin
       SignedTicksRemaining :=
         GFX.MinInt32(LongInt(SignedTicksRemaining),
-          GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
+          GFX.MaxInt32(LongInt(SignedTicksRemaining - 10),
             GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
                   GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
@@ -910,17 +913,24 @@ function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 var
   SteppedPrice: LongInt;
 begin
-  if Price < 640 then SteppedPrice := Price+40
-  else if Price < 2560 then SteppedPrice := Price+160
-  else if Price < 10240 then SteppedPrice := Price+640
-  else if Price < 40960 then SteppedPrice := Price+2560
-  else if Price < 163840 then SteppedPrice := Price+10240
-  else SteppedPrice := GFX.MinInt32(1000000, Price+40960);
+  if Price < 640 then
+    SteppedPrice := Price + 40
+  else if Price < 2560 then
+    SteppedPrice := Price + 160
+  else if Price < 10240 then
+    SteppedPrice := Price + 640
+  else if Price < 40960 then
+    SteppedPrice := Price + 2560
+  else if Price < 163840 then
+    SteppedPrice := Price + 10240
+  else
+    SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
   case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
     9, 10, 11: SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
   else if Kind in RevenueRateCappedBuildingKinds then
     SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
-  else SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
+  else
+    SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate * 3);
   end;
   StepPriceUp := SteppedPrice;
 end;
@@ -1199,10 +1209,12 @@ begin
           28: GetTileStatisticsCategory := 9;
           32: GetTileStatisticsCategory := 7;
           33: GetTileStatisticsCategory := 8;
-        else GetTileStatisticsCategory := 10;
+        else
+          GetTileStatisticsCategory := 10;
         end
       else GetTileStatisticsCategory := 10;
-  else GetTileStatisticsCategory := 10;
+  else
+    GetTileStatisticsCategory := 10;
   end;
 end;
 
@@ -1312,7 +1324,8 @@ type
 begin
   if MusicOptionsView.Enabled = 0 then
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
-  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+  else
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
@@ -1473,7 +1486,8 @@ begin
   for ButtonIndex := 0 to 22 do
     if MAP.ModeButtonStates[ButtonIndex] <> 0 then
       DARSTELL.DrawActiveModeButton(ButtonIndex)
-    else DARSTELL.DrawInactiveModeButtons(ButtonIndex);
+    else
+      DARSTELL.DrawInactiveModeButtons(ButtonIndex);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;
 
@@ -1549,7 +1563,7 @@ procedure ToggleSelectedModeButton;
 begin
   if MAP.MainMenuItemIndex <> 23 then
   begin
-    SOUND.PlaySoundEffect(9);
+    PlaySoundEffect(9);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
@@ -1938,7 +1952,7 @@ begin
   {$I-}
   MAP.EventClockStorage := 0;
   GetMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
-  AssignFile(EventFile, MAP.GameDataDirectory+'ereignis.dat');
+  AssignFile(EventFile, MAP.GameDataDirectory + 'ereignis.dat');
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin

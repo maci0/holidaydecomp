@@ -732,7 +732,7 @@ procedure TStartOpponentCountSlider.Activate;
 begin
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
   DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
     Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
     TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BackgroundBitmap);
@@ -1511,8 +1511,8 @@ end;
 { ADDRESS: MAIN 0x000b1a30 }
 procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
-  TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
-  TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
+  TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
+  TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
   TImage(Window.StartImage).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
   Window.TerrainSetting1Slider.Enable(Window.StartImage);
   Window.TerrainSetting2Slider.Enable(Window.StartImage);

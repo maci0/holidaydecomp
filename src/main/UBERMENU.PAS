@@ -122,8 +122,8 @@ procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
 function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte; var LastX, LastY: Byte;
   var NewCount: LongInt): Boolean;
-procedure WriteConstructionDragState(var Stream: File);
-procedure ReadConstructionDragState(var Stream: File);
+procedure WriteConstructionDragState(var Stream: file);
+procedure ReadConstructionDragState(var Stream: file);
 
 type
   Tumenuform = class(TForm)
@@ -340,53 +340,53 @@ begin
       SecondChild := SecondChild^.Next;
     end;
   end;
-  Last := Count-1;
-  Menu.ScrollBar.Maximum := MaxInt32(0, LongInt(Last-11));
+  Last := Count - 1;
+  Menu.ScrollBar.Maximum := MaxInt32(0, LongInt(Last - 11));
   PMenuControlCalls(@Menu.ScrollBar)^.Draw(Pointer(Menu.bild));
   for Count := 0 to 11 do
   begin
-    Index := Count+Menu.ScrollBar.Value;
+    Index := Count + Menu.ScrollBar.Value;
     if Index <= Last then
       case Mode of
         0, 1:
           with Entries^[Index]^ do
           begin
-            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
-            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
+            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
               Menu.MenuOffBitmap.Canvas.Handle,
-              (9 - (((LongInt(ClassZeroCount)*100 div
-                      GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10))*32, 0,
+              (9 - (((LongInt(ClassZeroCount) * 100 div
+                      GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
-            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
-              IntToStr(LongInt(ClassZeroCount)*100 div
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
+              IntToStr(LongInt(ClassZeroCount) * 100 div
                 GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
+            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
               Menu.MenuOffBitmap.Canvas.Handle,
-              (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
-            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
-              IntToStr(LongInt(Condition)*100 div 127));
-            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count*16+48, 100, 0, 2,
-              GFX.FormatScaledInteger(LongInt(ClassZeroCount)*UnitFee-
+              (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
+              IntToStr(LongInt(Condition) * 100 div 127));
+            DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
+              GFX.FormatScaledInteger(LongInt(ClassZeroCount) * UnitFee -
                 GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
           end;
       else
         with Entries^[Index]^ do
         begin
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
+          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
             BuildingShortNamesPtr^[BuildingKind]);
-          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
+          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
             Menu.MenuOffBitmap.Canvas.Handle,
-            (9-((Integer(AllocatedPercent)-1) div 10))*32, 0, SRCCOPY);
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
+            (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
+          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
             IntToStr(LongInt(AllocatedPercent)));
-          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
+          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
             Menu.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
-            IntToStr(LongInt(Condition)*100 div 127));
-          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count*16+48, 100, 0, 2,
-            GFX.FormatScaledInteger(LongInt(AllocatedPercent)*CategoryPrice div 100-
+            (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
+          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
+            IntToStr(LongInt(Condition) * 100 div 127));
+          DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
+            GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       end;
@@ -399,7 +399,7 @@ begin
     else
       with Entries^[Selected]^ do
         DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1,
-          GFX.FormatScaledHundredths(((CategoryPrice*100) div 30) div
+          GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
             GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
 end;
@@ -422,30 +422,30 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25, SourceDC, ButtonIndex*25+264, 0, SRCCOPY)
+      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
     else
-      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25,
-        SourceDC, (ButtonIndex+1)*25+264, 0, SRCCOPY);
+      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+        SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
     0, 1:
-      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6]+'_'+Texts^[7]);
+      DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
-      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
+      GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
   end;
   if SelectedMode < 7 then
   begin
-    WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode*25+8, 286, 25, 25,
-      SourceDC, SelectedMode*25+264, 0, SRCCOPY);
+    WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
+      SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
-    WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode-1)*25+8, 286, 25, 25,
-      SourceDC, SelectedMode*25+264, 0, SRCCOPY);
+    WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+      SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end;
@@ -471,8 +471,8 @@ var
   Menu: Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
-  TForm(@State).Top := (Integer(DisplayHeight)-State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth)-State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
   TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).PurchaseButton)^.Enable(State.Image);
@@ -483,10 +483,10 @@ begin
   DrawMenuModeHeader(Mode);
   DrawBitmapText(State.Image, 1, 16, 1, 320, 0, 1, Texts^[0]);
   DrawBitmapText(State.Image, 9, 8, 32, 100, 0, 0, Texts^[1]);
-  DrawBitmapText(State.Image, 9, 80, 32, 70, 0, 0, Texts^[2]+'_%');
-  DrawBitmapText(State.Image, 9, 170, 32, 60, 0, 0, Texts^[3]+'_%');
-  DrawBitmapText(State.Image, 9, 205, 32, 100, 0, 2, Texts^[4]+'_'+PString(SharedTextPointers.CurrencyTextPtr)^);
-  DrawBitmapText(State.Image, 9, 180, 249, 103, 0, 1, Texts^[6]+'_'+Texts^[7]);
+  DrawBitmapText(State.Image, 9, 80, 32, 70, 0, 0, Texts^[2] + '_%');
+  DrawBitmapText(State.Image, 9, 170, 32, 60, 0, 0, Texts^[3] + '_%');
+  DrawBitmapText(State.Image, 9, 205, 32, 100, 0, 2, Texts^[4] + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
+  DrawBitmapText(State.Image, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
   DrawMenuRows(Mode);
   TControl(State.Image).Refresh;
   TForm(Menu).Show;
@@ -501,7 +501,7 @@ var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   {$I-}
-  Assign(DataFile, FilePath+'umenu.txt');
+  Assign(DataFile, FilePath + 'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   Texts^[0] := DataLine;
@@ -563,22 +563,22 @@ begin
   Tumenuform(@State).ClosePressedBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).MenuOffBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).BackgroundBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
-  Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
-  Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
-  Tumenuform(@State).ScrollDownBitmap.LoadFromFile(BitmapDirectory+'menuscd.bmp');
-  Tumenuform(@State).ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory+'menuscdp.bmp');
-  Tumenuform(@State).DecreaseBitmap.LoadFromFile(BitmapDirectory+'ibblnk.bmp');
-  Tumenuform(@State).DecreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibblnkpr.bmp');
-  Tumenuform(@State).IncreaseBitmap.LoadFromFile(BitmapDirectory+'ibbrts.bmp');
-  Tumenuform(@State).IncreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibbrtspr.bmp');
-  Tumenuform(@State).ScrollThumbBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
-  Tumenuform(@State).ScrollTrackBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
-  Tumenuform(@State).MenuButtonBitmap.LoadFromFile(BitmapDirectory+'menubu.bmp');
-  Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory+'menubupr.bmp');
-  Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory+'menuexit.bmp');
-  Tumenuform(@State).ClosePressedBitmap.LoadFromFile(BitmapDirectory+'menuexpr.bmp');
-  Tumenuform(@State).MenuOffBitmap.LoadFromFile(BitmapDirectory+'menuaus.bmp');
+  Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory + 'menu.bmp');
+  Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory + 'menuscu.bmp');
+  Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscup.bmp');
+  Tumenuform(@State).ScrollDownBitmap.LoadFromFile(BitmapDirectory + 'menuscd.bmp');
+  Tumenuform(@State).ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscdp.bmp');
+  Tumenuform(@State).DecreaseBitmap.LoadFromFile(BitmapDirectory + 'ibblnk.bmp');
+  Tumenuform(@State).DecreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibblnkpr.bmp');
+  Tumenuform(@State).IncreaseBitmap.LoadFromFile(BitmapDirectory + 'ibbrts.bmp');
+  Tumenuform(@State).IncreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibbrtspr.bmp');
+  Tumenuform(@State).ScrollThumbBitmap.LoadFromFile(BitmapDirectory + 'menuscli.bmp');
+  Tumenuform(@State).ScrollTrackBitmap.LoadFromFile(BitmapDirectory + 'menuscrl.bmp');
+  Tumenuform(@State).MenuButtonBitmap.LoadFromFile(BitmapDirectory + 'menubu.bmp');
+  Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory + 'menubupr.bmp');
+  Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory + 'menuexit.bmp');
+  Tumenuform(@State).ClosePressedBitmap.LoadFromFile(BitmapDirectory + 'menuexpr.bmp');
+  Tumenuform(@State).MenuOffBitmap.LoadFromFile(BitmapDirectory + 'menuaus.bmp');
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap, @Tumenuform(@State).ScrollDownBitmap,
     @Tumenuform(@State).ScrollUpPressedBitmap, @Tumenuform(@State).ScrollDownPressedBitmap,
     @Tumenuform(@State).ScrollThumbBitmap, @Tumenuform(@State).ScrollTrackBitmap, 299, 49, 16, 197);
@@ -601,8 +601,8 @@ begin
   TControl(State.Image).Width := 320;
   TControl(State.Image).Top := 0;
   TControl(State.Image).Left := 0;
-  TForm(@State).Top := (Integer(DisplayHeight)-State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth)-State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
@@ -649,7 +649,7 @@ begin
 {$IFDEF ENGLISH}
       PreviousMode := Mode;
 {$ENDIF}
-      Mode := (X-8) div 25;
+      Mode := (X - 8) div 25;
       if Mode >= 7 then Inc(Mode);
 {$IFDEF ENGLISH}
       if PreviousMode <> Mode then Index := 0;
@@ -659,7 +659,7 @@ begin
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Index := ((Y-48) div 16)+ScrollBar.Value;
+      Index := ((Y - 48) div 16) + ScrollBar.Value;
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
@@ -674,8 +674,8 @@ begin
     begin
       TitleDragging := 1;
       GetCursorPos(TitleDragOffset);
-      TitleDragOffset.X := TitleDragOffset.X-Left;
-      TitleDragOffset.Y := TitleDragOffset.Y-Top;
+      TitleDragOffset.X := TitleDragOffset.X - Left;
+      TitleDragOffset.Y := TitleDragOffset.Y - Top;
       if TitleCollapsed = 0 then
       begin
         TitleExpandedHeight := Height;
@@ -695,8 +695,8 @@ begin
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(TitleDragPosition);
-    Left := MinInt32(Integer(DisplayWidth)-Width, MaxInt32(0, TitleDragPosition.X-TitleDragOffset.X));
-    Top := MinInt32(Integer(DisplayHeight)-Height, MaxInt32(0, TitleDragPosition.Y-TitleDragOffset.Y));
+    Left := MinInt32(Integer(DisplayWidth) - Width, MaxInt32(0, TitleDragPosition.X - TitleDragOffset.X));
+    Top := MinInt32(Integer(DisplayHeight) - Height, MaxInt32(0, TitleDragPosition.Y - TitleDragOffset.Y));
   end;
 end;
 
@@ -767,9 +767,9 @@ begin
           if LongInt(Index) > Menu.ScrollBar.Value then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index), LongInt(Limit-11)));
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index), LongInt(Limit - 11)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit-11));
+            Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit - 11));
 {$ENDIF}
             Menu.ScrollBar.Draw(Pointer(Menu.bild));
           end;
@@ -783,9 +783,9 @@ begin
           if Index >= 11 then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index-11), LongInt(Limit)));
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index - 11), LongInt(Limit)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Index-11), LongInt(Limit));
+            Menu.ScrollBar.Value := MinInt32(LongInt(Index - 11), LongInt(Limit));
 {$ENDIF}
             Menu.ScrollBar.Draw(Pointer(Menu.bild));
           end;
@@ -1011,7 +1011,8 @@ begin
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-      else CanExtendConstructionDragLine := False;
+      else
+        CanExtendConstructionDragLine := False;
       end
     else if ReadBoundedTerrainBaseKind(TileX, TileY) >= 58 then
       case ReadBoundedTerrainBaseKind(TileX, TileY) of
@@ -1035,7 +1036,8 @@ begin
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-      else CanExtendConstructionDragLine := False;
+      else
+        CanExtendConstructionDragLine := False;
       end
     else CanExtendConstructionDragLine := True;
   end
@@ -1223,7 +1225,7 @@ begin
     begin
       TileX := StartX;
       TileY := StartY;
-      if Abs(EndX-StartX) > Abs(EndY-StartY) then
+      if Abs(EndX - StartX) > Abs(EndY - StartY) then
       begin
         LastY := StartY;
         if StartX < EndX then
@@ -1301,7 +1303,7 @@ begin
   begin
     TileX := StartX;
     TileY := StartY;
-    if Abs(EndX-StartX) > Abs(EndY-StartY) then
+    if Abs(EndX - StartX) > Abs(EndY - StartY) then
     begin
       if StartX < EndX then
       begin
@@ -1335,7 +1337,7 @@ begin
       begin
         TileX := StartX;
         TileY := StartY;
-        if Abs(EndX-StartX) > Abs(EndY-StartY) then
+        if Abs(EndX - StartX) > Abs(EndY - StartY) then
         begin
           LastY := StartY;
           if StartX < EndX then
@@ -1417,7 +1419,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00103c3c }
-procedure WriteConstructionDragState(var Stream: File);
+procedure WriteConstructionDragState(var Stream: file);
 begin
   {$I-}
   BlockWrite(Stream, PointerInput.DragStartTerrainKind, 1);
@@ -1426,7 +1428,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00103c6d }
-procedure ReadConstructionDragState(var Stream: File);
+procedure ReadConstructionDragState(var Stream: file);
 begin
   {$I-}
   BlockRead(Stream, PointerInput.DragStartTerrainKind, 1);

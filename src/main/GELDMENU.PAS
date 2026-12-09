@@ -185,8 +185,8 @@ procedure CloseFinanceWindow(Window: Pointer);
 procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
 procedure InitializeFinanceWindow(var Window);
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
-procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
-procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
+procedure WriteFinanceWindowState(var Stream: file; var Window: TFinanceWindowStateView);
+procedure ReadFinanceWindowState(var Stream: file; var Window: TFinanceWindowStateView);
 
 type
   TGeldmenuform = class(TForm)
@@ -839,20 +839,18 @@ begin
           OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
       end;
   else
-    begin
-      if Finance.ValueToggle.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceOtherModeBitmap]);
-      if Finance.PrimaryCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceOtherModeBitmap]);
-      if Finance.SecondaryCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceOtherModeBitmap]);
-      if Finance.ValueCaption.Enabled <> 0 then
-        OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image,
-          @Finance.Bitmaps[FinanceOtherModeBitmap]);
-    end;
+    if Finance.ValueToggle.Enabled <> 0 then
+      OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image,
+        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+    if Finance.PrimaryCaption.Enabled <> 0 then
+      OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image,
+        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+    if Finance.SecondaryCaption.Enabled <> 0 then
+      OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
+        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+    if Finance.ValueCaption.Enabled <> 0 then
+      OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image,
+        @Finance.Bitmaps[FinanceOtherModeBitmap]);
   end;
 end;
 
@@ -956,8 +954,10 @@ begin
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
       MinValue := GFX.MinInt32(MinValue, -MaxValue);
     end;
-    if Count < HistorySampleCapacity then Inc(Count)
-    else First := (First + 1) mod HistorySampleCapacity;
+    if Count < HistorySampleCapacity then
+      Inc(Count)
+    else
+      First := (First + 1) mod HistorySampleCapacity;
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[3] do
   begin
@@ -969,8 +969,10 @@ begin
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
       MinValue := GFX.MinInt32(MinValue, -MaxValue);
     end;
-    if Count < HistorySampleCapacity then Inc(Count)
-    else First := (First + 1) mod HistorySampleCapacity;
+    if Count < HistorySampleCapacity then
+      Inc(Count)
+    else
+      First := (First + 1) mod HistorySampleCapacity;
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[4] do
   begin
@@ -979,15 +981,19 @@ begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorClassZeroCount(ActorIndex);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue) + 1) div 2) * 2;
     end;
-    if Count < HistorySampleCapacity then Inc(Count)
-    else First := (First + 1) mod HistorySampleCapacity;
+    if Count < HistorySampleCapacity then
+      Inc(Count)
+    else
+      First := (First + 1) mod HistorySampleCapacity;
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[5] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];
-    if Count < HistorySampleCapacity then Inc(Count)
-    else First := (First + 1) mod HistorySampleCapacity;
+    if Count < HistorySampleCapacity then
+      Inc(Count)
+    else
+      First := (First + 1) mod HistorySampleCapacity;
   end;
 end;
 
@@ -1396,7 +1402,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e3b27 }
-procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
+procedure WriteFinanceWindowState(var Stream: file; var Window: TFinanceWindowStateView);
 begin
   {$I-}
   BlockWrite(Stream, Window.ViewMode, 1);
@@ -1411,7 +1417,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e3bf8 }
-procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
+procedure ReadFinanceWindowState(var Stream: file; var Window: TFinanceWindowStateView);
 begin
   {$I-}
   BlockRead(Stream, Window.ViewMode, 1);

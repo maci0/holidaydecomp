@@ -44,15 +44,16 @@ var
   DecayIndex: ShortInt;
 begin
   {$I-}
-  AssignFile(DataFile, MAP.GameDataDirectory+'MoDatyp.dat');
+  AssignFile(DataFile, MAP.GameDataDirectory + 'MoDatyp.dat');
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, C);
   case C of
-    'E':MAP.LocaleMode := 2;
-    'A':MAP.LocaleMode := 1;
-    'F':MAP.LocaleMode := 3;
-  else MAP.LocaleMode := 0;
+    'E': MAP.LocaleMode := 2;
+    'A': MAP.LocaleMode := 1;
+    'F': MAP.LocaleMode := 3;
+  else
+    MAP.LocaleMode := 0;
   end;
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
@@ -125,7 +126,7 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
@@ -134,7 +135,7 @@ begin
   for EntryIndex := 0 to 5 do
     ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
+  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'Namen.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
@@ -145,17 +146,17 @@ begin
     ReadLn(DataFile, Line);
     Names[EntryIndex] := Line;
     Inc(EntryIndex);
-  until Line='';
-  NameCount := EntryIndex-1;
+  until Line = '';
+  NameCount := EntryIndex - 1;
   CloseFile(DataFile);
   Step := PlayerNameSelectionStrides[Random(10)];
   EntryIndex := Random(NameCount);
   for ActorIndex := 2 to 8 do
   begin
     TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
-    EntryIndex := (EntryIndex+Step) mod NameCount;
+    EntryIndex := (EntryIndex + Step) mod NameCount;
   end;
-  for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
+  for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex + 1];
   {$I+}
 end;
 
@@ -264,13 +265,14 @@ begin
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
-          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
+          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) -
               GFX.MaxInt32(LongInt(Height), 16));
-          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
+          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
         end;
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
-          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
+          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
+            Show
           else if WindowIndex = 15 then
           begin
             if Visible then
@@ -383,7 +385,8 @@ begin
   for ButtonIndex := 0 to 22 do
     if MAP.ModeButtonStates[ButtonIndex] <> 0 then
       DARSTELL.DrawActiveModeButton(ButtonIndex)
-    else DARSTELL.DrawInactiveModeButtons(ButtonIndex);
+    else
+      DARSTELL.DrawInactiveModeButtons(ButtonIndex);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;
 

@@ -237,7 +237,7 @@ begin
   {$I-}
   MAP.EventClockStorage := 0;
   GetMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
-  AssignFile(EventFile, MAP.GameDataDirectory+'ereignis.dat');
+  AssignFile(EventFile, MAP.GameDataDirectory + 'ereignis.dat');
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
   begin

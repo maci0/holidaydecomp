@@ -2069,7 +2069,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def accounting_stream_probe(self, offset):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         symbol = load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol']
-        declaration = f'procedure {symbol}(var StateFile: File);'
+        declaration = f'procedure {symbol}(var StateFile: file);'
         body = routine(1, declaration)[1]
         source = ROOT / f'.scratch/g10-stream-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2702,12 +2702,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def menu_flag_stream_probes(self, offset, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         symbol = load_metadata(ROOT)['MAIN', 0x100000 + offset]['symbol']
-        declaration = f'procedure {symbol}(var Stream: File);'
+        declaration = f'procedure {symbol}(var Stream: file);'
         body = routine(16, declaration)[1]
         source = ROOT / f'.scratch/g10-menu-flag-{tag}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n Anchor: Word;\n' +
-                          body + '\nprocedure Run; var F: File;\n'
+                          body + '\nprocedure Run; var F: file;\n'
                           f'begin {symbol}(F); Anchor:=Ofs(PointerInput); end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-menu-flag-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)

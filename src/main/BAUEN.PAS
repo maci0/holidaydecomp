@@ -39,8 +39,8 @@ procedure InitializeAuctionBidLimits(Amount: LongInt);
 procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 procedure StepNextActorTask;
-procedure WriteBuildState(var StateFile: File);
-procedure ReadBuildState(var StateFile: File);
+procedure WriteBuildState(var StateFile: file);
+procedure ReadBuildState(var StateFile: file);
 procedure ResetActorBuildStates;
 procedure InitializeBuildState;
 procedure ReleaseBuildState;
@@ -626,11 +626,9 @@ begin
   if SeedRegionId <> 0 then
     while not SiteFound and (Attempts <= 50) do
     begin
-      CandidateX :=
-        Random(SearchSpan) +
+      CandidateX := Random(SearchSpan) +
         (SeedX - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
-      CandidateY :=
-        Random(SearchSpan) +
+      CandidateY := Random(SearchSpan) +
         (SeedY - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
@@ -742,12 +740,10 @@ begin
     BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX :=
-      FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width +
-      FootprintOrigin.X - 1 do
-      for TileY :=
-        FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height +
-        FootprintOrigin.Y - 1 do
+    for TileX := FootprintOrigin.X - 1 to
+      PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + FootprintOrigin.X - 1 do
+      for TileY := FootprintOrigin.Y - 1 to
+        PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -1424,7 +1420,7 @@ var
   BuildFixedState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 
 { ADDRESS: MAIN 0x00153080 }
-procedure WriteBuildState(var StateFile: File);
+procedure WriteBuildState(var StateFile: file);
 var
   Actor: Byte;
 begin
@@ -1462,7 +1458,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001532ec }
-procedure ReadBuildState(var StateFile: File);
+procedure ReadBuildState(var StateFile: file);
 var
   Actor: Byte;
 begin

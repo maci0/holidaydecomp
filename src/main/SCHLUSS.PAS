@@ -148,8 +148,8 @@ function MergeRegions(TargetId, SourceId: Word): Word;
 procedure RemoveRegionAndCompactIds(RegionId: Word);
 procedure InitializeRegionList;
 procedure FreeRegionList;
-procedure ReadRegionState(var StateFile: File);
-procedure WriteRegionState(var StateFile: File);
+procedure ReadRegionState(var StateFile: file);
+procedure WriteRegionState(var StateFile: file);
 
 type
   TSchlussform = class(TForm)
@@ -254,11 +254,11 @@ var
 begin
   Assign(TextFile,
 {$IFDEF ENGLISH}
-    PEndingTextPath(@MAP.UpgradeDirectoryPath)^
+    PEndingTextPath(@MAP.UpgradeDirectoryPath)^ +
 {$ELSE}
-    PEndingTextPath(@MAP.TextFilesDirectory)^
+    PEndingTextPath(@MAP.TextFilesDirectory)^ +
 {$ENDIF}
-    + 'Schluss.txt');
+    'Schluss.txt');
   Reset(TextFile);
   ReadLn(TextFile, TextLine);
   Window.SummaryLabels[1].Text := TextLine;
@@ -1375,24 +1375,26 @@ var
   SourceRegion, TargetRegion: PRegionState;
   Index: Word;
 begin
-  if TargetId = 0 then MergeRegions := SourceId
-  else if (SourceId = 0) or (SourceId = TargetId) then MergeRegions := TargetId
+  if TargetId = 0 then
+    MergeRegions := SourceId
+  else if (SourceId = 0) or (SourceId = TargetId) then
+    MergeRegions := TargetId
   else
   begin
     SourceRegion := FindRegionById(SourceId);
     TargetRegion := FindRegionById(TargetId);
     with TargetRegion^ do
     begin
-      ClassNineOrTenTileCount := ClassNineOrTenTileCount+SourceRegion^.ClassNineOrTenTileCount;
-      RequestedTotal := RequestedTotal+SourceRegion^.RequestedTotal;
-      AllowedTotal := AllowedTotal+SourceRegion^.AllowedTotal;
+      ClassNineOrTenTileCount := ClassNineOrTenTileCount + SourceRegion^.ClassNineOrTenTileCount;
+      RequestedTotal := RequestedTotal + SourceRegion^.RequestedTotal;
+      AllowedTotal := AllowedTotal + SourceRegion^.AllowedTotal;
       Board1 := DATEN.AddRegionStatistics(Board1, SourceRegion^.Board1);
       Board0 := DATEN.AddRegionStatistics(Board0, SourceRegion^.Board0);
       Board2 := DATEN.AddRegionStatistics(Board2, SourceRegion^.Board2);
       Board3 := DATEN.AddRegionStatistics(Board3, SourceRegion^.Board3);
-      SecondaryRegionCount := SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;
-      PalmAndFootprintCount := PalmAndFootprintCount+SourceRegion^.PalmAndFootprintCount;
-      LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
+      SecondaryRegionCount := SecondaryRegionCount + SourceRegion^.SecondaryRegionCount;
+      PalmAndFootprintCount := PalmAndFootprintCount + SourceRegion^.PalmAndFootprintCount;
+      LandTileCount := LandTileCount + SourceRegion^.LandTileCount;
       AppendFirstRegionChildReferences(FirstChildReferences, SourceRegion^.FirstChildReferences);
       AppendSecondRegionChildReferences(SecondChildReferences, SourceRegion^.SecondChildReferences);
       TileCountBalancePercent := 50;
@@ -1538,7 +1540,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2e05 }
-procedure ReadFirstRegionChildren(var StateFile: File);
+procedure ReadFirstRegionChildren(var StateFile: file);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1564,7 +1566,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2ebc }
-procedure ReadSecondRegionChildren(var StateFile: File);
+procedure ReadSecondRegionChildren(var StateFile: file);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1590,7 +1592,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2f73 }
-procedure WriteFirstRegionChildren(var StateFile: File);
+procedure WriteFirstRegionChildren(var StateFile: file);
 var
   Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1608,7 +1610,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2fe1 }
-procedure WriteSecondRegionChildren(var StateFile: File);
+procedure WriteSecondRegionChildren(var StateFile: file);
 var
   Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
@@ -1626,7 +1628,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d304f }
-procedure ReadPlacementNodes(var StateFile: File);
+procedure ReadPlacementNodes(var StateFile: file);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -1646,7 +1648,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d30d0 }
-procedure WritePlacementNodes(var StateFile: File);
+procedure WritePlacementNodes(var StateFile: file);
 var
   Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
@@ -1664,7 +1666,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d313e }
-procedure ReadRegionNodes(var StateFile: File);
+procedure ReadRegionNodes(var StateFile: file);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
@@ -1695,7 +1697,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d3244 }
-procedure WriteRegionNodes(var StateFile: File);
+procedure WriteRegionNodes(var StateFile: file);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
@@ -1714,7 +1716,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }
-procedure ReadRegionState(var StateFile: File);
+procedure ReadRegionState(var StateFile: file);
 begin
   ReadRegionNodes(StateFile);
   ReadFirstRegionChildren(StateFile);
@@ -1724,7 +1726,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d32df }
-procedure WriteRegionState(var StateFile: File);
+procedure WriteRegionState(var StateFile: file);
 begin
   WriteRegionNodes(StateFile);
   WriteFirstRegionChildren(StateFile);

@@ -348,7 +348,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_main_window_save_and_load_include_compass_selection(self) -> None:
         for operation in ("Write", "Read"):
-            body = _free(4, f"procedure {operation}MainWindowState(var Stream: File; var Window: TMainWindowStateView);")
+            body = _free(4, f"procedure {operation}MainWindowState(var Stream: file; var Window: TMainWindowStateView);")
             self.assertIn(f"Block{operation}(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:

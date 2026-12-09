@@ -1428,8 +1428,8 @@ begin
               if Word(Random(2)) = 1 then
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
-                  + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
+                  Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY + Integer(Point.Y);
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
@@ -1440,8 +1440,8 @@ begin
               else
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
-                  + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
+                  Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY + Integer(Point.Y);
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
@@ -1455,8 +1455,8 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
-                  + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
+                  Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY;
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
@@ -1467,8 +1467,8 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
-                  + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
+                  Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY;
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
@@ -1749,14 +1749,12 @@ begin
         MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(TileX, TileY)) * 9;
       end;
   else
-    begin
-      MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(TileX, TileY);
-      MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
-      MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
-        DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
-      if ActorIndex = 0 then
-        MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
-    end;
+    MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(TileX, TileY);
+    MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
+    MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
+      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
+    if ActorIndex = 0 then
+      MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
   end;
   ProjectActorToScreenCoords(MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, ActorIndex);
   MAP.Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 0;
@@ -1972,18 +1970,18 @@ begin
       2:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-          Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-          Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-          Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Draw.ClipHeight :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          Draw.ClipWidth :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          Draw.ClipMaskX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          Draw.ClipSourceX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          Draw.ClipSourceY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
           Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
           Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
@@ -2002,18 +2000,18 @@ begin
       4:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-          Draw.ClipWidth := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipMaskX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-          Draw.ClipSourceX := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-          Draw.ClipSourceY := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
-            Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          Draw.ClipHeight :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          Draw.ClipWidth :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          Draw.ClipMaskX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          Draw.ClipMaskY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          Draw.ClipSourceX :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          Draw.ClipSourceY :=
+            PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
           Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
@@ -2513,16 +2511,14 @@ begin
         SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY + 1] := 255;
       end;
   else
-    begin
-      if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-        PActorStates(Slots)^[ActorIndex].KindSpecificState then
-        PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
-      if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-        PActorStates(Slots)^[ActorIndex].KindSpecificState then
-        SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+    if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+      PActorStates(Slots)^[ActorIndex].KindSpecificState then
       PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+    if SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
+      PActorStates(Slots)^[ActorIndex].KindSpecificState then
       SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
-    end;
+    PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+    SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
   end;
 end;
 
@@ -2551,8 +2547,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathPositiveX;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathPositiveX;
       1:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2560,8 +2556,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathNegativeX;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathNegativeX;
       2:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2569,8 +2565,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathNegativeY;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathNegativeY;
       3:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2578,8 +2574,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathPositiveY;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathPositiveY;
     end;
   end
   else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2593,8 +2589,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathPositiveX;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathPositiveX;
       1:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2602,8 +2598,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathNegativeX;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathNegativeX;
       2:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2611,8 +2607,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathNegativeY;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathNegativeY;
       3:
         if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= MAP.FirstRoadTerrainKind then
@@ -2620,8 +2616,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
             MAP.TerrainTransitionsPtr^[DUMMY.ReadBoundedTerrainBaseKind(
                 PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y)
-              - MAP.FirstRoadTerrainKind].NextPathPositiveY;
+                PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) -
+              MAP.FirstRoadTerrainKind].NextPathPositiveY;
     end;
   end;
   PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
@@ -2653,11 +2649,9 @@ begin
           PlaceActorStateInTileLayer(ActorIndex);
         end;
     else
-      begin
-        ClearActorTileLayers(ActorIndex);
-        PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
-        PlaceActorStateInTileLayer(ActorIndex);
-      end;
+      ClearActorTileLayers(ActorIndex);
+      PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
+      PlaceActorStateInTileLayer(ActorIndex);
     end;
   end
   else if ((PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255) and
@@ -2736,7 +2730,8 @@ begin
                     PSignedActorSlots(Slots)^[SlotIndex].TileY] := 255;
                 end;
               MAP.ExplosionActorKind, MAP.DemolitionActorKind, 1: ;
-            else Slots^[SlotIndex].Kind := 0;
+            else
+              Slots^[SlotIndex].Kind := 0;
             end;
       end;
   end;
@@ -2927,8 +2922,7 @@ end;
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 begin
   Slots^[ActorIndex].SpriteIndex :=
-    Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
-        Slots^[ActorIndex].KindSpecificSelector,
+    Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[Slots^[ActorIndex].KindSpecificSelector,
         Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((PActorStates(Slots)^[ActorIndex].KindSpecificValue +
           LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
@@ -2958,8 +2952,7 @@ begin
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
           PSignedActorSlots(Slots)^[ActorIndex].TileY)) - MAP.SpriteHalfHeight;
   Slots^[ActorIndex + 100].SpriteIndex :=
-    Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
-        Slots^[ActorIndex].KindSpecificSelector,
+    Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[Slots^[ActorIndex].KindSpecificSelector,
         Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 408 + 16;
   Slots^[ActorIndex + 100].PixelOffsetX :=
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
@@ -3078,7 +3071,7 @@ var
 begin
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
+      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45: ;
     else
       Slots^[ActorIndex].Visible := 0;
     end;
@@ -3091,7 +3084,7 @@ var
 begin
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
+      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45: ;
     else
       Slots^[ActorIndex].Visible := 1;
     end;

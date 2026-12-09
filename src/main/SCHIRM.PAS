@@ -18,7 +18,6 @@ type
   TMainMinimizeButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-type
   { Pointer-sized tag bits are saved across message processing. }
   TBackgroundStartupTimerView = packed record
     SkippedBeforeStartupTimer: array[0..387] of Byte;
@@ -108,8 +107,8 @@ procedure PauseMainAnimationTimer;
 procedure ResumeMainAnimationTimer;
 procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 procedure ActivateMainWindowAfterStartup(Window: Pointer);
-procedure WriteMainWindowState(var Stream: File; var Window: TMainWindowStateView);
-procedure ReadMainWindowState(var Stream: File; var Window: TMainWindowStateView);
+procedure WriteMainWindowState(var Stream: file; var Window: TMainWindowStateView);
+procedure ReadMainWindowState(var Stream: file; var Window: TMainWindowStateView);
 
 type
   THauptschirm = class(TForm)
@@ -544,8 +543,7 @@ begin
     end
     else
     begin
-      VerticalThumbGrabOffset := LongInt(Y) - VerticalMapScrollbarThumbY(
-        PMainWindowStateView(Self)^);
+      VerticalThumbGrabOffset := LongInt(Y) - VerticalMapScrollbarThumbY(PMainWindowStateView(Self)^);
       VerticalThumbDragging := 1;
       PreviousThumbOffset := Y - VerticalThumbGrabOffset;
     end;
@@ -718,8 +716,7 @@ begin
     end
     else
     begin
-      HorizontalThumbGrabOffset := LongInt(X) - HorizontalMapScrollbarThumbX(
-        PMainWindowStateView(Self)^);
+      HorizontalThumbGrabOffset := LongInt(X) - HorizontalMapScrollbarThumbX(PMainWindowStateView(Self)^);
       HorizontalThumbDragging := 1;
       PreviousThumbOffset := X - HorizontalThumbGrabOffset;
     end;
@@ -797,8 +794,10 @@ procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton;
 var
   Cursor: TPoint;
 begin
-  if Shift = [] then HasPointerShiftState := 0
-  else HasPointerShiftState := 1;
+  if Shift = [] then
+    HasPointerShiftState := 0
+  else
+    HasPointerShiftState := 1;
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
@@ -1251,7 +1250,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042909 }
-procedure WriteMainWindowState(var Stream: File; var Window: TMainWindowStateView);
+procedure WriteMainWindowState(var Stream: file; var Window: TMainWindowStateView);
 begin
   {$I-}
   BlockWrite(Stream, THauptschirm(@Window).ScrollCoordinateX, 4);
@@ -1279,7 +1278,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042b1d }
-procedure ReadMainWindowState(var Stream: File; var Window: TMainWindowStateView);
+procedure ReadMainWindowState(var Stream: file; var Window: TMainWindowStateView);
 begin
   {$I-}
   BlockRead(Stream, THauptschirm(@Window).ScrollCoordinateX, 4);
@@ -1414,9 +1413,9 @@ begin
     case Key of
       Ord('G'):
         begin
-        WORLDOBJ.AdjustActorBalance(1000000000, 1);
-        DATEN.ScenarioStateFlags[1] := 1;
-      end;
+          WORLDOBJ.AdjustActorBalance(1000000000, 1);
+          DATEN.ScenarioStateFlags[1] := 1;
+        end;
 {$IFNDEF ENGLISH}
       Ord('N'): AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
       Ord('M'): AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));

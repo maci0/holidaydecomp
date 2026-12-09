@@ -260,7 +260,8 @@ begin
     0:
       case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
         0, 1, 2: Text := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
-      else Text := BuildingLongNamesPtr^[Info.Kind];
+      else
+        Text := BuildingLongNamesPtr^[Info.Kind];
       end;
     1:
       if Info.Kind = ConstructionSiteTileKind then
@@ -399,8 +400,8 @@ begin
       2:
         with Info.Building^ do
           DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-            FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' '
-            + DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+            FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
+            DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
 end;
 
@@ -464,8 +465,10 @@ begin
     for RowIndex := 0 to 16 do
     begin
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 0
-      else PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 1;
+      if FlagValue = 0 then
+        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 0
+      else
+        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 1;
     end;
     Readln(DataFile);
   end;
@@ -479,7 +482,8 @@ begin
   begin
     if not Eof(DataFile) then
       Readln(DataFile, Line)
-    else Halt;
+    else
+      Halt;
     for Column := 0 to 8 do
     begin
       PInfoBoxGeometryWords(Info.TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
@@ -494,7 +498,8 @@ begin
   else Halt;
   if not Eof(DataFile) then
     Readln(DataFile, Line)
-  else Halt;
+  else
+    Halt;
   Info.WidthRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
@@ -504,7 +509,8 @@ begin
   else Halt;
   if not Eof(DataFile) then
     Readln(DataFile, Line)
-  else Halt;
+  else
+    Halt;
   Info.HeightRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
@@ -516,12 +522,16 @@ begin
   begin
     if not Eof(DataFile) then
       Readln(DataFile, Line)
-    else Halt;
+    else
+      Halt;
     for AlignmentColumn := 0 to 2 do
     begin
-      if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignCenter
-      else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignLeft
-      else Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignRight;
+      if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignCenter
+      else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignLeft
+      else
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignRight;
       Delete(Line, 1, AlignmentFieldStride);
     end;
   end;
@@ -567,8 +577,10 @@ begin
     for EntryIndex := 0 to 8 do
     begin
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 0
-      else PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
+      if FlagValue = 0 then
+        PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 0
+      else
+        PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
     end;
     Readln(DataFile);
   end;
@@ -579,8 +591,10 @@ begin
     for LayoutIndex := 0 to 7 do
     begin
       Read(DataFile, FlagValue);
-      if FlagValue = 0 then PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 0
-      else PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 1;
+      if FlagValue = 0 then
+        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 0
+      else
+        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 1;
     end;
     Readln(DataFile);
   end;
@@ -589,23 +603,27 @@ begin
   Reset(DataFile);
   if not Eof(DataFile) then
     Readln(DataFile, Line)
-  else Halt;
+  else
+    Halt;
   for RowIndex := 0 to 16 do
     for Pair := 0 to 1 do
     begin
       if not Eof(DataFile) then
         Readln(DataFile, Line)
-      else Halt;
+      else
+        Halt;
       Info.TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
     Readln(DataFile, Line)
-  else Halt;
+  else
+    Halt;
   for LabelIndex := 0 to 9 do
   begin
     if not Eof(DataFile) then
       Readln(DataFile, Line)
-    else Halt;
+    else
+      Halt;
     Info.Labels^[LabelIndex] := Line;
   end;
   Readln(DataFile);

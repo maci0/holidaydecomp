@@ -47,13 +47,13 @@ begin
   TForm(PauseWindow).ClientHeight := 210;
   TForm(PauseWindow).ClientWidth := 350;
   TForm(PauseWindow).Top := Integer(MAP.DisplayHeight) div 2 - 105;
-  TForm(PauseWindow).Left := Integer(MAP.DisplayWidth) div 2-175;
+  TForm(PauseWindow).Left := Integer(MAP.DisplayWidth) div 2 - 175;
   TPauseform(PauseWindow).Pausebild.Top := 0;
   TPauseform(PauseWindow).Pausebild.Left := 0;
   TPauseform(PauseWindow).Pausebild.Height := 210;
   TPauseform(PauseWindow).Pausebild.Width := 350;
   TPauseform(PauseWindow).PauseBitmap := TBitmap.Create;
-  TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
+  TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Pause1.BMP');
   SourceDC := TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
   DestDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
   WinProcs.BitBlt(DestDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight, SourceDC, 0, 0, SRCCOPY);

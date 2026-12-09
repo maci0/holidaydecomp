@@ -146,8 +146,8 @@ function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 procedure ClearByteBufferView(Buffer: PBytePointerSlot);
-procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
-procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
+procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
+procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
   var Cost: LongInt): Word;
@@ -158,8 +158,8 @@ function RemoveByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
 function GetByteBufferCount(Buffer: PBytePointerSlot): Byte;
 procedure ClearByteBuffer(Buffer: PBytePointerSlot);
 procedure ReleaseByteBuffer(var Buffer: PByteValue);
-procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
-procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
+procedure WriteByteBuffer(var Stream: file; var Buffer: PByteValue);
+procedure ReadByteBuffer(var Stream: file; var Buffer: PByteValue);
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
@@ -167,8 +167,8 @@ function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): B
 function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
 procedure ClearCoordinateQueue(Queue: PCoordinateQueuePointers);
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
-procedure WriteCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
-procedure ReadCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
+procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
+procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 function ClampNonNegative(Value: LongInt): LongInt;
 function MaxInt32(Left, Right: LongInt): LongInt;
 function MinInt32(Left, Right: LongInt): LongInt;
@@ -203,8 +203,8 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
   TextAlignment: Word; Text: string);
 procedure InitializeFontResources;
 procedure ReleaseFontResources;
-procedure WriteGameCalendar(var Stream: File);
-procedure ReadGameCalendar(var Stream: File);
+procedure WriteGameCalendar(var Stream: file);
+procedure ReadGameCalendar(var Stream: file);
 {$IFNDEF ENGLISH}
 procedure InitializeGameResources;
 procedure ReleaseGameResources;
@@ -293,13 +293,14 @@ begin
         1, 21, 31: Suffix := FirstOrdinalSuffix;
         2, 22: Suffix := SecondOrdinalSuffix;
         3, 23: Suffix := ThirdOrdinalSuffix;
-      else Suffix := DefaultOrdinalSuffix;
+      else
+        Suffix := DefaultOrdinalSuffix;
       end;
     0: Suffix := DayPeriod;
     3: Suffix := '';
   end;
-  FormatCalendarDate := IntToStr(Calendar.Day)+Suffix+DateSpace+
-    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);
+  FormatCalendarDate := IntToStr(Calendar.Day) + Suffix + DateSpace +
+    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month] + DateSpace + IntToStr(Calendar.Year);
 end;
 
 { ADDRESS: MAIN 0x00060263 }
@@ -357,7 +358,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000603c1 }
-procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
+procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 begin
   {$I-}
   BlockWrite(Stream, Calendar.Day, 1);
@@ -367,7 +368,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060413 }
-procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
+procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 begin
   {$I-}
   BlockRead(Stream, Calendar.Day, 1);
@@ -536,7 +537,8 @@ NextColumn:
 NextRow:
   Inc(ScanY);
   goto ScanRows;
-Done: ValidateTilePlacement := ResultCode;
+Done:
+  ValidateTilePlacement := ResultCode;
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
@@ -603,7 +605,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
-procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
+procedure WriteByteBuffer(var Stream: file; var Buffer: PByteValue);
 begin
   {$I-}
   BlockWrite(Stream, Buffer^, SizeOf(string));
@@ -611,7 +613,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c62 }
-procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
+procedure ReadByteBuffer(var Stream: file; var Buffer: PByteValue);
 begin
   {$I-}
   BlockRead(Stream, Buffer^, SizeOf(string));
@@ -696,7 +698,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060e6f }
-procedure WriteCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
+procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
   WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
   WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
@@ -704,7 +706,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060eab }
-procedure ReadCoordinateQueue(var StateFile: File; var Queue: TCoordinateQueue);
+procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
   ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
   ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
@@ -1437,13 +1439,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00062bae }
-procedure WriteGameCalendar(var Stream: File);
+procedure WriteGameCalendar(var Stream: file);
 begin
   WriteCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
 end;
 
 { ADDRESS: MAIN 0x00062bc5 }
-procedure ReadGameCalendar(var Stream: File);
+procedure ReadGameCalendar(var Stream: file);
 begin
   ReadCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
 end;
@@ -1454,8 +1456,8 @@ end;
 procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-{ Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
 var
+  { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
   ReservedBefore: array[0..9] of Byte;
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;
@@ -1692,7 +1694,7 @@ begin
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-  SOUND.InitializeWaveMixer;
+  InitializeWaveMixer;
   ENDE.InitializeCommonTextResources;
 end;
 
@@ -1705,7 +1707,7 @@ begin
   DATEN.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
-  SOUND.ShutdownWaveMixer;
+  ShutdownWaveMixer;
   ENDE.ReleaseCommonTextResources;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;

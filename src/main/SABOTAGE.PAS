@@ -484,10 +484,12 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    SOUND.PlaySoundEffect(31);
+    PlaySoundEffect(31);
   end
-  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(EditResult);
+  else if EditResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(EditResult);
 end;
 
 { ADDRESS: MAIN 0x00053b7c }
@@ -512,10 +514,12 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    SOUND.PlaySoundEffect(31);
+    PlaySoundEffect(31);
   end
-  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(EditResult);
+  else if EditResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(EditResult);
 end;
 
 { ADDRESS: MAIN 0x00053c90 }
@@ -538,11 +542,13 @@ begin
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = 0 then
   begin
-    SOUND.PlaySoundEffect(31);
+    PlaySoundEffect(31);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end
-  else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(PlacementResult);
+  else if PlacementResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(PlacementResult);
 end;
 
 { ADDRESS: MAIN 0x00053d25 }

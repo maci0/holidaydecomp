@@ -24,8 +24,8 @@ uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-{ Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
 var
+  { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
   ReservedBefore: array[0..9] of Byte;
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;

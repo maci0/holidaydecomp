@@ -154,7 +154,7 @@ type
 
 function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
 procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer; var CellX, CellY, PixelRemainderX,
-    PixelRemainderY: Integer; var Window: TOverviewWindowView);
+  PixelRemainderY: Integer; var Window: TOverviewWindowView);
 function ProjectOverviewPixelX(CellX, CellY: Word; Window: Pointer): Word;
 function ProjectOverviewPixelY(CellX, CellY: Word; Window: Pointer): Word;
 function GetOwnershipReliefAtlasX(CellX, CellY: Word): Word;
@@ -176,7 +176,7 @@ function GetTileRatingAtlasY(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasX(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 procedure BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    AtlasX, AtlasY: TOverviewAtlasLookup; var Window: TOverviewWindowView);
+  AtlasX, AtlasY: TOverviewAtlasLookup; var Window: TOverviewWindowView);
 procedure DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
@@ -197,15 +197,15 @@ procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewLayers1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
-    ExpandLayerBounds: Byte; Window: Pointer);
+  ExpandLayerBounds: Byte; Window: Pointer);
 procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 procedure DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
+  ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 procedure RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
+  ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
 procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
+  ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
 procedure SyncOverviewScrollThumbs(var Window: TOverviewWindowView);
@@ -220,7 +220,7 @@ procedure StepOverviewVerticalScroll(ScrollDelta: Integer; var Window: TOverview
 procedure StartOverviewVerticalScroll(Direction: Integer; UnusedWindow: Pointer);
 procedure StopOverviewVerticalScroll(UnusedWindow: Pointer);
 procedure InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer;
-    var Window: TOverviewWindowView);
+  var Window: TOverviewWindowView);
 procedure SetOverviewHorizontalThumb(Value: Integer; var Window: TOverviewWindowView);
 function GetOverviewHorizontalThumbX(var Window: TOverviewWindowView): LongInt;
 function OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt; var Window: TOverviewWindowView): LongInt;
@@ -242,8 +242,8 @@ procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
 procedure LoadOverviewCaptionsAndBounds(var Window: TOverviewWindowView);
 procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
 procedure ReleaseOverviewWindowAssets(var Window: TOverviewWindowView);
-procedure WriteOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
-procedure ReadOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
+procedure WriteOverviewWindowState(var Stream: file; var Window: TOverviewWindowView);
+procedure ReadOverviewWindowState(var Stream: file; var Window: TOverviewWindowView);
 
 type
   TUebersichtsmap2 = class(TForm)
@@ -583,7 +583,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00170eeb }
-procedure BlitOverviewTiles;
+procedure BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+  AtlasX, AtlasY: TOverviewAtlasLookup; var Window: TOverviewWindowView);
 const
   AtlasBackdropWidth = 48;
   AtlasBackdropHeight = 38;
@@ -802,7 +803,7 @@ end;
 
 { ADDRESS: MAIN 0x00171684 }
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
-    ExpandLayerBounds: Byte; Window: Pointer);
+  ExpandLayerBounds: Byte; Window: Pointer);
 begin
   RedrawOverviewPixelRect(LayerMask,
     ProjectOverviewPixelX(FirstCellX, FirstCellY, @POverviewWindowView(Window)^) - (LastCellY - FirstCellY) * 2,
@@ -826,14 +827,15 @@ end;
 
 { ADDRESS: MAIN 0x0017173e }
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
+  ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
   RedrawOverviewPixelsWithOutline(TOverviewLayerMask(LayerMask), LeftPixel, TopPixel, RightPixel, BottomPixel,
     ExpandLayerBounds, 1, Window);
 end;
 
 { ADDRESS: MAIN 0x00171765 }
-procedure RedrawOverviewPixelsWithOutline;
+procedure RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+  ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
 begin
   if Window.LayerIndex in Layers then
   begin
@@ -846,7 +848,7 @@ end;
 
 { ADDRESS: MAIN 0x001717cf }
 procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
+  ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
   if Window.LayerIndex in Layers then
     if Window.ReliefEnabled = 1 then
@@ -858,13 +860,15 @@ begin
           if ExpandLayerBounds <> 0 then
             DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel - CoarseMapEffectExtent,
               CoarseMapEffectExtent + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
-          else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          else
+            DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3:
           if ExpandLayerBounds <> 0 then
             DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding),
               TopPixel - Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
               Byte(StructureOverviewPadding) + BottomPixel, @Window)
-          else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          else
+            DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
       end;
@@ -877,13 +881,15 @@ begin
           if ExpandLayerBounds <> 0 then
             DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel - CoarseMapEffectExtent,
               CoarseMapEffectExtent + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
-          else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          else
+            DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3:
           if ExpandLayerBounds <> 0 then
             DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding),
               TopPixel - Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
               Byte(StructureOverviewPadding) + BottomPixel, @Window)
-          else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
+          else
+            DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
       end;
@@ -985,7 +991,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171e4a }
-procedure InitializeOverviewVerticalScroll;
+procedure InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word;
+  var Window: TOverviewWindowView);
 begin
   Window.VerticalScrollMinimum := MinimumScrollValue;
   Window.VerticalScrollMaximum := MaximumScrollValue;
@@ -1193,7 +1200,7 @@ end;
 
 { ADDRESS: MAIN 0x0017257f }
 procedure InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer;
-    var Window: TOverviewWindowView);
+  var Window: TOverviewWindowView);
 begin
   Window.HorizontalScrollMinimum := MinimumScrollValue;
   Window.HorizontalScrollMaximum := MaximumScrollValue;
@@ -1414,7 +1421,8 @@ begin
     if State.ActiveControl = 13 then
     begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
-      if ThumbPixelX < 0 then ThumbPixelX := 0
+      if ThumbPixelX < 0 then
+        ThumbPixelX := 0
       else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14 < ThumbPixelX then
         ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - 14;
       NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POverviewWindowView(Self)^));
@@ -2049,7 +2057,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174e34 }
-procedure WriteOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
+procedure WriteOverviewWindowState(var Stream: file; var Window: TOverviewWindowView);
 begin
   {$I-}
   BlockWrite(Stream, Window.SelectedLayerControl, 1);
@@ -2083,7 +2091,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001750de }
-procedure ReadOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
+procedure ReadOverviewWindowState(var Stream: file; var Window: TOverviewWindowView);
 begin
   {$I-}
   BlockRead(Stream, Window.SelectedLayerControl, 1);

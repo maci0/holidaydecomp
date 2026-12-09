@@ -40,8 +40,10 @@ begin
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     PlaySoundEffect(31);
   end
-  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(EditResult);
+  else if EditResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(EditResult);
 end;
 
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
@@ -67,8 +69,10 @@ begin
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     PlaySoundEffect(31);
   end
-  else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(EditResult);
+  else if EditResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(EditResult);
 end;
 
 procedure DemolishAtCursor(Actor: Byte);
@@ -92,8 +96,10 @@ begin
     PlaySoundEffect(31);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end
-  else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
-  else GFX.ShowStatusMessage(PlacementResult);
+  else if PlacementResult = MAP.StatusBuildingInWay then
+    GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
+  else
+    GFX.ShowStatusMessage(PlacementResult);
 end;
 
 procedure TryConstructionForMapTool9;

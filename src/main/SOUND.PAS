@@ -73,8 +73,8 @@ procedure AllocateSabotageAndBuildingEventBuffers;
 procedure FreeSabotageBuffer;
 procedure AdvanceSabotageAndBuildingEvents;
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
-procedure WriteSoundEventState(var StateFile: File);
-procedure ReadSoundEventState(var StateFile: File);
+procedure WriteSoundEventState(var StateFile: file);
+procedure ReadSoundEventState(var StateFile: file);
 {$IFNDEF ENGLISH}
 procedure SetWaveOutputVolume(Volume: LongInt);
 procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
@@ -276,21 +276,21 @@ begin
     end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
   begin
-    for TileX :=
-      Byte(Coord.Lo) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
-              Coord.Hi]].Width) + Coord.Lo - 1) do
-      for TileY :=
-        Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
-                Coord.Hi]].Height) + Coord.Hi - 1) do
+    for TileX := Byte(Coord.Lo) to
+      Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) +
+        Coord.Lo - 1) do
+      for TileY := Byte(Coord.Hi) to
+        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
+          Coord.Hi - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi
-      - 1);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi -
+      1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi
-      - 1, @PChar(OverviewMapFormPtr)^);
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) + Coord.Hi -
+      1, @PChar(OverviewMapFormPtr)^);
   end;
 end;
 
@@ -924,7 +924,8 @@ begin
       MAP.SabotageSharkDiver:
         if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageBomb:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
@@ -960,21 +961,24 @@ begin
       MAP.SabotageConstructionDelay:
         if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageSmearCampaign:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageRoad:
         if (TerrainBaseKindMap^[X, Y] >= FirstRoadTerrainKind) and
           (TerrainBaseKindMap^[X, Y] <= LastRiverBridgeTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
+        else
+          GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
     end;
 end;
 
 { ADDRESS: MAIN 0x0014232f }
-procedure WriteSoundEventState(var StateFile: File);
+procedure WriteSoundEventState(var StateFile: file);
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
@@ -992,7 +996,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001423c9 }
-procedure ReadSoundEventState(var StateFile: File);
+procedure ReadSoundEventState(var StateFile: file);
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;

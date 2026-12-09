@@ -627,7 +627,6 @@ type
     Prefix: array[0..433] of Byte;
     SpriteOffsets: array[0..61] of Word;
   end;
-
   TActorProbeRotationView = packed record
     Prefix: array[0..211] of Byte;
     Steps: array[0..3, 0..1] of Integer;
