@@ -907,7 +907,7 @@ begin
               if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 9, 0) then
                 ANIM.SpawnActorAtPosition(P, 9);
           end;
-    88..107:
+    MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
       if Random(30) < 1 then
         if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
           case Random(3) of
@@ -1167,7 +1167,7 @@ begin
                       end;
                     end;
                 end;
-            88..107:
+            MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
             begin
               if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                 case Random(2) of

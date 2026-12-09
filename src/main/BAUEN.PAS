@@ -580,7 +580,7 @@ begin
         IsBuildFootprintTerrainClear := False
       else if TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind then
         IsBuildFootprintTerrainClear := False
-      else if (BuildingKind >= 88) and (BuildingKind <= 107) then
+      else if (BuildingKind >= MAP.FirstHarborTileKind) and (BuildingKind <= MAP.LastHarborTileKind) then
       begin
         if GetMaxCellHeight(ScanX, ScanY) <> 1 then
           IsBuildFootprintTerrainClear := False

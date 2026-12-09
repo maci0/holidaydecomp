@@ -33706,11 +33706,11 @@ measured_at = "2026-12-09T01:28:33+00:00"
 size = 237
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "ResolveAdjacentKind88To107Heading"
+name = "ResolveAdjacentHarborHeading"
 file = "src/main/OBJEKT.PAS"
-symbol = "ResolveAdjacentKind88To107Heading"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:33+00:00"
+symbol = "ResolveAdjacentHarborHeading"
+updated_by = "intake"
+updated_at = "2026-12-09T06:20:59+00:00"
 status = "EXACT"
 similarity = 89.285714
 

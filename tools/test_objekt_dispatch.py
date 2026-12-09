@@ -25,7 +25,7 @@ class ObjektDispatchTest(unittest.TestCase):
         work = ROOT / ".scratch/objekt-dispatch-test"
         work.mkdir(parents=True, exist_ok=True)
         near_headers = [next(line for line in source.splitlines() if line.startswith(prefix))
-                        for prefix in ("function ResolveAdjacentKind88To107Heading(", "function IsActorDirectionBlocked(", "function IsActorDirectionTerrainBlocked(",
+                        for prefix in ("function ResolveAdjacentHarborHeading(", "function IsActorDirectionBlocked(", "function IsActorDirectionTerrainBlocked(",
                                        "function CanActorStepToClearTile(", "procedure ChooseActorDetourOrRemove(", "function AdjustOctantDirectionOnce(")]
         near_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                        for header in near_headers]
@@ -50,7 +50,7 @@ class ObjektDispatchTest(unittest.TestCase):
             'IsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n'
             '  ;UpdateHelicopterSpritesAndOffsets(0);\n'
             'ReadBoundedTerrainBaseKind(0,0);ReadBoundedTerrainSlopeKind(0,0);ReadBoundedActorTileState(0,0,0);\n'
-            'ResolveAdjacentKind88To107Heading(0);\n'
+            'ResolveAdjacentHarborHeading(0);\n'
             'IsActorDirectionBlocked(0,0);IsActorDirectionTerrainBlocked(0,0);CanActorStepToClearTile(0,0)\n'
             '  ;ChooseActorDetourOrRemove(0);AdjustOctantDirectionOnce(0);\n'
             'SOUND.PlaySoundEffect(0);R:=Random(5);end;\n'

@@ -25,7 +25,7 @@ class ObjektDirectionsTest(unittest.TestCase):
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         start = source.index("function IsActorDirectionBlocked(", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
-        start = source.index("function ResolveAdjacentKind88To107Heading(", source.index("\nimplementation\n"))
+        start = source.index("function ResolveAdjacentHarborHeading(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5] + "\n" + body
         for prefix in ("function AdjustOctantDirectionOnce(", "function IsOutsideInnerMapBounds(", "procedure ChooseActorDetourOrRemove("):
             start = source.index(prefix, source.index("\nimplementation\n"))
@@ -67,7 +67,7 @@ class ObjektDirectionsTest(unittest.TestCase):
             "function Invoke;begin Result:=CanActorStepToClearTile(A0,A1);end;\n"
             "function InvokeOther;begin Result:=IsActorDirectionTerrainBlocked(A0,A1);end;\n"
             "function InvokeFull;begin Result:=IsActorDirectionBlocked(A0,A1);end;\n"
-            "procedure InvokeSearch;begin ChooseActorDetourOrRemove(A0);end;\nfunction InvokeNeighbor;begin Result:=ResolveAdjacentKind88To107Heading(A0);end;\nend.\n")
+            "procedure InvokeSearch;begin ChooseActorDetourOrRemove(A0);end;\nfunction InvokeNeighbor;begin Result:=ResolveAdjacentHarborHeading(A0);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.Data3600,Slots,DataVal.Data3C00);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);InvokeNeighbor(0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))

@@ -31,21 +31,21 @@ uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 
 {$F-}
 { ADDRESS: MAIN 0x00130002 }
-function ResolveAdjacentKind88To107Heading(ActorIndex: Word): Word;
+function ResolveAdjacentHarborHeading(ActorIndex: Word): Word;
 begin
   with Slots^[ActorIndex] do
-    if (ReadBoundedStructureTileKind(TileX + 1, TileY) >= 88) and (ReadBoundedStructureTileKind(TileX + 1, TileY) <=
-    107) then
-      ResolveAdjacentKind88To107Heading := 2
-    else if (ReadBoundedStructureTileKind(TileX - 1, TileY) >= 88) and (ReadBoundedStructureTileKind(TileX - 1,
-    TileY) <= 107) then
-      ResolveAdjacentKind88To107Heading := 2
-    else if (ReadBoundedStructureTileKind(TileX, TileY - 1) >= 88) and (ReadBoundedStructureTileKind(TileX, TileY -
-    1) <= 107) then
-      ResolveAdjacentKind88To107Heading := 0
-    else if (ReadBoundedStructureTileKind(TileX, TileY + 1) >= 88) and (ReadBoundedStructureTileKind(TileX, TileY +
-    1) <= 107) then
-      ResolveAdjacentKind88To107Heading := 0
+    if (ReadBoundedStructureTileKind(TileX + 1, TileY) >= FirstHarborTileKind) and
+      (ReadBoundedStructureTileKind(TileX + 1, TileY) <= LastHarborTileKind) then
+      ResolveAdjacentHarborHeading := 2
+    else if (ReadBoundedStructureTileKind(TileX - 1, TileY) >= FirstHarborTileKind) and
+      (ReadBoundedStructureTileKind(TileX - 1, TileY) <= LastHarborTileKind) then
+      ResolveAdjacentHarborHeading := 2
+    else if (ReadBoundedStructureTileKind(TileX, TileY - 1) >= FirstHarborTileKind) and
+      (ReadBoundedStructureTileKind(TileX, TileY - 1) <= LastHarborTileKind) then
+      ResolveAdjacentHarborHeading := 0
+    else if (ReadBoundedStructureTileKind(TileX, TileY + 1) >= FirstHarborTileKind) and
+      (ReadBoundedStructureTileKind(TileX, TileY + 1) <= LastHarborTileKind) then
+      ResolveAdjacentHarborHeading := 0
     else
       RemoveActorSlot(ActorIndex);
 end;
@@ -1011,7 +1011,7 @@ begin
               begin
                 PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Finish;
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 100;
-                PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := ResolveAdjacentKind88To107Heading(ActorIndex);
+                PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := ResolveAdjacentHarborHeading(ActorIndex);
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(35);
               end;

@@ -2266,3 +2266,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: `ANIM.UpdateKind7To9PairedSprites` is now `UpdatePlaneAndShadowSprites` and `UpdateKind46PairedSpritesAndOffsets` is `UpdateHelicopterSpritesAndOffsets`. `MAP.HelicopterActorKind = 46` replaces the literal at the EREIGN spawn call, three kind tests in ANIM and the `AdvanceActorSlotState` case label in OBJEKT (5 sites). `rebrew-functions.toml` regenerated.
 - Evidence: EREIGN spawns actor kinds 7 to 9 only on structure kinds 40 to 51, the airports of `HAUSNAME.TXT` (Palm-Airport to Aerodrom). `SpawnActorAtPosition` gives them sprite `(Kind - 7) * 8 + 107 + direction` and their paired kind `Kind + 3` sprite `(Kind - 7) * 8 + 131 + direction`: the `{flugzeug1}`, `{flugzeug2}`, `{flugzeug3}` rows (107, 115, 123) and the `{Schatten1}` rows from 131 of `DATA/ANIMDAT1.DAT`. Kind 46 gets sprite 408, `{Hubschrauber1}`, with a paired kind 47, and `OBJEKT.AdvanceActorSlotState` plays effect 29, `hublop8b.wav`, for it.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: harbour tile kinds
+
+- Asked: the user's goal text, as above.
+- Change: `MAP` declares `FirstHarborTileKind = 88` and `LastHarborTileKind = 107`; they replace the range in `OBJEKT.ResolveAdjacentHarborHeading` (was `ResolveAdjacentKind88To107Heading`, its four tests now wrapped after `and`), the two `88..107` case labels in EREIGN and the `BuildingKind` range test in BAUEN. `rebrew-functions.toml` regenerated.
+- Evidence: rows 88 to 107 of `DATA/HAUSDATA.DAT` are commented `Hafen 1` to `Hafen 5` (four rows each), and `HAUSNAME.TXT` names them Poorport, LSP, Aquator, Shipperman's and Bigport in both editions.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
