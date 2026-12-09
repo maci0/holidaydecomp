@@ -884,8 +884,7 @@ begin
     GFX.ShowStatusMessage(MAP.StatusOutsideMap)
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(MAP.StatusAlreadyYours)
-  else if (Actor = 1) and
-    (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
+  else if (Actor = 1) and (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of

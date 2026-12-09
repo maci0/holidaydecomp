@@ -764,7 +764,7 @@ var
 begin
   case Window.ViewMode of
     2..5:
-      with PFinanceHistoryTable(PFinanceWindowStateView(@Window)^.HistoryGraphs)^[ShortInt(Window.ViewMode)] do
+      with PFinanceWindowStateView(@Window)^.HistoryGraphs^[ShortInt(Window.ViewMode)] do
       begin
         Span := MaxValue div 2 - MinValue div 2;
         if Span <> 0 then
@@ -929,7 +929,7 @@ procedure RecordFinanceHistorySample(Window: Pointer);
 var
   ActorIndex: Byte;
 begin
-  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[2] do
+  with PFinanceWindowStateView(Window)^.HistoryGraphs^[2] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -945,7 +945,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[3] do
+  with PFinanceWindowStateView(Window)^.HistoryGraphs^[3] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -960,7 +960,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[4] do
+  with PFinanceWindowStateView(Window)^.HistoryGraphs^[4] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -972,7 +972,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[5] do
+  with PFinanceWindowStateView(Window)^.HistoryGraphs^[5] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];

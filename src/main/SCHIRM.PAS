@@ -459,7 +459,7 @@ begin
   ArrowSize := ScrollArrowPixels;
   TravelExtent := THauptschirm(@Window).NSScrollbild.Height - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
-    (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
+      (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   VerticalMapScrollbarThumbY := ThumbPosition;
 end;
 
@@ -631,7 +631,7 @@ begin
   ArrowSize := ScrollArrowPixels;
   TravelExtent := THauptschirm(@Window).WOScrollbild.Width - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
-    (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
+      (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   HorizontalMapScrollbarThumbX := ThumbPosition;
 end;
 

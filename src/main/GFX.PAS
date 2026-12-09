@@ -908,8 +908,7 @@ var
   Eligible: Boolean;
 begin
   Eligible := False;
-  if IsValidMapPoint(Integer(TileX), Integer(TileY)) and
-    (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
+  if IsValidMapPoint(Integer(TileX), Integer(TileY)) and (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
     if (MAP.TerrainBaseKindMap^[TileX, TileY] >= MAP.FirstRoadTerrainKind) and
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
@@ -1197,8 +1196,7 @@ begin
     if Kind <> MAP.PalmTreeTileKind then
     begin
       DATEN.StatusMessageTicks := 20;
-      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
-        PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
+      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
       PlaySoundEffect(12);
     end;
   end

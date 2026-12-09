@@ -786,8 +786,7 @@ begin
                   PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].MaskY, SRCAND);
                 WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
                   MinInt32(R.LimitY - R.DestY, ImageHeight), GroundAtlasDC,
-                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].SourceX +
-                    (32 - R.HalfWidth) * R.Parity,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].SourceX + (32 - R.HalfWidth) * R.Parity,
                   PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].SourceY, SRCPAINT);
                 Painted := 1;
               end;

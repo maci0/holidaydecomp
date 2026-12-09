@@ -223,7 +223,7 @@ end;
 function AllRegionsMeetScenario13Threshold: Boolean;
 var
   RegionClassZeroTotals: array[0..3000] of LongInt;
-  RegionId: Word;
+  CellRegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
   ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
@@ -238,8 +238,8 @@ begin
     with ClassZeroCursor^ do
       if TileOwnerIdMap^[TileX, TileY] = 1 then
       begin
-        RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
-        RegionClassZeroTotals[RegionId] := LongInt(ClassZeroCount) + RegionClassZeroTotals[RegionId];
+        CellRegionId := GFX.GetRegionIdAtCell(TileX, TileY);
+        RegionClassZeroTotals[CellRegionId] := LongInt(ClassZeroCount) + RegionClassZeroTotals[CellRegionId];
       end;
     ClassZeroCursor := ClassZeroCursor^.Next;
   end;

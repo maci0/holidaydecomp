@@ -731,13 +731,11 @@ end;
 procedure TStartOpponentCountSlider.Activate;
 begin
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
-  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
+  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
   TStartform(MAP.StartFormPtr).OpponentCountLabel.RestoreBackground(
     Pointer(TStartform(MAP.StartFormPtr).Bild),
     TStartform(MAP.StartFormPtr).BackgroundBitmap);
-  TStartform(MAP.StartFormPtr).OpponentCountLabel.Text :=
-    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+  TStartform(MAP.StartFormPtr).OpponentCountLabel.Text := IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
   TStartform(MAP.StartFormPtr).OpponentCountLabel.Draw(Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 

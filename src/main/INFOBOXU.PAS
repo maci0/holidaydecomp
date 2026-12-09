@@ -405,10 +405,10 @@ begin
 end;
 
 type
-  TInfoBoxLayoutFlags = TInfoBoxGroupButtonMaskTable;
-  PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
-  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
-  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
+  TInfoBoxGroupButtonFlags = TInfoBoxGroupButtonMaskTable;
+  PInfoBoxGroupButtonFlags = ^TInfoBoxGroupButtonFlags;
+  TInfoBoxModeGroupFlags = TInfoBoxModeGroupMaskTable;
+  PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupFlags;
   PInfoBoxState = ^TInfoBoxState;
 
 { ADDRESS: MAIN 0x00070d3a }
@@ -417,7 +417,7 @@ var
   Entry: ShortInt;
 begin
   for Entry := 0 to 8 do
-    if PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, Entry] <> 0 then
+    if PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, Entry] <> 0 then
       PlaceInfoBoxButton(Entry, Info);
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   begin
@@ -581,9 +581,9 @@ begin
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 0
+        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 0
       else
-        PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
+        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -595,9 +595,9 @@ begin
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 0
+        PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 0
       else
-        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 1;
+        PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -799,7 +799,7 @@ begin
         (TerrainBaseKindMap^[View.TileX, View.TileY] <> WaterTerrainKind) then
       begin
         for GroupIndex := 0 to 7 do
-          if PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then
+          if PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then
             DrawInfoGroup(GroupIndex, Info);
       end
       else

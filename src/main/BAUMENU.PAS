@@ -686,22 +686,22 @@ end;
 { ADDRESS: MAIN 0x00031a43 }
 procedure DrawBuildMenuChoiceList(var Obj: TBuildMenuState);
 var
-  Index, Row: Integer;
+  ChoiceIndex, Row: Integer;
 begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
         Row := 0;
-        Index := Obj.FirstVisibleChoice^[Obj.BuildMode];
+        ChoiceIndex := Obj.FirstVisibleChoice^[Obj.BuildMode];
         while (DATEN.BuildMenuCycleKeys.VisibleRows[Obj.LayoutIndex] > Row) and
-          (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
+          (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > ChoiceIndex) do
         begin
-          if Obj.SelectedChoice[Obj.BuildMode] = Index then
-            DrawBuildChoiceRow(Row, 1, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index, 0]], Obj)
+          if Obj.SelectedChoice[Obj.BuildMode] = ChoiceIndex then
+            DrawBuildChoiceRow(Row, 1, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, ChoiceIndex, 0]], Obj)
           else
-            DrawBuildChoiceRow(Row, 0, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index, 0]], Obj);
+            DrawBuildChoiceRow(Row, 0, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, ChoiceIndex, 0]], Obj);
           Inc(Row);
-          Inc(Index);
+          Inc(ChoiceIndex);
         end;
       end;
   end;
@@ -1046,7 +1046,7 @@ end;
 { ADDRESS: MAIN 0x00032fa2 }
 procedure InitializeBuildMenu(var Obj: TBuildMenuState);
 var
-  Index: Byte;
+  Mode: Byte;
 begin
   GetMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
   GetMem(Obj.ChoiceVariants, SizeOf(TBuildMenuChoices));
@@ -1055,12 +1055,12 @@ begin
   GetMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   LoadBuildMenuCaptionsAndBounds(Obj);
   GetMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
-  for Index := 9 to 20 do
+  for Mode := 9 to 20 do
   begin
-    Obj.SelectedChoice[Index] := 0;
-    Obj.ChoiceRotation[Index] := 0;
-    Obj.SelectableCount[Index] := Obj.ChoiceCounts^[Index];
-    Obj.FirstVisibleChoice^[Index] := 0;
+    Obj.SelectedChoice[Mode] := 0;
+    Obj.ChoiceRotation[Mode] := 0;
+    Obj.SelectableCount[Mode] := Obj.ChoiceCounts^[Mode];
+    Obj.FirstVisibleChoice^[Mode] := 0;
   end;
   Obj.PressedControl := 0;
   TBaumenue(@Obj).Height := 0;

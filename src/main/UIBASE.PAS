@@ -1072,7 +1072,7 @@ begin
       else
         BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
       Slider.PointerX := Slider.PointerX - (Slider.Height + LongInt(Slider.Width - 3 * Slider.Height) *
-        (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
+          (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
     end
     else
     begin
@@ -1089,7 +1089,7 @@ begin
       else
         BeginSliderInteraction(SliderIncreaseArrow, SliderStorage);
       Slider.PointerY := Slider.PointerY - (Slider.Width + LongInt(Slider.Height - 3 * Slider.Width) *
-        (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
+          (Slider.Value - Slider.Minimum) div (Slider.Maximum - Slider.Minimum));
     end;
   end;
   if Slider.Changed <> 0 then
