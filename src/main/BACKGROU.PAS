@@ -318,10 +318,10 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
-        PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
+        MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
+        START.InitializeStartWindow(PSessionStartInit(MAP.StartFormPtr)^);
         ActivateWaveMixer;
-        START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
+        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     700:
       begin
@@ -329,18 +329,18 @@ begin
         Enabled := False;
         GAMELOAD.GenerateMapWithBusyCursor;
         MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
-        START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
+        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
       begin
-        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
+        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
         if Byte(ScenarioModeFlag) <> 0 then
         begin
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(MAP.StartFormPtr)^.Name;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-          DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+          DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(MAP.StartFormPtr)^.Options;
         end;
-        TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
+        TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
         Timer1.Interval := 1;
       end;
@@ -753,10 +753,10 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
-        PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
+        MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
+        START.InitializeStartWindow(PSessionStartInit(MAP.StartFormPtr)^);
         ActivateWaveMixer;
-        START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
+        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     700:
       begin
@@ -764,18 +764,18 @@ begin
         Enabled := False;
         GFX.GenerateMapWithBusyCursor;
         MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
-        START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
+        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
       begin
-        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
+        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
         if Byte(ScenarioModeFlag) <> 0 then
         begin
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(MAP.StartFormPtr)^.Name;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-          DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+          DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(MAP.StartFormPtr)^.Options;
         end;
-        TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
+        TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
         Timer1.Interval := 1;
       end;

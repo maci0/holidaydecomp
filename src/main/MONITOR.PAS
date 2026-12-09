@@ -652,7 +652,7 @@ type
     Source, Dest, Back: Word;
   end;
 var
-  Pictures: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
+  ButtonBitmaps: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
   Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
@@ -669,7 +669,7 @@ begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 5;
-    Handles.Source := Pictures[1].Canvas.Handle;
+    Handles.Source := ButtonBitmaps[1].Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 16, 16, Handles.Source, 0, 0, SRCCOPY);
     TV.tvleiimage.Refresh;

@@ -1671,7 +1671,7 @@ begin
   WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HIGHSCOR.InitializeHighScoreResources(@Byte(PPointerSlot(@MAP.HighscoreFormPtr)^^));
+  HIGHSCOR.InitializeHighScoreResources(@Byte(MAP.HighscoreFormPtr^));
   WASNUN.UpdateProgressPercent(99, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;

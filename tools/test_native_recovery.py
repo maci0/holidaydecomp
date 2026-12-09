@@ -7534,7 +7534,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1)', body)
-        self.assertIn('Pictures[1].Canvas.Handle;', body)
+        self.assertIn('ButtonBitmaps[1].Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
         self.assertIn('WinProcs.GetCursorPos(DragOffset);', body)
         self.assertIn('DragOffset.X := DragOffset.X - TV.Left;', body)

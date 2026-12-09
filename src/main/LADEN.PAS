@@ -116,10 +116,8 @@ end;
 
 { ADDRESS: MAIN 0x00073817 }
 procedure TLoaderCancelButton.Activate;
-type
-  PStartFormControl = ^TControl;
 begin
-  PStartFormControl(@MAP.StartFormPtr)^.Enabled := True;
+  TControl(MAP.StartFormPtr).Enabled := True;
   CloseMapLoader(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
@@ -237,7 +235,7 @@ type
 begin
   DATEN.SelectedMapFileName :=
     PMapFileNameRows(TLadenForm(@State).MapList.Items)^[TLadenForm(@State).MapList.SelectedIndex] + '.map';
-  TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
+  TForm(MAP.StartFormPtr).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag := 0;

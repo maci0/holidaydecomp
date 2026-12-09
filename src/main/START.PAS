@@ -145,8 +145,8 @@ type
     LoadGameButtonText: string;
     PadBeforeFullWidthText: array[0..290] of Byte;
     FullWidthText: string;
-    PadBeforeUpperLeftText: array[0..14] of Byte;
-    UpperLeftText: string;
+    PadBeforeCreditHeaderText: array[0..14] of Byte;
+    CreditHeaderText: string;
     PadBeforeOpponentCountRowMiddleText: array[0..1098] of Byte;
     OpponentCountRowMiddleText: string;
     PadBeforeTerrainPresetRowLeftText: array[0..285] of Byte;
@@ -167,18 +167,18 @@ type
     RiverCountCenterText: string;
     PadBeforeRiverCountRightText: array[0..14] of Byte;
     RiverCountRightText: string;
-    PadBeforeOpponentCountLeftText: array[0..14] of Byte;
-    OpponentCountLeftText: string;
+    PadBeforeTerrainGeneratorModeText: array[0..14] of Byte;
+    TerrainGeneratorModeText: string;
     PadBeforeColorRowLeftText: array[0..14] of Byte;
     ColorRowLeftText: string;
-    PadBeforeGameTitleRowLeftText: array[0..14] of Byte;
-    GameTitleRowLeftText: string;
-    PadBeforeGameTitleRowRightText: array[0..14] of Byte;
-    GameTitleRowRightText: string;
-    PadBeforeColorRowCenterText: array[0..14] of Byte;
-    ColorRowCenterText: string;
-    PadBeforeColorRowRightText: array[0..14] of Byte;
-    ColorRowRightText: string;
+    PadBeforePlayerNameText: array[0..14] of Byte;
+    PlayerNameText: string;
+    PadBeforeEconomyLevelCaptionText: array[0..14] of Byte;
+    EconomyLevelCaptionText: string;
+    PadBeforeEconomyLevelCenterText: array[0..14] of Byte;
+    EconomyLevelCenterText: string;
+    PadBeforeEconomyLevelRightText: array[0..14] of Byte;
+    EconomyLevelRightText: string;
     PadBeforeMode0ToggleText: array[0..14] of Byte;
     Mode0ToggleText: string;
     PadBeforeMode2ToggleText: array[0..25] of Byte;
@@ -344,8 +344,8 @@ type
     PadAfterExitButton: array[0..273] of Byte;
     FullWidthLabel: Pointer;
     PadAfterFullWidthLabel: array[0..266] of Byte;
-    UpperLeftLabel: Pointer;
-    PadAfterUpperLeftLabel: array[0..266] of Byte;
+    CreditHeaderLabel: Pointer;
+    PadAfterCreditHeaderLabel: array[0..266] of Byte;
     FirstCreditNameLabel: Pointer;
     PadAfterFirstCreditNameLabel: array[0..266] of Byte;
     SecondCreditNameLabel: Pointer;
@@ -376,18 +376,18 @@ type
     PadAfterRiverCountCenterLabel: array[0..266] of Byte;
     RiverCountRightLabel: Pointer;
     PadAfterRiverCountRightLabel: array[0..266] of Byte;
-    OpponentCountLeftLabel: Pointer;
-    PadAfterOpponentCountLeftLabel: array[0..266] of Byte;
+    TerrainGeneratorModeLabel: Pointer;
+    PadAfterTerrainGeneratorModeLabel: array[0..266] of Byte;
     ColorRowLeftLabel: Pointer;
     PadAfterColorRowLeftLabel: array[0..266] of Byte;
-    GameTitleRowLeftLabel: Pointer;
-    PadAfterGameTitleRowLeftLabel: array[0..266] of Byte;
-    GameTitleRowRightLabel: Pointer;
-    PadAfterGameTitleRowRightLabel: array[0..266] of Byte;
-    ColorRowCenterLabel: Pointer;
-    PadAfterColorRowCenterLabel: array[0..266] of Byte;
-    ColorRowRightLabel: Pointer;
-    PadAfterColorRowRightLabel: array[0..266] of Byte;
+    PlayerNameLabel: Pointer;
+    PadAfterPlayerNameLabel: array[0..266] of Byte;
+    EconomyLevelCaptionLabel: Pointer;
+    PadAfterEconomyLevelCaptionLabel: array[0..266] of Byte;
+    EconomyLevelCenterLabel: Pointer;
+    PadAfterEconomyLevelCenterLabel: array[0..266] of Byte;
+    EconomyLevelRightLabel: Pointer;
+    PadAfterEconomyLevelRightLabel: array[0..266] of Byte;
     Mode0Toggle: Pointer;
     PadAfterMode0Toggle: array[0..277] of Byte;
     Mode2Toggle: Pointer;
@@ -435,8 +435,8 @@ type
     AuxiliaryButton: Pointer;
     PadAfterAuxiliaryButton: array[0..273] of Byte;
     BackgroundBitmap: TBitmap;
-    GameTitleInput: Pointer;
-    PadAfterGameTitleInput: array[0..270] of Byte;
+    PlayerNameInput: Pointer;
+    PadAfterPlayerNameInput: array[0..270] of Byte;
     EconomyLevelSlider: TEconomyLevelSliderView;
   end;
   TStartModeControlsView = record
@@ -465,8 +465,8 @@ type
     PadAfterExitButton: array[0..266] of Byte;
     FullWidthLabel: TStartControlDispatchView;
     PadAfterFullWidthLabel: array[0..259] of Byte;
-    UpperLeftLabel: TStartControlDispatchView;
-    PadAfterUpperLeftLabel: array[0..1343] of Byte;
+    CreditHeaderLabel: TStartControlDispatchView;
+    PadAfterCreditHeaderLabel: array[0..1343] of Byte;
     OpponentCountRowMiddleLabel: TStartControlDispatchView;
     PadAfterOpponentCountRowMiddleLabel: array[0..259] of Byte;
     OpponentCountLabel: TStartControlDispatchView;
@@ -489,18 +489,18 @@ type
     PadAfterRiverCountCenterLabel: array[0..259] of Byte;
     RiverCountRightLabel: TStartControlDispatchView;
     PadAfterRiverCountRightLabel: array[0..259] of Byte;
-    OpponentCountLeftLabel: TStartControlDispatchView;
-    PadAfterOpponentCountLeftLabel: array[0..259] of Byte;
+    TerrainGeneratorModeLabel: TStartControlDispatchView;
+    PadAfterTerrainGeneratorModeLabel: array[0..259] of Byte;
     ColorRowLeftLabel: TStartControlDispatchView;
     PadAfterColorRowLeftLabel: array[0..259] of Byte;
-    GameTitleRowLeftLabel: TStartControlDispatchView;
-    PadAfterGameTitleRowLeftLabel: array[0..259] of Byte;
-    GameTitleRowRightLabel: TStartControlDispatchView;
-    PadAfterGameTitleRowRightLabel: array[0..259] of Byte;
-    ColorRowCenterLabel: TStartControlDispatchView;
-    PadAfterColorRowCenterLabel: array[0..259] of Byte;
-    ColorRowRightLabel: TStartControlDispatchView;
-    PadAfterColorRowRightLabel: array[0..259] of Byte;
+    PlayerNameLabel: TStartControlDispatchView;
+    PadAfterPlayerNameLabel: array[0..259] of Byte;
+    EconomyLevelCaptionLabel: TStartControlDispatchView;
+    PadAfterEconomyLevelCaptionLabel: array[0..259] of Byte;
+    EconomyLevelCenterLabel: TStartControlDispatchView;
+    PadAfterEconomyLevelCenterLabel: array[0..259] of Byte;
+    EconomyLevelRightLabel: TStartControlDispatchView;
+    PadAfterEconomyLevelRightLabel: array[0..259] of Byte;
     Mode0Toggle: TStartControlDispatchView;
     PadAfterMode0Toggle: array[0..270] of Byte;
     Mode2Toggle: TStartControlDispatchView;
@@ -555,7 +555,7 @@ type
     PadAfterScenario6Toggle: array[0..548] of Byte;
 {$ENDIF}
     BackgroundBitmap: TBitmap;
-    GameTitleInput: DATEN.TTextInputCallbacks;
+    PlayerNameInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
   PStartModeControlsView = ^TStartModeControlsView;
@@ -614,7 +614,7 @@ type
     LoadGameButton: TStartLoadButton;
     ExitButton: TStartExitButton;
     FullWidthLabel: DATEN.TLabelCallbacks;
-    UpperLeftLabel: DATEN.TLabelCallbacks;
+    CreditHeaderLabel: DATEN.TLabelCallbacks;
     FirstCreditNameLabel: DATEN.TLabelCallbacks;
     SecondCreditNameLabel: DATEN.TLabelCallbacks;
     ThirdCreditNameLabel: DATEN.TLabelCallbacks;
@@ -630,12 +630,12 @@ type
     RiverCountLeftLabel: DATEN.TLabelCallbacks;
     RiverCountCenterLabel: DATEN.TLabelCallbacks;
     RiverCountRightLabel: DATEN.TLabelCallbacks;
-    OpponentCountLeftLabel: DATEN.TLabelCallbacks;
+    TerrainGeneratorModeLabel: DATEN.TLabelCallbacks;
     ColorRowLeftLabel: DATEN.TLabelCallbacks;
-    GameTitleRowLeftLabel: DATEN.TLabelCallbacks;
-    GameTitleRowRightLabel: DATEN.TLabelCallbacks;
-    ColorRowCenterLabel: DATEN.TLabelCallbacks;
-    ColorRowRightLabel: DATEN.TLabelCallbacks;
+    PlayerNameLabel: DATEN.TLabelCallbacks;
+    EconomyLevelCaptionLabel: DATEN.TLabelCallbacks;
+    EconomyLevelCenterLabel: DATEN.TLabelCallbacks;
+    EconomyLevelRightLabel: DATEN.TLabelCallbacks;
     Mode0Toggle: TStartMode0Toggle;
     Mode2Toggle: TStartMode2Toggle;
     Mode1Toggle: TStartMode1Toggle;
@@ -664,7 +664,7 @@ type
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;
     BackgroundBitmap: Graphics.TBitmap;
-    GameTitleInput: DATEN.TTextInputCallbacks;
+    PlayerNameInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartEconomyLevelSlider;
   published
     procedure MaperstButtonClick(Sender: TObject);
@@ -758,8 +758,8 @@ procedure TStartGameButton.Activate;
 var
   SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
-  DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).GameTitleInput.Text;
-  SessionLabel.Text := TStartform(MAP.StartFormPtr).GameTitleInput.Text;
+  DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
+  SessionLabel.Text := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
   TForm(MAP.StartFormPtr).Hide;
   PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
@@ -796,7 +796,7 @@ begin
       RiverCountLeftLabel.Disable(StartImage, @BackgroundBitmap);
       RiverCountCenterLabel.Disable(StartImage, @BackgroundBitmap);
       RiverCountRightLabel.Disable(StartImage, @BackgroundBitmap);
-      OpponentCountLeftLabel.Disable(StartImage, @BackgroundBitmap);
+      TerrainGeneratorModeLabel.Disable(StartImage, @BackgroundBitmap);
       Mode0Toggle.Disable(StartImage, @BackgroundBitmap);
       Mode2Toggle.Disable(StartImage, @BackgroundBitmap);
       Mode1Toggle.Disable(StartImage, @BackgroundBitmap);
@@ -863,7 +863,7 @@ begin
       RiverCountLeftLabel.Enable(StartImage);
       RiverCountCenterLabel.Enable(StartImage);
       RiverCountRightLabel.Enable(StartImage);
-      OpponentCountLeftLabel.Enable(StartImage);
+      TerrainGeneratorModeLabel.Enable(StartImage);
       Mode0Toggle.Enable(StartImage);
       Mode2Toggle.Enable(StartImage);
       Mode1Toggle.Enable(StartImage);
@@ -878,14 +878,14 @@ begin
     LoadGameButton.Draw(StartImage);
     ExitButton.Draw(StartImage);
     FullWidthLabel.Draw(StartImage);
-    UpperLeftLabel.Draw(StartImage);
+    CreditHeaderLabel.Draw(StartImage);
     ColorRowLeftLabel.Draw(StartImage);
-    GameTitleRowLeftLabel.Draw(StartImage);
-    GameTitleInput.Draw(StartImage);
+    PlayerNameLabel.Draw(StartImage);
+    PlayerNameInput.Draw(StartImage);
     EconomyLevelSlider.Draw(StartImage);
-    GameTitleRowRightLabel.Draw(StartImage);
-    ColorRowCenterLabel.Draw(StartImage);
-    ColorRowRightLabel.Draw(StartImage);
+    EconomyLevelCaptionLabel.Draw(StartImage);
+    EconomyLevelCenterLabel.Draw(StartImage);
+    EconomyLevelRightLabel.Draw(StartImage);
     YellowToggle.Draw(StartImage);
     OrangeToggle.Draw(StartImage);
     RedToggle.Draw(StartImage);
@@ -1457,16 +1457,16 @@ begin
   Window.RiverCountSlider.Enable(Window.StartImage);
   Window.StartGameButton.Enable(Window.StartImage);
   Window.EconomyLevelSlider.Enable(Window.StartImage);
-  Window.GameTitleRowRightLabel.Enable(Window.StartImage);
-  Window.ColorRowCenterLabel.Enable(Window.StartImage);
-  Window.ColorRowRightLabel.Enable(Window.StartImage);
+  Window.EconomyLevelCaptionLabel.Enable(Window.StartImage);
+  Window.EconomyLevelCenterLabel.Enable(Window.StartImage);
+  Window.EconomyLevelRightLabel.Enable(Window.StartImage);
   Window.ScenarioModeButton.Enable(Window.StartImage);
   Window.LoadGameButton.Enable(Window.StartImage);
   Window.ExitButton.Enable(Window.StartImage);
   Window.FullWidthLabel.Enable(Window.StartImage);
-  Window.UpperLeftLabel.Enable(Window.StartImage);
+  Window.CreditHeaderLabel.Enable(Window.StartImage);
   Window.ColorRowLeftLabel.Enable(Window.StartImage);
-  Window.GameTitleRowLeftLabel.Enable(Window.StartImage);
+  Window.PlayerNameLabel.Enable(Window.StartImage);
   Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
   Window.OpponentCountLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowLeftLabel.Enable(Window.StartImage);
@@ -1478,11 +1478,11 @@ begin
   Window.RiverCountLeftLabel.Enable(Window.StartImage);
   Window.RiverCountCenterLabel.Enable(Window.StartImage);
   Window.RiverCountRightLabel.Enable(Window.StartImage);
-  Window.OpponentCountLeftLabel.Enable(Window.StartImage);
+  Window.TerrainGeneratorModeLabel.Enable(Window.StartImage);
   Window.Mode0Toggle.Enable(Window.StartImage);
   Window.Mode2Toggle.Enable(Window.StartImage);
   Window.Mode1Toggle.Enable(Window.StartImage);
-  Window.GameTitleInput.Enable(Window.StartImage);
+  Window.PlayerNameInput.Enable(Window.StartImage);
   Window.YellowToggle.Enable(Window.StartImage);
   Window.OrangeToggle.Enable(Window.StartImage);
   Window.RedToggle.Enable(Window.StartImage);
@@ -1508,7 +1508,7 @@ begin
   ReadLn(CaptionFile, Line);
   Window^.FullWidthText := Line;
   ReadLn(CaptionFile, Line);
-  Window^.UpperLeftText := Line;
+  Window^.CreditHeaderText := Line;
   ReadLn(CaptionFile, Line);
   Window^.StartGameButtonText := Line;
   ReadLn(CaptionFile, Line);
@@ -1516,7 +1516,7 @@ begin
   ReadLn(CaptionFile, Line);
   Window^.OpponentCountRowMiddleText := Line;
   ReadLn(CaptionFile, Line);
-  Window^.OpponentCountLeftText := Line;
+  Window^.TerrainGeneratorModeText := Line;
   ReadLn(CaptionFile, Line);
   Window^.Mode0ToggleText := Line;
   ReadLn(CaptionFile, Line);
@@ -1542,7 +1542,7 @@ begin
   ReadLn(CaptionFile, Line);
   Window^.RiverCountRightText := Line;
   ReadLn(CaptionFile, Line);
-  Window^.GameTitleRowLeftText := Line;
+  Window^.PlayerNameText := Line;
   ReadLn(CaptionFile, Line);
   ReadLn(CaptionFile, Line);
   Window^.AuxiliaryButtonText := Line;
@@ -1552,11 +1552,11 @@ begin
   ReadLn(CaptionFile, Line);
   PShortString(@MAP.StartNormalModeCaption)^ := Line;
   ReadLn(CaptionFile, Line);
-  Window^.GameTitleRowRightText := Line;
+  Window^.EconomyLevelCaptionText := Line;
   ReadLn(CaptionFile, Line);
-  Window^.ColorRowCenterText := Line;
+  Window^.EconomyLevelCenterText := Line;
   ReadLn(CaptionFile, Line);
-  Window^.ColorRowRightText := Line;
+  Window^.EconomyLevelRightText := Line;
   Close(CaptionFile);
 {$IFDEF ENGLISH}
   Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
@@ -1717,7 +1717,7 @@ begin
   PNativeStartExitButton(@Window.ExitButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, 60, 500, 16);
-  DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, 10, 18, 85, 140, 16);
+  DATEN.PNativeTextLabel(@Window.CreditHeaderLabel)^.Initialize('', 0, 10, 18, 85, 140, 16);
   DATEN.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, 172, 28, 140, 24);
   DATEN.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, 172, 52, 140, 24);
   DATEN.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, 172, 76, 140, 24);
@@ -1734,19 +1734,19 @@ begin
   DATEN.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, 170, 280, 85, 16);
   DATEN.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, 260, 280, 52, 16);
   DATEN.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, 428, 280, 60, 16);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, 300, 174, 140, 16);
-  DATEN.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, 260, 194, 52, 16);
-  DATEN.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, 428, 194, 60, 16);
-  DATEN.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, 18, 220, 118, 16);
+  DATEN.PNativeTextLabel(@Window.EconomyLevelCaptionLabel)^.Initialize('', 1, 9, 300, 174, 140, 16);
+  DATEN.PNativeTextLabel(@Window.EconomyLevelCenterLabel)^.Initialize('', 2, 9, 260, 194, 52, 16);
+  DATEN.PNativeTextLabel(@Window.EconomyLevelRightLabel)^.Initialize('', 0, 9, 428, 194, 60, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainGeneratorModeLabel)^.Initialize('', 0, 9, 18, 220, 118, 16);
   DATEN.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, 194, 65, 16);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, 174, 65, 16);
+  DATEN.PNativeTextLabel(@Window.PlayerNameLabel)^.Initialize('', 2, 9, 4, 174, 65, 16);
   PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 240, 118, 16);
   PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 280, 118, 16);
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 260, 118, 16);
-  DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
+  DATEN.PNativeStartTextInput(@Window.PlayerNameInput)^.Initialize(
     12, SessionLabel.Text, 9, 11, 74, 174, 156, 16);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, 74, 194, 16, 16);
@@ -1934,7 +1934,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, PlayerNameInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
@@ -1965,7 +1965,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, PlayerNameInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
 end;
@@ -2010,7 +2010,7 @@ begin
     {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
     Application.Terminate;
   end
-  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
+  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), BackgroundBitmap, PlayerNameInput) then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 end.

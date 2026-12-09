@@ -198,7 +198,7 @@ end;
 procedure CaptureStartTail;
 begin
  TailCaptured[0]:=Ofs(LayoutAnchor);
- TailCaptured[1]:=Ofs(StartState.GameTitleInput);
+ TailCaptured[1]:=Ofs(StartState.PlayerNameInput);
  TailCaptured[2]:=Ofs(Input.Text);
  TailCaptured[3]:=Ofs(StartState.EconomyLevelSlider.Value);
  TailCaptured[4]:=SizeOf(UIBASE.TOptionWords);

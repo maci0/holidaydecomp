@@ -1280,7 +1280,7 @@ begin
           InsertTextInputCharacter(-4, InputStorage);
       219: { German-layout key for sharp s (Latin-1 223); Shift gives '?' }
         if 0 in Shift then
-          InsertTextInputCharacter(63, InputStorage)
+          InsertTextInputCharacter(Ord('?'), InputStorage)
         else
           InsertTextInputCharacter(-33, InputStorage);
       Ord('0')..Ord('9'), Ord(' '): InsertTextInputCharacter(ShortInt(Key), InputStorage);

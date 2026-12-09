@@ -160,25 +160,25 @@ begin
   for CategoryIndex := 0 to 6 do
     for Pass := 0 to 9 do
       for RowIndex := 0 to 8 do
-        if PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore <
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].RatingScore then
+        if PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore <
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore then
         begin
-          TempScore := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RatingScore :=
-            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].RatingScore;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].RatingScore := TempScore;
-          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].EntryLabelText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].EntryLabelText :=
-            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].EntryLabelText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].EntryLabelText := TempText;
-          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].NetWorthText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].NetWorthText :=
-            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].NetWorthText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].NetWorthText := TempText;
-          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RecordedDateText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, CategoryIndex].RecordedDateText :=
-            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].RecordedDateText;
-          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex + 1, CategoryIndex].RecordedDateText := TempText;
+          TempScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore :=
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore := TempScore;
+          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText :=
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText := TempText;
+          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText :=
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText := TempText;
+          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText :=
+            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := TempText;
         end;
 {$ENDIF}
   WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
@@ -219,11 +219,10 @@ end;
 procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
 begin
   SelectedHighScoreCategory := DATEN.ScenarioStateFlags[0];
-  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
-  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
-  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText :=
-    RecordedDate;
-  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
+  PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
+  PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
+  PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
+  PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
   SortHighScoreTables(@PByteValue(Window)^);
 end;
 
@@ -235,12 +234,10 @@ var
 begin
   for RowIndex := 0 to 9 do
   begin
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].EntryLabelText :=
-      '';
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText :=
-      '';
-    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
+    PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
   WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -262,17 +259,13 @@ begin
     else
       GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex * 16 + 48, 128, 0, 1, '...');
     GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 128, RowIndex * 16 + 48, 128, 0, 1,
-      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
-        ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
+      PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
     GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 256, RowIndex * 16 + 48, 128, 0, 1,
-      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
-        ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
+      PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
     GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 384, RowIndex * 16 + 48, 128, 0, 1,
-      IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
-          ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
+      IntToStr(PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
     GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 512, RowIndex * 16 + 48, 128, 0, 1,
-      PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
-        ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
+      PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
 
@@ -562,7 +555,7 @@ begin
 {$IFDEF ENGLISH}
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
+  BlockRead(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   Close(ScoreFile);
@@ -623,7 +616,7 @@ begin
 {$IFDEF ENGLISH}
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
+  BlockWrite(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   Close(ScoreFile);
@@ -687,19 +680,19 @@ begin
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
 {$ELSE}
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, 220, 640, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[11]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 128, 32, 128, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[12]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 256, 32, 128, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[13]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 384, 32, 128, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
   GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 512, 32, 128, 0, 1,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15]);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
 {$ENDIF}
   RedrawHighScoreRows(@Window);
   Thighscoreform(@Window).Bild.Refresh;
@@ -754,37 +747,37 @@ begin
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
 {$ELSE}
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[11] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[12] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[13] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15] := Line;
+  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
 {$ENDIF}
   IoStatus := IOResult;
   Close(CaptionFile);
@@ -887,33 +880,33 @@ begin
   Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
   PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
     @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1], 9, 528, 265, 100, 20);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2], 9, 421, 265, 100, 20);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265, 100, 20);
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4], 0, 9, 10, 8, 237, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5], 0, 9, 10, 8, 257, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6], 0, 9, 10, 8, 277, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7], 0, 9, 10, 192, 237, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8], 0, 9, 10, 192, 257, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9], 0, 9, 10, 192, 277, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10], 0, 9, 10, 392, 237, 160, 16);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 392, 237, 160, 16);
 {$ENDIF}
   TForm(@Window).Height := 300;
   TForm(@Window).Width := 640;
@@ -1015,8 +1008,8 @@ begin
   FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   FreeMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ELSE}
-  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
-  FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
+  FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
+  FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
 {$ENDIF}
 end;
 
@@ -1030,8 +1023,8 @@ begin
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ELSE}
-  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
-  GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
+  GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
+  GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
 {$ENDIF}
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
