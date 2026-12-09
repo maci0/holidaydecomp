@@ -232,7 +232,6 @@ type
     Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
-    { Enable and Draw take one Pointer; Disable and RestoreBackground take two. }
     procedure Disable(Image, Background: Pointer); virtual;
     procedure Draw(Image: Pointer); virtual;
     procedure RestoreBackground(Image, Background: Pointer); virtual;

@@ -123,8 +123,7 @@ begin
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
   TWasNunForm(@Window).ProgressIndicatorPercent := Integer(TWasNunForm(@Window).ProgressPercent);
   PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(TWasNunForm(@Window).Bild);
-  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, Window.MessageDrawWidth, 1, 1,
-    TWasNunForm(@Window).ProgressMessageText);
+  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, Window.MessageDrawWidth, 1, 1, TWasNunForm(@Window).ProgressMessageText);
   TWasNunForm(@Window).Bild.Refresh;
 end;
 

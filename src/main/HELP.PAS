@@ -65,8 +65,7 @@ begin
   begin
     THelpform(@HintForm).HintKind := Kind;
     THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
-    GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, 1,
-      DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
+    GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, 1, DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
     TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) - 16)));
     TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - TForm(@HintForm).Width)));
     TForm(@HintForm).Enabled := False;

@@ -1649,7 +1649,7 @@ begin
   WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
+  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
   WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);

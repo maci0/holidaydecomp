@@ -2778,3 +2778,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: reviewer D noted that BAUMENU casts `@MAP.MainScreenFormPtr^` where MONITOR casts the `Pointer` global itself. BAUMENU, KOMPASS and UEMAP2 (five type casts) now write `THauptschirm(MAP.MainScreenFormPtr)`/`TControl(MAP.MainScreenFormPtr)`. Byte-checked.
 - Declined: the `@MAP.MainScreenFormPtr^`/`@MAP.InfoBoxFormPtr^` call arguments in UEMAP2, DATEN, AUKTION and TIMEEVNT (argument forms are compile-sensitive, like ENDE's `@Window^`).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-45 form-pointer casts and line joins
+
+- Asked: "continue until no more nitpicks"; round-45 reviewers A to G (every unit read after 59bcdd47; A, C, D and F clean).
+- Change: GELDMENU casts `MAP.FinanceMenuFormPtr` and `MAP.MainScreenFormPtr` directly (`TControl(...)`, `THauptschirm(...)`, five lines) instead of through `@GFX.PByteValue(...)^`, as round 44 did elsewhere. GFX and GAMELOAD do the same for `POverviewWindowView(MAP.OverviewMapFormPtr)^`. All byte-checked.
+- Change: layout. START drops a comment that restates the four method signatures beside it. HELP `ShowContextHint` and WASNUN `DrawProgressWindow` join their `DrawBitmapText` calls (119 and 127 columns).
+- Declined: GFX and GAMELOAD `TForm(@PByteValue(MAP.InfoBoxFormPtr)^)` (the direct `TForm(MAP.InfoBoxFormPtr)` changes `holiday.exe`); the `@GFX.PByteValue(...)^` call arguments in GELDMENU and SCHIRM (compile-sensitive).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

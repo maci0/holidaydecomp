@@ -446,9 +446,9 @@ begin
   begin
     FinancePressedButton := 6;
     WinProcs.GetCursorPos(FinanceDragOffset);
-    FinanceDragOffset.X := FinanceDragOffset.X - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
-    FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
-    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
+    FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
+    FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
+    TControl(MAP.FinanceMenuFormPtr).Height := 16;
     FinanceTitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
@@ -476,7 +476,7 @@ begin
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
-    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := FinanceItemBounds^[0].Bottom + 1;
+    TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[0].Bottom + 1;
   FinancePressedButton := 0;
 end;
 
@@ -1359,7 +1359,7 @@ begin
         if FinanceViewMode <> 5 then
           SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
-      SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = VK_F4 then
