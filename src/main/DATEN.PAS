@@ -130,7 +130,7 @@ function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 procedure PlacePalmTree(X, Y: Word);
 procedure PlaceTouristTile(X, Y: Word; UnusedOwner: Byte);
 procedure ClearMiddleTileAtPosition(Position: LongInt);
-procedure UpdateRandomType12Tiles;
+procedure UpdatePalmTreeGrowth;
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
@@ -637,7 +637,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002129e }
-procedure UpdateRandomType12Tiles;
+procedure UpdatePalmTreeGrowth;
 type
  TSignedMapPoint = packed record X, Y: Integer; end;
 var
@@ -652,8 +652,8 @@ begin
     begin
       case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
-        8:Inc(MAP.TileVisualVariantMap^[Row, Col]);
-        9:MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col]-9+Random(8);
+        8: Inc(MAP.TileVisualVariantMap^[Row, Col]);
+        9: MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col] - 9 + Random(8);
       else
         if Random(100) < 60 then
         begin
@@ -773,15 +773,15 @@ procedure TScenarioToggleCallbacks.Draw;
 var
   Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
- inherited Draw(C);
- if Toggle.Selected <> 0 then
- GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left+Toggle.Height+5,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
- else
- GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+5,
-      (Toggle.Height-12) div 2+Toggle.Top,
-      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+  inherited Draw(C);
+  if Toggle.Selected <> 0 then
+    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left + Toggle.Height + 5,
+      (Toggle.Height - 12) div 2 + Toggle.Top,
+      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text)
+  else
+    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 5,
+      (Toggle.Height - 12) div 2 + Toggle.Top,
+      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 {$ENDIF}
 
@@ -1288,10 +1288,10 @@ end;
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 type
- TSessionStartRec = START.TStartWindowStateView;
- PSessionStartRec = ^TSessionStartRec;
- TSessionControlTable = array[0..16] of TForm;
- PSessionControlTable = ^TSessionControlTable;
+  TSessionStartRec = START.TStartWindowStateView;
+  PSessionStartRec = ^TSessionStartRec;
+  TSessionControlTable = array[0..16] of TForm;
+  PSessionControlTable = ^TSessionControlTable;
 {$IFDEF ENGLISH}
 var
   WindowIndex: ShortInt;
@@ -1302,41 +1302,42 @@ var
   WindowIndex: ShortInt;
 {$ENDIF}
 begin
- MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
- for WindowIndex := 0 to 16 do
-  if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
- {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
- TControl(MAP.BackgroundFormPtr).Refresh;
+  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+  for WindowIndex := 0 to 16 do
+    if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
+  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
+  TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
- repeat
-  RequiredMediaPresent := True;
-  if not FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') then
-  begin
-   RequiredMediaPresent := False;
-   case Byte(1) of
-    0:MessageText:='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';
-    3:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
-    1, 2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
-   end;
-   if Dialogs.MessageDlg(MessageText,Dialogs.mtInformation,[Dialogs.mbOK,Dialogs.mbCancel],0)=Controls.mrCancel then Halt(0);
-  end;
- until RequiredMediaPresent;
+  repeat
+    RequiredMediaPresent := True;
+    if not FileExists(MAP.MovieDirectoryView.Directory + 'surfwm.avi') then
+    begin
+      RequiredMediaPresent := False;
+      case Byte(1) of
+        0: MessageText := 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';
+        3: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
+        1, 2: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
+      end;
+      if Dialogs.MessageDlg(MessageText, Dialogs.mtInformation, [Dialogs.mbOK, Dialogs.mbCancel], 0) = Controls.mrCancel then
+        Halt(0);
+    end;
+  until RequiredMediaPresent;
 {$ENDIF}
- MONITOR.InitializeSessionOptions;
- {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
- BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory+'holiday.mid';
- BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
- BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+  MONITOR.InitializeSessionOptions;
+  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
 {$IFDEF ENGLISH}
- TControl(MAP.BackgroundFormPtr).Enabled := False;
- BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled := False;
+  TControl(MAP.BackgroundFormPtr).Enabled := False;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled := False;
 {$ELSE}
- TControl(MAP.BackgroundFormPtr).Enabled := True;
+  TControl(MAP.BackgroundFormPtr).Enabled := True;
 {$ENDIF}
- PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
- START.InitializeStartWindow(PSessionStartRec(PPointerSlot(@MAP.StartFormPtr)^)^);
- START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
- TControl(PPointerSlot(@MAP.StartFormPtr)^).Enabled := True;
+  PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
+  START.InitializeStartWindow(PSessionStartRec(PPointerSlot(@MAP.StartFormPtr)^)^);
+  START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
+  TControl(PPointerSlot(@MAP.StartFormPtr)^).Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x000226ea }

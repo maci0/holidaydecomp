@@ -596,12 +596,12 @@ type
   PConstructionRules = ^TConstructionRules;
 
 { ADDRESS: MAIN 0x00151098 }
-function HasNearbyActorTag01Tile: Boolean;
+function HasNearbyOwnedClass01Tile: Boolean;
 var
   ScanX, ScanY: Integer;
   MatchingTileFound: Boolean;
 begin
-  HasNearbyActorTag01Tile := False;
+  HasNearbyOwnedClass01Tile := False;
   MatchingTileFound := False;
   ScanX := SiteX - 1 - 1;
   while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
@@ -616,7 +616,7 @@ begin
         ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
          (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
       begin
-        HasNearbyActorTag01Tile := True;
+        HasNearbyOwnedClass01Tile := True;
         MatchingTileFound := True;
       end;
       Inc(ScanY);
@@ -635,7 +635,7 @@ begin
   case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
     11, 9:
       begin
-        if HasNearbyActorTag01Tile then
+        if HasNearbyOwnedClass01Tile then
           MeetsActorBuildSiteRules := False;
       end;
   end;

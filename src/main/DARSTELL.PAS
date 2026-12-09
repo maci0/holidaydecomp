@@ -638,7 +638,7 @@ begin
           begin
             if R.Tile < FirstRiverBridgeTerrainKind then
             begin
-              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.Tile-10+0];
+              TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.Tile - FirstRoadTerrainKind + 0];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
               if R.DestY <= R.LimitY then
               begin
@@ -657,7 +657,7 @@ begin
             end
             else if R.Tile <= LastRiverTerrainKind then
             begin
-              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.Tile-55];
+              TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.Tile - FirstRiverBridgeTerrainKind];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
               if R.DestY <= R.LimitY then
               begin

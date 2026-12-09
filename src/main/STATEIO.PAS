@@ -301,8 +301,8 @@ begin
 {$IFDEF ENGLISH}
     case Byte(1) of
       0:MessageText := MissingSetupMessage;
-      3:MessageText:='D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
-      1, 2:MessageText:='Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
+      3:MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
+      1, 2:MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
     if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then Halt(0) else Halt(0);
 {$ELSE}
@@ -316,22 +316,22 @@ begin
   MAP.InstallationDirectory := SetupLine;
   MAP.GameDataDirectory := MAP.InstallationDirectory+'Data\';
   PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory+'Texte\';
-  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
+  MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
-  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
+  PInstallationPath(@MAP.UpgradeDirectoryPath)^ := 'Upgrade\';
 {$ENDIF}
   MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory+'Szenario\';
-  MAP.MapScenarioSoundPaths.SoundDirectory:='Sound\';
-  MAP.MusicDirectoryView.Directory:='Musik\';
+  MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';
+  MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
   case Byte(1) of
     0:begin
   if SetupLine='0' then
   begin
-    MAP.SpeechDirectoryPaths[0]:='spradeu1\';
-    MAP.SpeechDirectoryPaths[1]:='spradeu2\';
-    MAP.SpeechDirectoryPaths[2]:='spradeu3\';
+    MAP.SpeechDirectoryPaths[0] := 'spradeu1\';
+    MAP.SpeechDirectoryPaths[1] := 'spradeu2\';
+    MAP.SpeechDirectoryPaths[2] := 'spradeu3\';
   end
   else
   begin
@@ -343,9 +343,9 @@ begin
   else begin
   if SetupLine='0' then
   begin
-    MAP.SpeechDirectoryPaths[0]:='sprache1\';
-    MAP.SpeechDirectoryPaths[1]:='sprache2\';
-    MAP.SpeechDirectoryPaths[2]:='sprache3\';
+    MAP.SpeechDirectoryPaths[0] := 'sprache1\';
+    MAP.SpeechDirectoryPaths[1] := 'sprache2\';
+    MAP.SpeechDirectoryPaths[2] := 'sprache3\';
   end
   else
   begin
@@ -358,9 +358,9 @@ begin
 {$ELSE}
   if SetupLine='0' then
   begin
-    MAP.SpeechDirectoryPaths[0]:='spradeu1\';
-    MAP.SpeechDirectoryPaths[1]:='spradeu2\';
-    MAP.SpeechDirectoryPaths[2]:='spradeu3\';
+    MAP.SpeechDirectoryPaths[0] := 'spradeu1\';
+    MAP.SpeechDirectoryPaths[1] := 'spradeu2\';
+    MAP.SpeechDirectoryPaths[2] := 'spradeu3\';
   end
   else
   begin
@@ -370,7 +370,7 @@ begin
   end;
 {$ENDIF}
   ReadLn(SetupFile, SetupLine);
-  if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
+  if SetupLine='0' then MAP.BitmapDirectory := 'Grafik\'
   else MAP.BitmapDirectory := MAP.InstallationDirectory+'Grafik\';
   ReadLn(SetupFile, SetupLine);
   if SetupLine='L' then MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory+'Filmlo\'
@@ -381,7 +381,7 @@ begin
   if DATEN.WaveAudioInstalled <> 0 then
     if SetupLine='L' then
     begin
-      MAP.MapScenarioSoundPaths.SoundDirectory:='SoundLo\';
+      MAP.MapScenarioSoundPaths.SoundDirectory := 'SoundLo\';
       MAP.GraphicResources.LowQualitySound := 1;
     end;
   CloseFile(SetupFile);
@@ -426,8 +426,8 @@ begin
 {$IFDEF ENGLISH}
     case Byte(1) of
       0:MessageText := MissingMediaMessage;
-      3:MessageText:='Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
-      1, 2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
+      3:MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
+      1, 2:MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
     end;
     MessageDlg(MessageText, mtInformation, [mbOK], 0);
     Halt(0);

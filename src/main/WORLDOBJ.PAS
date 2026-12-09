@@ -1253,7 +1253,7 @@ begin
               (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
             begin
               MAP.StructureTileKindMap^[Pos.X, Pos.Y] := 255;
-              case MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] - 55 of
+              case MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] - MAP.FirstRiverBridgeTerrainKind of
                 0: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 59;
                 1: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 61;
                 2: MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] := 60;

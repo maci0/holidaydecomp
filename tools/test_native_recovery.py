@@ -2712,7 +2712,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdateRandomType12Tiles', 'UpdateClassZeroNodeTouristTiles', 'UpdateRandomType12Tiles')
+                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdatePalmTreeGrowth', 'UpdateClassZeroNodeTouristTiles', 'UpdatePalmTreeGrowth')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))

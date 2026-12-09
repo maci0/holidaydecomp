@@ -1576,11 +1576,12 @@ begin
         with G.RegionCursor^ do
           for G.CategoryIndex := 3 to 9 do
             case G.CategoryIndex of
-              7,9,8,6:Boards[3].Full.CategoryValues[G.CategoryIndex]:=MinInt32(Boards[0].Full.CategoryValues[G.CategoryIndex],
-    Boards[2].Full.Total);
+              7, 9, 8, 6:
+                Boards[3].Full.CategoryValues[G.CategoryIndex] :=
+                  MinInt32(Boards[0].Full.CategoryValues[G.CategoryIndex], Boards[2].Full.Total);
             else
-              Boards[3].Full.CategoryValues[G.CategoryIndex] := MinInt32(Boards[2].Full.CategoryValues[G.CategoryIndex],
-    Boards[2].Full.Total);
+              Boards[3].Full.CategoryValues[G.CategoryIndex] :=
+                MinInt32(Boards[2].Full.CategoryValues[G.CategoryIndex], Boards[2].Full.Total);
             end;
         G.RegionCursor := G.RegionCursor^.Next;
       end;
@@ -1797,8 +1798,8 @@ begin
       end;
       for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         if ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex] > 0 then
-          ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex]:=ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] div
-        ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex]
+          ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] :=
+            ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] div ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex]
         else ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] := 50;
     end;
     92:begin

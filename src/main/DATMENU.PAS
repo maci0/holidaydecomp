@@ -1078,8 +1078,10 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   DATEN.SaveAndDisableOtherWindows(2);
-  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Right+1;
-  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight:=PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom+1;
+  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth :=
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Right + 1;
+  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight :=
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom + 1;
   TImage(Dateimenuebild).Top := 0;
   TImage(Dateimenuebild).Left := 0;
   TImage(Dateimenuebild).Width := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Right+1;

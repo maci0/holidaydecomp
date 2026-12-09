@@ -1934,7 +1934,7 @@ const
   ActorPathsSize = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = $1D60);
   TerrainTransitionsSize = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
-  Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
+  Index, RoadPieceIndex, Reserved0, Reserved1, Reserved2: Integer;
   SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
 begin
   for Index := 1 to SoundEffectCount do
@@ -1948,8 +1948,8 @@ begin
         17, 18, 19, 20, 21, 22:
         begin
           Inc(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue);
-          Kind := DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,
-            MAP.Slots^[Index].TileY) - 10;
+          RoadPieceIndex := DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,
+            MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind;
           case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
             Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2114,64 +2114,64 @@ begin
             end;
             2:
             begin
-              if (Kind = 2) or (Kind = 3) or (Kind = 6) or
-                 (Kind = 17) or (Kind = 18) or (Kind = 21) then
+              if (RoadPieceIndex = 2) or (RoadPieceIndex = 3) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 17) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
                 if not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 7, 0);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             3:
             begin
-              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
-                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+              if (RoadPieceIndex = 2) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                 if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             4:
             begin
-              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
-                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+              if (RoadPieceIndex = 4) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                 if not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 11, 1);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             5:
             begin
-              if (Kind = 3) or (Kind = 4) or (Kind = 6) or
-                 (Kind = 18) or (Kind = 19) or (Kind = 21) then
+              if (RoadPieceIndex = 3) or (RoadPieceIndex = 4) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 18) or (RoadPieceIndex = 19) or (RoadPieceIndex = 21) then
                 if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             6:
             begin
-              if (Kind = 4) or (Kind = 3) or (Kind = 6) or
-                 (Kind = 19) or (Kind = 18) or (Kind = 21) then
+              if (RoadPieceIndex = 4) or (RoadPieceIndex = 3) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 19) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
                 if not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 9, 2);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             7:
             begin
-              if (Kind = 3) or (Kind = 2) or (Kind = 6) or
-                 (Kind = 18) or (Kind = 17) or (Kind = 21) then
+              if (RoadPieceIndex = 3) or (RoadPieceIndex = 2) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 18) or (RoadPieceIndex = 17) or (RoadPieceIndex = 21) then
                 if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             8:
             begin
-              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
-                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+              if (RoadPieceIndex = 2) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                 if not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 5, 3);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             9:
             begin
-              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
-                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+              if (RoadPieceIndex = 4) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
+                 (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                 if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
               ANIM.UpdateRoadTrafficSpriteOffsets(Index);

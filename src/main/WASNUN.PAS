@@ -78,7 +78,7 @@ begin
   UIBASE.PNativeProgressPercentIndicator(@TWasNunForm(@Window).ProgressIndicator)^.Initialize(
         @TWasNunForm(@Window).ProgressPercentBaseBitmap,
         @TWasNunForm(@Window).ProgressPercentOverlayBitmap, 50, 60, 100, 20);
-  TWasNunForm(@Window).ProgressMessageText:='';
+  TWasNunForm(@Window).ProgressMessageText := '';
   TWasNunForm(@Window).ProgressPercent := 0;
   with TWasNunForm(@Window).Bild do
   begin

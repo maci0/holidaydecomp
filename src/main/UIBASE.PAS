@@ -75,126 +75,126 @@ type
   { Owning types: direct construction follows reviewed VMT providers per family. }
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
-   Top, Left, Width, Height:Integer;
-   Enabled:Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate; virtual;
   end;
   TBitmapControl = object(TBitmapControlBase)
-    procedure Enable(C:Pointer); virtual;
-    procedure Disable(C:Pointer;var Back:TBitmap); virtual;
-    procedure Draw(C:Pointer); virtual;
-    procedure RestoreBackground(C:Pointer;var Back:TBitmap); virtual;
+    procedure Enable(C: Pointer); virtual;
+    procedure Disable(C: Pointer; var Back: TBitmap); virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;
     destructor Destroy;
-    constructor Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer;
-      InitiallyEnabled:Byte);
+    constructor Initialize(InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer;
+      InitiallyEnabled: Byte);
   end;
   TTextLabel = object(TBitmapControl)
-   Text:string;
-   TextAlignment, FontIndex:Word;
-    constructor Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
-      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
+    Text: string;
+    TextAlignment, FontIndex: Word;
+    constructor Initialize(Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer;
+      InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   TBitmapPercentIndicator = object(TBitmapControl)
-   BaseBitmap, OverlayBitmap:POwnedBitmapReference;
-   Percent:LongInt;
-    procedure Draw(C:Pointer); virtual;
-    constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;
-      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
+    BaseBitmap, OverlayBitmap: POwnedBitmapReference;
+    Percent: LongInt;
+    procedure Draw(C: Pointer); virtual;
+    constructor Initialize(BaseBitmapRef: POwnedBitmapReference; OverlayBitmapRef: POwnedBitmapReference;
+      InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   PBitmapToggle = ^TBitmapToggle;
   TBitmapToggle = object(TTextLabel)
-   Selected:Byte;
-   NormalBitmap, SelectedBitmap:POwnedBitmapReference;
-    procedure Draw(C:Pointer); virtual;
+    Selected: Byte;
+    NormalBitmap, SelectedBitmap: POwnedBitmapReference;
+    procedure Draw(C: Pointer); virtual;
     procedure OnStateChange; virtual;
-    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
-      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
-      InitialWidth:Integer; InitialHeight:Integer);
-    procedure ClearSelection(C:Pointer);
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
+      Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer;
+      InitialWidth: Integer; InitialHeight: Integer);
+    procedure ClearSelection(C: Pointer);
   end;
   TExtendedBitmapToggle = object(TBitmapToggle)
-   SelectedFontIndex:Word;
-    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
-      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialSelectedFontIndex:Word;
-      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
+    SelectedFontIndex: Word;
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
+      Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialSelectedFontIndex: Word;
+      InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   TTextInput = object(TBitmapControl)
-   InactiveFontIndex, ActiveFontIndex:Word;
-   Focused, UnknownStateByte:Byte;
-   Text:string;
-   Cursor, MaxLength:Byte;
-    procedure Draw(C:Pointer); virtual;
-    constructor Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
-      InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
-      InitialHeight:Integer);
+    InactiveFontIndex, ActiveFontIndex: Word;
+    Focused, UnknownStateByte: Byte;
+    Text: string;
+    Cursor, MaxLength: Byte;
+    procedure Draw(C: Pointer); virtual;
+    constructor Initialize(MaximumLength: Byte; InitialText: string; InitialInactiveFontIndex: Word;
+      InitialActiveFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
+      InitialHeight: Integer);
   end;
   PBitmapButton = ^TBitmapButton;
   TBitmapButton = object(TBitmapControl)
-   Pressed:Byte;
-   NormalBitmap, PressedBitmap:POwnedBitmapReference;
-   Text:string;
-   FontIndex:Word;
-    procedure Draw(C:Pointer); virtual;
-    function HandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean; virtual;
-    function HandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean; virtual;
-    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
-      Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
-      InitialHeight:Integer);
+    Pressed: Byte;
+    NormalBitmap, PressedBitmap: POwnedBitmapReference;
+    Text: string;
+    FontIndex: Word;
+    procedure Draw(C: Pointer); virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; PressedBitmapRef: POwnedBitmapReference;
+      Caption: string; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
+      InitialHeight: Integer);
   end;
   TBitmapSlider = object(TBitmapControl)
-   Horizontal:Byte;
-   Images:array[0..5]of POwnedBitmapReference;
-   Minimum, Maximum, Value, Step, Page:LongInt;
-   InteractionState:Byte;
-   PointerX, PointerY:Integer;
-   Changed:Byte;
-    procedure Draw(C:Pointer); virtual;
+    Horizontal: Byte;
+    Images: array[0..5] of POwnedBitmapReference;
+    Minimum, Maximum, Value, Step, Page: LongInt;
+    InteractionState: Byte;
+    PointerX, PointerY: Integer;
+    Changed: Byte;
+    procedure Draw(C: Pointer); virtual;
     procedure OnArrowPress; virtual;
     procedure OnRelease; virtual;
     procedure OnPageStep; virtual;
-    constructor Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;
-      DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;
-      ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer;
-      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
+    constructor Initialize(DecreaseBitmapRef: POwnedBitmapReference; IncreaseBitmapRef: POwnedBitmapReference;
+      DecreasePressedBitmapRef: POwnedBitmapReference; IncreasePressedBitmapRef: POwnedBitmapReference;
+      ThumbBitmapRef: POwnedBitmapReference; TrackBitmapRef: POwnedBitmapReference; InitialLeft: Integer;
+      InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   PBitmapList = ^TBitmapList;
   TBitmapList = object(TBitmapControl)
-   BackgroundBitmap:POwnedBitmapReference;
-   NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity:Integer;
-   Items:Pointer;
-   SelectedIndex, ItemCount, FirstVisibleIndex:Integer;
-    procedure Draw(C:Pointer); virtual;
+    BackgroundBitmap: POwnedBitmapReference;
+    NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;
+    Items: Pointer;
+    SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
+    procedure Draw(C: Pointer); virtual;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean; virtual;
     destructor Destroy;
-    constructor Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
-      InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
-      InitialWidth:Integer; InitialHeight:Integer);
-    function CanScrollBackward:Boolean;
-    function CanScrollForward:Boolean;
+    constructor Initialize(BackgroundBitmapRef: POwnedBitmapReference; InitialNormalFontIndex: Integer;
+      InitialSelectedFontIndex: Integer; InitialRowHeight: Integer; InitialLeft: Integer; InitialTop: Integer;
+      InitialWidth: Integer; InitialHeight: Integer);
+    function CanScrollBackward: Boolean;
+    function CanScrollForward: Boolean;
   end;
   TBitmapControlBaseMethods = object(TBitmapControl)
     procedure CallBaseActivate;
-    procedure CallBaseEnable(C:Pointer);
-    procedure CallBaseDisable(C:Pointer;var Back:TBitmap);
-    procedure CallBaseDraw(C:Pointer);
-    procedure CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
+    procedure CallBaseEnable(C: Pointer);
+    procedure CallBaseDisable(C: Pointer; var Back: TBitmap);
+    procedure CallBaseDraw(C: Pointer);
+    procedure CallBaseRestoreBackground(C: Pointer; var Back: TBitmap);
   end;
   TPercentIndicatorBaseMethods = object(TBitmapPercentIndicator)
-    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseDraw(C: Pointer);
   end;
   TBitmapToggleBaseMethods = object(TBitmapToggle)
-    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseDraw(C: Pointer);
     procedure CallBaseOnStateChange;
   end;
   PBitmapToggleBaseMethods = ^TBitmapToggleBaseMethods;
   TTextInputBaseMethods = object(TTextInput)
-    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseDraw(C: Pointer);
   end;
   TBitmapButtonBaseMethods = object(TBitmapButton)
-    procedure CallBaseDraw(C:Pointer);
-    function CallBaseHandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean;
-    function CallBaseHandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean;
+    procedure CallBaseDraw(C: Pointer);
+    function CallBaseHandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean;
+    function CallBaseHandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean;
   end;
   TBitmapSliderBaseMethods = object(TBitmapSlider)
     procedure CallBaseOnArrowPress;
@@ -203,9 +203,9 @@ type
   end;
   PBitmapSliderBaseMethods = ^TBitmapSliderBaseMethods;
   TBitmapListBaseMethods = object(TBitmapList)
-    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseDraw(C: Pointer);
     procedure CallBaseOnSelectionChange;
-    function CallBaseHandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+    function CallBaseHandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean;
   end;
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
 

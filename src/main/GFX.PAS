@@ -297,7 +297,7 @@ begin
       else Suffix := DefaultOrdinalSuffix;
       end;
     0:Suffix := DayPeriod;
-    3:Suffix:='';
+    3:Suffix := '';
   end;
   FormatCalendarDate := IntToStr(Calendar.Day)+Suffix+DateSpace+
     PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);

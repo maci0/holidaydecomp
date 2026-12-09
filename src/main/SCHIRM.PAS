@@ -1097,7 +1097,7 @@ begin
       1:
         {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
-      3, 5: DATEN.UpdateRandomType12Tiles;
+      3, 5: DATEN.UpdatePalmTreeGrowth;
       4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
     end;
     if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
