@@ -417,28 +417,28 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
   begin
     case Key of
-      27, 32:
+      VK_ESCAPE, VK_SPACE:
         begin
           TSabowin(SabotageWindowState.Form).Hide;
           {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
           {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
           MAP.ActiveMapToolMode := 22;
         end;
-      38:
+      VK_UP:
         if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then
         begin
           Dec(SelectionState.SelectedSabotageItem);
           Textefestlegen;
           Saboimage.Refresh;
         end;
-      40:
+      VK_DOWN:
         if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < SabotageActionCount - 1 then
         begin
           Inc(SelectionState.SelectedSabotageItem);
           Textefestlegen;
           Saboimage.Refresh;
         end;
-      13:
+      VK_RETURN:
         begin
           Malbuttonunpressed(SabotageApplyRegion);
           Saboimage.Refresh;
@@ -449,7 +449,7 @@ begin
         end;
     end;
   end
-  else if (Shift = [ssAlt]) and (Key = 115) then
+  else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     Key := 255;
     TSabowin(SabotageWindowState.Form).Hide;

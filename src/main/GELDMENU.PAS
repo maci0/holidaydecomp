@@ -544,7 +544,7 @@ end;
 { ADDRESS: MAIN 0x000e0b76 }
 function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceWindowStateView): Pointer;
 begin
-  if (ItemIndex >= 17) and (ItemIndex <= 117) then
+  if (ItemIndex >= 17) and (ItemIndex <= FinanceItemBoundsCount - 1) then
     Result := Pointer(Window^.Image)
   else if (ItemIndex >= 8) and (ItemIndex <= 16) then
     Result := Pointer(Window^.Menu)
@@ -555,7 +555,7 @@ end;
 { ADDRESS: MAIN 0x000e0be5 }
 function TFinanceBackgroundBitmapView.SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
 begin
-  if (ItemIndex >= 17) and (ItemIndex <= 117) then
+  if (ItemIndex >= 17) and (ItemIndex <= FinanceItemBoundsCount - 1) then
   begin
     case Mode of
       0: SelectBitmap := Mode0Bitmap;
@@ -1357,37 +1357,37 @@ procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      13, 27: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
-      32: TControl(MAP.MainScreenFormPtr).BringToFront;
-      37:
+      VK_RETURN, VK_ESCAPE: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
+      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+      VK_LEFT:
         SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)],
           PFinanceInteractionView(Self)^);
-      39:
+      VK_RIGHT:
         SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)],
           PFinanceInteractionView(Self)^);
-      49:
+      Ord('1'):
         if FinanceViewMode <> 0 then
           SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
-      50:
+      Ord('2'):
         if FinanceViewMode <> 1 then
           SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
-      51:
+      Ord('3'):
         if FinanceViewMode <> 2 then
           SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
-      52:
+      Ord('4'):
         if FinanceViewMode <> 3 then
           SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
-      53:
+      Ord('5'):
         if FinanceViewMode <> 4 then
           SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
-      54:
+      Ord('6'):
         if FinanceViewMode <> 5 then
           SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = 115 then
+    if Key = VK_F4 then
     begin
       Key := 255;
       CloseFinanceWindow(@PFinanceInteractionView(Self)^);

@@ -1,7 +1,6 @@
 unit DATEN;
 { Pascal reconstruction of German code segment 2 (16195 bytes).
   Role: MoDatyp/Namen/ereignis/holiday.mid.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface

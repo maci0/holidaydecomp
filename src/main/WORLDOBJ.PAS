@@ -1,7 +1,6 @@
 unit WORLDOBJ;
 { Pascal reconstruction of German code segment 15 (13684 bytes).
   Role: world-object placement, actor balances and region membership.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface

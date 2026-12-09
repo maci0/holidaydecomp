@@ -973,12 +973,12 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
   begin
     case Key of
-      27, 32:
+      VK_ESCAPE, VK_SPACE:
         begin
           StopTV;
           CloseNewsMonitor;
         end;
-      37:
+      VK_LEFT:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) > 0 then
@@ -989,7 +989,7 @@ begin
           DrawNewsEntry(MAP.SelectedNewsIndex);
           {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
         end;
-      39:
+      VK_RIGHT:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
@@ -1000,7 +1000,7 @@ begin
           DrawNewsEntry(MAP.SelectedNewsIndex);
           {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
         end;
-      13:
+      VK_RETURN:
         begin
           StopTV;
           if MAP.NewsCenterOnEvent = 1 then
@@ -1025,7 +1025,7 @@ begin
     end;
   end
   else if Shift = [ssAlt] then
-    if Key = 115 then
+    if Key = VK_F4 then
     begin
       Key := 255;
       CloseNewsMonitor;

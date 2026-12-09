@@ -1064,7 +1064,7 @@ procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSta
 begin
   case Key of
     112..123, 49..57, 19: SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
-    39:
+    VK_RIGHT:
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuState(Self)^.BuildMode];
 {$IFDEF ENGLISH}
@@ -1073,7 +1073,7 @@ begin
 {$ENDIF}
         {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
       end;
-    37:
+    VK_LEFT:
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[PBuildMenuState(Self)^.BuildMode];
 {$IFDEF ENGLISH}
@@ -1082,13 +1082,13 @@ begin
 {$ENDIF}
         {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
       end;
-    27:
+    VK_ESCAPE:
       begin
         {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(PBuildMenuState(Self)^.MainMenuItem);
         CollapseBuildMenu;
       end;
-    13: CollapseBuildMenu;
-    32: TControl(MAP.MainScreenFormPtr).BringToFront;
+    VK_RETURN: CollapseBuildMenu;
+    VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;
 end;
 

@@ -46,7 +46,7 @@ begin
   DATEN.SaveAndDisableOtherWindows(11);
   TForm(PauseWindow).ClientHeight := 210;
   TForm(PauseWindow).ClientWidth := 350;
-  TForm(PauseWindow).Top := Integer(MAP.DisplayHeight) div 2-105;
+  TForm(PauseWindow).Top := Integer(MAP.DisplayHeight) div 2 - 105;
   TForm(PauseWindow).Left := Integer(MAP.DisplayWidth) div 2-175;
   TPauseform(PauseWindow).Pausebild.Top := 0;
   TPauseform(PauseWindow).Pausebild.Left := 0;

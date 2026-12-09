@@ -2,7 +2,6 @@ unit MAP;
 { Pascal reconstruction of German code segment 22 (22740 bytes).
   Role: shared game globals, terrain raise/lower/level, island and river generation,
   the land-region flood fill and the Maperste.dat grids.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -12,6 +11,15 @@ uses Classes;
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
   LastMapTileIndex = 250;
+  { Half-resolution grids (tile-pair region ids, the coarse map) index 0..LastHalfTileIndex. }
+  LastHalfTileIndex = LastMapTileIndex div 2;
+  { Actor slots are 0..LastActorSlotIndex. Slots 1..LastReservedActorSlot start as kind 6;
+    run-time actors are scanned from ActorSlotHighWaterStart up to the high-water mark. }
+  LastActorSlotIndex = 1600;
+  LastReservedActorSlot = 35;
+  ActorSlotHighWaterStart = 47;
+  { Sound effects are numbered 1..SoundEffectCount. }
+  SoundEffectCount = 42;
 
 type
   TGroundFrameEntry = packed record
@@ -29,11 +37,11 @@ type
     SavedTail: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
-  TMapByteValues = array[0..$88B8] of Byte;
+  TMapByteValues = array[0..35000] of Byte;
   PMapByteValues = ^TMapByteValues;
   TTileByteGrid = array[0..LastMapTileIndex, 0..LastMapTileIndex] of Byte;
   PTileByteGrid = ^TTileByteGrid;
-  TTileWordGrid = array[0..125, 0..LastMapTileIndex] of Word;
+  TTileWordGrid = array[0..LastHalfTileIndex, 0..LastMapTileIndex] of Word;
   PTileWordGrid = ^TTileWordGrid;
   TObjectSlotView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
@@ -42,9 +50,9 @@ type
     Kind, LayerValue: Byte;
     Tail: array[0..14] of Byte;
   end;
-  TObjectSlotViews = array[0..1600] of TObjectSlotView;
+  TObjectSlotViews = array[0..LastActorSlotIndex] of TObjectSlotView;
   PObjectSlotViews = ^TObjectSlotViews;
-  TCoarseMapValues = array[0..125, 0..125] of Byte;
+  TCoarseMapValues = array[0..LastHalfTileIndex, 0..LastHalfTileIndex] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
   TByteAnimationFrame = packed record
     case Boolean of
@@ -74,7 +82,7 @@ type
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
   end;
-  TActorStates = array[0..1600] of TActorRuntimeStateView;
+  TActorStates = array[0..LastActorSlotIndex] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
   TActorStatusTable = packed record
     AdvertisingLevels: array[1..8] of Byte;
@@ -1643,7 +1651,7 @@ end;
 { ADDRESS: MAIN 0x001629c0 }
 procedure RebuildLandRegions;
 const
-  PendingBufferBytes = $88B9;
+  PendingBufferBytes = SizeOf(TMapByteValues);
   UnassignedRegionId = $FFFF;
 var
   NextRegionId: Word;
@@ -1662,9 +1670,8 @@ var
     TileX: Byte;
     PendingCount: Word;
     CurrentStep: Byte;
-    { Nested helpers (22:0x239A / 22DD / 233B) use the pushed-BP static link. This whole
-      procedure is the middle frame of RebuildLandRegions: PendingCount and the Pending*
-      lists resolve through the static link instead of a parameter. }
+    { PushState, PopState and SetCell reach PendingCount and the Pending* lists through the
+      static link instead of parameters. }
     { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
     begin
@@ -1825,7 +1832,7 @@ begin
   GetMem(PendingSteps, PendingBufferBytes);
   NextRegionId := 1;
   for ScanRow := 0 to LastMapTileIndex do
-    for ScanColumn := 0 to 125 do
+    for ScanColumn := 0 to LastHalfTileIndex do
       TileRegionIdHalfMap^[ScanColumn, ScanRow] := UnassignedRegionId;
   for ScanRow := 0 to LastMapTileIndex do
     for ScanColumn := 0 to LastMapTileIndex do
@@ -2006,11 +2013,11 @@ begin
       TileRatingMap^[Col, Row] := 0;
     end;
   for Row := 0 to LastMapTileIndex do
-    for Col := 0 to 125 do
+    for Col := 0 to LastHalfTileIndex do
       TileRegionIdHalfMap^[Col, Row] := 0;
   HighestRegionId := 0;
-  for Row := 0 to 125 do
-    for Col := 0 to 125 do
+  for Row := 0 to LastHalfTileIndex do
+    for Col := 0 to LastHalfTileIndex do
       CoarseMapValues^[Col, Row] := 127;
 end;
 {$F+}
@@ -2052,7 +2059,7 @@ end;
 
 const
   LastSupportedSlopeKind = 18;
-  LastInteriorTileIndex = 249;
+  LastInteriorTileIndex = LastMapTileIndex - 1;
 
 { ADDRESS: MAIN 0x001633bc }
 procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
@@ -2474,7 +2481,6 @@ begin
           end;
       end;
   end;
-  { 40 leaves, 28 distinct values }
   if GraphicIndex <> 255 then
   begin
     StructureTileKindMap^[TileX, TileY] := 255;

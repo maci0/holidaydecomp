@@ -22,24 +22,26 @@ uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM
 {$ENDIF}
 
 type
-  PPointerSlot=^Pointer;
-  TModuleState=packed record
-    Module:Word;
+  PPointerSlot = ^Pointer;
+  TModuleState = packed record
+    Module: Word;
   end;
 { The module word and accounting prefix retain their target-specific storage views. }
 {$IFDEF ENGLISH}
-var ModuleState:TModuleState absolute MAP.ModuleHandleWord;
-    SavedErrorMode:Word absolute MAP.ProgramAndAccountingStorage;
+var
+  ModuleState: TModuleState absolute MAP.ModuleHandleWord;
+  SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
 {$ELSE}
-var ModuleState:TModuleState absolute MAP.ProgramAndAccountingStorage;
+var
+  ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
 {$ENDIF}
 
 begin
 {$IFDEF ENGLISH}
-  SavedErrorMode:=SetErrorMode($8001);
+  SavedErrorMode := SetErrorMode($8001);
 {$ENDIF}
-  ModuleState.Module:=GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
-  if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
+  ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
+  if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);

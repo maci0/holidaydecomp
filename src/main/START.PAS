@@ -2067,7 +2067,7 @@ end;
 { ADDRESS: MAIN 0x000b4381 }
 procedure TStartform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if (Shift = [ssAlt]) and (Key = 115) then
+  if (Shift = [ssAlt]) and (Key = 115) then { Alt+F4; WinTypes is not in scope here }
   begin
     Key := 255;
     {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;

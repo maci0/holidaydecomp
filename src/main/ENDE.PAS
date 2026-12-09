@@ -327,13 +327,13 @@ end;
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-    32, 27:
+    VK_SPACE, VK_ESCAPE:
       if QuitInProgress = 0 then
       begin
         Hide;
         ResumeMainAnimationTimer;
       end;
-    13:
+    VK_RETURN:
       begin
         Hide;
         QuitInProgress := 1;

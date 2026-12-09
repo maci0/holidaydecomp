@@ -36,7 +36,7 @@ class ObjektSelectorTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + slot_views + record
+            "unit BMATCHU;\n{$F+}\ninterface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + slot_views + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
             + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"

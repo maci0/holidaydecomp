@@ -63,7 +63,7 @@ SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
     (8, 'PAUSE', ('TPauseform',), 'native Pause form unit'),
     (8, 'HELP', ('THelpform',), 'native Help form unit'),
     (9, 'MONITOR', ('TFernseher',), 'TV form, Haus*.dat, Auswahl.txt'),
-    (10, 'DARSTELL', (), 'darstell.dat, links TPrinter (Printers unit)'),
+    (10, 'DARSTELL', (), 'darstell.dat; stock Printers code follows it in the native segment'),
     (11, 'START', ('TStartform',), 'start screen, start*.bmp, scr*.bmp'),
     (12, 'OPTIONEN', ('TOptionenform',), 'options form, optionen.bmp, opt*.bmp'),
     (13, 'SCHLUSS', ('TSchlussform',), 'closing form, AB*.avi endings'),

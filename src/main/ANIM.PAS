@@ -1,7 +1,6 @@
 unit ANIM;
 { Pascal reconstruction of German code segment 17 (35517 bytes).
   Role: animdat1-4.dat, neintrag.dat: animation tables.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -29,6 +28,7 @@ type
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
       True: (SignedSpriteIndex: Integer);
   end;
+  { 1600 is MAP.LastActorSlotIndex; MAP is not visible in this interface. }
   TSignedActorSlots = array[0..1600] of TSignedActorSlotView;
   PSignedActorSlots = ^TSignedActorSlots;  { Non-owning signed-coordinate view of MAP.Slots. }
   TAnimationDirectionDelta = packed record X, Y: Integer; end;
@@ -197,7 +197,7 @@ procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
 var
   ActorIndex: Integer;
 begin
-  for ActorIndex := 36 to 46 do
+  for ActorIndex := LastReservedActorSlot + 1 to ActorSlotHighWaterStart - 1 do
     if Slots^[ActorIndex].Kind = 0 then
     begin
       Slots^[ActorIndex].Kind := 1;
@@ -243,7 +243,7 @@ begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> MAP.HelicopterActorKind) then
   begin
     UsedHighWaterSlot := False;
-    for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+    for ActorIndex := ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
       if (Slots^[ActorIndex].Kind = 0) and (ActorIndex < 1400) then
       begin
         if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1555,7 +1555,7 @@ var
   ActorIndex: Integer;
 begin
   RemoveFirstOriginLinkedActor := False;
-  for ActorIndex := 47 to ActorSlotHighWater do
+  for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
         17, 18, 19, 20, 21, 22:
@@ -1584,7 +1584,7 @@ var
   ActorIndex: Integer;
 begin
   RemoveOriginLinkedActors := False;
-  for ActorIndex := 47 to ActorSlotHighWater do
+  for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
         17, 18, 19, 20, 21, 22:
@@ -1781,7 +1781,7 @@ begin
     (MAP.Slots^[ActorIndex].Kind = 12) or
     (MAP.Slots^[ActorIndex].Kind = 47) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
-  if Integer(ActorIndex) > 35 then
+  if Integer(ActorIndex) > LastReservedActorSlot then
     RecordActorSortEntry(ActorIndex);
 end;
 
@@ -1809,13 +1809,12 @@ end;
 {$F+}
 
 const
-  LastActorSlotIndex = 1600;
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 
 { ADDRESS: MAIN 0x0011385d }
 procedure CollectAndSortVisibleActors;
 const
-  FirstSortableActorSlot = 36;
+  FirstSortableActorSlot = LastReservedActorSlot + 1;
 var
   ActorIndex: Word;
 begin
@@ -2271,7 +2270,7 @@ begin
           HasActorSpawnConflict := True;
       end
   else
-    for ActorIndex := 47 to ActorSlotHighWater do
+    for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
       if (Slots^[ActorIndex].Kind = Kind) and (Slots^[ActorIndex].TileX = TileX) and
         (Slots^[ActorIndex].TileY = TileY) then
         HasActorSpawnConflict := True;
@@ -2284,7 +2283,7 @@ var
   ActorIndex: Integer;
 begin
   HasAnyActorAtTile := False;
-  for ActorIndex := 47 to ActorSlotHighWater do
+  for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and
       (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
@@ -2694,7 +2693,7 @@ var
   PackedCell: LongInt absolute CellX;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 36 to LastActorSlotIndex do
+  for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileY = TileY) then
       RemoveActorSlot(SlotIndex);
@@ -2711,7 +2710,7 @@ begin
         SpawnActorAtPosition(PackedCell, MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
-        for SlotIndex := 36 to LastActorSlotIndex do
+        for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
             (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
             case Slots^[SlotIndex].Kind of
@@ -2736,7 +2735,7 @@ procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKi
 var
   SlotIndex: Word;
 begin
-  for SlotIndex := 47 to 1400 do
+  for SlotIndex := ActorSlotHighWaterStart to 1400 do
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileX <
         GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(TileKind)].Width + TileX) and
@@ -2753,7 +2752,7 @@ var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 0 to 35 do
+  for SlotIndex := 0 to LastReservedActorSlot do
     Slots^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -2765,7 +2764,7 @@ var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 0 to 35 do
+  for SlotIndex := 0 to LastReservedActorSlot do
     Slots^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -3065,7 +3064,7 @@ procedure HideFilteredActorKinds;
 var
   ActorIndex: Integer;
 begin
-  for ActorIndex := 47 to ActorSlotHighWater do
+  for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
     else
@@ -3078,7 +3077,7 @@ procedure ShowFilteredActorKinds;
 var
   ActorIndex: Integer;
 begin
-  for ActorIndex := 47 to ActorSlotHighWater do
+  for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
       6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
     else
@@ -3237,7 +3236,6 @@ end;
 { ADDRESS: MAIN 0x0011868c }
 procedure InitializeAnimationSubsystem;
 const
-  LastReservedActorSlot = 35;
   ActorSlotSizeCheck = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
   SharedSlotSizeCheck = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
   SignedSlotSizeCheck = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
@@ -3283,7 +3281,7 @@ begin
     Slots^[Index].UnresolvedByteBeforeOcclusion := 1;
     Slots^[Index].SkipOcclusionAndTileCleanup := 0;
   end;
-  ActorSlotHighWater := 47;
+  ActorSlotHighWater := ActorSlotHighWaterStart;
   SpawnedSharkCount := 0;
   SpawnedWhaleCount := 0;
   LoadAnimationDataTables;

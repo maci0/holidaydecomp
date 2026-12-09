@@ -1402,7 +1402,7 @@ begin
         BandScoreInputs[Index] := 50;
       end;
     end;
-    for HalfX := 0 to 125 do
+    for HalfX := 0 to MAP.LastHalfTileIndex do
       for MapY := 0 to MAP.LastMapTileIndex do
         if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then
           MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
@@ -1445,7 +1445,7 @@ begin
       FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;
-    for HalfX := 0 to 125 do
+    for HalfX := 0 to MAP.LastHalfTileIndex do
       for MapY := 0 to MAP.LastMapTileIndex do
         if MAP.TileRegionIdHalfMap^[HalfX, MapY] = MAP.HighestRegionId then
           MAP.TileRegionIdHalfMap^[HalfX, MapY] := RegionId;

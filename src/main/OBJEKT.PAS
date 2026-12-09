@@ -1,7 +1,6 @@
 unit OBJEKT;
 { Pascal reconstruction of German code segment 19 (14811 bytes).
   Role: object motion, dispatch and event callbacks.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -622,7 +621,7 @@ type
           KindSpecificFourthWord, KindSpecificTailWord: Integer);
       1: (Target, Finish: TActorTilePair; Tail: Integer);
   end;
-  TActorStateDispatchSlots = array[0..1600] of TActorStateDispatchSlot;
+  TActorStateDispatchSlots = array[0..MAP.LastActorSlotIndex] of TActorStateDispatchSlot;
   PActorStateDispatchSlots = ^TActorStateDispatchSlots;
   TActorSpriteCycleView = packed record
     Prefix: array[0..433] of Byte;

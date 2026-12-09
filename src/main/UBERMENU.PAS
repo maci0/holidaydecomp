@@ -726,13 +726,13 @@ var
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, 32: HideMenu(@PMenuWindowState(Self)^);
-      82:
+      VK_ESCAPE, VK_SPACE: HideMenu(@PMenuWindowState(Self)^);
+      Ord('R'):
         begin
           PurchaseButton.Activate;
           bild.Refresh;
         end;
-      37:
+      VK_LEFT:
         begin
           if Mode = 0 then
             Mode := 11
@@ -746,7 +746,7 @@ begin
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
-      39:
+      VK_RIGHT:
         begin
           if Mode = 11 then
             Mode := 0
@@ -760,7 +760,7 @@ begin
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
-      38:
+      VK_UP:
         begin
           if Index > 0 then Dec(Index);
           DrawMenuModeHeader(Mode);
@@ -776,7 +776,7 @@ begin
           DrawMenuRows(Index);
           bild.Refresh;
         end;
-      40:
+      VK_DOWN:
         begin
           if Index < Limit then Inc(Index);
           DrawMenuModeHeader(Mode);
@@ -792,25 +792,25 @@ begin
           DrawMenuRows(Index);
           bild.Refresh;
         end;
-      187, 107:
+      187, VK_ADD:
         begin
           IncreaseButton.Activate;
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
-      189, 109:
+      189, VK_SUBTRACT:
         begin
           DecreaseButton.Activate;
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
-      13:
+      VK_RETURN:
         begin
           LocateButton.Activate;
           bild.Refresh;
         end;
     end
-  else if (Shift = [ssAlt]) and (Key = 115) then
+  else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     Key := 255;
     HideMenu(@PMenuWindowState(Self)^);
@@ -846,25 +846,25 @@ begin
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
       59:
         begin
-          TerrainKind := 55;
+          TerrainKind := FirstRiverBridgeTerrainKind;
           StructureTileKindMap^[TileX, TileY] := 11;
           TileVisualVariantMap^[TileX, TileY] := 0;
         end;
       60:
         begin
-          TerrainKind := 57;
+          TerrainKind := FirstRiverBridgeTerrainKind + 2;
           StructureTileKindMap^[TileX, TileY] := 11;
           TileVisualVariantMap^[TileX, TileY] := 2;
         end;
       61:
         begin
-          TerrainKind := 56;
+          TerrainKind := FirstRiverBridgeTerrainKind + 1;
           StructureTileKindMap^[TileX, TileY] := 11;
           TileVisualVariantMap^[TileX, TileY] := 1;
         end;
       62:
         begin
-          TerrainKind := 58;
+          TerrainKind := FirstRiverBridgeTerrainKind + 3;
           StructureTileKindMap^[TileX, TileY] := 11;
           TileVisualVariantMap^[TileX, TileY] := 3;
         end;
@@ -935,37 +935,37 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstBridgeSpanTerrainKind) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then
       begin
-        TerrainKind := 99;
+        TerrainKind := FirstBridgeSpanTerrainKind + 4;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
-        TerrainKind := 100;
+        TerrainKind := FirstBridgeSpanTerrainKind + 5;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
       begin
-        TerrainKind := 95;
+        TerrainKind := FirstBridgeSpanTerrainKind;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
     1:
       begin
-        TerrainKind := 96;
+        TerrainKind := FirstBridgeSpanTerrainKind + 1;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
     2:
       begin
-        TerrainKind := 97;
+        TerrainKind := FirstBridgeSpanTerrainKind + 2;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
     3:
       begin
-        TerrainKind := 98;
+        TerrainKind := FirstBridgeSpanTerrainKind + 3;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;

@@ -1348,61 +1348,61 @@ var
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, 81:
+      VK_ESCAPE, Ord('Q'):
         if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
           TForm(MAP.EndFormPtr).Show;
-      49, 68: ToggleModeButtonFromKeyboard(0);
-      50, 19, 80: ToggleModeButtonFromKeyboard(1);
-      51, 79: ToggleModeButtonFromKeyboard(2);
-      52, 78: ToggleModeButtonFromKeyboard(3);
-      53, 71: ToggleModeButtonFromKeyboard(4);
-      54, 85, 186: ToggleModeButtonFromKeyboard(5);
-      55, 72: ToggleModeButtonFromKeyboard(6);
-      56, 83: ToggleModeButtonFromKeyboard(7);
-      57, 65: ToggleModeButtonFromKeyboard(8);
-      48, 89: ToggleModeButtonFromKeyboard(21);
-      219, 73: ToggleModeButtonFromKeyboard(22);
-      112: ToggleModeButtonFromKeyboard(9);
-      113:
+      Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(0);
+      Ord('2'), VK_PAUSE, Ord('P'): ToggleModeButtonFromKeyboard(1);
+      Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(2);
+      Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(3);
+      Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(4);
+      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(5);
+      Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(6);
+      Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(7);
+      Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(8);
+      Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(21);
+      219, Ord('I'): ToggleModeButtonFromKeyboard(22);
+      VK_F1: ToggleModeButtonFromKeyboard(9);
+      VK_F2:
 {$IFDEF ENGLISH}
         if DATEN.ScenarioStateFlags[0] <> 10 then
 {$ENDIF}
           ToggleModeButtonFromKeyboard(10);
-      114: ToggleModeButtonFromKeyboard(11);
-      115: ToggleModeButtonFromKeyboard(12);
-      116: ToggleModeButtonFromKeyboard(13);
-      117: ToggleModeButtonFromKeyboard(14);
-      118: ToggleModeButtonFromKeyboard(15);
-      119: ToggleModeButtonFromKeyboard(16);
-      120: ToggleModeButtonFromKeyboard(17);
-      121: ToggleModeButtonFromKeyboard(18);
-      122: ToggleModeButtonFromKeyboard(19);
-      123: ToggleModeButtonFromKeyboard(20);
-      35, 97: ScrollMapFromKeyboard(-2, 2);
-      40, 98: ScrollMapFromKeyboard(0, 2);
-      34, 99: ScrollMapFromKeyboard(2, 2);
-      37, 100: ScrollMapFromKeyboard(-2, 0);
-      39, 102: ScrollMapFromKeyboard(2, 0);
-      36, 103: ScrollMapFromKeyboard(-2, -2);
-      38, 104: ScrollMapFromKeyboard(0, -2);
-      33, 105: ScrollMapFromKeyboard(2, -2);
-      45, 96: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
-      46, 110: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
+      VK_F3: ToggleModeButtonFromKeyboard(11);
+      VK_F4: ToggleModeButtonFromKeyboard(12);
+      VK_F5: ToggleModeButtonFromKeyboard(13);
+      VK_F6: ToggleModeButtonFromKeyboard(14);
+      VK_F7: ToggleModeButtonFromKeyboard(15);
+      VK_F8: ToggleModeButtonFromKeyboard(16);
+      VK_F9: ToggleModeButtonFromKeyboard(17);
+      VK_F10: ToggleModeButtonFromKeyboard(18);
+      VK_F11: ToggleModeButtonFromKeyboard(19);
+      VK_F12: ToggleModeButtonFromKeyboard(20);
+      VK_END, VK_NUMPAD1: ScrollMapFromKeyboard(-2, 2);
+      VK_DOWN, VK_NUMPAD2: ScrollMapFromKeyboard(0, 2);
+      VK_NEXT, VK_NUMPAD3: ScrollMapFromKeyboard(2, 2);
+      VK_LEFT, VK_NUMPAD4: ScrollMapFromKeyboard(-2, 0);
+      VK_RIGHT, VK_NUMPAD6: ScrollMapFromKeyboard(2, 0);
+      VK_HOME, VK_NUMPAD7: ScrollMapFromKeyboard(-2, -2);
+      VK_UP, VK_NUMPAD8: ScrollMapFromKeyboard(0, -2);
+      VK_PRIOR, VK_NUMPAD9: ScrollMapFromKeyboard(2, -2);
+      VK_INSERT, VK_NUMPAD0: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
+      VK_DELETE, VK_DECIMAL: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      35, 97: ScrollMapFromKeyboard(-6, 6);
-      40, 98: ScrollMapFromKeyboard(0, 6);
-      34, 99: ScrollMapFromKeyboard(6, 6);
-      37, 100: ScrollMapFromKeyboard(-6, 0);
-      39, 102: ScrollMapFromKeyboard(6, 0);
-      36, 103: ScrollMapFromKeyboard(-6, -6);
-      38, 104: ScrollMapFromKeyboard(0, -6);
-      33, 105: ScrollMapFromKeyboard(6, -6);
+      VK_END, VK_NUMPAD1: ScrollMapFromKeyboard(-6, 6);
+      VK_DOWN, VK_NUMPAD2: ScrollMapFromKeyboard(0, 6);
+      VK_NEXT, VK_NUMPAD3: ScrollMapFromKeyboard(6, 6);
+      VK_LEFT, VK_NUMPAD4: ScrollMapFromKeyboard(-6, 0);
+      VK_RIGHT, VK_NUMPAD6: ScrollMapFromKeyboard(6, 0);
+      VK_HOME, VK_NUMPAD7: ScrollMapFromKeyboard(-6, -6);
+      VK_UP, VK_NUMPAD8: ScrollMapFromKeyboard(0, -6);
+      VK_PRIOR, VK_NUMPAD9: ScrollMapFromKeyboard(6, -6);
     end
   else if Shift = [ssAlt] then
   begin
-    if Key = 115 then
+    if Key = VK_F4 then
     begin
       Key := 255;
       if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
@@ -1411,14 +1411,14 @@ begin
   end
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
-      71:
+      Ord('G'):
         begin
         WORLDOBJ.AdjustActorBalance(1000000000, 1);
         DATEN.ScenarioStateFlags[1] := 1;
       end;
 {$IFNDEF ENGLISH}
-      78: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
-      77: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
+      Ord('N'): AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
+      Ord('M'): AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
 {$ENDIF}
     end;
 end;

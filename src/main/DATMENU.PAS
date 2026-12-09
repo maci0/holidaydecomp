@@ -108,7 +108,7 @@ type
   end;
   PFileNameListHead = ^PFileNameNode;
   PShortString = ^string;
-  { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }
+  { One-row view of the native name buffer; its row count is not recovered. }
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
@@ -827,7 +827,7 @@ end;
 { ADDRESS: MAIN 0x00080cd3 }
 procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if Key = 13 then
+  if Key = VK_RETURN then
   begin
     if MAP.FileMenuState.NameEntryAction = 1 then
       ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^)
@@ -1157,30 +1157,30 @@ begin
     TImage(Dateimenuebild).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, 32:
+      VK_ESCAPE, VK_SPACE:
         begin
           Hide;
           SCHIRM.ResumeMainAnimationTimer;
         end;
-      13:
+      VK_RETURN:
         begin
           FileNameInput.Focused := 1;
           FileNameInput.RestoreBackground(Dateimenuebild,
             UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
           FileNameInput.Draw(Dateimenuebild);
         end;
-      76: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
-      83: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
-      81:
+      Ord('L'): LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      Ord('S'): ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      Ord('Q'):
         begin
           Hide;
           TForm(MAP.EndFormPtr).Show;
         end;
 {$IFDEF ENGLISH}
-      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
+      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
 {$ENDIF}
-      78: DATEN.ReturnToStartMenu;
-      38:
+      Ord('N'): DATEN.ReturnToStartMenu;
+      VK_UP:
         with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
           if Integer(SelectedRowIndex) > 1 then
           begin
@@ -1189,7 +1189,7 @@ begin
             UIBASE.PBitmapList(@List[0])^.Draw(
               Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
           end;
-      40:
+      VK_DOWN:
         with TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileListState do
           if Integer(SelectedRowIndex) < RowCount then
           begin
@@ -1201,7 +1201,7 @@ begin
               Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild));
           end;
     end
-  else if (Shift = [ssAlt]) and (Key = 115) then
+  else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     Key := 255;
     Hide;

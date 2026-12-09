@@ -1032,72 +1032,72 @@ procedure TOptionenform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      27, 13: CloseButton.Activate;
-      32: CreditsButton.Activate;
-      84: ScoresButton.Activate;
-      77: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
-      49: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
-      50: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
-      51: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
-      52: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
-      53: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
-      54: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
-      55: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
-      97: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
-      98: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
-      99: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
-      100: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
-      101: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
-      102: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
-      103: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
-      37:
+      VK_ESCAPE, VK_RETURN: CloseButton.Activate;
+      VK_SPACE: CreditsButton.Activate;
+      Ord('T'): ScoresButton.Activate;
+      Ord('M'): UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
+      Ord('1'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
+      Ord('2'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
+      Ord('3'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
+      Ord('4'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
+      Ord('5'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
+      Ord('6'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
+      Ord('7'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
+      VK_NUMPAD1: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
+      VK_NUMPAD2: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
+      VK_NUMPAD3: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
+      VK_NUMPAD4: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
+      VK_NUMPAD5: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
+      VK_NUMPAD6: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
+      VK_NUMPAD7: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
+      VK_LEFT:
         begin
           MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
           MidiVolumeSlider.Activate;
           MidiVolumeSlider.Draw(Pointer(bild));
         end;
-      39:
+      VK_RIGHT:
         begin
           MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
           MidiVolumeSlider.Activate;
           MidiVolumeSlider.Draw(Pointer(bild));
         end;
-      71: UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
-      83: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
-      112: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
-      113: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
-      114: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
-      115: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
-      116: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
-      117: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
-      118: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
-      120: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
-      121: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
-      122: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
-      123: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
-      189, 109:
+      Ord('G'): UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
+      Ord('S'): UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
+      VK_F1: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
+      VK_F2: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
+      VK_F3: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
+      VK_F4: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
+      VK_F5: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
+      VK_F6: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
+      VK_F7: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
+      VK_F9: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
+      VK_F10: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
+      VK_F11: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
+      VK_F12: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
+      189, VK_SUBTRACT:
         begin
           GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
           GameSpeedSlider.Activate;
           GameSpeedSlider.Draw(Pointer(bild));
         end;
-      187, 107:
+      187, VK_ADD:
         begin
           GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
           GameSpeedSlider.Activate;
           GameSpeedSlider.Draw(Pointer(bild));
         end;
-      75: UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
+      Ord('K'): UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      37:
+      VK_LEFT:
         begin
           WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
           WaveVolumeSlider.Activate;
           WaveVolumeSlider.Draw(Pointer(bild));
         end;
-      39:
+      VK_RIGHT:
         begin
           WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
           WaveVolumeSlider.Activate;
@@ -1106,19 +1106,19 @@ begin
     end
   else if Shift = [ssAlt] then
     case Key of
-      37:
+      VK_LEFT:
         begin
           NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1, NewsVolumeSlider.Minimum);
           NewsVolumeSlider.Activate;
           NewsVolumeSlider.Draw(Pointer(bild));
         end;
-      39:
+      VK_RIGHT:
         begin
           NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1, NewsVolumeSlider.Maximum);
           NewsVolumeSlider.Activate;
           NewsVolumeSlider.Draw(Pointer(bild));
         end;
-      115:
+      VK_F4:
         begin
           Key := 255;
           CloseButton.Activate;

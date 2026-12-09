@@ -1,7 +1,6 @@
 unit GFX;
 { Pascal reconstruction of German code segment 6 (16269 bytes).
   Role: calendar, graphics and game resource helpers.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -987,7 +986,6 @@ begin
 end;
 
 const
-  LastCoarseCell = 125;
   PercentIdentity = 100;
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
   CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
@@ -1001,8 +999,8 @@ begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;
   CenterY := TileY div 2;
-  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(LastCoarseCell, CenterX + Radius) do
-    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(LastCoarseCell, CenterY + Radius) do
+  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterX + Radius) do
+    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterY + Radius) do
     begin
       Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
       CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;
@@ -1024,8 +1022,8 @@ begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;
   CenterY := TileY div 2;
-  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(LastCoarseCell, CenterX + Radius) do
-    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(LastCoarseCell, CenterY + Radius) do
+  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterX + Radius) do
+    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterY + Radius) do
     begin
       Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
       CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;

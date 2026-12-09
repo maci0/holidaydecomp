@@ -862,13 +862,13 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
   begin
     case Key of
-      27, 32:
+      VK_ESCAPE, VK_SPACE:
         begin
           CloseAuctionWindow;
           ResolveAuctionWithComputerBid;
         end;
 {$IFNDEF ENGLISH}
-      13:
+      VK_RETURN:
         if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
         begin
           Auction.Active := True;
@@ -893,7 +893,7 @@ begin
 {$ENDIF}
     end;
   end
-  else if (Shift = [ssAlt]) and (Key = 115) then
+  else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     CloseAuctionWindow;
     ResolveAuctionWithComputerBid;

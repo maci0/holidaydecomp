@@ -1,7 +1,6 @@
 unit UIBASE;
 { Pascal reconstruction of German code segment 24 (7430 bytes).
   Role: shared bitmap controls and input dispatch.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -71,7 +70,6 @@ type
     Cursor, MaxLength: Byte;
   end;
   PBitmapReference = ^TBitmap;
-  { Owning types: direct construction follows reviewed VMT providers per family. }
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
     Top, Left, Width, Height: Integer;
@@ -523,7 +521,7 @@ begin
   Left := InitialLeft;
   Width := InitialWidth;
   Height := InitialHeight;
-  Enabled := InitiallyEnabled
+  Enabled := InitiallyEnabled;
 end;
 
 { ADDRESS: ENGLISH 0x0019003e }
@@ -568,7 +566,7 @@ var
 begin
   if Enabled = 0 then
     Draw(C);
-  MarkControlEnabled(Bounds)
+  MarkControlEnabled(Bounds);
 end;
 
 { ADDRESS: ENGLISH 0x001900e4 }
@@ -579,7 +577,7 @@ var
 begin
   if Enabled <> 0 then
     RestoreBackground(C, Back);
-  MarkControlDisabled(Bounds)
+  MarkControlDisabled(Bounds);
 end;
 
 { ADDRESS: ENGLISH 0x00190116 }
@@ -700,7 +698,7 @@ begin
       if ClickedIndex = List.SelectedIndex then
       begin
         List.OnSelectionChange;
-        List.Activate
+        List.Activate;
       end;
     end
     else if ShiftState = ListSelectShift then
@@ -996,7 +994,7 @@ begin
     SliderDecreaseArrow, SliderIncreaseArrow:
       begin
         Slider.Changed := 1;
-        Slider.OnArrowPress
+        Slider.OnArrowPress;
       end;
     SliderPageDecrease:
       begin
@@ -1219,7 +1217,7 @@ end;
 { ADDRESS: MAIN 0x001819c0 }
 procedure TTextInput.Draw(C: Pointer);
 begin
-  inherited Draw(C)
+  inherited Draw(C);
 end;
 
 { ADDRESS: ENGLISH 0x001919d7 }
@@ -1263,28 +1261,28 @@ begin
           InsertTextInputCharacter(-33, InputStorage);
       48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
       96..105: InsertTextInputCharacter(ShortInt(Key+48-96), InputStorage);
-      8:
+      VK_BACK:
         if Input.Cursor > 0 then
         begin
           Delete(Input.Text, Input.Cursor, 1);
-          Dec(Input.Cursor)
+          Dec(Input.Cursor);
         end;
-      36: Input.Cursor := 0;
-      35: Input.Cursor := Length(Input.Text);
-      46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor+1, 1);
-      37: if Input.Cursor > 0 then Dec(Input.Cursor);
-      39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
-      13:
+      VK_HOME: Input.Cursor := 0;
+      VK_END: Input.Cursor := Length(Input.Text);
+      VK_DELETE: if Input.Cursor < Length(Input.Text) then Delete(Input.Text, Input.Cursor+1, 1);
+      VK_LEFT: if Input.Cursor > 0 then Dec(Input.Cursor);
+      VK_RIGHT: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
+      VK_RETURN:
         begin
           Input.Activate;
-          Input.Focused := 0
+          Input.Focused := 0;
         end;
     else Handled := False;
     end;
     if Handled then
     begin
       Input.RestoreBackground(Image, Background);
-      Input.Draw(Image)
+      Input.Draw(Image);
     end;
     HandleTextInputKeyDown := Handled;
   end

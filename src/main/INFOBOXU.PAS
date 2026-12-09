@@ -727,7 +727,7 @@ begin
       end
       else
       begin
-        { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
+        { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
         if View.StructureKind <> ConstructionSiteTileKind then
@@ -1089,10 +1089,10 @@ begin
     MONITOR.TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
   else if (RawShift = 0) or (RawShift = 1) then
     case Key of
-      13, 27: HideInfoBox(@PInfoBoxState(Self)^);
+      VK_RETURN, VK_ESCAPE: HideInfoBox(@PInfoBoxState(Self)^);
     end
   else if RawShift = 2 then
-    if Key = 115 then
+    if Key = VK_F4 then
     begin
       Key := 255;
       HideInfoBox(@PInfoBoxState(Self)^);

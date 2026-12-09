@@ -1,7 +1,6 @@
 unit BAUEN;
 { Pascal reconstruction of German code segment 21 (15314 bytes).
   Role: WLB*/WLT* road- and building-placement logic, Compbau.dat.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface

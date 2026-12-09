@@ -216,13 +216,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
         key_body = _method("TDateimenue", "FormKeyDown")
-        guarded_delete = "{$IFDEF ENGLISH}\n      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);\n{$ENDIF}"
+        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);\n{$ENDIF}"
         self.assertEqual(key_body.count(guarded_delete), 1)
-        key = key_body.replace(guarded_delete, "      68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);")
+        key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);")
         main_key = key_body.replace(guarded_delete, "")
-        self.assertIn("68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
-        self.assertLess(key.index("81:"), key.index("68:"))
-        self.assertLess(key.index("68:"), key.index("78:"))
+        self.assertIn("Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
+        self.assertLess(key.index("Ord('Q'):"), key.index("Ord('D'):"))
+        self.assertLess(key.index("Ord('D'):"), key.index("Ord('N'):"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
         expected = [(8, 7), (10, 8), (13, 24), (15, 9), (17, 10), (21, 3), (19, 4)]
         for symbol, call in (("RestoreFileMenuButton", "DrawFileMenuButtonCaption"),
@@ -389,12 +389,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(body.count("GetMem("), 9)
         self.assertIn("  LastMapTileIndex = 250;", _unit("MAP"))
         self.assertIn("for Index := 0 to MAP.LastMapTileIndex do\n    for GridColumn := 0 to MAP.LastMapTileIndex do", body)
-        self.assertIn("  LastActorSlotIndex = 1600;", _unit("ANIM"))
+        self.assertIn("  LastActorSlotIndex = 1600;", _unit("MAP"))
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
-        self.assertIn("LastReservedActorSlot = 35;", body)
+        self.assertIn("  LastReservedActorSlot = 35;", _unit("MAP"))
         self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := 6;", body)
         self.assertIn("for Index := 0 to LastActorSlotIndex do", body)
-        self.assertIn("ActorSlotHighWater := 47;", body)
+        self.assertIn("ActorSlotHighWater := ActorSlotHighWaterStart;", body)
+        self.assertIn("  ActorSlotHighWaterStart = 47;", _unit("MAP"))
         self.assertLess(body.index("SpawnedWhaleCount := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:

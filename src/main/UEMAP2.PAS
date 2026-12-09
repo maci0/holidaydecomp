@@ -2020,26 +2020,26 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      49, 112: SelectOverviewLayer(16, POverviewWindowView(Self)^);
-      50, 113: SelectOverviewLayer(17, POverviewWindowView(Self)^);
-      51, 114: SelectOverviewLayer(18, POverviewWindowView(Self)^);
-      52, 115: SelectOverviewLayer(19, POverviewWindowView(Self)^);
-      53, 116: SelectOverviewLayer(20, POverviewWindowView(Self)^);
-      35, 97: PanOverviewFromKeyboard(-20, 20);
-      40, 98: PanOverviewFromKeyboard(0, 20);
-      34, 99: PanOverviewFromKeyboard(20, 20);
-      37, 100: PanOverviewFromKeyboard(-20, 0);
-      39, 102: PanOverviewFromKeyboard(20, 0);
-      36, 103: PanOverviewFromKeyboard(-20, -20);
-      38, 104: PanOverviewFromKeyboard(0, -20);
-      33, 105: PanOverviewFromKeyboard(20, -20);
-      13, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
-      32: TControl(@MAP.MainScreenFormPtr^).BringToFront;
+      Ord('1'), VK_F1: SelectOverviewLayer(16, POverviewWindowView(Self)^);
+      Ord('2'), VK_F2: SelectOverviewLayer(17, POverviewWindowView(Self)^);
+      Ord('3'), VK_F3: SelectOverviewLayer(18, POverviewWindowView(Self)^);
+      Ord('4'), VK_F4: SelectOverviewLayer(19, POverviewWindowView(Self)^);
+      Ord('5'), VK_F5: SelectOverviewLayer(20, POverviewWindowView(Self)^);
+      VK_END, VK_NUMPAD1: PanOverviewFromKeyboard(-20, 20);
+      VK_DOWN, VK_NUMPAD2: PanOverviewFromKeyboard(0, 20);
+      VK_NEXT, VK_NUMPAD3: PanOverviewFromKeyboard(20, 20);
+      VK_LEFT, VK_NUMPAD4: PanOverviewFromKeyboard(-20, 0);
+      VK_RIGHT, VK_NUMPAD6: PanOverviewFromKeyboard(20, 0);
+      VK_HOME, VK_NUMPAD7: PanOverviewFromKeyboard(-20, -20);
+      VK_UP, VK_NUMPAD8: PanOverviewFromKeyboard(0, -20);
+      VK_PRIOR, VK_NUMPAD9: PanOverviewFromKeyboard(20, -20);
+      VK_RETURN, VK_ESCAPE: CloseOverviewWindow(POverviewWindowView(Self)^);
+      VK_SPACE: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
-    if Key = 115 then
+    if Key = VK_F4 then
     begin
       Key := 255;
       CloseOverviewWindow(POverviewWindowView(Self)^);

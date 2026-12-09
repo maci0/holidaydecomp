@@ -1,7 +1,6 @@
 unit EREIGN;
 { Pascal reconstruction of German code segment 18 (24990 bytes).
   Role: event actors and construction previews.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -1201,7 +1200,7 @@ type
     TargetPosition: TEventPoint;
     OriginTileX, OriginTileY, ElevationPixels: Integer;
   end;
-  TActorEventSlots = array[0..1600] of TActorEventSlot;
+  TActorEventSlots = array[0..MAP.LastActorSlotIndex] of TActorEventSlot;
   PActorEventSlots = ^TActorEventSlots;
 const
   ActorsSizeCheck = 1 div Ord(SizeOf(TActorEventSlots) = 64040);
@@ -1866,11 +1865,9 @@ end;
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type
-  TSoundReplayCountdownView = packed record TicksRemaining: array[1..42] of Integer; end;
+  TSoundReplayCountdownView = packed record TicksRemaining: array[1..MAP.SoundEffectCount] of Integer; end;
 const
-  FirstUpdatedActorSlot = 36;
-  LastActorSlotIndex = 1600;
-  SoundEffectCount = 42;
+  FirstUpdatedActorSlot = MAP.LastReservedActorSlot + 1;
   SoundCountdownViewSizeCheck = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
   EventActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
   ActorPathsSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);

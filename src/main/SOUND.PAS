@@ -34,6 +34,7 @@ type
     Lo: Word;
     Hi: Word;
   end;
+  { 42 is MAP.SoundEffectCount; MAP is not visible in this interface. }
   TSoundReplayCountdownTable = array[1..42] of Word;
   PSoundReplayCountdownTable = ^TSoundReplayCountdownTable;
   TSoundReplayDelayTable = array[0..42] of Word;
@@ -47,7 +48,7 @@ type
   end;
   TWaveMixerPlaybackView = packed record
     Pad: array[0..71] of Byte;
-    Waves: array[0..42] of LongInt;
+    Waves: array[0..42] of LongInt; { 1..MAP.SoundEffectCount used }
     MixSession: Word;
     Active: Boolean;
     Pad733D: Byte;
@@ -165,11 +166,11 @@ var
 begin
   case Kind of
     111:
-      for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+      for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
         if Slots^[ActorIndex].Kind in [77..80] then
           ANIM.RemoveActorSlot(ActorIndex);
     122, 121:
-      for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+      for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
         if Slots^[ActorIndex].Kind in [65] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
@@ -382,7 +383,7 @@ begin
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
-  for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+  for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
     if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or (Slots^[ActorIndex].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(ActorIndex);
@@ -408,7 +409,7 @@ begin
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
-          for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+          for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
               ANIM.RemoveActorSlot(ActorIndex);
@@ -440,7 +441,7 @@ begin
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
           ((PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255)) then
-          for ActorIndex := 47 to Integer(ActorSlotHighWater) do
+          for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
               ANIM.RemoveActorSlot(ActorIndex);
@@ -1069,7 +1070,7 @@ begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
     WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, WaveMixAll);
-    for WaveIndex := 1 to 42 do
+    for WaveIndex := 1 to MAP.SoundEffectCount do
       if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex] <> 0 then
         WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
           PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[WaveIndex]);
@@ -1082,7 +1083,7 @@ end;
 { ADDRESS: MAIN 0x00142824 }
 function GetSoundEffectFilePath(Index: Byte): string;
 type
-  { shortcut: read-only directory views; name fields when startup is recovered. }
+  { Read-only view of the audio directory string filled at startup. }
   PAudioDirectory = ^string;
 var
   Name: string;
@@ -1151,7 +1152,7 @@ type
     Flags: LongInt;
     Channels, SamplingRate: Word;
   end;
-  TSoundEffectLoadedTable = array[1..42] of Boolean;
+  TSoundEffectLoadedTable = array[1..MAP.SoundEffectCount] of Boolean;
 var
   Info: TWaveMixInfoBuffer;
   Config: TWaveMixConfigBuffer;
@@ -1170,7 +1171,7 @@ begin
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
-    FillChar(Wave.Waves[1], 168, 0);
+    FillChar(Wave.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
     Wave.MixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
@@ -1179,7 +1180,7 @@ begin
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);
-    for WaveIndex := 1 to 42 do
+    for WaveIndex := 1 to MAP.SoundEffectCount do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
       Wave.Waves[WaveIndex] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, WaveMixFile);

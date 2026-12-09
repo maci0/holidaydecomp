@@ -1,7 +1,6 @@
 unit DARSTELL;
 { Pascal reconstruction of German code segment 10 (16036 bytes).
-  Role: darstell.dat, links TPrinter (Printers unit).
-  Published members follow native RTTI and form streams.
+  Role: darstell.dat; stock Printers code follows it in the native segment.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface

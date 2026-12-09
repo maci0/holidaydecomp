@@ -1,7 +1,6 @@
 unit ABRECHNE;
 { Pascal reconstruction of German code segment 1 (22644 bytes).
   Role: abrechne.dat.
-  Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -1070,7 +1069,7 @@ begin
             begin
               with G.FirstChildReferenceCursor^.Child^ do
                 Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] :=
-                  Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] +BuildingRules^[Kind].Capacity;
+                  Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
               G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
             end;
             for G.LoopIndex := 0 to 9 do Boards[0].Full.Total := Boards[0].Full.Total+Boards[0].Full.Bands[G.LoopIndex];
@@ -1251,7 +1250,7 @@ begin
                 BuildingPrices^[Kind].MaintenanceCost
             else
               G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] +BuildingPrices^[Kind].MaintenanceCost;
+                G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1350,7 +1349,7 @@ begin
           with G.RegionCursor^ do
           begin
             GlobalAccountingSlot.State^.SecondBoard.Full.Total :=
-              GlobalAccountingSlot.State^.SecondBoard.Full.Total+ Boards[1].Full.Total;
+              GlobalAccountingSlot.State^.SecondBoard.Full.Total + Boards[1].Full.Total;
             for G.LoopIndex := 0 to 9 do
               GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex] :=
                 GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex]+Boards[1].Full.Bands[G.LoopIndex];
@@ -1598,7 +1597,7 @@ begin
                   G.CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                   case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                     1:
-                      if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand]=
+                      if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] =
                         Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
                         AllocatedQuantity := RequestedQuantity
                       else if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] > 0 then
@@ -1708,7 +1707,7 @@ begin
                 BuildingPrices^[Kind].MaintenanceCost
             else
               G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] +BuildingPrices^[Kind].MaintenanceCost;
+                G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;
       end;
