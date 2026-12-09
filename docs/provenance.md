@@ -2293,3 +2293,7 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: the user's goal text, as above.
 - Change: the palm growth loop in `DATEN.PAS` (lines 647 to 678), written with one-space steps, is re-indented to two-space steps by `.scratch/reindent.py`; no other routine in `src/main` still has a statement at column 0 or an odd column. The structure-kind argument of four `ApplyTileCoarseMapEffect`/`ApplyTileCoarseMapEffectAndRedraw` calls in DATEN and WORLDOBJ reads `PalmTreeTileKind` or `ConstructionSiteTileKind` instead of 12 or 31.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: correction to the palm growth indentation entry
+
+- The re-indented lines are 647 to 676 of `DATEN.PAS`, not 647 to 678 (`git show e7ca1e8d -U0 -- src/main/DATEN.PAS`).
