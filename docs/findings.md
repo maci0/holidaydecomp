@@ -25444,7 +25444,13 @@ German build, checked:
 
 English build, checked with the English CD-ROM rip's data and `dist/HOLIDAYE.EXE`: the English start menu renders, Start reaches the play screen (3,979,204 £, 9th January 1996) and the map draws correctly.
 
-Not checked: audible sound or music, a long simulation (guest arrivals, events, endings), scenarios, every dialog, highscore entry, and native Windows 3.1x or 95.
+Scenarios and a longer run (German build, Wine 8.0, one session):
+
+- The scenario dialog lists six scenarios with their goals, for example Money-Maker (500.000.000 DM in 20 years) and Touristenfalle (10.000 tourists in 20 years).
+- Touristenfalle started on 6 Februar 1996 with 19.898.810 DM. After 15 minutes of unattended play the date was 4 Februar 1997 and the balance 18.674.130 DM; an Island News event (Luxusvillen) and the year-end Finanzen report appeared, and the game kept running.
+- Pause (coffee cup), the file menu and the Options window open and close. Options, TOP opens the High-Scores window: placings 1 to 9 with 0 points for the selected Touristenfalle table, and selectors for the six scenarios plus Standardspiel. Other tables were not opened.
+
+Not checked: audible sound or music (the container has only a null ALSA device), scenario wins or losses and highscore entry (entry runs only after `ABRECHNE.CheckScenarioOutcome` reports a result, beyond a 15-minute run), simulations longer than one game year, every dialog, and native Windows 3.1x or 95 (not available on this host).
 
 ## Per-function byte verdicts (2026-12-09)
 
