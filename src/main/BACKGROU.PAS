@@ -38,7 +38,8 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
-const ShutdownObjectCount = 9;
+const
+  ShutdownObjectCount = 9;
 { ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it
   lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }
 
@@ -118,27 +119,32 @@ end;
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
- PPointerSlot=^Pointer;
- PLongIntValue=^LongInt;
- PShortString=^string;
- TSessionPath=string[144];
- PSessionPath=^TSessionPath;
- TSessionStartInit=START.TStartWindowStateView;
- PSessionStartInit=^TSessionStartInit;
- TPlayerColorOrderCopy=packed record Bytes:array[0..7]of Byte;end;PPlayerColorOrderCopy=^TPlayerColorOrderCopy;
- TSessionOptionWords=UIBASE.TOptionWords;
+ PPointerSlot = ^Pointer;
+ PLongIntValue = ^LongInt;
+ PShortString = ^string;
+ TSessionPath = string[144];
+ PSessionPath = ^TSessionPath;
+ TSessionStartInit = START.TStartWindowStateView;
+ PSessionStartInit = ^TSessionStartInit;
+ TPlayerColorOrderCopy = packed record Bytes: array[0..7] of Byte; end;
+ PPlayerColorOrderCopy = ^TPlayerColorOrderCopy;
+ TSessionOptionWords = UIBASE.TOptionWords;
 {$IFDEF ENGLISH}
- TSessionStartOptions=packed record
-  Pad:array[0..$3B18]of Byte;Name:string[255];
-  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
+ TSessionStartOptions = packed record
+  Pad: array[0..$3B18] of Byte;
+  Name: string[255];
+  Gap: array[0..45] of Byte;
+  Options: TSessionOptionWords;
  end;
 {$ELSE}
- TSessionStartOptions=packed record
-  Pad:array[0..$3474]of Byte;Name:string[255];
-  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
+ TSessionStartOptions = packed record
+  Pad: array[0..$3474] of Byte;
+  Name: string[255];
+  Gap: array[0..45] of Byte;
+  Options: TSessionOptionWords;
  end;
 {$ENDIF}
- PSessionStartOptions=^TSessionStartOptions;
+ PSessionStartOptions = ^TSessionStartOptions;
 var
   ActorIndex: Integer;
 begin

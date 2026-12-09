@@ -25,7 +25,8 @@ procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unu
   Word);
 type
   PPackedPosition = ^LongInt;
-const ArmedStartThreshold = $3FFFC;
+const
+  ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
@@ -165,7 +166,8 @@ begin
 end;
 
 procedure LoadTimedEventsFromFile;
-const EventTextFieldWidth = 10;
+const
+  EventTextFieldWidth = 10;
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -207,7 +209,9 @@ begin
 end;
 
 procedure AllocateAndLoadTimedEvents;
-const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  EventTextFieldWidth = 10;
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -251,13 +255,15 @@ begin
 end;
 
 procedure FreeTimedEventsTable;
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 procedure ReadTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
@@ -268,7 +274,8 @@ begin
 end;
 
 procedure WriteTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);

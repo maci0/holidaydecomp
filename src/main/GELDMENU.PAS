@@ -129,14 +129,20 @@ type
   TFinanceWindowStateView = packed record
     Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels: PFinanceWindowLabels; CloseLabelBank: PFinanceCloseLabelView;
+    ViewMode: Byte;
+    WindowLabels: PFinanceWindowLabels;
+    CloseLabelBank: PFinanceCloseLabelView;
     AccountValues: TFinanceAccountValues;
-    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
+    PressedButton: Byte;
+    DragOffset, DragPosition: WinTypes.TPoint;
+    SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;
     HistoryGraphs: PFinanceHistoryTable;
     MenuButton: TFinanceMenuButton;
     PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
-    ItemBounds: PFinanceByteIndexedItemBounds; TitleDoubleClick: Byte; ValueToggle: TFinanceValueToggle;
+    ItemBounds: PFinanceByteIndexedItemBounds;
+    TitleDoubleClick: Byte;
+    ValueToggle: TFinanceValueToggle;
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
@@ -329,7 +335,8 @@ var
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   TRenovationCycles = packed record
-    Pad: array[0..147] of Byte; Previous, Next: array[0..5] of Byte;
+    Pad: array[0..147] of Byte;
+    Previous, Next: array[0..5] of Byte;
     Tail: array[0..351] of Byte;
   end;
 const

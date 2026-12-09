@@ -2174,3 +2174,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: `var` section lines in 29 units that packed several declarations, put a declaration on the `var` line, sat at column 0 or lacked spacing now hold one declaration each, indented under `var`, written `Names: Type;` (557 insertions, 316 deletions). Declaration order is unchanged, so frame and data layouts are unchanged. Lines with comments, strings, initializers, records or procedural types, and lines that would pass 127 characters, kept their form.
 - Tests: one `test_recovered_forms.py` anchor follows the new layout.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: one type or constant per line
+
+- Asked: the user's goal text, as above.
+- Change: `type` and `const` section lines in 23 units that packed several entries, put an entry on the section keyword line or lacked spacing now hold one entry each, written `Name = Value;`, with `] of` spaced; field lines of multi-line records read `Names: Type;` (417 insertions, 313 deletions). One-line records stay on one line with normalized spacing, so probe tests that copy them by line still find them. Typed constants and lines with comments, strings, variant parts or procedural types kept their form.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

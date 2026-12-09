@@ -63,7 +63,7 @@ type
     Day, Month: Byte;
     Year: Word;
   end;
-  PCalendarTextView=^TCalendarTextView;
+  PCalendarTextView = ^TCalendarTextView;
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;
@@ -237,7 +237,8 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
-type PShortString = ^String;
+type
+  PShortString = ^String;
 var
   MonthIndex: Byte;
   DataFile: Text;
@@ -836,7 +837,8 @@ end;
 
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
-type PWordValue = ^Word;
+type
+  PWordValue = ^Word;
 begin
   MAP.PalmAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.PalmAtlasBitmap).Canvas.Handle;
   MAP.HouseAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap).Canvas.Handle;
@@ -863,7 +865,8 @@ end;
 
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
-type TPackedMapPointView = packed record X, Y: Integer; end;
+type
+  TPackedMapPointView = packed record X, Y: Integer; end;
 var
   Coordinates: TPackedMapPointView absolute Position;
   CellOffset: Integer;
@@ -1072,7 +1075,8 @@ end;
 { ADDRESS: ENGLISH 0x0006312a }
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
-type TPackedMapPointView = packed record X, Y: Word; end;
+type
+  TPackedMapPointView = packed record X, Y: Word; end;
 var
   Point: TPackedMapPointView absolute Position;
 begin
@@ -1185,7 +1189,8 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
                   WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth,
   AlignSingleCharacter,
                   BeginRendering, RefreshImage, StoreLineCount;
-            type TTextLine = packed record EndIndex, OffsetX: Integer; end;
+            type
+              TTextLine = packed record EndIndex, OffsetX: Integer; end;
             var
               TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount:
   Integer;
@@ -1355,7 +1360,8 @@ const
   MetricLineCount = 32;
   GlyphsPerLine = 8;
   MetricFieldWidth = 5;
-type PFontDirectory = ^String;
+type
+  PFontDirectory = ^String;
 var
   LineIndex, GlyphInLine: Integer;
   MetricsFile: Text;
@@ -1549,7 +1555,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
-type PShortString = ^String;
+type
+  PShortString = ^String;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);

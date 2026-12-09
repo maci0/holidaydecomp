@@ -43,12 +43,12 @@ type
   PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileStorageView = packed record
-    Pad0: array[0..2]of Byte;
-    AnchorTileX,AnchorTileY: Integer;
-    Pad7: array[7..18]of Byte;
+    Pad0: array[0..2] of Byte;
+    AnchorTileX, AnchorTileY: Integer;
+    Pad7: array[7..18] of Byte;
     case Boolean of
-      False: (TilePositions: array[0..5]of LongInt; TileCount: Byte);
-      True: (TileCoordinates: array[0..5]of TPackedTilePosition);
+      False: (TilePositions: array[0..5] of LongInt; TileCount: Byte);
+      True: (TileCoordinates: array[0..5] of TPackedTilePosition);
   end;
   PKind36TileStorageView = ^TKind36TileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
@@ -74,20 +74,20 @@ type
     ValueRatioScore: Byte;
   end;
   TOriginActorAllocationView = packed record
-    Pad0: array[0..2]of Byte;
+    Pad0: array[0..2] of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20] of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
   TAccountingStateHeaderView = packed record
-    Pad: array[0..1]of Byte;
+    Pad: array[0..1] of Byte;
     Tick: LongInt;
     DayMark: Word;
-    BaseLower,BaseUpper,BaseTargetRange: LongInt;
-    CategoryLowerTargets,CategoryUpperTargets: array[0..10]of LongInt;
+    BaseLower, BaseUpper, BaseTargetRange: LongInt;
+    CategoryLowerTargets, CategoryUpperTargets: array[0..10] of LongInt;
   end;
-  TAccountingSaveBlock = array[0..383]of Byte;
+  TAccountingSaveBlock = array[0..383] of Byte;
   TAccountingBoundStorageView = MAP.TAccountingBoundStorageView;
 
 
@@ -985,53 +985,64 @@ end;
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase:Word);
 type
-  PRegionAccountingState=^TRegionAccountingState;
-  PFirstAccountingChildRef=^TFirstAccountingChildRef;
-  PSecondAccountingChildRef=^TSecondAccountingChildRef;
-  TAccountingBoardView=packed record
+  PRegionAccountingState = ^TRegionAccountingState;
+  PFirstAccountingChildRef = ^TFirstAccountingChildRef;
+  PSecondAccountingChildRef = ^TSecondAccountingChildRef;
+  TAccountingBoardView = packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
-  TRegionAccountingState=packed record
-    RegionId:Integer;
-    ClassNineOrTenTileCount,TileCountBalancePercent,CompositePercent:Byte;
-    BandCompositePercents:array[0..9]of Byte;WeightedMeanPercent:Byte;BandScoreInputs:array[0..9]of Byte;
-    RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
-    LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
-    FirstChildReferences:PFirstAccountingChildRef;
-    SecondChildReferences:PSecondAccountingChildRef;
-    Next:PRegionAccountingState;
+  TRegionAccountingState = packed record
+    RegionId: Integer;
+    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
+    BandCompositePercents: array[0..9] of Byte;
+    WeightedMeanPercent: Byte;
+    BandScoreInputs: array[0..9] of Byte;
+    RequestedTotal, AllowedTotal: LongInt;
+    Boards: array[0..3] of TAccountingBoardView;
+    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
+    FirstChildReferences: PFirstAccountingChildRef;
+    SecondChildReferences: PSecondAccountingChildRef;
+    Next: PRegionAccountingState;
   end;
-  TFirstAccountingChildRef=packed record Child:PAccountingClassZeroNode;Next:PFirstAccountingChildRef;end;
-  TSecondAccountingChildRef=packed record Child:PAccountingCategoryNode;Next:PSecondAccountingChildRef;end;
-  TAccountingPhaseStorageView=packed record
-    Pad0:array[0..103]of Byte;OwnerLedgerRows:array[0..11,0..7]of LongInt;
-    Pad4C6A:array[0..19]of Byte;RegionCursor:PRegionAccountingState;
-    FirstChildReferenceCursor:PFirstAccountingChildRef;
-    SecondChildReferenceCursor:PSecondAccountingChildRef;
-      FirstChildCursor:PAccountingClassZeroNode;
-      SecondChildCursor:PAccountingCategoryNode;
-    Pad4C92:array[0..3]of Byte;ScratchValue:LongInt;Pad4C9A:array[0..3]of Byte;
-    Remainder:LongInt;Pad4CA2:array[0..3]of Byte;ValueBandIndex:Byte;Pad4CA7:Byte;
-    LoopIndex,FootprintX,FootprintY:Integer;
-    CategoryIndex:ShortInt;
-    Pad4CAF:Byte;
-    CategoryBandRemainders:array[0..2,0..9]of LongInt;CategoryRemainders:array[3..9]of LongInt;
-    TileRating:Integer;
-    RatingBandChanged:Boolean;
-    Pad4D47:Byte;
-    FirstWeightedScore,SecondWeightedScore:LongInt;
+  TFirstAccountingChildRef = packed record Child: PAccountingClassZeroNode; Next: PFirstAccountingChildRef; end;
+  TSecondAccountingChildRef = packed record Child: PAccountingCategoryNode; Next: PSecondAccountingChildRef; end;
+  TAccountingPhaseStorageView = packed record
+    Pad0: array[0..103] of Byte;
+    OwnerLedgerRows: array[0..11,0..7] of LongInt;
+    Pad4C6A: array[0..19] of Byte;
+    RegionCursor: PRegionAccountingState;
+    FirstChildReferenceCursor: PFirstAccountingChildRef;
+    SecondChildReferenceCursor: PSecondAccountingChildRef;
+      FirstChildCursor: PAccountingClassZeroNode;
+      SecondChildCursor: PAccountingCategoryNode;
+    Pad4C92: array[0..3] of Byte;
+    ScratchValue: LongInt;
+    Pad4C9A: array[0..3] of Byte;
+    Remainder: LongInt;
+    Pad4CA2: array[0..3] of Byte;
+    ValueBandIndex: Byte;
+    Pad4CA7: Byte;
+    LoopIndex, FootprintX, FootprintY: Integer;
+    CategoryIndex: ShortInt;
+    Pad4CAF: Byte;
+    CategoryBandRemainders: array[0..2,0..9] of LongInt;
+    CategoryRemainders: array[3..9] of LongInt;
+    TileRating: Integer;
+    RatingBandChanged: Boolean;
+    Pad4D47: Byte;
+    FirstWeightedScore, SecondWeightedScore: LongInt;
   end;
-  TAccountingFinancial=packed record Pad0:array[0..23]of Byte;DecayProbabilities:array[0..3]of Byte;end;
+  TAccountingFinancial = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;
   TGlobalAccountingView = packed record
     ClassNineOrTenRegionCount: Word;
     FirstBoard, SecondBoard: TAccountingBoardView;
     WaveValue: Byte;
   end;
-  PGlobalAccountingView=^TGlobalAccountingView;
+  PGlobalAccountingView = ^TGlobalAccountingView;
 
   { The address-of dereference preserves the native pointer argument code. }
-  PAccountingViewportByte=^Byte;
-  TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:PGlobalAccountingView;end;
+  PAccountingViewportByte = ^Byte;
+  TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
 var
   G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Financial: TAccountingFinancial absolute EconomyModelStorage;
@@ -1879,14 +1890,14 @@ end;
 procedure RunAnnualAccountingRollover;
 type
   { This view retains the native finance window argument code. }
-  TAccountingFinanceWindowView=packed record
-    Window:GELDMENU.TFinanceInteractionView;
+  TAccountingFinanceWindowView = packed record
+    Window: GELDMENU.TFinanceInteractionView;
   end;
-  PAccountingFinanceWindowView=^TAccountingFinanceWindowView;
-  TRenovationPeriodOwnerView=packed record
-    Pad0:array[0..104]of Byte;
+  PAccountingFinanceWindowView = ^TAccountingFinanceWindowView;
+  TRenovationPeriodOwnerView = packed record
+    Pad0: array[0..104] of Byte;
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
-    ByOwnerId:array[0..8]of Byte;
+    ByOwnerId: array[0..8] of Byte;
   end;
 var
   Reserved: Word;
@@ -1954,19 +1965,19 @@ var
 { ADDRESS: MAIN 0x00015212 }
 procedure AdvancePlacementCountdowns;
 type
-  PTimedPlacementView=SCHLUSS.PPlacementNode;
-  TTimedPlacementPointerView=packed record
+  PTimedPlacementView = SCHLUSS.PPlacementNode;
+  TTimedPlacementPointerView = packed record
     case Boolean of
-      False:(Value:PTimedPlacementView);
-      True:(LowWord,HighWord:Word);
+      False: (Value:PTimedPlacementView);
+      True: (LowWord,HighWord:Word);
   end;
-  TInfoBoxViewportView=packed record
-    Pad0:array[0..481]of Byte;
-    TileX,TileY:Integer;
-    Active:Byte;
+  TInfoBoxViewportView = packed record
+    Pad0: array[0..481] of Byte;
+    TileX, TileY: Integer;
+    Active: Byte;
   end;
-  PInfoBoxViewportView=^TInfoBoxViewportView;
-  PPlacementFootprintViews=GFX.PFootprintViews;
+  PInfoBoxViewportView = ^TInfoBoxViewportView;
+  PPlacementFootprintViews = GFX.PFootprintViews;
 var
   Current, Following: TTimedPlacementPointerView;
   PendingPlacements: PTimedPlacementView absolute PlacementHeadOffset;

@@ -447,7 +447,9 @@ end;
 
 { ADDRESS: MAIN 0x00040b38 }
 function VerticalMapScrollbarThumbY(var Window: TMainWindowStateView): LongInt;
-const ScrollArrowPixels = 16; ThumbTravelInset = 19;
+const
+  ScrollArrowPixels = 16;
+  ThumbTravelInset = 19;
 var
   Minimum, Maximum, Position, ArrowSize, TravelExtent, ThumbPosition: LongInt;
 begin
@@ -625,7 +627,9 @@ end;
 
 { ADDRESS: MAIN 0x000412c0 }
 function HorizontalMapScrollbarThumbX(var Window: TMainWindowStateView): LongInt;
-const ScrollArrowPixels = 16; ThumbTravelInset = 19;
+const
+  ScrollArrowPixels = 16;
+  ThumbTravelInset = 19;
 var
   Minimum, Maximum, Position, ArrowSize, TravelExtent, ThumbPosition: LongInt;
 begin

@@ -244,7 +244,7 @@ type
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
 type
-  PByteValue=^Byte;
+  PByteValue = ^Byte;
 var
   DataFile: Text;
   C: Char;
@@ -320,12 +320,12 @@ end;
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 type
-  TSessionPath=string[144];
-  PSessionPath=^TSessionPath;
-  TAdvertisingCaptions=MAP.TAdvertisingCaptions;
-  PAdvertisingCaptions=^TAdvertisingCaptions;
-  TRenovationCaptions=MAP.TRenovationCaptions;
-  PRenovationCaptions=^TRenovationCaptions;
+  TSessionPath = string[144];
+  PSessionPath = ^TSessionPath;
+  TAdvertisingCaptions = MAP.TAdvertisingCaptions;
+  PAdvertisingCaptions = ^TAdvertisingCaptions;
+  TRenovationCaptions = MAP.TRenovationCaptions;
+  PRenovationCaptions = ^TRenovationCaptions;
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
@@ -412,7 +412,8 @@ type TWindowStateView=packed record
   Pad26:array[0..2]of Byte;
   Visible,Enabled:Byte;
   end;PWindowStateView=^TWindowStateView;
-  TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
+  TWindowStateTable = array[0..16] of PWindowStateView;
+  PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
   GeometryValue: Integer;
@@ -446,8 +447,9 @@ end;
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile:file);
 type
-  TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
-  PWindowPointer=^Pointer;
+  TStateWindows = array[0..16] of TForm;
+  PStateWindows = ^TStateWindows;
+  PWindowPointer = ^Pointer;
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
@@ -575,8 +577,8 @@ end;
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
-  TSessionMoney=GELDMENU.TFinanceWindowStateView;
-  PSessionMoney=^TSessionMoney;
+  TSessionMoney = GELDMENU.TFinanceWindowStateView;
+  PSessionMoney = ^TSessionMoney;
 var
   Score: LongInt;
 begin
@@ -620,7 +622,8 @@ end;
 
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearMiddleTileAtPosition;
-type TSessionInput = packed record Lo, Hi: Word; end;
+type
+  TSessionInput = packed record Lo, Hi: Word; end;
 var
   XY: TSessionInput absolute Position;
 begin
@@ -634,7 +637,7 @@ end;
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdateRandomType12Tiles;
 type
- TSignedMapPoint=packed record X,Y:Integer;end;
+ TSignedMapPoint = packed record X, Y: Integer; end;
 var
   Row, Col, SampleIndex: Integer;
   P: TSignedMapPoint;
@@ -898,10 +901,13 @@ end;
 { ADDRESS: MAIN 0x00021931 }
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
 type
-  TItemPurchaseView=packed record
-    Kind:Byte;Reserved:array[0..1]of Byte;Position:LongInt;PriceCode:Byte;
+  TItemPurchaseView = packed record
+    Kind: Byte;
+    Reserved: array[0..1] of Byte;
+    Position: LongInt;
+    PriceCode: Byte;
   end;
-  PItemPurchaseView=^TItemPurchaseView;
+  PItemPurchaseView = ^TItemPurchaseView;
 begin
   with PItemPurchaseView(Item)^ do
     if WORLDOBJ.GetActorBalance(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
@@ -921,9 +927,10 @@ end;
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup;
 type
-  PConstructionItemView=SCHLUSS.PPlacementNode;
+  PConstructionItemView = SCHLUSS.PPlacementNode;
 
-const SpeedupPrice = 5000;
+const
+  SpeedupPrice = 5000;
 begin
   if WORLDOBJ.GetActorBalance(Actor)>=SpeedupPrice then
   begin
@@ -1231,7 +1238,7 @@ end;
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 type
-  PTileClassViews=GFX.PPlacementTileRuleTable;
+  PTileClassViews = GFX.PPlacementTileRuleTable;
 begin
   case ClassCategories[SmallInt(PTileClassViews(
             MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
@@ -1258,9 +1265,9 @@ end;
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation;
 type
-  TSessionMapState=SCHIRM.TMainWindowStateView;
-  PSessionMapState=^TSessionMapState;
-  PSessionImage=SCHIRM.POverviewRefreshTargetView;
+  TSessionMapState = SCHIRM.TMainWindowStateView;
+  PSessionMapState = ^TSessionMapState;
+  PSessionImage = SCHIRM.POverviewRefreshTargetView;
 begin
     ANIM.ClearInitialActorSlotKinds;
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -1280,10 +1287,10 @@ end;
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 type
- TSessionStartRec=START.TStartWindowStateView;
- PSessionStartRec=^TSessionStartRec;
- TSessionControlTable=array[0..16]of TForm;
- PSessionControlTable=^TSessionControlTable;
+ TSessionStartRec = START.TStartWindowStateView;
+ PSessionStartRec = ^TSessionStartRec;
+ TSessionControlTable = array[0..16] of TForm;
+ PSessionControlTable = ^TSessionControlTable;
 {$IFDEF ENGLISH}
 var
   WindowIndex: ShortInt;
@@ -1340,17 +1347,23 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 type
-  TSessionMain=packed record
-    Pad:array[0..387]of Byte;Image:TControl;
-    Pad188:array[0..19]of Byte;DC:Pointer;
-    Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
+  TSessionMain = packed record
+    Pad: array[0..387] of Byte;
+    Image: TControl;
+    Pad188: array[0..19] of Byte;
+    DC: Pointer;
+    Pad1A0: array[0..619] of Byte;
+    DrawObj: TSessionDrawObj;
   end;
-  PSessionMain=^TSessionMain;
-  TSessionMoney=packed record
-    Pad:array[0..383]of Byte;DC:Pointer;
-    Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  PSessionMain = ^TSessionMain;
+  TSessionMoney = packed record
+    Pad: array[0..383] of Byte;
+    DC: Pointer;
+    Pad184: array[0..1298] of Byte;
+    ToggleObj: TSessionDrawObj;
+    Flag: Byte;
   end;
-  PSessionMoney=^TSessionMoney;
+  PSessionMoney = ^TSessionMoney;
 begin
   if MusicOptionsView.Enabled=0 then
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
@@ -1379,17 +1392,23 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
-  TSessionMain=packed record
-    Pad:array[0..387]of Byte;Image:TControl;
-    Pad188:array[0..19]of Byte;DC:Pointer;
-    Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
+  TSessionMain = packed record
+    Pad: array[0..387] of Byte;
+    Image: TControl;
+    Pad188: array[0..19] of Byte;
+    DC: Pointer;
+    Pad1A0: array[0..619] of Byte;
+    DrawObj: TSessionDrawObj;
   end;
-  PSessionMain=^TSessionMain;
-  TSessionMoney=packed record
-    Pad:array[0..383]of Byte;DC:Pointer;
-    Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
+  PSessionMain = ^TSessionMain;
+  TSessionMoney = packed record
+    Pad: array[0..383] of Byte;
+    DC: Pointer;
+    Pad184: array[0..1298] of Byte;
+    ToggleObj: TSessionDrawObj;
+    Flag: Byte;
   end;
-  PSessionMoney=^TSessionMoney;
+  PSessionMoney = ^TSessionMoney;
 begin
     {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
@@ -1727,7 +1746,8 @@ procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unu
   Word);
 type
   PPackedPosition = ^LongInt;
-const ArmedStartThreshold = $3FFFC;
+const
+  ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
@@ -1869,7 +1889,8 @@ end;
 
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile;
-const EventTextFieldWidth = 10;
+const
+  EventTextFieldWidth = 10;
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -1912,7 +1933,9 @@ end;
 
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
-const EventTextFieldWidth = 10; TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  EventTextFieldWidth = 10;
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 var
   EventFile: Text;
   EventIndex: ShortInt;
@@ -1957,14 +1980,16 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
@@ -1976,7 +2001,8 @@ end;
 
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
-const TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
+const
+  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);

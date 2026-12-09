@@ -63,7 +63,8 @@ type
         ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
         { Set during actor setup and cleared during drawing; no direct reads are recovered. }
         UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-        KindSpecificState: Word; KindSpecificValue: LongInt;
+        KindSpecificState: Word;
+        KindSpecificValue: LongInt;
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
       1: (Position: LongInt);
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
@@ -90,8 +91,11 @@ type
     case Boolean of
       False: (Values: array[0..12] of LongInt);
       True: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
-        Data: LongInt; StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
-        BuildingKind: Byte; Pad25: array[0..2] of Byte; Kind, Unknown2A: Word;
+        Data: LongInt;
+        StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
+        BuildingKind: Byte;
+        Pad25: array[0..2] of Byte;
+        Kind, Unknown2A: Word;
         case Boolean of
           False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
           True: (FirstNamePair, PackedPosition: LongInt));

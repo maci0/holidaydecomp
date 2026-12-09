@@ -278,7 +278,9 @@ end;
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
-type TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
+type
+  TInstallationPath = string[144];
+  PInstallationPath = ^TInstallationPath;
 const
   MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
   MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';

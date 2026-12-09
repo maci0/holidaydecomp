@@ -99,7 +99,8 @@ end;
 
 { ADDRESS: MAIN 0x000a0074 }
 procedure DrawInactiveModeButtons(Index: ShortInt);
-const AllModeButtons=23;
+const
+  AllModeButtons = 23;
 begin
   if Index=AllModeButtons then
   begin
@@ -120,14 +121,14 @@ end;
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X,Y:Integer);
 type
-  TScrollMapFormView=packed record
-    Pad0:array[0..387]of Byte;
-    Image:TImage;
+  TScrollMapFormView = packed record
+    Pad0: array[0..387] of Byte;
+    Image: TImage;
   end;
-  PScrollMapFormView=^TScrollMapFormView;
-  TRenderDimensions=packed record
-    Pad0:array[0..17]of Byte;
-    Width,Height:Integer;
+  PScrollMapFormView = ^TScrollMapFormView;
+  TRenderDimensions = packed record
+    Pad0: array[0..17] of Byte;
+    Width, Height: Integer;
   end;
 var
   Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
@@ -453,83 +454,83 @@ end;
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First,Last,Shift:Integer);
 type
-  TMapColumnRenderState=packed record
-    Tables:array[0..8]of Pointer;
-    Span,HalfWidth:Word;
-    Height:Integer;
-    Parity:Word;
-    ColumnParity,Step,Column:Integer;
-    ScreenX:Word;
-    ScreenY,DestY,LimitY,WorldX,WorldY:Integer;
-    BaseMask:Boolean;
-    LandHeight,LandKind,Tile,Kind,Phase:Byte;
-    Damage,OwnerMarks:Pointer;
+  TMapColumnRenderState = packed record
+    Tables: array[0..8] of Pointer;
+    Span, HalfWidth: Word;
+    Height: Integer;
+    Parity: Word;
+    ColumnParity, Step, Column: Integer;
+    ScreenX: Word;
+    ScreenY, DestY, LimitY, WorldX, WorldY: Integer;
+    BaseMask: Boolean;
+    LandHeight, LandKind, Tile, Kind, Phase: Byte;
+    Damage, OwnerMarks: Pointer;
   end;
-  TRenderRects=GFX.TBuildingSpritePosition;
-  TRenderRectsArray=GFX.TAllocatedBuildingSpritePositions;
-  PRenderRectsArray=^TRenderRectsArray;
-  PRenderGroupSprites=PGroupSpritePositions;
-  PRenderRoadSprites=PRoadSpritePositions;
-  PRenderRiverSprites=PRiverSpritePositions;
-  TRenderBases=MAP.TGroundFrameEntries;
-  PRenderBases=^TRenderBases;
-  TRenderByteRows19=TSlopeRotationRows;
-  PRenderByteRows19=^TRenderByteRows19;
-  TRenderByteRows40=TUpperGroundRotations;
-  PRenderByteRows40=^TRenderByteRows40;
-  TRenderByteRows45=TLowerGroundRotations;
-  PRenderByteRows45=^TRenderByteRows45;
-  TRenderCoordinateRows20=MAP.TViewportColumnOffsets;
-  PRenderCoordinateRows20=^TRenderCoordinateRows20;
-  TRenderCoordinateRows27=MAP.TViewportRowOffsets;
-  PRenderCoordinateRows27=^TRenderCoordinateRows27;
-  TRenderSteps=MAP.TViewportSteps;
-  PRenderSteps=^TRenderSteps;
-  TRenderOwnerRects=array[1..3,1..8]of TRenderRects;
-  PRenderOwnerRects=^TRenderOwnerRects;
-  TRenderDamageRects=array[1..3,0..10]of TRenderRects;
-  PRenderDamageRects=^TRenderDamageRects;
-  TGraphicPositionView=packed record
-    Pad0:array[0..649]of Byte;
-    SourceX,SourceY:Integer;
+  TRenderRects = GFX.TBuildingSpritePosition;
+  TRenderRectsArray = GFX.TAllocatedBuildingSpritePositions;
+  PRenderRectsArray = ^TRenderRectsArray;
+  PRenderGroupSprites = PGroupSpritePositions;
+  PRenderRoadSprites = PRoadSpritePositions;
+  PRenderRiverSprites = PRiverSpritePositions;
+  TRenderBases = MAP.TGroundFrameEntries;
+  PRenderBases = ^TRenderBases;
+  TRenderByteRows19 = TSlopeRotationRows;
+  PRenderByteRows19 = ^TRenderByteRows19;
+  TRenderByteRows40 = TUpperGroundRotations;
+  PRenderByteRows40 = ^TRenderByteRows40;
+  TRenderByteRows45 = TLowerGroundRotations;
+  PRenderByteRows45 = ^TRenderByteRows45;
+  TRenderCoordinateRows20 = MAP.TViewportColumnOffsets;
+  PRenderCoordinateRows20 = ^TRenderCoordinateRows20;
+  TRenderCoordinateRows27 = MAP.TViewportRowOffsets;
+  PRenderCoordinateRows27 = ^TRenderCoordinateRows27;
+  TRenderSteps = MAP.TViewportSteps;
+  PRenderSteps = ^TRenderSteps;
+  TRenderOwnerRects = array[1..3,1..8] of TRenderRects;
+  PRenderOwnerRects = ^TRenderOwnerRects;
+  TRenderDamageRects = array[1..3,0..10] of TRenderRects;
+  PRenderDamageRects = ^TRenderDamageRects;
+  TGraphicPositionView = packed record
+    Pad0: array[0..649] of Byte;
+    SourceX, SourceY: Integer;
   end;
-  PGraphicPositionView=^TGraphicPositionView;
-  TRenderResourceRoots=packed record
-    Pad0:array[0..1]of Byte;
-    Graphic:PGraphicPositionView;
-    Group:PRenderGroupSprites;
+  PGraphicPositionView = ^TGraphicPositionView;
+  TRenderResourceRoots = packed record
+    Pad0: array[0..1] of Byte;
+    Graphic: PGraphicPositionView;
+    Group: PRenderGroupSprites;
   end;
-  TTerrainSprites=packed record
-    Road:PRenderRoadSprites;
-    River:PRenderRiverSprites;
+  TTerrainSprites = packed record
+    Road: PRenderRoadSprites;
+    River: PRenderRiverSprites;
   end;
-  TRenderBackground=packed record
-    Pad0:array[0..1]of Byte;
-    First:array[0..9]of Byte;
-    RoofHeight,Reserved,SourceX,SourceY,MaskX,MaskY,Top:Integer;
+  TRenderBackground = packed record
+    Pad0: array[0..1] of Byte;
+    First: array[0..9] of Byte;
+    RoofHeight, Reserved, SourceX, SourceY, MaskX, MaskY, Top: Integer;
   end;
-  TRenderHalfWidths=packed record
-    Pad0:array[0..137]of Byte;
-    Values:array[0..1]of Integer;
+  TRenderHalfWidths = packed record
+    Pad0: array[0..137] of Byte;
+    Values: array[0..1] of Integer;
   end;
-  TRenderPalette=packed record
-    Pad0:array[0..2]of Byte;
-    Values:array[0..8]of Byte;
+  TRenderPalette = packed record
+    Pad0: array[0..2] of Byte;
+    Values: array[0..8] of Byte;
   end;
-  TRenderSize=packed record
-    Pad0:array[0..19]of Byte;
-    Height:Integer;
+  TRenderSize = packed record
+    Pad0: array[0..19] of Byte;
+    Height: Integer;
   end;
-  TRenderImage=packed record
-    Pad0:array[0..387]of Byte;
-    Image:TImage;
+  TRenderImage = packed record
+    Pad0: array[0..387] of Byte;
+    Image: TImage;
   end;
-  PRenderImage=^TRenderImage;
-  TRenderDcs=array[0..16]of Word;
+  PRenderImage = ^TRenderImage;
+  TRenderDcs = array[0..16] of Word;
 const
-  GroupSpriteSizeCheck=1 div Ord(SizeOf(TGroupSpritePositions)=SizeOf(MAP.TGroupPositionTable));
-  RoadSpriteSizeCheck=1 div Ord(SizeOf(TRoadSpritePositions)=SizeOf(MAP.TRoadPositionTable));
-  RiverSpriteSizeCheck=1 div Ord(SizeOf(TRiverSpritePositions)=SizeOf(MAP.TRiverPositionTable));
+  GroupSpriteSizeCheck = 1 div Ord(SizeOf(TGroupSpritePositions)=SizeOf(MAP.TGroupPositionTable));
+  RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions)=SizeOf(MAP.TRoadPositionTable));
+  RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions)=SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
   Palette, Level: Byte;
@@ -982,13 +983,13 @@ end;
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
 type
-  PUpperGroundRotationRows=^TUpperGroundRotationRows;
-  PLowerGroundRotationRows=^TLowerGroundRotationRows;
-  PRowStepPairs=^TRowStepPairs;
-  PColumnOffsetRows=^TColumnOffsetRows;
-  PRowOffsetRows=^TRowOffsetRows;
-  PDamageRectangleWords=^TDamageRectangleWords;
-  POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
+  PUpperGroundRotationRows = ^TUpperGroundRotationRows;
+  PLowerGroundRotationRows = ^TLowerGroundRotationRows;
+  PRowStepPairs = ^TRowStepPairs;
+  PColumnOffsetRows = ^TColumnOffsetRows;
+  PRowOffsetRows = ^TRowOffsetRows;
+  PDamageRectangleWords = ^TDamageRectangleWords;
+  POwnerMarkRectangleWords = ^TOwnerMarkRectangleWords;
 var
   RotationIndex: ShortInt;
   TableRow, EntryIndex: Integer;

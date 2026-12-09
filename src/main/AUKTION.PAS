@@ -40,7 +40,7 @@ type
     AnimationBitmapDC: Word;
     BidderSeat: Word;
     UnresolvedSavedByte, PressedRegion: Byte;
-    DoubleClickFlag,Gap659B:Byte;
+    DoubleClickFlag, Gap659B: Byte;
     Snapshot: LongInt;                         {659C}
     Phase: Integer;                            {65A0}
     Ticks, Limit, TickStamp: LongInt;           {65A2,65A6,65AA}
@@ -49,40 +49,40 @@ type
     Texts: PAuctionCaptions;                          {65B0}
     StageSpriteFrame, SideSpriteFrame: Word;
     StageSpriteAnimating, SideSpriteAnimating: Boolean;
-    SelectedSabotageItem:ShortInt;
-    Gap65BB:Byte;
+    SelectedSabotageItem: ShortInt;
+    Gap65BB: Byte;
   end;
   TSabotageDetailLabels = array[0..1] of string[20];
   PSabotageDetailLabels = ^TSabotageDetailLabels;
   TSabotageWindowView = packed record
-    Form:Pointer;
-    BackgroundBitmap,PreviewBitmap,PressedButtonBitmap:Graphics.TBitmap;
-    PressedControlIndex,Gap65D1:Byte;
-    DetailLabels:PSabotageDetailLabels;
+    Form: Pointer;
+    BackgroundBitmap, PreviewBitmap, PressedButtonBitmap: Graphics.TBitmap;
+    PressedControlIndex, Gap65D1: Byte;
+    DetailLabels: PSabotageDetailLabels;
   end;
   TSabotageListEntry = packed record
-    Name:string[20];
-    ImageName:string[12];
-    Description,Description2:string;
-    Cost:LongInt;
-    AllowedBuildingKinds:array[0..SabotageAllowedBuildingCount - 1] of Integer;
+    Name: string[20];
+    ImageName: string[12];
+    Description, Description2: string;
+    Cost: LongInt;
+    AllowedBuildingKinds: array[0..SabotageAllowedBuildingCount - 1] of Integer;
   end;
   TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
   TAuctionItemBitmapNames = array[0..89] of string[38];
   PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
   TAuctionBidderSeatMap = packed record
-    Prefix:array[0..2] of Byte;
-    Values:array[0..8] of Byte;
+    Prefix: array[0..2] of Byte;
+    Values: array[0..8] of Byte;
   end;
   TAuctionSabotageTablesView = packed record
-    Prefix:array[0..83] of Byte;
-    AuctionRegions:array[0..6] of TAuctionRegionBounds;
-    StageSpritePositions:array[0..6] of TPoint;
-    SideSpritePositions:array[0..3] of TPoint;
-    SabotageControlBounds:array[0..14] of TAuctionRegionBounds;
-    SabotageKeyboardOrder:array[0..9] of Byte;
-    SabotageRowToItem:array[0..8] of Byte;
+    Prefix: array[0..83] of Byte;
+    AuctionRegions: array[0..6] of TAuctionRegionBounds;
+    StageSpritePositions: array[0..6] of TPoint;
+    SideSpritePositions: array[0..3] of TPoint;
+    SabotageControlBounds: array[0..14] of TAuctionRegionBounds;
+    SabotageKeyboardOrder: array[0..9] of Byte;
+    SabotageRowToItem: array[0..8] of Byte;
   end;
 
 

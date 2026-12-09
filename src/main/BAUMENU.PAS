@@ -606,7 +606,8 @@ end;
 
 { ADDRESS: MAIN 0x00031917 }
 procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuHit);
-const ChoiceRowHeight = 15;
+const
+  ChoiceRowHeight = 15;
 var
   RowTop: Integer;
 begin
@@ -806,7 +807,8 @@ end;
 
 { ADDRESS: MAIN 0x0003237f }
 procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuHit);
-const ChoiceRowHeight = 15;
+const
+  ChoiceRowHeight = 15;
 begin
   ListY := ListY div ChoiceRowHeight;
   ListY := Obj.FirstVisibleChoice^[Obj.BuildMode] + ListY;
@@ -959,7 +961,8 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
-type TBuildMenuGameDirectoryPath = string[144];
+type
+  TBuildMenuGameDirectoryPath = string[144];
 { Native capacity145 includes the existing prefix and following layout padding. }
 var
   Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;

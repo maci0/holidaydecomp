@@ -143,7 +143,7 @@ type
 const
   FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = $4E0);
 type
-  PFileMenuControlView=^TFileMenuControlView;
+  PFileMenuControlView = ^TFileMenuControlView;
   TFileList = object(DATEN.TListCallbacks)
     procedure Activate;virtual;
     function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; Image:Pointer):Boolean;virtual;

@@ -36,7 +36,7 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
 {$F-}
 procedure LoadEconomyModelData;
 type
-  PByteValue=^Byte;
+  PByteValue = ^Byte;
 var
   DataFile: Text;
   C: Char;
@@ -111,12 +111,12 @@ end;
 
 procedure LoadEconomyLabelsAndPlayerNames;
 type
-  TSessionPath=string[144];
-  PSessionPath=^TSessionPath;
-  TAdvertisingCaptions=MAP.TAdvertisingCaptions;
-  PAdvertisingCaptions=^TAdvertisingCaptions;
-  TRenovationCaptions=MAP.TRenovationCaptions;
-  PRenovationCaptions=^TRenovationCaptions;
+  TSessionPath = string[144];
+  PSessionPath = ^TSessionPath;
+  TAdvertisingCaptions = MAP.TAdvertisingCaptions;
+  PAdvertisingCaptions = ^TAdvertisingCaptions;
+  TRenovationCaptions = MAP.TRenovationCaptions;
+  PRenovationCaptions = ^TRenovationCaptions;
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
@@ -203,7 +203,8 @@ type TWindowStateView=packed record
   Pad26:array[0..2]of Byte;
   Visible,Enabled:Byte;
   end;PWindowStateView=^TWindowStateView;
-  TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
+  TWindowStateTable = array[0..16] of PWindowStateView;
+  PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
   GeometryValue: Integer;
@@ -236,8 +237,9 @@ end;
 {$F-}
 procedure RestoreWindowStates(var StateFile:file);
 type
-  TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
-  PWindowPointer=^Pointer;
+  TStateWindows = array[0..16] of TForm;
+  PStateWindows = ^TStateWindows;
+  PWindowPointer = ^Pointer;
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
@@ -396,8 +398,8 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 type
-  TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
-  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
+  TBuildMenuStatusByteView = BAUMENU.TBuildMenuHit;
+  PBuildMenuStatusByteView = ^TBuildMenuStatusByteView;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
   begin

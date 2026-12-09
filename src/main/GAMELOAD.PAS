@@ -144,7 +144,8 @@ end;
 
 {$F-}
 procedure LoadGameBitmaps;
-type PShortString = ^String;
+type
+  PShortString = ^String;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);

@@ -9,7 +9,7 @@ interface
 uses Classes;
 
 type
-  TConstructionPoint = packed record X,Y:SmallInt;end;
+  TConstructionPoint = packed record X, Y: SmallInt; end;
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 function GetActorClassZeroCount(Actor: Byte): LongInt;
 procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
@@ -81,21 +81,21 @@ type
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
 type
-  PClassZeroEventNodeView=^TClassZeroEventNodeView;
-  TClassZeroEventNodeView=packed record
+  PClassZeroEventNodeView = ^TClassZeroEventNodeView;
+  TClassZeroEventNodeView = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
       0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PClassZeroEventNodeView;
             Gap:array[0..3]of Byte;ClassZeroCount:SmallInt;Rest:array[0..25]of Byte);
-      1:(XY:LongInt);
+      1: (XY:LongInt);
   end;
-  PSecondListEventNodeView=^TSecondListEventNodeView;
-  TSecondListEventNodeView=packed record
+  PSecondListEventNodeView = ^TSecondListEventNodeView;
+  TSecondListEventNodeView = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
       0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PSecondListEventNodeView;
             Gap:array[0..8]of Byte;AllocatedPercent:Byte;Rest:array[0..4]of Byte);
-      1:(XY:LongInt);
+      1: (XY:LongInt);
   end;
 const
     SpawnPhaseCount = 30;
@@ -167,7 +167,9 @@ type
 procedure AdjustActorBalance;
 type
   PString = ^string;
-const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
+const
+  MaxBalance = MaxLongInt;
+  MinBalance = -2147483647-1;
 var
   Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
 begin
@@ -846,7 +848,7 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction;
 type
-    TPositionWords = packed record LowWord,HighWord:Integer;end;
+    TPositionWords = packed record LowWord, HighWord: Integer; end;
     TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
     PConstructionMenuRules = ^TConstructionMenuRules;
 var
@@ -875,8 +877,8 @@ end;
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(PlacementPtr:Pointer);
 type
-  TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
-  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
+  TCompletedPlacementFootprints = GFX.TAllocatedFootprintTable;
+  PCompletedPlacementFootprints = ^TCompletedPlacementFootprints;
 
 var
   TileX, TileY, Variant: Byte;
@@ -919,8 +921,8 @@ end;
 { ADDRESS: MAIN 0x000f203d }
 procedure CompleteTimedPlacement;
 type
-  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
-  PBuildingCapacityTable=^TBuildingCapacityTable;
+  TBuildingCapacityTable = GFX.TAllocatedPlacementRuleTable;
+  PBuildingCapacityTable = ^TBuildingCapacityTable;
 var
   Owner: Byte;
 begin
@@ -946,9 +948,9 @@ end;
 { ADDRESS: MAIN 0x000f2178 }
 procedure RefreshRegionNodeStatesAroundLine(StartX,StartY,EndX,EndY:SmallInt);
 type
-  TLineRefreshFootprints=GFX.TAllocatedFootprintTable;
-  PLineRefreshFootprints=^TLineRefreshFootprints;
-  TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
+  TLineRefreshFootprints = GFX.TAllocatedFootprintTable;
+  PLineRefreshFootprints = ^TLineRefreshFootprints;
+  TFlags = packed record Pad: array[0..18] of Byte; Values: array[0..7] of Byte; end;
 var
   TileY, TileX: SmallInt;
   P: SCHLUSS.PRegionState;

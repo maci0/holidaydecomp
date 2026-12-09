@@ -59,9 +59,12 @@ type
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
   TSabotageActionView = packed record
-    Pad: array[0..545] of Byte; Cost: LongInt; AllowedBuildingKinds: array[0..5] of Word;
+    Pad: array[0..545] of Byte;
+    Cost: LongInt;
+    AllowedBuildingKinds: array[0..5] of Word;
   end;
-  TSabotageActions = array[0..8] of TSabotageActionView; PSabotageActions = ^TSabotageActions;
+  TSabotageActions = array[0..8] of TSabotageActionView;
+  PSabotageActions = ^TSabotageActions;
 const
   PreviewActorSlotsSize = 1 div Ord(SizeOf(MAP.TActorStates) = $FA28);
   SabotageActionsSize = 1 div Ord(SizeOf(TSabotageActions) = $13C2);
@@ -928,10 +931,14 @@ type
   TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
   TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
   TSpawnOffsetPairView = packed record
-    Pad: array[0..67] of Byte; Directions: TSpawnOffsetPair; Tail: array[0..411] of Byte;
+    Pad: array[0..67] of Byte;
+    Directions: TSpawnOffsetPair;
+    Tail: array[0..411] of Byte;
   end;
   TSpawnOffsetQuadView = packed record
-    Pad: array[0..383] of Byte; Directions: TSpawnOffsetQuad; Tail: array[0..63] of Byte;
+    Pad: array[0..383] of Byte;
+    Directions: TSpawnOffsetQuad;
+    Tail: array[0..63] of Byte;
   end;
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
@@ -1225,14 +1232,16 @@ type
     Position: TEventPoint;
     PixelOffsetX, PixelOffsetY, State: Integer;
     SpriteIndex: Word;
-    Pad: array[0..7] of Byte; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    Pad: array[0..7] of Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
     KindSpecificValue: LongInt;
     TargetPosition: TEventPoint;
     OriginTileX, OriginTileY, ElevationPixels: Integer;
   end;
-  TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;
+  TActorEventSlots = array[0..1600] of TActorEventSlot;
+  PActorEventSlots = ^TActorEventSlots;
 const
   ActorsSize18 = 1 div Ord(SizeOf(TActorEventSlots) = $FA28);
   ActionsSize18 = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);

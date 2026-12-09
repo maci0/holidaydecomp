@@ -26,7 +26,8 @@ type
     case Boolean of
       False: (SpriteIndex: Word; ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
         UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-        KindSpecificState: Word; KindSpecificValue: LongInt;
+        KindSpecificState: Word;
+        KindSpecificValue: LongInt;
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
       True: (SignedSpriteIndex: Integer);
   end;
@@ -81,8 +82,10 @@ type
     Ranges: array[0..15] of TAnimationFrameRange;
     MotionDeltas: array[0..15] of TAnimationDirectionDelta;
     SiteGap: array[0..215] of Byte;
-    StateToMotion: array[0..24] of Byte; Alignment: Byte;
-    DirectionToMotion: array[0..15] of Byte; Tail: array[0..93] of Byte;
+    StateToMotion: array[0..24] of Byte;
+    Alignment: Byte;
+    DirectionToMotion: array[0..15] of Byte;
+    Tail: array[0..93] of Byte;
   end;
 
 procedure ClearAnimationControlFlag;
@@ -155,7 +158,8 @@ end;
 
 { ADDRESS: MAIN 0x0011000c }
 function IsPackedPositionVisible(Position: LongInt): Byte;
-type TPackedTileCoordinates=packed record X,Y:Integer;end;
+type
+  TPackedTileCoordinates = packed record X, Y: Integer; end;
 var
   Spare: LongInt; { Preserve the native six-byte frame. }
   Coordinates: TPackedTileCoordinates absolute Position;
@@ -3179,7 +3183,8 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x001180a7 }
 procedure LoadAnimationDataTables;
-type TAnimationDataDirectory = string;
+type
+  TAnimationDataDirectory = string;
 const
   AnimationFieldWidth = 5;
   TransitionFieldWidth = 3;

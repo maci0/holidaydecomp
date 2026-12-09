@@ -292,9 +292,9 @@ end;
 { ADDRESS: MAIN 0x001002d9 }
 procedure DrawMenuRows(SelectedMode:Word);
 type
-  TMenuRowColorView=packed record
-    Prefix:array[0..379]of Byte;
-    Values:array[Boolean]of Word;
+  TMenuRowColorView = packed record
+    Prefix: array[0..379] of Byte;
+    Values: array[Boolean] of Word;
   end;
 var
   Colors: TMenuRowColorView absolute SCHLUSS.Data3200;

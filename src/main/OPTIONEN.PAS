@@ -10,9 +10,9 @@ uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TOptionsDragState = packed record
-    Active:Byte;
-    OriginX,OriginY,CurrentX,CurrentY,SavedHeight:Integer;
-    Latched:Byte;
+    Active: Byte;
+    OriginX, OriginY, CurrentX, CurrentY, SavedHeight: Integer;
+    Latched: Byte;
   end;
   TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate;virtual;
@@ -793,7 +793,8 @@ end;
 
 { ADDRESS: MAIN 0x000c14f1 }
 procedure TOptionenform.InitializeOptionsWindow;
-type PPath = ^string;
+type
+  PPath = ^string;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   ToggleBitmap := Graphics.TBitmap.Create;
