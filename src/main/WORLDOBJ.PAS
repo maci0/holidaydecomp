@@ -51,11 +51,6 @@ type
     Opaque: array[0..91] of Byte;
     Counts: array[0..8] of LongInt;
   end;
-  TSineDivisorView = packed record
-    Opaque: array[0..127] of Byte;
-    PrimaryDivisor: Integer;
-    SecondaryDivisor: Integer;
-  end;
   TActorLoanBalanceView = packed record
     Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
@@ -201,7 +196,6 @@ end;
 
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
-  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 
 { ADDRESS: MAIN 0x000f0466 }
@@ -274,8 +268,8 @@ var
   RoundedWaveValue: LongInt;
 begin
   InputValue := WaveInput;
-  PrimaryDivisor := WaveDivisors.PrimaryDivisor;
-  SecondaryDivisor := WaveDivisors.SecondaryDivisor;
+  PrimaryDivisor := MAP.ActorLedgerAndWave.PrimaryWaveDivisor;
+  SecondaryDivisor := MAP.ActorLedgerAndWave.SecondaryWaveDivisor;
   RoundedWaveValue := Round(Sin(InputValue / PrimaryDivisor) * 90 + 127 + Sin(InputValue / SecondaryDivisor) * 37);
   ComputeCompositeSineWave := RoundedWaveValue;
 end;
@@ -284,8 +278,8 @@ end;
 { ADDRESS: MAIN 0x000f075f }
 procedure RandomizeSineWaveDivisors;
 begin
-  WaveDivisors.PrimaryDivisor := Random(2000) + 2000;
-  WaveDivisors.SecondaryDivisor := Random(200) + 300;
+  MAP.ActorLedgerAndWave.PrimaryWaveDivisor := Random(2000) + 2000;
+  MAP.ActorLedgerAndWave.SecondaryWaveDivisor := Random(200) + 300;
 end;
 {$F+}
 

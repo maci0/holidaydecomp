@@ -613,8 +613,8 @@ begin
 {$ENDIF}
   if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
     UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) or
-    UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseDown(X, Y, Dateimenuebild) or
-    UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseDown(X, Y, Dateimenuebild) then
+    FileListDownButton.HandleMouseDown(X, Y, Dateimenuebild) or
+    FileListUpButton.HandleMouseDown(X, Y, Dateimenuebild) then
     Dateimenuebild.Refresh;
 end;
 
@@ -795,8 +795,8 @@ begin
     MAP.FileMenuState.PressedRegion := 0;
   end;
 {$ENDIF}
-  if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y, Dateimenuebild) or
-    UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y, Dateimenuebild) then
+  if FileListDownButton.HandleMouseUp(X, Y, Dateimenuebild) or
+    FileListUpButton.HandleMouseUp(X, Y, Dateimenuebild) then
     Dateimenuebild.Refresh;
 end;
 

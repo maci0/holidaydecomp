@@ -2755,3 +2755,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: ABRECHNE's unit-level `PAccountingKinds`/`PAccountingBoard` (part of the 34-41 alias family the accounting probes in `test_g10.py` build on); EREIGN `TMapPointStorage`; DATEN `PSessionMainState`/`PSessionMoneyState`; BAUEN `PConstructionCosts`.
 - Tests: the `test_g10.py` accounting text-loader probe reads `GameDataDirectory` unqualified.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-42 wave divisors and file-list buttons
+
+- Asked: "continue until no more nitpicks"; round-42 reviewers A to G (every unit read; A, B, C, E and G clean).
+- Change: WORLDOBJ reads and writes the sine-wave divisors through `MAP.ActorLedgerAndWave.PrimaryWaveDivisor`/`SecondaryWaveDivisor`, as its save code does, and drops its own `TSineDivisorView` overlay of the same storage. DATMENU calls `HandleMouseDown`/`HandleMouseUp` on its `TBitmapButton` fields directly instead of through `UIBASE.PBitmapButton(@...)^`, as its `Enable` calls already do. Both byte-checked.
+- Declined: START `PBitmapButton(@ScenarioModeButton)^` and DATMENU `PBitmapList(@FileListState)^`/`(@Window.Scroll)^` (the fields have other types); WORLDOBJ zero-based ledger views and local `Balances`; ABRECHNE `@PCalendarFieldsView(GameCalendar)^` arguments (compile-sensitive, like ENDE's `@Window^`).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
