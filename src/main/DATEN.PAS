@@ -1311,17 +1311,17 @@ type
     Pad: array[0..387] of Byte;
     Image: TControl;
     Pad188: array[0..19] of Byte;
-    DC: Pointer;
+    CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
-    DrawObj: TSessionDrawObj;
+    CompassToggle: TSessionDrawObj;
   end;
   PSessionMain = ^TSessionMain;
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
-    DC: Pointer;
+    Image: Pointer;
     Pad184: array[0..1298] of Byte;
-    ToggleObj: TSessionDrawObj;
-    Flag: Byte;
+    ValueToggle: TSessionDrawObj;
+    ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
 begin
@@ -1334,8 +1334,9 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag <> FinanceToggleSelection then
-    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC, PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
+      PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
@@ -1345,7 +1346,7 @@ begin
   DeactivateModeButton(3);
   RefreshModeButtonBar;
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
-  PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
+  PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1356,17 +1357,17 @@ type
     Pad: array[0..387] of Byte;
     Image: TControl;
     Pad188: array[0..19] of Byte;
-    DC: Pointer;
+    CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
-    DrawObj: TSessionDrawObj;
+    CompassToggle: TSessionDrawObj;
   end;
   PSessionMain = ^TSessionMain;
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
-    DC: Pointer;
+    Image: Pointer;
     Pad184: array[0..1298] of Byte;
-    ToggleObj: TSessionDrawObj;
-    Flag: Byte;
+    ValueToggle: TSessionDrawObj;
+    ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
 begin
@@ -1382,8 +1383,9 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag <> FinanceToggleSelection then
-    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC, PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
+      PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
@@ -1394,7 +1396,7 @@ begin
   RefreshModeButtonBar;
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
-  PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
+  PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;

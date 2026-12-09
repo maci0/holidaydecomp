@@ -1855,14 +1855,14 @@ updated_at = "2026-12-02T17:07:25+00:00"
 file = "src/main/GFX.PAS"
 kind = "DATA"
 name = "CalendarMonthLengths"
-type = "array[0..3,1..12] of Byte"
+type = "array[0..3, 1..12] of Byte"
 size = 48
 section = ".data"
 storage_kind = "alias"
 backing = "PadData1600_0000_L014C"
 note = "Four consecutive 12-month length rows at native DS:174C. One-based month indexing makes the native operand base DS:174B. The alias views the first 48 bytes of the existing 62-byte shared typed constant through DS:1789; it allocates no additional storage. Native AdvanceCalendarDay reads this view."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T14:37:26+00:00"
 
 ["MAIN.0x00226338"]
 kind = "GLOBAL"

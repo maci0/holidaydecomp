@@ -1606,8 +1606,8 @@ begin
     Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
       (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
-    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
-      Integer(POverviewWindowView(Self)^.MapScrollPixelY);
+    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
+      Y + Integer(POverviewWindowView(Self)^.MapScrollPixelY);
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
     Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
     DrawOverviewViewportOutline(POverviewWindowView(Self)^);
@@ -1648,8 +1648,8 @@ begin
   Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
     (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
-    Integer(POverviewWindowView(Self)^.MapScrollPixelY);
+  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
+    Y + Integer(POverviewWindowView(Self)^.MapScrollPixelY);
   X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
   Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
   DrawOverviewViewportOutline(POverviewWindowView(Self)^);
@@ -1972,8 +1972,8 @@ begin
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
           Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
-    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 -
-          Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
+    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - Window.MapImageHeight div 2,
+        502 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   TForm(@Window).Show;

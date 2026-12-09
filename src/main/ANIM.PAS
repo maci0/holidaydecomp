@@ -293,8 +293,8 @@ begin
                 Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
-                PActorStates(Slots)^[ActorIndex].KindSpecificState := 28 - ((PSignedActorSlots(Slots)^[ActorIndex].TileX +
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28);
+                PActorStates(Slots)^[ActorIndex].KindSpecificState :=
+                  28 - ((PSignedActorSlots(Slots)^[ActorIndex].TileX + PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28);
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue :=
                   Integer(PActorStates(Slots)^[ActorIndex].KindSpecificState) + 700;
                 Slots^[ActorIndex].SpriteIndex :=
@@ -492,8 +492,7 @@ begin
                   SpawnLookup.StructureOffsets[StructureKind].X;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord := Integer(Point.Y) +
                   SpawnLookup.StructureOffsets[StructureKind].Y;
-                PActorStates(Slots)^[ActorIndex].SpawnOriginPosition :=
-                  PActorStates(Slots)^[ActorIndex].Position;
+                PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := PActorStates(Slots)^[ActorIndex].Position;
                 Slots^[ActorIndex].Kind := Byte(Kind);
                 Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
@@ -524,8 +523,7 @@ begin
                     4: PlaySoundEffect(32);
                   end;
               end;
-            39:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
+            39: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
             40:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -533,10 +531,8 @@ begin
                   (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 33, 5, 0, 364, 1, 0, 1, Byte(Kind), 0, 32, 0,
                   0, 0, 0, 0);
               end;
-            41:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 32, 3, 0, 372, 1, 0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
-            48:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 15, 0, 432, 1, 0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
+            41: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 32, 3, 0, 372, 1, 0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
+            48: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 15, 0, 432, 1, 0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
             49:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -1086,59 +1082,59 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001130ba }
-procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: Integer; Index: Word);
+procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: Integer; ActorIndex: Word);
 begin
   case MapFacing of
     0:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
+        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(ViewportParityBias) shl 5);
-        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
-          Integer(ElevationPixelOffset);
+        ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32 +
+          (Integer(ViewportParityBias) shl 5);
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
       end;
     2:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
+        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
         ProjectedTileColumn := 10 - ProjectedTileColumn;
         ProjectedTileRow := 26 - ProjectedTileRow;
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(ViewportParityBias) shl 5);
-        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
-          Integer(ElevationPixelOffset);
+        ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32 -
+          (Integer(ViewportParityBias) shl 5);
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
       end;
     3:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
+        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
         ProjectedTileColumn := 13 - ProjectedTileColumn;
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
           Integer(ElevationPixelOffset) + (Integer(ViewportParityBias) shl 4);
       end;
     1:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[Index].TileX) - ViewportOriginXSigned) +
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedTileRow := (Integer(Slots^[Index].TileX) - ViewportOriginXSigned) -
-          (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
+        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+          (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
         ProjectedTileRow := 19 - ProjectedTileRow;
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
+        ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
           Integer(ElevationPixelOffset) + ((1 - Integer(ViewportParityBias)) shl 4);
       end;
   end;
@@ -1321,8 +1317,8 @@ begin
       end;
     2:
       begin
-        ProjectedColumn := 10 - ((Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) +
-          1000) div 2 - 500);
+        ProjectedColumn :=
+          10 - ((Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
         ProjectedRow := 26 - (Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned));
       end;
     3:
@@ -2081,14 +2077,12 @@ begin
     ((SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255) and
       (PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
         PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
-  begin
     if Word(Random(100)) < 50 then
     begin
       ClearActorTileLayers(ActorIndex);
       PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
       PlaceActorStateInTileLayer(ActorIndex);
     end;
-  end;
 end;
 
 { ADDRESS: MAIN 0x001168f1 }
@@ -2219,12 +2213,12 @@ begin
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
-  Slots^[ActorIndex].PixelOffsetX := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
-    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
-  Slots^[ActorIndex].PixelOffsetY := PAnimationFrames(CompactActorFrameTablePtr)^[
-    Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
-    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight;
+  Slots^[ActorIndex].PixelOffsetX :=
+    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+      Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
+  Slots^[ActorIndex].PixelOffsetY :=
+    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+      Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight;
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
@@ -2241,13 +2235,11 @@ begin
           Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] + 291 + 8;
   end;
   Slots^[ActorIndex].PixelOffsetX :=
-    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing,
-        Slots^[ActorIndex].KindSpecificSelector],
+    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X -
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   Slots^[ActorIndex].PixelOffsetY :=
-    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing,
-        Slots^[ActorIndex].KindSpecificSelector],
+    PAnimationFrames(CompactActorFrameTablePtr)^[Maps.SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y -
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
 end;
@@ -2592,8 +2584,7 @@ begin
         Halt(0);
       for FrameByteIndex := 0 to 3 do
       begin
-        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] :=
-          StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+        ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
         Delete(DataLine, 1, AnimationFieldWidth);
       end;
       Inc(EntryIndex);

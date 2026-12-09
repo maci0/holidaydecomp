@@ -159,10 +159,10 @@ end;
 
 procedure RequestSelectedSabotageAtCursor;
 var
-  Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
+  SelectionState: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
-  SOUND.RequestSabotageAtTile(1, Auction.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
+  SOUND.RequestSabotageAtTile(1, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
 end;
 {$F+}
 

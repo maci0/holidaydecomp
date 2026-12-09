@@ -831,8 +831,8 @@ begin
       begin
         GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
           StartCoord.Y, StartCoord.X, (Integer(RouteDirection) + 2) mod 4);
-        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], EndCoord.Y,
-          EndCoord.X, RouteDirection);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
+          EndCoord.Y, EndCoord.X, RouteDirection);
         if GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
@@ -850,8 +850,8 @@ begin
       end
       else
       begin
-        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], EndCoord.Y,
-          EndCoord.X, RouteDirection);
+        GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
+          EndCoord.Y, EndCoord.X, RouteDirection);
         if ((GFX.AbsDifference32(EndCoord.X, StartCoord.X) >= 2) or
             (GFX.AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2)) and
           (GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y)) then
@@ -1016,8 +1016,8 @@ begin
 {$ENDIF}
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y) = 0) or
-    (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y))) or
-    (InitialRegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
+      (InitialRegionId = SmallInt(GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y))) or
+      (InitialRegionInfo^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
@@ -1364,8 +1364,8 @@ begin
               if BuildingKind <> 255 then
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
-                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
-                    BuildingOrigin.X)
+                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0,
+                    BuildingOrigin.Y, BuildingOrigin.X)
                 else
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
                     PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,

@@ -823,7 +823,6 @@ var
   EventIndex: Integer;
   Done: Boolean;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
-  Coord: LongInt absolute X;
 begin
   WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
   if Actor = 1 then
@@ -852,7 +851,7 @@ begin
         SabotageEvents^[EventIndex].InitiatingActor := Actor;
         SabotageEvents^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
         SabotageEvents^[EventIndex].Kind := Kind;
-        SabotageEvents^[EventIndex].Location := Coord;
+        SabotageEvents^[EventIndex].Location := XY;
         SabotageEvents^[EventIndex].Delay := Delay;
         SabotageEvents^[EventIndex].Used := 1;
       end;
@@ -1158,39 +1157,39 @@ var
   UnusedFrameBytes: array[0..513] of Byte;
   WaveResult: Word;
   FileName: array[0..101] of Char;
-  Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
+  Mixer: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
   LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    WaveResult := waveOutGetVolume(0, @Wave.StereoVolume);
-    MAP.WaveEffectsVolume := (Wave.StereoVolume and LowWordMask) div 655;
+    WaveResult := waveOutGetVolume(0, @Mixer.StereoVolume);
+    MAP.WaveEffectsVolume := (Mixer.StereoVolume and LowWordMask) div 655;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
-    FillChar(Wave.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
-    Wave.MixSession := 0;
+    FillChar(Mixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
+    Mixer.MixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
-    Wave.MixSession := WaveMixConfigureInit(@Config);
+    Mixer.MixSession := WaveMixConfigureInit(@Config);
     for WaveIndex := 1 to MAP.SoundEffectCount do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
-      Wave.Waves[WaveIndex] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, WaveMixFile);
-      LoadedEffects[WaveIndex] := Wave.Waves[WaveIndex] <> 0;
+      Mixer.Waves[WaveIndex] := WaveMixOpenWave(Mixer.MixSession, @FileName[0], 0, 0, WaveMixFile);
+      LoadedEffects[WaveIndex] := Mixer.Waves[WaveIndex] <> 0;
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[WaveIndex] := 0;
     end;
-    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, WaveMixOpenAll);
+    Error := WaveMixOpenChannel(Mixer.MixSession, 0, 0, WaveMixOpenAll);
     if Error <> 0 then
     begin
       MessageBeep(DefaultMessageBeep);
       MessageBeep(DefaultMessageBeep);
     end;
-    Wave.Active := False;
+    Mixer.Active := False;
     ActivateWaveMixer;
   end;
 end;

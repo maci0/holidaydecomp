@@ -2129,8 +2129,7 @@ begin
                         if ANIM.MatchesActorStepTerrain(0, Index) = True then
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                                  MAP.Slots^[Index].TileX + 1,
+                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX + 1,
                                   MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathPositiveX;
                           MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX + 1;
                         end
@@ -2146,8 +2145,7 @@ begin
                         if ANIM.MatchesActorStepTerrain(1, Index) = True then
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                                  MAP.Slots^[Index].TileX - 1,
+                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX - 1,
                                   MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathNegativeX;
                           MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX - 1;
                         end
@@ -2163,8 +2161,7 @@ begin
                         if ANIM.MatchesActorStepTerrain(2, Index) = True then
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                                  MAP.Slots^[Index].TileX,
+                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,
                                   MAP.Slots^[Index].TileY - 1) - MAP.FirstRoadTerrainKind)].NextPathNegativeY;
                           MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY - 1;
                         end
@@ -2180,8 +2177,7 @@ begin
                         if ANIM.MatchesActorStepTerrain(3, Index) = True then
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
-                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                                  MAP.Slots^[Index].TileX,
+                            MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,
                                   MAP.Slots^[Index].TileY + 1) - MAP.FirstRoadTerrainKind)].NextPathPositiveY;
                           MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY + 1;
                         end

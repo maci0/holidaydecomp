@@ -151,7 +151,7 @@ COMPILER_CONTROL_TYPES = {
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
     0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
-    0x174C: ('CalendarMonthLengths', 'array[0..3,1..12] of Byte', 48),
+    0x174C: ('CalendarMonthLengths', 'array[0..3, 1..12] of Byte', 48),
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),

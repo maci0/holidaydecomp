@@ -47,7 +47,7 @@ type
     Top, Left, Width, Height: Integer;
     Enabled: Byte;
     VmtOffset: Word;
-    UnknownData0B: array[0..266] of Byte;
+    Pad0B: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
     Pad: array[0..1] of Byte;
@@ -361,7 +361,7 @@ begin
               SRCCOPY);
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
               IntToStr(LongInt(ClassZeroCount) * 100 div
-                GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+                  GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
@@ -369,7 +369,7 @@ begin
               IntToStr(LongInt(Condition) * 100 div 127));
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
               GFX.FormatScaledInteger(LongInt(ClassZeroCount) * UnitFee -
-                GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+                  GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
           end;
       else
         with Entries^[Index]^ do
@@ -388,7 +388,7 @@ begin
             IntToStr(LongInt(Condition) * 100 div 127));
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+                GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       end;
   end;
@@ -401,7 +401,7 @@ begin
       with Entries^[Selected]^ do
         DrawBitmapText(Pointer(Menu.bild), 9, 200, 265, 67, 0, 1,
           GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
-            GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
 end;
 
@@ -533,8 +533,8 @@ end;
 procedure InitializeMenu(var State: TMenuWindowState);
 const
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
-    (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
-    (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
+      (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
+      (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;

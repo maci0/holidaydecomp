@@ -502,7 +502,7 @@ begin
   EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(0, ScrollDelta, Window);
   DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(@Byte(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl^)).Refresh;
+  TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00040d92 }
@@ -674,7 +674,7 @@ begin
   EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(ScrollDelta, 0, Window);
   DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(@Byte(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl^)).Refresh;
+  TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004151a }

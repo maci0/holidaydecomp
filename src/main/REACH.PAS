@@ -143,9 +143,9 @@ var
   Font: TFont;
   Pen: TPen;
   Brush: TBrush;
-  MenuItem: TMenuItem;
-  MainMenu: TMainMenu;
-  PopupMenu: TPopupMenu;
+  UnusedFrameMenuItem: TMenuItem;
+  UnusedFrameMainMenu: TMainMenu;
+  UnusedFramePopupMenu: TPopupMenu;
   BitmapButton: TBitBtn;
   SpeedButton: TSpeedButton;
   CheckBox: TCheckBox;

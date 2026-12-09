@@ -15,5 +15,5 @@ const
 var
   CalendarStateVMT: UIBASE.TControlVMT0 absolute CalendarStateVMTAnchor;
   BytesCalendarStateVMT: array[0..7] of Byte absolute CalendarStateVMTAnchor;
-  CalendarMonthLengths: array[0..3,1..12] of Byte absolute PadData1600_0000_L014C;
+  CalendarMonthLengths: array[0..3, 1..12] of Byte absolute PadData1600_0000_L014C;
   ClassSlotIndices: TClassSlotIndices absolute DATEN.ClassSlotIndexBytes;

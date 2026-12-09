@@ -1107,7 +1107,7 @@ end;
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-    112..123, 49..57, 19: SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
+    VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     VK_RIGHT:
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuState(Self)^.BuildMode];
@@ -1234,7 +1234,8 @@ begin
   for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
-  if DATEN.MusicOptionsView.Enabled <> 0 then begin end;
+  { The empty test is kept: dropping it changes the generated code. }
+  if DATEN.MusicOptionsView.Enabled <> 0 then;
 end;
 
 { ADDRESS: MAIN 0x00033814 }
@@ -1341,10 +1342,11 @@ end;
 { ADDRESS: MAIN 0x0003399a }
 procedure ClearMouseHistoryHold;
 type
-  TBuildMenuFlags = set of 0..7;
+  TPointerShiftBits = set of 0..7;
 begin
   MAP.HoldMouseHistory := 0;
-  if 3 in TBuildMenuFlags(MAP.PointerInput.ShiftBits) then
+  { The empty test is kept: dropping it changes the generated code. }
+  if 3 in TPointerShiftBits(MAP.PointerInput.ShiftBits) then
     case MAP.ActiveMapToolMode of
       16: ;
     end;

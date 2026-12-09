@@ -145,7 +145,6 @@ function FormatCalendarYear(var Calendar: TCalendarFieldsView): string;
 function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
-procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): string;
@@ -349,11 +348,6 @@ end;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 begin
   GetCalendarYear := Calendar^.Year;
-end;
-
-procedure ClearByteBufferView(Buffer: PBytePointerSlot);
-begin
-  Buffer^^ := 0;
 end;
 
 { ADDRESS: MAIN 0x000603c1 }

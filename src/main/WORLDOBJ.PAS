@@ -1125,7 +1125,7 @@ var
   ScanY, ScanX: SmallInt;
   FirstPoint: TPoint;
   Node: PPlacementView;
-  Accum: LongInt;
+  BridgeDemolitionCost: LongInt;
   Pos: TPoint absolute PackedPoint;
   ScanPoint: TPoint absolute ScanX;
 
@@ -1134,7 +1134,7 @@ var
   procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
   begin
     ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
-    Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;
+    BridgeDemolitionCost := BridgeDemolitionCost + MAP.ConstructionCosts.DemolitionPerTile;
     MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
     MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
     MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := MAP.WaterTerrainKind;
@@ -1292,7 +1292,7 @@ begin
       end
       else
       begin
-        Accum := 0;
+        BridgeDemolitionCost := 0;
         ScanPoint := Pos;
         FirstPoint := Pos;
         case MAP.TileVisualVariantMap^[Pos.X, Pos.Y] of

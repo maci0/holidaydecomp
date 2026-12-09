@@ -553,8 +553,8 @@ begin
     Left := 5;
     Top := 5;
   end;
-  TControl(@Window).Top := (SmallInt(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
-  TControl(@Window).Left := (SmallInt(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
+  TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
+  TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
   TControl(@Window).Enabled := True;
   LoadEndingText(Window);
   Window.Timer1.Enabled := True;
@@ -1420,7 +1420,7 @@ end;
 procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
-  Node, Prev, Next, Held: PRegionState;
+  Node, Prev, Next, NewHead: PRegionState;
   HalfX, MapY: Word;
 begin
   if MAP.HighestRegionId = RegionId then
@@ -1443,10 +1443,10 @@ begin
       Prev := FindRegionById(RegionId + 1);
       Node := Prev^.Next;
       Next := Node^.Next;
-      Held := Head^.Next;
+      NewHead := Head^.Next;
       Prev^.Next := Head;
       Head^.Next := Next;
-      Head := Held;
+      Head := NewHead;
       FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;

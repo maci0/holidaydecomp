@@ -680,7 +680,7 @@ type
 
 
 type
-  { Only the default registry records' complete16-byte extent is established. }
+  { Only the default registry records' complete 16-byte extent is established. }
   PFileFormatView = ^TFileFormatView;
   TFileFormatView = record
     GraphicClass: TGraphicClass;

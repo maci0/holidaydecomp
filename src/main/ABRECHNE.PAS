@@ -486,8 +486,7 @@ var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   QuantizeBaseValueBand :=
-    MinInt32(9,
-      MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.BaseTargetRange));
+    MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.BaseTargetRange));
 end;
 
 { ADDRESS: MAIN 0x000109c8 }
@@ -770,14 +769,14 @@ end;
 { ADDRESS: MAIN 0x0001179f }
 function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;
 var
-  Flag: Boolean;
+  IsClear: Boolean;
 begin
-  Flag := False;
+  IsClear := False;
   if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId) and
     (TerrainBaseKindMap^[X, Y] = SandTerrainKind) and (TerrainSlopeKindMap^[X, Y] = 16) and
     (StructureTileKindMap^[X, Y] = 255) and (TileOwnerIdMap^[X, Y] = 0) and (TerrainHeightMap^[X, Y] = 1) then
-    Flag := True;
-  IsClearGroundTileInRegion := Flag;
+    IsClear := True;
+  IsClearGroundTileInRegion := IsClear;
 end;
 
 { ADDRESS: MAIN 0x00011848 }
@@ -1627,8 +1626,7 @@ begin
                         G.CategoryBandRemainders[G.CategoryIndex, ValueBand] :=
                           G.CategoryBandRemainders[G.CategoryIndex, ValueBand] +
                           G.ScratchValue mod Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
-                        AllocatedQuantity :=
-                          G.ScratchValue div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
+                        AllocatedQuantity := G.ScratchValue div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
                         if G.CategoryBandRemainders[G.CategoryIndex, ValueBand] >=
                           Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
                         begin

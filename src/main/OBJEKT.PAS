@@ -232,7 +232,7 @@ begin
   begin
     Clear := True;
     Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-      Permutations.Rows[RandomRow, ChoiceIndex]);
+        Permutations.Rows[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
       Coords.TileX := Slots^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
@@ -263,7 +263,7 @@ begin
       Coords.Value := PActorStates(Slots)^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-        Permutations.Rows[RandomRow, ChoiceIndex]);
+          Permutations.Rows[RandomRow, ChoiceIndex]);
       for ProbeIndex := 0 to 4 do
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
           (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
