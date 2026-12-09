@@ -945,44 +945,41 @@ end;
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if
-    CloseButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    DoneButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    ScoresButton.HandleMouseDown(X, Y, Pointer(bild)) or
-      CreditsButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle)) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle)) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle)) or
-        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle) or
-        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle) or
-        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
-        UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle)) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
-        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
-        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle) then
+  if CloseButton.HandleMouseDown(X, Y, Pointer(bild)) or DoneButton.HandleMouseDown(X, Y, Pointer(bild))
+    or ScoresButton.HandleMouseDown(X, Y, Pointer(bild)) or CreditsButton.HandleMouseDown(X, Y, Pointer(bild))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle))
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle)
+    or UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider)
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle))
+    or UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider)
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle))
+    or UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider)
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle))
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle))
+    or UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider)
+    or Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle))
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle)
+    or UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle) then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
@@ -1002,11 +999,10 @@ end;
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
-      UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider) then
+  if UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider)
+    or UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider)
+    or UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider)
+    or UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider) then
     bild.Refresh
   else if Drag.Active <> 0 then
     if ssLeft in Shift then
@@ -1022,15 +1018,12 @@ end;
 { ADDRESS: MAIN 0x000c2b17 }
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if
-    CloseButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    DoneButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or
-      CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
-      UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider) then
+  if CloseButton.HandleMouseUp(X, Y, Pointer(bild)) or DoneButton.HandleMouseUp(X, Y, Pointer(bild))
+    or ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or CreditsButton.HandleMouseUp(X, Y, Pointer(bild))
+    or UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider)
+    or UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider)
+    or UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider)
+    or UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider) then
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;

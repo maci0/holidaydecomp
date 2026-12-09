@@ -1017,13 +1017,9 @@ begin
   TryPlaceConstructionLine := False;
   if GFX.IsValidPackedMapPoint(PackedStart) and GFX.IsValidPackedMapPoint(PackedEnd) then
   begin
-    if (Actor = 1) and
-      (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(StartY,
-          EndY)-GFX.MinInt32(StartY,
-          EndY)+1,
-          GFX.MaxInt32(StartX,
-          EndX)-GFX.MinInt32(StartX,
-          EndX)+1) > GetActorBalance(1)) then
+    if (Actor = 1)
+      and (MAP.ConstructionCosts.LinePlacementPerTile*GFX.MaxInt32(GFX.MaxInt32(StartY, EndY)-GFX.MinInt32(StartY, EndY)+1,
+      GFX.MaxInt32(StartX, EndX)-GFX.MinInt32(StartX, EndX)+1) > GetActorBalance(1)) then
     begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;
@@ -1033,14 +1029,8 @@ begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
       UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByte(MAP.OverviewMapFormPtr)^);
-      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX,
-        LastX)-1),
-        SmallInt(GFX.MinInt32(StartY,
-        LastY)-1),
-        SmallInt(GFX.MaxInt32(StartX,
-        LastX)+1),
-        SmallInt(GFX.MaxInt32(StartY,
-        LastY)+1));
+      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX)-1), SmallInt(GFX.MinInt32(StartY, LastY)-1),
+        SmallInt(GFX.MaxInt32(StartX, LastX)+1), SmallInt(GFX.MaxInt32(StartY, LastY)+1));
       Cost := MAP.ConstructionCosts.LinePlacementPerTile*Count;
       AdjustActorBalance(-Cost, Actor);
       if Actor = 1 then

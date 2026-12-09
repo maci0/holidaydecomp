@@ -1710,8 +1710,8 @@ var
       1:
         if TileX mod 2 = 0 then
         begin
-          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
           begin
             PushState(2);
             SetCell(TileX, TileY - 1);
@@ -1727,8 +1727,8 @@ var
         end
         else
         begin
-          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX, TileY - 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
           begin
             PushState(2);
             SetCell(TileX, TileY - 1);
@@ -1745,8 +1745,8 @@ var
       2:
         if TileX mod 2 = 0 then
         begin
-          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
           begin
             PushState(3);
             SetCell(TileX, TileY + 1);
@@ -1762,8 +1762,8 @@ var
         end
         else
         begin
-          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX, TileY + 1] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
           begin
             PushState(3);
             SetCell(TileX, TileY + 1);
@@ -1780,8 +1780,8 @@ var
       3:
         if TileX mod 2 = 0 then
         begin
-          if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX - 1, TileY] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
           begin
             PushState(4);
             SetCell(TileX - 1, TileY);
@@ -1814,8 +1814,8 @@ var
         end
         else
         begin
-          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] =
-            UnassignedRegionId) then
+          if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
+            (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
           begin
             PushState(5);
             SetCell(TileX + 1, TileY);
@@ -1843,11 +1843,11 @@ begin
     for ScanColumn := 0 to 250 do
       if ScanColumn mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[ScanColumn, ScanRow] = 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] =
-          UnassignedRegionId) then
+        if (TerrainHeightMap^[ScanColumn, ScanRow] = 0) and
+          (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = UnassignedRegionId) then
           TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] := 0;
-        if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] =
-          UnassignedRegionId) then
+        if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and
+          (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = UnassignedRegionId) then
         begin
           FloodFillLandRegion(ScanColumn, ScanRow);
           Inc(NextRegionId);
@@ -2211,8 +2211,8 @@ var
   end;
 begin
   Radius := GFX.MinInt32(Radius, PolygonRadiusLimit);
-  if (CenterX > Radius) and (CenterY > Radius) and (LastTerrainIndex - Radius > CenterX) and (LastTerrainIndex - Radius >
-    CenterY) then
+  if (CenterX > Radius) and (CenterY > Radius) and (LastTerrainIndex - Radius > CenterX) and
+    (LastTerrainIndex - Radius > CenterY) then
   begin
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
@@ -2834,8 +2834,8 @@ var
   var
     HeightScore: Word;
   begin
-    if (CandidateX >= 1) and (CandidateY >= 1) and (CandidateX <= LastInteriorTileIndex) and (CandidateY <=
-    LastInteriorTileIndex) then
+    if (CandidateX >= 1) and (CandidateY >= 1) and (CandidateX <= LastInteriorTileIndex) and
+    (CandidateY <= LastInteriorTileIndex) then
     begin
       if HasAdjacentRiverTile(CandidateX, CandidateY) then
         HeightScore := BlockedHeightScore

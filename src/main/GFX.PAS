@@ -400,10 +400,8 @@ var
   ResultCode: Word;
 begin
   ResultCode := 0;
-  if (OriginX < 0) or (OriginY < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[
-    BuildingKind].Width +
-    OriginX - 1 > 250)
-     or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > 250) then
+  if (OriginX < 0) or (OriginY < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 > 250)
+    or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > 250) then
   begin
     ResultCode := MAP.StatusOutsideMap;
     goto Done;

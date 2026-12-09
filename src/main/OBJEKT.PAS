@@ -276,9 +276,8 @@ begin
       for ProbeIndex := 0 to 4 do
       begin
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
-          (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <>
-          16) or
-           IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
+          (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
+          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
         begin
           Clear := False;
           Break;

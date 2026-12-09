@@ -98,8 +98,8 @@ type
     BaseBitmap, OverlayBitmap: POwnedBitmapReference;
     Percent: LongInt;
     procedure Draw(C: Pointer); virtual;
-    constructor Initialize(BaseBitmapRef: POwnedBitmapReference; OverlayBitmapRef: POwnedBitmapReference;
-      InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+    constructor Initialize(BaseBitmapRef: POwnedBitmapReference; OverlayBitmapRef: POwnedBitmapReference; InitialLeft: Integer;
+      InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   PBitmapToggle = ^TBitmapToggle;
   TBitmapToggle = object(TTextLabel)
@@ -107,16 +107,16 @@ type
     NormalBitmap, SelectedBitmap: POwnedBitmapReference;
     procedure Draw(C: Pointer); virtual;
     procedure OnStateChange; virtual;
-    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
-      Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer;
-      InitialWidth: Integer; InitialHeight: Integer);
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference; Caption: string;
+      InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
+      InitialHeight: Integer);
     procedure ClearSelection(C: Pointer);
   end;
   TExtendedBitmapToggle = object(TBitmapToggle)
     SelectedFontIndex: Word;
-    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
-      Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialSelectedFontIndex: Word;
-      InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference; Caption: string;
+      InitialTextAlignment: Word; InitialFontIndex: Word; InitialSelectedFontIndex: Word; InitialLeft: Integer;
+      InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   TTextInput = object(TBitmapControl)
     InactiveFontIndex, ActiveFontIndex: Word;
@@ -125,8 +125,7 @@ type
     Cursor, MaxLength: Byte;
     procedure Draw(C: Pointer); virtual;
     constructor Initialize(MaximumLength: Byte; InitialText: string; InitialInactiveFontIndex: Word;
-      InitialActiveFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
-      InitialHeight: Integer);
+      InitialActiveFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   PBitmapButton = ^TBitmapButton;
   TBitmapButton = object(TBitmapControl)
@@ -137,9 +136,8 @@ type
     procedure Draw(C: Pointer); virtual;
     function HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
-    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; PressedBitmapRef: POwnedBitmapReference;
-      Caption: string; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
-      InitialHeight: Integer);
+    constructor Initialize(NormalBitmapRef: POwnedBitmapReference; PressedBitmapRef: POwnedBitmapReference; Caption: string;
+      InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
   end;
   TBitmapSlider = object(TBitmapControl)
     Horizontal: Byte;
@@ -154,8 +152,8 @@ type
     procedure OnPageStep; virtual;
     constructor Initialize(DecreaseBitmapRef: POwnedBitmapReference; IncreaseBitmapRef: POwnedBitmapReference;
       DecreasePressedBitmapRef: POwnedBitmapReference; IncreasePressedBitmapRef: POwnedBitmapReference;
-      ThumbBitmapRef: POwnedBitmapReference; TrackBitmapRef: POwnedBitmapReference; InitialLeft: Integer;
-      InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+      ThumbBitmapRef: POwnedBitmapReference; TrackBitmapRef: POwnedBitmapReference; InitialLeft: Integer; InitialTop: Integer;
+      InitialWidth: Integer; InitialHeight: Integer);
   end;
   PBitmapList = ^TBitmapList;
   TBitmapList = object(TBitmapControl)
@@ -519,8 +517,8 @@ end;
 
 { ADDRESS: ENGLISH 0x00190002 }
 { ADDRESS: MAIN 0x00180002 }
-constructor TBitmapControl.Initialize(InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
-  InitialHeight: Integer; InitiallyEnabled: Byte);
+constructor TBitmapControl.Initialize(InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer;
+  InitiallyEnabled: Byte);
 begin
   Top := InitialTop;
   Left := InitialLeft;
@@ -604,12 +602,8 @@ end;
 
 { ADDRESS: ENGLISH 0x00190181 }
 { ADDRESS: MAIN 0x00180181 }
-constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef: POwnedBitmapReference;
-    OverlayBitmapRef: POwnedBitmapReference;
-    InitialLeft: Integer;
-    InitialTop: Integer;
-    InitialWidth: Integer;
-    InitialHeight: Integer);
+constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef: POwnedBitmapReference; OverlayBitmapRef: POwnedBitmapReference;
+  InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   BaseBitmap := BaseBitmapRef;
@@ -633,7 +627,7 @@ end;
 { ADDRESS: ENGLISH 0x001902a2 }
 { ADDRESS: MAIN 0x001802a2 }
 constructor TTextLabel.Initialize(Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer;
-    InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+  InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   Text := Caption;
@@ -647,11 +641,8 @@ type
 { ADDRESS: ENGLISH 0x00190316 }
 { ADDRESS: MAIN 0x00180316 }
 constructor TBitmapList.Initialize(BackgroundBitmapRef: POwnedBitmapReference; InitialNormalFontIndex: Integer;
-    InitialSelectedFontIndex: Integer;
-    InitialRowHeight: Integer;
-    InitialLeft: Integer;
-    InitialTop: Integer;
-    InitialWidth: Integer; InitialHeight: Integer);
+  InitialSelectedFontIndex: Integer; InitialRowHeight: Integer; InitialLeft: Integer; InitialTop: Integer;
+  InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   GetMem(Items, SizeOf(TBitmapListItems));
@@ -747,12 +738,8 @@ end;
 { ADDRESS: ENGLISH 0x00190559 }
 { ADDRESS: MAIN 0x00180559 }
 constructor TBitmapToggle.Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
-    Caption: string;
-    InitialTextAlignment: Word;
-    InitialFontIndex: Word;
-    InitialLeft: Integer;
-    InitialTop: Integer;
-    InitialWidth: Integer; InitialHeight: Integer);
+  Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer;
+  InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(Caption, InitialTextAlignment, InitialFontIndex, InitialLeft, InitialTop, InitialWidth, InitialHeight);
   NormalBitmap := NormalBitmapRef;
@@ -825,12 +812,9 @@ end;
 
 { ADDRESS: ENGLISH 0x0019072c }
 { ADDRESS: MAIN 0x0018072c }
-constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef: POwnedBitmapReference;
-    SelectedBitmapRef: POwnedBitmapReference;
-    Caption: string;
-    InitialTextAlignment: Word;
-    InitialFontIndex: Word;
-    InitialSelectedFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef: POwnedBitmapReference; SelectedBitmapRef: POwnedBitmapReference;
+  Caption: string; InitialTextAlignment: Word; InitialFontIndex: Word; InitialSelectedFontIndex: Word; InitialLeft: Integer;
+  InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(NormalBitmapRef, SelectedBitmapRef, Caption, InitialTextAlignment, InitialFontIndex, InitialLeft,
       InitialTop, InitialWidth, InitialHeight);
@@ -870,12 +854,8 @@ end;
 { ADDRESS: ENGLISH 0x0019083b }
 { ADDRESS: MAIN 0x0018083b }
 constructor TBitmapButton.Initialize(NormalBitmapRef: POwnedBitmapReference; PressedBitmapRef: POwnedBitmapReference;
-    Caption: string;
-    InitialFontIndex: Word;
-    InitialLeft: Integer;
-    InitialTop: Integer;
-    InitialWidth: Integer;
-    InitialHeight: Integer);
+  Caption: string; InitialFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer;
+  InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   NormalBitmap := NormalBitmapRef;
@@ -937,13 +917,9 @@ end;
 { ADDRESS: ENGLISH 0x001909eb }
 { ADDRESS: MAIN 0x001809eb }
 constructor TBitmapSlider.Initialize(DecreaseBitmapRef: POwnedBitmapReference; IncreaseBitmapRef: POwnedBitmapReference;
-    DecreasePressedBitmapRef: POwnedBitmapReference;
-    IncreasePressedBitmapRef: POwnedBitmapReference;
-    ThumbBitmapRef: POwnedBitmapReference;
-    TrackBitmapRef: POwnedBitmapReference;
-    InitialLeft: Integer;
-    InitialTop: Integer;
-    InitialWidth: Integer; InitialHeight: Integer);
+  DecreasePressedBitmapRef: POwnedBitmapReference; IncreasePressedBitmapRef: POwnedBitmapReference;
+  ThumbBitmapRef: POwnedBitmapReference; TrackBitmapRef: POwnedBitmapReference; InitialLeft: Integer; InitialTop: Integer;
+  InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   Horizontal := Byte(InitialWidth >= InitialHeight);
@@ -1232,7 +1208,7 @@ end;
 { ADDRESS: ENGLISH 0x00191930 }
 { ADDRESS: MAIN 0x00181930 }
 constructor TTextInput.Initialize(MaximumLength: Byte; InitialText: string; InitialInactiveFontIndex: Word;
-    InitialActiveFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
+  InitialActiveFontIndex: Word; InitialLeft: Integer; InitialTop: Integer; InitialWidth: Integer; InitialHeight: Integer);
 begin
   inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
   ActiveFontIndex := InitialActiveFontIndex;

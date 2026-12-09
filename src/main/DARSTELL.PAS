@@ -634,8 +634,7 @@ begin
         else
         begin
           HasObject := True;
-          ObjectIndex :=
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
+          ObjectIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
             + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
             mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
@@ -757,16 +756,14 @@ begin
               R.DestY := R.ScreenY-ImageTop;
               if R.DestY <= R.LimitY then
               begin
-                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
-                  ImageHeight),
-                    GroundAtlasDC,
-                      PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskX+(32-R.HalfWidth)*R.Parity,
-                    PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskY, SRCAND);
-                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
-                  ImageHeight),
-                    GroundAtlasDC, PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
-                    Palette].SourceX+(32-R.HalfWidth)*R.Parity, PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
-                    Palette].SourceY, SRCPAINT);
+                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span,
+                  MinInt32(R.LimitY-R.DestY, ImageHeight), GroundAtlasDC,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskX+(32-R.HalfWidth)*R.Parity,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskY, SRCAND);
+                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span,
+                  MinInt32(R.LimitY-R.DestY, ImageHeight), GroundAtlasDC,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].SourceX+(32-R.HalfWidth)*R.Parity,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end
@@ -781,16 +778,14 @@ begin
               R.DestY := R.ScreenY-ImageTop;
               if R.DestY <= R.LimitY then
               begin
-                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
-                  ImageHeight),
-                    GroundAtlasDC,
-                      PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskX+(32-R.HalfWidth)*R.Parity,
-                    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskY, SRCAND);
-                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
-                  ImageHeight),
-                    GroundAtlasDC,
-                      PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceX+(32-R.HalfWidth)*R.Parity,
-                    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceY, SRCPAINT);
+                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span,
+                  MinInt32(R.LimitY-R.DestY, ImageHeight), GroundAtlasDC,
+                  PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskX+(32-R.HalfWidth)*R.Parity,
+                  PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].MaskY, SRCAND);
+                BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span,
+                  MinInt32(R.LimitY-R.DestY, ImageHeight), GroundAtlasDC,
+                  PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceX+(32-R.HalfWidth)*R.Parity,
+                  PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay, Level].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end;
@@ -803,8 +798,7 @@ begin
         if R.DestY <= R.LimitY then
         begin
           BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY, 32),
-            GroundAtlasDC,
-              Integer(R.Parity)*32+Roots.Graphic^.SourceX, Roots.Graphic^.SourceY, SRCPAINT);
+            GroundAtlasDC, Integer(R.Parity)*32+Roots.Graphic^.SourceX, Roots.Graphic^.SourceY, SRCPAINT);
           Painted := 1;
         end;
       end;
@@ -823,8 +817,7 @@ begin
         if R.Kind <> 255 then
         begin
           R.Height := GetMaxCellHeight(R.WorldX, R.WorldY);
-          TileIndex :=
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
+          TileIndex := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FirstObjectIndex
             + Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^, R.Phase))
             mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
           ImageTop := R.Height*9+Objects^[TileIndex].Top;
@@ -835,11 +828,9 @@ begin
             R.Span := (1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].ObjectSheetIndex;
             BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, R.LimitY-R.DestY,
-              Dcs[ObjectSheet],
-                Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].MaskY, SRCAND);
+              Dcs[ObjectSheet], Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].MaskY, SRCAND);
             BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, R.LimitY-R.DestY,
-              Dcs[ObjectSheet],
-                Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].SourceY, SRCPAINT);
+              Dcs[ObjectSheet], Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity, Objects^[TileIndex].SourceY, SRCPAINT);
           end;
         end;
       end;

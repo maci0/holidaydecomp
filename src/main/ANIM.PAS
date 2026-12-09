@@ -1532,8 +1532,7 @@ begin
             Slots^[ActorIndex].KindSpecificSelector;
           Slots^[PairedActorIndex].PixelOffsetX := 0;
           PActorStates(Slots)^[PairedActorIndex].KindSpecificState := 0;
-          Slots^[PairedActorIndex].SpriteIndex := (Slots^[ActorIndex].Kind - 7) * 8 +
-            131 +
+          Slots^[PairedActorIndex].SpriteIndex := (Slots^[ActorIndex].Kind - 7) * 8 + 131 +
             Integer(PActorStates(Slots)^[ActorIndex].KindSpecificState);
           PActorStates(Slots)^[PairedActorIndex].KindSpecificValue := 0;
           Slots^[PairedActorIndex].PixelOffsetY := 0;
@@ -2984,8 +2983,7 @@ begin
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
       Maps.MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y -
-      Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
-      5 +
+      Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) - 5 +
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - MAP.SpriteHalfHeight
   else
@@ -2993,8 +2991,7 @@ begin
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
       Maps.MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Y -
-      Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) -
-      5 +
+      Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord) - 5 +
       Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)^[ActorIndex].TileY)) - MAP.SpriteHalfHeight;
   Slots^[ActorIndex + 100].SpriteIndex :=
@@ -3148,16 +3145,16 @@ begin
     begin
       SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
-        6) or (ActiveMapToolMode = 7) then
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         UpdateMapToolPreview;
       RenderSortedVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
-        6) or (ActiveMapToolMode = 7) then
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         RenderConstructionPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
-        6) or (ActiveMapToolMode = 7) then
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;
     end;

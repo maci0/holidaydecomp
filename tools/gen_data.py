@@ -1093,10 +1093,12 @@ def _data_layout(image):
         '  TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;\n'
         '  TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;\n'
         '  TBuildMenuCycleKeys = packed record\n'
-        '    VisibleRows: array[1..2] of Integer; PreviousMode, NextMode: array[9..20] of Byte;\n'
+        '    VisibleRows: array[1..2] of Integer;\n'
+        '    PreviousMode, NextMode: array[9..20] of Byte;\n'
         '  end;\n'
         '  TConstructionPreviewSprites = packed record\n'
-        '    UnusedPrefix: array[0..8] of Byte; Base: Byte;\n'
+        '    UnusedPrefix: array[0..8] of Byte;\n'
+        '    Base: Byte;\n'
         '  end;\n'
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"

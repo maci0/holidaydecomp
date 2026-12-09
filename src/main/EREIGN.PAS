@@ -354,9 +354,9 @@ begin
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
-          if Boolean(1) and
-             (PSabotageActions(MAP.SabotageActionsPtr)^[
-             MAP.AuctionDecisions.SelectedSabotageItem].Cost > WORLDOBJ.GetActorBalance(1)) then
+          if Boolean(1)
+            and (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost
+            > WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
             MAP.SabotagePiranhas:
@@ -683,15 +683,12 @@ var
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
-      WinProcs.BitBlt(TargetDC,
-        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
+      WinProcs.BitBlt(TargetDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenWidth,
-        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight,
-        SourceDC,
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight, SourceDC,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
-        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
-        WinTypes.SRCCOPY);
+        Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop, WinTypes.SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00121a25 }
@@ -1455,9 +1452,8 @@ begin
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                                   Motion.Ranges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
-                                  ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
-                                  shl 3) + 107 +
-                                  Facing.SpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                                  ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107
+                                  + Facing.SpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                               end;
                             end
                             else
@@ -1505,9 +1501,8 @@ begin
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
                                   Motion.Ranges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].InitialFrame;
                                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex :=
-                                  ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7)
-                                  shl 3) + 107 +
-                                  Facing.SpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
+                                  ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 107
+                                  + Facing.SpriteOffsets[DATEN.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                               end;
                             end
                             else

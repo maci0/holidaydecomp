@@ -77,7 +77,9 @@ type
   PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
   TFinanceCaptionBanks = packed record
     Pad: array[0..85] of Byte;
-    AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
+    AdvertisingCaptions: PFinanceAdvertisingCaptions;
+    RenovationCaptions: PFinanceRenovationCaptions;
+    Tail: Word;
   end;
 
 const

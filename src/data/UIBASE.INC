@@ -13,10 +13,12 @@ type
   TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;
   TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;
   TBuildMenuCycleKeys = packed record
-    VisibleRows: array[1..2] of Integer; PreviousMode, NextMode: array[9..20] of Byte;
+    VisibleRows: array[1..2] of Integer;
+    PreviousMode, NextMode: array[9..20] of Byte;
   end;
   TConstructionPreviewSprites = packed record
-    UnusedPrefix: array[0..8] of Byte; Base: Byte;
+    UnusedPrefix: array[0..8] of Byte;
+    Base: Byte;
   end;
   TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;
   TControlVMT5 = packed record

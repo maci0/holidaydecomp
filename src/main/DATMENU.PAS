@@ -541,14 +541,10 @@ begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
-  if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift),
-    Dateimenuebild)
-    or UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
-      FileNameInput)
-    or UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseDown(X, Y,
-      Dateimenuebild)
-    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseDown(X, Y,
-      Dateimenuebild) then
+  if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild)
+    or UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput)
+    or UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseDown(X, Y, Dateimenuebild)
+    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseDown(X, Y, Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ELSE}
   if Button = mbLeft then
@@ -611,14 +607,10 @@ begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
-  if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift),
-    Dateimenuebild)
-    or UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
-      FileNameInput)
-    or UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseDown(X, Y,
-      Dateimenuebild)
-    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseDown(X, Y,
-      Dateimenuebild) then
+  if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild)
+    or UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput)
+    or UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseDown(X, Y, Dateimenuebild)
+    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseDown(X, Y, Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ENDIF}
 end;
@@ -726,10 +718,8 @@ begin
         PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom + 1;
     MAP.FileMenuState.PressedRegion := 0;
   end;
-  if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y,
-    Dateimenuebild)
-    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y,
-      Dateimenuebild) then
+  if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y, Dateimenuebild)
+    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y, Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ELSE}
   if Button = mbLeft then
@@ -806,10 +796,8 @@ begin
         PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom + 1;
     MAP.FileMenuState.PressedRegion := 0;
   end;
-  if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y,
-    Dateimenuebild)
-    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y,
-      Dateimenuebild) then
+  if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y, Dateimenuebild)
+    or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y, Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ENDIF}
 end;
