@@ -192,7 +192,7 @@ begin
   if Thighscoreform(@Window).ReturnToOptions <> 0 then
   begin
     Thighscoreform(@Window).ReturnToOptions := 0;
-    TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
+    TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
   end;
   TControl(HighscoreFormPtr).Enabled := False;
   TForm(@Window).Hide;

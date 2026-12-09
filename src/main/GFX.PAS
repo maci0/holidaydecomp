@@ -1545,7 +1545,7 @@ end;
 procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
-  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, SizeOf(TAllocatedFootprintTable));
+  FreeMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
@@ -1732,7 +1732,7 @@ procedure ReleaseGameSession;
 begin
   DATEN.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
-  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
+  TForm(MAP.FileMenuState.FormPtr).Hide;
   SABOTAGE.FreeSabotageData;
   BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   WORLDOBJ.ReleaseRegionAndActorState;

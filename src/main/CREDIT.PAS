@@ -81,7 +81,7 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   TCreditform(@Window).CreditCornerCloseButton.Enable(Pointer(TCreditform(@Window).Bild));
-  TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := False;
+  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   TForm(@Window).Show;
 end;
 
@@ -89,7 +89,7 @@ end;
 procedure CloseCredits(CreditWindowPtr: Pointer);
 begin
   TCreditform(CreditWindowPtr).Hide;
-  TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
+  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
   TCreditform(CreditWindowPtr).CreditBackgroundBitmap.Free;
   TCreditform(CreditWindowPtr).CreditButtonBitmap.Free;
   TCreditform(CreditWindowPtr).CreditPressedButtonBitmap.Free;

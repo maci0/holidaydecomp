@@ -2593,3 +2593,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: START's `AuxiliaryButton` keeps its name (only its caption says "Version: Deutsch"; nothing links it to the language handler).
 - Tests: `test_english_start.py`, `test_english_background.py` and `test_native_recovery.py` expect the new names.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-09: remaining slot casts on plain Pointer fields
+
+- Asked: "continue until no more nitpicks"; follow-up sweep after round 20 for the same cast.
+- Change: `PPointerSlot(@MAP.X)^` becomes `MAP.X` for the remaining plain `Pointer` fields `FileMenuState.FormPtr`, `FileMenuState.BackgroundBitmapPtr`, `OptionsFormSlot.FormPtr` and `TileRenderDefinitionsPtr` (CREDIT, DATEN, DATMENU, GAMELOAD, GFX, HIGHSCOR, SESSION; 63 sites). DATMENU joins six lines that now fit. Casts on typed globals (`CompassFormPtr`, `FinanceMenuFormPtr`, `GroundNumberTablePtr`), on `MenuWindowOffset` (Word) and on byte storage stay, since there the cast changes the type. OPTIONEN.PAS is untouched (another editor's uncommitted work).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

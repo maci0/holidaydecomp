@@ -172,7 +172,7 @@ begin
   LoadEconomyLabelsAndPlayerNames;
   MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
   MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
-  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
+  MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
   MAP.WindowUiState.References[3] := MAP.EndFormPtr;
   MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
   MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
@@ -455,9 +455,9 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
+        0: TForm(MAP.FileMenuState.FormPtr).Hide;
         1: PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
-        2: OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
+        2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
         4: GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -498,7 +498,7 @@ begin
       if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
-        0: TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
+        0: TForm(MAP.FileMenuState.FormPtr).Show;
         1:
           begin
             MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
@@ -506,8 +506,8 @@ begin
           end;
         2:
           begin
-            PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^ := Pointer(OPTIONEN.TOptionenform.Create(Application));
-            OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).ShowOptionsWindow;
+            MAP.OptionsFormSlot.FormPtr := Pointer(OPTIONEN.TOptionenform.Create(Application));
+            OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).ShowOptionsWindow;
           end;
         3:
           begin
