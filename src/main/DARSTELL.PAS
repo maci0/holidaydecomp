@@ -1311,5 +1311,9 @@ begin
   BlockRead(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleWords));
   BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleWords));
   {$I+}
+{$IFDEF FREE_DATA}
+  { Saved maps retain the graphics tables of the pack that created them. }
+  LoadRenderTablesFromFile;
+{$ENDIF}
 end;
 end.
