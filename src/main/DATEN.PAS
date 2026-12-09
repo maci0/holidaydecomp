@@ -855,15 +855,15 @@ end;
 { ADDRESS: MAIN 0x00021931 }
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
 type
-  TItemPurchaseView = packed record
+  TRepairItemView = packed record
     Kind: Byte;
     Reserved: array[0..1] of Byte;
     Position: LongInt;
     Condition: Byte;
   end;
-  PItemPurchaseView = ^TItemPurchaseView;
+  PRepairItemView = ^TRepairItemView;
 begin
-  with PItemPurchaseView(Item)^ do
+  with PRepairItemView(Item)^ do
     if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, Condition) then
     begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);

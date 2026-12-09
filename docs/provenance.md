@@ -2614,3 +2614,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Byte-checked: the INFOBOXU read spelling with its local types removed builds identical.
 - Declined: ABRECHNE 401 and 617-619 indents (round-14 shape).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-23 names and one constant
+
+- Asked: "continue until no more nitpicks"; round-23 reviewers A to G (every unit read; A, B and G found nothing).
+- Change: SCHIRM's startup-timer view field is `Tag` (`TStartupTimerTagView`, `SavedTag`), as START names the same +12 field and as `TComponent.Tag` sits there, and its comment says what is cleared and restored. DATEN's `RepairBuilding` view is `TRepairItemView` (nothing in it concerns a purchase). OBJEKT's whale step writes `MAP.WhaleActorKind` instead of `2`, as the spawn code does. SOUND's Y:X comment is plural for its two calls.
+- Tests: `test_recovered_forms.py` expects the `Tag` spelling.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

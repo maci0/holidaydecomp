@@ -696,7 +696,7 @@ begin
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := Frame.ProbeTileY;
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := Frame.ProbeTileX;
                   PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 2;
+                    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := MAP.WhaleActorKind;
                 end
                 else
                 begin

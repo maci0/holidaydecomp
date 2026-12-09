@@ -597,7 +597,7 @@ end;
 procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
   TargetY, TargetX, AttemptIndex: Integer;
-  { The native call pushes Y:X as one stack LongInt. }
+  { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
   for AttemptIndex := 1 to 5 do

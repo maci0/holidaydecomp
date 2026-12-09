@@ -18,17 +18,17 @@ type
   TMainMinimizeButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  { Pointer-sized tag bits are saved across message processing. }
+  { The background form's startup timer Tag is cleared across Application.ProcessMessages, then restored. }
   TBackgroundStartupTimerView = packed record
     SkippedBeforeStartupTimer: array[0..387] of Byte;
     StartupTimer: Pointer;
   end;
   PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagBitsView = packed record
+  TStartupTimerTagView = packed record
     SkippedBeforeTag: array[0..11] of Byte;
-    TagBits: Pointer;
+    Tag: Pointer;
   end;
-  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
+  PStartupTimerTagView = ^TStartupTimerTagView;
   { What MAP.EndFormPtr points at: FormKeyDown, TMainCloseButton.Activate and
     CloseButtonDblClick read the Byte at +0x180; extent unknown, nothing allocated. }
   TEndMenuQuitStateView = packed record
@@ -1226,12 +1226,12 @@ end;
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow(Sender: TObject);
 var
-  SavedTagBits: Pointer;
+  SavedTag: Pointer;
 begin
-  SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
-  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
+  SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
+  PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
   Application.ProcessMessages;
-  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
+  PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
   DARSTELL.RenderFullMapView;
 end;
 
@@ -1330,13 +1330,13 @@ var
   { ADDRESS: MAIN 0x00042daa }
   procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
   var
-    SavedTagBits: Pointer;
+    SavedTag: Pointer;
   begin
     MAP.MainMenuItemIndex := ModeIndex;
-    SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
-    PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
+    SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
+    PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
     Application.ProcessMessages;
-    PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
+    PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;
 {$F+}
