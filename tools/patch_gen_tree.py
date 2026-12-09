@@ -52,6 +52,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -177,9 +178,13 @@ def import_failure(patched: str, target: Path = TARGET) -> str:
     module is the only check that sees it, so the patched text is loaded in the
     pinned environment before anything is written to `gen_tree.py`.
     """
-    check = ROOT / ".scratch" / "gen_tree-import-check.py"
-    check.parent.mkdir(parents=True, exist_ok=True)
-    check.write_text(patched, encoding="utf-8")
+    scratch = ROOT / ".scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    # A unique name per call, so concurrent checks never delete each other's file.
+    descriptor, name = tempfile.mkstemp(prefix="gen_tree-import-check-", suffix=".py", dir=scratch)
+    check = Path(name)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(patched)
     module_args = (["pascal_templates." + target.stem]
                    if target.parent == TARGET.parent / "pascal_templates" else [])
     try:

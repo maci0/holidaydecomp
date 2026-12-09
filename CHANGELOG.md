@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Run the Python suite in parallel under pytest-xdist and add `make coverage` (slipcover).
+
 ## 0.21.0
 
 - Name actor motion and rendering fields and share terrain slope table types.

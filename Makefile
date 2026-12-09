@@ -1,11 +1,11 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure build compare clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure build compare coverage clean
 
 check:
 	$(UV) sync --frozen
 	$(UV) run --frozen ruff check tools
-	$(UV) run --frozen python -m unittest discover -s tools -p 'test_*.py'
+	$(UV) run --frozen pytest
 	$(UV) run --frozen python tools/gen_rebrew_functions.py --check
 	$(UV) run --frozen python tools/gen_status.py --check
 	$(UV) run --frozen python tools/gen_forms.py --check
@@ -48,6 +48,9 @@ build:
 
 compare:
 	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16
+
+coverage:
+	$(UV) run --frozen python -m slipcover --source tools --omit 'tools/test_*' -m pytest
 
 clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache

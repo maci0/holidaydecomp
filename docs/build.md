@@ -65,6 +65,12 @@ Delphi image. Hosted source-only checks skip those probes when the image is
 absent. Game comparisons also require the local reference and rebuilt images.
 Skipped checks establish no binary or runtime result.
 
+The Python suite runs under pytest with pytest-xdist (`-n auto`, set in
+`pyproject.toml`); `tools/run_tests.py KEYWORD...` runs a keyword subset.
+`make coverage` runs the same suite under slipcover and prints line coverage
+of `tools/`. Tests run in parallel workers, so a test's scratch path must be
+unique to that test.
+
 ## Stock executable optimizer
 
 The original W8LOSS 1.0 tool is preserved with the complete CD in
