@@ -147,7 +147,7 @@ Implementation dependencies place each native successor first, reproducing game 
 
 After editing a unit, rebuild both editions (`./build.sh main`, `./build.sh english`) and compare `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` with the original executables. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
 
-`{ ADDRESS: <module> 0x... }` on the line above a routine header binds that routine to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). [pascal_source.py](../tools/pascal_source.py) reads the comments. `make metadata` records the MAIN bindings in Rebrew's store; `tools/gen_rebrew_functions.py --check`, part of `make check`, fails when MAIN or ENGLISH metadata disagrees with the comments. Interface declarations and synthetic helpers carry no binding.
+`{ ADDRESS: <module> 0x... }` on the line above a routine header binds that routine to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). [pascal_source.py](../tools/pascal_source.py) reads the comments. `make metadata` records the MAIN bindings in Rebrew's store and follows source renames of already bound ENGLISH routines; `tools/gen_rebrew_functions.py --check`, part of `make check`, fails when MAIN or ENGLISH metadata disagrees with the comments. Interface declarations and synthetic helpers carry no binding.
 
 [layouts.json](../src/forms/layouts.json) is the form-source owner. DFM files are generated readable snapshots; rebuilding resources uses the same structured model, not a hidden raw reference stream. See [forms](forms.md).
 

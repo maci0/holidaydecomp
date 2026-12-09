@@ -107,7 +107,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000100a2 }
-function SumActorKind109Value(ActorIndex: Byte): LongInt;
+function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 var
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursor;
@@ -117,18 +117,18 @@ begin
   while CategoryCursor <> nil do
   begin
     with CategoryCursor^ do
-      if (Kind = 109) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
+      if (Kind = SurfRentalTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := AccountingTotal + AllocatedQuantity;
     CategoryCursor := CategoryCursor^.Next;
   end;
-  SumActorKind109Value := AccountingTotal;
+  SumActorSurfRentalQuantity := AccountingTotal;
 end;
 {$F+}
 
 {$F-}
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
-function SumActorKind0Value(Actor: Byte): LongInt;
+function SumActorCampingSiteClassZeroCount(Actor: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
@@ -138,11 +138,11 @@ begin
   while ActorValueCursor <> nil do
   begin
     with ActorValueCursor^ do
-      if (Kind = 0) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
+      if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
         AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
     ActorValueCursor := ActorValueCursor^.Next;
   end;
-  SumActorKind0Value := AccountingTotal;
+  SumActorCampingSiteClassZeroCount := AccountingTotal;
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
@@ -284,12 +284,12 @@ begin
          and (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0)
          and (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
     4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
-    5: ScenarioWon := SumActorKind109Value(1) >= 4000;
+    5: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
     6: ScenarioWon := (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000)
          and (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;
-    9: ScenarioWon := SumActorKind0Value(1) >= 5000;
+    9: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
     10: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;
     11: ScenarioWon := HasNineScenario11Objects(1);
     12: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;

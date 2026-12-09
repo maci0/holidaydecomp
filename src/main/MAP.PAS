@@ -109,6 +109,7 @@ const
   TouristTileKind = 36;
   FirstHarborTileKind = 88;
   LastHarborTileKind = 107;
+  SurfRentalTileKind = 109;
   { Actor kinds: whale, shark, tennis and helicopter by their DATA/ANIMDAT1.DAT sprite rows, explosion, demolition and
     construction-site actors by the effects they play. }
   WhaleActorKind = 2;

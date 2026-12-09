@@ -65,6 +65,19 @@ def rows() -> list[dict]:
     return result
 
 
+def english_renames() -> list[dict]:
+    """ENGLISH rows whose stored file or symbol disagrees with the `ADDRESS: ENGLISH` comment of
+    an already bound routine: a source rename. Unbound comments stay for Rebrew to record."""
+    current = load_metadata(ROOT)
+    result = []
+    for va, (file, symbol, _) in pascal_source.bindings("ENGLISH", ROOT).items():
+        stored = current.get(("ENGLISH", va), {})
+        if stored.get("symbol") and (stored.get("file"), stored.get("symbol")) != (file, symbol):
+            result.append({"module": "ENGLISH", "va": va,
+                           "identity": {"file": file, "name": symbol, "symbol": symbol}, "fields": {}})
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -97,6 +110,9 @@ def main() -> int:
         print(f"Would record {len(wanted)} native procedures")
     else:
         record_function_rows(directory, wanted, overwrite_name=True, updated_by="intake")
+        renames = english_renames()
+        if renames:
+            record_function_rows(directory, renames, overwrite_name=True, updated_by="intake")
         if ORIGINAL.exists():
             path = ROOT / "layout/main/segments.json"
             path.parent.mkdir(parents=True, exist_ok=True)

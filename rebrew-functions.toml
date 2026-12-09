@@ -1205,11 +1205,11 @@ measured_at = "2026-12-09T01:28:31+00:00"
 size = 146
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "SumActorKind109Value"
+name = "SumActorSurfRentalQuantity"
 file = "src/main/ABRECHNE.PAS"
-symbol = "SumActorKind109Value"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+symbol = "SumActorSurfRentalQuantity"
+updated_by = "intake"
+updated_at = "2026-12-09T06:23:47+00:00"
 status = "EXACT"
 similarity = 100.0
 
@@ -48908,12 +48908,12 @@ measured_at = "2026-12-09T01:28:47+00:00"
 ["ENGLISH.0x00010134"]
 size = 144
 note = "English source candidate. Complete 144-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
-symbol = "SumActorKind0Value"
-name = "SumActorKind0Value"
+symbol = "SumActorCampingSiteClassZeroCount"
+name = "SumActorCampingSiteClassZeroCount"
 file = "src/main/ABRECHNE.PAS"
 kind = "FUNCTION"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:47+00:00"
+updated_by = "intake"
+updated_at = "2026-12-09T06:27:58+00:00"
 status = "EXACT"
 similarity = 100.0
 

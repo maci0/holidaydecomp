@@ -28,15 +28,15 @@ DATA_VIEWS = {
 }
 POINTER_HIGH_WORDS = (0x4E10, 0x4E1C, 0x4E20, 0x4E28, 0x7738, 0x773C, 0x7740)
 PRIVATE_SYMBOLS = {
-    0x0002: "IsActorBankrupt", 0x00A2: "SumActorKind109Value",
-    0x0134: "SumActorKind0Value", 0x01C4: "SumActorClassZeroCountsAboveFee320",
+    0x0002: "IsActorBankrupt", 0x00A2: "SumActorSurfRentalQuantity",
+    0x0134: "SumActorCampingSiteClassZeroCount", 0x01C4: "SumActorClassZeroCountsAboveFee320",
     0x0262: "ComputeWeightedRegionScore", 0x0317: "HasSingleRegionAtThreshold42",
     0x036E: "HasNineScenario11Objects", 0x03FC: "AllRegionsMeetScenario13Threshold",
     0x0555: "HasPlayerWonScenario", 0x075F: "HasPlayerLostScenario",
 }
 # Complete code extents exclude the compiler's preceding switch tables.
 BODY_CASES = (
-    ("ABRECHNE.SumActorKind0Value", 1, 0x0134, 144, None),
+    ("ABRECHNE.SumActorCampingSiteClassZeroCount", 1, 0x0134, 144, None),
     ("ABRECHNE.HasSingleRegionAtThreshold42", 1, 0x0317, 87, None),
     ("ABRECHNE.HasNineScenario11Objects", 1, 0x036E, 142, None),
     ("ABRECHNE.AllRegionsMeetScenario13Threshold", 1, 0x03FC, 317, None),

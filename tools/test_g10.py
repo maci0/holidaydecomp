@@ -1906,7 +1906,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(1, declaration)[1]
         offsets = {0xA2:146,0x134:158,0x1D2:181}
         helper_names = {load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol'] for offset in offsets}
-        helpers = [body for decl, body in pascal_source.segment_routines(1)
+        helpers = [flat_data_references(body) for decl, body in pascal_source.segment_routines(1)
                    if routine_name(decl) in helper_names]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
@@ -2325,8 +2325,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_selected_kind_sum_preserves_all_node_fields(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        probes = self.near_list_probes('function SumActorKind109Value(ActorIndex: Byte): LongInt;',
-                                       'SumActorKind109Value(1)', 'g10-selected-kind-test')
+        probes = self.near_list_probes('function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;',
+                                       'SumActorSurfRentalQuantity(1)', 'g10-selected-kind-test')
         self.assert_anchor_fields(native, probes, 0xA2, 146,
                                   (0x4C8E, 0x4C90, 0x4C96, 0x4C98, 0x5514, 0x6F14, 0x6F16),
                                   0x4C96)
