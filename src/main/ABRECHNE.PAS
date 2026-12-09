@@ -1014,7 +1014,6 @@ var
   FirstChildHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot: TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
-  TimedEvents: MAP.PTimedEventRows absolute TimedEventTableStorage;
 begin
   case Phase of
     2:
@@ -1838,14 +1837,14 @@ begin
         begin
           G.ScratchValue := ComputeActorNetWorth(1);
           if G.ScratchValue > 100000 then
-            if TimedEvents^[12].StartThreshold = 1 then
+            if MAP.TimedEventTablePtr^[12].StartThreshold = 1 then
               {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(12, 1, 0, 100000, 0, ViewportOriginY, ViewportOriginX)
             else if G.ScratchValue > 1000000 then
-              if TimedEvents^[16].StartThreshold = 1 then
+              if MAP.TimedEventTablePtr^[16].StartThreshold = 1 then
                 {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(16, 1, 0, 1000000, 0, ViewportOriginY,
                   ViewportOriginX)
               else if G.ScratchValue > 10000000 then
-                if TimedEvents^[18].StartThreshold = 1 then
+                if MAP.TimedEventTablePtr^[18].StartThreshold = 1 then
                   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(18, 1, 0, 10000000, 0, ViewportOriginY,
                     ViewportOriginX);
         end;

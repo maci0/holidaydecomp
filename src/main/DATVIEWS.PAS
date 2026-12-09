@@ -6,7 +6,7 @@ type
     Pad17C: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
-    Flag: ShortInt;
+    HintKind: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record

@@ -786,6 +786,8 @@ class LaneBodiesTest(unittest.TestCase):
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '')
         probe_source = probe_source.replace('ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;')
         probe_source = probe_source.replace('ActorLiquidationEventIndex', '10')
+        probe_source = probe_source.replace('TimedEventTableStorage:array[0..3]of Byte;',
+            'TimedEventTableStorage:array[0..3]of Byte;\nTimedEventTablePtr:PTimedEventRows absolute TimedEventTableStorage;')
         probe_source = probe_source.replace('Data1400:array[0..511]of Byte;',
             'Data1400:array[0..511]of Byte;\n'
             ' ActorCountView:packed record Pad:array[0..$77]of Byte; Bytes:array[0..1]of Byte; end absolute Data1400;\n'

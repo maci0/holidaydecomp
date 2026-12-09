@@ -2762,3 +2762,12 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: WORLDOBJ reads and writes the sine-wave divisors through `MAP.ActorLedgerAndWave.PrimaryWaveDivisor`/`SecondaryWaveDivisor`, as its save code does, and drops its own `TSineDivisorView` overlay of the same storage. DATMENU calls `HandleMouseDown`/`HandleMouseUp` on its `TBitmapButton` fields directly instead of through `UIBASE.PBitmapButton(@...)^`, as its `Enable` calls already do. Both byte-checked.
 - Declined: START `PBitmapButton(@ScenarioModeButton)^` and DATMENU `PBitmapList(@FileListState)^`/`(@Window.Scroll)^` (the fields have other types); WORLDOBJ zero-based ledger views and local `Balances`; ABRECHNE `@PCalendarFieldsView(GameCalendar)^` arguments (compile-sensitive, like ENDE's `@Window^`).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-43 pointer-slot casts and hint-kind field
+
+- Asked: "continue until no more nitpicks"; round-43 reviewers A to G (every unit read; B, D and E clean).
+- Change: ABRECHNE `RunAccountingPhase` reads `MAP.TimedEventTablePtr^` like every other unit and drops its local `TimedEvents` overlay of the same storage. BAUEN `WriteBuildState`/`ReadBuildState` dereference the `Pointer` fields of `MAP.AIConstruction` and `MAP.AIQueues.BuildingChoiceBuckets` directly instead of through `PPointerSlot(@...)^^` (18 lines), as `InitializeBuildState` does. Both byte-checked.
+- Change: names and layout. `TImageBitmapFormView.Flag` (DATVIEWS and its German twin in DATMENU) is `HintKind`, the `THelpform` field at the same offset. DATMENU joins the two-operand `HandleMouseUp` condition, which fits since round 42.
+- Declined: GELDMENU `GFX.PPointerSlot(@MAP.MenuWindowOffset)^^` (the global is a `Word`); BAUMENU `PBuildPreviewDefinitions`; MONITOR unused interface `PWordValue`/`PPointerSlot`.
+- Tests: the `test_g10.py` accounting-phase probe declares `TimedEventTablePtr` over its `TimedEventTableStorage`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
