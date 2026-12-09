@@ -183,10 +183,11 @@ uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU,
   HELP, SOUND, MAP;
 {$ENDIF}
 
-{ ADDRESS: MAIN 0x000d0180 }
-procedure TEndingResumeButton.Activate;
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
+
+{ ADDRESS: MAIN 0x000d0180 }
+procedure TEndingResumeButton.Activate;
 begin
   CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
@@ -197,8 +198,6 @@ end;
 
 { ADDRESS: MAIN 0x000d01b3 }
 procedure TEndingScoresButton.Activate;
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
   EndingWindow.Enabled := False;
@@ -207,8 +206,6 @@ end;
 
 { ADDRESS: MAIN 0x000d01df }
 procedure TEndingReplayButton.Activate;
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   EndingWindow.Bild.Hide;
   PlayQuitMovie(PEndingWindowView(EndingWindow)^);
@@ -216,8 +213,6 @@ end;
 
 { ADDRESS: MAIN 0x000d0201 }
 procedure TEndingStartMenuButton.Activate;
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   DATEN.ReturnToStartMenu;
@@ -225,8 +220,6 @@ end;
 
 { ADDRESS: MAIN 0x000d0218 }
 procedure TEndingCloseButton.Activate;
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   EndingWindow.Bild.Hide;
   PlayQuitMovie(PEndingWindowView(EndingWindow)^);
@@ -723,8 +716,6 @@ end;
 
 { ADDRESS: MAIN 0x000d1593 }
 procedure CloseEndingWindow(var WindowView:TEndingWindowView);
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TForm(@WindowView).Hide;
   WindowView.Timer1.Enabled := False;
@@ -764,8 +755,6 @@ end;
 
 { ADDRESS: MAIN 0x000d17ad }
 procedure FinishEndingMovie;
-var
-  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   if WindowView.FilmPlaying <> 0 then
   begin

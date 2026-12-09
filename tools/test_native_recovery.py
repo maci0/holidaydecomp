@@ -6629,7 +6629,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d == 'procedure UpdateNewsMonitorPlayback;')
-        self.assertIn('Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', body)
+        self.assertIn('  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
                       (ROOT / 'src/main/MONITOR.PAS').read_text())
@@ -6638,7 +6638,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count(".Video <> 'kein'"), 2)
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
-        self.assertEqual(body.count('PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
+        self.assertEqual(body.count('PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
         self.assertEqual(body.count('(Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1)'), 2)
         self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1)'), 2)
 
@@ -6700,7 +6700,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Photo := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
         self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
-        self.assertIn('Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', body)
+        self.assertIn('  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
                       (ROOT / 'src/main/MONITOR.PAS').read_text())
@@ -8097,7 +8097,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
-        self.assertIn('SelectedTrack: Word absolute MAP.SelectedMusicTrack;', body)
+        self.assertIn('  SelectedTrack: Word absolute MAP.SelectedMusicTrack;', (ROOT / 'src/main/OPTIONEN.PAS').read_text())
         self.assertIn('TrackNumber - 1 = SelectedTrack', body)
         self.assertIn('MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;', body)
         self.assertEqual(0x6eea + 8, 0x6ef2)

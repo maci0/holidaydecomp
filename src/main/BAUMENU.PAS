@@ -816,11 +816,13 @@ begin
   end;
 end;
 
+var
+  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
+
 { ADDRESS: MAIN 0x000323f8 }
 procedure AddBuildMenuChoice;
 var
   Mode: Integer;
-  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   if Obj.ChoiceCounts^[Mode] < 20 then
@@ -858,7 +860,6 @@ procedure RemoveBuildMenuChoice;
 var
   Mode, FoundIndex, ChoiceIndex: Integer;
   Obj: TBuildMenuHit absolute MenuState;
-  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
   FoundIndex := 255;
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];

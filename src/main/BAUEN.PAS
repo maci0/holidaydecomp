@@ -1498,18 +1498,20 @@ begin
     AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2);
 end;
 
+var
+  BuildFixedState: TActorBuildFixedState absolute MAP.AIWaitTicks;
+
 { ADDRESS: MAIN 0x00153080 }
 procedure WriteBuildState(var StateFile: File);
 {$I-}
 var
   Actor: Byte;
-  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
-  BlockWrite(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
-  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
-  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
-  BlockWrite(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
-  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockWrite(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
+  BlockWrite(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
+  BlockWrite(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
+  BlockWrite(StateFile, BuildFixedState.TargetHeightBytes, SizeOf(BuildFixedState.TargetHeightBytes));
+  BlockWrite(StateFile, BuildFixedState.SampledTileOwnerBytes, SizeOf(BuildFixedState.SampledTileOwnerBytes));
   BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
@@ -1542,13 +1544,12 @@ procedure ReadBuildState(var StateFile: File);
 {$I-}
 var
   Actor: Byte;
-  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
-  BlockRead(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
-  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
-  BlockRead(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
-  BlockRead(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
-  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockRead(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
+  BlockRead(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
+  BlockRead(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
+  BlockRead(StateFile, BuildFixedState.TargetHeightBytes, SizeOf(BuildFixedState.TargetHeightBytes));
+  BlockRead(StateFile, BuildFixedState.SampledTileOwnerBytes, SizeOf(BuildFixedState.SampledTileOwnerBytes));
   BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
@@ -1587,15 +1588,14 @@ type
 var
   Actor: Byte;
   StepByteIndex, CategoryIndex: ShortInt;
-  Fixed: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    Fixed.WaitTicks[Actor] := 0;
-    Fixed.RedevelopmentTicks[Actor] := 0;
-    Fixed.LevelingPhases[Actor] := 0;
-    Fixed.TargetHeights[Actor] := 0;
-    Fixed.SampledTileOwners[Actor] := 0;
+    BuildFixedState.WaitTicks[Actor] := 0;
+    BuildFixedState.RedevelopmentTicks[Actor] := 0;
+    BuildFixedState.LevelingPhases[Actor] := 0;
+    BuildFixedState.TargetHeights[Actor] := 0;
+    BuildFixedState.SampledTileOwners[Actor] := 0;
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X := Random(200) + 25;
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
     PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] := PPConstructionCoords(

@@ -26,11 +26,12 @@ class BaumenuChoicesTest(unittest.TestCase):
         remove_decl = next(line for line in source.splitlines() if line.startswith("procedure RemoveBuildMenuChoice("))
         start = source.index("procedure RemoveBuildMenuChoice;", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
+        mode_map = next(line for line in source.splitlines() if line.startswith("  ModeMap: "))
         work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
                                           + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildMenuHit;\n"
-                                          "implementation\nuses MAP,DataVal,GFX;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
+                                          "implementation\nuses MAP,DataVal,GFX;\nvar\n" + mode_map + "\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
         data = flat_data_source()
         constant = re.search(r"^  RenderOptionStorage:.*?\);", data, re.M | re.S)[0]

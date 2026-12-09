@@ -5,12 +5,9 @@ unit Monitor;
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
-
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
-
 type
   PWordValue = ^Word;
-
   PPointerSlot = ^Pointer;
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
@@ -48,7 +45,6 @@ type
     in DATEN, AUKTION and SOUND. }
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
-
 procedure CloseNewsMonitor;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
@@ -83,7 +79,6 @@ var
   UnresolvedMonitorSpanFirstWord: Word;
   Pad3D96: array[0..5] of Byte;
   UnresolvedMonitorSpanLastWord: Word;
-
 type
   TFernseher = class(TForm)
     tvimage: TImage;
@@ -106,9 +101,7 @@ type
     procedure tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure FormHide(Sender: TObject);
   end;
-
 implementation
-
 {$IFDEF ENGLISH}
 uses WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
@@ -119,20 +112,23 @@ uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
+var
+  TV: TFernseher absolute MAP.MonitorFormPtr;
+  Playback: TSharedNewsPlayback absolute MAP.NewsPlaybackStateBytes;
+  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
+  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
+  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
 procedure PlayMonitorVideo(FileName: string);
 type
-  TNewsPlaybackView = TSharedNewsPlayback;
   PShortString = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Other: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 begin
   if TV.Visible then
   begin
@@ -161,15 +157,9 @@ begin
   end;
 end;
 {$F+}
-
 {$F-}
 { ADDRESS: MAIN 0x0009034f }
 procedure StopMonitorVideo;
-type
-  TNewsPlaybackView = TSharedNewsPlayback;
-var
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
-  TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
   Playback.Phase := 2;
   TV.Panel1.Hide;
@@ -185,7 +175,6 @@ begin
   end;
 end;
 {$F+}
-
 {$F-}
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
@@ -204,7 +193,6 @@ var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
 begin
   TemplateCharIndex := 1;
@@ -255,11 +243,9 @@ begin
   FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
-
 { ADDRESS: MAIN 0x0009077a }
 procedure CloseNewsMonitor;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: TForm absolute MAP.MainScreenFormPtr;
 begin
   if TV.Visible then
@@ -293,7 +279,6 @@ begin
     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
   end;
 end;
-
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
@@ -301,22 +286,18 @@ type
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = TSharedMonitorControlBounds;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMonitorMarkerPos absolute KOMPASS.Data1A00_0000;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
-  Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
+  Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 54, 72, 125, 125, Handles.Source, 0, 0, SRCCOPY);
@@ -332,15 +313,11 @@ begin
   TV.tvimage.Refresh;
 end;
 {$F+}
-
 { ADDRESS: MAIN 0x00090a54 }
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
   LongInt; CenterOnEvent: Boolean);
 var
   Unused, ShiftIndex, SlotIndex: Integer;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
 begin
@@ -390,10 +367,10 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -414,10 +391,10 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -438,10 +415,10 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -462,10 +439,10 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -478,10 +455,10 @@ begin
       begin
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -492,23 +469,16 @@ begin
       end;
   end;
 end;
-
-
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;
 var
   Base, Pos: TMapPoint;
   Kind, OffsetX, OffsetY: Integer;
-  TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
 begin
@@ -561,7 +531,6 @@ begin
   else
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(3);
 end;
-
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
@@ -575,16 +544,13 @@ begin
     Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;
 {$F+}
-
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
   TMonitorBounds = TSharedMonitorControlBounds;
   TMonitorHandles = TSharedMonitorHandles;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TMonitorBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
@@ -633,14 +599,9 @@ begin
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
-
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
-type
-  TNewsPlaybackView = TSharedNewsPlayback;
 var
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 0) and (Region = 2) then
@@ -694,7 +655,6 @@ begin
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
 end;
-
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 type
@@ -703,7 +663,6 @@ type
     Spare: Word;
   end;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
   Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
@@ -736,14 +695,12 @@ begin
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
-
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   TMonitorHandles = TSharedMonitorHandles;
   TMonitorLabelBounds = TSharedMonitorControlBounds;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
@@ -765,26 +722,20 @@ begin
     DrawNewsEntry(MAP.SelectedNewsIndex);
   MAP.NewsMonitorInputReady := 1;
 end;
-
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
   TMonitorHandles = TSharedMonitorHandles;
-  TNewsPlaybackView = TSharedNewsPlayback;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Names: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   Mixer: TMonitorFarWords absolute MAP.NewsVolume;
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
     if (WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000) and (MAP.NewsSpeechStartStateBytes[0] = 0) then
-      if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
+      if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
       begin
         if MAP.NewsSpeechOpen = 1 then
         begin
@@ -830,10 +781,10 @@ begin
     begin
       if TV.MediaPlayer2.Length = TV.MediaPlayer2.Position then
       begin
-        if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
+        if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
         begin
           if Playback.Phase = 0 then
-            PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+            PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
           if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
             if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
             begin
@@ -847,10 +798,10 @@ begin
     end
     else if WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000 then
     begin
-      if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
+      if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin
         if Playback.Phase = 0 then
-          PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+          PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
         if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
           if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
           begin
@@ -863,7 +814,6 @@ begin
     end;
   end;
 end;
-
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
 {$I-}
@@ -949,7 +899,6 @@ begin
   MonitorTitleBackground.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
 var
@@ -965,7 +914,6 @@ begin
   TObject(MAP.NewsButtonStripBitmap).Free;
   TObject(MAP.NewsAnimationBitmap).Free;
 end;
-
 { ADDRESS: MAIN 0x00092524 }
 procedure WriteNewsMonitorState(var StateFile: file);
 {$I-}
@@ -981,7 +929,6 @@ begin
   BlockWrite(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x000925ea }
 procedure ReadNewsMonitorState(var StateFile: file);
 {$I-}
@@ -997,25 +944,15 @@ begin
   BlockRead(StateFile, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
-
-
 { ADDRESS: MAIN 0x000926b0 }
 procedure TFernseher.FormShow;
 begin
 end;
-
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  TNewsPlaybackView = TSharedNewsPlayback;
-var
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
 procedure StopTV;
-var
-  TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
   if MAP.NewsVideoPlaying = 1 then
   begin
@@ -1093,19 +1030,16 @@ begin
       CloseNewsMonitor;
     end;
 end;
-
 { ADDRESS: MAIN 0x0009286b }
 procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseDown(X, Y);
 end;
-
 { ADDRESS: MAIN 0x0009287d }
 procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseUp(X, Y);
 end;
-
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1126,7 +1060,6 @@ begin
   else
     HandleMonitorTitleMouseDown(X, Y);
 end;
-
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1138,7 +1071,6 @@ begin
   else
     HandleMonitorTitleMouseUp(X, Y);
 end;
-
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1152,7 +1084,6 @@ begin
         MaxInt32(0, LongInt(TitleDragCursor.Y - TitleDragAnchor.Y))));
     end;
 end;
-
 { ADDRESS: MAIN 0x000929e2 }
 procedure TFernseher.FormHide;
 begin
@@ -1160,7 +1091,6 @@ begin
   ActivateWaveMixer;
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;
-
 { ADDRESS: MAIN 0x00092a05 }
 procedure InitializeSessionOptions;
 begin
@@ -1168,7 +1098,6 @@ begin
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetSessionFlags;
   ANIM.ClearAnimationControlFlag;
 end;
-
 { ADDRESS: MAIN 0x00092a19 }
 procedure LoadSavedGame(FileName: string);
 {$I-}
@@ -1208,7 +1137,6 @@ begin
   Close(StateFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
 {$I-}
@@ -1250,7 +1178,6 @@ begin
   Close(StateFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);
 {$I-}
@@ -1273,7 +1200,6 @@ begin
   Close(StateFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00092dff }
 procedure LoadBuildingPositions;
 {$I-}
@@ -1298,7 +1224,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00092ed8 }
 procedure LoadBuildingNumbers;
 {$I-}
@@ -1331,7 +1256,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00092fbd }
 procedure LoadGroupPositions;
 {$I-}
@@ -1356,7 +1280,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00093098 }
 procedure LoadGroundNumbers;
 {$I-}
@@ -1381,7 +1304,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00093172 }
 procedure LoadGraphicPositions;
 {$I-}
@@ -1408,7 +1330,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00093256 }
 procedure LoadRoadPositions;
 {$I-}
@@ -1435,7 +1356,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x00093339 }
 procedure LoadRiverPositions;
 {$I-}
@@ -1462,7 +1382,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x0009341c }
 procedure LoadBuildingPrices;
 {$I-}
@@ -1494,7 +1413,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x000934ee }
 procedure LoadBuildingData;
 {$I-}
@@ -1521,7 +1439,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x0009358f }
 procedure LoadBuildingNames;
 {$I-}
@@ -1562,7 +1479,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x000936b2 }
 procedure LoadBuildingCategoryNames;
 {$I-}
@@ -1584,7 +1500,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x0009375e }
 procedure LoadSabotageText;
 {$I-}
@@ -1608,7 +1523,6 @@ begin
   Close(DataFile);
 end;
 {$I+}
-
 { ADDRESS: MAIN 0x0009387c }
 procedure LoadErrorMessages;
 {$I-}

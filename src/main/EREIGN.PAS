@@ -655,14 +655,16 @@ begin
   end;
 end;
 
+var
+  TargetDC: Word absolute MAP.MainMapCanvasHandle;
+  SourceDC: Word absolute MAP.SharedBitmapStorage;
+
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
 label Done;
 var
   SlotIndex: Integer;
   RestoreCount: Word absolute MAP.ToolPreviewStorage;
-  TargetDC: Word absolute MAP.MainMapCanvasHandle;
-  SourceDC: Word absolute MAP.SharedBitmapStorage;
 begin
   if Slots^[0].Kind <> 0 then
     WinProcs.BitBlt(TargetDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
@@ -681,8 +683,6 @@ end;
 procedure RestoreSortedObjectBackgroundRects;
 var
   SortedIndex: Integer;
-  TargetDC: Word absolute MAP.MainMapCanvasHandle;
-  SourceDC: Word absolute MAP.SharedBitmapStorage;
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do

@@ -142,9 +142,13 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN,
 {$ENDIF}
 
 
+var
+  ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
+  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
+  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
+
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearAnimationControlFlag;
-var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   ControlData.UnresolvedControlFlag := 0;
 end;
@@ -232,12 +236,9 @@ var
   Origin: GFX.TMapPoint;
   StructureKind: Word;
   Point: GFX.TMapPoint absolute Position;
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
   FrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
-  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
-  ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
@@ -2385,7 +2386,6 @@ end;
 procedure UpdateKind17To22SpriteOffsets(ActorIndex: Word);
 var
   Terrain: Integer;
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
     ActorFrameTable^[PActorStates(Slots)^[ActorIndex].KindSpecificState,
@@ -2413,7 +2413,6 @@ end;
 
 { ADDRESS: MAIN 0x00114e18 }
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
-var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   if (DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < 10) or
@@ -2431,7 +2430,6 @@ end;
 { ADDRESS: MAIN 0x00114f4f }
 function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State2, State3, State4, State5, State6:
   Byte): Boolean;
-var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   Result := False;
   if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2472,7 +2470,6 @@ end;
 function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
 var
   Reserved: Word;
-  ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   Result := False;
   if (PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2642,7 +2639,6 @@ end;
 procedure ReserveNextActorTileState(ActorIndex, Direction: Word);
 var
   Reserved: Word;
-  ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
@@ -2874,8 +2870,6 @@ end;
 
 { ADDRESS: MAIN 0x00116cba }
 procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
-var
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   case Slots^[ActorIndex].Kind of
     34: Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
@@ -2902,7 +2896,6 @@ end;
 
 { ADDRESS: MAIN 0x00116ee7 }
 procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
-var Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   case Slots^[ActorIndex].Kind of
     32: Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
@@ -2927,7 +2920,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001170ab }
 procedure UpdateKind7To9PairedSprites(ActorIndex: Word);
-var Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   case Slots^[ActorIndex].KindSpecificSelector of
     27:
@@ -3020,8 +3012,6 @@ end;
 
 { ADDRESS: MAIN 0x001175de }
 procedure UpdateKind46PairedSpritesAndOffsets(ActorIndex: Word);
-var
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   Slots^[ActorIndex].SpriteIndex :=
     Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
@@ -3077,8 +3067,6 @@ var
   ActorIndex: Word;
   Origin: GFX.TMapPoint;
   RotatedY, RotatedX: Integer;
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
 begin
   for ActorIndex := 0 to 1600 do
     case Slots^[ActorIndex].Kind of
@@ -3410,7 +3398,6 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00118950 }
 procedure WriteAnimationState(var StateFile: file);
-var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(MAP.TActorStates));
@@ -3426,7 +3413,6 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00118a07 }
 procedure ReadAnimationState(var StateFile: file);
-var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
   BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(MAP.TActorStates));

@@ -43,6 +43,7 @@ class OverviewGeometryTest(unittest.TestCase):
         method_decl += "\n" + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                          for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
+        outline = next(line for line in source.splitlines() if line.startswith("  OutlineGeometry: "))
         work = ROOT / ".scratch/overview-geometry-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -51,7 +52,7 @@ class OverviewGeometryTest(unittest.TestCase):
             + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView=^TMainViewportProjectionView;\nPOverviewWindowView=^TOverviewWindowView;\n" + form
             + "\nprivate State:TOverviewFormState;\npublic " + method_decl + "\nend;\n"
             + "\n".join(declarations + [helper] + other_helpers)
-            + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\n"
+            + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\nvar\n" + outline + "\n"
             "procedure Inspect(var A,B,C,D,E);begin end;\n" + helper + "begin end;\n"
             + "\n".join(h + "begin end;" for h in other_helpers) + "\n"
             + "\n".join(bodies + [callback, press]) + "\nend.\n")

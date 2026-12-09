@@ -23,7 +23,7 @@ class Seg15ViewTest(unittest.TestCase):
                 routine = re.search(rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;(.*?)\nbegin\b",
                                     implementation, re.DOTALL)
                 self.assertIsNotNone(routine)
-                self.assertRegex(routine[1], rf"\b{re.escape(view)} absolute MAP\.ActorLedgerAndWaveStorage")
+                self.assertRegex(implementation, rf"\b{re.escape(view)} absolute MAP\.ActorLedgerAndWaveStorage")
                 pattern = (rf"{re.escape(view)} = packed record\s+"
                            r"Opaque: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
                            rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")

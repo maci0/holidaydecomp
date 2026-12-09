@@ -193,10 +193,14 @@ begin
  end;
 end;
 
+var
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
+  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
+  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
+
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 var
-  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   Loans.Balances[Actor] := Amount;
@@ -207,7 +211,6 @@ end;
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 var
-  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
@@ -219,8 +222,6 @@ end;
 
 { ADDRESS: MAIN 0x000f057a }
 function GetActorLoanBalance(Actor: Byte): LongInt;
-var
-  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanBalance := Loans.Balances[Actor];
 end;
@@ -263,7 +264,6 @@ end;
 { ADDRESS: MAIN 0x000f0692 }
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 var
-  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   PrimaryDivisor, SecondaryDivisor, InputValue: Real;
   RoundedWaveValue: LongInt;
 begin
@@ -277,8 +277,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f075f }
 procedure RandomizeSineWaveDivisors;
-var
-  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   WaveDivisors.PrimaryDivisor := Random(2000) + 2000;
   WaveDivisors.SecondaryDivisor := Random(200) + 300;
@@ -322,7 +320,6 @@ end;
 { ADDRESS: MAIN 0x000f08b2 }
 procedure AllocateGlobalStatisticsState;
 var
-  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   UnusedWord: Word;
 begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
@@ -339,8 +336,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
-var
-  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
   FreeMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
 end;
@@ -448,7 +443,6 @@ end;
 { ADDRESS: MAIN 0x000f0eda }
 procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);
 var
- GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:SCHLUSS.PRegionState;
  Owner:Byte;
  RegionId:Word;
@@ -511,7 +505,6 @@ end;
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
- GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:SCHLUSS.PRegionState;
  Owner:Byte;
  RegionId:Word;
@@ -1399,11 +1392,9 @@ end;
 
 { ADDRESS: MAIN 0x000f33e5 }
 procedure WriteFinanceAndStatisticsState;
-var
-  Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(StateFile,Slot.State^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(StateFile,GlobalStatisticsSlot.State^,SizeOf(TGlobalStatisticsView));
  BlockWrite(StateFile,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockWrite(StateFile,MAP.ActorLoanRequestFlags,8);
  BlockWrite(StateFile,MAP.ActorLedgerAndWave.Balances,32);
@@ -1417,11 +1408,9 @@ end;
 
 { ADDRESS: MAIN 0x000f34ad }
 procedure ReadFinanceAndStatisticsState;
-var
-  Slot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(StateFile,Slot.State^,SizeOf(TGlobalStatisticsView));
+ BlockRead(StateFile,GlobalStatisticsSlot.State^,SizeOf(TGlobalStatisticsView));
  BlockRead(StateFile,MAP.ActorStatusPtr^,SizeOf(MAP.TActorStatusTable));
  BlockRead(StateFile,MAP.ActorLoanRequestFlags,8);
  BlockRead(StateFile,MAP.ActorLedgerAndWave.Balances,32);

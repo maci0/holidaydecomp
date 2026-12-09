@@ -135,18 +135,21 @@ begin
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
+var
+  MapFileHead: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
+  MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
+
 {$F-}
 { ADDRESS: MAIN 0x0007385b }
 procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  while Head <> nil do
+  while MapFileHead <> nil do
   begin
-    FollowingNode := Head^.Next;
-    FreeMem(Head, SizeOf(TMapFileNameNode));
-    Head := FollowingNode;
+    FollowingNode := MapFileHead^.Next;
+    FreeMem(MapFileHead, SizeOf(TMapFileNameNode));
+    MapFileHead := FollowingNode;
   end;
 end;
 {$F+}
@@ -156,12 +159,11 @@ end;
 procedure PrependMapFileName(FileName: string);
 var
   FileNameNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
-  FileNameNode^.Next := Head;
+  FileNameNode^.Next := MapFileHead;
   FileNameNode^.Text := FileName;
-  Head := FileNameNode;
+  MapFileHead := FileNameNode;
 end;
 {$F+}
 
@@ -173,10 +175,9 @@ const
 var
   NodeIndex: Integer;
   Node: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   NodeIndex := 0;
-  Node := Head;
+  Node := MapFileHead;
   while (NodeIndex < FileIndex) and (Node <> nil) do
   begin
     Inc(NodeIndex);
@@ -198,7 +199,6 @@ type
 var
   Search: TSearchRec;
   Count: Integer;
-  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   ClearMapFileList;
   Count := 0;
@@ -214,7 +214,7 @@ begin
       Inc(Count);
     end;
   end;
-  Store.Count := Count;
+  MapFileCache.Count := Count;
 end;
 {$F+}
 
@@ -222,18 +222,17 @@ end;
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 var
   RowIndex: Integer;
-  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  if not Store.Loaded then
+  if not MapFileCache.Loaded then
   begin
     ScanMapFiles;
-    Store.Loaded := True;
+    MapFileCache.Loaded := True;
   end;
   with TLadenForm(@Loader).Selector do
   begin
-    for RowIndex := 1 to Store.Count do
+    for RowIndex := 1 to MapFileCache.Count do
       PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
-    ItemCount := Store.Count;
+    ItemCount := MapFileCache.Count;
     FirstVisibleIndex := 1;
   end;
 end;
@@ -265,8 +264,6 @@ const
   LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = 278);
   LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = 278);
   LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = 278);
-var
-  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
@@ -281,7 +278,7 @@ begin
     @MAP.ShutdownObjects[5], @MAP.ShutdownObjects[6], '', 9, 57, 159, 28, 17);
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
-  Store.Loaded := False;
+  MapFileCache.Loaded := False;
   PopulateMapLoaderList(PMapLoaderControlState(Self)^);
   Height := 210;
   Width := 146;

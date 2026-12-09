@@ -322,6 +322,9 @@ begin
       end;
 end;
 
+var
+  CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
+
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -333,7 +336,6 @@ const
   RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
-  Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
 begin
   if Button = mbLeft then
@@ -370,7 +372,7 @@ begin
           if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
             DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
+            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
           {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
@@ -381,7 +383,7 @@ begin
           if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
             DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
-            DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
+            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
           {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
@@ -393,7 +395,7 @@ begin
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
               Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) - 1));
-            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
@@ -408,7 +410,7 @@ begin
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
               Byte(GFX.MinInt32(7, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) + 1));
-            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(Self)^);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
@@ -1051,16 +1053,15 @@ const
   RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = 126);
 var
   ItemIndex: ShortInt;
-  Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
 begin
   case Window.ViewMode of
     0:
     begin
-      DrawFinanceText(25, 5, Names.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+      DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
               PFinanceItemTableView(@Window)^);
       DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-      DrawFinanceText(27, 5, Names.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
+      DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
       for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4,

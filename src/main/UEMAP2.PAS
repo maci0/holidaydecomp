@@ -676,11 +676,13 @@ begin
     GetTerrainSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
+var
+  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
+
 { ADDRESS: MAIN 0x00171349 }
 procedure DrawOverviewViewportOutline;
 var
   SourceHandle, DestinationHandle: Word;
-  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   DestinationHandle := TImage(Window.MapImage).Canvas.Handle;
   SourceHandle := TBitmap(Window.ViewportOutlineBitmap).Canvas.Handle;
@@ -704,7 +706,6 @@ end;
 procedure EraseOverviewViewportOutline;
 var
   OutlineX, OutlineY: Integer;
-  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
     Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6];
@@ -1558,19 +1559,18 @@ type
 var
   FramePad: LongInt;
   Cursor: TPoint;
-  Geometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   if Shift = [ssLeft] then
   begin
     EraseOverviewViewportOutline(POverviewWindowView(Self)^);
-    X := X - Geometry.Rows[DATEN.MapFacing, 8];
-    Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
+    X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
+    Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
     Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
       Integer(POverviewWindowView(Self)^.MapScrollPixelY);
-    X := Geometry.Rows[DATEN.MapFacing, 8] + X;
-    Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
+    X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
+    Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
     DrawOverviewViewportOutline(POverviewWindowView(Self)^);
     TImage(POverviewWindowView(Self)^.MapImage).Refresh;
     RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
@@ -1598,7 +1598,6 @@ end;
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   FramePadA, FramePadB: LongInt;
-  Geometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   if X < 0 then Exit;
   if X > POverviewWindowView(Self)^.MapImage^.Width then Exit;
@@ -1606,14 +1605,14 @@ begin
   if Y > POverviewWindowView(Self)^.MapImage^.Height then Exit;
   if Shift <> [ssLeft] then Exit;
   EraseOverviewViewportOutline(POverviewWindowView(Self)^);
-  X := X - Geometry.Rows[DATEN.MapFacing, 8];
-  Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
+  X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
+  Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
     Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
     Integer(POverviewWindowView(Self)^.MapScrollPixelY);
-  X := Geometry.Rows[DATEN.MapFacing, 8] + X;
-  Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
+  X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
+  Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
   DrawOverviewViewportOutline(POverviewWindowView(Self)^);
   TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));

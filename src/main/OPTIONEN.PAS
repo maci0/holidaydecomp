@@ -311,11 +311,12 @@ begin
     StopMusicPlayback;
 end;
 
+var
+  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
+
 {$F-}
 { ADDRESS: MAIN 0x000c01fa }
 procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
-var
-  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
 begin
   if TrackNumber - 1 = SelectedTrack then
     Enabled := 1
@@ -376,7 +377,6 @@ type
   TTrackFilenames = array[0..6] of TTrackFilename;
   TTrackFilenameDataView = packed record Pad3000: array[0..469] of Byte; Names: TTrackFilenames; end;
 var
-  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
@@ -608,8 +608,6 @@ end;
 procedure TOptionenform.ShowOptionsWindow;
 type
   PControlByte = ^Byte;
-var
-  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
 begin
   DATEN.SaveAndDisableOtherWindows(10);
   { Preserve the native receiver load before passing the control. }

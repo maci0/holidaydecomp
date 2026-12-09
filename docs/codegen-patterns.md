@@ -20,6 +20,8 @@ An address of an existing typed record view can select the native `les` push seq
 
 An empty body can still require an unused local to reproduce its native frame. [GELD's mouse-move callback](findings.md#empty-callback-frame) is a concrete example. A Boolean expression assigned once can produce a different store/branch shape from explicit true/false arms.
 
+An `absolute` view over a global allocates nothing and moves no frame offset, so a view repeated in several routines of a unit is declared once in its implementation section; both editions rebuild identical either way. A unit-level view name is hidden inside methods by an inherited member of the same name (`TForm.WindowState`).
+
 Signed and unsigned types select different comparison branches even if one test input produces the same result. Local declaration order, result slots and compiler temporaries can move frame offsets.
 
 Record assignment and `Move` can select different runtime providers even when the caller has the same instruction shape. The main timer uses an eight-byte record assignment for native forward copy; an overlap-safe `Move` selected a different routine.
