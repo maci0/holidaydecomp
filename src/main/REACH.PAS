@@ -421,7 +421,7 @@ var
   Graphic: TGraphic;
   RectangleBuffer: TRect;
   IntegerResult: Integer;
-  UnusedText: string;
+  UnusedFrameString: string;
   Button: TButton;
   BitmapButton: TBitBtn;
   SpeedButton: TSpeedButton;

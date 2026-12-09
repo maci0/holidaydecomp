@@ -318,7 +318,7 @@ end;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
   FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
 var
-  Unused, ShiftIndex, SlotIndex: Integer;
+  UnusedFrameWord, ShiftIndex, SlotIndex: Integer;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
 begin
@@ -816,7 +816,7 @@ end;
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
 var
-  Unused128: array[0..127] of Byte;
+  UnusedFrameBytes: array[0..127] of Byte;
   EntryIndex, TemplateIndex: Word;
   Line: string;
   DataFile: Text;
@@ -1414,7 +1414,7 @@ var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
-  UnusedLine: string;
+  UnusedFrameString: string;
   Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
   {$I-}
@@ -1446,7 +1446,7 @@ var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
-  UnusedLine: string;
+  UnusedFrameString: string;
   Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
   {$I-}

@@ -1006,7 +1006,7 @@ type
   PTimedEventRows = MAP.PTimedEventRows;
   PPTimedEventRows = ^PTimedEventRows;
 var
-  Unused: array[0..7] of Byte;
+  UnusedFrameBytes: array[0..7] of Byte;
   View: TInfoBoxActionView absolute State;
 begin
   case Action of

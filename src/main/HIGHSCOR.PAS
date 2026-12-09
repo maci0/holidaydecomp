@@ -252,7 +252,7 @@ end;
 { ADDRESS: MAIN 0x00081d49 }
 procedure RedrawHighScoreRows(Window: Pointer);
 var
-  ReservedDC: Word;
+  UnusedFrameWord: Word;
   RowIndex: Integer;
 begin
   WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,

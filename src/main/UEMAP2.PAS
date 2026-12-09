@@ -1173,7 +1173,6 @@ end;
 procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 var
-  { Native unused four-byte frame. }
   UnusedFrameLong: LongInt;
 begin
   if State.ScrollDownPressed <> 0 then
@@ -1414,7 +1413,6 @@ end;
 procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   ThumbPixelX, NewScrollValue: Integer;
-  { Native unused stack slot. }
   UnusedFrameWord: Integer;
 begin
   if ssLeft in Shift then
@@ -1723,7 +1721,7 @@ procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TSh
 type
   TOverviewHeadingDragView = packed record
     Pad00: array[0..435] of Byte;
-    Origin, Cursor: TPoint;
+    DragOffset, Cursor: TPoint;
   end;
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
 begin
@@ -1732,9 +1730,9 @@ begin
     begin
       WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.Origin.X))));
+        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.DragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.Y - POverviewHeadingDragView(Self)^.Origin.Y))));
+        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.Y - POverviewHeadingDragView(Self)^.DragOffset.Y))));
     end;
 end;
 

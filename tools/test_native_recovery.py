@@ -7939,7 +7939,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn(f'of {width};', body)
             self.assertIn('for I := 0 to 126 do', body)
             self.assertIn(f'for J := 0 to {last} do', body)
-            self.assertIn('UnusedLine: string;', body)
+            self.assertIn('UnusedFrameString: string;', body)
             if offset == 0x341c:
                 self.assertIn('Rows^[I, 3] := Rows^[I, 2];', body)
         data = _image().segments[33].data

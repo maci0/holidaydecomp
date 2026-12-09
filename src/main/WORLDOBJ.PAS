@@ -388,11 +388,11 @@ begin
     Left := MAP.TerrainHeightMap^[TileX, TileY - 1]
   else
     Left := 0;
-  if TileX <= 249 then
+  if TileX <= MAP.LastMapTileIndex - 1 then
     Down := MAP.TerrainHeightMap^[TileX + 1, TileY]
   else
     Down := 0;
-  if TileY <= 249 then
+  if TileY <= MAP.LastMapTileIndex - 1 then
     Right := MAP.TerrainHeightMap^[TileX, TileY + 1]
   else
     Right := 0;
@@ -439,11 +439,11 @@ begin
     Left := MAP.TerrainHeightMap^[TileX, TileY - 1]
   else
     Left := 0;
-  if TileX <= 249 then
+  if TileX <= MAP.LastMapTileIndex - 1 then
     Down := MAP.TerrainHeightMap^[TileX + 1, TileY]
   else
     Down := 0;
-  if TileY <= 249 then
+  if TileY <= MAP.LastMapTileIndex - 1 then
     Right := MAP.TerrainHeightMap^[TileX, TileY + 1]
   else
     Right := 0;
@@ -775,7 +775,7 @@ function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 var
   Head: SCHLUSS.PPlacementNode absolute MAP.PlacementHeadOffset;
   Current: SCHLUSS.PPlacementNode;
-  UnusedFirstWord, UnusedSecondWord: Word;
+  UnusedFrameWordA, UnusedFrameWordB: Word;
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;

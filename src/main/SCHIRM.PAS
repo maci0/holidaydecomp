@@ -1065,7 +1065,7 @@ begin
         (Left + Width >= Cursor.X) then
       begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
-        if MainMenuItem <> 23 then
+        if MainMenuItem <> BAUMENU.NoMainMenuItem then
         begin
           HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
             Hints.Main[MainMenuItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
@@ -1356,12 +1356,12 @@ begin
       Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(2);
       Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(3);
       Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(4);
-      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(5);
+      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(5); { 186 is the German-layout U-umlaut key }
       Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(6);
       Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(7);
       Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(8);
       Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(21);
-      219, Ord('I'): ToggleModeButtonFromKeyboard(22);
+      219, Ord('I'): ToggleModeButtonFromKeyboard(22); { 219 is the German-layout sharp-s key }
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:
 {$IFDEF ENGLISH}

@@ -8,6 +8,10 @@ interface
 
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
+const
+  { Main-menu items are the mode-bar cells 0..22; this value means none. }
+  NoMainMenuItem = 23;
+
 type
   TBuildMenuHitCell = packed record
     case Byte of
@@ -424,6 +428,9 @@ var
   Column, Row: Integer;
   ColumnCount, RowCount: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
+{$IFDEF FREE_DATA}
+  PreviewScale, PreviewLeft, PreviewTop, HeightScale, StretchMode: Integer;
+{$ENDIF}
   Tile: Word;
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
@@ -436,6 +443,24 @@ var
     LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
     Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   begin
+{$IFDEF FREE_DATA}
+    if PreviewScale < 100 then
+    begin
+      BlitWidth := ((X + Frames^[Tile].Width) * PreviewScale) div 100 -
+        (X * PreviewScale) div 100;
+      BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 -
+        (Y * PreviewScale) div 100;
+      X := PreviewLeft + (X * PreviewScale) div 100;
+      Y := PreviewTop + (Y * PreviewScale) div 100;
+      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
+      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
+      Exit;
+    end;
+{$ENDIF}
     LeftClip := GFX.ClampNonNegative(-X);
     TopClip := GFX.ClampNonNegative(-Y);
     BlitWidth := Frames^[Tile].Width;
@@ -485,6 +510,25 @@ begin
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
   XBase := (ClipWidth - WholeWidth) div 2;
   YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
+{$IFDEF FREE_DATA}
+  PreviewScale := 100;
+  if (Kind in [40..51, 81..86]) and (Defs^[Kind].ObjectSheetIndex = 4) then
+  begin
+    WholeWidth := WholeWidth + 2;
+    PreviewScale := ((ClipWidth - 8) * 100) div WholeWidth;
+    HeightScale := ((ClipHeight - 8) * 100) div WholeHeight;
+    if HeightScale < PreviewScale then
+      PreviewScale := HeightScale;
+    if PreviewScale < 100 then
+    begin
+      PreviewLeft := CenterX - (WholeWidth * PreviewScale) div 200;
+      PreviewTop := CenterY - (WholeHeight * PreviewScale) div 200;
+      XBase := 0;
+      YBase := Frames^[FirstTile].Lift;
+      StretchMode := WinProcs.SetStretchBltMode(DestinationDC, COLORONCOLOR);
+    end;
+  end;
+{$ENDIF}
   for Column := 0 to ColumnCount - 1 do
     for Row := 0 to RowCount - 1 do
     begin
@@ -493,6 +537,10 @@ begin
         (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
         YBase - Frames^[Tile].Lift + (Column + Row) * 16);
     end;
+{$IFDEF FREE_DATA}
+  if PreviewScale < 100 then
+    WinProcs.SetStretchBltMode(DestinationDC, StretchMode);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000310a9 }
@@ -1256,7 +1304,7 @@ begin
 {$IFDEF ENGLISH}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
-  MAP.MainMenuItemIndex := 23;
+  MAP.MainMenuItemIndex := NoMainMenuItem;
   for Index := 0 to 22 do
     if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
       (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
@@ -1276,9 +1324,9 @@ var
 {$ENDIF}
 begin
 {$IFDEF ENGLISH}
-  MenuItem := 23;
+  MenuItem := NoMainMenuItem;
 {$ELSE}
-  GetMainMenuItemUnderCursor := 23;
+  GetMainMenuItemUnderCursor := NoMainMenuItem;
 {$ENDIF}
   for Index := 0 to 22 do
     if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
@@ -1293,7 +1341,7 @@ begin
     end;
 {$IFDEF ENGLISH}
   if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then
-    MenuItem := 23;
+    MenuItem := NoMainMenuItem;
   GetMainMenuItemUnderCursor := MenuItem;
 {$ENDIF}
 end;

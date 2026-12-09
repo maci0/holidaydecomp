@@ -453,7 +453,7 @@ end;
 
 procedure ToggleSelectedModeButton;
 begin
-  if MAP.MainMenuItemIndex <> 23 then
+  if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin
     PlaySoundEffect(9);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then

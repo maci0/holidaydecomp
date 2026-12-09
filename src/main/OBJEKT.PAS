@@ -186,7 +186,7 @@ function AdjustOctantDirectionOnce(Direction: Integer): Integer;
 const
   OctantCount = 8;
 var
-  UnusedDirectionTemp: Integer;
+  UnusedFrameWord: Integer;
 begin
   if Direction > OctantCount - 1 then
     AdjustOctantDirectionOnce := Direction - OctantCount

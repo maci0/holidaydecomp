@@ -753,6 +753,7 @@ begin
     Src := Toggle.SelectedBitmap^.Canvas.Handle
   else
     Src := Toggle.NormalBitmap^.Canvas.Handle;
+  { The original passes Height for both the blit width and height. }
   WinProcs.BitBlt(Dest, Toggle.Left, Toggle.Top, Toggle.Height, Toggle.Height, Src, 0, 0, SRCCOPY);
 end;
 
@@ -1252,33 +1253,33 @@ begin
   begin
     Handled := True;
     case Key of
-      65..90:
+      Ord('A')..Ord('Z'):
         if 0 in Shift then
           InsertTextInputCharacter(ShortInt(Key), InputStorage)
         else
           InsertTextInputCharacter(ShortInt(Key - 65 + 97), InputStorage);
-      222:
+      222: { German-layout key for A-umlaut (Latin-1 196 and 228) }
         if 0 in Shift then
           InsertTextInputCharacter(-60, InputStorage)
         else
           InsertTextInputCharacter(-28, InputStorage);
-      192:
+      192: { German-layout key for O-umlaut (Latin-1 214 and 246) }
         if 0 in Shift then
           InsertTextInputCharacter(-42, InputStorage)
         else
           InsertTextInputCharacter(-10, InputStorage);
-      186:
+      186: { German-layout key for U-umlaut (Latin-1 220 and 252) }
         if 0 in Shift then
           InsertTextInputCharacter(-36, InputStorage)
         else
           InsertTextInputCharacter(-4, InputStorage);
-      219:
+      219: { German-layout key for sharp s (Latin-1 223) }
         if 0 in Shift then
           InsertTextInputCharacter(63, InputStorage)
         else
           InsertTextInputCharacter(-33, InputStorage);
-      48..57, 32: InsertTextInputCharacter(ShortInt(Key), InputStorage);
-      96..105: InsertTextInputCharacter(ShortInt(Key + 48 - 96), InputStorage);
+      Ord('0')..Ord('9'), Ord(' '): InsertTextInputCharacter(ShortInt(Key), InputStorage);
+      VK_NUMPAD0..VK_NUMPAD9: InsertTextInputCharacter(ShortInt(Key + 48 - 96), InputStorage);
       VK_BACK:
         if Input.Cursor > 0 then
         begin

@@ -34,10 +34,10 @@ type
     Values, XCoordinates, YCoordinates: Pointer;
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
-  { NormalizeMapPoint indexes a 16-byte stride record whose +6 and +6+4 fields are
-    Words: neither DARSTELL's TTileRenderDefinitionView (Bytes there) nor MAP's TMapTilePoint fits, so
-    GFX keeps its own; the Words are Integer because the body divides by them
-    signed (cdq/idiv, not xor dx,dx/div). }
+  { NormalizeMapPoint indexes this 16-byte record and reads Width (+6) and VariantSpan (+10)
+    as words. DARSTELL's TTileRenderDefinitionView has bytes there and MAP's TMapTilePoint
+    does not fit, so GFX keeps its own. The fields are Integer because the body divides by
+    them signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
     VariantCount, QuarterTurnKind: Word;
     FirstObjectIndex: Integer;
@@ -939,7 +939,7 @@ end;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
   RegionId, ScanX, ScanY, Distance: Integer;
-  Found, UnusedStackByte: Byte;
+  Found, UnusedFrameByte: Byte;
 begin
   RegionId := GetRegionIdAtCell(FirstX, FirstY);
   Found := 0;
@@ -1458,9 +1458,9 @@ type
   PSignedMapPoint = ^TSignedMapPoint;
 var
   { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
-  ReservedBefore: array[0..9] of Byte;
+  UnusedFrameBytesA: array[0..9] of Byte;
   Col, Row: Integer;
-  ReservedAfter: array[0..9] of Byte;
+  UnusedFrameBytesB: array[0..9] of Byte;
 begin
   MAP.ViewportOriginX := 20;
   MAP.ViewportOriginY := 20;

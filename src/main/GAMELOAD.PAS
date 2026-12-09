@@ -26,9 +26,9 @@ type
   PSignedMapPoint = ^TSignedMapPoint;
 var
   { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
-  ReservedBefore: array[0..9] of Byte;
+  UnusedFrameBytesA: array[0..9] of Byte;
   Col, Row: Integer;
-  ReservedAfter: array[0..9] of Byte;
+  UnusedFrameBytesB: array[0..9] of Byte;
 begin
   MAP.ViewportOriginX := 20;
   MAP.ViewportOriginY := 20;

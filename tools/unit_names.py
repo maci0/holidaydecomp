@@ -45,7 +45,7 @@ JOBS: dict[int, tuple[str, str]] = {
 SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
     (0, 'BACKGROU', ('THintergrund',), 'form THintergrund'),
     (0, 'DUMMY', ('TDummyForm',), 'form TDummyForm'),
-    (1, 'ABRECHNE', (), 'abrechne.dat'),
+    (1, 'ABRECHNE', (), 'accounting phases, scenario win/loss checks and actor net worth; tables from abrechne.dat'),
     (2, 'DATEN', (), 'MoDatyp/Namen/ereignis/holiday.mid, font tables'),
     (3, 'BAUMENU', ('TBaumenue',), 'build menu form, Baumenu.dat/.txt, bauwin*.BMP'),
     (4, 'SCHIRM', ('THauptschirm',), 'native Schirm form unit'),
@@ -70,7 +70,7 @@ SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
     (14, 'GELDMENU', ('TGeldmenuform',), 'money menu form, Geldmenu.dat, GELDMENU*.BMP'),
     (15, 'WORLDOBJ', (), 'world-object placement, actor balances and region membership'),
     (16, 'UBERMENU', ('Tumenuform',), 'upper menu form, menu*.bmp'),
-    (17, 'ANIM', (), 'animdat1-4.dat, neintrag.dat: animation tables'),
+    (17, 'ANIM', (), 'actor slots: spawning, sprite rendering and tile-layer bookkeeping; loads animdat1-4.dat and neintrag.dat'),
     (18, 'EREIGN', (), 'event actors and construction previews'),
     (19, 'OBJEKT', (), 'object motion, dispatch and event callbacks'),
     (20, 'SOUND', (), 'wav bank (butt*.wav, brandung.wav and more)'),

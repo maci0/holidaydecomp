@@ -1,6 +1,6 @@
 unit ANIM;
 { Pascal reconstruction of German code segment 17 (35517 bytes).
-  Role: animdat1-4.dat, neintrag.dat: animation tables.
+  Role: actor slots: spawning, sprite rendering and tile-layer bookkeeping; loads animdat1-4.dat and neintrag.dat.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -209,7 +209,7 @@ begin
       PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
       PActorStates(Slots)^[ActorIndex].KindSpecificValue := Value;
       Slots^[ActorIndex].SpriteIndex := 0;
-      ActorIndex := 46;
+      ActorIndex := ActorSlotHighWaterStart - 1;
     end;
 end;
 
@@ -472,6 +472,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 0;
                 Slots^[ActorIndex].SpriteIndex := 299;
+                { The repeated store is kept: dropping it changes the generated code. }
                 MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=

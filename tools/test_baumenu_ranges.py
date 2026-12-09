@@ -39,7 +39,9 @@ class BaumenuRangesTest(unittest.TestCase):
                                           + "implementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainMenuItemWord:Word;MainMenuItemIndex:Byte absolute MainMenuItemWord;\n"
                                      "PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\nimplementation\nend.\n")
-        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure UpdateHoveredMainMenuItem;function GetMainMenuItemUnderCursor:ShortInt;\n"
+        no_item = re.search(r"^  NoMainMenuItem = \d+;$", source, re.M).group()
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nconst\n" + no_item + "\n"
+                                          "procedure UpdateHoveredMainMenuItem;function GetMainMenuItemUnderCursor:ShortInt;\n"
                                           "procedure Inspect(var A,B,C,D);\nimplementation\nuses DataVal,MAP;\n"
                                           "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"

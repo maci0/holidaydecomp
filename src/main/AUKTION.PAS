@@ -260,7 +260,7 @@ end;
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector, Amount: LongInt);
 var
-  Unused: Word;
+  UnusedFrameWord: Word;
 begin
   Auction.Amounts[0] := Amount;
   Auction.Snapshot := Auction.Amounts[0];
@@ -593,7 +593,7 @@ end;
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var
-  BidderIndex, Unused: LongInt;
+  BidderIndex, UnusedFrameLong: LongInt;
 begin
   if Auction.Active then
   begin

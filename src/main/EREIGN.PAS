@@ -54,7 +54,7 @@ type
   TConstructionPreviewPoint = packed record X, Y: Integer; end;
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
-  TToolPreviewView = packed record Count, X, Y: Integer; Tail: Word; end;
+  TToolPreviewView = packed record ActorCount, TileX, TileY: Integer; Tail: Word; end;
   TSabotageActionView = packed record
     Pad: array[0..545] of Byte;
     Cost: LongInt;
@@ -81,7 +81,7 @@ var
 begin
   if (MAP.ActiveMapToolMode = 16) and (MAP.DragPreviewActiveFlag = 1) then
   begin
-    Preview.Count := 0;
+    Preview.ActorCount := 0;
     Endpoint.X := MAP.HoveredTileX;
     Endpoint.Y := MAP.HoveredTileY;
     if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
@@ -96,7 +96,7 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
               (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
-              SlotIndex := Preview.Count + 1;
+              SlotIndex := Preview.ActorCount + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
               MAP.Slots^[SlotIndex].TileY := StartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -105,12 +105,12 @@ begin
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                 ANIM.GetRotatedTileVariant(ScanX, StartY);
-              Preview.X := MAP.Slots^[SlotIndex].TileX;
-              Preview.Y := MAP.Slots^[SlotIndex].TileY;
+              Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+              Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
               MAP.Slots^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-              Inc(Preview.Count);
+              Inc(Preview.ActorCount);
             end;
             Inc(ScanX);
           end;
@@ -123,7 +123,7 @@ begin
             if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
               (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
-              SlotIndex := Preview.Count + 1;
+              SlotIndex := Preview.ActorCount + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
               MAP.Slots^[SlotIndex].TileY := StartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -132,12 +132,12 @@ begin
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                 ANIM.GetRotatedTileVariant(ScanX, StartY);
-              Preview.X := MAP.Slots^[SlotIndex].TileX;
-              Preview.Y := MAP.Slots^[SlotIndex].TileY;
+              Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+              Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
               MAP.Slots^[SlotIndex].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-              Inc(Preview.Count);
+              Inc(Preview.ActorCount);
             end;
             Dec(ScanX);
           end;
@@ -151,7 +151,7 @@ begin
           if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
             (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
           begin
-            SlotIndex := Preview.Count + 1;
+            SlotIndex := Preview.ActorCount + 1;
             MAP.Slots^[SlotIndex].TileX := StartX;
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -160,12 +160,12 @@ begin
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(StartX, ScanY);
-            Preview.X := MAP.Slots^[SlotIndex].TileX;
-            Preview.Y := MAP.Slots^[SlotIndex].TileY;
+            Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+            Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
             MAP.Slots^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-            Inc(Preview.Count);
+            Inc(Preview.ActorCount);
           end;
           Inc(ScanY);
         end;
@@ -178,7 +178,7 @@ begin
           if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
             (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
           begin
-            SlotIndex := Preview.Count + 1;
+            SlotIndex := Preview.ActorCount + 1;
             MAP.Slots^[SlotIndex].TileX := StartX;
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -187,12 +187,12 @@ begin
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(StartX, ScanY);
-            Preview.X := MAP.Slots^[SlotIndex].TileX;
-            Preview.Y := MAP.Slots^[SlotIndex].TileY;
+            Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+            Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
             MAP.Slots^[SlotIndex].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-            Inc(Preview.Count);
+            Inc(Preview.ActorCount);
           end;
           Dec(ScanY);
         end;
@@ -205,7 +205,7 @@ begin
         ScanX := StartX;
         while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
         begin
-          SlotIndex := Preview.Count + 1;
+          SlotIndex := Preview.ActorCount + 1;
           MAP.Slots^[SlotIndex].TileX := ScanX;
           MAP.Slots^[SlotIndex].TileY := StartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -214,12 +214,12 @@ begin
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
             ANIM.GetRotatedTileVariant(ScanX, StartY);
-          Preview.X := MAP.Slots^[SlotIndex].TileX;
-          Preview.Y := MAP.Slots^[SlotIndex].TileY;
+          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
           MAP.Slots^[SlotIndex].Kind := 6;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.Count);
+          Inc(Preview.ActorCount);
           Inc(ScanX);
         end;
       end
@@ -228,7 +228,7 @@ begin
         ScanX := StartX;
         while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
         begin
-          SlotIndex := Preview.Count + 1;
+          SlotIndex := Preview.ActorCount + 1;
           MAP.Slots^[SlotIndex].TileX := ScanX;
           MAP.Slots^[SlotIndex].TileY := StartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -237,12 +237,12 @@ begin
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
             ANIM.GetRotatedTileVariant(ScanX, StartY);
-          Preview.X := MAP.Slots^[SlotIndex].TileX;
-          Preview.Y := MAP.Slots^[SlotIndex].TileY;
+          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
           MAP.Slots^[SlotIndex].Kind := 6;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.Count);
+          Inc(Preview.ActorCount);
           Dec(ScanX);
         end;
       end;
@@ -252,7 +252,7 @@ begin
       ScanY := StartY;
       while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
       begin
-        SlotIndex := Preview.Count + 1;
+        SlotIndex := Preview.ActorCount + 1;
         MAP.Slots^[SlotIndex].TileX := StartX;
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -261,12 +261,12 @@ begin
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
           ANIM.GetRotatedTileVariant(StartX, ScanY);
-        Preview.X := MAP.Slots^[SlotIndex].TileX;
-        Preview.Y := MAP.Slots^[SlotIndex].TileY;
+        Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+        Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
         MAP.Slots^[SlotIndex].Kind := 6;
         ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-        Inc(Preview.Count);
+        Inc(Preview.ActorCount);
         Inc(ScanY);
       end;
     end
@@ -275,7 +275,7 @@ begin
       ScanY := StartY;
       while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
       begin
-        SlotIndex := Preview.Count + 1;
+        SlotIndex := Preview.ActorCount + 1;
         MAP.Slots^[SlotIndex].TileX := StartX;
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
@@ -284,12 +284,12 @@ begin
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
           ANIM.GetRotatedTileVariant(StartX, ScanY);
-        Preview.X := MAP.Slots^[SlotIndex].TileX;
-        Preview.Y := MAP.Slots^[SlotIndex].TileY;
+        Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+        Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
         MAP.Slots^[SlotIndex].Kind := 6;
         ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-        Inc(Preview.Count);
+        Inc(Preview.ActorCount);
         Dec(ScanY);
       end;
     end;
@@ -309,7 +309,7 @@ begin
         GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
-    Preview.Count := 0;
+    Preview.ActorCount := 0;
     PreviewInvalid := False;
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
@@ -417,12 +417,12 @@ begin
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                   ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-                Preview.X := MAP.Slots^[SlotIndex].TileX;
-                Preview.Y := MAP.Slots^[SlotIndex].TileY;
+                Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+                Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
                 MAP.Slots^[SlotIndex].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-                Inc(Preview.Count);
+                Inc(Preview.ActorCount);
               end
               else
               begin
@@ -433,12 +433,12 @@ begin
                 MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-                Preview.X := MAP.Slots^[SlotIndex].TileX;
-                Preview.Y := MAP.Slots^[SlotIndex].TileY;
+                Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+                Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
                 MAP.Slots^[SlotIndex].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-                Inc(Preview.Count);
+                Inc(Preview.ActorCount);
               end;
             end
             else
@@ -456,12 +456,12 @@ begin
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
             ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-          Preview.X := MAP.Slots^[SlotIndex].TileX;
-          Preview.Y := MAP.Slots^[SlotIndex].TileY;
+          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
           MAP.Slots^[SlotIndex].Kind := 6;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.Count);
+          Inc(Preview.ActorCount);
         end
         else
         begin
@@ -473,12 +473,12 @@ begin
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := 380 +
             ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
-          Preview.X := MAP.Slots^[SlotIndex].TileX;
-          Preview.Y := MAP.Slots^[SlotIndex].TileY;
+          Preview.TileX := MAP.Slots^[SlotIndex].TileX;
+          Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
           MAP.Slots^[SlotIndex].Kind := 6;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
-          Inc(Preview.Count);
+          Inc(Preview.ActorCount);
         end;
         end;
       end;
@@ -654,16 +654,16 @@ procedure RestoreObjectBackgroundRects;
 label Done;
 var
   SlotIndex: Integer;
-  RestoreCount: Word absolute MAP.ToolPreviewStorage;
+  PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
 begin
   if Slots^[0].Kind <> 0 then
     WinProcs.BitBlt(TargetDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
       Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, SourceDC,
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
-  if RestoreCount = 0 then
+  if PreviewActorCount = 0 then
     goto Done;
   { The "+ 1 - 1" is kept: dropping it changes the generated code. }
-  for SlotIndex := 1 to RestoreCount + 1 - 1 do
+  for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
     WinProcs.BitBlt(TargetDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
       Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
       Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
@@ -2189,6 +2189,7 @@ begin
                           ANIM.SpawnActorAtPosition(MAP.PActorStates(MAP.Slots)^[Index].Position, MAP.ExplosionActorKind);
                           ANIM.RemoveActorSlot(Index);
                         end;
+                        { The repeated store is kept: dropping it changes the generated code. }
                         MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                         MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 0;
                       end;

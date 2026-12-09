@@ -1,6 +1,6 @@
 unit ABRECHNE;
 { Pascal reconstruction of German code segment 1 (22644 bytes).
-  Role: abrechne.dat.
+  Role: accounting phases, scenario win/loss checks and actor net worth; tables from abrechne.dat.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -122,7 +122,7 @@ end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
-function SumActorCampingSiteClassZeroCount(Actor: Byte): LongInt;
+function SumActorCampingSiteClassZeroCount(ActorIndex: Byte): LongInt;
 var
   ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
@@ -132,7 +132,7 @@ begin
   while ActorValueCursor <> nil do
   begin
     with ActorValueCursor^ do
-      if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
+      if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
     ActorValueCursor := ActorValueCursor^.Next;
   end;
@@ -200,7 +200,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001036e }
-function HasNineScenario11Objects(Actor: Byte): Boolean;
+function HasNineScenario11Objects(ActorIndex: Byte): Boolean;
 var
   QualifyingObjects: Integer;
   CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
@@ -212,7 +212,7 @@ begin
   begin
     with CategoryCursor^ do
       if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
-        (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
+        (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Inc(QualifyingObjects);
     CategoryCursor := CategoryCursor^.Next;
   end;
