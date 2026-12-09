@@ -875,8 +875,8 @@ begin
     end;
     2: begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
-      FirstColumn := 19-(Projection+TileWidth+TileHeight-1);
-      LastColumn := 19-Projection;
+      FirstColumn := LastViewportColumn-(Projection+TileWidth+TileHeight-1);
+      LastColumn := LastViewportColumn-Projection;
       Projection := TileX-ViewX+TileY-ViewY+1;
       UpperRow := 26-Projection;
       LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
@@ -926,8 +926,8 @@ begin
     end;
     2:begin
       Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-1;
-      FirstColumn := 19-(Projection+1);
-      LastColumn := 19-Projection;
+      FirstColumn := LastViewportColumn-(Projection+1);
+      LastColumn := LastViewportColumn-Projection;
       Projection := TileX-ViewX+TileY-ViewY+1;
       UpperRow := 26-Projection;
       LowerRow := 26-Projection;

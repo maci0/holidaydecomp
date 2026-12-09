@@ -901,7 +901,8 @@ class LaneBodiesTest(unittest.TestCase):
         from naming_stats import TOKEN, tokens
         def german_tokens(source):
             return '\0'.join(TOKEN.match(source, offset)[0] for _, offset in tokens(source, False))
-        self.assertIn(german_tokens(flat_data_references(body)), german_tokens(emitted))
+        committed = dict(pascal_source.segment_routines(1))[routine(1, 'RunAccountingPhase')[0]]
+        self.assertIn(german_tokens(flat_data_references(committed)), german_tokens(emitted))
 
     def test_layered_tile_renderer_preserves_full_extent_tables_and_all_operands(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

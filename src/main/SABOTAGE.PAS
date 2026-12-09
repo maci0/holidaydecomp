@@ -93,8 +93,8 @@ procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
 begin
   ErneuerFenster(ControlIndex);
   case ControlIndex of
-    4: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-    6: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+    SabotageCancelRegion: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+    SabotageApplyRegion: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
   end;
 end;
 
@@ -105,8 +105,8 @@ var
 begin
   DestinationDC := Saboimage.Canvas.Handle;
   case ControlIndex of
-    2: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    4, 6: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
+    SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
@@ -114,8 +114,8 @@ begin
     Tables.SabotageControlBounds[ControlIndex].Bottom -
     Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, SRCCOPY);
   case ControlIndex of
-    4: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-    6: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+    SabotageCancelRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+    SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
   end;
 end;
 
@@ -150,7 +150,8 @@ begin
     TSabowin(SabotageWindowState.Form).ClientHeight := 16;
   end else if PointInSabotageControl(X, Y, SabotageListRegion) then begin
     SabotageWindowState.PressedControlIndex := SabotageListRegion;
-    if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <= 8 then begin
+    if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <=
+      SabotageActionCount - 1 then begin
       SelectionState.SelectedSabotageItem := Tables.SabotageRowToItem[(Y -
         Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
       Textefestlegen;
@@ -214,23 +215,24 @@ var
   DisplayRow: Integer;
   SourceDC, DestinationDC: Word;
 begin
-  Schreibaufunpressedbutton(4, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-  Schreibaufunpressedbutton(6, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
-  GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[1].Left, Tables.SabotageControlBounds[1].Top,
-    Tables.SabotageControlBounds[1].Right -
-    Tables.SabotageControlBounds[1].Left, 0, 1, PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^);
+  Schreibaufunpressedbutton(SabotageCancelRegion, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
+  Schreibaufunpressedbutton(SabotageApplyRegion, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+  GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[SabotageTitleRegion].Left,
+    Tables.SabotageControlBounds[SabotageTitleRegion].Top,
+    Tables.SabotageControlBounds[SabotageTitleRegion].Right - Tables.SabotageControlBounds[SabotageTitleRegion].Left, 0, 1,
+    PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^);
   DisplayRow := 0;
-  for ItemIndex := 0 to 8 do begin
+  for ItemIndex := 0 to SabotageActionCount - 1 do begin
     if ItemIndex = SelectionState.SelectedSabotageItem then
-      GFX.DrawBitmapText(Saboimage, 11, Tables.SabotageControlBounds[12].Left, DisplayRow * SabotageListRowHeight +
-        Tables.SabotageControlBounds[12].Top, Tables.SabotageControlBounds[12].Right -
-        Tables.SabotageControlBounds[12].Left, 0,
-        0, SabotageActions^[ItemIndex].Name)
+      GFX.DrawBitmapText(Saboimage, 11, Tables.SabotageControlBounds[SabotageListRegion].Left,
+        DisplayRow * SabotageListRowHeight + Tables.SabotageControlBounds[SabotageListRegion].Top,
+        Tables.SabotageControlBounds[SabotageListRegion].Right - Tables.SabotageControlBounds[SabotageListRegion].Left, 0, 0,
+        SabotageActions^[ItemIndex].Name)
     else
-      GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[12].Left, DisplayRow * SabotageListRowHeight +
-        Tables.SabotageControlBounds[12].Top, Tables.SabotageControlBounds[12].Right -
-        Tables.SabotageControlBounds[12].Left, 0,
-        0, SabotageActions^[ItemIndex].Name);
+      GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageListRegion].Left,
+        DisplayRow * SabotageListRowHeight + Tables.SabotageControlBounds[SabotageListRegion].Top,
+        Tables.SabotageControlBounds[SabotageListRegion].Right - Tables.SabotageControlBounds[SabotageListRegion].Left, 0, 0,
+        SabotageActions^[ItemIndex].Name);
     Inc(DisplayRow);
   end;
   ErneuerFenster(13);
@@ -393,13 +395,13 @@ begin
         Textefestlegen;
         Saboimage.Refresh;
       end;
-      40: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < 8 then begin
+      40: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < SabotageActionCount - 1 then begin
         Inc(SelectionState.SelectedSabotageItem);
         Textefestlegen;
         Saboimage.Refresh;
       end;
       13: begin
-        Malbuttonunpressed(6);
+        Malbuttonunpressed(SabotageApplyRegion);
         Saboimage.Refresh;
         {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
         MAP.ActiveMapToolMode := 21;

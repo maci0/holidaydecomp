@@ -201,7 +201,7 @@ var
 begin
   ClearMapFileList;
   Count := 0;
-  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', 63, Search) = 0 then
+  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', faAnyFile, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);

@@ -658,7 +658,7 @@ begin
       begin
         TileBalance := LongInt(PalmAndFootprintCount)-LongInt(SecondaryRegionCount);
         TileBalance := 50+(TileBalance*50) div LandTileCount;
-        TileCountBalancePercent := MaxInt32(MinInt32(TileBalance, 100), 0);
+        TileCountBalancePercent := MaxInt32(MinInt32(TileBalance, MaximumPercent), 0);
       end
       else TileCountBalancePercent := 50;
       WeightedScoreSums.Total := 0;
@@ -930,7 +930,8 @@ begin
   with Node^ do
     with TileCoordinates[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[TileX, TileY] := Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[36].VariantCount);
+      TileVisualVariantMap^[TileX, TileY] :=
+        Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TouristTileKind].VariantCount);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
@@ -1179,7 +1180,7 @@ begin
     G.FirstWeightedScore, 9),
                 LongInt(ValueRatioScore), 8);
               RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
+                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);
             end;
             G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
           end;
@@ -1499,7 +1500,7 @@ begin
     DATEN.AccountingScoreInput)),
                 LongInt(ValueRatioScore), 22), G.FirstWeightedScore, 23);
               RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div 100);
+                (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);
             end;
             G.SecondChildReferenceCursor := G.SecondChildReferenceCursor^.Next;
           end;
@@ -1807,7 +1808,7 @@ begin
         for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           if ClassZeroValueTotals[G.LoopIndex] > 0 then
-            ClassCapacityRatioScores[G.LoopIndex] := MaxInt32(0, MinInt32(100,
+            ClassCapacityRatioScores[G.LoopIndex] := MaxInt32(0, MinInt32(MaximumPercent,
               (ClassOneOrTwoValueTotals[G.LoopIndex]*5) div ClassZeroValueTotals[G.LoopIndex]))
           else ClassCapacityRatioScores[G.LoopIndex] := 50;
           Ratings[G.LoopIndex] := BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.LoopIndex]),

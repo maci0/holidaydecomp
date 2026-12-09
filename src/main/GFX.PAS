@@ -1019,7 +1019,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - 100) div 6)),
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1040,7 +1040,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - 100) div 6)),
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1633,7 +1633,7 @@ end;
 { ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
 begin
-  Screen.Cursor := -13;
+  Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := 22;
 
   DATEN.ResetModeButtonStates;
@@ -1720,7 +1720,7 @@ end;
 { ADDRESS: MAIN 0x0006390e }
 procedure GenerateMapWithBusyCursor;
 begin
-  Screen.Cursor := -13;
+  Screen.Cursor := crNoDrop;
   MAP.InitializeMapTerrain;
   Screen.Cursor := crDefault;
 end;

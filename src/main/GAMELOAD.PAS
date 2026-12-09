@@ -218,7 +218,7 @@ end;
 {$F-}
 procedure InitializeGameSubsystems;
 begin
-  Screen.Cursor := -13;
+  Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := 22;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
@@ -293,7 +293,7 @@ end;
 
 procedure GenerateMapWithBusyCursor;
 begin
-  Screen.Cursor := -13;
+  Screen.Cursor := crNoDrop;
   MAP.InitializeMapTerrain;
   Screen.Cursor := crDefault;
 end;

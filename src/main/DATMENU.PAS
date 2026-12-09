@@ -864,14 +864,14 @@ procedure ActivateFileMenuSave(var Window: TFileMenuControlView);
 begin
   if Window.NameInput.Focused <> 0 then begin
     if IsValidSaveFileBaseName(Window.NameInput.Text) then begin
-      Screen.Cursor := -11;
+      Screen.Cursor := crHourGlass;
       MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
       MAP.FileMenuState.MapListCached := 0;
       UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
           UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList(@Window);
       UIBASE.PBitmapList(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
-      Screen.Cursor := 0;
+      Screen.Cursor := crDefault;
 {$IFDEF ENGLISH}
     end else
         case MAP.LocaleMode of
@@ -896,11 +896,11 @@ procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);
 begin
   if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
         (Integer(Window.Scroll.SelectedRowIndex) >= 1) then begin
-    Screen.Cursor := -11;
+    Screen.Cursor := crHourGlass;
     DATEN.RestoreMainMapScrollbarBackgrounds;
     MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
         Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
-    Screen.Cursor := 0;
+    Screen.Cursor := crDefault;
     DATEN.RefreshGameWindowState;
     TControl(@Window).BringToFront;
   end;
@@ -921,7 +921,7 @@ begin
       1, 2: Prompt := 'Are you sure?';
     end;
     if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then begin
-      Screen.Cursor := -11;
+      Screen.Cursor := crHourGlass;
       DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
         MenuState.Scroll.FileNames^[Integer(MenuState.Scroll.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
@@ -930,7 +930,7 @@ begin
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList(@MenuState);
       UIBASE.PBitmapList(@MenuState.Scroll)^.Draw(Pointer(TDateimenue(@MenuState).Dateimenuebild));
-      Screen.Cursor := 0;
+      Screen.Cursor := crDefault;
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.Text := '';
       TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).FileNameInput.RestoreBackground(
         Pointer(TDateimenue(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Dateimenuebild),
@@ -1007,7 +1007,7 @@ var
 begin
   ClearFileMenuMapCache;
   FileCount := 0;
-  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', 63, Search) = 0 then begin
+  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', faAnyFile, Search) = 0 then begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependFileMenuMapName(Search.Name);
     FileCount := 1;

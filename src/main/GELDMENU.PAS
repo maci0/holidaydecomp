@@ -1127,7 +1127,7 @@ begin
       for ItemIndex := 79 to 81 do
         DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
-      for ItemIndex := 32 to 33 do
+      for ItemIndex := FinanceTakeLoanLabelIndex to FinanceRepayLoanLabelIndex do
         DrawFinanceText(ItemIndex, 1, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
           PFinanceItemTableView(@Window)^);
     end;
@@ -1246,7 +1246,7 @@ begin
         Finance.HistoryGraphs^[GraphIndex].Count := 1;
         Finance.HistoryGraphs^[GraphIndex].First := 0;
         for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to 119 do
+          for SampleIndex := 0 to HistorySampleCapacity - 1 do
             Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
       end;
       4:
@@ -1256,7 +1256,7 @@ begin
         Finance.HistoryGraphs^[GraphIndex].Count := 1;
         Finance.HistoryGraphs^[GraphIndex].First := 0;
         for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to 119 do
+          for SampleIndex := 0 to HistorySampleCapacity - 1 do
             Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
       end;
       5:
@@ -1266,7 +1266,7 @@ begin
         Finance.HistoryGraphs^[GraphIndex].Count := 1;
         Finance.HistoryGraphs^[GraphIndex].First := 0;
         for SeriesIndex := 1 to 8 do
-          for SampleIndex := 0 to 119 do
+          for SampleIndex := 0 to HistorySampleCapacity - 1 do
             Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 50;
       end;
     end;

@@ -830,8 +830,8 @@ begin
       end;
       MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 0);
-      MAP.TileVisualVariantMap^[TileX, TileY] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
-        31].VariantCount);
+      MAP.TileVisualVariantMap^[TileX, TileY] :=
+        Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[MAP.ConstructionSiteTileKind].VariantCount);
       MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY,

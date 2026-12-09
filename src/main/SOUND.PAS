@@ -650,7 +650,7 @@ type
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
-  TSabotageEventDispatchTable = array[1..5] of TSabotageEventDispatchView;
+  TSabotageEventDispatchTable = array[1..SabotageEventSlotCount] of TSabotageEventDispatchView;
   PSabotageEventDispatchTable = ^TSabotageEventDispatchTable;
   TBuildingEventDispatchView = packed record
     Kind: Byte;
@@ -659,7 +659,7 @@ type
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
-  TBuildingEventDispatchTable = array[1..3] of TBuildingEventDispatchView;
+  TBuildingEventDispatchTable = array[1..BuildingEventSlotCount] of TBuildingEventDispatchView;
   PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
 var
   EventIndex: Integer;
@@ -667,42 +667,42 @@ var
   Events: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
   Phases: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
 begin
-  for EventIndex := 1 to 5 do
+  for EventIndex := 1 to SabotageEventSlotCount do
     with Events^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
-          0:
+          MAP.SabotagePiranhas:
             case Delay of
               120: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
-          3:
+          MAP.SabotageSharkDiver:
             case Delay of
               119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, Actor, 0, 0, 0, XY, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
-          1:
+          MAP.SabotageBomb:
             case Delay of
               9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, Actor, Owner, 0, 0, XY, False);
             end;
-          2:
+          MAP.SabotageStinkBomb:
             case Delay of
               90: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
-          4:
+          MAP.SabotageRats:
             case Delay of
               90: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
-          5:
+          MAP.SabotageRunwaySoap:
             case Delay of
               2: Delay := 1;
               1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, Actor, 0, 0, 0, XY, False);
             end;
-          6:
+          MAP.SabotageConstructionDelay:
             case Delay of
               10:
                 if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
@@ -714,7 +714,7 @@ begin
                 end
                 else Delay := 0;
             end;
-          7:
+          MAP.SabotageSmearCampaign:
             case Delay of
               10: ActorStatusPtr^.Ratings[Owner] :=
                 GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
@@ -722,7 +722,7 @@ begin
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
       end;
-  for EventIndex := 1 to 3 do
+  for EventIndex := 1 to BuildingEventSlotCount do
     with Phases^[EventIndex] do
       if Used <> 0 then
       begin
@@ -911,7 +911,7 @@ begin
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of
-      0:
+      MAP.SabotagePiranhas:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           AllowedKindIndex := 0;
@@ -929,32 +929,32 @@ begin
           if AllowedKindIndex = 5 then GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      3:
+      MAP.SabotageSharkDiver:
         if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      1:
+      MAP.SabotageBomb:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      2:
+      MAP.SabotageStinkBomb:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      4:
+      MAP.SabotageRats:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      5:
+      MAP.SabotageRunwaySoap:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
@@ -965,15 +965,15 @@ begin
           else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      6:
+      MAP.SabotageConstructionDelay:
         if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      7:
+      MAP.SabotageSmearCampaign:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
-      8:
+      MAP.SabotageRoad:
         if (TerrainBaseKindMap^[X, Y] >= FirstRoadTerrainKind) and
           (TerrainBaseKindMap^[X, Y] <= LastRiverBridgeTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)

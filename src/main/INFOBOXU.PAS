@@ -269,15 +269,16 @@ begin
         Text := BuildingLongNamesPtr^[Info.Special^.Kind]
       else
         case Info.TerrainGroup of
-          2: if Info.Terrain = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
-          1: Text := Info.Labels^[2];
-          0: Text := Info.Labels^[3];
-          4: Text := Info.Labels^[4];
-          10..24: Text := Info.Labels^[5];
-          25..39: Text := Info.Labels^[6];
-          40..54: Text := Info.Labels^[7];
-          55..58, 95..100: Text := Info.Labels^[8];
-          59..94: Text := Info.Labels^[9];
+          WaterTerrainKind: if Info.Terrain = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
+          GrassTerrainKind: Text := Info.Labels^[2];
+          SandTerrainKind: Text := Info.Labels^[3];
+          GrassSandTerrainKind: Text := Info.Labels^[4];
+          FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: Text := Info.Labels^[5];
+          FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: Text := Info.Labels^[6];
+          LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: Text := Info.Labels^[7];
+          FirstRiverBridgeTerrainKind..LastRiverBridgeTerrainKind, FirstBridgeSpanTerrainKind..LastBridgeSpanTerrainKind:
+            Text := Info.Labels^[8];
+          LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: Text := Info.Labels^[9];
         end;
     2: ;
     3: Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(
