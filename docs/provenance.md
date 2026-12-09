@@ -2347,3 +2347,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "continue until no more nitpicks"; the independent reviewer confirmed the fifth round and reported the remaining tight declaration spacing.
 - Change: layout only. Routine headers and their continuation lines in 24 units, object and record field lines, and variant-record parts write `Name: Type`, `): Type` and `; Next` (`.scratch/space_decl.py`, `space_fields.py` and `space_variants.py`, which skip strings and comments); `]of` reads `] of`; one UBERMENU header is wrapped to stay under 127 characters and two WORLDOBJ variant continuations sit one step deeper than their part. 371 source lines change. Two literal header strings in `tools/test_schluss_resets.py` follow.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: seventh review round
+
+- Asked: "continue until no more nitpicks"; the independent reviewer confirmed the sixth round and reported four layout items.
+- Change: layout only. `UIBASE.TBitmapControl.Enable` and `Disable` put the guarded call and the unconditional `MarkControlEnabled`/`MarkControlDisabled` on separate lines (the one-line form read as if both were guarded); three ABRECHNE `case Random(2)` arms are laid out like the `SurfRentalTileKind` arm below them; the `TWindowStateView` record of `WriteWindowStates` in DATEN and SESSION gets its own `type` line, indented fields and a separate `end;`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

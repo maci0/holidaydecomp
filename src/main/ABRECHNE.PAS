@@ -1845,9 +1845,21 @@ begin
       while G.SecondChildCursor <> nil do
       begin
         case G.SecondChildCursor^.Kind of
-          26:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(17);1:AdjustOriginActorsNearClearRegionTile(18);end;
-          10:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(21);1:AdjustOriginActorsNearClearRegionTile(22);end;
-          27:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(19);1:AdjustOriginActorsNearClearRegionTile(20);end;
+          26:
+            case Random(2) of
+              0: AdjustOriginActorsNearClearRegionTile(17);
+              1: AdjustOriginActorsNearClearRegionTile(18);
+            end;
+          10:
+            case Random(2) of
+              0: AdjustOriginActorsNearClearRegionTile(21);
+              1: AdjustOriginActorsNearClearRegionTile(22);
+            end;
+          27:
+            case Random(2) of
+              0: AdjustOriginActorsNearClearRegionTile(19);
+              1: AdjustOriginActorsNearClearRegionTile(20);
+            end;
           SurfRentalTileKind:
             case Random(2) of
               0: AdjustOriginActorsNearClearFlatWaterTile(32);

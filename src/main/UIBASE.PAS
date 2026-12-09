@@ -568,14 +568,22 @@ begin end;
 procedure TBitmapControl.Enable(C: Pointer);
 var
   Bounds: TControlBoundsView absolute Self;
-begin if Enabled = 0 then Draw(C);MarkControlEnabled(Bounds) end;
+begin
+  if Enabled = 0 then
+    Draw(C);
+  MarkControlEnabled(Bounds)
+end;
 
 { ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(C: Pointer; var Back: TBitmap);
 var
   Bounds: TControlBoundsView absolute Self;
-begin if Enabled <> 0 then RestoreBackground(C, Back);MarkControlDisabled(Bounds) end;
+begin
+  if Enabled <> 0 then
+    RestoreBackground(C, Back);
+  MarkControlDisabled(Bounds)
+end;
 
 { ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }

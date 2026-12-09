@@ -197,12 +197,14 @@ end;
 
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
-type TWindowStateView = packed record
-  Pad: array[0..29] of Byte;
-  Left, Top, Width, Height: Integer;
-  Pad26: array[0..2] of Byte;
-  Visible, Enabled: Byte;
-  end;PWindowStateView = ^TWindowStateView;
+type
+  TWindowStateView = packed record
+    Pad: array[0..29] of Byte;
+    Left, Top, Width, Height: Integer;
+    Pad26: array[0..2] of Byte;
+    Visible, Enabled: Byte;
+  end;
+  PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
   PWindowStateTable = ^TWindowStateTable;
 var
