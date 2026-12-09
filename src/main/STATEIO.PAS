@@ -69,8 +69,8 @@ begin
     BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
     BlockWrite(StateFile, EndingFinanceColorState[4], SizeOf(DATEN.PlayerColorOrder));
     BlockWrite(StateFile, MapFacing, 1);
-    BlockWrite(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
-    BlockWrite(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
+    BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
+    BlockWrite(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
     BlockWrite(StateFile, DATEN.TerrainGeneratorMode, 2);
     BlockWrite(StateFile, DATEN.TerrainPresetRow, 2);
     BlockWrite(StateFile, DATEN.TerrainPresetColumn, 2);
@@ -186,8 +186,8 @@ begin
   BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[0], 1);
   BlockRead(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
   BlockRead(StateFile, DATEN.MapFacing, 1);
-  BlockRead(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
-  BlockRead(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
+  BlockRead(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
+  BlockRead(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
   BlockRead(StateFile, DATEN.TerrainGeneratorMode, 2);
   BlockRead(StateFile, DATEN.TerrainPresetRow, 2);
   BlockRead(StateFile, DATEN.TerrainPresetColumn, 2);
@@ -480,9 +480,9 @@ begin
   EndingFinanceColorState[10] := 7;
   EndingFinanceColorState[11] := 8;
   MapFacing := 0;
-  DATEN.TerrainEventFlags.LowTerrainDamageActive := 0;
-  DATEN.TerrainEventFlags.RandomTileDamageActive := 0;
-  DATEN.TerrainEventFlags.Kind43To45AreaEffectActive := 0;
+  DATEN.TerrainEventFlags.StormSurgeActive := 0;
+  DATEN.TerrainEventFlags.EarthquakeActive := 0;
+  DATEN.TerrainEventFlags.OilSpillActive := 0;
   TerrainGeneratorMode := 1;
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;

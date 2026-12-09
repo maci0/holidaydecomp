@@ -410,7 +410,7 @@ remain in TerrainEventFlagBytes; the third occupies the first byte of
 TerrainEventTailStorage, whose neighboring byte remains unresolved.
 Scheduling, initialization and frame updates use the named fields.
 State IO still transfers only the original first two bytes separately,
-and renderer readers retain their signed LowTerrainDamageActive alias.
+and renderer readers retain their signed StormSurgeActive alias.
 
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2

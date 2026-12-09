@@ -989,7 +989,7 @@ SlopeRotationTablePtr:array[0..75]of Byte;
 Anchor,Marker:Word;
 ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
 OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
-LowTerrainDamageActive:ShortInt absolute TerrainEventFlagBytes;
+StormSurgeActive:ShortInt absolute TerrainEventFlagBytes;
 MapFacing:ShortInt absolute MapFacingStorage;
 TerrainSlopeHeights:TTerrainSlopeHeightView absolute RenderOptionStorage;
 ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;

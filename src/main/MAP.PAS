@@ -826,8 +826,8 @@ var
   EventCompensationAmount: LongInt;
   EventCompensationEnabled: Byte;
   UnresolvedByteAfterCompensationFlag: Byte;
-  AreaEffectCenterX: Word;
-  AreaEffectCenterY: Word;
+  OilSpillCenterX: Word;
+  OilSpillCenterY: Word;
   SabotageEventSlotsOffset: Word;
   SabotageEventSlotsSelector: Word;
   BuildingEventSlotsOffset: Word;

@@ -37,7 +37,7 @@ const
   MusicOptionsStateSizeCheck = 1 div Ord(SizeOf(TMusicOptionsState) = 2);
 type
   TTerrainEventFlags = packed record
-    LowTerrainDamageActive, RandomTileDamageActive, Kind43To45AreaEffectActive: Byte;
+    StormSurgeActive, EarthquakeActive, OilSpillActive: Byte;
   end;
 const
   TerrainEventFlagsSizeCheck = 1 div Ord(SizeOf(TTerrainEventFlags) = 3);
@@ -1793,19 +1793,19 @@ begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
                   43:begin
-                    TerrainEventFlags.LowTerrainDamageActive := 1;
-                    SOUND.ApplyLowTerrainDamage;
+                    TerrainEventFlags.StormSurgeActive := 1;
+                    SOUND.ApplyStormSurge;
                     SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
                   end;
                   6:begin
-                    TerrainEventFlags.RandomTileDamageActive := 1;
-                    SOUND.InitializeRandomTileDamageEvent;
+                    TerrainEventFlags.EarthquakeActive := 1;
+                    SOUND.BeginEarthquake;
                     MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
                     MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
                   end;
                   5:begin
-                    TerrainEventFlags.Kind43To45AreaEffectActive := 1;
-                    SOUND.BeginKind43To45AreaEffect(Position);
+                    TerrainEventFlags.OilSpillActive := 1;
+                    SOUND.BeginOilSpill(Position);
                   end;
                 end;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo ,
@@ -1850,29 +1850,29 @@ begin
             AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
       MAP.TimedEventTablePtr^[Index].Data);
           end;
-          2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
-                    (TerrainEventFlags.RandomTileDamageActive <> 0) or
-                    (TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
+          2:if(TerrainEventFlags.StormSurgeActive <> 0) or
+                    (TerrainEventFlags.EarthquakeActive <> 0) or
+                    (TerrainEventFlags.OilSpillActive <> 0)then
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
       0 , MAP.PackedViewportOrigin , False);
               case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
                 43:begin
-                  TerrainEventFlags.LowTerrainDamageActive := 0;
-                  SOUND.CreditLowTerrainDamageCompensation;
+                  TerrainEventFlags.StormSurgeActive := 0;
+                  SOUND.CreditStormSurgeCompensation;
                   SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
                 end;
                 6:begin
-                  TerrainEventFlags.RandomTileDamageActive := 0;
-                  SOUND.CreditRandomTileDamageCompensation;
+                  TerrainEventFlags.EarthquakeActive := 0;
+                  SOUND.CreditEarthquakeCompensation;
                   TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
                   TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
                   TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
                   TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
                 end;
                 5:begin
-                  TerrainEventFlags.Kind43To45AreaEffectActive := 0;
-                  SOUND.FinishKind43To45AreaEffect;
+                  TerrainEventFlags.OilSpillActive := 0;
+                  SOUND.FinishOilSpill;
                 end;
               end;
             end;

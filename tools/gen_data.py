@@ -871,7 +871,7 @@ SPLITS = {
              (0x0070, 12, "EndingFinanceColorState", None),
              (0x007C, 2, "MapFacingStorage", "MapFacing"),
              (0x007E, 8, "FacingRotationKeyBytes", None),
-             (0x0086, 2, "TerrainEventFlagBytes", "LowTerrainDamageActive"),
+             (0x0086, 2, "TerrainEventFlagBytes", "StormSurgeActive"),
              (0x0088, 2, "TerrainEventTailStorage", None),
              (0x008A, 2, "TerrainGeneratorBytes", "TerrainGeneratorMode", "Word"),
              (0x008C, 2, "EconomyDifficultyBytes", None),

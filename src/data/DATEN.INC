@@ -460,7 +460,7 @@ var
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
   MapFacing: ShortInt absolute MapFacingStorage;
-  LowTerrainDamageActive: ShortInt absolute TerrainEventFlagBytes;
+  StormSurgeActive: ShortInt absolute TerrainEventFlagBytes;
   TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
   TerrainPresetRow: Word absolute TerrainPresetRowBytes;
   TerrainPresetColumn: Word absolute TerrainPresetColumnBytes;

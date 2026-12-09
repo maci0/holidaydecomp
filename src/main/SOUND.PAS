@@ -58,14 +58,14 @@ procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 procedure DispatchBuildingChoiceForActor(BuildingKind, Actor: Byte);
-procedure BeginKind43To45AreaEffect(var OutputPosition);
-procedure FinishKind43To45AreaEffect;
+procedure BeginOilSpill(var OutputPosition);
+procedure FinishOilSpill;
 procedure ClearActorOwnedMapObjects(Actor: Byte);
-procedure ApplyLowTerrainDamage;
-procedure CreditLowTerrainDamageCompensation;
-procedure InitializeRandomTileDamageEvent;
-procedure ApplyRandomTileDamageBatch;
-procedure CreditRandomTileDamageCompensation;
+procedure ApplyStormSurge;
+procedure CreditStormSurgeCompensation;
+procedure BeginEarthquake;
+procedure ApplyEarthquakeDamageBatch;
+procedure CreditEarthquakeCompensation;
 procedure ShortenKind5SabotageCountdown(Location: LongInt);
 function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 procedure AllocateSabotageAndBuildingEventBuffers;
@@ -337,14 +337,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0014074d }
-procedure BeginKind43To45AreaEffect(var OutputPosition);
+procedure BeginOilSpill(var OutputPosition);
 type
   TPlacementCoord = packed record X, Y: Integer; end;
 var
   AttemptIndex, StepIndex: Integer;
   Coord, Next: TPlacementCoord;
   OutCoord: TPlacementCoord absolute OutputPosition;
-  LastCoord: TPlacementCoord absolute MAP.AreaEffectCenterX;
+  LastCoord: TPlacementCoord absolute MAP.OilSpillCenterX;
 begin
   for AttemptIndex := 0 to 1000 do
   begin
@@ -384,11 +384,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140915 }
-procedure FinishKind43To45AreaEffect;
+procedure FinishOilSpill;
 var
   ActorIndex: Integer;
 begin
-  GFX.ScaleCoarseMapDiamondAndRedraw(AreaEffectCenterX, AreaEffectCenterY, 50, 30, 1);
+  GFX.ScaleCoarseMapDiamondAndRedraw(OilSpillCenterX, OilSpillCenterY, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
@@ -435,7 +435,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
-procedure ApplyLowTerrainDamage;
+procedure ApplyStormSurge;
 var
   TileY, TileX, ActorIndex: Integer;
   Coord: Pointer absolute TileX;
@@ -466,7 +466,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140cce }
-procedure CreditLowTerrainDamageCompensation;
+procedure CreditStormSurgeCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
@@ -478,14 +478,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140d09 }
-procedure InitializeRandomTileDamageEvent;
+procedure BeginEarthquake;
 begin
   EventCompensationAmount := 0;
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
-procedure ApplyRandomTileDamageBatch;
+procedure ApplyEarthquakeDamageBatch;
 var
   SampleIndex: Word;
   TileY: Word;
@@ -508,7 +508,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140ddc }
-procedure CreditRandomTileDamageCompensation;
+procedure CreditEarthquakeCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
@@ -988,7 +988,7 @@ begin
   BlockWrite(StateFile, Padding, SizeOf(Padding));
   BlockWrite(StateFile, EventCompensationAmount, 4);
   BlockWrite(StateFile, EventCompensationEnabled, 1);
-  BlockWrite(StateFile, AreaEffectCenterX, 4);
+  BlockWrite(StateFile, OilSpillCenterX, 4);
   BlockWrite(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
 end;
 {$I+}
@@ -1005,7 +1005,7 @@ begin
   BlockRead(StateFile, Padding, SizeOf(Padding));
   BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
-  BlockRead(StateFile, AreaEffectCenterX, 4);
+  BlockRead(StateFile, OilSpillCenterX, 4);
   BlockRead(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
 end;
 {$I+}

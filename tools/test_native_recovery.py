@@ -658,7 +658,7 @@ _LINKED_DATA = {
     0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),
     0x705A: ('SabotageEventSlotsOffset', 0), 0x705C: ('SabotageEventSlotsSelector', 0),
-    0x7056: ('AreaEffectCenterX', 0), 0x7058: ('AreaEffectCenterY', 0),
+    0x7056: ('OilSpillCenterX', 0), 0x7058: ('OilSpillCenterY', 0),
     0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('EconomyModelStorage', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
@@ -2098,7 +2098,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['BeginKind43To45AreaEffect']
+        owner, entry = symbols['BeginOilSpill']
         reference = native.segments[20].at(0x074D, 456)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -5960,7 +5960,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['FinishKind43To45AreaEffect']
+        owner, entry = symbols['FinishOilSpill']
         reference = native.segments[20].at(0x0915, 213)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))

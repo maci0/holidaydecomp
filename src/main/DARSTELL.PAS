@@ -583,7 +583,7 @@ begin
         R.Tile := TerrainBaseKindMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
         R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
-        if DATEN.LowTerrainDamageActive <> 0 then
+        if DATEN.StormSurgeActive <> 0 then
           case GetMinCellHeight(R.WorldX, R.WorldY) of
             0:begin
               if R.Tile >= 55 then R.Tile := 2;
@@ -780,7 +780,7 @@ BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span,
       else
       begin
         R.DestY := R.ScreenY;
-        if DATEN.LowTerrainDamageActive <> 0 then R.DestY := R.DestY-9;
+        if DATEN.StormSurgeActive <> 0 then R.DestY := R.DestY-9;
         if R.DestY <= R.LimitY then
         begin
 BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY, 32), GroundAtlasDC,
