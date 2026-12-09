@@ -71,7 +71,7 @@ type
   TCoordinateFrameBanks = array[0..15, 0..30] of TAnimationFrame;
   PCoordinateFrameBanks = ^TCoordinateFrameBanks;
   { DS read span for signed orientation and every byte-valued terrain result. }
-  TKind65OffsetSpan = packed record
+  TMissHolidayActorOffsetSpan = packed record
     Prefix: array[0..87] of Byte;
     Offsets: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
@@ -120,8 +120,8 @@ procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
 procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
 procedure ClearInitialActorSlotKinds;
-procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
-procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
+procedure UpdateHarborActorSpriteOffsets(ActorIndex: Word);
+procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 procedure HideFilteredActorKinds;
 procedure ShowFilteredActorKinds;
@@ -148,7 +148,7 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN,
 var
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  Kind65Offsets: TKind65OffsetSpan absolute UBERMENU.Data3600;
+  MissHolidayActorOffsets: TMissHolidayActorOffsetSpan absolute UBERMENU.Data3600;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearAnimationControlFlag;
@@ -1026,9 +1026,9 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                Kind65Offsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                MissHolidayActorOffsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
   Integer(Origin.X),
-                Kind65Offsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                MissHolidayActorOffsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
   Integer(Origin.Y),
                 18,
                 12,
@@ -2832,7 +2832,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116cba }
-procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
+procedure UpdateHarborActorSpriteOffsets(ActorIndex: Word);
 begin
   case Slots^[ActorIndex].Kind of
     34: Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
@@ -2858,7 +2858,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
-procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
+procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
 begin
   case Slots^[ActorIndex].Kind of
     32: Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
@@ -3056,8 +3056,8 @@ begin
         PSignedActorSlots(Slots)
         ^[ActorIndex].TileY) + 380;
       17, 18, 19, 20, 21, 22: UpdateRoadTrafficSpriteOffsets(ActorIndex);
-      32, 33: UpdateKind32To33SpriteOffsets(ActorIndex);
-      34, 35, 36: UpdateKind34To36SpriteOffsets(ActorIndex);
+      32, 33: UpdateSurfChampionshipSpriteOffsets(ActorIndex);
+      34, 35, 36: UpdateHarborActorSpriteOffsets(ActorIndex);
       7, 8, 9: UpdatePlaneAndShadowSprites(ActorIndex);
       46: UpdateHelicopterSpritesAndOffsets(ActorIndex);
       53:
@@ -3111,11 +3111,11 @@ begin
       65:
         begin
           GFX.NormalizeMapPoint(MAP.PActorStates(Slots)^[ActorIndex].Position, Origin);
-          RotatedX := Kind65Offsets.Offsets[DATEN.MapFacing,
+          RotatedX := MissHolidayActorOffsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].X +
               Integer(Origin.X);
-          RotatedY := Kind65Offsets.Offsets[DATEN.MapFacing,
+          RotatedY := MissHolidayActorOffsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
               PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y +
               Integer(Origin.Y);

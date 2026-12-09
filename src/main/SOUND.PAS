@@ -620,7 +620,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001410c6 }
-procedure SpawnOriginLinkedKind32To33Actors(Y, X: Integer);
+procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
   TargetY, TargetX, AttemptIndex: Integer;
   { The native call pushes Y:X as one stack LongInt. }
@@ -744,19 +744,19 @@ begin
               case Delay of
                 56: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 4);
                 55: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                54: SpawnOriginLinkedKind32To33Actors(Y, X);
-                53: SpawnOriginLinkedKind32To33Actors(Y, X);
-                52: SpawnOriginLinkedKind32To33Actors(Y, X);
-                51: SpawnOriginLinkedKind32To33Actors(Y, X);
-                50: SpawnOriginLinkedKind32To33Actors(Y, X);
-                49: SpawnOriginLinkedKind32To33Actors(Y, X);
+                54: SpawnSurfChampionshipActors(Y, X);
+                53: SpawnSurfChampionshipActors(Y, X);
+                52: SpawnSurfChampionshipActors(Y, X);
+                51: SpawnSurfChampionshipActors(Y, X);
+                50: SpawnSurfChampionshipActors(Y, X);
+                49: SpawnSurfChampionshipActors(Y, X);
                 43: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
-                36: SpawnOriginLinkedKind32To33Actors(Y, X);
-                30: SpawnOriginLinkedKind32To33Actors(Y, X);
-                20: SpawnOriginLinkedKind32To33Actors(Y, X);
-                10: SpawnOriginLinkedKind32To33Actors(Y, X);
+                36: SpawnSurfChampionshipActors(Y, X);
+                30: SpawnSurfChampionshipActors(Y, X);
+                20: SpawnSurfChampionshipActors(Y, X);
+                10: SpawnSurfChampionshipActors(Y, X);
                 3: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 2: ANIM.RemoveOriginLinkedActors(Y, X);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 4);

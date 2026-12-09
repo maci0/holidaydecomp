@@ -966,7 +966,7 @@ begin
             RemoveActorSlot(ActorIndex);
         end;
       end;
-      UpdateKind32To33SpriteOffsets(ActorIndex);
+      UpdateSurfChampionshipSpriteOffsets(ActorIndex);
     end;
     34, 35, 36:
     begin
@@ -1063,9 +1063,9 @@ begin
       else
       begin
         Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
-        if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);
       end;
-      if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);
     end;
     MAP.HelicopterActorKind:
     begin
