@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure build compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build compare coverage clean
 
 check:
 	$(UV) sync --frozen
@@ -8,6 +8,7 @@ check:
 	$(UV) run --frozen pytest
 	$(UV) run --frozen python tools/gen_rebrew_functions.py --check
 	$(UV) run --frozen python tools/gen_status.py --check
+	$(UV) run --frozen python tools/gen_status_graphics.py --check
 	$(UV) run --frozen python tools/gen_forms.py --check
 	$(UV) run --frozen python tools/gen_forms.py --target english --check
 	$(UV) run --frozen python tools/gen_docs_index.py --check
@@ -39,6 +40,9 @@ metadata:
 
 status:
 	$(UV) run --frozen python tools/gen_status.py
+
+status-graphics:
+	$(UV) run --frozen python tools/gen_status_graphics.py
 
 status-measure:
 	$(UV) run --frozen python tools/gen_status.py --measure

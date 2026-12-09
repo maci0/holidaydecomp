@@ -12,11 +12,20 @@ original game EXEs. Naming and annotations are still improving.
 
 ## Reconstruction status
 
-![German and English executable equality](assets/status.svg)
+![Code accounting, function verdicts and packaged-file equality for the German and English targets](assets/reconstruction-status.svg)
 
-Both packaged executables match their references byte for byte. German and
-English compile from the same Pascal source using the `ENGLISH` conditional.
-Stored function verdicts and complete-file equality measure different properties.
+Both packaged executables match their references byte for byte (the raw-file
+rows). German and English compile from the same Pascal source using the
+`ENGLISH` conditional. Stored function verdicts and complete-file equality
+measure different properties: main's 37 functions without an EXACT verdict are
+36 library-derived procedures and one span Rebrew cannot extract, and the English
+inventory includes unreviewed discovery heads, so only the 157 procedures with
+English address comments carry verdicts.
+
+![Address-ordered function map of verdicts per target](assets/function-map.svg)
+
+`make status-graphics` regenerates both graphs from Rebrew's status and the
+[status receipt](status.json); `make check` fails when they are stale.
 
 ## Build the German EXE from a fresh checkout
 

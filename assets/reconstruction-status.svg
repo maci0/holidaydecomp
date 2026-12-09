@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="715" height="592" viewBox="0 0 715 592" role="img" style="max-width:100%;height:auto" aria-labelledby="title description">
+<title id="title">Reconstruction status</title>
+<desc id="description">Three bars per target: accounted virtual .text bytes including libraries and padding, C function matches excluding whole-function assembly and PROVEN verdicts, and existing raw-file bytes equal at original offsets. These are separate measures, not overall completion. main: Code accounting: 407,191 / 601,310 bytes (67.7%). C function matches: 1,267 / 1,304 functions (97.1%). Raw file, original offsets: 672,992 / 672,992 bytes (100.0%). 0 assembly matches, 37 functions still to match. Raw file equals reference. english: Code accounting: 61,977 / 616,896 bytes (10.0%). C function matches: 157 / 3,496 functions (4.4%). Raw file, original offsets: 689,392 / 689,392 bytes (100.0%). 0 assembly matches, 3,339 functions still to match. Raw file equals reference.</desc>
+<rect width="715" height="592" rx="2" fill="#f7f4ef"/>
+<g font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;SF Mono&quot;, &quot;Cascadia Code&quot;, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, monospace">
+<text x="24" y="33" font-size="19" fill="#2a201a" text-anchor="start">Reconstruction metrics</text>
+<text x="691" y="32" font-size="13" fill="#544940" text-anchor="end">rebrew 6.120.0</text>
+<text x="24" y="57" font-size="13" fill="#544940" text-anchor="start">Code bytes, function counts and raw-file agreement · separate measures</text>
+<rect x="24" y="80" width="667" height="204" rx="2" fill="#fff" stroke="#767676"/>
+<text x="40" y="107" font-size="15" fill="#2a201a" text-anchor="start">main</text>
+<text x="40" y="131" font-size="14" fill="#544940" text-anchor="start">Code accounting · 407,191 / 601,310 bytes</text>
+<text x="675" y="131" font-size="19" fill="#0f7a42" text-anchor="end">67.7%</text>
+<rect x="40" y="140" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="140" width="430.00" height="10" fill="#0f7a42"/>
+<text x="40" y="174" font-size="14" fill="#544940" text-anchor="start">C function matches · 1,267 / 1,304 functions</text>
+<text x="675" y="174" font-size="19" fill="#00686e" text-anchor="end">97.1%</text>
+<rect x="40" y="183" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="183" width="616.98" height="10" fill="#00686e"/>
+<text x="40" y="217" font-size="14" fill="#544940" text-anchor="start">Raw file, original offsets · 672,992 / 672,992 bytes</text>
+<text x="675" y="217" font-size="19" fill="#445b99" text-anchor="end">100.0%</text>
+<rect x="40" y="226" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="226" width="635.00" height="10" fill="#445b99"/>
+<text x="40" y="256" font-size="13" fill="#544940" text-anchor="start">0 assembly matches · 37 functions still to match</text>
+<text x="40" y="272" font-size="13" fill="#0f7a42" text-anchor="start">Raw file equals reference</text>
+<rect x="24" y="296" width="667" height="204" rx="2" fill="#fff" stroke="#767676"/>
+<text x="40" y="323" font-size="15" fill="#2a201a" text-anchor="start">english</text>
+<text x="40" y="347" font-size="14" fill="#544940" text-anchor="start">Code accounting · 61,977 / 616,896 bytes</text>
+<text x="675" y="347" font-size="19" fill="#0f7a42" text-anchor="end">10.0%</text>
+<rect x="40" y="356" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="356" width="63.79" height="10" fill="#0f7a42"/>
+<text x="40" y="390" font-size="14" fill="#544940" text-anchor="start">C function matches · 157 / 3,496 functions</text>
+<text x="675" y="390" font-size="19" fill="#00686e" text-anchor="end">4.4%</text>
+<rect x="40" y="399" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="399" width="28.51" height="10" fill="#00686e"/>
+<text x="40" y="433" font-size="14" fill="#544940" text-anchor="start">Raw file, original offsets · 689,392 / 689,392 bytes</text>
+<text x="675" y="433" font-size="19" fill="#445b99" text-anchor="end">100.0%</text>
+<rect x="40" y="442" width="635" height="10" fill="#efeae2"/>
+<rect x="40" y="442" width="635.00" height="10" fill="#445b99"/>
+<text x="40" y="472" font-size="13" fill="#544940" text-anchor="start">0 assembly matches · 3,339 functions still to match</text>
+<text x="40" y="488" font-size="13" fill="#0f7a42" text-anchor="start">Raw file equals reference</text>
+<text x="24" y="522" font-size="13" fill="#544940" text-anchor="start">Code accounting includes libraries and padding.</text>
+<text x="24" y="542" font-size="13" fill="#544940" text-anchor="start">C counts exclude whole-function assembly. PROVEN is not a byte match.</text>
+<text x="24" y="562" font-size="13" fill="#544940" text-anchor="start">Stored verdicts and existing images; not fresh verification.</text>
+</g>
+</svg>

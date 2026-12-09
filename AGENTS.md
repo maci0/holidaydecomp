@@ -389,7 +389,8 @@ for `rebrew source organize review` and `rebrew source organize check`.
 - Before publishing, run `make check`. Also run `make docs-check` after documentation
   edits and `make forms` after form-model edits. Native integration checks need
   local reference and rebuilt images. Report skips as unverified. Keep
-  `STATUS.md`, `status.json` and managed Rebrew metadata current.
+  `STATUS.md`, `status.json`, the README graphs (`make status-graphics`) and
+  managed Rebrew metadata current.
 - Never commit original game executables, compiler binaries, raw dumps or old
   research archives. Reconstructed Pascal code, canonical owner initializers in
   `src/data`, and its textual icon model are source-only build inputs. Extracted
