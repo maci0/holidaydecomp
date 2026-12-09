@@ -1213,7 +1213,6 @@ procedure SetMapOrientation(Orientation: Byte);
 type
   TSessionMapState = SCHIRM.TMainWindowStateView;
   PSessionMapState = ^TSessionMapState;
-  PSessionOverview = SCHIRM.POverviewRefreshTargetView;
 begin
   ANIM.ClearToolPreviewActors;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -1224,7 +1223,7 @@ begin
   SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(PSessionOverview(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  TControl(SCHIRM.POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
   if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
@@ -1233,8 +1232,6 @@ end;
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 type
-  TSessionStartRec = START.TStartWindowStateView;
-  PSessionStartRec = ^TSessionStartRec;
   TSessionControlTable = array[0..16] of TForm;
   PSessionControlTable = ^TSessionControlTable;
 {$IFDEF ENGLISH}
@@ -1280,7 +1277,7 @@ begin
   TControl(MAP.BackgroundFormPtr).Enabled := True;
 {$ENDIF}
   MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-  START.InitializeStartWindow(PSessionStartRec(MAP.StartFormPtr)^);
+  START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
   START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
   TControl(MAP.StartFormPtr).Enabled := True;
 end;

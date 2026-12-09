@@ -621,7 +621,7 @@ end;
 { ADDRESS: MAIN 0x000315e1 }
 procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildMenuState);
 begin
-  GFX.DrawBitmapText(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
+  GFX.DrawBitmapText(Obj.MenuImage, 9,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right -
@@ -708,13 +708,10 @@ end;
 
 { ADDRESS: MAIN 0x00031b5e }
 procedure DrawBuildMenuModeLabels(var Obj: TBuildMenuState);
-type
-  TBuildMenuText = string[255];
-  PBuildMenuText = ^TBuildMenuText;
 begin
   DrawBuildMenuControlText(3, 1, 1, Obj.ModeCaptions^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
-  DrawBuildMenuControlText(15, 0, 9, PBuildMenuText(MAP.SharedTextPointers.CurrencyTextPtr)^, Obj);
+  DrawBuildMenuControlText(15, 0, 9, PString(MAP.SharedTextPointers.CurrencyTextPtr)^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
   DrawBuildMenuControlText(19, 0, 9, Obj.ControlCaptions^[2], Obj);
   DrawBuildMenuControlText(21, 0, 9, Obj.ControlCaptions^[3], Obj);

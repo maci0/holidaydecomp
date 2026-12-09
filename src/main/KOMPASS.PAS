@@ -111,7 +111,7 @@ procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(CompassFormPtr^);
   UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)^.ClearSelection(
-    Pointer(PMainCompassControlView(MainScreenFormPtr)^.CompassImage));
+    PMainCompassControlView(MainScreenFormPtr)^.CompassImage);
   TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
 end;
 

@@ -1998,10 +1998,9 @@ var
   { ADDRESS: MAIN 0x00015212 }
   procedure AdvancePlacementCountdowns;
   type
-    PTimedPlacementView = SCHLUSS.PPlacementNode;
     TTimedPlacementPointerView = packed record
       case Boolean of
-        False: (Value: PTimedPlacementView);
+        False: (Value: SCHLUSS.PPlacementNode);
         True: (LowWord, HighWord: Word);
     end;
     TInfoBoxWindowView = packed record
@@ -2010,10 +2009,9 @@ var
       Active: Byte;
     end;
     PInfoBoxWindowView = ^TInfoBoxWindowView;
-    PPlacementFootprintViews = GFX.PFootprintViews;
   var
     Current, Following: TTimedPlacementPointerView;
-    PendingPlacements: PTimedPlacementView absolute PlacementHeadOffset;
+    PendingPlacements: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
   begin
     Current.Value := PendingPlacements;
     while Current.Value <> nil do
@@ -2025,9 +2023,9 @@ var
         if (PInfoBoxWindowView(InfoBoxFormPtr)^.Active <> 0) and
           (Current.Value^.CellX <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
           (Current.Value^.CellY <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) and
-          (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
+          (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
             PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
-          (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
+          (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
             PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) then
           INFOBOXU.HideInfoBox(@PInfoBoxWindowView(InfoBoxFormPtr)^);
         WORLDOBJ.CompleteTimedPlacement(Current.Value);
@@ -2111,10 +2109,9 @@ var
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-  DataDirectory: string[144] absolute GameDataPathHead;
 begin
   {$I-}
-  Assign(DataFile, DataDirectory + 'abrechne.dat');
+  Assign(DataFile, MAP.GameDataDirectory + 'abrechne.dat');
   Reset(DataFile);
   for BoundIndex := 0 to 37 do
   begin

@@ -148,7 +148,6 @@ begin
 end;
 
 type
-  PEndMenuReceiver = ^Byte;
   TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 
 { ADDRESS: MAIN 0x000437dd }
@@ -158,21 +157,21 @@ begin
     if PointInEndMenuRegion(X, Y, 1) then
     begin
       MAP.EndMenuResources.PressedControlId := 1;
-      DrawPressedEndMenuButton(1, @PEndMenuReceiver(Self)^);
+      DrawPressedEndMenuButton(1, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(8);
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.EndMenuResources.PressedControlId := 5;
-      DrawPressedEndMenuButton(4, @PEndMenuReceiver(Self)^);
+      DrawPressedEndMenuButton(4, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(8);
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.EndMenuResources.PressedControlId := 7;
-      DrawPressedEndMenuButton(6, @PEndMenuReceiver(Self)^);
+      DrawPressedEndMenuButton(6, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(8);
     end
@@ -201,14 +200,12 @@ end;
 
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PEndMenuExtent = ^Integer;
 begin
   if Button = mbLeft then
   begin
     if MAP.EndMenuResources.PressedControlId = 1 then
     begin
-      RestoreReleasedEndMenuButton(1, @PEndMenuReceiver(Self)^);
+      RestoreReleasedEndMenuButton(1, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 1) then
@@ -219,7 +216,7 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 5 then
     begin
-      RestoreReleasedEndMenuButton(4, @PEndMenuReceiver(Self)^);
+      RestoreReleasedEndMenuButton(4, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 5) then
@@ -230,7 +227,7 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 7 then
     begin
-      RestoreReleasedEndMenuButton(6, @PEndMenuReceiver(Self)^);
+      RestoreReleasedEndMenuButton(6, @PByteValue(Self)^);
       EndeImage.Refresh;
       PlaySoundEffect(10);
       if PointInEndMenuRegion(X, Y, 7) then
@@ -245,7 +242,7 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
       { +6 is region 0 Bottom. }
-      Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+      Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
     MAP.EndMenuResources.PressedControlId := 0;
   end;
 end;
@@ -274,7 +271,6 @@ procedure TEndeform.FormShow(Sender: TObject);
 type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
-  PEndMenuExtent = ^Integer;
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -282,14 +278,14 @@ begin
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
   { +4 and +6 are region 0 (the whole window) Right and Bottom. }
-  Top := (Integer(MAP.DisplayHeight) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
-  Left := (Integer(MAP.DisplayWidth) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
-  Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  Top := (Integer(MAP.DisplayHeight) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
+  Left := (Integer(MAP.DisplayWidth) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
+  Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
+  Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  EndeImage.Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  EndeImage.Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
+  EndeImage.Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
@@ -297,7 +293,7 @@ begin
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   DestinationDC := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
-  DrawEndMenuCaptions(@PEndMenuReceiver(Self)^);
+  DrawEndMenuCaptions(@PByteValue(Self)^);
   EndeImage.Refresh;
 end;
 

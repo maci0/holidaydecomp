@@ -51,7 +51,6 @@ uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS
 procedure UpdateConstructionPreview;
 label CheckFootprint;
 type
-  TConstructionPreviewPoint = packed record X, Y: Integer; end;
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record ActorCount, TileX, TileY: Integer; Tail: Word; end;
@@ -74,8 +73,8 @@ var
   AllowedKindIndex: Integer;
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
-  Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEnd;
-  Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
+  Endpoint: GFX.TSignedMapPoint absolute MAP.DragPreviewEnd;
+  Origin: GFX.TSignedMapPoint absolute MAP.PreviewOriginStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
 begin

@@ -154,11 +154,9 @@ end;
 
 { ADDRESS: MAIN 0x0011000c }
 function IsPackedPositionVisible(Position: LongInt): Byte;
-type
-  TPackedTileCoordinates = packed record X, Y: Integer; end;
 var
   UnusedFrameLong: LongInt;
-  Coordinates: TPackedTileCoordinates absolute Position;
+  Coordinates: GFX.TSignedMapPoint absolute Position;
 begin
   IsPackedPositionVisible := Byte(DARSTELL.IsMapTileVisible(Coordinates.X, Coordinates.Y));
 end;
@@ -1271,13 +1269,8 @@ type
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
-  PRenderGroupSprites = DARSTELL.PGroupSpritePositions;
-  PRenderRoadSprites = DARSTELL.PRoadSpritePositions;
-  PRenderRiverSprites = DARSTELL.PRiverSpritePositions;
-  TGroundFrameRanges = MAP.TGroundFrameEntries;
-  PGroundFrameRanges = ^TGroundFrameRanges;
-  TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: PRenderGroupSprites; end;
-  TTerrainSpriteTables = packed record Road: PRenderRoadSprites; River: PRenderRiverSprites; end;
+  TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroupSpritePositions; end;
+  TTerrainSpriteTables = packed record Road: DARSTELL.PRoadSpritePositions; River: DARSTELL.PRiverSpritePositions; end;
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
@@ -1286,8 +1279,6 @@ type
     Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;
   end;
   TRenderHandles = array[0..8] of Word;
-  TRenderString = string;
-  PRenderString = ^TRenderString;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   Source: Word;
@@ -1354,18 +1345,18 @@ begin
         begin
           if SpriteOrActorIndex = 9 then
             SpriteOrActorIndex :=
-              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedTileVariant(TileX, TileY)].FirstSprite)
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
             SpriteOrActorIndex :=
-              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
               DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
-              Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
@@ -1669,7 +1660,7 @@ begin
   else
     GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
       100, 0, 0, GFX.FormatScaledInteger(PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
-        ' ' + PRenderString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }
@@ -2527,8 +2518,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001180a7 }
 procedure LoadAnimationDataTables;
-type
-  TAnimationDataDirectory = string;
 const
   AnimationFieldWidth = 5;
   TransitionFieldWidth = 3;
@@ -2542,10 +2531,9 @@ var
   AnimationFile: Text;
   DataLine: string;
   CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
-  DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
   {$I-}
-  Assign(AnimationFile, DataDirectory + 'animdat1.dat');
+  Assign(AnimationFile, MAP.GameDataDirectory + 'animdat1.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to LastSpriteIndex do
   begin
@@ -2565,7 +2553,7 @@ begin
     for EntryIndex := 0 to 46 do
       for FrameByteIndex := 0 to 3 do
         ActorFrameTable^[RowIndex, EntryIndex].Values[FrameByteIndex] := 0;
-  Assign(AnimationFile, DataDirectory + 'animdat2.dat');
+  Assign(AnimationFile, MAP.GameDataDirectory + 'animdat2.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 39 do
   begin
@@ -2584,7 +2572,7 @@ begin
     until ActorFrameTable^[RowIndex, EntryIndex - 1].StepAction = EndOfFrameSequence;
   end;
   Close(AnimationFile);
-  Assign(AnimationFile, DataDirectory + 'neintrag.dat');
+  Assign(AnimationFile, MAP.GameDataDirectory + 'neintrag.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 100 do
   begin
@@ -2599,7 +2587,7 @@ begin
     end;
   end;
   Close(AnimationFile);
-  Assign(AnimationFile, DataDirectory + 'animdat3.dat');
+  Assign(AnimationFile, MAP.GameDataDirectory + 'animdat3.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 15 do
     for EntryIndex := 0 to CoordinateFrameRanges.Ranges[RowIndex].LastFrame do
@@ -2619,7 +2607,7 @@ begin
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
   Close(AnimationFile);
-  Assign(AnimationFile, DataDirectory + 'animdat4.dat');
+  Assign(AnimationFile, MAP.GameDataDirectory + 'animdat4.dat');
   Reset(AnimationFile);
   for RowIndex := 0 to 7 do
     for EntryIndex := 0 to 15 do

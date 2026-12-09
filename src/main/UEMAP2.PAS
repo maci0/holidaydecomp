@@ -1548,9 +1548,6 @@ end;
 
 { ADDRESS: MAIN 0x00173553 }
 procedure LayoutOverviewControls(var Window: TOverviewWindowView);
-type
-  TOverviewHeadingText = string[255];
-  POverviewHeadingText = ^TOverviewHeadingText;
 begin
   SetOverviewImageBounds(TImage(Window.MapImage), 9, Window);
   SetOverviewImageBounds(Window.HeadingImage, 1, Window);
@@ -1583,7 +1580,7 @@ begin
     CopyOverviewImageBackground(Window.ReliefToggleImage, 4, Window.SlopeToggleBitmap, Window);
   DrawOverviewCloseCaption(Window);
   GFX.DrawBitmapText(Window.HeadingImage, 9, 0, 2,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, 1, POverviewHeadingText(Window.HeadingCaption)^);
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, 1, PString(Window.HeadingCaption)^);
 end;
 
 { ADDRESS: MAIN 0x001737f5 }

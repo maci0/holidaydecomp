@@ -873,10 +873,8 @@ procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouse
 begin
   TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
-  PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X -
-    TControl(MAP.MainScreenFormPtr).Left;
-  PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y -
-    TControl(MAP.MainScreenFormPtr).Top;
+  PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - TControl(MAP.MainScreenFormPtr).Left;
+  PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - TControl(MAP.MainScreenFormPtr).Top;
   TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
 end;
 

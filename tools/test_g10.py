@@ -2405,7 +2405,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'Gap4AEE:array[0..$143]of Byte;AccountingSaveTailAndBoundStorage:array[0..75]of Byte;\n'
                           'Gap4C7E:array[0..$2F]of Byte;AccountingCategoryIndex:ShortInt;Gap4CB0:array[0..$131]of Byte;\n'
                           'GameDataPathHead:array[0..0]of Char;GameDataPathTail:array[0..143]of Byte;\nGameDataDirectory:string[144] absolute GameDataPathHead;Anchor:Word;\n' +
-                          body + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
+                          body.replace('MAP.GameDataDirectory', 'GameDataDirectory') + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-accounting-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)
