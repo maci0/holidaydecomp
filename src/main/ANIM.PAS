@@ -105,7 +105,7 @@ function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 function GetRotatedTileVariant(TileX, TileY: Word): Byte;
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
-procedure UpdateKind17To22SpriteOffsets(ActorIndex: Word);
+procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State2, State3, State4, State5, State6:
   Byte): Boolean;
@@ -285,7 +285,7 @@ begin
                 Slots^[ActorIndex].Visible := 1;
                 PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
                   Byte(PActorStates(Slots)^[ActorIndex].KindSpecificState);
-                UpdateKind17To22SpriteOffsets(ActorIndex);
+                UpdateRoadTrafficSpriteOffsets(ActorIndex);
                 MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
@@ -2345,7 +2345,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114c55 }
-procedure UpdateKind17To22SpriteOffsets(ActorIndex: Word);
+procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 var
   Terrain: Integer;
 begin
@@ -3055,7 +3055,7 @@ begin
         PSignedActorSlots(Slots)^[ActorIndex].TileX,
         PSignedActorSlots(Slots)
         ^[ActorIndex].TileY) + 380;
-      17, 18, 19, 20, 21, 22: UpdateKind17To22SpriteOffsets(ActorIndex);
+      17, 18, 19, 20, 21, 22: UpdateRoadTrafficSpriteOffsets(ActorIndex);
       32, 33: UpdateKind32To33SpriteOffsets(ActorIndex);
       34, 35, 36: UpdateKind34To36SpriteOffsets(ActorIndex);
       7, 8, 9: UpdateKind7To9PairedSprites(ActorIndex);

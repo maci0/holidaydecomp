@@ -1952,7 +1952,7 @@ begin
             MAP.Slots^[Index].TileY) - 10;
           case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
             Word(MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
-            0: ANIM.UpdateKind17To22SpriteOffsets(Index);
+            0: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             1:
             begin
               case MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState of
@@ -2118,7 +2118,7 @@ begin
                  (Kind = 17) or (Kind = 18) or (Kind = 21) then
                 if not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 7, 0);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             3:
             begin
@@ -2126,7 +2126,7 @@ begin
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
                 if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             4:
             begin
@@ -2134,7 +2134,7 @@ begin
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
                 if not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 11, 1);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             5:
             begin
@@ -2142,7 +2142,7 @@ begin
                  (Kind = 18) or (Kind = 19) or (Kind = 21) then
                 if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             6:
             begin
@@ -2150,7 +2150,7 @@ begin
                  (Kind = 19) or (Kind = 18) or (Kind = 21) then
                 if not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 9, 2);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             7:
             begin
@@ -2158,7 +2158,7 @@ begin
                  (Kind = 18) or (Kind = 17) or (Kind = 21) then
                 if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             8:
             begin
@@ -2166,7 +2166,7 @@ begin
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
                 if not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 5, 3);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
             9:
             begin
@@ -2174,12 +2174,12 @@ begin
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
                 if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
-            10: ANIM.UpdateKind17To22SpriteOffsets(Index);
-            11: ANIM.UpdateKind17To22SpriteOffsets(Index);
-            12: ANIM.UpdateKind17To22SpriteOffsets(Index);
-            13: ANIM.UpdateKind17To22SpriteOffsets(Index);
+            10: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
+            11: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
+            12: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
+            13: ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             255:
             begin
               case MAP.ActorFrameTable^[MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState,
@@ -2334,7 +2334,7 @@ begin
                   MAP.PActorStates(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
               end;
-              ANIM.UpdateKind17To22SpriteOffsets(Index);
+              ANIM.UpdateRoadTrafficSpriteOffsets(Index);
             end;
           end;
         end;

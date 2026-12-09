@@ -32428,11 +32428,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 451
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "UpdateKind17To22SpriteOffsets"
+name = "UpdateRoadTrafficSpriteOffsets"
 file = "src/main/ANIM.PAS"
-symbol = "UpdateKind17To22SpriteOffsets"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "UpdateRoadTrafficSpriteOffsets"
+updated_by = "intake"
+updated_at = "2026-12-09T05:58:01+00:00"
 status = "EXACT"
 similarity = 99.319727
 
