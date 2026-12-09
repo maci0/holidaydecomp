@@ -110,11 +110,12 @@ input, companions, and bundling the reviewed WAVEMIX runtime.
 
 ## Source and development
 
-- [src/main](src/main): Pascal program and units, including their generated source snapshots.
+- [src/main](src/main): Pascal program and units, the source of truth.
 - [src/data](src/data): editable initial-data declarations and the text icon model.
 - [src/forms](src/forms): editable form model and generated DFM snapshots.
 - [src/runtime](src/runtime): reconstructed runtime provider and original SDK assembly helpers.
 - [tools](tools): generation, verification and analysis tools.
+- [experiments/p2c](experiments/p2c): Pascal-to-C transpile attempt; no unit compiles.
 - [rebrew-functions.toml](rebrew-functions.toml): managed native function bindings.
 - [rebrew-data.toml](rebrew-data.toml): managed data bindings.
 

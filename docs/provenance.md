@@ -2120,3 +2120,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: in 25 `src/main` units, lines holding several statements without structural keywords were split at top-level `;`, `begin`/`end` blocks packed on one line were expanded, and `:=` gained surrounding spaces (2,397 insertions, 1,813 deletions). `DemolishTileOrBuilding` in WORLDOBJ.PAS was laid out by hand. Every unit was checked to produce the same token stream as before; a group whose split would exceed 126 characters kept its old lines.
 - Docs: `docs/codegen-patterns.md` no longer states a 126-character limit; committed lines of 127 characters compile, so the sentence now names only the error.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped; `make status-measure` changed only the source fingerprint.
+
+## 2026-12-09: p2c transpile experiment
+
+- Asked: "also have an experiment folder where we use pas2c or p2c to transpile to c and then build".
+- Added: `experiments/p2c/run.sh` clones p2c 2.02.1 (`https://github.com/FranklinChen/p2c`, revision `e310946`) into `build/experiments/p2c`, translates the 45 tracked `src/main/*.PAS` units plus `src/runtime/GRAPHICS.PAS` in Turbo mode and runs `gcc -std=gnu17 -fsyntax-only` on each output; `experiments/p2c/README.md` records the result. No gate depends on it. No pas2c binary or package was found on this host, so only p2c was tried.
+- Result: no unit compiles. p2c crashed on BAUEN, REACH and START, timed out on ANIM and EREIGN, emits no functions after a Delphi `class` declaration, and every output includes headers for Delphi or Windows units (`extctrls.h`, `wintypes.h`, `mplayer.h` and others) that have no C counterpart. Its lexer ignores `{$IFDEF}` (`src/lex.c`, note 218).
+- Verified: `experiments/p2c/run.sh` regenerated `build/experiments/p2c/report.txt` with the counts the README quotes.
