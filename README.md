@@ -59,7 +59,8 @@ Do not update those pins to troubleshoot a different output hash.
 Building does not require the original EXEs. Running the game still requires
 its external media and data files; they are not included here. Under 32-bit Wine 8.0 both editions start a game, and the German build was
 checked through building, time passing, saving, loading, a scenario start,
-one game year of play, a game win and its highscore entry. Wine 11 (new WoW64)
+one game year of play, a game win with its highscore entry, a scenario loss
+with its ending film, and captured wave audio. Wine 11 (new WoW64)
 corrupts the game at startup. Details and what remains unchecked are in the
 [runtime validation](docs/findings.md#wine-runtime-validation-2026-12-09).
 

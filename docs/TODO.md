@@ -18,7 +18,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 4. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 5. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).
 6. Keep the [per-function verdicts](findings.md#per-function-byte-verdicts-2026-12-09) current: rerun `rebrew verify` for both targets after source edits. One row (`MAIN.0x000e3bf8`) waits on rebrew reading zero-filled NE segment tails.
-7. Validate actual UI and gameplay behavior with appropriate original inputs. The [runtime validation](findings.md#wine-runtime-validation-2026-12-09) covers new game, building, time, save and load, a scenario start, one game year of play, the highscore table, and a game win with highscore entry (from a save dated December 2055) under 32-bit Wine 8.0; audible sound, the ending film, scenario losses, runs past one game year and native Windows remain unchecked.
+7. Validate actual UI and gameplay behavior with appropriate original inputs. The [runtime validation](findings.md#wine-runtime-validation-2026-12-09) covers new game, building, time, save and load, a scenario start, one game year of play, the highscore table, a game win with highscore entry and a scenario loss with its ending film (from saves with patched dates), and captured wave output under 32-bit Wine 8.0; playback on real speakers, MIDI music, runs past one game year and native Windows remain unchecked.
 
 Naming remains open across procedures, parameters, locals, controls, types,
 fields and data. Replace address-based placeholders when native use establishes

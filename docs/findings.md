@@ -25458,7 +25458,13 @@ Scenario win and highscore entry, through a patched save (German build, Wine 8.0
 
 Mode 7 (won at 1,000,000 net worth) was not used: the German table has categories 0 to 6 (`DATMENU.THighScoreTable`), so recording a mode-7 win would write past it.
 
-Not checked: audible sound or music (the container has only a null ALSA device), whether the ending film plays (its window stayed black until clicked), scenario losses, a win reached by unpatched play, simulations longer than one game year, every dialog, and native Windows 3.1x or 95 (not available on this host).
+Scenario loss, ending film and wave output (German build, Wine 8.0, ALSA default PCM set to the `file` plugin over `null`, writing a WAV):
+
+- Intro: the capture held 22050 Hz mono 16-bit audio with signal for 22 of 40 seconds (peak 32591), from the intro films.
+- A Money-Maker game saved on 13 Januar 1996 (mode byte 1 at `0x9FAD1`; date at `0xBA8CB`) was moved to 20 Dezember 2016 (mode 1 is lost at year 2017). At the January check the Finanzen report appeared, then `Abpleite.avi` played: screenshots every 3 seconds show changing frames until it held its last frame, and a fresh capture held 14 seconds of signal (film length 14.0 s, peak 31651). After a click the Spielende window reported the goal missed ("Sie haben es nicht geschafft, in 20 Jahren 500.000.000 DM zu verdienen", 0 points) with no high-score line, as `CheckScenarioOutcome` sets for a loss. `HIGHSCOR.WAV` was not rewritten.
+- The win film `ABRENTE.AVI` (17.96 s) ends on a near-black frame (mean gray 0.008 by `ffmpeg` and ImageMagick), so the black window seen 60 seconds after the win check fits a finished film; its frames were not captured while playing.
+
+Not checked: audible playback on real speakers and MIDI music (the container has no MIDI synthesizer; only the wave path was captured), a win reached by unpatched play, simulations longer than one game year, every dialog, and native Windows 3.1x or 95 (not available on this host).
 
 ## Per-function byte verdicts (2026-12-09)
 
