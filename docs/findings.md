@@ -24967,6 +24967,8 @@ Padded news-picture names fail under Wine. `MONITOR` reads `DATA/FILENAME.DAT` l
 
 Multi-year run: with those links, maximum game speed and "Auktion wartet" off, Money-Maker ran unattended from 11 Januar 1996 to 16 Oktober 1999 in 15 minutes (balance 20.000.000 to 15.410.450 DM, year-end reports each January) without a blocking dialog. The session then ended with the host tool process, before the year-2017 loss check.
 
+Two-hour run (same setup, detached from the host tool, screenshot every 5 minutes): Money-Maker went from 16 Januar 1996 to 5 Mai 1997 (18.368.160 DM) within 25 minutes, then held on an Island News broadcast (Stonehenge sale, picture shown) from about 25 minutes until the 2-hour cap. Over that time successive screenshots cycled through the presenter's animation frames while the date and balance stayed fixed; no error dialog appeared. Why the broadcast did not end was not traced; the earlier run passed news events without blocking.
+
 Not checked: audible playback on real speakers, rendered MIDI music, a scenario end reached by unpatched play, simulations past October 1999, every dialog, and native Windows 3.1x or 95 (not available on this host).
 
 ## Per-function byte verdicts (2026-12-09)

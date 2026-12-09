@@ -2159,3 +2159,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Guards: 29 call-owner guards still folded over five lines without a leading blank line (ABRECHNE 3, ANIM 9, AUKTION 4, EREIGN 2, GELDMENU 2, SABOTAGE 7, SCHIRM 1, UBERMENU 1) now read as one statement, as in the earlier one-line guard change; no folded call-owner guard remains.
 - Re-indent: statement parts of routines with a statement at column 0 or at an odd column were re-indented from their block structure, two spaces per level, with `begin` at its owner's level (one level past a case label) and case `else` at the `case` level; continuation lines keep their offset from their statement. 15 units changed, mostly AUKTION, SABOTAGE, SESSION, DATEN, GFX and MAPTOOLS. Routines with a multi-line `{$IFDEF}` arm in their statements, routines the parser could not read to the final `end`, and routines whose re-indented lines would pass 127 characters kept their layout. Apart from the guards, the change is whitespace only.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: two-hour unattended run under Wine 8.0
+
+- Asked: the earlier request to check an unpatched scenario end; the run was started in the previous session and finished at 13:12.
+- Result: added to the [runtime validation](findings.md#wine-runtime-validation-2026-12-09): Money-Maker reached 5 Mai 1997 within 25 minutes, then held on an Island News broadcast until the 2-hour cap; no scenario end. The cause of the hold was not traced.
+- Evidence: `.scratch/run/longrun.log` ("playing 11:12:36", "no ending after 2 h 13:12:45"), 24 screenshots in `.scratch/run` (not committed); samples 6 to 24 cycle through four presenter frames. Afterwards the padded-name links were removed (55), no `MAPS/Last.map` existed, `output/holiday/setup.dat` equals its backup and `SOUND/HIGHSCOR.WAV` hashes `cfee9cf5…`.
+- Correction to the re-indent entry above: the commit changed 17 units, not 15.
+- Verified with `make docs-check`.
