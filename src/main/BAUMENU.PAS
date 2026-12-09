@@ -67,7 +67,7 @@ type
 
 function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildMenuState): Boolean;
 {$IFDEF ENGLISH}
-procedure ResetBuildMode14Scroll(var Menu: TBuildMenuState);
+procedure ResetBuildMode14Scroll(var Obj: TBuildMenuState);
 {$ENDIF}
 procedure LoadBuildMenuCaptionsAndBounds(var Obj: TBuildMenuState);
 procedure DrawBuildingPreview(var Obj: TBuildMenuState);
@@ -95,7 +95,7 @@ procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuState);
 procedure RestoreBuildScrollDownButton(var Menu);
 procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuState);
 procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildMenuState);
-procedure RemoveBuildMenuChoice(BuildingKind: Byte; var MenuState);
+procedure RemoveBuildMenuChoice(BuildingKind: Byte; var Menu);
 procedure RefreshSelectedBuildingPreview(var Menu);
 procedure RefreshBuildMenuForActiveTool(var Obj: TBuildMenuState);
 procedure ShowBuildMenuForActiveTool(var Obj: TBuildMenuState);
@@ -152,9 +152,9 @@ uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL,
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x0003015f }
-procedure ResetBuildMode14Scroll(var Menu: TBuildMenuState);
+procedure ResetBuildMode14Scroll(var Obj: TBuildMenuState);
 begin
-  Menu.FirstVisibleChoice^[14] := 0;
+  Obj.FirstVisibleChoice^[14] := 0;
 end;
 {$ENDIF}
 
@@ -916,10 +916,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000326b9 }
-procedure RemoveBuildMenuChoice(BuildingKind: Byte; var MenuState);
+procedure RemoveBuildMenuChoice(BuildingKind: Byte; var Menu);
 var
   Mode, FoundIndex, ChoiceIndex: Integer;
-  Obj: TBuildMenuState absolute MenuState;
+  Obj: TBuildMenuState absolute Menu;
 begin
   FoundIndex := 255;
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];

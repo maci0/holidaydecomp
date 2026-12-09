@@ -883,7 +883,7 @@ begin
   UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1,
-    @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
+    @PByte(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(OriginX), Byte(OriginY), Kind, CategoryIndex);
 end;
 {$F+}
@@ -1047,7 +1047,7 @@ begin
       if Actor = 1 then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-          GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(PackedEnd, Cost);
       end;
@@ -1176,7 +1176,7 @@ begin
             if Actor = 1 then
             begin
               GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-                GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+                @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
               GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             end;
             GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
@@ -1229,7 +1229,7 @@ begin
           if Actor = 1 then
           begin
             GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-              GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+              @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             ANIM.SpawnFloatingValueIndicator(PackedPosition, Cost);
           end;
@@ -1260,7 +1260,7 @@ begin
         if Actor = 1 then
         begin
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,
-            GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
           GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
           ANIM.SpawnFloatingValueIndicator(LongInt(Pos), MAP.ConstructionCosts.DemolitionPerTile);
         end;

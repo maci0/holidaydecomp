@@ -1087,7 +1087,7 @@ begin
   case MapFacing of
     0:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+        ProjectedTileColumn := ((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
@@ -1099,7 +1099,7 @@ begin
       end;
     2:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
+        ProjectedTileColumn := ((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
@@ -1113,7 +1113,7 @@ begin
       end;
     3:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+        ProjectedTileColumn := ((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
@@ -1126,7 +1126,7 @@ begin
       end;
     1:
       begin
-        ProjectedTileColumn := Integer((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
+        ProjectedTileColumn := ((Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) +
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedTileRow := (Integer(Slots^[ActorIndex].TileX) - ViewportOriginXSigned) -
           (Integer(Slots^[ActorIndex].TileY) - ViewportOriginYSigned);
@@ -1311,28 +1311,27 @@ begin
   case DATEN.MapFacing of
     0:
       begin
-        ProjectedColumn :=
-          (Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned);
+        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedRow := (TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned);
       end;
     2:
       begin
         ProjectedColumn :=
-          10 - ((Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
-        ProjectedRow := 26 - (Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned));
+          10 - (((TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
+        ProjectedRow := 26 - ((TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned));
       end;
     3:
       begin
         ProjectedColumn :=
-          (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
+          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
         ProjectedColumn := 13 - ProjectedColumn;
       end;
     1:
       begin
         ProjectedColumn :=
-          (Integer(TileX - MAP.ViewportOriginXSigned) + Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned);
+          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
         ProjectedRow := 19 - ProjectedRow;
       end;
   end;
@@ -2158,10 +2157,10 @@ begin
   for SlotIndex := ActorSlotHighWaterStart to 1400 do
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileX <
-        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(TileKind)].Width + TileX) and
+        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TileKind].Width + TileX) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileY <
-        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(TileKind)].Height + TileY) and
+        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TileKind].Height + TileY) and
       (Slots^[SlotIndex].Kind = MAP.ConstructionSiteActorKind) then
       RemoveActorSlot(SlotIndex);
 end;

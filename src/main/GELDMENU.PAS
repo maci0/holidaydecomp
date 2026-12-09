@@ -664,7 +664,7 @@ begin
   begin
     Total := 0;
     for SampleIndex := 1 to Byte(GFX.MinInt32(LongInt(Count), RecentSampleLimit)) do
-      Total := Total + Rows[(Byte(Count) + Byte(First) - SampleIndex) mod HistorySampleCapacity, SeriesIndex];
+      Total := Total + Rows[(Count + First - SampleIndex) mod HistorySampleCapacity, SeriesIndex];
   end;
   SumRecentFinanceHistory := Total;
 end;

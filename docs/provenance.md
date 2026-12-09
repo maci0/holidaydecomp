@@ -2690,3 +2690,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: SCHIRM 1189/1196 `with TControl(Pointer(...))` (changes the `with` target type); GELDMENU `PFinanceCaptionControlView` vs `UIBASE.PBitmapControlCallView`.
 - Tests: `test_recovered_forms.py` asserts the uncast SCHIRM arguments.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-35 identity casts and parameter names
+
+- Asked: "continue until no more nitpicks"; round-35 reviewers A to G (every unit read; G found nothing, C's one item declined).
+- Change: more identity casts dropped, each checked against the declared type. DATMENU: 40 `TImage(Dateimenuebild)` (the field is `TImage`) and 9 `Pointer(...Dateimenuebild)` to `Pointer` parameters. START: 36 `PShortString(@MAP.Start*)^` around `string` globals. ANIM: two `Byte(TileKind)` of a `Byte` parameter, 16 `Integer(Tile? - MAP.ViewportOrigin?Signed)` of Integer differences, four outer `Integer(...)` around Integer sums; one facing arm then joins. GELDMENU: `Byte(Count)`/`Byte(First)` of `Byte` fields. WORLDOBJ passes the finance window as `@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^` and the overview form as `@PByte(MAP.OverviewMapFormPtr)^`, as its sibling calls and the other units do. BAUMENU names the untyped menu parameter `Menu` and the typed one `Obj`, as its other routines do. All byte-checked.
+- Declined: splitting DATEN's one-line `for ... do stmt` loops (no house rule).
+- Tests: `test_baumenu_choices.py` expects `var Menu`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
