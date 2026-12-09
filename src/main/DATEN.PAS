@@ -924,7 +924,7 @@ begin
       end;
       PriceCode := 127;
     end
-    else if Actor = 1 then GFX.ShowStatusMessage(14);
+    else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
@@ -952,7 +952,7 @@ begin
     end;
     end;
   end
-  else if Actor = 1 then GFX.ShowStatusMessage(14);
+  else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }

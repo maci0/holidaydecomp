@@ -107,6 +107,36 @@ const
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  { Status message indices: line numbers of TEXTE/FEHLER.TXT, loaded by MONITOR.LoadErrorMessages. }
+  StatusBuildingInWay = 1;
+  StatusRoadInWay = 2;
+  StatusAlreadyDeep = 3;
+  StatusMaximumHeight = 4;
+  StatusNearSouthEastEdge = 5;
+  StatusNearNorthEastEdge = 6;
+  StatusNearNorthWestEdge = 7;
+  StatusNearSouthWestEdge = 8;
+  StatusTerrainTooSteep = 10;
+  StatusWaterNotBuildable = 11;
+  StatusTerrainTooUneven = 12;
+  StatusWaterTooDeep = 13;
+  StatusPlayerCannotAfford = 14;
+  StatusBridgeInWay = 15;
+  StatusRiverInWay = 16;
+  StatusSandOnly = 17;
+  StatusGrassOnly = 18;
+  StatusShoreOnly = 19;
+  StatusLevelGroundRequired = 20;
+  StatusCannotBuildHere = 21;
+  StatusOutsideMap = 22;
+  StatusNotYourProperty = 23;
+  StatusNotPossible = 24;
+  StatusAlreadyYours = 25;
+  StatusSabotageNotPossible = 26;
+  StatusPalmAlreadyHere = 27;
+  StatusSpectatorsProtest = 29;
+  StatusInTheWay = 30;
+  StatusBridgeNotPossible = 31;
   TimedEventCount = 41;
   BuildingAuctionEventIndex = 9;
   ActorLiquidationEventIndex = 10;
@@ -928,7 +958,7 @@ var
     Flag2 := 0;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
         EditCost := EditCost + PalmRemovalCost;
@@ -1000,11 +1030,11 @@ begin
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if TerrainHeightMap^[X, Y] >= 20 then EditResult := 4
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then EditResult := 5
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then EditResult := 6
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then EditResult := 7
-    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - Y)) then EditResult := 8
+    if TerrainHeightMap^[X, Y] >= 20 then EditResult := StatusMaximumHeight
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then EditResult := StatusNearSouthEastEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then EditResult := StatusNearNorthEastEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then EditResult := StatusNearNorthWestEdge
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - Y)) then EditResult := StatusNearSouthWestEdge
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
@@ -1031,7 +1061,7 @@ begin
       PropagateTerrainRaise(0, 0);
       if ActorIndex = 1 then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
-          EditResult := 14;
+          EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
         for ScanX := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32(250, X + 20)) do
@@ -1055,7 +1085,7 @@ begin
     end;
   end
   else
-    EditResult := 13;
+    EditResult := StatusWaterTooDeep;
   if EditResult <> 0 then
   begin
     SpawnActorAtPosition(PackedPosition, 42);
@@ -1141,11 +1171,11 @@ begin
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
-    if TerrainHeightMap^[VertexX, VertexY] >= 20 then EditResult := 4
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexX)) then EditResult := 5
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then EditResult := 6
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then EditResult := 7
-    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexY)) then EditResult := 8
+    if TerrainHeightMap^[VertexX, VertexY] >= 20 then EditResult := StatusMaximumHeight
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexX)) then EditResult := StatusNearSouthEastEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then EditResult := StatusNearNorthEastEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then EditResult := StatusNearNorthWestEdge
+    else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexY)) then EditResult := StatusNearSouthWestEdge
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
@@ -1187,7 +1217,7 @@ begin
     end;
   end
   else
-    EditResult := 13;
+    EditResult := StatusWaterTooDeep;
   RaiseTerrainVertexFree := EditResult;
   FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;
@@ -1241,56 +1271,57 @@ var
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
-        EditResult := 1;
+        EditResult := StatusBuildingInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y;
       end;
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> 255 then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
-        EditResult := 1;
+        EditResult := StatusBuildingInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y;
       end;
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> 255 then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
-        EditResult := 1;
+        EditResult := StatusBuildingInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y + 1;
       end;
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1]
+        = PalmTreeTileKind then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
-        EditResult := 1;
+        EditResult := StatusBuildingInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y + 1;
       end;
@@ -1299,29 +1330,29 @@ var
     begin
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 10 then
       begin
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then EditResult := 16
-        else EditResult := 2;
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then EditResult := StatusRiverInWay
+        else EditResult := StatusRoadInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y;
       end
       else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= 10 then
       begin
-        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= 55 then EditResult := 16
-        else EditResult := 2;
+        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= 55 then EditResult := StatusRiverInWay
+        else EditResult := StatusRoadInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y;
       end
       else if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= 10 then
       begin
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= 55 then EditResult := 16
-        else EditResult := 2;
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= 55 then EditResult := StatusRiverInWay
+        else EditResult := StatusRoadInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y + 1;
       end
       else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= 10 then
       begin
-        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= 55 then EditResult := 16
-        else EditResult := 2;
+        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= 55 then EditResult := StatusRiverInWay
+        else EditResult := StatusRoadInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y + 1;
       end;
@@ -1360,7 +1391,7 @@ begin
   if (X >= 0) and (X <= 250) and (Y >= 0) and (Y <= 250) then
   begin
     if TerrainHeightMap^[X, Y] <= 0 then
-      EditResult := 3
+      EditResult := StatusAlreadyDeep
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
@@ -1386,7 +1417,7 @@ begin
       PropagateTerrainLower(0, 0);
       if ActorIndex = 1 then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
-          EditResult := 14;
+          EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
         for ScanX := Integer(GFX.MaxInt32(0, X - 20)) to
@@ -1411,7 +1442,7 @@ begin
     end;
   end
   else
-    EditResult := 3;
+    EditResult := StatusAlreadyDeep;
   if EditResult <> 0 then
   begin
     SpawnActorAtPosition(PackedPosition, 42);
@@ -1445,19 +1476,19 @@ var
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= 94) then
-        EditResult := 16;
+        EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= 94) then
-        EditResult := 16;
+        EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= 94) then
-        EditResult := 16;
+        EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= 94) then
-        EditResult := 16;
+        EditResult := StatusRiverInWay;
     if EditResult = 0 then
     begin
       Dec(PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
@@ -1484,7 +1515,7 @@ begin
   if (VertexX >= 0) and (VertexX <= 250) and (VertexY >= 0) and (VertexY <= 250) then
   begin
     if TerrainHeightMap^[VertexX, VertexY] <= 0 then
-      EditResult := 3
+      EditResult := StatusAlreadyDeep
     else
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
@@ -1525,7 +1556,7 @@ begin
     end;
   end
   else
-    EditResult := 3;
+    EditResult := StatusAlreadyDeep;
   LowerTerrainVertexFree := EditResult;
 end;
 {$F+}
@@ -1799,7 +1830,7 @@ begin
     end;
   end
   else
-    EditResult := 22;
+    EditResult := StatusOutsideMap;
   StepVertexTowardHeightWithCost := EditResult;
 end;
 
@@ -1818,7 +1849,7 @@ begin
       EditResult := LowerTerrainVertexFree(VertexX, VertexY);
   end
   else
-    EditResult := 22;
+    EditResult := StatusOutsideMap;
   LevelVertexToHeightFree := EditResult;
 end;
 {$F+}

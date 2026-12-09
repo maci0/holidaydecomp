@@ -406,14 +406,14 @@ begin
     OriginX - 1 > 250)
      or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > 250) then
   begin
-    ResultCode := 22;
+    ResultCode := MAP.StatusOutsideMap;
     goto Done;
   end;
   Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
-      ResultCode := 14;
+      ResultCode := MAP.StatusPlayerCannotAfford;
       goto Done;
     end;
   BaseHeight := GetMaxCellHeight(OriginX, OriginY);
@@ -431,103 +431,103 @@ begin
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
   begin
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
-      BuildingKind <> 12) then
+      BuildingKind <> MAP.PalmTreeTileKind) then
     begin
       Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
-          ResultCode := 14;
+          ResultCode := MAP.StatusPlayerCannotAfford;
     end;
   end;
   if ResultCode <> 0 then goto AfterBaseChecks;
   if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 10) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] < 55) then
   begin
-    ResultCode := 2;
+    ResultCode := MAP.StatusRoadInWay;
     goto AfterBaseChecks;
   end;
   if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 55) and (MAP.TerrainBaseKindMap^[ScanX,
     ScanY] <= 58)
     then
   begin
-    ResultCode := 15;
+    ResultCode := MAP.StatusBridgeInWay;
     goto AfterBaseChecks;
   end;
   if MAP.TerrainBaseKindMap^[ScanX, ScanY] > 58 then
   begin
-    ResultCode := 16;
+    ResultCode := MAP.StatusRiverInWay;
     goto AfterBaseChecks;
   end;
   if (MAP.StructureTileKindMap^[ScanX, ScanY] <> 255) and
     (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind)
     then
   begin
-    ResultCode := 1;
+    ResultCode := MAP.StatusBuildingInWay;
     MAP.BlockedTileX := ScanX;
     MAP.BlockedTileY := ScanY;
     goto AfterBaseChecks;
   end;
   if GetMaxCellHeight(ScanX, ScanY) <> BaseHeight then
   begin
-    ResultCode := 12;
+    ResultCode := MAP.StatusTerrainTooUneven;
     goto AfterBaseChecks;
   end;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
-    0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := 17;
-    1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 1 then ResultCode := 18;
-    2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = 2 then ResultCode := 11;
-    3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := 19;
+    0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
+    1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusGrassOnly;
+    2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = 2 then ResultCode := MAP.StatusWaterNotBuildable;
+    3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
     4: if ScanX = OriginX then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := 17;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := 19;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
     5: if ScanY = OriginY then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := 19;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := 17;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
     6: if ScanX = OriginX then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := 19;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := 17;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
     7: if ScanY = OriginY then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := 17;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := 19;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
   end;
   AfterBaseChecks:
     if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-    0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
+    0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
     1: if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and
       (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11)
-      then ResultCode := 10;
+      then ResultCode := MAP.StatusTerrainTooSteep;
     2: if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or
       (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3)
-      then ResultCode := 21;
+      then ResultCode := MAP.StatusCannotBuildHere;
     4: if ScanX = OriginX then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then ResultCode := 21;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusCannotBuildHere;
     5: if ScanY = OriginY then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := 21;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
     6: if ScanX = OriginX then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := 21;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
     7: if ScanY = OriginY then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := 20;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then ResultCode := 21;
-    8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := 27;
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then ResultCode := MAP.StatusCannotBuildHere;
+    8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := MAP.StatusPalmAlreadyHere;
   end;
   NextColumn:
     Inc(ScanX);
@@ -1169,16 +1169,16 @@ begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
   if Kind < TileStatusMessageCount then
   begin
-    if Kind <> 12 then
+    if Kind <> MAP.PalmTreeTileKind then
     begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
-        PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
+        PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
         {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
     end;
   end
   else
-    ShowStatusMessage(1);
+    ShowStatusMessage(MAP.StatusBuildingInWay);
 end;
 
 { ADDRESS: MAIN 0x000623d3 }

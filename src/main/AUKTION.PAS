@@ -709,7 +709,7 @@ begin
         PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 201, 18, 100, 0, 1, Auction.Texts^[2]);
       TAuktionsform(Auction.Form).knopfimage.Refresh;
-    end else GFX.ShowStatusMessage(14);
+    end else GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
   end;
   if PointInAuctionRegion(X, Y, 4) then begin
     Auction.PressedRegion := 4;

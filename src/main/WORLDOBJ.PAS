@@ -992,7 +992,7 @@ begin
           EndX)-GFX.MinInt32(StartX,
           EndX)+1) > GetActorBalance(1)) then
     begin
-        GFX.ShowStatusMessage(14);
+        GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
         MAP.DragPreviewActiveFlag := 0;
     end
     else
@@ -1027,7 +1027,7 @@ begin
           StartY] >= 55) and (MAP.TerrainBaseKindMap^[StartX,
           StartY] <= 94) and not(MAP.TerrainBaseKindMap^[StartX,
           StartY] in DATEN.RestrictedLineTerrainKinds) then
-          GFX.ShowStatusMessage(31);
+          GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
     Point.X := LastX;
     Point.Y := LastY;
   end
@@ -1122,7 +1122,7 @@ end;
 begin
   if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
   begin
-    if Actor = 1 then GFX.ShowStatusMessage(24);
+    if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end
   else
   begin
@@ -1131,21 +1131,21 @@ begin
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
       begin
-        if Actor = 1 then GFX.ShowStatusMessage(23);
+        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else
         if Kind <> 31 then
         begin
           if Kind in DATEN.BasePriceCappedBuildingKinds then
           begin
-            if Actor = 1 then GFX.ShowStatusMessage(29);
+            if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
           end
           else
           begin
             Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
             if (GetActorBalance(Actor) < Cost) and (Actor = 1) then
             begin
-              GFX.ShowStatusMessage(14);
+              GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
             end
             else
             begin
@@ -1229,12 +1229,12 @@ begin
       begin
         if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
         begin
-          if Actor = 1 then GFX.ShowStatusMessage(23);
+          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
         end
         else
           if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
           begin
-            GFX.ShowStatusMessage(14);
+            GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
           end
           else
           begin
@@ -1269,7 +1269,7 @@ begin
       begin
         if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
         begin
-          if Actor = 1 then GFX.ShowStatusMessage(23);
+          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
         end
         else
         begin
@@ -1333,7 +1333,7 @@ begin
             @PByte(MAP.OverviewMapFormPtr)^);
         end;
       end
-      else if Actor = 1 then GFX.ShowStatusMessage(24);
+      else if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end;
 end;
 

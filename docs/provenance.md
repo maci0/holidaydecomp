@@ -2210,3 +2210,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 ## 2026-12-09: correction to the structure-kind literal entry
 
 - The preceding entry's count is wrong: 14 comparison and assignment sites changed, not 16 (`.scratch/kind_literals.py` lists 3 in WORLDOBJ, 1 in UEMAP2, 2 each in GFX, UBERMENU and EREIGN, 1 in ANIM, 3 in SOUND).
+
+## 2026-12-09: status message indices
+
+- Asked: the user's goal text, as above.
+- Change: `MAP` declares 29 `Status*` constants, one per `TEXTE/FEHLER.TXT` line the code uses (1 to 8, 10 to 27, 29 to 31), named from the line text, for example `StatusRoadInWay = 2` ("Straße im Weg!", "Demolish street first!") and `StatusPalmAlreadyHere = 27`. They replace 97 literals: the result codes of `GFX.ValidateTilePlacement`, the `EditResult` codes of MAP's terrain raise, lower and level functions, the `GFX.ShowStatusMessage` arguments in AUKTION, DATEN, GFX, SOUND and WORLDOBJ, and the `[30]` suffix index in `GFX.ShowTileStatusMessage`. Eight more kind-12 tests in GFX and MAP (the palm checks before `PalmRemovalCost` charges, the uneven-ground exemption and the tile status skip) read `PalmTreeTileKind`. MAP's river-generation `EditResult := 1` stays numeric: it never reaches a status message.
+- Evidence: `MONITOR.LoadErrorMessages` stores line N of `Fehler.txt`, minus its three-character number prefix, at `StatusMessagesPtr^[N]` for N = 1 to 31, and `GFX.ShowStatusMessage` draws entry `MessageIndex`. The returned codes agree with their conditions: 27 is returned where the structure kind is 12 (palm), 2 for terrain base kinds 10 to 54 and 16 for kinds above 58.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

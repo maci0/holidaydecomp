@@ -896,12 +896,12 @@ var
   PackedTile: LongInt absolute X;
 begin
   if not GFX.IsValidPackedMapPoint(PackedTile) then
-    GFX.ShowStatusMessage(22)
+    GFX.ShowStatusMessage(MAP.StatusOutsideMap)
   else if TileOwnerIdMap^[X, Y] = Actor then
-    GFX.ShowStatusMessage(25)
+    GFX.ShowStatusMessage(MAP.StatusAlreadyYours)
   else if (Actor = 1) and
     (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
-    GFX.ShowStatusMessage(14)
+    GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of
       0:
@@ -919,34 +919,34 @@ begin
             end;
             Inc(AllowedKindIndex);
           end;
-          if AllowedKindIndex = 5 then GFX.ShowStatusMessage(26);
+          if AllowedKindIndex = 5 then GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       3:
         if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = 2) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       1:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       2:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       4:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(PackedTile, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       5:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
@@ -955,21 +955,21 @@ begin
             GFX.NormalizeMapPoint(PackedTile, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
           end
-          else GFX.ShowStatusMessage(26);
+          else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       6:
         if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       7:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       8:
         if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
-        else GFX.ShowStatusMessage(26);
+        else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
     end;
 end;
 
