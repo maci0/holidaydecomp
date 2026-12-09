@@ -48,7 +48,7 @@ class ObjektDispatchTest(unittest.TestCase):
             + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
             '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'
             'IsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n'
-            '  ;UpdateKind46PairedSpritesAndOffsets(0);\n'
+            '  ;UpdateHelicopterSpritesAndOffsets(0);\n'
             'ReadBoundedTerrainBaseKind(0,0);ReadBoundedTerrainSlopeKind(0,0);ReadBoundedActorTileState(0,0,0);\n'
             'ResolveAdjacentKind88To107Heading(0);\n'
             'IsActorDirectionBlocked(0,0);IsActorDirectionTerrainBlocked(0,0);CanActorStepToClearTile(0,0)\n'

@@ -1067,7 +1067,7 @@ begin
       end;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
     end;
-    46:
+    MAP.HelicopterActorKind:
     begin
       case PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord of
       3: begin
@@ -1147,7 +1147,7 @@ begin
         end;
       end;
       end;
-      UpdateKind46PairedSpritesAndOffsets(ActorIndex);
+      UpdateHelicopterSpritesAndOffsets(ActorIndex);
     end;
     48:
     begin

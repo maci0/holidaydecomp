@@ -861,7 +861,7 @@ begin
         ANIM.SpawnActorAtPosition(P, 39);
     23:
       if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(P).Y, TEventCoordPair(P).X) = 255 then
-        ANIM.SpawnActorAtPosition(P, 46);
+        ANIM.SpawnActorAtPosition(P, MAP.HelicopterActorKind);
     72:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin

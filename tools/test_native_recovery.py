@@ -520,7 +520,7 @@ def _linked_symbols():
     section = mapping.split('Line numbers for ANIM(')[1].split('Line numbers for')[0]
     points = [(int(line), int(segment, 16) - 1, int(offset, 16))
               for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
-    for name in ('UpdateKind7To9PairedSprites', 'RefreshActorsForViewRotation', 'LoadAnimationDataTables', 'SortVisibleActorSlots', 'AssignActorSlotFields'):
+    for name in ('UpdatePlaneAndShadowSprites', 'RefreshActorsForViewRotation', 'LoadAnimationDataTables', 'SortVisibleActorSlots', 'AssignActorSlotFields'):
         declaration = source.index('procedure ' + name, implementation)
         begin = source.index('\nbegin\n', declaration) + 1
         line = source[:begin].count('\n') + 1
@@ -4958,7 +4958,7 @@ class NativeRecoveryTest(unittest.TestCase):
                      for offset in (0x2373, 0x124F, 0x155B, 0x1836, 0x1919)}
         providers.update({(17, offset): _native_symbols()[17, offset]
                           for offset in (0x385D, 0x38C4)})
-        roots = ((0x70AB, 1331, 'ANIM.UpdateKind7To9PairedSprites', 463),
+        roots = ((0x70AB, 1331, 'ANIM.UpdatePlaneAndShadowSprites', 463),
                  (0x7FB1, 181, 'RenderAnimationFrame', 53),
                  (0x80A7, 1509, 'ANIM.LoadAnimationDataTables', 571),
                  (0x868C, 559, 'InitializeAnimationSubsystem', 166))
@@ -5021,7 +5021,7 @@ class NativeRecoveryTest(unittest.TestCase):
         helper_calls = [ins for ins in decompile.engine().disasm(
             rebuilt.segments[owner].at(entry, function.size), entry)
             if ins.mnemonic == 'call' and ins.operands[0].type == X86_OP_IMM
-            and (ins.operands[0].imm & 0xFFFF) == symbols['ANIM.UpdateKind7To9PairedSprites'][1]]
+            and (ins.operands[0].imm & 0xFFFF) == symbols['ANIM.UpdatePlaneAndShadowSprites'][1]]
         self.assertEqual(len(helper_calls), 1)
 
     def test_main_layout_preserves_native_near_calls_and_control_setters(self) -> None:

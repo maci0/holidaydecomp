@@ -122,7 +122,7 @@ procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
 procedure ClearInitialActorSlotKinds;
 procedure UpdateKind34To36SpriteOffsets(ActorIndex: Word);
 procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
-procedure UpdateKind46PairedSpritesAndOffsets(ActorIndex: Word);
+procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 procedure HideFilteredActorKinds;
 procedure ShowFilteredActorKinds;
 procedure RenderAnimationFrame;
@@ -244,7 +244,7 @@ var
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
   FrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
 begin
-  if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
+  if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> MAP.HelicopterActorKind) then
   begin
     UsedHighWaterSlot := False;
     for ActorIndex := 47 to Integer(ActorSlotHighWater) do
@@ -1463,7 +1463,7 @@ begin
     for ActorIndex := 1400 to 1500 do
       if Slots^[ActorIndex].Kind = 0 then
       begin
-        if Kind <> 46 then
+        if Kind <> MAP.HelicopterActorKind then
         begin
           Slots^[ActorIndex].KindSpecificSelector :=
             Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
@@ -1589,7 +1589,7 @@ begin
           Slots^[PairedActorIndex].UnresolvedByteBeforeOcclusion := 1;
           Slots^[PairedActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[PairedActorIndex].Visible := 1;
-          UpdateKind46PairedSpritesAndOffsets(ActorIndex);
+          UpdateHelicopterSpritesAndOffsets(ActorIndex);
           ActorIndex := 1500;
           PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := 1;
         end;
@@ -1838,7 +1838,7 @@ begin
   if (MAP.Slots^[ActorIndex].Kind = 7) or
      (MAP.Slots^[ActorIndex].Kind = 8) or
      (MAP.Slots^[ActorIndex].Kind = 9) or
-     (MAP.Slots^[ActorIndex].Kind = 46) then
+     (MAP.Slots^[ActorIndex].Kind = MAP.HelicopterActorKind) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
   if (MAP.Slots^[ActorIndex].Kind = 10) or
      (MAP.Slots^[ActorIndex].Kind = 11) or
@@ -2882,7 +2882,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001170ab }
-procedure UpdateKind7To9PairedSprites(ActorIndex: Word);
+procedure UpdatePlaneAndShadowSprites(ActorIndex: Word);
 begin
   case Slots^[ActorIndex].KindSpecificSelector of
     27:
@@ -2974,7 +2974,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001175de }
-procedure UpdateKind46PairedSpritesAndOffsets(ActorIndex: Word);
+procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 begin
   Slots^[ActorIndex].SpriteIndex :=
     Maps.SpriteOffsets[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[
@@ -3058,8 +3058,8 @@ begin
       17, 18, 19, 20, 21, 22: UpdateRoadTrafficSpriteOffsets(ActorIndex);
       32, 33: UpdateKind32To33SpriteOffsets(ActorIndex);
       34, 35, 36: UpdateKind34To36SpriteOffsets(ActorIndex);
-      7, 8, 9: UpdateKind7To9PairedSprites(ActorIndex);
-      46: UpdateKind46PairedSpritesAndOffsets(ActorIndex);
+      7, 8, 9: UpdatePlaneAndShadowSprites(ActorIndex);
+      46: UpdateHelicopterSpritesAndOffsets(ActorIndex);
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
