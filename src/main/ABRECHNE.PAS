@@ -724,9 +724,9 @@ end;
 procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Root: POriginActorAllocationView absolute SecondChildAccountingCursor;
+  Node: POriginActorAllocationView absolute SecondChildAccountingCursor;
 begin
-  with Root^ do
+  with Node^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
     if ActiveActorCount = 255 then
@@ -747,9 +747,9 @@ end;
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Root: POriginActorAllocationView absolute SecondChildAccountingCursor;
+  Node: POriginActorAllocationView absolute SecondChildAccountingCursor;
 begin
-  with Root^ do
+  with Node^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
     if ActiveActorCount = 255 then

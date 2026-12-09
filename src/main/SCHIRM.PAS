@@ -981,7 +981,7 @@ type
     Prefix: array[0..387] of Byte;
     Menu: TImage;
     Gap: array[0..1289] of Byte;
-    Rects: PTimerRects;
+    ItemBounds: PTimerRects;
     TitleDoubleClick: Byte;
   end;
   PTimerMoney = ^TTimerMoney;
@@ -1028,8 +1028,8 @@ begin
             Cursor.Y - (TControl(@Prefix[0]).Top + Menu.Top),
             FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Rects^[FinanceItem].Left + Menu.Left + TControl(@Prefix[0]).Left,
-              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
+            HELP.ShowContextHint(ItemBounds^[FinanceItem].Left + Menu.Left + TControl(@Prefix[0]).Left,
+              ItemBounds^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;

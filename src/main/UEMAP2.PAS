@@ -1583,7 +1583,7 @@ begin
   else
     CopyOverviewImageBackground(Window.ReliefToggleImage, 4, Window.SlopeToggleBitmap, Window);
   DrawOverviewCloseCaption(Window);
-  GFX.DrawBitmapText(Pointer(Window.HeadingImage), 9, 0, 2,
+  GFX.DrawBitmapText(Window.HeadingImage, 9, 0, 2,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, 1, POverviewHeadingText(Window.HeadingCaption)^);
 end;
 

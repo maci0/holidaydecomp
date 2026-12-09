@@ -1322,15 +1322,13 @@ begin
       end;
     3:
       begin
-        ProjectedColumn :=
-          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
         ProjectedColumn := 13 - ProjectedColumn;
       end;
     1:
       begin
-        ProjectedColumn :=
-          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
         ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
         ProjectedRow := 19 - ProjectedRow;
       end;

@@ -1372,7 +1372,7 @@ end;
 { ADDRESS: MAIN 0x000d27a5 }
 function MergeRegions(TargetId, SourceId: Word): Word;
 var
-  HalfX, MapY: Byte;
+  HalfX, TileY: Byte;
   SourceRegion, TargetRegion: PRegionState;
   BandIndex: Word;
 begin
@@ -1408,9 +1408,9 @@ begin
       end;
     end;
     for HalfX := 0 to MAP.LastHalfTileIndex do
-      for MapY := 0 to MAP.LastMapTileIndex do
-        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = SourceId then
-          MAP.TileRegionIdHalfMap^[HalfX, MapY] := TargetId;
+      for TileY := 0 to MAP.LastMapTileIndex do
+        if MAP.TileRegionIdHalfMap^[HalfX, TileY] = SourceId then
+          MAP.TileRegionIdHalfMap^[HalfX, TileY] := TargetId;
     RemoveRegionAndCompactIds(SourceId);
     MergeRegions := TargetRegion^.RegionId;
   end;
@@ -1421,7 +1421,7 @@ procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
   Head: PRegionState absolute MAP.RegionHeadOffset;
   Node, Prev, Next, NewHead: PRegionState;
-  HalfX, MapY: Word;
+  HalfX, TileY: Word;
 begin
   if MAP.HighestRegionId = RegionId then
   begin
@@ -1451,9 +1451,9 @@ begin
       Prev^.Next^.RegionId := RegionId;
     end;
     for HalfX := 0 to MAP.LastHalfTileIndex do
-      for MapY := 0 to MAP.LastMapTileIndex do
-        if MAP.TileRegionIdHalfMap^[HalfX, MapY] = MAP.HighestRegionId then
-          MAP.TileRegionIdHalfMap^[HalfX, MapY] := RegionId;
+      for TileY := 0 to MAP.LastMapTileIndex do
+        if MAP.TileRegionIdHalfMap^[HalfX, TileY] = MAP.HighestRegionId then
+          MAP.TileRegionIdHalfMap^[HalfX, TileY] := RegionId;
   end;
   Dec(MAP.HighestRegionId);
 end;

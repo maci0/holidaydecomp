@@ -111,11 +111,11 @@ type
     TextAlignments: PInfoBoxTextAlignments;
     Labels: PInfoBoxTerrainLabels;
     StoredHeight, StoredWidth: Integer;
-    Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, UnreadDisplayByte, Condition: Byte;
+    Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition: Byte;
     Money: LongInt;
     Pad1AB: array[0..3] of Byte;
     Capacity: Integer;
-    UnreadBeforePlacement: Byte;
+    ValueRatioScore: Byte;
     Placement: PInfoBoxPlacementView;
     Building: PInfoBoxBuildingView;
     Region: PInfoBoxRegionView;
@@ -194,11 +194,11 @@ type
     InfoTextAlignments: PInfoBoxTextAlignments;
     InfoLabels: PInfoBoxTerrainLabels;
     InfoStoredHeight, InfoStoredWidth: Integer;
-    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoUnreadDisplayByte, InfoCondition: Byte;
+    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoDistanceLookupValue, InfoCondition: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
     InfoCapacity: Integer;
-    InfoUnreadBeforePlacement: Byte;
+    InfoValueRatioScore: Byte;
     InfoPlacement: PInfoBoxPlacementView;
     InfoBuilding: PInfoBoxBuildingView;
     InfoRegion: PInfoBoxRegionView;

@@ -104,7 +104,7 @@ begin
       for TileY := 1 to MAP.LastMapTileIndex do
         if TileOwnerIdMap^[TileX, TileY] = Actor then
         begin
-          PConstructionActorPoints(MAP.AIConstruction.CandidatePoints)^[Actor] := TileCoord;
+          PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor] := TileCoord;
           { Aliased stores preserve the native early exit from both for loops. }
           TileCoord.X := MAP.LastMapTileIndex;
           TileCoord.Y := MAP.LastMapTileIndex;
@@ -117,7 +117,7 @@ begin
       if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
         (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
         (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
-        AppendCoordinateQueueEntry(@PPlayerCoordinateQueues(MAP.AIQueues.RouteCandidateQueues)^[Actor],
+        AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
           TileY, TileX, Random(4));
     end;
 end;

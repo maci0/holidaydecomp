@@ -147,7 +147,7 @@ procedure DrawAuctionAnimationFrame;
 begin
   Auction.AnimationBitmapDC := Auction.AuctionAnimationBitmap.Canvas.Handle;
   Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
-  if Auction.TickStamp + 800 < LongInt(GetTickCount) then
+  if Auction.TickStamp + 800 < GetTickCount then
     WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, Random(7) * 20, 0, SRCCOPY);
@@ -543,7 +543,7 @@ begin
     WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC,
       Auction.BidderSeat * 24, 0, SRCINVERT);
     TAuktionsform(Auction.Form).AuktionsImage.Refresh;
-    repeat until Stamp + 25 <= LongInt(GetTickCount);
+    repeat until Stamp + 25 <= GetTickCount;
     Stamp := GetTickCount;
     SpriteY := SpriteY - 4;
   end;
@@ -559,7 +559,7 @@ begin
     WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, SpriteY, 24, 68, Auction.WorkBitmapDC,
       Auction.BidderSeat * 24, 0, SRCINVERT);
     TAuktionsform(Auction.Form).AuktionsImage.Refresh;
-    repeat until Stamp + 25 <= LongInt(GetTickCount);
+    repeat until Stamp + 25 <= GetTickCount;
     Stamp := GetTickCount;
     SpriteY := SpriteY + 4;
   end;

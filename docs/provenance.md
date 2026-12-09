@@ -2698,3 +2698,13 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: splitting DATEN's one-line `for ... do stmt` loops (no house rule).
 - Tests: `test_baumenu_choices.py` expects `var Menu`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-36 names, casts and shared language text
+
+- Asked: "continue until no more nitpicks"; round-36 reviewers A to G (every unit read; none clean).
+- Change: names. SCHLUSS region loops use `TileY` (was `MapY`), as every other `TileRegionIdHalfMap^` index does. INFOBOXU's info-box bytes at 421 and 433 are `DistanceLookupValue`/`ValueRatioScore` (and `Info*` on the form), as `TInfoBoxDescriptor` and WORLDOBJ name them. SCHIRM's finance hint rects are `ItemBounds`, the GELDMENU field at the same offset. MONITOR's footprint point is `FootprintTile` and WORLDOBJ's demolition target is `TargetPoint` (both were `Pos`, hiding `System.Pos`). ABRECHNE's origin-actor alias over the list cursor is `Node`, as its `FirstChildAccountingCursor` siblings name it.
+- Change: casts and spellings. BAUEN 107/120 use the `PP...(@...)^^` spelling the rest of the file uses. UEMAP2 1586, START (64 `Pointer(TStartform(MAP.StartFormPtr).Bild)`) and UBERMENU `ScrollBar.Draw` drop `Pointer(...)` around images passed to `Pointer` parameters. MONITOR drops `TControl(...)` around `Hauptbild.Refresh`. AUKTION compares `GetTickCount` without `LongInt(...)`. All byte-checked.
+- Change: layout. DATMENU's `RestoreFileMenuButton` and `DrawFileMenuCaptions` keep only the differing lines inside `{$IFDEF ENGLISH}`; `IsValidSaveFileBaseName` drops a doubled pair of parentheses. ANIM joins two facing arms like arm 0.
+- Declined: EREIGN's `PreviewActorCount` alias (round-17 alias ruling); DATMENU `DrawPressedFileMenuButton` partial merge (three IFDEF blocks); INFOBOXU `InfoUnreadAfterMoney` (a byte array, not a `UnitValue`).
+- Tests: `test_native_recovery.py` expects `@FootprintTile`; `test_recovered_forms.py` reads the English and German builds of the DATMENU caption routines by resolving each `{$IFDEF}`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

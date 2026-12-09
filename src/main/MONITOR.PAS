@@ -470,7 +470,7 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 var
-  Base, Pos: TMapPoint;
+  Base, FootprintTile: TMapPoint;
   StructureKind, OffsetX, OffsetY: Integer;
   TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -494,9 +494,9 @@ begin
       for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1 do
         for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1 do
         begin
-          Pos.X := Integer(Base.X) + OffsetX;
-          Pos.Y := Integer(Base.Y) + OffsetY;
-          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);
+          FootprintTile.X := Integer(Base.X) + OffsetX;
+          FootprintTile.Y := Integer(Base.Y) + OffsetY;
+          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, 70);
         end;
       TV.Left := 0;
     end;
@@ -621,7 +621,7 @@ begin
       MAP.NewsCenterOnEvent := 0;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
         Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
       PlaySoundEffect(10);
     end
     else
@@ -629,7 +629,7 @@ begin
       MAP.NewsCenterOnEvent := 1;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
       PlaySoundEffect(10);
     end;
   end;
@@ -1009,7 +1009,7 @@ begin
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
               Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
             PlaySoundEffect(9);
           end
           else
@@ -1018,7 +1018,7 @@ begin
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
             PlaySoundEffect(9);
           end;
         end;

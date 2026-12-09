@@ -225,14 +225,18 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(key.index("Ord('D'):"), key.index("Ord('N'):"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
         expected = [(8, 7), (10, 8), (13, 24), (15, 9), (17, 10), (21, 3), (19, 4)]
+        def build(text: str, arm: int) -> str:
+            return re.sub(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", lambda m: m[arm], text, flags=re.S)
+
         for symbol, call in (("RestoreFileMenuButton", "DrawFileMenuButtonCaption"),
                              ("DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
-            english, main = variants(_defined("DATMENU", "procedure " + symbol))
+            body = _defined("DATMENU", "procedure " + symbol)
+            english, main = build(body, 1), build(body, 2)
             cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[(\d+)\]", english)
             self.assertEqual([(int(a), int(b)) for a, b in cases], expected)
             self.assertNotIn("^[24]", main)
         body = _defined("DATMENU", "procedure DrawFileMenuCaptions")
-        english, main = variants(body)
+        english, main = build(body, 1), build(body, 2)
         calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[(\d+)\]", english)
         self.assertEqual([(int(a), int(b)) for a, b in calls], expected)
         self.assertNotIn("^[24]", main)

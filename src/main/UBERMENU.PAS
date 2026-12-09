@@ -341,7 +341,7 @@ begin
   end;
   Last := Count - 1;
   Menu.ScrollBar.Maximum := MaxInt32(0, LongInt(Last - 11));
-  PMenuControlCalls(@Menu.ScrollBar)^.Draw(Pointer(Menu.bild));
+  PMenuControlCalls(@Menu.ScrollBar)^.Draw(Menu.bild);
   for Count := 0 to 11 do
   begin
     Index := Count + Menu.ScrollBar.Value;
@@ -769,7 +769,7 @@ begin
 {$ELSE}
             Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit - 11));
 {$ENDIF}
-            Menu.ScrollBar.Draw(Pointer(Menu.bild));
+            Menu.ScrollBar.Draw(Menu.bild);
           end;
           DrawMenuRows(Index);
           bild.Refresh;
@@ -785,7 +785,7 @@ begin
 {$ELSE}
             Menu.ScrollBar.Value := MinInt32(LongInt(Index - 11), LongInt(Limit));
 {$ENDIF}
-            Menu.ScrollBar.Draw(Pointer(Menu.bild));
+            Menu.ScrollBar.Draw(Menu.bild);
           end;
           DrawMenuRows(Index);
           bild.Refresh;

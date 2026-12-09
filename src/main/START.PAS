@@ -733,10 +733,10 @@ begin
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
   DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
   TStartform(MAP.StartFormPtr).OpponentCountLabel.RestoreBackground(
-    Pointer(TStartform(MAP.StartFormPtr).Bild),
+    TStartform(MAP.StartFormPtr).Bild,
     TStartform(MAP.StartFormPtr).BackgroundBitmap);
   TStartform(MAP.StartFormPtr).OpponentCountLabel.Text := IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
-  TStartform(MAP.StartFormPtr).OpponentCountLabel.Draw(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OpponentCountLabel.Draw(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -915,24 +915,24 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 0;
-  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 1;
-  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 2;
-  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 {$F-}
@@ -954,104 +954,104 @@ end;
 procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
 end;
 
 { ADDRESS: ENGLISH 0x000b1613 }

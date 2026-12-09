@@ -364,7 +364,6 @@ end;
 { ADDRESS: MAIN 0x000804d9 }
 procedure RestoreFileMenuButton(RegionIndex: ShortInt; Window: PMenuImageView);
 begin
-{$IFDEF ENGLISH}
   RestoreFileMenuRegionBackground(RegionIndex, @Window^);
   case RegionIndex of
     8:
@@ -373,6 +372,7 @@ begin
     10:
       DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
+{$IFDEF ENGLISH}
     13:
       DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[24], @Window^);
@@ -388,16 +388,7 @@ begin
     19:
       DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  end;
 {$ELSE}
-  RestoreFileMenuRegionBackground(RegionIndex, @Window^);
-  case RegionIndex of
-    8:
-      DrawFileMenuButtonCaption(RegionIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
-    10:
-      DrawFileMenuButtonCaption(RegionIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
     13:
       DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[9], @Window^);
@@ -410,8 +401,8 @@ begin
     17:
       DrawFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  end;
 {$ENDIF}
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000805c3 }
@@ -833,14 +824,14 @@ begin
     IsValidSaveFileBaseName := False
   else if Length(BaseName) > 8 then
     IsValidSaveFileBaseName := False
-  else if not ((((BaseName[1] >= 'a') and (BaseName[1] <= 'z')) or ((BaseName[1] >= 'A') and (BaseName[1] <= 'Z')))) then
+  else if not (((BaseName[1] >= 'a') and (BaseName[1] <= 'z')) or ((BaseName[1] >= 'A') and (BaseName[1] <= 'Z'))) then
     IsValidSaveFileBaseName := False
   else
     for CharacterIndex := 2 to Length(BaseName) do
-      if not ((((BaseName[CharacterIndex] >= 'a') and (BaseName[CharacterIndex] <= 'z')) or
+      if not (((BaseName[CharacterIndex] >= 'a') and (BaseName[CharacterIndex] <= 'z')) or
         ((BaseName[CharacterIndex] >= 'A') and (BaseName[CharacterIndex] <= 'Z')) or
         ((BaseName[CharacterIndex] >= '0') and (BaseName[CharacterIndex] <= '9')) or
-        (BaseName[CharacterIndex] = '_'))) then
+        (BaseName[CharacterIndex] = '_')) then
         IsValidSaveFileBaseName := False;
 end;
 {$F+}
@@ -1037,30 +1028,24 @@ end;
 { ADDRESS: MAIN 0x000811f2 }
 procedure DrawFileMenuCaptions(Window: PMenuImageView);
 begin
-{$IFDEF ENGLISH}
   DrawFileMenuButtonCaption(8, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
   DrawFileMenuButtonCaption(10, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
+{$IFDEF ENGLISH}
   DrawFileMenuButtonCaption(13, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[24], @Window^);
   DrawFileMenuButtonCaption(15, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[9], @Window^);
   DrawFileMenuButtonCaption(17, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[10], @Window^);
   DrawFileMenuButtonCaption(21, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   DrawFileMenuButtonCaption(19, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top + 1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
-    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ELSE}
-  DrawFileMenuButtonCaption(8, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
-  DrawFileMenuButtonCaption(10, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
   DrawFileMenuButtonCaption(13, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[9], @Window^);
   DrawFileMenuButtonCaption(15, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[10], @Window^);
   DrawFileMenuButtonCaption(19, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   DrawFileMenuButtonCaption(17, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+{$ENDIF}
   DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top + 1,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
-{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000812be }
