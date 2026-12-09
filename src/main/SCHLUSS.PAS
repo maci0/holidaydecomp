@@ -723,10 +723,10 @@ end;
 procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if SummaryButtons[1].Dispatch.HandleMouseDown(X, Y, Bild) or
-     SummaryButtons[2].Dispatch.HandleMouseDown(X, Y, Bild) or
-     SummaryButtons[3].Dispatch.HandleMouseDown(X, Y, Bild) or
-     SummaryButtons[4].Dispatch.HandleMouseDown(X, Y, Bild) or
-     SummaryButtons[5].Dispatch.HandleMouseDown(X, Y, Bild) then
+    SummaryButtons[2].Dispatch.HandleMouseDown(X, Y, Bild) or
+    SummaryButtons[3].Dispatch.HandleMouseDown(X, Y, Bild) or
+    SummaryButtons[4].Dispatch.HandleMouseDown(X, Y, Bild) or
+    SummaryButtons[5].Dispatch.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh;
 end;
 
@@ -734,10 +734,10 @@ end;
 procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if SummaryButtons[1].Dispatch.HandleMouseUp(X, Y, Bild) or
-     SummaryButtons[2].Dispatch.HandleMouseUp(X, Y, Bild) or
-     SummaryButtons[3].Dispatch.HandleMouseUp(X, Y, Bild) or
-     SummaryButtons[4].Dispatch.HandleMouseUp(X, Y, Bild) or
-     SummaryButtons[5].Dispatch.HandleMouseUp(X, Y, Bild) then
+    SummaryButtons[2].Dispatch.HandleMouseUp(X, Y, Bild) or
+    SummaryButtons[3].Dispatch.HandleMouseUp(X, Y, Bild) or
+    SummaryButtons[4].Dispatch.HandleMouseUp(X, Y, Bild) or
+    SummaryButtons[5].Dispatch.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 

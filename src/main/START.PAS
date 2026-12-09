@@ -737,9 +737,9 @@ begin
     Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
     TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BackgroundBitmap);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
-      IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
-      Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }

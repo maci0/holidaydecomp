@@ -1028,8 +1028,8 @@ begin
         WinProcs.GetCursorPos(Cursor);
         for FinanceItem := 9 to 14 do
           if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-              Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-              FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
+            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+            FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
             HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left + TControl(@Prefix[0]).Left,
               Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Image.Top, Hints.Money[FinanceItem],
@@ -1046,8 +1046,8 @@ begin
         WinProcs.GetCursorPos(Cursor);
         for OverviewItem := 16 to 20 do
           if UEMAP2.HitTestOverviewControl(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-              Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-              OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
+            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+            OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
             HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left) + Image.Left +
               TControl(@Prefix[0]).Left,

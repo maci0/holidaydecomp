@@ -100,7 +100,7 @@ end;
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if CreditCornerCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-     CreditCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
+    CreditCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 end;
 
@@ -108,7 +108,7 @@ end;
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if CreditCornerCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
-     CreditCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+    CreditCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh;
 end;
 

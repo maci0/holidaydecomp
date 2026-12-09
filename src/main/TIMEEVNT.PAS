@@ -44,7 +44,7 @@ begin
     if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
     begin
       if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
-            (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage) then
+        (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage) then
         if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
         begin
           MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
@@ -136,8 +136,8 @@ begin
             end;
           2:
             if (TerrainEventFlags.StormSurgeActive <> 0) or
-                    (TerrainEventFlags.EarthquakeActive <> 0) or
-                    (TerrainEventFlags.OilSpillActive <> 0) then
+              (TerrainEventFlags.EarthquakeActive <> 0) or
+              (TerrainEventFlags.OilSpillActive <> 0) then
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);

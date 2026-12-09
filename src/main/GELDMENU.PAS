@@ -260,7 +260,7 @@ begin
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
   PFinanceCaptionControlView(@PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption)^.RestoreBackground(
     PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Image,
-      PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Bitmaps[FinanceMode0Bitmap]);
+    PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Bitmaps[FinanceMode0Bitmap]);
   PFinanceCaptionControlView(@PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption)^.Draw(
     PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.Image);
 end;
@@ -1058,7 +1058,7 @@ begin
     0:
       begin
         DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
-                PFinanceItemTableView(@Window)^);
+          PFinanceItemTableView(@Window)^);
         DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
           DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
         DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);

@@ -853,9 +853,9 @@ begin
   else
     for CharacterIndex := 2 to Length(Src) do
       if not ((((Src[CharacterIndex] >= 'a') and (Src[CharacterIndex] <= 'z')) or
-               ((Src[CharacterIndex] >= 'A') and (Src[CharacterIndex] <= 'Z')) or
-               ((Src[CharacterIndex] >= '0') and (Src[CharacterIndex] <= '9')) or
-               (Src[CharacterIndex] = '_'))) then
+        ((Src[CharacterIndex] >= 'A') and (Src[CharacterIndex] <= 'Z')) or
+        ((Src[CharacterIndex] >= '0') and (Src[CharacterIndex] <= '9')) or
+        (Src[CharacterIndex] = '_'))) then
         IsValidSaveFileBaseName := False;
 end;
 {$F+}
@@ -871,7 +871,7 @@ begin
       MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
       MAP.FileMenuState.MapListCached := 0;
       UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
-          UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+        UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList(@Window);
       UIBASE.PBitmapList(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
       Screen.Cursor := crDefault;
@@ -893,7 +893,7 @@ begin
   begin
     Window.NameInput.Focused := 1;
     Window.NameInput.RestoreBackground(PMenuImageView(@Window)^.Image,
-        UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+      UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
     Window.NameInput.Draw(PMenuImageView(@Window)^.Image);
   end;
   TImage(PMenuImageView(@Window)^.Image).Refresh;
@@ -903,12 +903,12 @@ end;
 procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);
 begin
   if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
-        (Integer(Window.Scroll.SelectedRowIndex) >= 1) then
+    (Integer(Window.Scroll.SelectedRowIndex) >= 1) then
   begin
     Screen.Cursor := crHourGlass;
     DATEN.RestoreMainMapScrollbarBackgrounds;
     MONITOR.LoadSavedGame(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+
-        Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
+      Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)]+'.map');
     Screen.Cursor := crDefault;
     DATEN.RefreshGameWindowState;
     TControl(@Window).BringToFront;
@@ -922,7 +922,7 @@ var
   Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
-      (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
+    (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then
   begin
     case MAP.LocaleMode of
       0: Prompt := 'Wirklich loeschen?';

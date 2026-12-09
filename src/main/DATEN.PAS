@@ -425,7 +425,7 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
-              GFX.MaxInt32(LongInt(Height), 16));
+            GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
         end;
         {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
@@ -536,10 +536,10 @@ var
   Score: LongInt;
 begin
   Score := GFX.MinInt32(100, GFX.MaxInt32(0,
-      (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
-        GFX.MinInt32(100, GFX.MaxInt32(0,
-            GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
-        GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
+    (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1])))+
+      GFX.MinInt32(100, GFX.MaxInt32(0,
+          GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
+      GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score-10));
   case EconomyDifficulty of
@@ -636,11 +636,11 @@ begin
   inherited Draw(C);
   if Button.Pressed <> 0 then
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left+1,
-              (Button.Height-14) div 2+Button.Top+1,
-              Button.Width, 0, 1, Button.Text)
+      (Button.Height-14) div 2+Button.Top+1,
+      Button.Width, 0, 1, Button.Text)
   else
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
-              (Button.Height-14) div 2+Button.Top, Button.Width, 0, 1, Button.Text);
+      (Button.Height-14) div 2+Button.Top, Button.Width, 0, 1, Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -672,7 +672,7 @@ var
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C, LabelView.FontIndex, LabelView.Left, LabelView.Top+2,
-            LabelView.Width, 0, LabelView.TextAlignment, LabelView.Text);
+    LabelView.Width, 0, LabelView.TextAlignment, LabelView.Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
@@ -682,8 +682,8 @@ var
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-            (Toggle.Height-12) div 2+Toggle.Top,
-            Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+    (Toggle.Height-12) div 2+Toggle.Top,
+    Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
@@ -702,12 +702,12 @@ begin
   inherited Draw(C);
   if Toggle.Selected <> 0 then
     GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left+Toggle.Height+16,
-              (Toggle.Height-12) div 2+Toggle.Top,
-              Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text)
   else
     GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-              (Toggle.Height-12) div 2+Toggle.Top,
-              Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+      (Toggle.Height-12) div 2+Toggle.Top,
+      Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -752,8 +752,8 @@ var
 begin
   inherited Draw(C);
   GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left+Toggle.Height+16,
-            (Toggle.Height-12) div 2+Toggle.Top,
-            Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
+    (Toggle.Height-12) div 2+Toggle.Top,
+    Toggle.Width-Toggle.Height-3, 0, Toggle.TextAlignment, Toggle.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
@@ -775,11 +775,11 @@ begin
     DisplayText := InputView.Text;
     Insert('|', DisplayText, InputView.Cursor+1);
     GFX.DrawBitmapText(C, InputView.ActiveFontIndex, InputView.Left,
-        (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, DisplayText);
+      (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, DisplayText);
   end
   else
     GFX.DrawBitmapText(C, InputView.InactiveFontIndex, InputView.Left,
-        (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, InputView.Text);
+      (InputView.Height-12) div 2+InputView.Top, InputView.Width, 0, 1, InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -829,16 +829,16 @@ begin
   VisibleRow := 0;
   for ItemIndex := ListState.FirstVisibleIndex to
             Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
-                               LongInt(ListState.ItemCount))) do
+              LongInt(ListState.ItemCount))) do
   begin
     if ItemIndex = ListState.SelectedIndex then
       DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
-                 VisibleRow * ListState.RowHeight + ListState.Top,
-                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex])
+        VisibleRow * ListState.RowHeight + ListState.Top,
+        ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex])
     else
       DrawBitmapText(C, ListState.NormalFontIndex, ListState.Left,
-                 VisibleRow * ListState.RowHeight + ListState.Top,
-                 ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex]);
+        VisibleRow * ListState.RowHeight + ListState.Top,
+        ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex]);
     Inc(VisibleRow);
   end;
 end;
@@ -868,7 +868,7 @@ begin
       if Actor = 1 then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition),
-            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
       end;
       Condition := 127;
@@ -892,13 +892,13 @@ begin
         GFX.MinInt32(LongInt(SignedTicksRemaining),
           GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
             GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
-              GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
+                  GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
             LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = 1 then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
-            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
     end;
@@ -1425,7 +1425,7 @@ var
   WindowIndex: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(MAP.EndingFormPtr).Visible then
+    not TControl(MAP.EndingFormPtr).Visible then
     for WindowIndex := 0 to 16 do
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
@@ -1440,7 +1440,7 @@ var
   WindowIndex: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(MAP.EndingFormPtr).Visible then
+    not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;
@@ -1744,7 +1744,7 @@ begin
     if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then
     begin
       if (MAP.TimedEventTablePtr^[Index].FirstStartTick <= MAP.EventClockStorage) and
-            (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage) then
+        (MAP.TimedEventTablePtr^[Index].LastStartTick >= MAP.EventClockStorage) then
         if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[Index].StartThreshold) = True then
         begin
           MAP.TimedEventTablePtr^[Index].StartThreshold := 0;
@@ -1836,8 +1836,8 @@ begin
             end;
           2:
             if (TerrainEventFlags.StormSurgeActive <> 0) or
-                    (TerrainEventFlags.EarthquakeActive <> 0) or
-                    (TerrainEventFlags.OilSpillActive <> 0) then
+              (TerrainEventFlags.EarthquakeActive <> 0) or
+              (TerrainEventFlags.OilSpillActive <> 0) then
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);

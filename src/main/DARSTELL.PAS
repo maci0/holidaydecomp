@@ -652,12 +652,12 @@ begin
                 if R.BaseMask then
                 begin
                   BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
-                    Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].MaskX+Integer(R.Parity)*32,
+                      Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].MaskX+Integer(R.Parity)*32,
                     Terrain.Road^[TileIndex].MaskY, SRCAND);
                   R.BaseMask := False;
                 end;
                 BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
-                  Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
+                    Terrain.Road^[TileIndex].Height), GroundAtlasDC, Terrain.Road^[TileIndex].ImageX+Integer(R.Parity)*32,
                   Terrain.Road^[TileIndex].ImageY, SRCPAINT);
                 Painted := 1;
               end;
@@ -671,12 +671,12 @@ begin
                 if R.BaseMask then
                 begin
                   BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
-                    Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].MaskX+Integer(R.Parity)*32,
+                      Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].MaskX+Integer(R.Parity)*32,
                     Terrain.River^[TileIndex].MaskY, SRCAND);
                   R.BaseMask := False;
                 end;
                 BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestY, HalfWidths.Values[R.Parity], MinInt32(R.LimitY-R.DestY,
-                  Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
+                    Terrain.River^[TileIndex].Height), GroundAtlasDC, Terrain.River^[TileIndex].ImageX+Integer(R.Parity)*32,
                   Terrain.River^[TileIndex].ImageY, SRCPAINT);
                 Painted := 1;
               end;
@@ -737,10 +737,10 @@ begin
           begin
             BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
                 Objects^[TileIndex].Height), Dcs[ObjectSheet], Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
-                Objects^[TileIndex].MaskY, SRCAND);
+              Objects^[TileIndex].MaskY, SRCAND);
             BitBlt(MainMapCanvasHandle, (1-R.Parity)*R.HalfWidth+R.ScreenX, R.DestY, R.Span, MinInt32(R.LimitY-R.DestY,
                 Objects^[TileIndex].Height), Dcs[ObjectSheet], Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
-                Objects^[TileIndex].SourceY, SRCINVERT);
+              Objects^[TileIndex].SourceY, SRCINVERT);
             Painted := 1;
           end;
           if Objects^[TileIndex].Overlay >= 1 then

@@ -179,7 +179,7 @@ begin
     if (MAP.AuctionDecisions.SelectorBits = 21) and
       IsValidPackedMapPoint(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition) and
       (TileOwnerIdMap^[MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Lo,
-        MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
+          MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
       BidLimit := 0;
   end
   else
@@ -212,22 +212,22 @@ type
 begin
   MatchesBuildingChoiceRule :=
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredBaseScore = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredBaseScore =
-       Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].BaseScore.Value))) and
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].RequiredBaseScore =
+        Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].BaseScore.Value))) and
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass1 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass1 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 =
-       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass1 =
+        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 = 255) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 =
+        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
     ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = 255) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = BuildingKind));
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = 255) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = BuildingKind) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = 255) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = BuildingKind) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = 255) or
+      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = BuildingKind));
 end;
 {$F+}
 
@@ -575,7 +575,7 @@ var
             if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
               ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-               (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+                (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
             begin
               HasNearbyOwnedClass01Tile := True;
               MatchingTileFound := True;
@@ -754,8 +754,8 @@ begin
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
       (((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
-       ((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
-       (PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2)) then
+        ((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
+        (PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
       LevelingState.TargetHeights[Actor] := TargetHeight;
       LevelingState.LevelingPhases[Actor] := LevelFootprint;
@@ -861,7 +861,7 @@ begin
         GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], EndCoord.Y,
           EndCoord.X, RouteDirection);
         if ((GFX.AbsDifference32(EndCoord.X, StartCoord.X) >= 2) or
-          (GFX.AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2)) and
+            (GFX.AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2)) and
           (GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y)) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
@@ -888,7 +888,7 @@ begin
   begin
     QueueCount :=
       GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[
-        Actor]));
+            Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -905,7 +905,7 @@ begin
   begin
     QueueCount :=
       GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[
-        Actor]));
+            Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -1127,7 +1127,7 @@ begin
         AIBuildStateText := FindBuildSeedText;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts > MinInt32(8,
-          PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].VariantSpan)
+            PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].VariantSpan)
           * 4 then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;

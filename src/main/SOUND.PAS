@@ -280,7 +280,7 @@ begin
               Coord.Hi]].Width) + Coord.Lo - 1) do
       for TileY :=
         Byte(Coord.Hi) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo,
-          Coord.Hi]].Height) + Coord.Hi - 1) do
+                Coord.Hi]].Height) + Coord.Hi - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
@@ -339,9 +339,9 @@ begin
     if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = WaterTerrainKind) and
       (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = 16) and
       ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = SandTerrainKind) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = SandTerrainKind) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = SandTerrainKind) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = SandTerrainKind)) then
+        (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = SandTerrainKind) or
+        (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = SandTerrainKind) or
+        (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = SandTerrainKind)) then
     begin
       AttemptIndex := 1000;
       for StepIndex := 0 to 50 do
@@ -402,8 +402,8 @@ begin
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
-        ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
-          (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
+          ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+            (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);

@@ -968,8 +968,8 @@ function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
 
 begin
   if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
-     (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
-     (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexY - 2) then
+    (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
+    (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexY - 2) then
   begin
     RaiseHeightRecursive(VertexX, VertexY);
     RaiseHeightWithinBounds := 0;
@@ -1005,7 +1005,7 @@ var
     Stopped := 0;
     while (QueueIndex <= RaisedCells^) and (Stopped = 0) do
       if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
-         (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
+        (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
       begin
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
@@ -1081,16 +1081,16 @@ var
       else
         EditCost := EditCost + TerrainRaiseAboveOneCost;
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
         PropagateTerrainRaise(OffsetX + 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
         PropagateTerrainRaise(OffsetX, OffsetY + 1);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
         PropagateTerrainRaise(OffsetX - 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
         PropagateTerrainRaise(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1208,7 +1208,7 @@ var
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
       if CellStatus = 0 then
         if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
-           (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
+          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
           CellStatus := StatusRiverInWay;
       ValidateFreeRaiseTerrainCell := CellStatus;
     end;
@@ -1231,16 +1231,16 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 1 then
         EnqueueFreeRaisedTerrainCell(OffsetX + VertexX, OffsetY + VertexY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
         PropagateFreeTerrainRaise(OffsetX + 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
         PropagateFreeTerrainRaise(OffsetX, OffsetY + 1);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
         PropagateFreeTerrainRaise(OffsetX - 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
         PropagateFreeTerrainRaise(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1449,16 +1449,16 @@ var
       else
         EditCost := EditCost + TerrainLowerAboveZeroCost;
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX + 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX, OffsetY + 1);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX - 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1555,19 +1555,19 @@ var
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
+        (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
-         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= LastRiverTerrainKind) then
+        (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
+        (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
-         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
+        (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
     begin
@@ -1577,16 +1577,16 @@ var
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, VertexX + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, VertexY + OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX + 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX, OffsetY + 1);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX - 1, OffsetY);
       if PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] -
-         PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+        PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX, OffsetY - 1);
     end;
   end;
@@ -2066,11 +2066,11 @@ begin
     begin
       SlopeKind := 0;
       while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
-          TerrainHeightMap^[TileX, TileY - 1]) and
-        (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
-          TerrainHeightMap^[TileX - 1, TileY - 1]) and
-        (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
-          TerrainHeightMap^[TileX - 1, TileY])) and
+            TerrainHeightMap^[TileX, TileY - 1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+            TerrainHeightMap^[TileX - 1, TileY - 1]) and
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+            TerrainHeightMap^[TileX - 1, TileY])) and
         (SlopeKind <= LastSupportedSlopeKind) do
         Inc(SlopeKind);
       if SlopeKind > LastSupportedSlopeKind then
@@ -2223,10 +2223,10 @@ begin
       for OffsetY := -Radius to Radius do
         repeat
         until (Integer(PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
-                 PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
-          TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
-              (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
-              (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
+              PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
+            TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
+          (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
+          (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
   end;
 end;
 
@@ -2265,18 +2265,18 @@ begin
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].X +
         LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn])) -
+              TerrainPresetRow, TerrainPresetColumn])) -
         LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn] div 2);
+            TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].Y +
         LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn])) -
+              TerrainPresetRow, TerrainPresetColumn])) -
         LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn] div 2);
+            TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
         Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
-          TerrainPresetColumn]) + 1);
+            TerrainPresetColumn]) + 1);
     end;
     for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow,
       TerrainPresetColumn] do
@@ -2285,18 +2285,18 @@ begin
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].X +
         LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn])) -
+              TerrainPresetRow, TerrainPresetColumn])) -
         LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn] div 2);
+            TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].Y +
         LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn])) -
+              TerrainPresetRow, TerrainPresetColumn])) -
         LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
-          TerrainPresetRow, TerrainPresetColumn] div 2);
+            TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
         Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
-          TerrainPresetColumn]) + 1);
+            TerrainPresetColumn]) + 1);
     end;
   end;
   ExtraPolygonCount := Random(30) + 20;
@@ -2566,9 +2566,9 @@ end;
 function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 begin
   if (TerrainBaseKindMap^[TileX - 1][TileY] >= FirstRiverBridgeTerrainKind) or
-     (TerrainBaseKindMap^[TileX + 1][TileY] >= FirstRiverBridgeTerrainKind) or
-     (TerrainBaseKindMap^[TileX][TileY - 1] >= FirstRiverBridgeTerrainKind) or
-     (TerrainBaseKindMap^[TileX][TileY + 1] >= FirstRiverBridgeTerrainKind) then
+    (TerrainBaseKindMap^[TileX + 1][TileY] >= FirstRiverBridgeTerrainKind) or
+    (TerrainBaseKindMap^[TileX][TileY - 1] >= FirstRiverBridgeTerrainKind) or
+    (TerrainBaseKindMap^[TileX][TileY + 1] >= FirstRiverBridgeTerrainKind) then
     HasAdjacentRiverTile := True
   else
     HasAdjacentRiverTile := False;
@@ -2803,7 +2803,7 @@ begin
   for Row := 1 to LastInteriorTileIndex do
     for Col := 1 to LastInteriorTileIndex do
       if (TerrainBaseKindMap^[Col, Row] = GrassTerrainKind) or (TerrainBaseKindMap^[Col, Row] = SandTerrainKind) or
-         (TerrainBaseKindMap^[Col, Row] = GrassSandTerrainKind) then
+        (TerrainBaseKindMap^[Col, Row] = GrassSandTerrainKind) then
       begin
         if TerrainBaseKindMap^[Col, Row] <> GrassSandTerrainKind then
           if TerrainSlopeKindMap^[Col, Row] = 16 then
@@ -2821,7 +2821,7 @@ begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
             TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
               PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
-                PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
+              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
           end;
       end;
 end;
@@ -2838,7 +2838,7 @@ begin
     begin
       HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
         TerrainHeightMap^[TileX, TileY - 1] -
-             TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
+        TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
       if HeightDifferenceFromNeighbors >= 3 then
         LowerHeightAboveZero(TileX, TileY)
       else if HeightDifferenceFromNeighbors <= -3 then
@@ -2849,7 +2849,7 @@ begin
     begin
       HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
         TerrainHeightMap^[TileX, TileY - 1] -
-             TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
+        TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
       if HeightDifferenceFromNeighbors >= 3 then
         LowerHeightAboveZero(TileX, TileY)
       else if HeightDifferenceFromNeighbors <= -3 then
@@ -2971,7 +2971,7 @@ begin
       LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight - 1, Actor, Cost);
       LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight - 1, Actor, Cost);
       if (TerrainHeightMap^[FirstPoint.X, FirstPoint.Y] = BaseHeight - 1) and
-         (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
+        (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
         Outcome := 1
       else
         Outcome := 0;
@@ -2981,7 +2981,7 @@ begin
       LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight + 1, Actor, Cost);
       LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight + 1, Actor, Cost);
       if (TerrainHeightMap^[FirstPoint.X, FirstPoint.Y] = BaseHeight + 1) and
-         (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
+        (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
         Outcome := 1
       else
         Outcome := 0;

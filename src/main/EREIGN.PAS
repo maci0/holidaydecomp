@@ -305,7 +305,7 @@ begin
     if Origin.Y > MAP.LastMapTileIndex then Origin.Y := MAP.LastMapTileIndex;
     if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < 255) and
-         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
+        (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
         GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
@@ -326,11 +326,11 @@ begin
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
-          UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
-           not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
+            UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
+          not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
-             (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverTerrainKind) then
+            (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverTerrainKind) then
             PreviewInvalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DATEN.RestrictedLineTerrainKinds)
           else
             PreviewInvalid := False;
@@ -357,8 +357,8 @@ begin
                 while AllowedKindIndex <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                     PSabotageActions(MAP.SabotageActionsPtr)^[
-                       MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
+                    PSabotageActions(MAP.SabotageActionsPtr)^[
+                      MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                   begin
                     AllowedKindIndex := 5;
                     PreviewInvalid := False;
@@ -368,7 +368,7 @@ begin
               end;
             MAP.SabotageSharkDiver:
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
+                (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
                 PreviewInvalid := False;
             MAP.SabotageBomb:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
@@ -381,8 +381,8 @@ begin
                 PreviewInvalid := False;
             MAP.SabotageRunwaySoap:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
-                 (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-                   MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
+                (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+                    MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                 PreviewInvalid := False;
             MAP.SabotageConstructionDelay:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then PreviewInvalid := False;
@@ -391,7 +391,7 @@ begin
                 PreviewInvalid := False;
             MAP.SabotageRoad:
               if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
+                (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
                 PreviewInvalid := False;
           end;
         end;
@@ -933,22 +933,22 @@ begin
     X := Random(MAP.LastMapTileIndex);
     Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
-       not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
+      (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
+      not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, MAP.SharkActorKind);
       Inc(MAP.SpawnedSharkCount);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
+        (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
+        (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
+        (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
         X := X - 3;
     end;
     X := Random(MAP.LastMapTileIndex);
     Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
-       not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
+      (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
+      not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, MAP.WhaleActorKind);
       Inc(MAP.SpawnedWhaleCount);
@@ -1169,8 +1169,8 @@ begin
       GFX.NormalizeMapPoint(SpawnOriginPosition, BuildingOrigin);
       if ((EventSites[StructureKind - 40].X + BuildingOrigin.X = OriginTileX) and
           (EventSites[StructureKind - 40].Y + BuildingOrigin.Y = OriginTileY)) or
-         (EventSites[StructureKind - 40].AltX + BuildingOrigin.X = OriginTileX) or
-         (EventSites[StructureKind - 40].AltY + BuildingOrigin.Y = OriginTileY) then
+        (EventSites[StructureKind - 40].AltX + BuildingOrigin.X = OriginTileX) or
+        (EventSites[StructureKind - 40].AltY + BuildingOrigin.Y = OriginTileY) then
         MatchesActorEventSite := True
       else
         MatchesActorEventSite := False;
@@ -1262,9 +1262,9 @@ begin
                 end;
             end;
             if (ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-              Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = 31) and
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = 31) and
               (ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-                Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY = 15) then
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY = 15) then
               case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                 0..24:
                   begin
@@ -1505,10 +1505,10 @@ begin
                 26, 32:
                   if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 >
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
-                        DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                       PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
                   else
@@ -1520,7 +1520,7 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9
                       + DATEN.TerrainSlopeHeights.Values[
                         DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)];
@@ -1528,24 +1528,24 @@ begin
                 29, 34:
                   if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 <=
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
-                        DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                   begin
                     if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
                       (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
                     begin
                       if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                          DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant))
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                              DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                                PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant))
                         or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                            DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                              PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                              DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                                PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
                       begin
                         MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
                           PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileY] := 255;
@@ -1604,16 +1604,16 @@ begin
                 26, 32:
                   if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 >
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
-                        DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                       PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3
                   else if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                    PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) >= 40) and
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) <= 51) then
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
                       ActorIndex].Position.X)^) <> 0 then
@@ -1622,18 +1622,18 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
                       DATEN.TerrainSlopeHeights.Values[
                         DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                           PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)];
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                        DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryDescentVariant))
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                            DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                              PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryDescentVariant))
                       or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                          DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateDescentVariant)) then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                            DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                              PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateDescentVariant)) then
                       case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                         26:
                           if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value,
@@ -1720,19 +1720,19 @@ begin
                 29, 34:
                   if PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 3 <=
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
-                        DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
+                    DATEN.TerrainSlopeHeights.Values[
+                      DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] then
                   begin
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                        DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant))
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                            DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                              PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant))
                       or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                        PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
-                          DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
-                            PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
+                          PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) = Integer(EventSites[
+                            DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+                              PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
                     begin
                       MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y] := 255;
@@ -1811,8 +1811,8 @@ begin
                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex].Height div 2;
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
@@ -1829,12 +1829,12 @@ begin
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedDirection];
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Facing.UnsignedMotionRows[DATEN.MapFacing,
-                PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
           end
           else if Deferred then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
@@ -2053,7 +2053,7 @@ begin
               2:
                 begin
                   if (RoadPieceIndex = 2) or (RoadPieceIndex = 3) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 17) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 17) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
                     if not ANIM.IsNextActorStepBlocked(3, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 7, 0);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2061,7 +2061,7 @@ begin
               3:
                 begin
                   if (RoadPieceIndex = 2) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                     if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.IsNextActorStepBlocked(2, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2069,7 +2069,7 @@ begin
               4:
                 begin
                   if (RoadPieceIndex = 4) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                     if not ANIM.IsNextActorStepBlocked(2, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 11, 1);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2077,7 +2077,7 @@ begin
               5:
                 begin
                   if (RoadPieceIndex = 3) or (RoadPieceIndex = 4) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 18) or (RoadPieceIndex = 19) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 18) or (RoadPieceIndex = 19) or (RoadPieceIndex = 21) then
                     if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.IsNextActorStepBlocked(3, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2085,7 +2085,7 @@ begin
               6:
                 begin
                   if (RoadPieceIndex = 4) or (RoadPieceIndex = 3) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 19) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 19) or (RoadPieceIndex = 18) or (RoadPieceIndex = 21) then
                     if not ANIM.IsNextActorStepBlocked(0, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 9, 2);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2093,7 +2093,7 @@ begin
               7:
                 begin
                   if (RoadPieceIndex = 3) or (RoadPieceIndex = 2) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 18) or (RoadPieceIndex = 17) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 18) or (RoadPieceIndex = 17) or (RoadPieceIndex = 21) then
                     if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.IsNextActorStepBlocked(1, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2101,7 +2101,7 @@ begin
               8:
                 begin
                   if (RoadPieceIndex = 2) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                     if not ANIM.IsNextActorStepBlocked(1, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 5, 3);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2109,7 +2109,7 @@ begin
               9:
                 begin
                   if (RoadPieceIndex = 4) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
-                     (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
+                    (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
                     if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.IsNextActorStepBlocked(0, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
@@ -2128,8 +2128,8 @@ begin
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                             MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                              MAP.Slots^[Index].TileX + 1,
-                                MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathPositiveX;
+                                  MAP.Slots^[Index].TileX + 1,
+                                  MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathPositiveX;
                           MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX + 1;
                         end
                         else
@@ -2145,8 +2145,8 @@ begin
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                             MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                              MAP.Slots^[Index].TileX - 1,
-                                MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathNegativeX;
+                                  MAP.Slots^[Index].TileX - 1,
+                                  MAP.Slots^[Index].TileY) - MAP.FirstRoadTerrainKind)].NextPathNegativeX;
                           MAP.Slots^[Index].TileX := MAP.Slots^[Index].TileX - 1;
                         end
                         else
@@ -2162,8 +2162,8 @@ begin
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                             MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                              MAP.Slots^[Index].TileX,
-                                MAP.Slots^[Index].TileY - 1) - MAP.FirstRoadTerrainKind)].NextPathNegativeY;
+                                  MAP.Slots^[Index].TileX,
+                                  MAP.Slots^[Index].TileY - 1) - MAP.FirstRoadTerrainKind)].NextPathNegativeY;
                           MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY - 1;
                         end
                         else
@@ -2179,8 +2179,8 @@ begin
                         begin
                           MAP.PActorStates(MAP.Slots)^[Index].KindSpecificState :=
                             MAP.TerrainTransitionsPtr^[(DUMMY.ReadBoundedTerrainBaseKind(
-                              MAP.Slots^[Index].TileX,
-                                MAP.Slots^[Index].TileY + 1) - MAP.FirstRoadTerrainKind)].NextPathPositiveY;
+                                  MAP.Slots^[Index].TileX,
+                                  MAP.Slots^[Index].TileY + 1) - MAP.FirstRoadTerrainKind)].NextPathPositiveY;
                           MAP.Slots^[Index].TileY := MAP.Slots^[Index].TileY + 1;
                         end
                         else

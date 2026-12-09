@@ -649,7 +649,7 @@ begin
         Row := 0;
         Index := Obj.FirstVisibleChoice^[Obj.BuildMode];
         while (DATEN.BuildMenuCycleKeys.VisibleRows[Obj.LayoutIndex] > Row) and
-              (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
+          (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
@@ -881,9 +881,9 @@ begin
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for ChoiceIndex := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 0]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 1]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 2]) or
-       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 3]) then
+      (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 1]) or
+      (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 2]) or
+      (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 3]) then
     begin
       FoundIndex := ChoiceIndex;
       ChoiceIndex := Integer(Obj.ChoiceCounts^[Mode]) - 1;
@@ -1257,7 +1257,7 @@ begin
   MAP.MainMenuItemIndex := 23;
   for Index := 0 to 22 do
     if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
-       (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
+      (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
     begin
       MAP.MainMenuItemIndex := Index;
       Index := 22;
@@ -1280,7 +1280,7 @@ begin
 {$ENDIF}
   for Index := 0 to 22 do
     if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
-       (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
+      (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
     begin
 {$IFDEF ENGLISH}
       MenuItem := Index;

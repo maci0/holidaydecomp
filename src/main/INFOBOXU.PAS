@@ -291,8 +291,8 @@ begin
     6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     7:
       Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div
-        100) +
-           '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
+          100) +
+        '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     8: Text := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
     9:
       with Info.Building^ do
@@ -305,8 +305,8 @@ begin
     10: Text := IntToStr(Info.Condition * 100 div 127);
     11:
       Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
-          IntToStr(Info.Special^.TicksRemaining) + ' ' +
-          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
+        IntToStr(Info.Special^.TicksRemaining) + ' ' +
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.MaxTerrainCornerHeight * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.Board1Total);
@@ -315,15 +315,15 @@ begin
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
     GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].LeadingTextRight - Info.TextRows^[RowIndex].LeadingTextLeft, 0,
-        Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
+      Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
   if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
     GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
-        Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], Text);
+      Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], Text);
   if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
     GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
-        Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
+      Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
   Info.StoredHeight := Info.StoredHeight + Info.TextRows^[RowIndex].HeightAdvance;
   Info.StoredWidth := GFX.MaxInt32(Info.StoredWidth, Info.TextRows^[RowIndex].MinimumWindowWidth);
 end;
@@ -720,7 +720,7 @@ begin
       begin
         if ((View.BaseTerrainKind >= FirstRoadTerrainKind) and (View.BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
           ((View.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
-           (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
+            (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
           View.Mode := 11
         else
           View.Mode := 12;

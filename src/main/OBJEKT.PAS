@@ -90,7 +90,7 @@ end;
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
   if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
-     (ReadBoundedActorTileState(0, TileY, TileX) = 255) and (ReadBoundedStructureTileKind(TileX, TileY) = 255) then
+    (ReadBoundedActorTileState(0, TileY, TileX) = 255) and (ReadBoundedStructureTileKind(TileX, TileY) = 255) then
     IsActorNavigationTileClear := True
   else
     IsActorNavigationTileClear := False;
@@ -109,8 +109,8 @@ begin
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
-       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) and
-       (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
+      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) and
+      (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
       IsActorDirectionBlocked := 0
     else
       IsActorDirectionBlocked := 1;
@@ -134,7 +134,7 @@ begin
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
-       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) then
+      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) then
       IsActorDirectionTerrainBlocked := 0
     else
       IsActorDirectionTerrainBlocked := 1;
@@ -240,7 +240,7 @@ begin
       Coords.TileY := Slots^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
-         IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
+        IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
       begin
         Clear := False;
         Break;
@@ -689,7 +689,7 @@ begin
               begin
                 if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = WaterTerrainKind) and
                   (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
-                   (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
+                  (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
                 begin
                   if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                     {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(1);
@@ -858,13 +858,13 @@ begin
             PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
               Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y;
             PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
-              PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
+                PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
               PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
           end;
           if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-            Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
-             (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-               Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
+                Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
+            (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
+                Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
           begin
             Routing := 0;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
@@ -932,13 +932,13 @@ begin
               PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
                 Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y;
               PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
-                PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
                 PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
             end;
             if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-              Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
+                  Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
               (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
-                Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
+                  Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
             begin
               if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord = 0 then
               begin
@@ -987,15 +987,15 @@ begin
                 ActorIndex) = 1 then
                 RemoveActorSlot(ActorIndex)
               else if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
-                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X <
-                   MAP.LastMapTileIndex) and
-                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
-                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                   Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y <
-                   MAP.LastMapTileIndex) then
+                  Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X > 0) and
+                (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+                  Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X <
+                  MAP.LastMapTileIndex) and
+                (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+                  Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y > 0) and
+                (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+                  Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y <
+                  MAP.LastMapTileIndex) then
               begin
                 PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
@@ -1084,7 +1084,7 @@ begin
                 if (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
                       PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
                       Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].X = 31) and
-                   (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+                  (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
                       PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
                       Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
                 begin

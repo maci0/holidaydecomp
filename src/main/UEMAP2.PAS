@@ -335,9 +335,9 @@ var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
-    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
-       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     GetOwnershipReliefAtlasY := 24
   else if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
@@ -373,9 +373,9 @@ var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
-    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
-       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     GetOwnershipSlopeAtlasY := 24
   else if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
@@ -390,8 +390,8 @@ end;
 function GetTerrainReliefAtlasX(CellX, CellY: Word): Word;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
-       (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainReliefAtlasX := 50
   else
     GetTerrainReliefAtlasX := 48;
@@ -404,8 +404,8 @@ begin
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetTerrainReliefAtlasY := 26
   else if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
-            (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
   else
     GetTerrainReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
@@ -418,8 +418,8 @@ begin
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetTerrainSlopeAtlasX := 48
   else if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
-            (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainSlopeAtlasX := 54
   else
     GetTerrainSlopeAtlasX := 52;
@@ -451,9 +451,9 @@ end;
 function GetStructureReliefAtlasY(CellX, CellY: Word): Word;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
-    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
-       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
   begin
     GetStructureReliefAtlasY := 24;
     Exit;
@@ -496,9 +496,9 @@ end;
 function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
-    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
-       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+    ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
   begin
     GetStructureSlopeAtlasY := 24;
     Exit;
@@ -567,9 +567,9 @@ begin
   else
   begin
     if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
-      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
-       ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
-         (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
+        (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+      ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+        (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     begin
       GetStructureClassesAtlasY := 34;
       Exit;
@@ -612,7 +612,7 @@ begin
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth,
       Integer(BottomPixel) -
-        (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
+      (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
       SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
@@ -1329,7 +1329,7 @@ begin
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
-        SourceHandle, 0, 0, SRCCOPY);
+      SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := 14;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -1824,10 +1824,10 @@ procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
 begin
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-      Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
+        Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - Window.MapImageHeight div 2,
-      502 - Window.MapImageHeight), 0);
+        502 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   SelectOverviewLayer(10, Window);
@@ -1973,10 +1973,10 @@ begin
   TForm(@Window).Left := 0;
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
-      Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
+        Window.MapImageWidth div 2, 1002 - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
     MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 -
-      Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
+        Window.MapImageHeight div 2, 502 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, 1002 - Window.MapImageWidth, Window.MapScrollPixelX, Window);
   TForm(@Window).Show;

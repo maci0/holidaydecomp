@@ -288,7 +288,7 @@ begin
     Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 14,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
     GFX.FormatScaledInteger(SabotageActions^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
-      PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+    PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
   SabotageWindowState.PreviewBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);

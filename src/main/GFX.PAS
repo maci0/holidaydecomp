@@ -661,8 +661,8 @@ var
 begin
   EntryValue := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
   if (EntryValue <> 255) and
-     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> 255) and
-     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> 255) then
+    (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> 255) and
+    (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> 255) then
     RemoveCoordinateQueueEntry := EntryValue
   else
     RemoveCoordinateQueueEntry := 255;
@@ -909,13 +909,13 @@ var
 begin
   Eligible := False;
   if IsValidMapPoint(Integer(TileX), Integer(TileY)) and
-     (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
+    (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
     if (MAP.TerrainBaseKindMap^[TileX, TileY] >= MAP.FirstRoadTerrainKind) and
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[TileX, TileY] <= 127) and
       ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
-       (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
+        (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -928,8 +928,8 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(TileX, TileY) and (GetRegionIdAtCell(TileX, TileY) = RegionId) and
-     (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
-       (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
+    (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;
@@ -1044,7 +1044,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1065,7 +1065,7 @@ begin
     PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
