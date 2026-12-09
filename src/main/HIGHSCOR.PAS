@@ -632,12 +632,12 @@ begin
   begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 1] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 8];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 2] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 9];
-    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 3] :=
-      PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 10];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 3] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 10];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 4] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 11];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 5] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 12];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 13];
-  end; Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
+  end;
+  Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;

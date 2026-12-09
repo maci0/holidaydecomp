@@ -170,7 +170,7 @@ type
   PUnusedFileMenuDispatchView = ^TUnusedFileMenuDispatchView;
   TFileMenuItemStorageView = packed record
     Pad: array[0..8] of Byte;
-    Disp: PUnusedFileMenuDispatchView;
+    Dispatch: PUnusedFileMenuDispatchView;
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
@@ -832,23 +832,23 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00080d0f }
-function IsValidSaveFileBaseName(Src: string): Boolean;
+function IsValidSaveFileBaseName(BaseName: string): Boolean;
 var
   CharacterIndex: Integer;
 begin
   IsValidSaveFileBaseName := True;
-  if Length(Src) < 1 then
+  if Length(BaseName) < 1 then
     IsValidSaveFileBaseName := False
-  else if Length(Src) > 8 then
+  else if Length(BaseName) > 8 then
     IsValidSaveFileBaseName := False
-  else if not ((((Src[1] >= 'a') and (Src[1] <= 'z')) or ((Src[1] >= 'A') and (Src[1] <= 'Z')))) then
+  else if not ((((BaseName[1] >= 'a') and (BaseName[1] <= 'z')) or ((BaseName[1] >= 'A') and (BaseName[1] <= 'Z')))) then
     IsValidSaveFileBaseName := False
   else
-    for CharacterIndex := 2 to Length(Src) do
-      if not ((((Src[CharacterIndex] >= 'a') and (Src[CharacterIndex] <= 'z')) or
-        ((Src[CharacterIndex] >= 'A') and (Src[CharacterIndex] <= 'Z')) or
-        ((Src[CharacterIndex] >= '0') and (Src[CharacterIndex] <= '9')) or
-        (Src[CharacterIndex] = '_'))) then
+    for CharacterIndex := 2 to Length(BaseName) do
+      if not ((((BaseName[CharacterIndex] >= 'a') and (BaseName[CharacterIndex] <= 'z')) or
+        ((BaseName[CharacterIndex] >= 'A') and (BaseName[CharacterIndex] <= 'Z')) or
+        ((BaseName[CharacterIndex] >= '0') and (BaseName[CharacterIndex] <= '9')) or
+        (BaseName[CharacterIndex] = '_'))) then
         IsValidSaveFileBaseName := False;
 end;
 {$F+}

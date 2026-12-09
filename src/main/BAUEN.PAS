@@ -133,13 +133,11 @@ var
   var
     AvailableFunds: LongInt;
   begin
-    AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) +
-      MAP.FinanceTerms.LoanLimit;
+    AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) + MAP.FinanceTerms.LoanLimit;
     if Budget > AvailableFunds then
       ComputeRandomizedBidBudget := 0
     else
-      ComputeRandomizedBidBudget := Budget +
-        Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
+      ComputeRandomizedBidBudget := Budget + Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
   end;
 
 begin

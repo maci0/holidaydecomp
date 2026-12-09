@@ -679,11 +679,9 @@ begin
   FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
-    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 10,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
+    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
   else
-    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 9,
-      Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
+    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 9, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
@@ -1187,8 +1185,7 @@ var
   MidiResultCode: Word;
 begin
   MAP.MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume :=
-    MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
+  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -1208,8 +1205,7 @@ begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
       if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
-      while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and
-        (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
+      while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
       begin
         Inc(MAP.SelectedMusicTrack);
         if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;

@@ -199,7 +199,7 @@ type
   PByteValue = ^Byte;
 var
   DataFile: Text;
-  C: Char;
+  LocaleLetter: Char;
   EntryIndex, ColumnIndex: Integer;
   DecayIndex: ShortInt;
 begin
@@ -207,8 +207,8 @@ begin
   AssignFile(DataFile, MAP.GameDataDirectory + 'MoDatyp.dat');
   Reset(DataFile);
   ReadLn(DataFile);
-  ReadLn(DataFile, C);
-  case C of
+  ReadLn(DataFile, LocaleLetter);
+  case LocaleLetter of
     'E': MAP.LocaleMode := 2;
     'A': MAP.LocaleMode := 1;
     'F': MAP.LocaleMode := 3;
@@ -330,22 +330,22 @@ begin
   LoadEconomyModelData;
   LoadEconomyLabelsAndPlayerNames;
   MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
-  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
+  MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
   MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
-  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
+  MAP.WindowUiState.References[3] := MAP.EndFormPtr;
   MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
   MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
-  MAP.WindowUiState.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
-  MAP.WindowUiState.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
+  MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
+  MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
   MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
-  MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
+  MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
   MAP.WindowUiState.References[10] := nil;
   MAP.WindowUiState.References[11] := nil;
   MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
-  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
+  MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
   MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
   MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
-  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
+  MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
 end;
 
 { ADDRESS: MAIN 0x00020765 }

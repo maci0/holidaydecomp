@@ -984,8 +984,7 @@ begin
     if Kind in [111..124] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
     else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
-      MAP.ActorStatusPtr^.Ratings[Owner] :=
-        Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
+      MAP.ActorStatusPtr^.Ratings[Owner] := Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
   end;
   SCHLUSS.RemovePlacementNode(PlacementPtr);
 end;
@@ -998,11 +997,11 @@ type
   PLineRefreshFootprints = ^TLineRefreshFootprints;
 var
   TileY, TileX: SmallInt;
-  P: SCHLUSS.PRegionState;
+  Region: SCHLUSS.PRegionState;
 begin
-  P := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
+  Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
   if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
-    P^.SecondaryRegionCount := P^.SecondaryRegionCount + GFX.MaxInt32(Abs(StartX - EndX), Abs(StartY - EndY)) + 1;
+    Region^.SecondaryRegionCount := Region^.SecondaryRegionCount + GFX.MaxInt32(Abs(StartX - EndX), Abs(StartY - EndY)) + 1;
   for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
     SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartX, EndX) + 5 - 1), 0)) do
     for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY) - 5 + 1 - 4), MAP.LastMapTileIndex)) to

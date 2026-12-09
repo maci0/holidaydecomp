@@ -132,8 +132,6 @@ begin
 end;
 
 procedure LoadGameBitmaps;
-type
-  PShortString = ^string;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);

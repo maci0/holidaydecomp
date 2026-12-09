@@ -696,214 +696,215 @@ type
       1: (X, Y: Integer);
   end;
 var
-  UnusedFrameLongA, P, Q, UnusedFrameLongB: LongInt;
+  UnusedFrameLongA, SpawnCoord, OffsetCoord, UnusedFrameLongB: LongInt;
   UnusedFrameWord: Word;
 begin
-  P := Coord;
+  SpawnCoord := Coord;
   case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
     7:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, MAP.TennisActorKind, 0) then
-        ANIM.SpawnActorAtPosition(P, MAP.TennisActorKind);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X,
+        MAP.TennisActorKind, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, MAP.TennisActorKind);
     58:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 66, 0) then
-        ANIM.SpawnActorAtPosition(P, 66);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 66, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, 66);
     6:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 67, 0) then
-        ANIM.SpawnActorAtPosition(P, 67);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 67, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, 67);
     73:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
         if Random(2) = 1 then
         begin
-          if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 68, 0) then
-            ANIM.SpawnActorAtPosition(P, 68);
+          if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 68, 0) then
+            ANIM.SpawnActorAtPosition(SpawnCoord, 68);
         end
-        else if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 69, 0) then
-          ANIM.SpawnActorAtPosition(P, 69);
+        else if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 69, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 69);
       end;
     87:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 48, 0) then
-        ANIM.SpawnActorAtPosition(P, 48);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 48, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, 48);
     78:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 49, 0) then
-          ANIM.SpawnActorAtPosition(P, 49);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 49, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 49);
       end;
     80:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 50, 0) then
-          ANIM.SpawnActorAtPosition(P, 50);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 50, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 50);
       end;
     70:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 52, 0) then
-          ANIM.SpawnActorAtPosition(P, 52);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 52, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 52);
       end;
     65:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
         case Random(6) of
           0:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 71, 0) then
-              ANIM.SpawnActorAtPosition(P, 71);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 71, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 71);
           1:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 72, 0) then
-              ANIM.SpawnActorAtPosition(P, 72);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 72, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 72);
           2:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 73, 0) then
-              ANIM.SpawnActorAtPosition(P, 73);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 73, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 73);
           3:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 74, 0) then
-              ANIM.SpawnActorAtPosition(P, 74);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 74, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 74);
           4:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 75, 0) then
-              ANIM.SpawnActorAtPosition(P, 75);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 75, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 75);
           5:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 76, 0) then
-              ANIM.SpawnActorAtPosition(P, 76);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 76, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 76);
         end;
       end;
     74:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 59, 0) then
-          ANIM.SpawnActorAtPosition(P, 59);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 59, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 59);
       end;
     55:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 60, 0) then
-          ANIM.SpawnActorAtPosition(P, 60);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 60, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 60);
       end;
     38:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 61, 0) then
-          ANIM.SpawnActorAtPosition(P, 61);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 61, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 61);
       end;
     56:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X3 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y3 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 62, 0) then
-          ANIM.SpawnActorAtPosition(P, 62);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X3 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y3 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 62, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 62);
       end;
     39:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 64, 0) then
-          ANIM.SpawnActorAtPosition(P, 64);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 64, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 64);
       end;
     64:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 63, 0) then
-          ANIM.SpawnActorAtPosition(P, 63);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 63, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 63);
       end;
     32:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 26, 0) then
-          ANIM.SpawnActorAtPosition(P, 26);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 26, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 26);
       end;
     33:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 27, 0) then
-          ANIM.SpawnActorAtPosition(P, 27);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 27, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 27);
       end;
     20:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 39, 0) then
-        ANIM.SpawnActorAtPosition(P, 39);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 39, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, 39);
     23:
-      if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(P).Y, TEventCoordPair(P).X) = 255 then
-        ANIM.SpawnActorAtPosition(P, MAP.HelicopterActorKind);
+      if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X) = 255 then
+        ANIM.SpawnActorAtPosition(SpawnCoord, MAP.HelicopterActorKind);
     72:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 40, 0) then
-          ANIM.SpawnActorAtPosition(P, 40);
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X1 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y1 + TEventCoordPair(SpawnCoord).Y;
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 40, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord, 40);
       end;
     57:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 41, 0) then
-        ANIM.SpawnActorAtPosition(P, 41);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 41, 0) then
+        ANIM.SpawnActorAtPosition(SpawnCoord, 41);
     69:
-      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
       begin
-        TEventCoordPair(Q).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(P).X;
-        TEventCoordPair(Q).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(P).Y;
+        TEventCoordPair(OffsetCoord).X := SpawnOffsets[DATEN.MapFacing].X2 + TEventCoordPair(SpawnCoord).X;
+        TEventCoordPair(OffsetCoord).Y := SpawnOffsets[DATEN.MapFacing].Y2 + TEventCoordPair(SpawnCoord).Y;
         case Random(4) of
           0:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 28, 0) then
-              ANIM.SpawnActorAtPosition(P, 28);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 28, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 28);
           1:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 29, 0) then
-              ANIM.SpawnActorAtPosition(P, 29);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 29, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 29);
           2:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 30, 0) then
-              ANIM.SpawnActorAtPosition(P, 30);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 30, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 30);
           3:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 31, 0) then
-              ANIM.SpawnActorAtPosition(P, 31);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(OffsetCoord).Y, TEventCoordPair(OffsetCoord).X, 31, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord, 31);
         end;
       end;
     40..51:
       if Random(35) = 12 then
-        if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+        if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
           case Random(3) of
             0:
-              if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 7, 0) then
-                ANIM.SpawnActorAtPosition(P, 7);
+              if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 7, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 7);
             1:
-              if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 8, 0) then
-                ANIM.SpawnActorAtPosition(P, 8);
+              if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 8, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 8);
             2:
-              if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 9, 0) then
-                ANIM.SpawnActorAtPosition(P, 9);
+              if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 9, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 9);
           end;
     MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
       if Random(30) < 1 then
-        if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
+        if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then
           case Random(3) of
             0:
-              if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, 34);
+              if not ANIM.HasAnyActorAtTile(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 34);
             1:
-              if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, 35);
+              if not ANIM.HasAnyActorAtTile(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 35);
             2:
-              if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, 36);
+              if not ANIM.HasAnyActorAtTile(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X) then
+                ANIM.SpawnActorAtPosition(SpawnCoord, 36);
           end;
   end;
 end;
@@ -1208,11 +1209,11 @@ type
   PActorEventSlots = ^TActorEventSlots;
 const
   ActorsSizeCheck = 1 div Ord(SizeOf(TActorEventSlots) = 64040);
-  ActionsSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
+  CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
   SpritesSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
-  EventDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
-  FrameDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
+  MovementDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
+  LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
   HeightDataSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
@@ -1874,7 +1875,7 @@ const
   FirstUpdatedActorSlot = MAP.LastReservedActorSlot + 1;
   SoundCountdownViewSizeCheck = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
   EventActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
-  ActorPathsSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);
+  ByteAnimationFrameTableSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);
   TerrainTransitionsSizeCheck = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
   Index, RoadPieceIndex, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;

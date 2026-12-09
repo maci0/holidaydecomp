@@ -165,8 +165,8 @@ begin
     if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <=
       SabotageActionCount - 1 then
     begin
-      SelectionState.SelectedSabotageItem := Tables.SabotageRowToItem[(Y -
-        Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
+      SelectionState.SelectedSabotageItem :=
+        Tables.SabotageRowToItem[(Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
       Textefestlegen;
       Saboimage.Refresh;
     end;

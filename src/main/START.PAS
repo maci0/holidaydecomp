@@ -562,8 +562,9 @@ type
   PStartModeControlsView = ^TStartModeControlsView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
-  TPlayerColorOrder = array[0..8] of Byte;
-  PPlayerColorOrder = ^TPlayerColorOrder;
+  { Indexed by owner id: element N is DATEN.PlayerColorOrder[N - 1]. }
+  TOwnerPaletteIndices = array[0..8] of Byte;
+  POwnerPaletteIndices = ^TOwnerPaletteIndices;
 procedure ShowStartWindow(var Window: TStartModeControlsView);
 procedure LoadStartWindowText(Window: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
@@ -733,13 +734,13 @@ begin
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
   DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
     DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
-    TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BackgroundBitmap);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
+  TStartform(MAP.StartFormPtr).OpponentCountLabel.RestoreBackground(
+    Pointer(TStartform(MAP.StartFormPtr).Bild),
+    TStartform(MAP.StartFormPtr).BackgroundBitmap);
+  TStartform(MAP.StartFormPtr).OpponentCountLabel.Text :=
     IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).OpponentCountLabel.Draw(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -759,9 +760,9 @@ procedure TStartGameButton.Activate;
 var
   SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
-  DATEN.PlayerNames[0] := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
-  SessionLabel.Text := TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GameTitleInput.Text;
-  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
+  DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).GameTitleInput.Text;
+  SessionLabel.Text := TStartform(MAP.StartFormPtr).GameTitleInput.Text;
+  TForm(MAP.StartFormPtr).Hide;
   PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
@@ -780,7 +781,7 @@ procedure TStartScenarioModeButton.Activate;
 var
   UnusedFrameLong: LongInt;
 begin
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     if MAP.StartScenarioModeActive = 0 then
     begin
@@ -901,7 +902,7 @@ end;
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
 begin
-  TControl(PStartFormSlot(@MAP.StartFormPtr)^).Enabled := False;
+  TControl(MAP.StartFormPtr).Enabled := False;
   MAP.LoadGameFormPtr := Pointer(TLadenForm.Create(Application));
   TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
@@ -909,7 +910,7 @@ end;
 { ADDRESS: MAIN 0x000b0cbb }
 procedure TStartExitButton.Activate;
 begin
-  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
+  TForm(MAP.StartFormPtr).Hide;
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
   Application.Terminate;
 end;
@@ -918,42 +919,42 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 0;
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 1;
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode2Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 2;
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode1Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Mode0Toggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000b0db1 }
 procedure SelectStartColor(SelectedColor: Byte);
 var
-  Index: Byte;
+  OwnerIndex: Byte;
 begin
-  for Index := 2 to 8 do
-    if PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] = SelectedColor then
+  for OwnerIndex := 2 to 8 do
+    if POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] = SelectedColor then
     begin
-      PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] := DATEN.PlayerColorOrder[0];
+      POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] := DATEN.PlayerColorOrder[0];
       DATEN.PlayerColorOrder[0] := SelectedColor;
     end;
 end;
@@ -963,160 +964,160 @@ end;
 procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).GreenToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).YellowToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OrangeToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).RedToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PurpleToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).PinkToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).CyanToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
-  TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BlueToggle.ClearSelection(
-    Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild));
+  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
+  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(
+    Pointer(TStartform(MAP.StartFormPtr).Bild));
 end;
 
 { ADDRESS: ENGLISH 0x000b1613 }
@@ -1144,7 +1145,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 1;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1183,7 +1184,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 2;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1222,7 +1223,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 3;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1261,7 +1262,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 4;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1300,7 +1301,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 5;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1339,7 +1340,7 @@ begin
   end;
 {$ELSE}
   DATEN.ScenarioIndex := 6;
-  with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do
+  with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1496,7 +1497,7 @@ end;
 { ADDRESS: MAIN 0x000b19df }
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
-  Self.Hide;
+  Hide;
   PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := 700;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
@@ -1555,7 +1556,7 @@ begin
   Window.BlueToggle.Enable(Window.StartImage);
   Window.GreenToggle.Enable(Window.StartImage);
   TImage(Window.StartImage).Refresh;
-  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Show;
+  TForm(MAP.StartFormPtr).Show;
 end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }

@@ -285,7 +285,6 @@ procedure TEndeform.FormShow(Sender: TObject);
 type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
-  TBitmapDirectoryPath = string;
   PEndMenuExtent = ^Integer;
   PEndMenuReceiverByte = ^Byte;
 var

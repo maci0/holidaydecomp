@@ -267,9 +267,8 @@ end;
 { ADDRESS: MAIN 0x000e0294 }
 function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TFinanceItemTableView): Byte;
 begin
-  Result := Byte(GFX.PointWithinBounds(X, Y,
-    Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-    Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
+  HitTestFinanceItem := Byte(GFX.PointWithinBounds(X, Y, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+      Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
 end;
 
 { ADDRESS: MAIN 0x000e0300 }

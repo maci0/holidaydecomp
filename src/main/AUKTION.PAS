@@ -614,9 +614,7 @@ begin
           begin
             Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
             Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-            WinProcs.BitBlt(Auction.TransferBlitDC,
-              Tables.AuctionRegions[2].Left,
-              Tables.AuctionRegions[2].Top,
+            WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top,
               340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
             GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 10, 128, 1, 1,
               DATEN.TileOwnerDisplayNames[Auction.Bidder] + ' ' + Auction.Texts^[9]);

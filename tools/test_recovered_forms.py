@@ -388,7 +388,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = _free(17, "procedure InitializeAnimationSubsystem;")
         self.assertEqual(body.count("GetMem("), 9)
         self.assertIn("  LastMapTileIndex = 250;", _unit("MAP"))
-        self.assertIn("for Index := 0 to MAP.LastMapTileIndex do\n    for GridColumn := 0 to MAP.LastMapTileIndex do", body)
+        self.assertIn("for Index := 0 to MAP.LastMapTileIndex do\n    for GridRow := 0 to MAP.LastMapTileIndex do", body)
         self.assertIn("  LastActorSlotIndex = 1600;", _unit("MAP"))
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
         self.assertIn("  LastReservedActorSlot = 35;", _unit("MAP"))
@@ -403,8 +403,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         expected = ["FreeMem(Slots, SizeOf(MAP.TActorStates));",
                     "FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));",
                     "FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));",
-                    "FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);",
-                    "FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);",
+                    "FreeMem(PrimaryActorTileStateMap, TileGridBytes);",
+                    "FreeMem(SecondaryActorTileStateMap, TileGridBytes);",
                     "FreeMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));",
                     "FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));",
                     "FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));",

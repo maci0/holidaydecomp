@@ -306,8 +306,7 @@ begin
   if MAP.NewsCenterOnEvent = 1 then
   begin
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[1].MinX, Bounds.Rows[1].MinY,
-      32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[1].MinX, Bounds.Rows[1].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, 214, 305, 0, 1, FormatNewsMessage(Index));
@@ -563,16 +562,14 @@ begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].MinX, Bounds.Rows[2].MinY,
-      32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].MinX, Bounds.Rows[2].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 3;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].MinX, Bounds.Rows[3].MinY,
-      32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].MinX, Bounds.Rows[3].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
@@ -585,8 +582,7 @@ begin
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 4;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].MinX, Bounds.Rows[4].MinY,
-      32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].MinX, Bounds.Rows[4].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;

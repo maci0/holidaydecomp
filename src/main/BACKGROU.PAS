@@ -128,8 +128,6 @@ end;
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
   PPointerSlot = ^Pointer;
-  PLongIntValue = ^LongInt;
-  PShortString = ^string;
   TSessionPath = string[144];
   PSessionPath = ^TSessionPath;
   TSessionStartInit = START.TStartWindowStateView;

@@ -891,8 +891,6 @@ end;
 
 { ADDRESS: MAIN 0x00071f69 }
 procedure InitializeInfoBox(var Window);
-type
-  TInfoBoxBitmapDirectory = string[247];
 const
   InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = 487);
 var

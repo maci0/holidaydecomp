@@ -1059,8 +1059,7 @@ begin
       (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
-      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y) and (Cursor.X >= Left) and
-        (Left + Width >= Cursor.X) then
+      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y) and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
       begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> BAUMENU.NoMainMenuItem then
