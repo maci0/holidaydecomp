@@ -277,6 +277,6 @@ end;
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
 end.

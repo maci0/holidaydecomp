@@ -2771,3 +2771,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: GELDMENU `GFX.PPointerSlot(@MAP.MenuWindowOffset)^^` (the global is a `Word`); BAUMENU `PBuildPreviewDefinitions`; MONITOR unused interface `PWordValue`/`PPointerSlot`.
 - Tests: the `test_g10.py` accounting-phase probe declares `TimedEventTablePtr` over its `TimedEventTableStorage`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round 44 (all seven reviewers clean) and main-form casts
+
+- Asked: "continue until no more nitpicks"; round-44 reviewers A to G read every unit and all seven reported no actionable findings.
+- Change: reviewer D noted that BAUMENU casts `@MAP.MainScreenFormPtr^` where MONITOR casts the `Pointer` global itself. BAUMENU, KOMPASS and UEMAP2 (five type casts) now write `THauptschirm(MAP.MainScreenFormPtr)`/`TControl(MAP.MainScreenFormPtr)`. Byte-checked.
+- Declined: the `@MAP.MainScreenFormPtr^`/`@MAP.InfoBoxFormPtr^` call arguments in UEMAP2, DATEN, AUKTION and TIMEEVNT (argument forms are compile-sensitive, like ENDE's `@Window^`).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

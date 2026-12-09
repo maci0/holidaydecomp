@@ -1788,7 +1788,7 @@ begin
   PlaySoundEffect(14);
   TUebersichtsmap2(@Window).Height := 0;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(5);
-  TControl(@MAP.MainScreenFormPtr^).BringToFront;
+  TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00173fab }
@@ -2028,9 +2028,9 @@ begin
       VK_UP, VK_NUMPAD8: PanOverviewFromKeyboard(0, -20);
       VK_PRIOR, VK_NUMPAD9: PanOverviewFromKeyboard(20, -20);
       VK_RETURN, VK_ESCAPE: CloseOverviewWindow(POverviewWindowView(Self)^);
-      VK_SPACE: TControl(@MAP.MainScreenFormPtr^).BringToFront;
+      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
     else
-      SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = VK_F4 then
