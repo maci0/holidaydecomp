@@ -58,7 +58,7 @@ class ObjektDispatchTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TActorRuntimeStateView = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]
-        names = ("Slots", "SpawnedKind2Count", "SpawnedKind3Count", "PrimaryActorTileStateMap", "CompactActorFrameTablePtr", "ActorRouteMask", "ActorCoordinateFrameTablePtr")
+        names = ("Slots", "SpawnedWhaleCount", "SpawnedSharkCount", "PrimaryActorTileStateMap", "CompactActorFrameTablePtr", "ActorRouteMask", "ActorCoordinateFrameTablePtr")
         variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + slot_type

@@ -712,7 +712,7 @@ _LINKED_DATA = {
     0x6FDA: ('ActorFrameTable', 0), 0x6FDC: ('ActorFrameTable', 2),
     0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
-    0x6FEE: ('SpawnedKind2Count', 0), 0x6FF0: ('SpawnedKind3Count', 0),
+    0x6FEE: ('SpawnedWhaleCount', 0), 0x6FF0: ('SpawnedSharkCount', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
     0x6600: ('FileMenuStorage', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),

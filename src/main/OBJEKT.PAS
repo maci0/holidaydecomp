@@ -691,7 +691,7 @@ begin
         ^[ActorIndex].KindSpecificLimit then
       begin
         RemoveActorSlot(ActorIndex);
-        Dec(SpawnedKind2Count);
+        Dec(SpawnedWhaleCount);
         PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       end
@@ -720,7 +720,7 @@ begin
             end
             else
             begin
-              Dec(SpawnedKind2Count);
+              Dec(SpawnedWhaleCount);
               RemoveActorSlot(ActorIndex);
               PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
@@ -728,7 +728,7 @@ begin
           end
           else
           begin
-            Dec(SpawnedKind2Count);
+            Dec(SpawnedWhaleCount);
             RemoveActorSlot(ActorIndex);
             PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
@@ -776,7 +776,7 @@ begin
         ^[ActorIndex].KindSpecificLimit then
       begin
         RemoveActorSlot(ActorIndex);
-        Dec(SpawnedKind3Count);
+        Dec(SpawnedSharkCount);
         PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       end

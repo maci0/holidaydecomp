@@ -3336,8 +3336,8 @@ begin
     Slots^[Index].SkipOcclusionAndTileCleanup := 0;
   end;
   ActorSlotHighWater := 47;
-  SpawnedKind3Count := 0;
-  SpawnedKind2Count := 0;
+  SpawnedSharkCount := 0;
+  SpawnedWhaleCount := 0;
   LoadAnimationDataTables;
 end;
 
@@ -3365,8 +3365,8 @@ begin
   BlockWrite(StateFile, MAP.TerrainTransitionsPtr^, SizeOf(MAP.TTerrainTransitions));
   BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockWrite(StateFile, ActorSlotHighWater, 2);
-  BlockWrite(StateFile, SpawnedKind2Count, 2);
-  BlockWrite(StateFile, SpawnedKind3Count, 2);
+  BlockWrite(StateFile, SpawnedWhaleCount, 2);
+  BlockWrite(StateFile, SpawnedSharkCount, 2);
 end;
 {$I+}
 
@@ -3380,8 +3380,8 @@ begin
   BlockRead(StateFile, MAP.TerrainTransitionsPtr^, SizeOf(MAP.TTerrainTransitions));
   BlockRead(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockRead(StateFile, ActorSlotHighWater, 2);
-  BlockRead(StateFile, SpawnedKind2Count, 2);
-  BlockRead(StateFile, SpawnedKind3Count, 2);
+  BlockRead(StateFile, SpawnedWhaleCount, 2);
+  BlockRead(StateFile, SpawnedSharkCount, 2);
 end;
 {$I+}
 end.

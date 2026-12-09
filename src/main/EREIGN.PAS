@@ -954,11 +954,11 @@ begin
     X := Random(250);
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedKind3Count) < 10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, 3);
-      Inc(MAP.SpawnedKind3Count);
+      Inc(MAP.SpawnedSharkCount);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
           (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
           (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
@@ -968,11 +968,11 @@ begin
     X := Random(250);
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedKind2Count) < 10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, 2);
-      Inc(MAP.SpawnedKind2Count);
+      Inc(MAP.SpawnedWhaleCount);
     end;
     for GridRow := 0 to 60 do
       for GridColumn := 0 to 10 do
@@ -1896,7 +1896,7 @@ begin
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
               61:
               begin
-                SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
+                SOUND.ShortenRunwaySoapCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                 MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;
@@ -1907,7 +1907,7 @@ begin
               end;
               62:
               begin
-                SOUND.ShortenKind5SabotageCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
+                SOUND.ShortenRunwaySoapCountdown(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value);
                 MAP.PrimaryActorTileStateMap^[PActorEventSlots(MAP.Slots)^[ActorIndex].OriginTileX,
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].OriginTileY] := 255;

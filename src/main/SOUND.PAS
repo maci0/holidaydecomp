@@ -66,7 +66,7 @@ procedure CreditStormSurgeCompensation;
 procedure BeginEarthquake;
 procedure ApplyEarthquakeDamageBatch;
 procedure CreditEarthquakeCompensation;
-procedure ShortenKind5SabotageCountdown(Location: LongInt);
+procedure ShortenRunwaySoapCountdown(Location: LongInt);
 function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 procedure AllocateSabotageAndBuildingEventBuffers;
 procedure FreeSabotageBuffer;
@@ -520,7 +520,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140e17 }
-procedure ShortenKind5SabotageCountdown(Location: LongInt);
+procedure ShortenRunwaySoapCountdown(Location: LongInt);
 var
   EventIndex: Integer;
   Found: Boolean;
@@ -537,7 +537,7 @@ begin
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
     if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, CoordValue) and
-      (SabotageEvents^[EventIndex].Kind = 5) then
+      (SabotageEvents^[EventIndex].Kind = MAP.SabotageRunwaySoap) then
       Found := True
     else
       Inc(EventIndex);
@@ -785,15 +785,17 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
-    1: ClearSabotageTargetAtTile(Y, X);
-    2: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    5: begin end;
-    6: MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    8: ClearSabotageTargetAtTile(Y, X);
+    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageSharkDiver: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
+    MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
+    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRunwaySoap: begin end;
+    MAP.SabotageConstructionDelay: MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0,
+      XY, False);
+    MAP.SabotageSmearCampaign: MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
 {$F+}
@@ -808,15 +810,19 @@ begin
   ActorStatusPtr^.Ratings[Actor] :=
     GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
-    0: MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    1: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    2: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    5: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    6: MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    8: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageSharkDiver: MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRunwaySoap: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageConstructionDelay: MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageSmearCampaign: MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}

@@ -107,6 +107,16 @@ const
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  { Sabotage kinds: 6-line blocks of TEXTE/SABOTAGE.TXT, counted from 0. }
+  SabotagePiranhas = 0;
+  SabotageBomb = 1;
+  SabotageStinkBomb = 2;
+  SabotageSharkDiver = 3;
+  SabotageRats = 4;
+  SabotageRunwaySoap = 5;
+  SabotageConstructionDelay = 6;
+  SabotageSmearCampaign = 7;
+  SabotageRoad = 8;
   { News message kinds: template groups of TEXTE/NACHRICH.TXT (lines Kind * 3 + 2 to + 4), named from the German text. }
   NewsEasterStatuesAuctioned = 2;
   NewsKillerSharksSighted = 4;
@@ -847,8 +857,8 @@ var
   SpriteHalfHeightStorage: array[0..1] of Byte;
   SpriteHalfHeight: Integer absolute SpriteHalfHeightStorage;
   ActorSpriteMetricsTablePtr: Pointer;
-  SpawnedKind2Count: Word;
-  SpawnedKind3Count: Word;
+  SpawnedWhaleCount: Word;
+  SpawnedSharkCount: Word;
   PreviewKindStorage: array[0..1] of Byte;
   ActorSlotHighWater: Word;
   PreviewOriginStorage: array[0..3] of Byte;

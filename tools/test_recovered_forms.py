@@ -395,7 +395,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := 6;", body)
         self.assertIn("for Index := 0 to LastActorSlotIndex do", body)
         self.assertIn("ActorSlotHighWater := 47;", body)
-        self.assertLess(body.index("SpawnedKind2Count := 0;"), body.index("LoadAnimationDataTables;"))
+        self.assertLess(body.index("SpawnedWhaleCount := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = _free(17, "procedure ReleaseAnimationSubsystem;")
