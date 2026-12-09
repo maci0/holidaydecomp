@@ -446,10 +446,8 @@ var
 {$IFDEF FREE_DATA}
     if PreviewScale < 100 then
     begin
-      BlitWidth := ((X + Frames^[Tile].Width) * PreviewScale) div 100 -
-        (X * PreviewScale) div 100;
-      BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 -
-        (Y * PreviewScale) div 100;
+      BlitWidth := ((X + Frames^[Tile].Width) * PreviewScale) div 100 - (X * PreviewScale) div 100;
+      BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
       X := PreviewLeft + (X * PreviewScale) div 100;
       Y := PreviewTop + (Y * PreviewScale) div 100;
       WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,

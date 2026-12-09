@@ -1030,7 +1030,7 @@ begin
   begin
     if (Actor = 1) and
       (MAP.ConstructionCosts.LinePlacementPerTile * GFX.MaxInt32(GFX.MaxInt32(StartY, EndY) - GFX.MinInt32(StartY, EndY) + 1,
-        GFX.MaxInt32(StartX, EndX) - GFX.MinInt32(StartX, EndX) + 1) > GetActorBalance(1)) then
+          GFX.MaxInt32(StartX, EndX) - GFX.MinInt32(StartX, EndX) + 1) > GetActorBalance(1)) then
     begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;

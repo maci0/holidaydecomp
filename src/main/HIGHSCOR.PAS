@@ -828,22 +828,16 @@ begin
   Thighscoreform(@Window).CategoryToggleBitmap := TBitmap.Create;
   Thighscoreform(@Window).SelectedCategoryToggleBitmap := TBitmap.Create;
 {$IFDEF ENGLISH}
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
+  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
   Thighscoreform(@Window).PrimaryBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
   Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
+  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
   Thighscoreform(@Window).PrimaryBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
   Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(
-    PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
   PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);

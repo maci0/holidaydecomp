@@ -78,7 +78,7 @@ type
 
 procedure RedrawMainMap(Window: Pointer);
 procedure ShowInfoBoxAtCursor(Window: Pointer);
-procedure HideMainInfoBox(var Sender);
+procedure HideMainInfoBox(var Window);
 procedure IslandInfoButtonHook(var Window);
 procedure GlobalInfoButtonHook(var Window);
 procedure RefreshMainMapScrollbars(var Window: TMainWindowStateView);
@@ -230,7 +230,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004050b }
-procedure HideMainInfoBox(var Sender);
+procedure HideMainInfoBox(var Window);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
 end;
@@ -978,19 +978,19 @@ type
   PTimerRects = ^TTimerRects;
   TTimerMoney = packed record
     Prefix: array[0..387] of Byte;
-    Image: TImage;
+    Menu: TImage;
     Gap: array[0..1289] of Byte;
     Rects: PTimerRects;
-    Busy: Byte;
+    TitleDoubleClick: Byte;
   end;
   PTimerMoney = ^TTimerMoney;
   TTimerOverview = packed record
     Prefix: array[0..391] of Byte;
-    Image: TImage;
+    MenuImage: TImage;
     Gap: array[0..129] of Byte;
     Rects: UEMAP2.POverviewLayoutBounds;
-    Busy: Byte;
-    Mode: ShortInt;
+    HeadingDoubleClick: Byte;
+    LayoutIndex: ShortInt;
   end;
   PTimerOverview = ^TTimerOverview;
   TTimerHints = packed record
@@ -1019,16 +1019,16 @@ begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
+        TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.TitleDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(Cursor);
         for FinanceItem := 9 to 14 do
-          if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+          if GELDMENU.HitTestFinanceItem(Cursor.X - (Menu.Left + TControl(@Prefix[0]).Left),
+            Cursor.Y - (TControl(@Prefix[0]).Top + Menu.Top),
             FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Rects^[FinanceItem].Left + Image.Left + TControl(@Prefix[0]).Left,
-              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Image.Top, Hints.Money[FinanceItem],
+            HELP.ShowContextHint(Rects^[FinanceItem].Left + Menu.Left + TControl(@Prefix[0]).Left,
+              Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
@@ -1037,17 +1037,17 @@ begin
       end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
+        TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(Cursor);
         for OverviewItem := 16 to 20 do
-          if UEMAP2.HitTestOverviewControl(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+          if UEMAP2.HitTestOverviewControl(Cursor.X - (MenuImage.Left + TControl(@Prefix[0]).Left),
+            Cursor.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left) + Image.Left +
+            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left +
                 TControl(@Prefix[0]).Left,
-              Integer(Rects^[Mode, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + Image.Top,
+              Integer(Rects^[LayoutIndex, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + MenuImage.Top,
               Hints.Overview[OverviewItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;

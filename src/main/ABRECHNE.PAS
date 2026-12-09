@@ -1898,7 +1898,7 @@ begin
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if BuildingRules^[Kind].Capacity = AllocatedQuantity then
                 Fee := DATEN.StepFeeUp(Fee)
-              else if ValueRatioScore < 100 then
+              else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
@@ -1912,7 +1912,7 @@ begin
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if CapacityPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
-              else if ValueRatioScore < 100 then
+              else if ValueRatioScore < MaximumPercent then
                 Price := DATEN.StepPriceDown(Price);
           G.SecondChildCursor := G.SecondChildCursor^.Next;
         end;

@@ -1,7 +1,8 @@
 unit Monitor;
 { Pascal reconstruction of German code segment 9 (16016 bytes).
-  Role: form TFernseher (component count 5): the news monitor, plus saved-game load and save
-  and the building, ground, road, river, price, name and message table loaders.
+  Role: form TFernseher (component count 5): the news monitor, saved-game load and save, terrain map
+  save, session option setup, and the building, group, graphic, ground, road, river, price, name,
+  sabotage text and message table loaders.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -111,7 +112,7 @@ var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Playback: TSharedNewsPlayback absolute MAP.NewsPlaybackStateBytes;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
+  ButtonStripHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 
 type
@@ -123,7 +124,7 @@ procedure PlayMonitorVideo(FileName: string);
 var
   SavedTimer, SavedEnabled: Boolean;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
-  Other: TForm absolute MAP.InfoBoxFormPtr;
+  InfoBox: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
 begin
   if TV.Visible then
@@ -139,7 +140,7 @@ begin
     Playback.Phase := 1;
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
-    Other.SetFocus;
+    InfoBox.SetFocus;
     TV.Panel1.Left := 9;
     TV.Panel1.Top := 25;
     TV.Panel1.Width := 332;
@@ -186,7 +187,7 @@ var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
-  Texts: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
+  Templates: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -194,11 +195,11 @@ begin
   Unused.UnusedSecondWord := 0;
   Unused.UnusedFirstWord := 0;
   repeat
-    case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+    case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
       '&':
         begin
           Inc(TemplateCharIndex);
-          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+          case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
                 FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
@@ -215,7 +216,7 @@ begin
       '}':
         begin
           Inc(TemplateCharIndex);
-          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+          case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
                 FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
@@ -238,10 +239,10 @@ begin
     else
       FormattedMessage :=
         FormattedMessage +
-        Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex];
+        Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
-  until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] = '*';
+  until Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] = '*';
   FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
@@ -287,14 +288,14 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 var
-  Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
+  WindowBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
-  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   MAP.NewsQueueEmptyFlag := 0;
-  Handles.Back := Back.Canvas.Handle;
+  Handles.Back := WindowBackground.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
@@ -305,9 +306,9 @@ begin
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
-    MarkerHandle := Marker.Canvas.Handle;
+    ButtonStripHandle := ButtonStrip.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[1].MinX, Bounds.Rows[1].MinY,
-      32, 32, MarkerHandle, 0, 0, SRCCOPY);
+      32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, 214, 305, 0, 1, FormatNewsMessage(Index));
@@ -473,8 +474,8 @@ procedure ShowNewsEntry(Index: Word);
 var
   Base, Pos: TMapPoint;
   Kind, OffsetX, OffsetY: Integer;
-  Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
-  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
+  ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
@@ -512,12 +513,12 @@ begin
     TV.tvimage.Width := 352;
     TV.tvimage.Height := 319;
     DrawNewsEntry(Index);
-    Handles.Source := Back.Canvas.Handle;
+    Handles.Source := TitleBackground.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,
       0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
-    MarkerHandle := Marker.Canvas.Handle;
+    ButtonStripHandle := ButtonStrip.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
@@ -543,7 +544,7 @@ end;
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 var
-  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
@@ -557,14 +558,14 @@ begin
     SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
-  MarkerHandle := Marker.Canvas.Handle;
+  ButtonStripHandle := ButtonStrip.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   MAP.NewsMonitorCloseRequested := 0;
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].MinX, Bounds.Rows[2].MinY,
-      32, 32, MarkerHandle, 36, 0, SRCCOPY);
+      32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
@@ -572,7 +573,7 @@ begin
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].MinX, Bounds.Rows[3].MinY,
-      32, 32, MarkerHandle, 72, 0, SRCCOPY);
+      32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
@@ -586,7 +587,7 @@ begin
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].MinX, Bounds.Rows[4].MinY,
-      32, 32, MarkerHandle, 108, 0, SRCCOPY);
+      32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
@@ -660,7 +661,7 @@ var
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
   Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
-  Cursor: TPoint absolute MAP.WindowDragOffset;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
@@ -682,9 +683,9 @@ begin
   if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 6;
-    WinProcs.GetCursorPos(Cursor);
-    Cursor.X := Cursor.X - TV.Left;
-    Cursor.Y := Cursor.Y - TV.Top;
+    WinProcs.GetCursorPos(DragOffset);
+    DragOffset.X := DragOffset.X - TV.Left;
+    DragOffset.Y := DragOffset.Y - TV.Top;
     TV.ClientHeight := 16;
   end;
   MAP.NewsMonitorInputReady := 0;
@@ -693,7 +694,7 @@ end;
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 var
-  Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
+  TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
@@ -704,7 +705,7 @@ begin
     TV.ClientHeight := 335;
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
-  Handles.Source := Back.Canvas.Handle;
+  Handles.Source := TitleBackground.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Rows[6].MaxX - Bounds.Rows[6].MinX,

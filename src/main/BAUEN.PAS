@@ -90,8 +90,6 @@ end;
 
 { ADDRESS: MAIN 0x00150002 }
 procedure InitializeActorBuildSeeds;
-type
-  PPointerSlot = ^Pointer;
 var
   Actor: Byte;
   TileY, TileX: Integer;
@@ -874,9 +872,9 @@ end;
 { ADDRESS: MAIN 0x00151ded }
 function SelectQueuedBuildCandidate(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..8] of GFX.TMapPoint;
-  PConstructionCoords = ^TConstructionCoords;
-  PPConstructionCoords = ^PConstructionCoords;
+  TRouteStartMapPoints = array[2..8] of GFX.TMapPoint;
+  PRouteStartMapPoints = ^TRouteStartMapPoints;
+  PPRouteStartMapPoints = ^PRouteStartMapPoints;
 var
   QueueCount, QueueIndex: Byte;
 begin
@@ -889,7 +887,7 @@ begin
       QueueIndex := Random(QueueCount) + 1;
       PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
         GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor], QueueIndex,
-          PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
+          PPRouteStartMapPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor], QueueIndex);
       SelectQueuedBuildCandidate := True;
     end
@@ -905,7 +903,7 @@ begin
       QueueIndex := Random(QueueCount) + 1;
       PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
         GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], QueueIndex,
-          PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
+          PPRouteStartMapPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], QueueIndex);
       SelectQueuedBuildCandidate := True;
     end
@@ -1545,7 +1543,6 @@ end;
 { ADDRESS: MAIN 0x001537da }
 procedure LoadActorBuildingRules;
 type
-  TRuleDirectory = string[145];
   PBuildingRuleRows = ^TBuildingRuleRows;
 var
   CategoryIndex, RuleEntryIndex: ShortInt;

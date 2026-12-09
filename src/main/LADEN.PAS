@@ -93,8 +93,7 @@ begin
     if not CanScrollBackward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollForward then
-      TLadenForm(LoadGameFormPtr).DownButton.Enable(
-        Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      TLadenForm(LoadGameFormPtr).DownButton.Enable(Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
 
@@ -111,8 +110,7 @@ begin
     if not CanScrollForward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollBackward then
-      TLadenForm(LoadGameFormPtr).UpButton.Enable(
-        Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      TLadenForm(LoadGameFormPtr).UpButton.Enable(Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
 

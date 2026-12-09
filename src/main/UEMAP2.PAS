@@ -1916,8 +1916,6 @@ end;
 
 { ADDRESS: MAIN 0x00174538 }
 procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
-type
-  PUnusedOverviewPath = ^string;
 begin
   Window.MapTileAtlas := TBitmap.Create;
   Window.ViewportOutlineBitmap := TBitmap.Create;

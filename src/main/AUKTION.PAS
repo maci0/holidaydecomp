@@ -389,7 +389,6 @@ begin
   if GFX.MaxInt32(Auction.Amounts[2], GFX.MaxInt32(Auction.Amounts[3], GFX.MaxInt32(Auction.Amounts[4],
     GFX.MaxInt32(Auction.Amounts[5],
       GFX.MaxInt32(Auction.Amounts[6], GFX.MaxInt32(Auction.Amounts[7], Auction.Amounts[8])))))) > Auction.Amounts[0] then
-  begin
     for Attempt := 0 to 100 do
     begin
       Offer := Auction.Amounts[0] + (Auction.Amounts[0] div 20) * LongInt(Random(20));
@@ -401,8 +400,7 @@ begin
         Auction.Amounts[0] := Offer;
         SettleWinningAuctionBid;
       end;
-    end;
-  end
+    end
   else if Auction.Selector = 22 then
     SOUND.ClearActorOwnedMapObjects(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
 end;

@@ -1,6 +1,7 @@
 unit Schluss;
 { Pascal reconstruction of German code segment 13 (13061 bytes).
-  Role: form TSchlussform (component count 6).
+  Role: form TSchlussform (component count 6), plus the region, region-child and placement lists
+  and the region state that saved games read and write.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}

@@ -112,26 +112,17 @@ const
   WaveMixFile = 1;
   WaveMixOpenAll = 1;
   WaveMixAll = 1;
-function WaveMixActivate(Session, Active: Word): Word; far;
-  external 'WAVEMIX' index 4;
-function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;
-  external 'WAVEMIX' index 7;
-function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far;
-  external 'WAVEMIX' index 10;
-function WaveMixCloseSession(Session: Word): Word; far;
-  external 'WAVEMIX' index 11;
-function WaveMixFlushChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
-  external 'WAVEMIX' index 8;
-function WaveMixCloseChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
-  external 'WAVEMIX' index 9;
-function WaveMixGetInfo(Info: Pointer): Word; far;
-  external 'WAVEMIX' index 14;
-function WaveMixConfigureInit(Config: Pointer): Word; far;
-  external 'WAVEMIX' index 15;
+function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
+function WaveMixPlay(var P: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
+function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far; external 'WAVEMIX' index 10;
+function WaveMixCloseSession(Session: Word): Word; far; external 'WAVEMIX' index 11;
+function WaveMixFlushChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 8;
+function WaveMixCloseChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 9;
+function WaveMixGetInfo(Info: Pointer): Word; far; external 'WAVEMIX' index 14;
+function WaveMixConfigureInit(Config: Pointer): Word; far; external 'WAVEMIX' index 15;
 function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsLow: Word): LongInt; far;
   external 'WAVEMIX' index 5;
-function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
-  external 'WAVEMIX' index 6;
+function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 6;
 
 {$ENDIF}
 {$F-}

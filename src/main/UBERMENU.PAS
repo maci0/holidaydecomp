@@ -44,7 +44,7 @@ type
     procedure Activate; virtual;
   end;
   TMenuButtonState = packed record
-    Left, Top, Height, Width: Integer;
+    Top, Left, Width, Height: Integer;
     Enabled: Byte;
     VmtOffset: Word;
     UnknownData0B: array[0..266] of Byte;
@@ -63,8 +63,8 @@ type
   TMenuWindowState = packed record
     Pad0: array[0..33] of Byte;
     Width, Height: Integer;
-    PadBeforeRefreshGate: array[0..2] of Byte;
-    RefreshGateByte: Byte;
+    Pad26: array[0..2] of Byte;
+    Visible: Byte;
     PadBeforeImage: array[0..337] of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
@@ -81,7 +81,7 @@ type
     MenuButtonPressedBitmap: Graphics.TBitmap;
     CloseBitmap: Graphics.TBitmap;
     ClosePressedBitmap: Graphics.TBitmap;
-    MenuOffBitmap: Graphics.TBitmap;
+    PercentGaugeBitmap: Graphics.TBitmap;
     PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
     Dragging: Byte;
     DragOffset, DragPosition: WinTypes.TPoint;
@@ -135,7 +135,7 @@ type
     IncreaseBitmap, IncreasePressedBitmap: Graphics.TBitmap;
     ScrollThumbBitmap, ScrollTrackBitmap: Graphics.TBitmap;
     MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;
-    CloseBitmap, ClosePressedBitmap, MenuOffBitmap: Graphics.TBitmap;
+    CloseBitmap, ClosePressedBitmap, PercentGaugeBitmap: Graphics.TBitmap;
     PurchaseButton: TMenuPurchaseButton;
     LocateButton: TMenuLocateButton;
     DecreaseButton: TMenuDecreaseButton;
@@ -200,7 +200,7 @@ procedure RefreshMenu;
 var
   State: PMenuWindowState absolute MenuWindowOffset;
 begin
-  if State^.RefreshGateByte <> 0 then
+  if State^.Visible <> 0 then
   begin
     DrawMenuRows(MenuMode);
     Tumenuform(State).bild.Refresh;
@@ -355,7 +355,7 @@ begin
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
-              Menu.MenuOffBitmap.Canvas.Handle,
+              Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(ClassZeroCount) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
@@ -363,7 +363,7 @@ begin
               IntToStr(LongInt(ClassZeroCount) * 100 div
                 GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
-              Menu.MenuOffBitmap.Canvas.Handle,
+              Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
               IntToStr(LongInt(Condition) * 100 div 127));
@@ -377,12 +377,12 @@ begin
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
             BuildingShortNamesPtr^[BuildingKind]);
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
-            Menu.MenuOffBitmap.Canvas.Handle,
+            Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
             IntToStr(LongInt(AllocatedPercent)));
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
-            Menu.MenuOffBitmap.Canvas.Handle,
+            Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
             IntToStr(LongInt(Condition) * 100 div 127));
@@ -561,7 +561,7 @@ begin
   Tumenuform(@State).MenuButtonPressedBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).CloseBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).ClosePressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuOffBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).PercentGaugeBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).BackgroundBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory + 'menu.bmp');
   Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory + 'menuscu.bmp');
@@ -578,7 +578,7 @@ begin
   Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory + 'menubupr.bmp');
   Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory + 'menuexit.bmp');
   Tumenuform(@State).ClosePressedBitmap.LoadFromFile(BitmapDirectory + 'menuexpr.bmp');
-  Tumenuform(@State).MenuOffBitmap.LoadFromFile(BitmapDirectory + 'menuaus.bmp');
+  Tumenuform(@State).PercentGaugeBitmap.LoadFromFile(BitmapDirectory + 'menuaus.bmp');
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap, @Tumenuform(@State).ScrollDownBitmap,
     @Tumenuform(@State).ScrollUpPressedBitmap, @Tumenuform(@State).ScrollDownPressedBitmap,
     @Tumenuform(@State).ScrollThumbBitmap, @Tumenuform(@State).ScrollTrackBitmap, 299, 49, 16, 197);
@@ -627,7 +627,7 @@ begin
   Tumenuform(Window).MenuButtonPressedBitmap.Free;
   Tumenuform(Window).CloseBitmap.Free;
   Tumenuform(Window).ClosePressedBitmap.Free;
-  Tumenuform(Window).MenuOffBitmap.Free;
+  Tumenuform(Window).PercentGaugeBitmap.Free;
   Tumenuform(Window).BackgroundBitmap.Free;
 end;
 
@@ -985,9 +985,9 @@ begin
       (PointerInput.DragStartTerrainKind = GrassSandTerrainKind) or
       (PointerInput.DragStartTerrainKind = 5) or
       ((PointerInput.DragStartTerrainKind >= FirstRoadTerrainKind) and
-          (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
+        (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
       ((PointerInput.DragStartTerrainKind >= 59) and
-          (PointerInput.DragStartTerrainKind <= 62))) then
+        (PointerInput.DragStartTerrainKind <= 62))) then
   begin
     if ReadBoundedTerrainSlopeKind(TileX, TileY) <> 16 then
       case ReadBoundedTerrainSlopeKind(TileX, TileY) of
@@ -1230,7 +1230,6 @@ begin
       begin
         LastY := StartY;
         if StartX < EndX then
-        begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileX <= EndX) do
           begin
             if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1244,8 +1243,7 @@ begin
             end;
             LastX := TileX;
             Inc(TileX);
-          end;
-        end
+          end
         else
           while CanExtendConstructionDragLine(TileX, TileY) and (TileX >= EndX) do
           begin
@@ -1266,7 +1264,6 @@ begin
       begin
         LastX := StartX;
         if StartY < EndY then
-        begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileY <= EndY) do
           begin
             if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1280,8 +1277,7 @@ begin
             end;
             LastY := TileY;
             Inc(TileY);
-          end;
-        end
+          end
         else
           while CanExtendConstructionDragLine(TileX, TileY) and (TileY >= EndY) do
           begin
@@ -1342,7 +1338,6 @@ begin
         begin
           LastY := StartY;
           if StartX < EndX then
-          begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileX <= EndX) do
             begin
               if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1356,8 +1351,7 @@ begin
               end;
               LastX := TileX;
               Inc(TileX);
-            end;
-          end
+            end
           else
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileX >= EndX) do
             begin
@@ -1378,7 +1372,6 @@ begin
         begin
           LastX := StartX;
           if StartY < EndY then
-          begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY <= EndY) do
             begin
               if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
@@ -1392,8 +1385,7 @@ begin
               end;
               LastY := TileY;
               Inc(TileY);
-            end;
-          end
+            end
           else
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do
             begin

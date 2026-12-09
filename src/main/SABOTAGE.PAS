@@ -373,7 +373,7 @@ begin
   ReadLn(DataFile, Line);
   SabotageWindowState.DetailLabels^[1] := Line;
   for ActionIndex := 0 to SabotageActionCount - 1 do
-    if not EOF(DataFile) then
+    if not Eof(DataFile) then
     begin
       ReadLn(DataFile, Line);
       SabotageActions^[ActionIndex].Name := Line;

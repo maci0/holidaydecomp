@@ -414,6 +414,7 @@ end;
 
 procedure TBitmapControlCallView.Draw(C: Pointer);
 var
+  { The native thunk calls TBitmapPercentIndicator.Draw, unlike the other methods here. }
   Receiver: TPercentIndicatorBaseMethods absolute Self;
 begin
   Receiver.CallBaseDraw(C);
@@ -1282,7 +1283,7 @@ begin
         else
           InsertTextInputCharacter(-33, InputStorage);
       Ord('0')..Ord('9'), Ord(' '): InsertTextInputCharacter(ShortInt(Key), InputStorage);
-      VK_NUMPAD0..VK_NUMPAD9: InsertTextInputCharacter(ShortInt(Key + 48 - 96), InputStorage);
+      VK_NUMPAD0..VK_NUMPAD9: InsertTextInputCharacter(ShortInt(Key + Ord('0') - VK_NUMPAD0), InputStorage);
       VK_BACK:
         if Input.Cursor > 0 then
         begin

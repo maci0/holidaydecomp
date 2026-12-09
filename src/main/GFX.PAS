@@ -98,7 +98,7 @@ type
   TAllocatedFootprintTable = TFootprintViews;
   TAllocatedBuildingPriceTable = TBuildingPriceTable;
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
-  { Byte-indexed access view; allocation still uses TAllocatedFootprintTable. }
+  { Byte-indexed access views; allocation still uses the TAllocated* tables. }
   TByteIndexedFootprints = array[0..255] of TFootprintView;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
@@ -863,8 +863,6 @@ end;
 
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
-type
-  PWordValue = ^Word;
 begin
   MAP.PalmAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.PalmAtlasBitmap).Canvas.Handle;
   MAP.HouseAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap).Canvas.Handle;
@@ -1382,8 +1380,6 @@ const
   MetricLineCount = 32;
   GlyphsPerLine = 8;
   MetricFieldWidth = 5;
-type
-  PFontDirectory = ^string;
 var
   LineIndex, GlyphInLine: Integer;
   MetricsFile: Text;
@@ -1570,8 +1566,6 @@ end;
 
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
-type
-  PShortString = ^string;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);

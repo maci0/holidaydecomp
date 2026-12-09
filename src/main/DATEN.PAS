@@ -377,7 +377,6 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-    begin
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
       begin
         GeometryValue := 0;
@@ -395,7 +394,6 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
         BlockWrite(StateFile, SavedFlag, 1);
       end;
-    end;
   {$I+}
 end;
 
@@ -414,7 +412,6 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-    begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
         BlockRead(StateFile, GeometryValue, 2);
@@ -448,7 +445,6 @@ begin
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
-    end;
   {$I+}
 end;
 {$F+}
@@ -893,7 +889,6 @@ const
   SpeedupPrice = 5000;
 begin
   if WORLDOBJ.GetActorBalance(Actor) >= SpeedupPrice then
-  begin
     with PConstructionItemView(ConstructionItem)^ do
     begin
       SignedTicksRemaining :=
@@ -909,8 +904,7 @@ begin
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
-    end;
-  end
+    end
   else if Actor = 1 then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;

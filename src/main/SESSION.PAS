@@ -216,7 +216,6 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-    begin
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
       begin
         GeometryValue := 0;
@@ -234,7 +233,6 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
         BlockWrite(StateFile, SavedFlag, 1);
       end;
-    end;
   {$I+}
 end;
 
@@ -252,7 +250,6 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-    begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
         BlockRead(StateFile, GeometryValue, 2);
@@ -286,7 +283,6 @@ begin
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
-    end;
   {$I+}
 end;
 {$F+}
@@ -321,8 +317,8 @@ begin
   BlockWrite(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
   BlockWrite(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
   BlockWrite(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
-  {$I+}
   WriteWindowStates(StateFile);
+  {$I+}
 end;
 
 procedure ReadEconomyAndWindowStates(var StateFile: file);
@@ -355,8 +351,8 @@ begin
   BlockRead(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
   BlockRead(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
   BlockRead(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
-  {$I+}
   RestoreWindowStates(StateFile);
+  {$I+}
 end;
 
 procedure ResetSessionFlags;
