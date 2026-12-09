@@ -268,7 +268,11 @@ begin
         Text := BuildingLongNamesPtr^[Info.Special^.Kind]
       else
         case Info.BaseTerrainKind of
-          WaterTerrainKind: if Info.MaxTerrainCornerHeight = 0 then Text := Info.Labels^[0] else Text := Info.Labels^[1];
+          WaterTerrainKind:
+            if Info.MaxTerrainCornerHeight = 0 then
+              Text := Info.Labels^[0]
+            else
+              Text := Info.Labels^[1];
           GrassTerrainKind: Text := Info.Labels^[2];
           SandTerrainKind: Text := Info.Labels^[3];
           GrassSandTerrainKind: Text := Info.Labels^[4];

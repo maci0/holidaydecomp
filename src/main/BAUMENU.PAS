@@ -1243,13 +1243,13 @@ end;
 { ADDRESS: MAIN 0x000338f6 }
 procedure WriteStateHook;
 begin
-{ Native body is empty; retain the four-byte far argument cleanup. }
+  { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }
 procedure ReadStateHook;
 begin
-{ Native body is empty; retain the four-byte far argument cleanup. }
+  { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 {$ENDIF}

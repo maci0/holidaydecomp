@@ -1015,18 +1015,50 @@ begin
   begin
     if ReadBoundedTerrainSlopeKind(TileX, TileY) <> 16 then
       case ReadBoundedTerrainSlopeKind(TileX, TileY) of
-        0:if DragPreviewStartY = TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        1:if DragPreviewStartX = TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        2:if DragPreviewStartY = TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        3:if DragPreviewStartX = TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        0:
+          if DragPreviewStartY = TileY then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        1:
+          if DragPreviewStartX = TileX then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        2:
+          if DragPreviewStartY = TileY then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        3:
+          if DragPreviewStartX = TileX then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
       else CanExtendConstructionDragLine := False;
       end
     else if ReadBoundedTerrainBaseKind(TileX, TileY) >= 58 then
       case ReadBoundedTerrainBaseKind(TileX, TileY) of
-        59:if DragPreviewStartY = TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        60:if DragPreviewStartY = TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        61:if DragPreviewStartX = TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
-        62:if DragPreviewStartX = TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        59:
+          if DragPreviewStartY = TileY then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        60:
+          if DragPreviewStartY = TileY then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        61:
+          if DragPreviewStartX = TileX then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
+        62:
+          if DragPreviewStartX = TileX then
+            CanExtendConstructionDragLine := True
+          else
+            CanExtendConstructionDragLine := False;
       else CanExtendConstructionDragLine := False;
       end
     else CanExtendConstructionDragLine := True;

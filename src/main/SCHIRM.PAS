@@ -1152,13 +1152,16 @@ begin
       EREIGN.SpawnWorldAndViewportActors;
       ANIM.CollectAndSortVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.UpdateMapToolPreview;
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+        EREIGN.UpdateMapToolPreview;
       ANIM.RenderSortedVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.RenderConstructionPreview;
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+        EREIGN.RenderConstructionPreview;
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
-          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.RestoreObjectBackgroundRects;
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+        EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
     end;
   end

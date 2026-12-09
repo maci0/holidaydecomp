@@ -377,7 +377,8 @@ begin
               end;
             MAP.SabotageSharkDiver:
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then PreviewInvalid := False;
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
+                PreviewInvalid := False;
             MAP.SabotageBomb:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
@@ -399,7 +400,8 @@ begin
                 PreviewInvalid := False;
             MAP.SabotageRoad:
               if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then PreviewInvalid := False;
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
+                PreviewInvalid := False;
           end;
         end;
     end;
@@ -1414,13 +1416,17 @@ begin
                   begin
                     Direction := 0;
                     if PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X >
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then Direction := Direction + 1;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then
+                      Direction := Direction + 1;
                     if PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X <
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then Direction := Direction + 2;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.X then
+                      Direction := Direction + 2;
                     if PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y >
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then Direction := Direction + 4;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then
+                      Direction := Direction + 4;
                     if PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y <
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then Direction := Direction + 8;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].TargetPosition.Y then
+                      Direction := Direction + 8;
                     if Motion.DirectionToMotion[Direction] = 255 then
                       case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                         25:

@@ -517,24 +517,30 @@ begin
       2:
         begin
           SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
-          with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  +LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
     end;
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       9:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
+          with GlobalStatisticsSlot.State^ do
+            if Region^.ClassNineOrTenTileCount = 1 then
+              Inc(ClassNineOrTenRegionCount);
         end;
       10:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 1 then Inc(ClassNineOrTenRegionCount);
+          with GlobalStatisticsSlot.State^ do
+            if Region^.ClassNineOrTenTileCount = 1 then
+              Inc(ClassNineOrTenRegionCount);
         end;
     end;
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 0);
@@ -587,24 +593,30 @@ begin
       2:
         begin
           SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
-          with Region^ do Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-                  -LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with Region^ do
+            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+          with GlobalStatisticsSlot.State^ do
+            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
     end;
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       9:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
+          with GlobalStatisticsSlot.State^ do
+            if Region^.ClassNineOrTenTileCount = 0 then
+              Dec(ClassNineOrTenRegionCount);
         end;
       10:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount = 0 then Dec(ClassNineOrTenRegionCount);
+          with GlobalStatisticsSlot.State^ do
+            if Region^.ClassNineOrTenTileCount = 0 then
+              Dec(ClassNineOrTenRegionCount);
         end;
     end;
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 1);
@@ -930,7 +942,11 @@ begin
         MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind: Variant :=
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
                 LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
-        59:if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then Variant := 1 else Variant := 0;
+        59:
+          if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then
+            Variant := 1
+          else
+            Variant := 0;
       else Variant := 0;
       end
     else Variant := 0;

@@ -421,9 +421,8 @@ ScanRows:
   if ResultCode <> 0 then goto Done;
   ScanX := OriginX;
 ScanColumns:
-  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 <
-    ScanX then goto
-      NextRow;
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 < ScanX then
+    goto NextRow;
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
   begin
