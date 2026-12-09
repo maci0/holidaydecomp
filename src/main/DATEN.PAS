@@ -1792,18 +1792,18 @@ begin
               begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
-                  43:begin
+                  MAP.NewsStormSurge:begin
                     TerrainEventFlags.StormSurgeActive := 1;
                     SOUND.ApplyStormSurge;
                     SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
                   end;
-                  6:begin
+                  MAP.NewsEarthquake:begin
                     TerrainEventFlags.EarthquakeActive := 1;
                     SOUND.BeginEarthquake;
                     MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
                     MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
                   end;
-                  5:begin
+                  MAP.NewsOilSpill:begin
                     TerrainEventFlags.OilSpillActive := 1;
                     SOUND.BeginOilSpill(Position);
                   end;
@@ -1857,12 +1857,12 @@ begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo , 0 , 0 , 0 ,
       0 , MAP.PackedViewportOrigin , False);
               case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of
-                43:begin
+                MAP.NewsStormSurge:begin
                   TerrainEventFlags.StormSurgeActive := 0;
                   SOUND.CreditStormSurgeCompensation;
                   SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
                 end;
-                6:begin
+                MAP.NewsEarthquake:begin
                   TerrainEventFlags.EarthquakeActive := 0;
                   SOUND.CreditEarthquakeCompensation;
                   TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
@@ -1870,7 +1870,7 @@ begin
                   TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
                   TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
                 end;
-                5:begin
+                MAP.NewsOilSpill:begin
                   TerrainEventFlags.OilSpillActive := 0;
                   SOUND.FinishOilSpill;
                 end;

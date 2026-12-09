@@ -679,13 +679,13 @@ begin
             end;
           3:
             case Delay of
-              119: MONITOR.QueueNewsMessage(4, Actor, 0, 0, 0, XY, False);
+              119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, Actor, 0, 0, 0, XY, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           1:
             case Delay of
-              9: MONITOR.QueueNewsMessage(23, Actor, Owner, 0, 0, XY, False);
+              9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, Actor, Owner, 0, 0, XY, False);
             end;
           2:
             case Delay of
@@ -700,7 +700,7 @@ begin
           5:
             case Delay of
               2: Delay := 1;
-              1: MONITOR.QueueNewsMessage(66, Actor, 0, 0, 0, XY, False);
+              1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, Actor, 0, 0, 0, XY, False);
             end;
           6:
             case Delay of
@@ -734,7 +734,7 @@ begin
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 53: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
               end;
@@ -752,7 +752,7 @@ begin
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
                 43: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                42: MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
                 20: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -768,7 +768,7 @@ begin
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 23: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
-                20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
               end;
@@ -785,14 +785,14 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.QueueNewsMessage(33, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
     1: ClearSabotageTargetAtTile(Y, X);
-    2: MONITOR.QueueNewsMessage(47, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage(48, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: MONITOR.QueueNewsMessage(24, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage(25, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
@@ -808,15 +808,15 @@ begin
   ActorStatusPtr^.Ratings[Actor] :=
     GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
-    0: MONITOR.QueueNewsMessage(27, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: MONITOR.QueueNewsMessage(32, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    1: MONITOR.QueueNewsMessage(29, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    2: MONITOR.QueueNewsMessage(62, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage(63, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    5: MONITOR.QueueNewsMessage(64, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    6: MONITOR.QueueNewsMessage(30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage(31, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    8: MONITOR.QueueNewsMessage(65, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    3: MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    1: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    5: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    8: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}
@@ -851,7 +851,7 @@ begin
   if Random(100) < 30 then
   begin
     if Random(100) < 50 then
-      MONITOR.QueueNewsMessage(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
       ApplyDetectedSabotagePenalty(Actor, Kind, Y, X);
   end
@@ -874,7 +874,7 @@ begin
       Inc(EventIndex);
     end;
     if not Done then
-      MONITOR.QueueNewsMessage(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
       ApplySuccessfulSabotageEffects(Actor, Kind, Y, X);
   end;

@@ -282,80 +282,80 @@ end;
 ViewportPosition := MAP.PackedViewportOrigin;
 case Auction.Selector of
 7: begin
- MONITOR.QueueNewsMessage(37, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipSponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(113, Byte(Auction.Bidder));
 end;
 85: begin
- MONITOR.QueueNewsMessage(86, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsMissHolidaySponsored, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(121, Byte(Auction.Bidder));
 end;
 10: begin
- MONITOR.QueueNewsMessage(11, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsStonehengeHandedOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(30, Byte(Auction.Bidder));
 end;
 1: begin
- MONITOR.QueueNewsMessage(2, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsEasterStatuesAuctioned, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(29, Byte(Auction.Bidder));
 end;
 6: begin
- MONITOR.QueueNewsMessage(39, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsEarthquakeOver, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 end;
 8: begin
- MONITOR.QueueNewsMessage(40, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsIslandOpenSigned, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(111, Byte(Auction.Bidder));
 end;
 13: begin
- MONITOR.QueueNewsMessage(14, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsEiffelTowerDismantling, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(60, Byte(Auction.Bidder));
 end;
 16: begin
- MONITOR.QueueNewsMessage(17, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsStatueOfLibertySold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(35, Byte(Auction.Bidder));
 end;
 21: begin
- MONITOR.QueueNewsMessage(41, MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
+ MONITOR.QueueNewsMessage(MAP.NewsResortChangedOwner, MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex,
   Auction.Bidder, Auction.Amounts[0], 0,
   MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, True);
  SOUND.SetBuildingFootprintOwner(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition, Byte(Auction.Bidder));
  WORLDOBJ.AdjustActorBalance(Auction.Amounts[0], Byte(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNameIndex));
 end;
 22: begin
- MONITOR.QueueNewsMessage(42, MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
+ MONITOR.QueueNewsMessage(MAP.NewsResortBoughtOut, MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
   Auction.Bidder, Auction.Amounts[0], 0,
   ViewportPosition, False);
  SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
   Byte(Auction.Bidder));
 end;
 60: begin
- MONITOR.QueueNewsMessage(61, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsBigBenSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(110, Byte(Auction.Bidder));
 end;
 51: begin
- MONITOR.QueueNewsMessage(52, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsSphinxSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(108, Byte(Auction.Bidder));
 end;
 19: begin
- MONITOR.QueueNewsMessage(20, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsLeaningTowerSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(37, Byte(Auction.Bidder));
 end;
 57: begin
- MONITOR.QueueNewsMessage(58, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsBrandenburgGateSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(126, Byte(Auction.Bidder));
 end;
 54: begin
- MONITOR.QueueNewsMessage(55, Auction.Bidder, 0, Auction.Amounts[0], 0,
+ MONITOR.QueueNewsMessage(MAP.NewsPyramidSold, Auction.Bidder, 0, Auction.Amounts[0], 0,
   ViewportPosition, False);
 SOUND.DispatchBuildingChoiceForActor(125, Byte(Auction.Bidder));
 end;

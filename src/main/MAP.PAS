@@ -107,6 +107,46 @@ const
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  { News message kinds: template groups of TEXTE/NACHRICH.TXT (lines Kind * 3 + 2 to + 4), named from the German text. }
+  NewsEasterStatuesAuctioned = 2;
+  NewsKillerSharksSighted = 4;
+  NewsOilSpill = 5;
+  NewsEarthquake = 6;
+  NewsStonehengeHandedOver = 11;
+  NewsEiffelTowerDismantling = 14;
+  NewsStatueOfLibertySold = 17;
+  NewsLeaningTowerSold = 20;
+  NewsGasExplosion = 23;
+  NewsConstructionStrike = 24;
+  NewsResortOwnerCriticized = 25;
+  NewsPiranhaSabotageThwarted = 27;
+  NewsSaboteurLeftIsland = 28;
+  NewsBombAttackThwarted = 29;
+  NewsBriberyUncovered = 30;
+  NewsHotelierSuspected = 31;
+  NewsHotelierBehindSabotage = 32;
+  NewsPoolAccidents = 33;
+  NewsSurfChampionshipSponsored = 37;
+  NewsEarthquakeOver = 39;
+  NewsIslandOpenSigned = 40;
+  NewsResortChangedOwner = 41;
+  NewsResortBoughtOut = 42;
+  NewsStormSurge = 43;
+  NewsStenchAttack = 47;
+  NewsRatPlague = 48;
+  NewsSphinxSold = 52;
+  NewsPyramidSold = 55;
+  NewsBrandenburgGateSold = 58;
+  NewsBigBenSold = 61;
+  NewsStinkBombsSolved = 62;
+  NewsSaboteurArrested = 63;
+  NewsRunwaySoapRemoved = 64;
+  NewsRoadSabotageThwarted = 65;
+  NewsPlaneCrash = 66;
+  NewsMissHolidaySponsored = 86;
+  NewsSurfChampionshipRunning = 87;
+  NewsTennisEventCrowds = 88;
+  NewsMissHolidayContestRunning = 89;
   { Terrain base kinds, by the INFOBOXU description each range selects: sand, grassland, water (ocean or shore),
     grass-sand transition, roads (on sand, grass, grass-sand), river bridges, river and bridge spans. }
   SandTerrainKind = 0;
