@@ -127,7 +127,7 @@ var
 begin
   if TV.Visible then
   begin
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
+    DeactivateWaveMixer;
     SavedTimer := Main.AnimationsTimer.Enabled;
     Main.AnimationsTimer.Enabled := False;
     SavedEnabled := Main.Enabled;
@@ -266,19 +266,19 @@ begin
     if MAP.NewsSpeechOpen = 1 then
     begin
       TV.MediaPlayer2.Close;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+      ActivateWaveMixer;
+      SetWaveOutputVolume(MAP.WaveEffectsVolume);
       MAP.NewsSpeechOpen := 0;
     end;
     TV.Hide;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
+    PlaySoundEffect(14);
     Main.Show;
   end;
   DATEN.NewsAudioAndPauseFlags[1] := 0;
   if DATEN.GameFeatureFlags[1] <> 0 then
   begin
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+    ActivateWaveMixer;
+    SetWaveOutputVolume(MAP.WaveEffectsVolume);
   end;
 end;
 
@@ -376,7 +376,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(36);
+        PlaySoundEffect(36);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     1:
@@ -399,7 +399,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(36);
+        PlaySoundEffect(36);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     2:
@@ -422,7 +422,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(36);
+        PlaySoundEffect(36);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     3:
@@ -445,7 +445,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(36);
+        PlaySoundEffect(36);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     4:
@@ -461,7 +461,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(36);
+        PlaySoundEffect(36);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
   end;
@@ -520,7 +520,7 @@ begin
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(13);
+    PlaySoundEffect(13);
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
   else
@@ -552,8 +552,8 @@ begin
   if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+    ActivateWaveMixer;
+    SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
   MarkerHandle := Marker.Canvas.Handle;
@@ -565,7 +565,7 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AMin, Bounds.Rows[2].BMin,
       32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
@@ -573,13 +573,13 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AMin, Bounds.Rows[3].BMin,
       32, 32, MarkerHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 1;
     TV.tvimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
@@ -587,7 +587,7 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AMin, Bounds.Rows[4].BMin,
       32, 32, MarkerHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
@@ -605,7 +605,7 @@ begin
       MAP.SelectedNewsIndex := 0;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (Region = 3) then
   begin
@@ -615,7 +615,7 @@ begin
       MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (Region = 1) then
   begin
@@ -625,7 +625,7 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
         Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
     end
     else
     begin
@@ -633,13 +633,13 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
     end;
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (Region = 4) then
   begin
     MAP.NewsMonitorCloseRequested := 1;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
   end;
   MAP.NewsMonitorInputReady := 1;
   if MAP.NewsMonitorCloseRequested = 1 then
@@ -666,8 +666,8 @@ begin
   if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+    ActivateWaveMixer;
+    SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1) then
@@ -730,8 +730,8 @@ begin
       begin
         if MAP.NewsSpeechOpen = 1 then
         begin
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ApplyNewsVolume(NewsVolumeWords.High, NewsVolumeWords.Low);
+          DeactivateWaveMixer;
+          ApplyNewsVolume(NewsVolumeWords.High, NewsVolumeWords.Low);
           TV.MediaPlayer2.Play;
         end;
         MAP.NewsSpeechStartStateBytes[0] := 1;
@@ -987,7 +987,7 @@ begin
             MAP.SelectedNewsIndex := 0;
           Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+          PlaySoundEffect(9);
         end;
       VK_RIGHT:
         begin
@@ -998,7 +998,7 @@ begin
             MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
           Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+          PlaySoundEffect(9);
         end;
       VK_RETURN:
         begin
@@ -1010,7 +1010,7 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
               Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+            PlaySoundEffect(9);
           end
           else
           begin
@@ -1019,7 +1019,7 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-            {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+            PlaySoundEffect(9);
           end;
         end;
     end;

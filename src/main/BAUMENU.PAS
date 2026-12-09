@@ -174,35 +174,35 @@ begin
       PBuildMenuState(Self)^.PressedControl := 1;
       DrawPressedBuildMenuCloseButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end
     else if (PBuildMenuState(Self)^.CanRotateChoice <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildMenuState(Self)^) then
     begin
       PBuildMenuState(Self)^.PressedControl := 10;
       DrawPressedBuildRotationButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end
     else if HitTestBuildMenuControl(X, Y, 5, PBuildMenuState(Self)^) then
     begin
       PBuildMenuState(Self)^.PressedControl := 5;
       DrawPressedBuildScrollUpButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end
     else if HitTestBuildMenuControl(X, Y, 7, PBuildMenuState(Self)^) then
     begin
       PBuildMenuState(Self)^.PressedControl := 7;
       DrawPressedBuildScrollDownButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end
     else if HitTestBuildMenuControl(X, Y, 8, PBuildMenuState(Self)^) then
     begin
       SelectBuildChoiceAtListY(Y - PBuildMenuState(Self)^.ControlBounds^[PBuildMenuState(Self)^.LayoutIndex, 8].Top,
         PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
       if ssDouble in Shift then
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
@@ -211,14 +211,14 @@ begin
       PBuildMenuState(Self)^.PressedControl := 31;
       DrawPressedBuildMenuKeepToolButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end
     else if HitTestBuildMenuControl(X, Y, 29, PBuildMenuState(Self)^) then
     begin
       PBuildMenuState(Self)^.PressedControl := 29;
       DrawPressedBuildMenuCancelButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+      PlaySoundEffect(8);
     end;
   end;
   if HitTestBuildMenuControl(X, Y, 2, PBuildMenuState(Self)^) then
@@ -258,7 +258,7 @@ begin
     begin
       RestoreBuildMenuCloseButton(@PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 1, PBuildMenuState(Self)^) then
       begin
         {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(PBuildMenuState(Self)^.MainMenuItem);
@@ -269,7 +269,7 @@ begin
     begin
       RestoreBuildMenuCancelButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 29, PBuildMenuState(Self)^) then
       begin
         {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(PBuildMenuState(Self)^.MainMenuItem);
@@ -280,14 +280,14 @@ begin
     begin
       RestoreBuildMenuKeepToolButton(PBuildMenuState(Self)^);
       Baumenuebild.Refresh;
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 31, PBuildMenuState(Self)^) then
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
     else if PBuildMenuState(Self)^.PressedControl = 10 then
     begin
       ReleaseBuildRotationButton(@PBuildMenuState(Self)^);
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 10, PBuildMenuState(Self)^) then
       begin
         PBuildMenuState(Self)^.ChoiceRotation[PBuildMenuState(Self)^.BuildMode] :=
@@ -299,7 +299,7 @@ begin
     else if PBuildMenuState(Self)^.PressedControl = 5 then
     begin
       RestoreBuildScrollUpButton(PBuildMenuState(Self)^);
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 5, PBuildMenuState(Self)^) then
       begin
         PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] :=
@@ -311,13 +311,13 @@ begin
     else if PBuildMenuState(Self)^.PressedControl = 7 then
     begin
       RestoreBuildScrollDownButton(PBuildMenuState(Self)^);
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+      PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 7, PBuildMenuState(Self)^) then
       begin
         PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
               Integer(PBuildMenuState(Self)^.ChoiceCounts^[PBuildMenuState(Self)^.BuildMode]) -
-              DATEN.BuildMenuCycleKeys.VisibleRows[PBuildMenuState(Self)^.LayoutIndex]),
+                DATEN.BuildMenuCycleKeys.VisibleRows[PBuildMenuState(Self)^.LayoutIndex]),
             PBuildMenuState(Self)^.FirstVisibleChoice^[PBuildMenuState(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuState(Self)^);
       end;
@@ -579,7 +579,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right -
-    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, 1, Caption);
+      Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
@@ -601,8 +601,8 @@ begin
   DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord], Obj);
   DrawBuildMenuControlText(14, 2, 9,
     GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-    MAP.SelectedConstructionKindWord].BuildTime), Obj);
+  DrawBuildMenuControlText(17, 2, 9,
+    IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
     MAP.BuildingCategoryNamesPtr^[
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category], Obj);
@@ -612,8 +612,8 @@ begin
   DrawBuildMenuControlText(26, 2, 9,
     GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].RevenueRate),
     Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-    MAP.SelectedConstructionKindWord].Capacity), Obj);
+  DrawBuildMenuControlText(23, 2, 9,
+    IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
@@ -960,13 +960,13 @@ begin
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
     Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(13);
+  PlaySoundEffect(13);
 end;
 
 { ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.CollapseBuildMenu;
 begin
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
+  PlaySoundEffect(14);
   Height := 0;
   PBuildMenuState(Self)^.ActiveToolLayoutShown := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;

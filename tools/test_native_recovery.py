@@ -6426,7 +6426,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         self.assertEqual(sum(i.op_str == 'di, ptr [bp + 8]' for i in body), 2)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        self.assertIn('function GetMappedCategoryName(Category: Byte): String;', source.split('\nimplementation\n', 1)[0])
+        self.assertIn('function GetMappedCategoryName(Category: Byte): string;', source.split('\nimplementation\n', 1)[0])
         self.assertNotIn('procedure GetMappedCategoryName', source)
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
@@ -6667,7 +6667,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
-        self.assertEqual(body.count('SOUND.PlaySoundEffect(10);'), 5)
+        self.assertEqual(body.count('PlaySoundEffect(10);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
         self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex)', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
@@ -6679,7 +6679,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
-        self.assertEqual(body.count('SOUND.PlaySoundEffect(8);'), 4)
+        self.assertEqual(body.count('PlaySoundEffect(8);'), 4)
         for column in (36, 72, 108):
             self.assertIn(f'MarkerHandle, {column}, 0, SRCCOPY', body)
         self.assertNotIn('else if', body)
@@ -7604,9 +7604,9 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(f'TV.{field}.{dimension} := 0;', body)
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
-        self.assertIn('SOUND.PlaySoundEffect(14);', body)
+        self.assertIn('PlaySoundEffect(14);', body)
         self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[1] <> 0 then', body)
-        self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
+        self.assertEqual(body.count('SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         body = _german(next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionenform.CloseOptionsWindow;')))

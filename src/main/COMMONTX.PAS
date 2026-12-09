@@ -63,7 +63,7 @@ type
   PCurrentCaption = ^TCurrentCaption;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
@@ -76,7 +76,7 @@ procedure ReleaseCommonTextResources;
 begin
   FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 

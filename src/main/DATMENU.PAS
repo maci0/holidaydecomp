@@ -336,29 +336,30 @@ begin
   DestDC := TImage(Window^.Image).Canvas.Handle;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Top+1, SourceDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1, SourceDC,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000803e5 }
 procedure DrawPressedFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string; Window: PMenuImageView);
 begin
-  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+3,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top+2,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Left, 1, 1, Caption);
+  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 3,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 2,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00080460 }
 procedure DrawFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string; Window: PMenuImageView);
 begin
-  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left+2,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Left, 1, 1, Caption);
+  DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 2,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: ENGLISH 0x000804d9 }
@@ -429,10 +430,10 @@ begin
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Top+1, SourceDC, 0, 0, SRCCOPY);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
     8:
       DrawPressedFileMenuButtonCaption(RegionIndex,
@@ -464,10 +465,10 @@ begin
   end;
   WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Left+1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[
-      RegionIndex].Top+1, SourceDC, 0, 0, SRCCOPY);
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
+    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom -
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
     8:
       DrawPressedFileMenuButtonCaption(RegionIndex,

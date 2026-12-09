@@ -23,7 +23,7 @@ type
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
-  TMenuTextLines = array[0..10] of String[255];
+  TMenuTextLines = array[0..10] of string[255];
   PMenuTextLines = ^TMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
@@ -306,8 +306,8 @@ var
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   Unused := 0;
-  BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-  BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
   case Mode of
     0, 1:
       begin
@@ -353,7 +353,7 @@ begin
           begin
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
-            BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
+            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
               Menu.MenuOffBitmap.Canvas.Handle,
               (9 - (((LongInt(ClassZeroCount)*100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10))*32, 0,
@@ -361,7 +361,7 @@ begin
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
               IntToStr(LongInt(ClassZeroCount)*100 div
                 GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-            BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
+            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
               Menu.MenuOffBitmap.Canvas.Handle,
               (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
             DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
@@ -375,12 +375,12 @@ begin
         begin
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 8, Count*16+48, 100, 0, 0,
             BuildingShortNamesPtr^[BuildingKind]);
-          BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
+          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count*16+47, 32, 16,
             Menu.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(AllocatedPercent)-1) div 10))*32, 0, SRCCOPY);
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 108, Count*16+48, 32, 0, 1,
             IntToStr(LongInt(AllocatedPercent)));
-          BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
+          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count*16+47, 32, 16,
             Menu.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Condition)*100 div 127)-1) div 10))*32, 0, SRCCOPY);
           DrawBitmapText(Pointer(Menu.bild), Colors.Values[Index = Selected], 180, Count*16+48, 32, 0, 1,
@@ -422,12 +422,12 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-      BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25, SourceDC, ButtonIndex*25+264, 0, SRCCOPY)
+      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25, SourceDC, ButtonIndex*25+264, 0, SRCCOPY)
     else
-      BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25,
+      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex*25+8, 286, 25, 25,
         SourceDC, (ButtonIndex+1)*25+264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
   case SelectedMode of
     0, 1:
       DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6]+'_'+Texts^[7]);
@@ -437,14 +437,14 @@ begin
   end;
   if SelectedMode < 7 then
   begin
-    BitBlt(Menu.bild.Canvas.Handle, SelectedMode*25+8, 286, 25, 25,
+    WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode*25+8, 286, 25, 25,
       SourceDC, SelectedMode*25+264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
-    BitBlt(Menu.bild.Canvas.Handle, (SelectedMode-1)*25+8, 286, 25, 25,
+    WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode-1)*25+8, 286, 25, 25,
       SourceDC, SelectedMode*25+264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
@@ -496,8 +496,8 @@ end;
 procedure LoadMenuText(UnusedReceiver: Pointer);
 var
   DataFile: Text;
-  DataLine: String[255];
-  FilePath: String[22] absolute TextFilesDirectory;
+  DataLine: string[255];
+  FilePath: string[22] absolute TextFilesDirectory;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   {$I-}
@@ -985,9 +985,9 @@ begin
       (PointerInput.DragStartTerrainKind = GrassSandTerrainKind) or
       (PointerInput.DragStartTerrainKind = 5) or
       ((PointerInput.DragStartTerrainKind >= FirstRoadTerrainKind) and
-        (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
+          (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
       ((PointerInput.DragStartTerrainKind >= 59) and
-        (PointerInput.DragStartTerrainKind <= 62))) then
+          (PointerInput.DragStartTerrainKind <= 62))) then
   begin
     if ReadBoundedTerrainSlopeKind(TileX, TileY) <> 16 then
       case ReadBoundedTerrainSlopeKind(TileX, TileY) of
@@ -1410,7 +1410,7 @@ begin
       end;
   end;
   if (Owner = 1) and Changed then
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(17);
+    PlaySoundEffect(17);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;
   TryPlaceOwnedTileLine := Changed;

@@ -1132,9 +1132,9 @@ begin
                 if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                   case Random(2) of
                     0:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(34);
+                      PlaySoundEffect(34);
                     1:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(16);
+                      PlaySoundEffect(16);
                   end;
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                   104..107:
@@ -1514,7 +1514,7 @@ begin
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
                       ActorIndex].Position.X)^) <> 0 then
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(18);
+                      PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
@@ -1556,7 +1556,7 @@ begin
                           PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels + 3;
                         if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
                           ActorIndex].Position.X)^) <> 0 then
-                          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(24);
+                          PlaySoundEffect(24);
                       end;
                     end
                     else
@@ -1616,7 +1616,7 @@ begin
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
                       ActorIndex].Position.X)^) <> 0 then
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(18);
+                      PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels :=
@@ -1743,7 +1743,7 @@ begin
                         PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels + 3;
                       if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[
                         ActorIndex].Position.X)^) <> 0 then
-                        {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(24);
+                        PlaySoundEffect(24);
                     end;
                   end
                   else

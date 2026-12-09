@@ -973,12 +973,12 @@ begin
     if Slider.Horizontal <> 0 then
       WinProcs.BitBlt(Dest,
         LongInt(Slider.Left+Slider.Height)+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum),
+          (Slider.Maximum-Slider.Minimum),
         Slider.Top, Slider.Height, Slider.Height, Src, 0, 0, SRCCOPY)
     else
       WinProcs.BitBlt(Dest, Slider.Left,
         LongInt(Slider.Top+Slider.Width)+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
-        (Slider.Maximum-Slider.Minimum),
+          (Slider.Maximum-Slider.Minimum),
         Slider.Width, Slider.Width, Src, 0, 0, SRCCOPY);
   end;
 end;

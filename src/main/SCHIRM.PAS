@@ -461,7 +461,7 @@ begin
   TravelExtent := THauptschirm(@Window).NSScrollbild.Height - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
-  Result := ThumbPosition;
+  VerticalMapScrollbarThumbY := ThumbPosition;
 end;
 
 { ADDRESS: MAIN 0x00040bf4 }
@@ -635,7 +635,7 @@ begin
   TravelExtent := THauptschirm(@Window).WOScrollbild.Width - ScrollArrowPixels - ThumbTravelInset;
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
-  Result := ThumbPosition;
+  HorizontalMapScrollbarThumbX := ThumbPosition;
 end;
 
 { ADDRESS: MAIN 0x0004137c }
@@ -1050,7 +1050,7 @@ begin
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
             HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left) + Image.Left +
-              TControl(@Prefix[0]).Left,
+                TControl(@Prefix[0]).Left,
               Integer(Rects^[Mode, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + Image.Top,
               Hints.Overview[OverviewItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);

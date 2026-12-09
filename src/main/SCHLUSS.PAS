@@ -577,7 +577,7 @@ begin
   Application.ProcessMessages;
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
+  DeactivateWaveMixer;
   WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
   WindowView.Filmplayer.Open;
   WindowView.Filmplayer.Play;
@@ -657,7 +657,7 @@ begin
     WindowView.MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'pleite.mid';
     WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPleite.avi';
   end;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.DeactivateWaveMixer;
+  DeactivateWaveMixer;
   WindowView.MusikPlayer.Open;
   WindowView.MusikPlayer.Play;
   WindowView.MusicActive := 1;
@@ -767,7 +767,7 @@ begin
           Halt(0);
         end;
     end;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ActivateWaveMixer;
+    ActivateWaveMixer;
   end;
 end;
 

@@ -477,7 +477,7 @@ var
 begin
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
     ((Value - TargetBounds.CategoryLowerTargets[CategoryIndex]) * 10) div TargetBounds.CategoryUpperTargets[CategoryIndex] -
-    TargetBounds.CategoryLowerTargets[CategoryIndex]));
+      TargetBounds.CategoryLowerTargets[CategoryIndex]));
 end;
 
 { ADDRESS: MAIN 0x0001097f }
@@ -2087,7 +2087,7 @@ var
   BoundIndex: ShortInt;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Arithmetic: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-  FilePath: String[144] absolute GameDataPathHead;
+  FilePath: string[144] absolute GameDataPathHead;
 begin
   {$I-}
   Assign(DataFile, FilePath + 'abrechne.dat');

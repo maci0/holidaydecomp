@@ -302,7 +302,7 @@ begin
                       PSignedActorSlots(Slots)^[ActorIndex].TileX +
                       PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28 + 22] + 24;
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(1);
+                  PlaySoundEffect(1);
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                   PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
               end;
@@ -355,7 +355,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 12;
                 Slots^[ActorIndex].SpriteIndex := 227;
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(6);
+                  PlaySoundEffect(6);
               end;
             27:
               begin
@@ -372,7 +372,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 40;
                 Slots^[ActorIndex].SpriteIndex := 239;
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(30);
+                  PlaySoundEffect(30);
               end;
             28:
               begin
@@ -389,7 +389,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
                 Slots^[ActorIndex].SpriteIndex := 259;
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(25);
+                  PlaySoundEffect(25);
               end;
             29:
               begin
@@ -406,7 +406,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
                 Slots^[ActorIndex].SpriteIndex := 267;
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(7);
+                  PlaySoundEffect(7);
               end;
             30:
               begin
@@ -534,15 +534,15 @@ begin
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   case Word(Random(5)) of
                     0:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(19);
+                      PlaySoundEffect(19);
                     1:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(33);
+                      PlaySoundEffect(33);
                     2:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(38);
+                      PlaySoundEffect(38);
                     3:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(39);
+                      PlaySoundEffect(39);
                     4:
-                      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(32);
+                      PlaySoundEffect(32);
                   end;
               end;
             39:
@@ -680,9 +680,9 @@ begin
                 AssignActorSlotFields(
                   ActorIndex,
                   Maps.StructureOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
-                  Integer(Origin.X),
+                    Integer(Origin.X),
                   Maps.StructureOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
-                  Integer(Origin.Y),
+                    Integer(Origin.Y),
                   26,
                   Word(-7),
                   0,
@@ -877,7 +877,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(42);
+                  PlaySoundEffect(42);
               end;
             60:
               begin
@@ -1001,9 +1001,9 @@ begin
                 AssignActorSlotFields(
                   ActorIndex,
                   MissHolidayActorOffsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
-                  Integer(Origin.X),
+                    Integer(Origin.X),
                   MissHolidayActorOffsets.Offsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
-                  Integer(Origin.Y),
+                    Integer(Origin.Y),
                   18,
                   12,
                   0,
@@ -1129,7 +1129,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             72:
               begin
@@ -1154,7 +1154,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             73:
               begin
@@ -1179,7 +1179,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             74:
               begin
@@ -1204,7 +1204,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             75:
               begin
@@ -1229,7 +1229,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             76:
               begin
@@ -1254,7 +1254,7 @@ begin
                   0,
                   0);
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(40);
+                  PlaySoundEffect(40);
               end;
             77:
               begin
@@ -1362,17 +1362,15 @@ begin
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 219;
               Slots^[ActorIndex].PixelOffsetX :=
-                31 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div
-                2;
+                31 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
               Slots^[ActorIndex].PixelOffsetY :=
-                16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div
-                2;
+                16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(2)) of
                   0:
-                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(22);
+                    PlaySoundEffect(22);
                   1:
-                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(23);
+                    PlaySoundEffect(23);
                 end;
             end;
           MAP.DemolitionActorKind:
@@ -1386,17 +1384,15 @@ begin
               PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 331;
               Slots^[ActorIndex].PixelOffsetX :=
-                31 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div
-                2;
+                31 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
               Slots^[ActorIndex].PixelOffsetY :=
-                16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div
-                2;
+                16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(2)) of
                   0:
-                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(21);
+                    PlaySoundEffect(21);
                   1:
-                    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(5);
+                    PlaySoundEffect(5);
                 end;
             end;
           42:
@@ -1944,7 +1940,7 @@ begin
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
             SpriteOrActorIndex :=
               Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-                  GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
+                    GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
               DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
@@ -2254,7 +2250,7 @@ begin
   else
     GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
       100, 0, 0, GFX.FormatScaledInteger(MAP.PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
-      ' ' + PRenderString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        ' ' + PRenderString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }
@@ -2353,38 +2349,50 @@ end;
 function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word;
   State1, State2, State3, State4, State5, State6: Byte): Boolean;
 begin
-  Result := False;
+  NextTileMatchesAnyLayerState := False;
   if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
     PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
   begin
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then
+      NextTileMatchesAnyLayerState := True;
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then
+      NextTileMatchesAnyLayerState := True;
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then
+      NextTileMatchesAnyLayerState := True;
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then
+      NextTileMatchesAnyLayerState := True;
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then
+      NextTileMatchesAnyLayerState := True;
     if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then
+      NextTileMatchesAnyLayerState := True;
   end;
   if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
     PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
   begin
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then
+      NextTileMatchesAnyLayerState := True;
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then
+      NextTileMatchesAnyLayerState := True;
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then
+      NextTileMatchesAnyLayerState := True;
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then
+      NextTileMatchesAnyLayerState := True;
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then
+      NextTileMatchesAnyLayerState := True;
     if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then Result := True;
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then
+      NextTileMatchesAnyLayerState := True;
   end;
 end;
 
@@ -2393,7 +2401,7 @@ function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
 var
   Reserved: Word;
 begin
-  Result := False;
+  IsNextActorStepBlocked := False;
   if (PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
         PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> 255) or
     (SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2405,36 +2413,40 @@ begin
           (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 33) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then Result := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then IsNextActorStepBlocked := True;
         end
-        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 13, 17, 23) then Result := True;
+        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 13, 17, 23) then
+          IsNextActorStepBlocked := True;
       1, 5, 6, 13, 17, 23:
         if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 20) or
           (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 35) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then Result := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then IsNextActorStepBlocked := True;
         end
-        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 12, 16, 22) then Result := True;
+        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 12, 16, 22) then
+          IsNextActorStepBlocked := True;
       2, 4, 11, 14, 19, 21:
         if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 19) or
           (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 34) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 8, 18, 20) then Result := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 8, 18, 20) then IsNextActorStepBlocked := True;
         end
-        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 15, 18, 20) then Result := True;
+        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 15, 18, 20) then
+          IsNextActorStepBlocked := True;
       3, 7, 8, 15, 18, 20:
         if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 17) or
           (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 32) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then Result := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then IsNextActorStepBlocked := True;
         end
-        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 14, 19, 21) then Result := True;
+        else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 14, 19, 21) then
+          IsNextActorStepBlocked := True;
     end;
 end;
 
@@ -2919,7 +2931,7 @@ begin
         Slots^[ActorIndex].KindSpecificSelector,
         Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((PActorStates(Slots)^[ActorIndex].KindSpecificValue +
-        LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
+          LongInt(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
   ActorSpriteHalfWidth :=
     PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=

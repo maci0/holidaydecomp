@@ -395,7 +395,7 @@ begin
       1:
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
           FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
-          DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+            DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
         with Info.Building^ do
           DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
@@ -729,7 +729,7 @@ begin
       begin
         { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
-          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
+          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassID];
         if View.StructureKind <> ConstructionSiteTileKind then
         begin
           QueryClassifiedNodeValues(View.TileY, View.TileX, View.Condition,
@@ -999,8 +999,7 @@ begin
       end;
     1:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] =
-          0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] = 0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeDown(Fee)
         else
           with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceDown(Price);
@@ -1008,8 +1007,7 @@ begin
       end;
     2:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] =
-          0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] = 0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with View.ClassifiedNode.Ptr^ do

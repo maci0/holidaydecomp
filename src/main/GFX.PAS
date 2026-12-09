@@ -17,10 +17,10 @@ type
     YCoordinates: PChar;
   end;
   PCoordinateQueue = ^TCoordinateQueue;
-  TMonthName = String[15];
+  TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
-  TStatusMessageTable = array[1..31] of String;
+  TStatusMessageTable = array[1..31] of string;
   PStatusMessageTable = ^TStatusMessageTable;
   { The cursor record GetCalendarDay, GetCalendarMonth and GetCalendarYear read: +4 and +5
     are the two Byte counters AdvanceCalendarDay advances, +6 the Word year GetCalendarYear returns. }
@@ -54,7 +54,7 @@ type
     Y: Word;
   end;
   { The record GetEarlierCalendarMonthName reads: MonthNames at +0 is loaded with les di and
-    indexes a TMonthNameTable, whose 16-byte String[15] entries are what shl ax,4 scales by;
+    indexes a TMonthNameTable, whose 16-byte string[15] entries are what shl ax,4 scales by;
     Day, Month and Year sit at +4/+5/+6 exactly as in TCalendarFieldsView. }
   TCalendarTextView = packed record
     MonthNames: Pointer;
@@ -138,17 +138,17 @@ type
   TClassSlotIndices = array[0..11] of ShortInt;
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
 function FormatCalendarDate(var Calendar: TCalendarTextView): string;
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
-function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
-function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
-function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
+function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): string;
+function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): string;
+function GetCalendarMonthName(var Calendar: TCalendarTextView): string;
+function FormatCalendarYear(var Calendar: TCalendarFieldsView): string;
 function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
-function GetMappedCategoryName(Category: Byte): String;
+function GetMappedCategoryName(Category: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte;
   var Cost: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByteValue);
@@ -174,9 +174,9 @@ function MaxInt32(Left, Right: LongInt): LongInt;
 function MinInt32(Left, Right: LongInt): LongInt;
 function SquareInt32(Value: LongInt): LongInt;
 function AbsDifference32(Left, Right: LongInt): LongInt;
-function FormatGroupedNumberString(S: String): String;
+function FormatGroupedNumberString(S: string): string;
 function FormatScaledInteger(Value: LongInt): string;
-function FormatScaledHundredths(Value: LongInt): String;
+function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
@@ -194,9 +194,9 @@ function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 procedure RestoreInfoImageStrip(Left, Width: Word);
 procedure RestoreStatusImageStrip(Left, Width: Word);
-procedure DrawSignedInfoText(S: String);
-procedure DrawRightInfoText(S: String);
-procedure DrawStatusText(S: String);
+procedure DrawSignedInfoText(S: string);
+procedure DrawRightInfoText(S: string);
+procedure DrawStatusText(S: string);
 procedure ShowStatusMessage(MessageIndex: Word);
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
@@ -234,11 +234,11 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 type
-  PShortString = ^String;
+  PShortString = ^string;
 var
   MonthIndex: Byte;
   DataFile: Text;
-  MonthName: String;
+  MonthName: string;
 begin
   {$I-}
   GetMem(MonthNames, SizeOf(TMonthNameTable));
@@ -303,32 +303,32 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060263 }
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): string;
 const
   { Keeps Month - MonthsBefore non-negative before mod 12 across the supported range. }
   CalendarMonthWrapBias = $1D4BF;
 begin
   if (Calendar.Year - 1996) * 12 + Calendar.Month > MonthsBefore then
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[
-      ((Calendar.Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
+    GetEarlierCalendarMonthName :=
+      PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
   else
     GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
 end;
 
 { ADDRESS: MAIN 0x000602ef }
-function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
+function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): string;
 begin
   FormatEarlierCalendarYear := IntToStr(MaxInt32(1996, Calendar.Year - YearsBefore));
 end;
 
 { ADDRESS: MAIN 0x0006032c }
-function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
+function GetCalendarMonthName(var Calendar: TCalendarTextView): string;
 begin
   GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];
 end;
 
 { ADDRESS: MAIN 0x00060357 }
-function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
+function FormatCalendarYear(var Calendar: TCalendarFieldsView): string;
 begin
   FormatCalendarYear := IntToStr(Calendar.Year);
 end;
@@ -377,9 +377,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060465 }
-function GetMappedCategoryName(Category: Byte): String;
+function GetMappedCategoryName(Category: Byte): string;
 type
-  TCategoryNameSlots = array[0..10] of String[25];
+  TCategoryNameSlots = array[0..10] of string[25];
   PCategoryNameSlots = ^TCategoryNameSlots;
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
@@ -542,7 +542,7 @@ end;
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer(var Buffer: PByteValue);
 begin
-  GetMem(Buffer, SizeOf(String));
+  GetMem(Buffer, SizeOf(string));
   Buffer^ := 0;
 end;
 
@@ -599,14 +599,14 @@ end;
 { ADDRESS: MAIN 0x00060c29 }
 procedure ReleaseByteBuffer(var Buffer: PByteValue);
 begin
-  FreeMem(Buffer, SizeOf(String));
+  FreeMem(Buffer, SizeOf(string));
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
 procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
 begin
   {$I-}
-  BlockWrite(Stream, Buffer^, SizeOf(String));
+  BlockWrite(Stream, Buffer^, SizeOf(string));
   {$I+}
 end;
 
@@ -614,7 +614,7 @@ end;
 procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
 begin
   {$I-}
-  BlockRead(Stream, Buffer^, SizeOf(String));
+  BlockRead(Stream, Buffer^, SizeOf(string));
   {$I+}
 end;
 
@@ -756,7 +756,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060fdd }
-function FormatGroupedNumberString(S: String): String;
+function FormatGroupedNumberString(S: string): string;
 var
   SeparatorIndex, SignLength: Integer;
   GroupSep: Char;
@@ -782,7 +782,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0006108b }
-function FormatHundredthsString(S: String): String;
+function FormatHundredthsString(S: string): string;
 var
   SeparatorIndex, SignLength: Integer;
   DecimalSep, GroupSep: Char;
@@ -824,7 +824,7 @@ end;
 function FormatScaledInteger(Value: LongInt): string;
 var
   Cents: LongInt;
-  Sign: String[1];
+  Sign: string[1];
 begin
   if Value < 0 then
     Sign := '-'
@@ -848,7 +848,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000613da }
-function FormatScaledHundredths(Value: LongInt): String;
+function FormatScaledHundredths(Value: LongInt): string;
 begin
   FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyDisplayState.Factor));
 end;
@@ -1136,7 +1136,7 @@ var
 begin
   SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
-  BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
+  WinProcs.BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     SourceCanvas, Left, 0, SRCCOPY);
 end;
 
@@ -1147,12 +1147,12 @@ var
 begin
   SourceCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
-  BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
+  WinProcs.BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
     SourceCanvas, Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00062211 }
-procedure DrawSignedInfoText(S: String);
+procedure DrawSignedInfoText(S: string);
 begin
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
@@ -1162,14 +1162,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006228d }
-procedure DrawRightInfoText(S: String);
+procedure DrawRightInfoText(S: string);
 begin
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
-procedure DrawStatusText(S: String);
+procedure DrawStatusText(S: string);
 begin
   RestoreStatusImageStrip(0, 220);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
@@ -1180,7 +1180,7 @@ procedure ShowStatusMessage(MessageIndex: Word);
 begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
+  PlaySoundEffect(12);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1198,7 +1198,7 @@ begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
-      {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(12);
+      PlaySoundEffect(12);
     end;
   end
   else
@@ -1375,11 +1375,11 @@ const
   GlyphsPerLine = 8;
   MetricFieldWidth = 5;
 type
-  PFontDirectory = ^String;
+  PFontDirectory = ^string;
 var
   LineIndex, GlyphInLine: Integer;
   MetricsFile: Text;
-  MetricLine: String;
+  MetricLine: string;
 begin
   {$I-}
   Assign(MetricsFile, MAP.GameDataDirectory + 'fontdat1.dat');
@@ -1563,7 +1563,7 @@ end;
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
 type
-  PShortString = ^String;
+  PShortString = ^string;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);

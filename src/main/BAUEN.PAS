@@ -574,7 +574,7 @@ var
             if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
               ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-                (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+                  (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
             begin
               HasNearbyOwnedClass01Tile := True;
               MatchingTileFound := True;
@@ -885,9 +885,8 @@ var
 begin
   if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
   begin
-    QueueCount :=
-      GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[
-            Actor]));
+    QueueCount := GFX.GetCoordinateQueueCount(
+      GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -902,9 +901,8 @@ begin
   end
   else
   begin
-    QueueCount :=
-      GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[
-            Actor]));
+    QueueCount := GFX.GetCoordinateQueueCount(
+      GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -1457,7 +1455,7 @@ begin
   end;
   BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
   BlockWrite(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
-  BlockWrite(StateFile, AIBuildStateText, SizeOf(String));
+  BlockWrite(StateFile, AIBuildStateText, SizeOf(string));
   {$I+}
 end;
 
@@ -1495,7 +1493,7 @@ begin
   end;
   BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
   BlockRead(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
-  BlockRead(StateFile, AIBuildStateText, SizeOf(String));
+  BlockRead(StateFile, AIBuildStateText, SizeOf(string));
   {$I+}
 end;
 

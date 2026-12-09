@@ -424,7 +424,7 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
-            GFX.MaxInt32(LongInt(Height), 16));
+              GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
         end;
         {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
@@ -647,7 +647,7 @@ function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; C: Pointer):
 begin
   if inherited HandleMouseDown(PointerX, PointerY, C) then
   begin
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
     HandleMouseDown := True;
   end
   else HandleMouseDown := False;
@@ -658,7 +658,7 @@ function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; C: Pointer): B
 begin
   if inherited HandleMouseUp(PointerX, PointerY, C) then
   begin
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
     HandleMouseUp := True;
   end
   else HandleMouseUp := False;
@@ -689,7 +689,7 @@ end;
 procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 
 { ADDRESS: ENGLISH 0x00022446 }
@@ -714,7 +714,7 @@ end;
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 
 {$IFDEF ENGLISH}
@@ -759,7 +759,7 @@ end;
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
@@ -785,21 +785,21 @@ end;
 procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+  PlaySoundEffect(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+  PlaySoundEffect(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
@@ -846,7 +846,7 @@ end;
 procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+  PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021931 }
@@ -892,7 +892,7 @@ begin
           GFX.MaxInt32(LongInt(SignedTicksRemaining-10),
             GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
                   GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
-            LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = 1 then
       begin
@@ -1355,7 +1355,7 @@ type
   PSessionMoney = ^TSessionMoney;
 begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+  SetWaveOutputVolume(MAP.WaveEffectsVolume);
   if MusicOptionsView.Enabled = 0 then
   begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;

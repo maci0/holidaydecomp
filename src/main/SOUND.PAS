@@ -404,7 +404,7 @@ begin
     for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
           ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
-            (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
+              (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
@@ -435,8 +435,9 @@ begin
         if GFX.GetMinCellHeight(TileX, TileY) <= 1 then
         begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
-            EventCompensationAmount := EventCompensationAmount
-              + GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+            EventCompensationAmount :=
+              EventCompensationAmount +
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
@@ -804,8 +805,7 @@ begin
   ActorStatusPtr^.Ratings[Actor] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
     MAP.SabotagePiranhas:
-      MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-        False);
+      MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSharkDiver:
       MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);

@@ -941,7 +941,7 @@ begin
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 1);
         MAP.StructureTileKindMap^[TileX, TileY] := Kind;
         MAP.TileVisualVariantMap^[TileX, TileY] := Byte(Word(Variant+TileX-CellX)+
-          Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(TileY-CellY));
+            Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(TileY-CellY));
       end;
     AddTileToRegionStatistics(Byte(CellX), Byte(CellY), Kind);
     DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,

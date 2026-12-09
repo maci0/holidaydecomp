@@ -135,21 +135,21 @@ begin
     SabotageWindowState.PressedControlIndex := SabotageCloseRegion;
     Malbuttonpressed(SabotageCloseRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end
   else if PointInSabotageControl(X, Y, SabotageCancelRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageCancelRegion;
     Malbuttonpressed(SabotageCancelRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end
   else if PointInSabotageControl(X, Y, SabotageApplyRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageApplyRegion;
     Malbuttonpressed(SabotageApplyRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);
+    PlaySoundEffect(8);
   end
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
@@ -170,7 +170,7 @@ begin
       Textefestlegen;
       Saboimage.Refresh;
     end;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+    PlaySoundEffect(9);
   end;
 end;
 
@@ -199,7 +199,7 @@ begin
   begin
     Malbuttonunpressed(SabotageCloseRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
     if PointInSabotageControl(X, Y, SabotageCloseRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
@@ -212,7 +212,7 @@ begin
   begin
     Malbuttonunpressed(SabotageCancelRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
     if PointInSabotageControl(X, Y, SabotageCancelRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
@@ -225,7 +225,7 @@ begin
   begin
     Malbuttonunpressed(SabotageApplyRegion);
     Saboimage.Refresh;
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+    PlaySoundEffect(10);
     MAP.ActiveMapToolMode := 21;
     MAP.SabotageTargetSelectionFlag := 1;
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
@@ -288,7 +288,7 @@ begin
     Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 14,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
     GFX.FormatScaledInteger(SabotageActions^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
-    PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+      PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
   SabotageWindowState.PreviewBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);
@@ -339,13 +339,13 @@ begin
     SourceDC, 0, 0, SRCCOPY);
   Textefestlegen;
   Saboimage.Refresh;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(13);
+  PlaySoundEffect(13);
 end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide(Sender: TObject);
 begin
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(14);
+  PlaySoundEffect(14);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;
 end;
@@ -361,9 +361,9 @@ var
   TargetSelectionFlags: array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
   {$I-}
-  GetMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(String));
-  GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(String));
-  GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(String));
+  GetMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(string));
+  GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
+  GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   GetMem(SabotageActions, SizeOf(TSabotageListEntries));
   GetMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
@@ -404,9 +404,9 @@ end;
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
 begin
-  FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(String));
-  FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(String));
-  FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(String));
+  FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(string));
+  FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
+  FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   FreeMem(SabotageActions, SizeOf(TSabotageListEntries));
   FreeMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
 end;
@@ -442,7 +442,7 @@ begin
         begin
           Malbuttonunpressed(SabotageApplyRegion);
           Saboimage.Refresh;
-          {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
+          PlaySoundEffect(10);
           MAP.ActiveMapToolMode := 21;
           MAP.SabotageTargetSelectionFlag := 1;
           TSabowin(SabotageWindowState.Form).Hide;

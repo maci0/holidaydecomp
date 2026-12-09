@@ -262,7 +262,7 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight))-
-            GFX.MaxInt32(LongInt(Height), 16));
+              GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
         end;
         {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
@@ -448,7 +448,7 @@ procedure ToggleSelectedModeButton;
 begin
   if MAP.MainMenuItemIndex <> 23 then
   begin
-    {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(9);
+    PlaySoundEffect(9);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));

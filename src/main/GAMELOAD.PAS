@@ -133,7 +133,7 @@ end;
 
 procedure LoadGameBitmaps;
 type
-  PShortString = ^String;
+  PShortString = ^string;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.AutoBitmap := Pointer(Graphics.TBitmap.Create);
@@ -260,7 +260,7 @@ begin
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.InitializeWaveMixer;
+  InitializeWaveMixer;
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.InitializeCommonTextResources;
 end;
 
@@ -272,7 +272,7 @@ begin
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ShutdownWaveMixer;
+  ShutdownWaveMixer;
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReleaseCommonTextResources;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;

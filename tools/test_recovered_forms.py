@@ -126,7 +126,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = _free(4, "procedure ReleaseCommonTextResources;")
         calls = ["FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
-                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
+                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         self.assertIn("  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", _unit("ENDE"))
         types = _unit("DATEN")
