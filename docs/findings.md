@@ -25445,3 +25445,20 @@ German build, checked:
 English build, checked with the English CD-ROM rip's data and `dist/HOLIDAYE.EXE`: the English start menu renders, Start reaches the play screen (3,979,204 £, 9th January 1996) and the map draws correctly.
 
 Not checked: audible sound or music, a long simulation (guest arrivals, events, endings), scenarios, every dialog, highscore entry, and native Windows 3.1x or 95.
+
+## Per-function byte comparison with unreleased rebrew (2026-12-09)
+
+rebrew 6.119.0 refuses `rebrew verify` for the `delphi-1.0` profile (exit 2), so no function verdict could be recorded. [rebrew PR #82](https://github.com/maci0/rebrew/pull/82) (branch `delphi-verify`, commit `1f4b10a89`) adds the comparison: it builds `HOLIDAY.DPR` once with the target's flags and compares each row's target bytes with the same NE segment and offset of the raw DCC build, masking the bytes either side fixes up. EXACT means identical file bytes; RELOC means equal outside fixup locations. Fixup targets are not compared.
+
+Measured with that checkout (`uv run --project <rebrew checkout> --frozen rebrew verify --target <t> --no-promote --no-cache --json`, after `tools/prepare_build_inputs.py <t>`); nothing was written to `rebrew-functions.toml`:
+
+| Target | Rows | EXACT | RELOC | Other |
+| --- | --- | --- | --- | --- |
+| main | 1268 | 251 | 1016 | 1 EXTRACT_ERROR |
+| english | 157 | 32 | 125 | 0 |
+
+The EXTRACT_ERROR row is `MAIN.0x000e3bf8` (`GELDMENU.ReadFinanceWindowState`, 209 bytes). Its last byte is the high byte of `retf 8`; the packaged segment 15 stores 0x3cc8 bytes on disk with a minimum allocation of 0x3cc9, so the loader zero-fills it. The raw DCC segment stores 0x3cc9 bytes. rebrew reads only on-disk bytes, so the row size is correct and the comparison cannot run until rebrew treats the zero-filled tail as part of the segment.
+
+Before measuring, a union-masked comparison of every segment of the raw build (`rebrew build delphi`) against `original/holiday.exe` found zero differing bytes in all 34 code segments; only the data segment (35) differs, as the packager rewrites it. A scratch copy with `ActorFrameEnabled := 2` in `STATEIO.InitializeGameOptions` reports that row as `NEAR_MATCHING: 1 byte diffs` while `WriteTerrainSnapshot` stays RELOC.
+
+Recording these verdicts needs a rebrew release with the change and a pin update; until then the recorded EXACT and RELOC counts in [STATUS](../STATUS.md) stay 0.
