@@ -68,12 +68,27 @@ uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
 {$ENDIF}
 
 
+const
+  LastViewportColumn = 19;
+  LastRotationIndex = 3;
+
+type
+  PBitmapReference = ^Pointer;
+  TMainModeImageView = packed record
+    Prefix: array[0..383] of Byte;
+    ButtonImage: TImage;
+  end;
+  PMainModeImageView = ^TMainModeImageView;
+  TUpperGroundRotationRows = TUpperGroundRotations;
+  TLowerGroundRotationRows = TLowerGroundRotations;
+  TRowStepPairs = MAP.TViewportSteps;
+  TColumnOffsetRows = MAP.TViewportColumnOffsets;
+  TRowOffsetRows = MAP.TViewportRowOffsets;
+  TDamageRectangleWords = TDamageRectangleTableWords;
+  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
+
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(Index: ShortInt);
-type
-  PBitmapReference=^Pointer;
-  TMainModeImageView=packed record Prefix:array[0..383]of Byte;ButtonImage:TImage;end;
-  PMainModeImageView=^TMainModeImageView;
 begin
   MAP.ModeButtonCanvasHandle := TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
@@ -85,10 +100,6 @@ end;
 { ADDRESS: MAIN 0x000a0074 }
 procedure DrawInactiveModeButtons(Index: ShortInt);
 const AllModeButtons=23;
-type
-  PBitmapReference=^Pointer;
-  TMainModeImageView=packed record Prefix:array[0..383]of Byte;ButtonImage:TImage;end;
-  PMainModeImageView=^TMainModeImageView;
 begin
   if Index=AllModeButtons then
   begin
@@ -824,8 +835,6 @@ end;
 { ADDRESS: MAIN 0x000a21b7 }
 function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
   UpperBoundHeight: Integer): Boolean;
-const
-  LastViewportColumn = 19;
 begin
   IsProjectedMapRangeVisible := (FirstColumn <= LastViewportColumn) and (LastColumn >= 0)
     and (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow)
@@ -945,8 +954,6 @@ end;
 
 { ADDRESS: MAIN 0x000a2697 }
 procedure RedrawBottomMapRows(RowCount: Integer);
-const
-  LastViewportColumn = 19;
 begin
   if RowCount > 0 then
     RenderMapColumns(0, LastViewportColumn, RowCount);
@@ -954,8 +961,6 @@ end;
 
 { ADDRESS: MAIN 0x000a26ae }
 procedure RedrawTopMapRows(RowCount: Integer);
-const
-  LastViewportColumn = 19;
 begin
   if RowCount > 0 then
     RenderMapColumns(0, LastViewportColumn, -RowCount);
@@ -963,8 +968,6 @@ end;
 
 { ADDRESS: MAIN 0x000a26c8 }
 procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
-const
-  LastViewportColumn = 19;
 begin
   if (LastColumn >= 0) and (FirstColumn <= LastViewportColumn) then
     RenderMapColumns(Word(MaxInt32(FirstColumn, 0)), Word(MinInt32(LastColumn, LastViewportColumn)), 0);
@@ -972,30 +975,19 @@ end;
 
 { ADDRESS: MAIN 0x000a2700 }
 procedure RenderFullMapView;
-const
-  LastViewportColumn = 19;
 begin
   RenderMapColumns(0, LastViewportColumn, 0);
 end;
 
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
-const
-  LastRotationIndex = 3;
 type
-  TUpperGroundRotationRows = TUpperGroundRotations;
   PUpperGroundRotationRows=^TUpperGroundRotationRows;
-  TLowerGroundRotationRows = TLowerGroundRotations;
   PLowerGroundRotationRows=^TLowerGroundRotationRows;
-  TRowStepPairs = MAP.TViewportSteps;
   PRowStepPairs=^TRowStepPairs;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
   PColumnOffsetRows=^TColumnOffsetRows;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
   PRowOffsetRows=^TRowOffsetRows;
-  TDamageRectangleWords = TDamageRectangleTableWords;
   PDamageRectangleWords=^TDamageRectangleWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
   POwnerMarkRectangleWords=^TOwnerMarkRectangleWords;
 var
   RotationIndex: ShortInt;
@@ -1134,16 +1126,6 @@ end;
 
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
-const
-  LastRotationIndex = 3;
-type
-  TUpperGroundRotationRows = TUpperGroundRotations;
-  TLowerGroundRotationRows = TLowerGroundRotations;
-  TRowStepPairs = MAP.TViewportSteps;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = TDamageRectangleTableWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 begin
   GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
   GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
@@ -1161,16 +1143,6 @@ end;
 
 { ADDRESS: MAIN 0x000a2df8 }
 procedure FreeRenderTables;
-const
-  LastRotationIndex = 3;
-type
-  TUpperGroundRotationRows = TUpperGroundRotations;
-  TLowerGroundRotationRows = TLowerGroundRotations;
-  TRowStepPairs = MAP.TViewportSteps;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = TDamageRectangleTableWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 begin
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
@@ -1187,16 +1159,6 @@ end;
 
 { ADDRESS: MAIN 0x000a2eaa }
 procedure WriteRenderState(var StateFile:File);
-const
-  LastRotationIndex = 3;
-type
-  TUpperGroundRotationRows = TUpperGroundRotations;
-  TLowerGroundRotationRows = TLowerGroundRotations;
-  TRowStepPairs = MAP.TViewportSteps;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = TDamageRectangleTableWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 {$I-}
 begin
   BlockWrite(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
@@ -1234,16 +1196,6 @@ end;
 
 { ADDRESS: MAIN 0x000a313a }
 procedure ReadRenderState(var StateFile:File);
-const
-  LastRotationIndex = 3;
-type
-  TUpperGroundRotationRows = TUpperGroundRotations;
-  TLowerGroundRotationRows = TLowerGroundRotations;
-  TRowStepPairs = MAP.TViewportSteps;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = TDamageRectangleTableWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 {$I-}
 begin
   BlockRead(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));

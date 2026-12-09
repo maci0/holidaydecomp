@@ -20,12 +20,13 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
   SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
-{ ADDRESS: MAIN 0x00000243 }
-procedure WriteTerrainSnapshot;
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
   CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
   RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
+
+{ ADDRESS: MAIN 0x00000243 }
+procedure WriteTerrainSnapshot;
 begin
  {$I-}
  BlockWrite(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
@@ -42,10 +43,6 @@ begin
 end;
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -163,10 +160,6 @@ begin
 end;
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile:file);
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
  {$I-}
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[1],1);

@@ -47,9 +47,10 @@ function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsL
 function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far;
   external 'WAVEMIX' index 6;
 
-procedure SetWaveOutputVolume;
 const
   StereoVolumeHighWordScale = $10000;
+
+procedure SetWaveOutputVolume;
 var WaveResult: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
@@ -62,8 +63,6 @@ begin
 end;
 
 procedure ApplyNewsVolume;
-const
-  StereoVolumeHighWordScale = $10000;
 var WaveResult: Word;
     UnusedLongInt: LongInt;
 begin

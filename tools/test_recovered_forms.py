@@ -128,7 +128,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         calls = ["FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
                  "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
-        self.assertIn("TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", body)
+        self.assertIn("  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", _unit("ENDE"))
         types = _unit("DATEN")
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
@@ -389,7 +389,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(body.count("GetMem("), 9)
         self.assertIn("LastMapTileIndex = 250;", body)
         self.assertIn("for Index := 0 to LastMapTileIndex do\n    for GridColumn := 0 to LastMapTileIndex do", body)
-        self.assertIn("LastActorSlotIndex = 1600;", body)
+        self.assertIn("  LastActorSlotIndex = 1600;", _unit("ANIM"))
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
         self.assertIn("LastReservedActorSlot = 35;", body)
         self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := 6;", body)

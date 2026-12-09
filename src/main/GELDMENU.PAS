@@ -423,11 +423,17 @@ begin
   end;
 end;
 
+const
+  HistorySampleCapacity = 120;
+  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
+  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
+
+type
+  PPoint = ^TPoint;
+
 { ADDRESS: MAIN 0x000e0820 }
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
-type
-  PPoint = ^TPoint;
 begin
   if (Button = mbLeft) and
     (HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0) then
@@ -452,8 +458,6 @@ end;
 
 { ADDRESS: MAIN 0x000e08e0 }
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PPoint = ^TPoint;
 begin
   if (FinancePressedButton = 6) and
     (ssLeft in Shift) then
@@ -661,7 +665,6 @@ end;
 { ADDRESS: MAIN 0x000e1345 }
 function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
 const
-  HistorySampleCapacity = 120;
   RecentSampleLimit = 12;
 var
   SampleIndex: Byte;
@@ -761,10 +764,6 @@ type
   TFinanceGraphColors = array[-3..8] of Byte;
   TFinanceCalendar = GFX.TCalendarTextView;
   PFinanceCalendar = ^TFinanceCalendar;
-const
-  HistorySampleCapacity = 120;
-  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
-  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var
   Scale, Origin, Span, Bottom, Top: Double;
   Width, Series, Sample: LongInt;
@@ -941,10 +940,6 @@ end;
 
 { ADDRESS: MAIN 0x000e210a }
 procedure RecordFinanceHistorySample(Window: Pointer);
-const
-  HistorySampleCapacity = 120;
-  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
-  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var ActorIndex: Byte;
 begin
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[2] do

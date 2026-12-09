@@ -57,3 +57,61 @@ def form_layout(image, name):
         fields[field] = offset
         pos += 5 + length
     return (size, fields)
+
+
+_UNIT_ENTRY = re.compile(r'^  (\w+) = (.*)$')
+_SECTION = re.compile(r'(?i)^(const|type|var|label)\s*$')
+
+
+@cache
+def _unit_entries():
+    """{unit: {lowercased name: (section, declaration lines)}} for the `const` and
+    `type` entries declared at implementation level in each committed unit."""
+    import pascal_source
+    out = {}
+    for path in sorted((pascal_source.ROOT / 'src/main').glob('*.PAS')):
+        text = path.read_text(encoding='latin-1')
+        start = re.search(r'(?mi)^implementation\b', text)
+        if not start:
+            continue
+        entries, section, lines = {}, None, text[start.end():].split('\n')
+        index = 0
+        while index < len(lines):
+            line = lines[index]
+            header = _SECTION.match(line)
+            if header:
+                section = header[1].lower()
+            elif re.match(r'(?i)^(procedure|function|constructor|destructor|\{ ADDRESS:)', line):
+                section = None
+            elif section in ('const', 'type') and (entry := _UNIT_ENTRY.match(line)):
+                block = [line]
+                if re.match(r'(?i)(packed\s+)?record\s*$', entry[2]):
+                    while not lines[index].startswith('  end;'):
+                        index += 1
+                        block.append(lines[index])
+                entries[entry[1].lower()] = (section, block)
+            index += 1
+        out[path.stem.upper()] = entries
+    return out
+
+
+def with_unit_declarations(routine, unit, *names):
+    """*routine* with the implementation-level `const`/`type` entries *names* of *unit*
+    declared locally, so a probe can compile the routine text alone."""
+    entries = _unit_entries()[unit]
+    wanted = {name.lower() for name in names}
+    missing = wanted - entries.keys()
+    if missing:
+        raise KeyError(f"no unit-level declaration of {sorted(missing)}")
+    sections = []
+    for section in ('const', 'type'):
+        block = [line for name, (kind, lines) in entries.items()
+                 if kind == section and name in wanted for line in lines]
+        if block:
+            sections.append(section + '\n' + '\n'.join(block) + '\n')
+    depth, end = 0, 0
+    for end, char in enumerate(routine):
+        depth += {'(': 1, ')': -1}.get(char, 0)
+        if char == ';' and depth == 0:
+            break
+    return routine[:end + 1] + '\n' + ''.join(sections).rstrip('\n') + routine[end + 1:]

@@ -403,11 +403,13 @@ begin
     MAP.FinanceTerms.RepairCostFactor)) div 1000;
 end;
 
+const
+  MaximumPercent = 100;
+  PercentDivisor = 100;
+
 {$F-}
 { ADDRESS: MAIN 0x000106b6 }
 function ComputeClampedHalfPercentRatio(Numerator, Denominator: LongInt): Byte;
-const
-  MaximumPercent = 100;
 begin
   if Denominator > 0 then
     ComputeClampedHalfPercentRatio := MinInt32(MaximumPercent, MaxInt32(0, (Numerator * 50) div Denominator))
@@ -419,8 +421,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
-const
-  PercentDivisor = 100;
 var
   TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
@@ -434,8 +434,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010776 }
 function ComputeCategoryValueRatioScore(ActualValue: LongInt; Percent, CategoryIndex: Byte): Byte;
-const
-  MaximumPercent = 100;
 var
   RatioScore, TargetValue: LongInt;
 begin
@@ -454,8 +452,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
-const
-  PercentDivisor = 100;
 var
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
@@ -467,8 +463,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010863 }
 function ComputeBaseValueRatioScore(ActualValue: LongInt; Percent: Byte): Byte;
-const
-  MaximumPercent = 100;
 var
   RatioScore, TargetValue: LongInt;
 begin
@@ -609,8 +603,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
-const
-  MaximumPercent = 100;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
@@ -626,8 +618,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
-const
-  MaximumPercent = 100;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
@@ -640,8 +630,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
-const
-  MaximumPercent = 100;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin

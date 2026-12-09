@@ -1953,10 +1953,13 @@ begin
   end;
 end;
 
-{ ADDRESS: MAIN 0x001633bc }
-procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
 const
   LastSupportedSlopeKind = 18;
+  LastInteriorTileIndex = 249;
+  FirstRiverTileKind = 55;
+
+{ ADDRESS: MAIN 0x001633bc }
+procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
 var
   SlopeKind: Byte;
   TileX: Integer;
@@ -1987,9 +1990,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0016354c }
 procedure UpdateAllTerrainSlopes;
-const
-  LastSupportedSlopeKind = 18;
-  LastInteriorTileIndex = 249;
 var
   SlopeKind: Byte;
   TileX: Byte;
@@ -2578,7 +2578,6 @@ end;
 function ChooseRiverSourceCandidate(var SourceCell: TMapTilePoint): Boolean;
 const
   SourceSearchLimit = 1500;
-  LastInteriorTileIndex = 249;
 var
   AttemptCount: Word;
 begin
@@ -2688,8 +2687,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001647ff }
 function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
-const
-  FirstRiverTileKind = 55;
 var
   AdjacentCount: Word;
 begin
@@ -2706,7 +2703,6 @@ end;
 { ADDRESS: MAIN 0x001648d7 }
 function ChooseRiverDirectionByHeight(TileY, TileX: Integer; IncomingDirection: Byte): Byte;
 const
-  LastInteriorTileIndex = 249;
   BlockedHeightScore = $FFFF;
 var
   MinusYScore, MinusXScore, PlusYScore, PlusXScore: Word;
@@ -2861,8 +2857,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00164cb1 }
 procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
-const
-  FirstRiverTileKind = 55;
 var
   EraseResult: Word;
 { ADDRESS: MAIN 0x00164c06 }
@@ -2967,8 +2961,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00164fd1 }
 procedure SmoothTerrainHeights;
-const
-  LastInteriorTileIndex = 249;
 var
   HeightDifferenceFromNeighbors: Integer;
   TileX: Word;

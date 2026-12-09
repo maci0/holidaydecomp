@@ -119,11 +119,14 @@ var
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 
+type
+  PShortString = ^string;
+  TMonitorHandles = TSharedMonitorHandles;
+  TMonitorLabelBounds = TSharedMonitorControlBounds;
+
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
 procedure PlayMonitorVideo(FileName: string);
-type
-  PShortString = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -179,7 +182,6 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  PShortString = ^string;
   TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
     UnusedFirstWord: Word;
@@ -283,7 +285,6 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 type
-  TMonitorHandles = TSharedMonitorHandles;
   TMonitorMarkerPos = TSharedMonitorControlBounds;
 var
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
@@ -471,9 +472,6 @@ begin
 end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
-type
-  TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = TSharedMonitorControlBounds;
 var
   Base, Pos: TMapPoint;
   Kind, OffsetX, OffsetY: Integer;
@@ -548,7 +546,6 @@ end;
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
   TMonitorBounds = TSharedMonitorControlBounds;
-  TMonitorHandles = TSharedMonitorHandles;
 var
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
@@ -697,9 +694,6 @@ begin
 end;
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
-type
-  TMonitorHandles = TSharedMonitorHandles;
-  TMonitorLabelBounds = TSharedMonitorControlBounds;
 var
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
@@ -725,7 +719,6 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TMonitorHandles = TSharedMonitorHandles;
   TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
@@ -817,8 +810,6 @@ end;
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
 {$I-}
-type
-  PShortString = ^string;
 var
   Unused128: array[0..127] of Byte;
   EntryIndex, TemplateIndex: Word;
@@ -1442,8 +1433,6 @@ end;
 { ADDRESS: MAIN 0x0009358f }
 procedure LoadBuildingNames;
 {$I-}
-type
-  PShortString = ^string;
 var
   NameIndex: Integer;
   DataFile: Text;
@@ -1482,8 +1471,6 @@ end;
 { ADDRESS: MAIN 0x000936b2 }
 procedure LoadBuildingCategoryNames;
 {$I-}
-type
-  PShortString = ^string;
 var
   CategoryIndex: Integer;
   DataFile: Text;
@@ -1503,8 +1490,6 @@ end;
 { ADDRESS: MAIN 0x0009375e }
 procedure LoadSabotageText;
 {$I-}
-type
-  PShortString = ^string;
 var
   DataFile: Text;
   DataLine: string;
@@ -1526,8 +1511,6 @@ end;
 { ADDRESS: MAIN 0x0009387c }
 procedure LoadErrorMessages;
 {$I-}
-type
-  PShortString = ^string;
 var
   MessageIndex: Integer;
   DataFile: Text;

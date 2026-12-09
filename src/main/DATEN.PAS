@@ -222,6 +222,23 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
+type
+  PPointerSlot = ^Pointer;
+  TBuildMenuStatusByteView = BAUMENU.TBuildMenuHit;
+  PBuildMenuStatusByteView = ^TBuildMenuStatusByteView;
+  TSessionMainState = SCHIRM.TMainWindowStateView;
+  PSessionMainState = ^TSessionMainState;
+  TSessionMoneyState = GELDMENU.TFinanceWindowStateView;
+  PSessionMoneyState = ^TSessionMoneyState;
+  TSessionDrawObj = packed record
+    Native: UIBASE.TBitmapControlCallView;
+    Tail: array[0..259] of Byte;
+  end;
+  TSessionBuild = BAUMENU.TBuildMenuHit;
+  PSessionBuild = ^TSessionBuild;
+  TSessionEnableState = INFOBOXU.TInfoBoxState;
+  PSessionEnableState = ^TSessionEnableState;
+
 {$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
@@ -344,8 +361,6 @@ end;
 
 { ADDRESS: MAIN 0x0002064a }
 procedure InitializeEconomyAndWindowTable;
-type
- PPointerSlot=^Pointer;
 begin
  GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
@@ -1215,8 +1230,6 @@ procedure SetMapOrientation;
 type
  TSessionMapState=SCHIRM.TMainWindowStateView;
  PSessionMapState=^TSessionMapState;
- TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
- PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
  PSessionImage=SCHIRM.POverviewRefreshTargetView;
 begin
   ANIM.ClearInitialActorSlotKinds;
@@ -1237,7 +1250,6 @@ end;
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 type
- PPointerSlot=^Pointer;
  TSessionStartRec=START.TStartWindowStateView;
  PSessionStartRec=^TSessionStartRec;
  TSessionControlTable=array[0..16]of TForm;
@@ -1294,11 +1306,6 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 type
- TSessionMainState=SCHIRM.TMainWindowStateView;
- PSessionMainState=^TSessionMainState;
- TSessionMoneyState=GELDMENU.TFinanceWindowStateView;
- PSessionMoneyState=^TSessionMoneyState;
- TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TSessionMain=packed record
   Pad:array[0..387]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1310,8 +1317,6 @@ type
   Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=BAUMENU.TBuildMenuHit;
- PSessionBuild=^TSessionBuild;
 begin
  if MusicOptionsView.Enabled=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
@@ -1340,11 +1345,6 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
- TSessionMainState=SCHIRM.TMainWindowStateView;
- PSessionMainState=^TSessionMainState;
- TSessionMoneyState=GELDMENU.TFinanceWindowStateView;
- PSessionMoneyState=^TSessionMoneyState;
- TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TSessionMain=packed record
   Pad:array[0..387]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1356,8 +1356,6 @@ type
   Pad184:array[0..1298]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
  PSessionMoney=^TSessionMoney;
- TSessionBuild=BAUMENU.TBuildMenuHit;
- PSessionBuild=^TSessionBuild;
 begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.SetWaveOutputVolume(MAP.WaveEffectsVolume);
@@ -1424,8 +1422,6 @@ end;
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
 type
-  TSessionEnableState = INFOBOXU.TInfoBoxState;
-  PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
 var
@@ -1441,8 +1437,6 @@ end;
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
 type
-  TSessionEnableState = INFOBOXU.TInfoBoxState;
-  PSessionEnableState = ^TSessionEnableState;
   TSessionControlTable = array[0..16] of TControl;
   PSessionControlTable = ^TSessionControlTable;
 var
@@ -1503,9 +1497,6 @@ end;
 
 { ADDRESS: MAIN 0x00022b60 }
 procedure RestoreBuildOrDefaultMode;
-type
- TBuildMenuStatusByteView=BAUMENU.TBuildMenuHit;
- PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
@@ -1540,8 +1531,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00022be1 }
 procedure DeactivateMappedModeButton(ModeIndex: Word);
-type
- PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
@@ -1560,8 +1549,6 @@ end;
 
 { ADDRESS: MAIN 0x00022c8b }
 procedure ToggleSelectedModeButton;
-type
- PPointerSlot=^Pointer;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin

@@ -12,7 +12,7 @@ import gen_rebrew_functions
 import decompile
 import byte_match
 import pascal_source
-from native_test_data import flat_data_references, flat_data_source
+from native_test_data import flat_data_references, flat_data_source, with_unit_declarations
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -21,12 +21,35 @@ MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + (ROOT / 'src/main/UBERMENU.PAS')
     '  TMenuButtonState', 1)[1].split('\n\n', 1)[0] + '\n'
 
 
+# Unit-level constants and types that probes of a segment's routines declare locally.
+PROBE_UNIT_DECLARATIONS = {
+    1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
+    10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference', 'TMainModeImageView',
+                      'PMainModeImageView', 'TUpperGroundRotationRows', 'TLowerGroundRotationRows', 'TRowStepPairs',
+                      'TColumnOffsetRows', 'TRowOffsetRows', 'TDamageRectangleWords', 'TOwnerMarkRectangleWords')),
+}
+
+
+def _probe_text(segment, text):
+    unit, names = PROBE_UNIT_DECLARATIONS.get(segment, (None, ()))
+    if not unit:
+        return text
+    chosen = []
+    while True:  # the names the routine uses, then those their declarations use
+        used = {word.lower() for word in re.findall(r'\w+', with_unit_declarations(text, unit, *chosen))}
+        grown = [n for n in names if n.lower() in used]
+        if grown == chosen:
+            return with_unit_declarations(text, unit, *chosen)
+        chosen = grown
+
+
 @cache
 def _segment_routines(segment):
-    # Probes compile the German arm of one-line call-owner guards and bind flat data
-    # globals through `DataVal.`, as flat_data_references does.
+    # Probes compile the German arm of one-line call-owner guards, declare the unit-level
+    # names above, and bind flat data globals through `DataVal.`, as flat_data_references does.
     return {routine_name(header): (header, flat_data_references(
-                re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1', text)))
+                re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1',
+                       _probe_text(segment, text))))
             for header, text in pascal_source.segment_routines(segment)}
 
 

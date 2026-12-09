@@ -2136,3 +2136,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Not hoisted: BAUMENU `Frames`, declared in `DrawBuildingPreview` and its nested routine over a routine-local type.
 - Tests: probe units in `test_baumenu_choices.py` and `test_overview_geometry.py` now copy the unit-level view; `test_seg15_views.py` and three `test_native_recovery.py` assertions look for the declaration in the unit.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: unit-level constants and type aliases
+
+- Asked: the user's goal text, as for the absolute views above.
+- Change: 75 one-line routine-local declarations (29 untyped constants, 46 type aliases, pointer types and one-line records) that repeated verbatim in two or more top-level routines of a unit are declared once at implementation level, in 23 units (125 insertions, 292 deletions in `src/main`). Examples: DARSTELL's nine render-table aliases and two bounds (five routines each), DUMMY `MapEdgeIndex` (seven), MONITOR `PShortString` (seven), ABRECHNE `MaximumPercent` (six). The two hoisted one-line records (DARSTELL `TMainModeImageView`, DATEN `TSessionDrawObj`) are laid out one field per line.
+- Rules: an entry moved only when every use of its name lay in a routine that declared it and its value named no routine local that stays local; the block sits before the first routine that used it and outside any `{$IFDEF}` arm.
+- Tests: `tools/native_test_data.py` gains `with_unit_declarations`, which declares named implementation-level entries of a unit inside a routine's text for a standalone probe. `test_g10.py` applies it for ABRECHNE and DARSTELL probes through `PROBE_UNIT_DECLARATIONS`; two `test_recovered_forms.py` assertions now read the unit text.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

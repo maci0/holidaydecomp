@@ -946,11 +946,15 @@ begin
     GetCoarseMapValue := 0;
 end;
 
-{ ADDRESS: MAIN 0x0006185d }
-procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 const
   LastCoarseCell = 125;
   PercentIdentity = 100;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
+
+{ ADDRESS: MAIN 0x0006185d }
+procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
@@ -973,9 +977,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00061ae9 }
 procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
-const
-  LastCoarseCell = 125;
-  PercentIdentity = 100;
 var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
@@ -1430,10 +1431,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
   GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
   GetMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
@@ -1450,10 +1447,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
   FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
   FreeMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);

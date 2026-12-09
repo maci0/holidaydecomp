@@ -43,12 +43,13 @@ begin
 end;
 {$F+}
 
-{$F-}
-procedure AllocateMapLayers;
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
   CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
   RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
+
+{$F-}
+procedure AllocateMapLayers;
 begin
   GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
   GetMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
@@ -64,10 +65,6 @@ end;
 
 {$F-}
 procedure ReleaseMapLayers;
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
 begin
   FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
   FreeMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);

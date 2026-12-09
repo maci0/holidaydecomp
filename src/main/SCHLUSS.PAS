@@ -501,10 +501,12 @@ begin
 end;
 {$I+}
 
+const
+  SummaryBitmapSlot = 0;
+
 { ADDRESS: MAIN 0x000d09a5 }
 procedure InitializeEndingWindow(var Window:TEndingWindowView);
 const
-  SummaryBitmapSlot = 0;
   MovieFrameBitmapSlot = 1;
   SummaryButtonBitmapSlot = 2;
   PressedSummaryButtonBitmapSlot = 3;
@@ -681,8 +683,6 @@ end;
 
 { ADDRESS: MAIN 0x000d1340 }
 procedure ShowEndingSummary;
-const
-  SummaryBitmapSlot = 0;
 var
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin

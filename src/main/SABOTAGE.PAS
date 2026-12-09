@@ -119,10 +119,11 @@ case ControlIndex of
 end;
 end;
 
-{ ADDRESS: MAIN 0x00052d67 }
-procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 const
   SabotageListRowHeight = 14;
+
+{ ADDRESS: MAIN 0x00052d67 }
+procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
 SabotageWindowState.PressedControlIndex := SabotageNoPressedControl;
 if Button <> mbLeft then Exit;
@@ -238,8 +239,6 @@ end;
 
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
-const
-  SabotageListRowHeight = 14;
 var
 ItemIndex:ShortInt;
 DisplayRow:Integer;

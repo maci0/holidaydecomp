@@ -1916,11 +1916,14 @@ begin
 end;
 {$F+}
 
+const
+  LastActorSlotIndex = 1600;
+  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
+
 { ADDRESS: MAIN 0x0011385d }
 procedure CollectAndSortVisibleActors;
 const
   FirstSortableActorSlot = 36;
-  LastActorSlotIndex = 1600;
 var
   ActorIndex: Word;
 begin
@@ -3325,13 +3328,10 @@ end;
 procedure InitializeAnimationSubsystem;
 const
   LastMapTileIndex = 250;
-  LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
   ActorSlotSize = 1 div Ord(SizeOf(MAP.TActorRuntimeStateView) = 40);
   SharedSlotSize = 1 div Ord(SizeOf(MAP.TObjectSlotView) = 40);
   SignedSlotSize = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 var Index, GridColumn: Integer;
 begin
   GetMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));
@@ -3381,8 +3381,6 @@ end;
 
 { ADDRESS: MAIN 0x001188bb }
 procedure ReleaseAnimationSubsystem;
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
 begin
   FreeMem(Slots, SizeOf(MAP.TActorStates));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));

@@ -1008,11 +1008,12 @@ begin
 end;
 {$I+}
 
+const
+  StereoVolumeHighWordScale = $10000;
+
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume;
-const
-  StereoVolumeHighWordScale = $10000;
 var WaveResult: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
@@ -1026,8 +1027,6 @@ end;
 
 { ADDRESS: MAIN 0x001424bc }
 procedure ApplyNewsVolume;
-const
-  StereoVolumeHighWordScale = $10000;
 var WaveResult: Word;
     UnusedLongInt: LongInt;
 begin

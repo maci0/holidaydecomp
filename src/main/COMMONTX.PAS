@@ -53,12 +53,14 @@ end;
 {$I+}
 {$F+}
 
+type
+  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
+
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
 type
   TCurrentCaption = string;
   PCurrentCaption = ^TCurrentCaption;
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
@@ -71,8 +73,6 @@ end;
 
 { ADDRESS: ENGLISH 0x00023f80 }
 procedure ReleaseCommonTextResources;
-type
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));

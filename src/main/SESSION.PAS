@@ -150,9 +150,10 @@ begin
  {$I+}
 end;
 
-procedure InitializeEconomyAndWindowTable;
 type
- PPointerSlot=^Pointer;
+  PPointerSlot = ^Pointer;
+
+procedure InitializeEconomyAndWindowTable;
 begin
  GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix,SizeOf(MAP.TEconomyStatisticsMatrix));
  GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(MAP.TAdvertisingCaptions));
@@ -412,8 +413,6 @@ end;
 
 {$F-}
 procedure DeactivateMappedModeButton(ModeIndex: Word);
-type
- PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
@@ -430,8 +429,6 @@ begin
 end;
 
 procedure ToggleSelectedModeButton;
-type
- PPointerSlot=^Pointer;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin

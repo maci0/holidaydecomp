@@ -151,11 +151,16 @@ begin
   end;
 end;
 
-{ ADDRESS: MAIN 0x000437dd }
-procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   PCursorPoint = ^TPoint;
   PEndMenuReceiver = ^Byte;
+  PEndingFormSlot = ^Pointer;
+  TSaveDirectory = string;
+  PSaveDirectory = ^TSaveDirectory;
+  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
+
+{ ADDRESS: MAIN 0x000437dd }
+procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
   begin
@@ -193,8 +198,6 @@ end;
 
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PCursorPoint = ^TPoint;
 begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
@@ -211,10 +214,6 @@ end;
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PEndingFormSlot = ^Pointer;
-  TSaveDirectory = string;
-  PSaveDirectory = ^TSaveDirectory;
-  PEndMenuReceiver = ^Byte;
   PEndMenuHeight = ^Integer;
 begin
   if Button = mbLeft then
@@ -325,10 +324,6 @@ end;
 
 { ADDRESS: MAIN 0x00043d30 }
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  PEndingFormSlot = ^Pointer;
-  TSaveDirectory = string;
-  PSaveDirectory = ^TSaveDirectory;
 begin
   case Key of
   32, 27:
@@ -385,7 +380,6 @@ procedure InitializeCommonTextResources;
 type
   TCurrentCaption = string;
   PCurrentCaption = ^TCurrentCaption;
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
@@ -398,8 +392,6 @@ end;
 
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
-type
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));

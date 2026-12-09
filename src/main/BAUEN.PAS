@@ -540,15 +540,19 @@ end;
 
 {$F+}
 
+const
+  MinimumIslandTiles = 200;
+
+type
+  TBuildFootprintTable = GFX.TByteIndexedFootprints;
+  PBuildFootprintTable = ^TBuildFootprintTable;
+
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
 function FindActorBuildSiteNearSeed(Actor: Byte; var SearchCoord: TBuildCoordinate): Boolean;
 const
   SearchSpan = 17;
   SearchRadius = 8;
-type
-  TBuildFootprintTable = GFX.TByteIndexedFootprints;
-  PBuildFootprintTable = ^TBuildFootprintTable;
 var
   SeedRegionId: Word;
   BuildingKind: Byte;
@@ -713,9 +717,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001514b2 }
 procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrigin: TBuildCoordinate; Actor: Byte);
-type
-  TBuildFootprintTable = GFX.TByteIndexedFootprints;
-  PBuildFootprintTable = ^TBuildFootprintTable;
 var
   FootprintMaxY, FootprintMaxX, TileY, TileX: Integer;
 begin
@@ -773,8 +774,6 @@ end;
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TBuildFootprintTable = GFX.TByteIndexedFootprints;
-  PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
   PBuildingLevelModes = ^TBuildingLevelModes;
 const
@@ -1036,7 +1035,6 @@ end;
 { ADDRESS: MAIN 0x0015207b }
 function FindActorStartingIsland(Actor: Byte): Boolean;
 const
-  MinimumIslandTiles = 200;
   IslandSearchLimit = 100;
 var
   CandidateCoord: TBuildCoordinate;
@@ -1074,7 +1072,6 @@ end;
 { ADDRESS: MAIN 0x001521de }
 function FindDifferentIslandForActor(Actor: Byte): Boolean;
 const
-  MinimumIslandTiles = 200;
   IslandSearchLimit = 50;
 var
   CandidateCoord: TBuildCoordinate;

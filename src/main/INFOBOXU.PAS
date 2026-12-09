@@ -405,11 +405,15 @@ begin
   end;
 end;
 
-{ ADDRESS: MAIN 0x00070d3a }
-procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 type
   TInfoBoxLayoutFlags = TInfoBoxGroupButtonMaskTable;
   PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
+  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
+  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
+  PInfoBoxState = ^TInfoBoxState;
+
+{ ADDRESS: MAIN 0x00070d3a }
+procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 var
   Entry: ShortInt;
 begin
@@ -437,10 +441,6 @@ type
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
   PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
-  TInfoBoxLayoutFlags = TInfoBoxGroupButtonMaskTable;
-  PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
-  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
-  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
   TInfoBoxCategoryNames = TInfoBoxCategoryTable;
   PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 const
@@ -766,8 +766,6 @@ procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 type
   TModeTextRowMasks = TInfoBoxRowMaskTable;
   PModeTextRowMasks = ^TModeTextRowMasks;
-  TInfoBoxEntryFlags = TInfoBoxModeGroupMaskTable;
-  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;
     TextRowMasks: PModeTextRowMasks;
@@ -875,8 +873,6 @@ end;
 
 { ADDRESS: MAIN 0x00071ee0 }
 procedure HideInfoBox(Info: Pointer);
-type
-  PInfoBoxState = ^TInfoBoxState;
 begin
   TForm(Info).Height := 0;
   PInfoBoxState(Info)^.InfoBoxActive := 0;
@@ -1069,8 +1065,6 @@ end;
 
 { ADDRESS: MAIN 0x00072742 }
 procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PInfoBoxState = ^TInfoBoxState;
 var
   ButtonIndex: ShortInt;
 begin
@@ -1088,8 +1082,6 @@ end;
 
 { ADDRESS: MAIN 0x000727b4 }
 procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PInfoBoxState = ^TInfoBoxState;
 var
   ButtonIndex: ShortInt;
 begin
@@ -1109,8 +1101,6 @@ end;
 
 { ADDRESS: MAIN 0x0007284b }
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  PInfoBoxState = ^TInfoBoxState;
 var
   RawShift: Byte absolute Shift;
 begin

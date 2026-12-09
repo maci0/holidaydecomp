@@ -158,11 +158,15 @@ begin
     GetActorBalance := 100000000;
 end;
 
+type
+  TBalances = array[1..8] of LongInt;
+  PByte = ^Byte;
+  PPlacementView = SCHLUSS.PPlacementNode;
+
 { ADDRESS: MAIN 0x000f01e7 }
 procedure AdjustActorBalance;
 type
  PString = ^string;
- TBalances = array[1..8] of LongInt;
 const MaxBalance=MaxLongInt;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
@@ -836,7 +840,6 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction;
 type
-  PByte = ^Byte;
   TPositionWords = packed record LowWord,HighWord:Integer;end;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
@@ -865,10 +868,8 @@ end;
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(PlacementPtr:Pointer);
 type
- PPlacementView=SCHLUSS.PPlacementNode;
  TCompletedPlacementFootprints=GFX.TAllocatedFootprintTable;
  PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
- PByte=^Byte;
 
 var TileX,TileY,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
@@ -909,7 +910,6 @@ end;
 { ADDRESS: MAIN 0x000f203d }
 procedure CompleteTimedPlacement;
 type
- PPlacementView=SCHLUSS.PPlacementNode;
  TBuildingCapacityTable=GFX.TAllocatedPlacementRuleTable;
  PBuildingCapacityTable=^TBuildingCapacityTable;
 var
@@ -963,8 +963,6 @@ end;
 
 { ADDRESS: MAIN 0x000f2396 }
 function TryPlaceConstructionLine(StartY,StartX,EndY,EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
-type
- PByte=^Byte;
 var LastX,LastY:Byte;Cost,Count:LongInt;
  { Each Y word was pushed above its X word, forming a packed coordinate. }
  PackedStart:LongInt absolute StartX;
@@ -1084,8 +1082,6 @@ type
   TPoint = TConstructionPoint;
   TNativeCoord = GFX.TMapPoint;
   PNativeCoord = ^TNativeCoord;
-  PPlacementView = SCHLUSS.PPlacementNode;
-  PByte = ^Byte;
 var
   Kind, TileX, TileY: Byte;
   Cost: LongInt;
@@ -1331,7 +1327,6 @@ end;
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
 type
-  TBalances = array[1..8] of LongInt;
   TLoanRequestFlagArray = array[1..8] of Byte;
 var
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
