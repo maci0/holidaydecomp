@@ -690,8 +690,8 @@ type
       1: (X, Y: Integer);
   end;
 var
-  Reserved0, P, Q, Reserved1: LongInt;
-  Reserved2: Word;
+  UnusedFrameLongA, P, Q, UnusedFrameLongB: LongInt;
+  UnusedFrameWord: Word;
 begin
   P := Coord;
   case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
@@ -922,7 +922,7 @@ const
   SpawnOffsetPairViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
-  GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, Reserved0, Reserved1, Reserved2: Integer;
+  GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
   PackedTile: LongInt absolute X;
   PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
   QuadOffsets: TSpawnOffsetQuadView absolute SCHLUSS.Data3200;
@@ -1211,7 +1211,7 @@ const
   FrameDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
   HeightDataSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
-  Reserved0, Direction, Reserved1, Reserved2: Integer;
+  UnusedFrameWordA, Direction, UnusedFrameWordB, UnusedFrameWordC: Integer;
   Deferred: Boolean;
   Motion: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Facing: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
@@ -1873,7 +1873,7 @@ const
   ActorPathsSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);
   TerrainTransitionsSizeCheck = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
-  Index, RoadPieceIndex, Reserved0, Reserved1, Reserved2: Integer;
+  Index, RoadPieceIndex, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
 begin
   for Index := 1 to SoundEffectCount do

@@ -589,7 +589,7 @@ const
   AtlasBackdropHeight = 38;
 var
   PixelX, PixelY: Integer;
-  Spare: array[0..3] of Integer;
+  UnusedFrameWords: array[0..3] of Integer;
   CellY, CellX, PixelRemainderY, PixelRemainderX: Integer;
   DestinationHandle, SourceHandle: Word;
 begin

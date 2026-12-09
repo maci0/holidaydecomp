@@ -157,7 +157,7 @@ function IsPackedPositionVisible(Position: LongInt): Byte;
 type
   TPackedTileCoordinates = packed record X, Y: Integer; end;
 var
-  Spare: LongInt; { Preserve the native six-byte frame. }
+  UnusedFrameLong: LongInt;
   Coordinates: TPackedTileCoordinates absolute Position;
 begin
   IsPackedPositionVisible := Byte(DARSTELL.IsMapTileVisible(Coordinates.X, Coordinates.Y));
@@ -1725,7 +1725,7 @@ type
   end;
   PMapImageWindowView = ^TMapImageWindowView;
 var
-  Reserved: array[0..1] of Word;
+  UnusedFrameWords: array[0..1] of Word;
   TileX, TileY: Integer;
 begin
   MAP.SharedBitmapSlots.BackgroundCanvasDC :=
@@ -1788,7 +1788,7 @@ var
   SortPass, EntryIndex: SmallInt;
   SavedSortKey: SmallInt;
   SavedActorIndex: Word;
-  Spare: Word;                    { declared and never used: the target's frame is 0xe, not 0xc }
+  UnusedFrameWord: Word;
 begin
   for SortPass := 1 to VisibleActorCount - 1 do
     for EntryIndex := 1 to VisibleActorCount - 1 do
@@ -1829,7 +1829,7 @@ end;
 procedure RenderSortedVisibleActors;
 var
   SortedIndex: Integer;
-  Reserved: Word; { Retain the native six-byte frame including the loop bound. }
+  UnusedFrameWord: Word;
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
@@ -1867,7 +1867,7 @@ type
   TRenderString = string;
   PRenderString = ^TRenderString;
 var
-  OcclusionIndex, Reserved, SampleX, SampleY: Integer;
+  OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   Source: Word;
   OriginX: Integer absolute MAP.ProjectedTileColumn;
   OriginY: Integer absolute MAP.ProjectedTileRow;
@@ -2399,7 +2399,7 @@ end;
 { ADDRESS: MAIN 0x00115386 }
 function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
 var
-  Reserved: Word;
+  UnusedFrameWord: Word;
 begin
   IsNextActorStepBlocked := False;
   if (PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2538,7 +2538,7 @@ end;
 { ADDRESS: MAIN 0x00115f3e }
 procedure ReserveNextActorTileState(ActorIndex, Direction: Word);
 var
-  Reserved: Word;
+  UnusedFrameWord: Word;
 begin
   if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
     PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then

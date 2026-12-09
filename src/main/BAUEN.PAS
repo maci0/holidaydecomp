@@ -729,7 +729,7 @@ var
   BuildingKind, LowestHeight, HighestHeight, TargetHeight: Byte;
   TileX, TileY: Integer;
   TileHandled: Boolean;
-  Spare: Byte;
+  UnusedFrameByte: Byte;
   LevelingResult: Word;
   RowAttempt, ColumnAttempt, ColumnCount, RowCount: Integer;
   LevelingState: TActorBuildFixedState absolute MAP.AIWaitTicks;

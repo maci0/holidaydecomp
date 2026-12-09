@@ -994,7 +994,7 @@ const
 { ADDRESS: MAIN 0x0006185d }
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
-  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
+  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, UnusedFrameLong: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;
@@ -1017,7 +1017,7 @@ end;
 { ADDRESS: MAIN 0x00061ae9 }
 procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
-  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
+  CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, UnusedFrameLong: LongInt;
 begin
   if ScalePercent = PercentIdentity then Exit;
   CenterX := TileX div 2;

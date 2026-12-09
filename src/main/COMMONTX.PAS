@@ -28,7 +28,7 @@ type
 var
   TextFile: Text;
   CaptionIndex: ShortInt;
-  Reserved: Byte; { Preserve the native gap before the second counter. }
+  UnusedFrameByte: Byte;
   HintIndex: ShortInt;
 begin
   {$I-}

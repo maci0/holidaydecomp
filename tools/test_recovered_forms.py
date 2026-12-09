@@ -168,7 +168,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
                 self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
                 self.assertEqual(body.count("ReadLn(TextFile);"), 3)
-                self.assertIn("Reserved: Byte;", body)
+                self.assertIn("UnusedFrameByte: Byte;", body)
                 self.assertIn("{$I-}", body)
                 self.assertIn("  {$I+}\nend;", body)
 
@@ -314,7 +314,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn(".Visible <> 0 then", body)
         self.assertIn("Byte(Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)",
                       "".join(body.splitlines()).replace("    ^", "^"))
-        self.assertIn("Reserved: Word;", body)
+        self.assertIn("UnusedFrameWord: Word;", body)
         self.assertIn("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                       "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
                       "SpriteSourceMode, FirstOcclusionIndex: Byte);",

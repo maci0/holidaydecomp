@@ -518,7 +518,7 @@ end;
 procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 { Original two-byte frame; local name and type are unresolved. }
 var
-  Reserved: Integer;
+  UnusedFrameWord: Integer;
 begin
 end;
 

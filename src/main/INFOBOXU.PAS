@@ -452,7 +452,7 @@ var
   RowIndex, Group, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
   DataFile: TextFile;
   Line: string;
-  Spare: Word;
+  UnusedFrameWord: Word;
   FlagValue: Integer;
 begin
   {$I-}

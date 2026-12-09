@@ -189,7 +189,7 @@ var
   Config: TWaveMixConfigBuffer;
   Error, WaveIndex: Word;
   { Native unused frame region; original declaration is unresolved. }
-  Reserved: array[0..513] of Byte;
+  UnusedFrameBytes: array[0..513] of Byte;
   Result: Word;
   FileName: array[0..101] of Char;
   Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;

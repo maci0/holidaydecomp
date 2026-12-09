@@ -1911,7 +1911,7 @@ type
     ByOwnerId: array[0..8] of Byte;
   end;
 var
-  Reserved: Word;
+  UnusedFrameWord: Word;
   RenovationPeriodView: TRenovationPeriodOwnerView absolute DATEN.PadData1200_00CA;
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;

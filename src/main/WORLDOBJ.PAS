@@ -917,7 +917,7 @@ type
 
 var
   TileX, TileY, Variant: Byte;
-  Reserved: array[0..4] of Byte;
+  UnusedFrameBytes: array[0..4] of Byte;
 begin
   with PPlacementView(PlacementPtr)^ do
   begin

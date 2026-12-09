@@ -730,7 +730,7 @@ end;
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   ThumbOffset: Integer;
-  Reserved: Word;
+  UnusedFrameWord: Word;
 begin
   if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and (X > 16) and (WOScrollbild.Width - 16 > X) then
   begin
@@ -780,7 +780,7 @@ end;
 { ADDRESS: MAIN 0x00041952 }
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-  Reserved: Word; { Preserve the native two-byte frame. }
+  UnusedFrameWord: Word;
 begin
   MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.HoldMouseHistory = 0 then
@@ -1004,7 +1004,7 @@ type
       2: (Prefix3C: array[0..59] of Byte; Main: array[0..255] of Byte);
   end;
 var
-  Reserved: Word;
+  UnusedFrameWord: Word;
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
   Cursor: TPoint;
   Found: Boolean;
@@ -1309,7 +1309,7 @@ end;
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
-  Reserved: Word;
+  UnusedFrameWord: Word;
 
 {$F-}
   { ADDRESS: MAIN 0x00042d31 }
