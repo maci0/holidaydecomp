@@ -2335,3 +2335,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 ## 2026-12-09: correction to the fourth review round entry
 
 - The round replaced 22 literals (18 in ANIM, 4 in EREIGN), not 20 (`git show ca03528e -- src/main/ANIM.PAS src/main/EREIGN.PAS`).
+
+## 2026-12-09: fifth review round
+
+- Asked: "continue until no more nitpicks"; the independent reviewer confirmed the fourth round and found three more items, each re-checked before it was applied.
+- Change: the local `TileKind` of `UBERMENU.SelectConnectedConstructionTile` and `SelectConstructionCrossingTile` is `TerrainKind` (it starts from `ReadBoundedTerrainBaseKind` and becomes a river-bridge, road or bridge-span terrain kind); two WORLDOBJ case labels on structure kinds read `PalmTreeTileKind`, `CampingSiteTileKind`, `KioskTileKind` and `SurfRentalTileKind` instead of 12, 0, 21 and 109 (kinds 26, 10 and 27 have no constant and stay numeric); one UBERMENU parameter list gains a space after the colon.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

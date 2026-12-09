@@ -847,39 +847,39 @@ end;
 function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
   NeighborMask: Word;
-  TileKind: Word;
+  TerrainKind: Word;
 begin
   NeighborMask := 0;
   if ReadBoundedTerrainBaseKind(TileX, TileY) >= FirstRiverBridgeTerrainKind then
   begin
-    TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
+    TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
       59:
       begin
-        TileKind := 55;
+        TerrainKind := 55;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
       60:
       begin
-        TileKind := 57;
+        TerrainKind := 57;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
       61:
       begin
-        TileKind := 56;
+        TerrainKind := 56;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
       62:
       begin
-        TileKind := 58;
+        TerrainKind := 58;
         StructureTileKindMap^[TileX, TileY] := 11;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
     end;
-    SelectConnectedConstructionTile := TileKind;
+    SelectConnectedConstructionTile := TerrainKind;
   end
   else
   begin
@@ -905,24 +905,24 @@ begin
          (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastBridgeSpanTerrainKind)) then
       NeighborMask := NeighborMask + 8;
     case NeighborMask of
-      0: TileKind := 10;
-      1: TileKind := 11;
-      2: TileKind := 10;
-      3: TileKind := 19;
-      4: TileKind := 11;
-      5: TileKind := 11;
-      6: TileKind := 18;
-      7: TileKind := 13;
-      8: TileKind := 10;
-      9: TileKind := 20;
-      10: TileKind := 10;
-      11: TileKind := 14;
-      12: TileKind := 17;
-      13: TileKind := 15;
-      14: TileKind := 12;
-      15: TileKind := 16;
+      0: TerrainKind := 10;
+      1: TerrainKind := 11;
+      2: TerrainKind := 10;
+      3: TerrainKind := 19;
+      4: TerrainKind := 11;
+      5: TerrainKind := 11;
+      6: TerrainKind := 18;
+      7: TerrainKind := 13;
+      8: TerrainKind := 10;
+      9: TerrainKind := 20;
+      10: TerrainKind := 10;
+      11: TerrainKind := 14;
+      12: TerrainKind := 17;
+      13: TerrainKind := 15;
+      14: TerrainKind := 12;
+      15: TerrainKind := 16;
     end;
-    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + TileKind;
+    SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + TerrainKind;
   end;
 end;
 {$F+}
@@ -932,10 +932,10 @@ end;
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
   UnusedWord: Word;
-  TileKind: Word;
+  TerrainKind: Word;
 begin
   UnusedWord := 0;
-  TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
+  TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     16:
       if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
@@ -947,47 +947,47 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstBridgeSpanTerrainKind) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then
       begin
-        TileKind := 99;
+        TerrainKind := 99;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
-        TileKind := 100;
+        TerrainKind := 100;
         StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
     begin
-      TileKind := 95;
+      TerrainKind := 95;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 0;
     end;
     1:
     begin
-      TileKind := 96;
+      TerrainKind := 96;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 1;
     end;
     2:
     begin
-      TileKind := 97;
+      TerrainKind := 97;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 2;
     end;
     3:
     begin
-      TileKind := 98;
+      TerrainKind := 98;
       StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 3;
     end;
   end;
-  SelectConstructionCrossingTile := TileKind;
+  SelectConstructionCrossingTile := TerrainKind;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00102831 }
-function CanExtendConstructionDragLine(TileX, TileY:Word):Boolean;
+function CanExtendConstructionDragLine(TileX, TileY: Word):Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
     (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and

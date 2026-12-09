@@ -888,7 +888,7 @@ begin
   begin
     if SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount) > 1 then
       case Kind of
-        12, 0, 21:Variant :=
+        MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind: Variant :=
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
                 LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
         59:if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then Variant := 1 else Variant := 0;
@@ -1080,7 +1080,7 @@ end;
 procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
   case MAP.StructureTileKindMap^[TileX, TileY] of
-    26, 10, 27, 109: ANIM.RemoveOriginLinkedActors(TileY, TileX);
+    26, 10, 27, MAP.SurfRentalTileKind: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;
 {$F+}
