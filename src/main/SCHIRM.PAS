@@ -1007,7 +1007,7 @@ var
   Found: Boolean;
   Hints: TTimerHints absolute Data1600;
   StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
-  FrameTick: Integer absolute DATEN.ScheduledEventPhaseBytes;
+  FramePhase: Integer absolute DATEN.ScheduledEventPhaseBytes;
 begin
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
@@ -1098,9 +1098,9 @@ begin
       ABRECHNE.DispatchAccountingTick;
     end;
   end;
-  Inc(FrameTick);
-  FrameTick := FrameTick mod 30;
-  WORLDOBJ.TriggerPhaseScheduledNodeEvents(FrameTick);
+  Inc(FramePhase);
+  FramePhase := FramePhase mod 30;
+  WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
   case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
     0: ;
     1: StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);

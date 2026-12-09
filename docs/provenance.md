@@ -2656,3 +2656,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: UIBASE's `TBitmapSlider.Draw` drops six `POwnedBitmapReference(...)` casts of `Slider.Images` elements, which already have that type. GELDMENU passes a bare `@Window` at 600 and 892, as the same calls at 570 and 881 do. SCHIRM joins the overview `ShowContextHint` arguments like its finance sibling. All byte-checked.
 - Declined: unqualifying DATEN's English `Dialogs.MessageDlg` call (round-16 mixed-qualification ruling); fill-packing UBERMENU `BitBlt` and SCHIRM scrollbar arguments (no house rule requires it).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: group-E re-review, round-29 name
+
+- Asked: "continue until no more nitpicks"; round 29 re-read only SCHIRM, UBERMENU, GELDMENU and UIBASE (plus their INCs), the one group with round-28 changes; the other six groups were clean in round 28 and their files are unchanged since.
+- Change: SCHIRM's `AnimationsTimerTimer` local over `DATEN.ScheduledEventPhaseBytes` is `FramePhase` (was `FrameTick`): it wraps at 30 and feeds `TriggerPhaseScheduledNodeEvents(FramePhase)`, and STATEIO streams the same bytes as `ScheduledEventPhase`.
+- Declined: GELDMENU 787 `120` as `HistorySampleCapacity` (no evidence it is the same quantity); WORLDOBJ's local `SpawnPhaseCount` for SCHIRM's `mod 30` (not in scope there).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
