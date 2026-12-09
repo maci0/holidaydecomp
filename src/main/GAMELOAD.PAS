@@ -229,7 +229,7 @@ begin
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
   WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
+  GELDMENU.InitializeFinanceWindow(MAP.FinanceMenuFormPtr^);
   WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AllocateAndLoadTimedEvents;
   WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);

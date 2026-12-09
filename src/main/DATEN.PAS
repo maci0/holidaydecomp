@@ -273,8 +273,6 @@ end;
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 type
-  TSessionPath = string[144];
-  PSessionPath = ^TSessionPath;
   TAdvertisingCaptions = MAP.TAdvertisingCaptions;
   PAdvertisingCaptions = ^TAdvertisingCaptions;
   TRenovationCaptions = MAP.TRenovationCaptions;
@@ -287,7 +285,7 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
+  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
@@ -296,7 +294,7 @@ begin
   for EntryIndex := 0 to 5 do
     ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'Namen.txt');
+  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Namen.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
@@ -577,10 +575,8 @@ end;
 
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearTouristTileAtPosition(Position: LongInt);
-type
-  TPackedMapPointView = packed record X, Y: Word; end;
 var
-  XY: TPackedMapPointView absolute Position;
+  XY: GFX.TMapPoint absolute Position;
 begin
   MAP.StructureTileKindMap^[XY.X, XY.Y] := 255;
   MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
@@ -591,11 +587,9 @@ end;
 
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdatePalmTreeGrowth;
-type
-  TSignedMapPoint = packed record X, Y: Integer; end;
 var
   TileX, TileY, SampleIndex: Integer;
-  PalmTile: TSignedMapPoint;
+  PalmTile: GFX.TSignedMapPoint;
 begin
   for SampleIndex := 1 to 30 do
   begin
@@ -881,13 +875,11 @@ end;
 
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
-type
-  PConstructionItemView = SCHLUSS.PPlacementNode;
 const
   SpeedupPrice = 5000;
 begin
   if WORLDOBJ.GetActorBalance(Actor) >= SpeedupPrice then
-    with PConstructionItemView(ConstructionItem)^ do
+    with SCHLUSS.PPlacementNode(ConstructionItem)^ do
     begin
       SignedTicksRemaining :=
         GFX.MinInt32(LongInt(SignedTicksRemaining),
@@ -1194,16 +1186,14 @@ end;
 
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
-type
-  PTileClassViews = GFX.PPlacementTileRuleTable;
 begin
-  case ClassCategories[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[TileKind].ClassID)] of
+  case ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID)] of
     1..2:
-      if (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[TileKind].ClassID) >= 2) and
-        (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[TileKind].ClassID) <= 10) then
+      if (SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) >= 2) and
+        (SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) <= 10) then
         GetTileStatisticsCategory :=
-          GFX.ClassSlotIndices[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[TileKind].ClassID)]
-      else if SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[TileKind].ClassID) = 11 then
+          GFX.ClassSlotIndices[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID)]
+      else if SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) = 11 then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
           32: GetTileStatisticsCategory := 7;

@@ -30,7 +30,6 @@ type
   POverviewLayoutBounds = ^TOverviewLayoutBounds;
   TOverviewLayerAtlasBounds = array[16..21] of TOverviewControlBounds;
   POverviewLayerAtlasBounds = ^TOverviewLayerAtlasBounds;
-  POverviewPointerSlot = ^Pointer;
 
   TOverviewMapImageBounds = packed record
     Pad: array[0..33] of Byte;
@@ -1509,8 +1508,8 @@ procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bi
 var
   DestinationDC, SourceDC: Word;
 begin
-  DestinationDC := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
-  SourceDC := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
+  DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
+  SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
@@ -1537,8 +1536,8 @@ procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bit
 var
   DestinationDC, SourceDC: Word;
 begin
-  DestinationDC := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
-  SourceDC := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
+  DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
+  SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
       Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
@@ -1853,7 +1852,6 @@ var
   InputFile: Text;
   DataLine: string;
   TextDirectory: TOverviewGameDirectoryPath absolute MAP.TextFilesDirectory;
-  DataDirectory: TOverviewGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(InputFile, TextDirectory + 'Uebermap.txt');
@@ -1872,7 +1870,7 @@ begin
     PHeadingCaptionLines(Window.HeadingCaption)^[ControlIndex] := DataLine;
   end;
   Close(InputFile);
-  Assign(InputFile, DataDirectory + 'Uebermap.dat');
+  Assign(InputFile, MAP.GameDataDirectory + 'Uebermap.dat');
   Reset(InputFile);
   if not Eof(InputFile) then
     ReadLn(InputFile, DataLine)

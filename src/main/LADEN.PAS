@@ -88,12 +88,12 @@ begin
     if CanScrollBackward then
     begin
       Dec(FirstVisibleIndex);
-      Draw(Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      Draw(TLadenForm(LoadGameFormPtr).Bild);
     end;
     if not CanScrollBackward then
-      Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
+      Self.Disable(TLadenForm(LoadGameFormPtr).Bild, TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollForward then
-      TLadenForm(LoadGameFormPtr).DownButton.Enable(Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      TLadenForm(LoadGameFormPtr).DownButton.Enable(TLadenForm(LoadGameFormPtr).Bild);
   end;
 end;
 
@@ -105,12 +105,12 @@ begin
     if CanScrollForward then
     begin
       Inc(FirstVisibleIndex);
-      Draw(Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      Draw(TLadenForm(LoadGameFormPtr).Bild);
     end;
     if not CanScrollForward then
-      Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
+      Self.Disable(TLadenForm(LoadGameFormPtr).Bild, TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollBackward then
-      TLadenForm(LoadGameFormPtr).UpButton.Enable(Pointer(TLadenForm(LoadGameFormPtr).Bild));
+      TLadenForm(LoadGameFormPtr).UpButton.Enable(TLadenForm(LoadGameFormPtr).Bild);
   end;
 end;
 
@@ -180,16 +180,13 @@ end;
 
 { ADDRESS: MAIN 0x00073983 }
 procedure ScanMapFiles;
-type
-  TMapLoaderMapPath = string[145];
-  PMapLoaderMapPath = ^TMapLoaderMapPath;
 var
   Search: TSearchRec;
   Count: Integer;
 begin
   ClearMapFileList;
   Count := 0;
-  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', faAnyFile, Search) = 0 then
+  if FindFirst(MAP.MapScenarioSoundPaths.MapDirectory + '*.map', faAnyFile, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);
@@ -276,13 +273,13 @@ begin
   Top := Integer(MAP.DisplayHeight) - Height;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  MapList.Enable(Pointer(Bild));
+  MapList.Enable(Bild);
   if MapList.CanScrollBackward then
-    UpButton.Enable(Pointer(Bild));
+    UpButton.Enable(Bild);
   if MapList.CanScrollForward then
-    DownButton.Enable(Pointer(Bild));
-  LoadButton.Enable(Pointer(Bild));
-  CancelButton.Enable(Pointer(Bild));
+    DownButton.Enable(Bild);
+  LoadButton.Enable(Bild);
+  CancelButton.Enable(Bild);
   Bild.Refresh;
   Show;
   BringToFront;
@@ -299,17 +296,17 @@ end;
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if MapList.HandlePointerEvent(X, Y, Byte(Shift), Pointer(Bild)) or
-    CancelButton.HandleMouseDown(X, Y, Pointer(Bild)) or LoadButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-    DownButton.HandleMouseDown(X, Y, Pointer(Bild)) or UpButton.HandleMouseDown(X, Y, Pointer(Bild)) then
+  if MapList.HandlePointerEvent(X, Y, Byte(Shift), Bild) or
+    CancelButton.HandleMouseDown(X, Y, Bild) or LoadButton.HandleMouseDown(X, Y, Bild) or
+    DownButton.HandleMouseDown(X, Y, Bild) or UpButton.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00073ef5 }
 procedure TLadenForm.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if LoadButton.HandleMouseUp(X, Y, Pointer(Bild)) or CancelButton.HandleMouseUp(X, Y, Pointer(Bild)) or
-    DownButton.HandleMouseUp(X, Y, Pointer(Bild)) or UpButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if LoadButton.HandleMouseUp(X, Y, Bild) or CancelButton.HandleMouseUp(X, Y, Bild) or
+    DownButton.HandleMouseUp(X, Y, Bild) or UpButton.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 

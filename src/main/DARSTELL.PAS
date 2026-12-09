@@ -80,13 +80,9 @@ type
     ButtonImage: TImage;
   end;
   PMainModeImageView = ^TMainModeImageView;
-  TUpperGroundRotationRows = TUpperGroundRotations;
-  TLowerGroundRotationRows = TLowerGroundRotations;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
-  TDamageRectangleWords = TDamageRectangleTableWords;
-  TOwnerMarkRectangleWords = TOwnerMarkRectangleTableWords;
 
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(Index: ShortInt);
@@ -470,17 +466,8 @@ type
   TRenderRects = GFX.TBuildingSpritePosition;
   TRenderRectsArray = GFX.TAllocatedBuildingSpritePositions;
   PRenderRectsArray = ^TRenderRectsArray;
-  PRenderGroupSprites = PGroupSpritePositions;
-  PRenderRoadSprites = PRoadSpritePositions;
-  PRenderRiverSprites = PRiverSpritePositions;
-  TRenderBases = MAP.TGroundFrameEntries;
-  PRenderBases = ^TRenderBases;
-  TRenderSlopeRotations = TSlopeRotationRows;
-  PRenderSlopeRotations = ^TRenderSlopeRotations;
-  TRenderUpperGroundRotations = TUpperGroundRotations;
-  PRenderUpperGroundRotations = ^TRenderUpperGroundRotations;
-  TRenderLowerGroundRotations = TLowerGroundRotations;
-  PRenderLowerGroundRotations = ^TRenderLowerGroundRotations;
+  PRenderUpperGroundRotations = ^TUpperGroundRotations;
+  PRenderLowerGroundRotations = ^TLowerGroundRotations;
   TRenderColumnOffsets = MAP.TViewportColumnOffsets;
   PRenderColumnOffsets = ^TRenderColumnOffsets;
   TRenderRowOffsets = MAP.TViewportRowOffsets;
@@ -499,11 +486,11 @@ type
   TRenderResourceRoots = packed record
     Pad0: array[0..1] of Byte;
     Graphic: PGraphicPositionView;
-    Group: PRenderGroupSprites;
+    Group: PGroupSpritePositions;
   end;
   TTerrainSprites = packed record
-    Road: PRenderRoadSprites;
-    River: PRenderRiverSprites;
+    Road: PRoadSpritePositions;
+    River: PRiverSpritePositions;
   end;
   TRenderBackground = packed record
     Pad0: array[0..1] of Byte;
@@ -588,7 +575,7 @@ begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.TerrainElevation := GetViewCornerHeight(R.WorldX, R.WorldY);
-        R.SlopeKind := PRenderSlopeRotations(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
+        R.SlopeKind := PSlopeRotationRows(R.Tables[0])^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
         R.GroundKind := TerrainBaseKindMap^[R.WorldX, R.WorldY];
         R.Kind := StructureTileKindMap^[R.WorldX, R.WorldY];
         R.Phase := TileVisualVariantMap^[R.WorldX, R.WorldY];
@@ -703,9 +690,9 @@ begin
           begin
             GroundIndex := Background.SlopeTableOffsets[R.GroundKind] + R.SlopeKind;
             if R.Kind = 255 then
-              TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.Phase
+              TileIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.Phase
             else
-              TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
+              TileIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
                 Integer(R.Phase) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].FramePeriod;
             ImageTop := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
             R.DestY := R.ScreenY - ImageTop;
@@ -1030,13 +1017,13 @@ end;
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
 type
-  PUpperGroundRotationRows = ^TUpperGroundRotationRows;
-  PLowerGroundRotationRows = ^TLowerGroundRotationRows;
+  PUpperGroundRotationRows = ^TUpperGroundRotations;
+  PLowerGroundRotationRows = ^TLowerGroundRotations;
   PRowStepPairs = ^TRowStepPairs;
   PColumnOffsetRows = ^TColumnOffsetRows;
   PRowOffsetRows = ^TRowOffsetRows;
-  PDamageRectangleWords = ^TDamageRectangleWords;
-  POwnerMarkRectangleWords = ^TOwnerMarkRectangleWords;
+  PDamageRectangleWords = ^TDamageRectangleTableWords;
+  POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
 var
   RotationIndex: ShortInt;
   TableRow, EntryIndex: Integer;
@@ -1055,10 +1042,9 @@ var
   RowOffsetsY: PRowOffsetRows absolute RowTileYOffsetsPtr;
   DamageRectangleWords: PDamageRectangleWords absolute RenderDamageRectsPtr;
   OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
-  DataDirectory: string[144] absolute GameDataPathHead;
 begin
   {$I-}
-  Assign(RenderDataFile, DataDirectory + 'darstell.dat');
+  Assign(RenderDataFile, MAP.GameDataDirectory + 'darstell.dat');
   Reset(RenderDataFile);
   if not Eof(RenderDataFile) then
     ReadLn(RenderDataFile)
@@ -1212,11 +1198,11 @@ end;
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
 begin
-  GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
-  GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
+  GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleTableWords));
+  GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
   GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
-  GetMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
-  GetMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  GetMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotations));
+  GetMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotations));
   GetMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
   GetMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
   GetMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
@@ -1230,16 +1216,16 @@ end;
 procedure FreeRenderTables;
 begin
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
-  FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
-  FreeMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotations));
+  FreeMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotations));
   FreeMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
   FreeMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
   FreeMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
   FreeMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
   FreeMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
   FreeMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
-  FreeMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
-  FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
+  FreeMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleTableWords));
+  FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
@@ -1247,8 +1233,8 @@ procedure WriteRenderState(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
-  BlockWrite(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotationRows));
-  BlockWrite(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotationRows));
+  BlockWrite(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotations));
+  BlockWrite(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotations));
   BlockWrite(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
   BlockWrite(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
   BlockWrite(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
@@ -1274,8 +1260,8 @@ begin
   BlockWrite(StateFile, RenderGroundKind, 1);
   BlockWrite(StateFile, RenderStructureKind, 1);
   BlockWrite(StateFile, RenderTileVariant, 1);
-  BlockWrite(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleWords));
-  BlockWrite(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleWords));
+  BlockWrite(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleTableWords));
+  BlockWrite(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleTableWords));
   {$I+}
 end;
 
@@ -1284,8 +1270,8 @@ procedure ReadRenderState(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
-  BlockRead(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotationRows));
-  BlockRead(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotationRows));
+  BlockRead(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotations));
+  BlockRead(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotations));
   BlockRead(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
   BlockRead(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
   BlockRead(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
@@ -1311,8 +1297,8 @@ begin
   BlockRead(StateFile, RenderGroundKind, 1);
   BlockRead(StateFile, RenderStructureKind, 1);
   BlockRead(StateFile, RenderTileVariant, 1);
-  BlockRead(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleWords));
-  BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleWords));
+  BlockRead(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleTableWords));
+  BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleTableWords));
   {$I+}
 {$IFDEF FREE_DATA}
   { Saved maps retain the graphics tables of the pack that created them. }

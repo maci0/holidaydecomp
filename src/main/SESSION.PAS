@@ -35,8 +35,6 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
 {$ENDIF}
 {$F-}
 procedure LoadEconomyModelData;
-type
-  PByteValue = ^Byte;
 var
   DataFile: Text;
   LocaleLetter: Char;
@@ -58,7 +56,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
-  ReadLn(DataFile, PByteValue(@MAP.StructureOverviewPadding)^);
+  ReadLn(DataFile, MAP.PByteValue(@MAP.StructureOverviewPadding)^);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.FinanceTerms.RepairCostFactor);
   ReadLn(DataFile);
@@ -112,8 +110,6 @@ end;
 
 procedure LoadEconomyLabelsAndPlayerNames;
 type
-  TSessionPath = string[144];
-  PSessionPath = ^TSessionPath;
   TAdvertisingCaptions = MAP.TAdvertisingCaptions;
   PAdvertisingCaptions = ^TAdvertisingCaptions;
   TRenovationCaptions = MAP.TRenovationCaptions;
@@ -126,7 +122,7 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
+  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
@@ -135,7 +131,7 @@ begin
   for EntryIndex := 0 to 5 do
     ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile, PSessionPath(@MAP.TextFilesDirectory)^ + 'Namen.txt');
+  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Namen.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
@@ -160,9 +156,6 @@ begin
   {$I+}
 end;
 
-type
-  PPointerSlot = ^Pointer;
-
 procedure InitializeEconomyAndWindowTable;
 begin
   GetMem(MAP.EconomyModelState.Statistics.StatisticsMatrix, SizeOf(MAP.TEconomyStatisticsMatrix));
@@ -174,18 +167,18 @@ begin
   MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
   MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
   MAP.WindowUiState.References[3] := MAP.EndFormPtr;
-  MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+  MAP.WindowUiState.References[4] := GFX.PPointerSlot(@MAP.FinanceMenuFormPtr)^;
   MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
   MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
   MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
-  MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
+  MAP.WindowUiState.References[8] := GFX.PPointerSlot(@MAP.CompassFormPtr)^;
   MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
   MAP.WindowUiState.References[10] := nil;
   MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage)^;
+  MAP.WindowUiState.References[12] := GFX.PPointerSlot(@MAP.SabotageWindowStorage)^;
   MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
   MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
-  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
+  MAP.WindowUiState.References[15] := GFX.PPointerSlot(@MAP.MenuWindowOffset)^;
   MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
 end;
 
@@ -434,7 +427,7 @@ procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
-    TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+    TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
@@ -482,7 +475,7 @@ begin
         20: RestoreBuildOrDefaultMode;
         21:
           begin
-            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+            TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
             RestoreBuildOrDefaultMode;
           end;
         22:
@@ -586,7 +579,7 @@ begin
         21:
           begin
             MAP.ActiveMapToolMode := 21;
-            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
+            TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
           end;
         22: MAP.ActiveMapToolMode := 22;
       end;

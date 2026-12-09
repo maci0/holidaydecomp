@@ -148,10 +148,7 @@ begin
 end;
 
 type
-  PCursorPoint = ^TPoint;
   PEndMenuReceiver = ^Byte;
-  TSaveDirectory = string;
-  PSaveDirectory = ^TSaveDirectory;
   TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 
 { ADDRESS: MAIN 0x000437dd }
@@ -182,9 +179,9 @@ begin
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
       MAP.EndMenuResources.PressedControlId := 2;
-      WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragOffset)^);
-      PCursorPoint(@MAP.WindowDragOffset)^.X := PCursorPoint(@MAP.WindowDragOffset)^.X - Left;
-      PCursorPoint(@MAP.WindowDragOffset)^.Y := PCursorPoint(@MAP.WindowDragOffset)^.Y - Top;
+      WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
+      PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - Left;
+      PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - Top;
       Height := 16;
     end;
 end;
@@ -194,11 +191,11 @@ procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y
 begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragCursor)^);
+    WinProcs.GetCursorPos(PPoint(@MAP.WindowDragCursor)^);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.X - PCursorPoint(@MAP.WindowDragOffset)^.X))));
+        GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.X - PPoint(@MAP.WindowDragOffset)^.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.Y - PCursorPoint(@MAP.WindowDragOffset)^.Y))));
+        GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.Y - PPoint(@MAP.WindowDragOffset)^.Y))));
   end;
 end;
 
@@ -241,7 +238,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
+        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;
@@ -306,11 +303,9 @@ end;
 
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide(Sender: TObject);
-type
-  PEndMenuBitmapObjectSlot = ^TObject;
 begin
-  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;
-  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.Free;
+  TObject(MAP.EndMenuResources.BackgroundBitmapPtr).Free;
+  TObject(MAP.EndMenuResources.PressedButtonsBitmapPtr).Free;
   DATEN.RestoreWindowEnabledStates;
 end;
 
@@ -329,7 +324,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
+        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;

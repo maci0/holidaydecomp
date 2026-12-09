@@ -52,7 +52,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         declarations = "\n".join(body[:body.index(");") + 2].replace("TUebersichtsmap2.", "") for body in bodies
                                   if body.startswith("procedure TUebersichtsmap2."))
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
-                for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds", "POverviewPointerSlot")]
+                for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds")]
         def procedure_declaration(name):
             return re.search(rf"(?m)^procedure {name}\([^)]*\);", source)[0]
 
@@ -79,7 +79,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         for name in ("MaxInt32", "MinInt32", "ClampNonNegative", "PointWithinBounds"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
-        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\n"
+        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\ntype PPointerSlot=^Pointer;\n"
                                       + "\n".join(body.splitlines()[0] for body in math)
                                       + "\n" + draw_decl + "\nimplementation\n" + "\n".join(math)
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")

@@ -870,32 +870,28 @@ end;
 
 { ADDRESS: MAIN 0x00041b8e }
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PDragOffsetPoint = ^TPoint;
 begin
   TitleDoubleClick := Byte(ssDouble in Shift);
-  WinProcs.GetCursorPos(PDragOffsetPoint(@MAP.WindowDragOffset)^);
-  PDragOffsetPoint(@MAP.WindowDragOffset)^.X := PDragOffsetPoint(@MAP.WindowDragOffset)^.X -
+  WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
+  PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X -
     TControl(MAP.MainScreenFormPtr).Left;
-  PDragOffsetPoint(@MAP.WindowDragOffset)^.Y := PDragOffsetPoint(@MAP.WindowDragOffset)^.Y -
+  PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y -
     TControl(MAP.MainScreenFormPtr).Top;
   TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
 end;
 
 { ADDRESS: MAIN 0x00041bd9 }
 procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PDragPoint = ^TPoint;
 begin
   if ssLeft in Shift then
   begin
-    WinProcs.GetCursorPos(PDragPoint(@MAP.WindowDragCursor)^);
+    WinProcs.GetCursorPos(PPoint(@MAP.WindowDragCursor)^);
     TControl(MAP.MainScreenFormPtr).Left := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayWidth) - TControl(MAP.MainScreenFormPtr).Width),
-      GFX.MaxInt32(0, LongInt(PDragPoint(@MAP.WindowDragCursor)^.X - PDragPoint(@MAP.WindowDragOffset)^.X))));
+      GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.X - PPoint(@MAP.WindowDragOffset)^.X))));
     TControl(MAP.MainScreenFormPtr).Top := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height),
-      GFX.MaxInt32(0, LongInt(PDragPoint(@MAP.WindowDragCursor)^.Y - PDragPoint(@MAP.WindowDragOffset)^.Y))));
+      GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.Y - PPoint(@MAP.WindowDragOffset)^.Y))));
   end;
 end;
 

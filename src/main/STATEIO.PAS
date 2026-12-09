@@ -329,7 +329,7 @@ begin
   PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Texte\';
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
-  PInstallationPath(@MAP.UpgradeDirectoryPath)^ := 'Upgrade\';
+  MAP.UpgradeDirectoryPath := 'Upgrade\';
 {$ENDIF}
   MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory + 'Szenario\';
   MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';

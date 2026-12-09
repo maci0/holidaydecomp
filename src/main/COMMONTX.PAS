@@ -33,7 +33,7 @@ var
 begin
   {$I-}
 {$IFDEF ENGLISH}
-  Assign(CaptionFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
+  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');
 {$ELSE}
   Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
 {$ENDIF}

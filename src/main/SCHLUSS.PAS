@@ -230,9 +230,6 @@ end;
 { ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure LoadEndingText(var Window: TEndingWindowView);
-type
-  TEndingTextPath = string[144];
-  PEndingTextPath = ^TEndingTextPath;
 var
   CaptionFile: Text;
   TextLine: string;
@@ -255,9 +252,9 @@ var
 begin
   Assign(CaptionFile,
 {$IFDEF ENGLISH}
-    PEndingTextPath(@MAP.UpgradeDirectoryPath)^ +
+    MAP.UpgradeDirectoryPath +
 {$ELSE}
-    PEndingTextPath(@MAP.TextFilesDirectory)^ +
+    PString(@MAP.TextFilesDirectory)^ +
 {$ENDIF}
     'Schluss.txt');
   Reset(CaptionFile);

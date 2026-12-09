@@ -229,16 +229,16 @@ begin
   for RowIndex := 0 to 9 do
   begin
     if RowIndex <> 9 then
-      GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex * 16 + 48, 128, 0, 1, IntToStr(RowIndex + 1))
+      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, IntToStr(RowIndex + 1))
     else
-      GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 0, RowIndex * 16 + 48, 128, 0, 1, '...');
-    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 128, RowIndex * 16 + 48, 128, 0, 1,
+      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, '...');
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 128, RowIndex * 16 + 48, 128, 0, 1,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 256, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 256, RowIndex * 16 + 48, 128, 0, 1,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 384, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 384, RowIndex * 16 + 48, 128, 0, 1,
       IntToStr(PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-    GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild), 9, 512, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 512, RowIndex * 16 + 48, 128, 0, 1,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
@@ -247,19 +247,19 @@ end;
 { ADDRESS: MAIN 0x00081f38 }
 procedure THighScoreCategory1Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 1;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -269,19 +269,19 @@ end;
 { ADDRESS: MAIN 0x00081ffd }
 procedure THighScoreCategory2Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 2;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -291,19 +291,19 @@ end;
 { ADDRESS: MAIN 0x000820c2 }
 procedure THighScoreCategory3Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 3;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -313,19 +313,19 @@ end;
 { ADDRESS: MAIN 0x00082187 }
 procedure THighScoreCategory4Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 4;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -335,19 +335,19 @@ end;
 { ADDRESS: MAIN 0x0008224c }
 procedure THighScoreCategory5Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 5;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -357,19 +357,19 @@ end;
 { ADDRESS: MAIN 0x00082311 }
 procedure THighScoreCategory6Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 6;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -379,18 +379,18 @@ end;
 { ADDRESS: ENGLISH 0x000d10a0 }
 procedure THighScoreCategory8Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 8;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -398,18 +398,18 @@ end;
 { ADDRESS: ENGLISH 0x000d1213 }
 procedure THighScoreCategory9Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 9;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -417,18 +417,18 @@ end;
 { ADDRESS: ENGLISH 0x000d1386 }
 procedure THighScoreCategory10Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 10;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -436,18 +436,18 @@ end;
 { ADDRESS: ENGLISH 0x000d14f9 }
 procedure THighScoreCategory11Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 11;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -455,18 +455,18 @@ end;
 { ADDRESS: ENGLISH 0x000d166c }
 procedure THighScoreCategory12Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 12;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -474,18 +474,18 @@ end;
 { ADDRESS: ENGLISH 0x000d17df }
 procedure THighScoreCategory13Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 13;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
@@ -495,19 +495,19 @@ end;
 { ADDRESS: MAIN 0x000823d6 }
 procedure THighScoreCategory0Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Pointer(Thighscoreform(HighscoreFormPtr).Bild));
+  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$ENDIF}
   SelectedHighScoreCategory := 0;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -524,7 +524,7 @@ var
 {$ENDIF}
 begin
   {$I-}
-  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
+  Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
 {$IFDEF ENGLISH}
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
@@ -544,7 +544,7 @@ begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 5] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 5];
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 6] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6];
   end;
-  Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
+  Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Reset(ScoreFile, 1);
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
@@ -585,7 +585,7 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 6];
   end;
 {$ENDIF}
-  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
+  Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
 {$IFDEF ENGLISH}
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
@@ -604,7 +604,7 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 5] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 12];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 13];
   end;
-  Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
+  Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
@@ -621,37 +621,37 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
   Thighscoreform(@Window).Bild.Canvas.Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
-  Thighscoreform(@Window).CloseButton.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).BackButton.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).ClearButton.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category1Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category2Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category3Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category4Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category5Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category6Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category0Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
+  Thighscoreform(@Window).CloseButton.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).BackButton.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).ClearButton.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category1Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category2Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category3Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category4Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category5Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category6Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category0Toggle.Enable(Thighscoreform(@Window).Bild);
 {$IFDEF ENGLISH}
-  Thighscoreform(@Window).Category8Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category9Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category10Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category11Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category12Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  Thighscoreform(@Window).Category13Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
+  Thighscoreform(@Window).Category8Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category9Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category10Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category11Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category12Toggle.Enable(Thighscoreform(@Window).Bild);
+  Thighscoreform(@Window).Category13Toggle.Enable(Thighscoreform(@Window).Bild);
 {$ENDIF}
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 1, 16, 0, 624, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, {$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}, 640, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 9, 0, {$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}, 640, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 0, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 128, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 128, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 256, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 256, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 384, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 384, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 512, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 512, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
   RedrawHighScoreRows(@Window);
   Thighscoreform(@Window).Bild.Refresh;
@@ -706,7 +706,7 @@ begin
   IoStatus := IOResult;
   Close(CaptionFile);
 {$IFDEF ENGLISH}
-  Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
+  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'highsco2.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := Line;
@@ -739,16 +739,16 @@ begin
   Thighscoreform(@Window).CategoryToggleBitmap := TBitmap.Create;
   Thighscoreform(@Window).SelectedCategoryToggleBitmap := TBitmap.Create;
 {$IFDEF ENGLISH}
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
+  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
   Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.bmp');
+  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
+  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
   Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
 {$ELSE}
   Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
@@ -948,24 +948,24 @@ end;
 procedure Thighscoreform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (ssLeft in Shift) and
-    (CloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-      BackButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-      ClearButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category3Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category4Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category5Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category6Toggle) or
+    (CloseButton.HandleMouseDown(X, Y, Bild) or
+      BackButton.HandleMouseDown(X, Y, Bild) or
+      ClearButton.HandleMouseDown(X, Y, Bild) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category1Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category2Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category3Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category4Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category5Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category6Toggle) or
 {$IFDEF ENGLISH}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category8Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category9Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category10Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category11Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category12Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category13Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category8Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category9Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category10Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category11Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category12Toggle) or
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category13Toggle) or
 {$ENDIF}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), Category0Toggle)) then
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category0Toggle)) then
     Bild.Refresh;
 end;
 
@@ -973,9 +973,9 @@ end;
 { ADDRESS: MAIN 0x00083347 }
 procedure Thighscoreform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if CloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
-    BackButton.HandleMouseUp(X, Y, Pointer(Bild)) or
-    ClearButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if CloseButton.HandleMouseUp(X, Y, Bild) or
+    BackButton.HandleMouseUp(X, Y, Bild) or
+    ClearButton.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 end.

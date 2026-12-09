@@ -1158,15 +1158,13 @@ end;
 
 { ADDRESS: MAIN 0x000e2bfa }
 procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
-type
-  PFinancePathString = ^string;
 var
   ItemIndex, CoordinateIndex: ShortInt;
   InputFile: Text;
   LineText: string;
 begin
   {$I-}
-  Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
+  Assign(InputFile, PString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then
     ReadLn(InputFile, LineText)

@@ -122,8 +122,8 @@ begin
   TWasNunForm(@Window).ProgressMessageText := MessageText;
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
   TWasNunForm(@Window).ProgressIndicatorPercent := Integer(TWasNunForm(@Window).ProgressPercent);
-  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(Pointer(TWasNunForm(@Window).Bild));
-  DrawBitmapText(Pointer(TWasNunForm(@Window).Bild), 9, 0, 21, Window.MessageDrawWidth, 1, 1,
+  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(TWasNunForm(@Window).Bild);
+  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, Window.MessageDrawWidth, 1, 1,
     TWasNunForm(@Window).ProgressMessageText);
   TWasNunForm(@Window).Bild.Refresh;
 end;
@@ -133,7 +133,7 @@ procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
   InitializeProgressWindow(Window);
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
-  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(Pointer(TWasNunForm(@Window).Bild));
+  PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(TWasNunForm(@Window).Bild);
   DrawProgressWindow('', 0, Window);
   TForm(@Window).Show;
 end;

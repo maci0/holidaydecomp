@@ -313,15 +313,15 @@ begin
     16: Text := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
-    GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].LeadingTextRight - Info.TextRows^[RowIndex].LeadingTextLeft, 0,
       Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
   if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
-    GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
       Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], Text);
   if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
-    GFX.DrawBitmapText(Pointer(Info.Image), 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
       Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
   Info.StoredHeight := Info.StoredHeight + Info.TextRows^[RowIndex].HeightAdvance;
@@ -338,7 +338,7 @@ begin
     DestinationDC := Info.Image.Canvas.Handle;
     SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Pointer(Info.Image), 9, Left, Top + 2, Width, 0, 1, Text);
+    DrawBitmapText(Info.Image, 9, Left, Top + 2, Width, 0, 1, Text);
   end;
 end;
 
@@ -352,7 +352,7 @@ begin
     DestinationDC := Info.Image.Canvas.Handle;
     SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Pointer(Info.Image), 9, Left + 1, Top + 3, Width, 0, 1, Text);
+    DrawBitmapText(Info.Image, 9, Left + 1, Top + 3, Width, 0, 1, Text);
   end;
 end;
 
@@ -377,11 +377,11 @@ begin
   if Group = 2 then
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
-        DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0,
+        DrawBitmapText(Info.Image, 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0,
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-      DrawBitmapText(Pointer(Info.Image), 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0, Text);
+      DrawBitmapText(Info.Image, 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -393,12 +393,12 @@ begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
     case Group of
       1:
-        DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
+        DrawBitmapText(Info.Image, 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
           FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
         with Info.Building^ do
-          DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
+          DrawBitmapText(Info.Image, 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
@@ -433,8 +433,6 @@ end;
 { ADDRESS: MAIN 0x00070e13 }
 procedure LoadInfoBoxData(var Info: TInfoBoxState);
 type
-  TInfoBoxDataDirectory = string[145];
-  PInfoBoxDataDirectory = ^TInfoBoxDataDirectory;
   TInfoBoxRowMasks = TInfoBoxRowMaskTable;
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
@@ -602,7 +600,7 @@ begin
     ReadLn(DataFile);
   end;
   CloseFile(DataFile);
-  AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
+  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
     ReadLn(DataFile, Line)

@@ -235,8 +235,8 @@ begin
         Permutations.Rows[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
-      Coords.TileX := Slots^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
-      Coords.TileY := Slots^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
+      Coords.TileX := Slots^[ActorIndex].TileX + Word(Directions.MotionDeltas[Direction].X) * ProbeIndex;
+      Coords.TileY := Slots^[ActorIndex].TileY + Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex;
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
         IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then

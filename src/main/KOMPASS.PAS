@@ -64,9 +64,9 @@ begin
   SetMapOrientation(0);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[1].ClearSelection(Pointer(Bild));
-    ModeButtons[2].ClearSelection(Pointer(Bild));
-    ModeButtons[3].ClearSelection(Pointer(Bild));
+    ModeButtons[1].ClearSelection(Bild);
+    ModeButtons[2].ClearSelection(Bild);
+    ModeButtons[3].ClearSelection(Bild);
   end;
 end;
 
@@ -76,9 +76,9 @@ begin
   SetMapOrientation(3);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Pointer(Bild));
-    ModeButtons[2].ClearSelection(Pointer(Bild));
-    ModeButtons[3].ClearSelection(Pointer(Bild));
+    ModeButtons[0].ClearSelection(Bild);
+    ModeButtons[2].ClearSelection(Bild);
+    ModeButtons[3].ClearSelection(Bild);
   end;
 end;
 
@@ -88,9 +88,9 @@ begin
   SetMapOrientation(2);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Pointer(Bild));
-    ModeButtons[1].ClearSelection(Pointer(Bild));
-    ModeButtons[3].ClearSelection(Pointer(Bild));
+    ModeButtons[0].ClearSelection(Bild);
+    ModeButtons[1].ClearSelection(Bild);
+    ModeButtons[3].ClearSelection(Bild);
   end;
 end;
 
@@ -100,9 +100,9 @@ begin
   SetMapOrientation(1);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Pointer(Bild));
-    ModeButtons[1].ClearSelection(Pointer(Bild));
-    ModeButtons[2].ClearSelection(Pointer(Bild));
+    ModeButtons[0].ClearSelection(Bild);
+    ModeButtons[1].ClearSelection(Bild);
+    ModeButtons[2].ClearSelection(Bild);
   end;
 end;
 
@@ -149,10 +149,10 @@ begin
   PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
     @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
-  ModeButtons[0].Enable(Pointer(Bild));
-  ModeButtons[1].Enable(Pointer(Bild));
-  ModeButtons[2].Enable(Pointer(Bild));
-  ModeButtons[3].Enable(Pointer(Bild));
+  ModeButtons[0].Enable(Bild);
+  ModeButtons[1].Enable(Bild);
+  ModeButtons[2].Enable(Bild);
+  ModeButtons[3].Enable(Bild);
   Height := 76;
   Width := 60;
   Bild.Height := Height;
@@ -183,7 +183,7 @@ end;
 { ADDRESS: MAIN 0x0007314f }
 procedure ExpandCompass(var Window);
 begin
-  TKompassform(@Window).CollapseButton.Enable(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).CollapseButton.Enable(TKompassform(@Window).Bild);
   TKompassform(@Window).ModeButtons[0].Selected := 0;
   TKompassform(@Window).ModeButtons[1].Selected := 0;
   TKompassform(@Window).ModeButtons[2].Selected := 0;
@@ -195,10 +195,10 @@ begin
     1: TKompassform(@Window).ModeButtons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  TKompassform(@Window).ModeButtons[0].Draw(Pointer(TKompassform(@Window).Bild));
-  TKompassform(@Window).ModeButtons[1].Draw(Pointer(TKompassform(@Window).Bild));
-  TKompassform(@Window).ModeButtons[2].Draw(Pointer(TKompassform(@Window).Bild));
-  TKompassform(@Window).ModeButtons[3].Draw(Pointer(TKompassform(@Window).Bild));
+  TKompassform(@Window).ModeButtons[0].Draw(TKompassform(@Window).Bild);
+  TKompassform(@Window).ModeButtons[1].Draw(TKompassform(@Window).Bild);
+  TKompassform(@Window).ModeButtons[2].Draw(TKompassform(@Window).Bild);
+  TKompassform(@Window).ModeButtons[3].Draw(TKompassform(@Window).Bild);
   TForm(@Window).Height := TKompassform(@Window).Bild.Height;
 end;
 
@@ -222,10 +222,10 @@ begin
     1: TKompassform(@Compass).ModeButtons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  TKompassform(@Compass).ModeButtons[0].Draw(Pointer(TKompassform(@Compass).Bild));
-  TKompassform(@Compass).ModeButtons[1].Draw(Pointer(TKompassform(@Compass).Bild));
-  TKompassform(@Compass).ModeButtons[2].Draw(Pointer(TKompassform(@Compass).Bild));
-  TKompassform(@Compass).ModeButtons[3].Draw(Pointer(TKompassform(@Compass).Bild));
+  TKompassform(@Compass).ModeButtons[0].Draw(TKompassform(@Compass).Bild);
+  TKompassform(@Compass).ModeButtons[1].Draw(TKompassform(@Compass).Bild);
+  TKompassform(@Compass).ModeButtons[2].Draw(TKompassform(@Compass).Bild);
+  TKompassform(@Compass).ModeButtons[3].Draw(TKompassform(@Compass).Bild);
   TKompassform(@Compass).Bild.Refresh;
 end;
 
@@ -233,11 +233,11 @@ end;
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
-    CollapseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
+  if UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[0]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[1]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[2]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[3]) or
+    CollapseButton.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
@@ -268,7 +268,7 @@ end;
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if CollapseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if CollapseButton.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;

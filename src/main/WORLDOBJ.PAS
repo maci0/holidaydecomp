@@ -158,7 +158,6 @@ end;
 
 type
   TBalances = array[1..8] of LongInt;
-  PByte = ^Byte;
   PPlacementView = SCHLUSS.PPlacementNode;
 
 { ADDRESS: MAIN 0x000f01e7 }
@@ -883,7 +882,7 @@ begin
   UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1,
-    @PByte(MAP.OverviewMapFormPtr)^);
+    @PByteValue(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(OriginX), Byte(OriginY), Kind, CategoryIndex);
 end;
 {$F+}
@@ -912,7 +911,7 @@ begin
   { Exclusion code 1 also removes the choice after placement. }
   if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and (Actor = 1) then
   begin
-    BAUMENU.RemoveBuildMenuChoice(Kind, PByte(MAP.BuildMenuFormPtr)^);
+    BAUMENU.RemoveBuildMenuChoice(Kind, PByteValue(MAP.BuildMenuFormPtr)^);
     MAP.MainMenuItemIndex := 22;
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;
@@ -959,7 +958,7 @@ begin
       PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
     UEMAP2.RefreshOverviewLayers1To4Area(CellX, CellY,
       PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
-      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height, @PByte(MAP.OverviewMapFormPtr)^);
+      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height, @PByteValue(MAP.OverviewMapFormPtr)^);
     UBERMENU.RefreshMenu;
   end;
 end;
@@ -1039,7 +1038,7 @@ begin
     begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
-      UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByte(MAP.OverviewMapFormPtr)^);
+      UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByteValue(MAP.OverviewMapFormPtr)^);
       DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY, LastY) - 1),
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
       Cost := MAP.ConstructionCosts.LinePlacementPerTile * Count;
@@ -1202,7 +1201,7 @@ begin
             UEMAP2.RefreshOverviewPlacementArea(Origin.X, Origin.Y,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
-              @PByte(MAP.OverviewMapFormPtr)^);
+              @PByteValue(MAP.OverviewMapFormPtr)^);
             ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
           end;
         end;
@@ -1239,7 +1238,7 @@ begin
           UEMAP2.RefreshOverviewPlacementArea(CellX, CellY,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1,
-            @PByte(MAP.OverviewMapFormPtr)^);
+            @PByteValue(MAP.OverviewMapFormPtr)^);
         end;
         SCHLUSS.RemovePlacementNode(Node);
       end;
@@ -1281,7 +1280,7 @@ begin
         UBERMENU.RefreshAdjacentConstructionTiles(TargetPoint.X, TargetPoint.Y);
         DARSTELL.RedrawMapBetweenPoints(TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1);
         UEMAP2.RefreshOverviewRemovalArea(TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1,
-          @PByte(MAP.OverviewMapFormPtr)^);
+          @PByteValue(MAP.OverviewMapFormPtr)^);
         ANIM.ClearToolPreviewActorSlots(TargetPoint.Y, TargetPoint.X);
       end;
     end
@@ -1355,7 +1354,7 @@ begin
         UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
           SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
           SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1),
-          @PByte(MAP.OverviewMapFormPtr)^);
+          @PByteValue(MAP.OverviewMapFormPtr)^);
       end;
     end
     else if Actor = 1 then

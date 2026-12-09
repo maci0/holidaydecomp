@@ -884,10 +884,8 @@ end;
 
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
-type
-  TPackedMapPointView = packed record X, Y: Integer; end;
 var
-  Coordinates: TPackedMapPointView absolute Position;
+  Coordinates: TSignedMapPoint absolute Position;
   CellOffset: Integer;
   Kind: Word;
   FootprintWidth: Integer;
@@ -1099,10 +1097,8 @@ end;
 { ADDRESS: ENGLISH 0x0006312a }
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
-type
-  TPackedMapPointView = packed record X, Y: Word; end;
 var
-  Point: TPackedMapPointView absolute Position;
+  Point: TMapPoint absolute Position;
 begin
   IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
 end;
@@ -1657,7 +1653,7 @@ begin
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
   WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
+  GELDMENU.InitializeFinanceWindow(MAP.FinanceMenuFormPtr^);
   WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DATEN.AllocateAndLoadTimedEvents;
   WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);

@@ -345,7 +345,6 @@ var
   DataFile: Text;
   Line: string;
   TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
-  DataPath: TBuildMenuGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(DataFile, TextPath + 'Baumenu.txt');
@@ -375,7 +374,7 @@ begin
     Obj.ControlCaptions^[CaptionIndex] := Line;
   end;
   Close(DataFile);
-  Assign(DataFile, DataPath + 'Baumenu.dat');
+  Assign(DataFile, MAP.GameDataDirectory + 'Baumenu.dat');
   Reset(DataFile);
   for Mode := 9 to 20 do
   begin
@@ -612,7 +611,7 @@ end;
 procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Alignment, FontIndex: Word; Text: string; var Obj: TBuildMenuState);
 begin
   RestoreBuildMenuControlBitmap(ControlIndex, Obj);
-  GFX.DrawBitmapText(Pointer(Obj.MenuImage), FontIndex,
+  GFX.DrawBitmapText(Obj.MenuImage, FontIndex,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top - 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
@@ -678,9 +677,9 @@ begin
   FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
-    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
+    GFX.DrawBitmapText(Obj.MenuImage, 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
   else
-    GFX.DrawBitmapText(Pointer(Obj.MenuImage), 9, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
+    GFX.DrawBitmapText(Obj.MenuImage, 9, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
@@ -1017,11 +1016,6 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate(Sender: TObject);
-{ Native capacity 145 includes the existing prefix and following layout padding. }
-type
-  TBuildMenuGameDirectoryPath = string[144];
-var
-  Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
 begin
   PBuildMenuState(Self)^.MenuBitmaps.GrassBackground := Graphics.TBitmap.Create;
   PBuildMenuState(Self)^.MenuBitmaps.SandBackground := Graphics.TBitmap.Create;
@@ -1032,15 +1026,15 @@ begin
   PBuildMenuState(Self)^.MenuBitmaps.PressedRotationButton := Graphics.TBitmap.Create;
   PBuildMenuState(Self)^.MenuBitmaps.PressedScrollUp := Graphics.TBitmap.Create;
   PBuildMenuState(Self)^.MenuBitmaps.PressedScrollDown := Graphics.TBitmap.Create;
-  PBuildMenuState(Self)^.MenuBitmaps.GrassBackground.LoadFromFile(Path + 'backgras.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.SandBackground.LoadFromFile(Path + 'backsand.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.FirstLayoutBackground.LoadFromFile(Path + 'bauwin1.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.SecondLayoutBackground.LoadFromFile(Path + 'bauwin2.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.PressedButton.LoadFromFile(Path + 'bmbutpre.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.RotationButton.LoadFromFile(Path + 'bmdrehbu.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.PressedRotationButton.LoadFromFile(Path + 'bmdrbupr.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.PressedScrollUp.LoadFromFile(Path + 'bmuppres.BMP');
-  PBuildMenuState(Self)^.MenuBitmaps.PressedScrollDown.LoadFromFile(Path + 'bmdownpr.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.GrassBackground.LoadFromFile(MAP.BitmapDirectory + 'backgras.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.SandBackground.LoadFromFile(MAP.BitmapDirectory + 'backsand.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.FirstLayoutBackground.LoadFromFile(MAP.BitmapDirectory + 'bauwin1.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.SecondLayoutBackground.LoadFromFile(MAP.BitmapDirectory + 'bauwin2.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.PressedButton.LoadFromFile(MAP.BitmapDirectory + 'bmbutpre.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.RotationButton.LoadFromFile(MAP.BitmapDirectory + 'bmdrehbu.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.PressedRotationButton.LoadFromFile(MAP.BitmapDirectory + 'bmdrbupr.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.PressedScrollUp.LoadFromFile(MAP.BitmapDirectory + 'bmuppres.BMP');
+  PBuildMenuState(Self)^.MenuBitmaps.PressedScrollDown.LoadFromFile(MAP.BitmapDirectory + 'bmdownpr.BMP');
 end;
 
 { ADDRESS: MAIN 0x00032fa2 }

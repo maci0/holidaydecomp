@@ -86,7 +86,6 @@ type
     CategoryLowerTargets, CategoryUpperTargets: array[0..10] of LongInt;
   end;
   TAccountingSaveBlock = array[0..383] of Byte;
-  TAccountingBoundStorageView = MAP.TAccountingBoundStorageView;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -1004,9 +1003,6 @@ type
     WaveValue: Byte;
   end;
   PGlobalAccountingView = ^TGlobalAccountingView;
-
-  { The address-of dereference preserves the native pointer argument code. }
-  POverviewWindowByte = ^Byte;
   TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
 var
   G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
@@ -1284,7 +1280,7 @@ begin
             if G.RatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1, @POverviewWindowByte(OverviewMapFormPtr)^);
+                Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
@@ -1690,7 +1686,7 @@ begin
             if G.RatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1, @POverviewWindowByte(OverviewMapFormPtr)^);
+                Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);

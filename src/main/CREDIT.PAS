@@ -80,7 +80,7 @@ begin
   TForm(@Window).Width := 640;
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
-  TCreditform(@Window).CreditCornerCloseButton.Enable(Pointer(TCreditform(@Window).Bild));
+  TCreditform(@Window).CreditCornerCloseButton.Enable(TCreditform(@Window).Bild);
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   TForm(@Window).Show;
 end;
@@ -99,16 +99,16 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if CreditCornerCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) or
-    CreditCloseButton.HandleMouseDown(X, Y, Pointer(Bild)) then
+  if CreditCornerCloseButton.HandleMouseDown(X, Y, Bild) or
+    CreditCloseButton.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if CreditCornerCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) or
-    CreditCloseButton.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if CreditCornerCloseButton.HandleMouseUp(X, Y, Bild) or
+    CreditCloseButton.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 
