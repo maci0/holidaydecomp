@@ -10,7 +10,7 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN, UIBASE;
 
 type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TCreditWindowStateView = packed record
     Pad0: array[0..379] of Byte;

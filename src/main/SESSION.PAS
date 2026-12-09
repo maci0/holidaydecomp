@@ -4,8 +4,8 @@ interface
 procedure LoadEconomyLabelsAndPlayerNames;
 procedure InitializeEconomyAndWindowTable;
 procedure FreeEconomyModelBuffers;
-procedure WriteEconomyAndWindowStates(var StateFile:file);
-procedure ReadEconomyAndWindowStates(var StateFile:file);
+procedure WriteEconomyAndWindowStates(var StateFile: file);
+procedure ReadEconomyAndWindowStates(var StateFile: file);
 procedure ResetSessionFlags;
 procedure ActivateModeButton(ButtonIndex: ShortInt);
 procedure DeactivateModeButton(ButtonIndex: ShortInt);
@@ -120,7 +120,7 @@ type
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
-  Names: array[0..50]of string[12];
+  Names: array[0..50] of string[12];
   Line: string;
   ActorIndex, Step: Integer;
 begin
@@ -196,12 +196,12 @@ begin
 end;
 
 {$F-}
-procedure WriteWindowStates(var StateFile:file);
+procedure WriteWindowStates(var StateFile: file);
 type TWindowStateView = packed record
-  Pad:array[0..29]of Byte;
-  Left, Top, Width, Height:Integer;
-  Pad26:array[0..2]of Byte;
-  Visible, Enabled:Byte;
+  Pad: array[0..29] of Byte;
+  Left, Top, Width, Height: Integer;
+  Pad26: array[0..2] of Byte;
+  Visible, Enabled: Byte;
   end;PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
   PWindowStateTable = ^TWindowStateTable;
@@ -235,7 +235,7 @@ end;
 {$F+}
 
 {$F-}
-procedure RestoreWindowStates(var StateFile:file);
+procedure RestoreWindowStates(var StateFile: file);
 type
   TStateWindows = array[0..16] of TForm;
   PStateWindows = ^TStateWindows;
@@ -285,7 +285,7 @@ begin
 end;
 {$F+}
 
-procedure WriteEconomyAndWindowStates(var StateFile:file);
+procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
@@ -319,7 +319,7 @@ begin
   WriteWindowStates(StateFile);
 end;
 
-procedure ReadEconomyAndWindowStates(var StateFile:file);
+procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);

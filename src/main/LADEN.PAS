@@ -10,20 +10,20 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFO
 
 type
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TLoaderDownButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TLoaderCancelButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TLoaderLoadButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TLoaderMapList = object(DATEN.TListCallbacks)
-    procedure Activate;virtual;
-    function HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
+    procedure Activate; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean; virtual;
   end;
 
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
@@ -74,7 +74,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-function TLoaderMapList.HandlePointerEvent(PointerX, PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
+function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean;
 begin
   if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, C) then
     HandlePointerEvent := True

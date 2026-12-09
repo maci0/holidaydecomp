@@ -39,7 +39,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00083a45 }
-procedure ShowPauseWindow(PauseWindow:Pointer);
+procedure ShowPauseWindow(PauseWindow: Pointer);
 var
   SourceDC, DestDC: HDC;
 begin

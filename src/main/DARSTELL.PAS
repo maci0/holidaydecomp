@@ -42,11 +42,11 @@ type
   PSlopeRotationRows = ^TSlopeRotationRows;
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
-procedure ScrollMapView(X, Y:Integer);
+procedure ScrollMapView(X, Y: Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
-function IsMapTileVisible(TileX, TileY:Integer):Boolean;
+function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
 procedure RedrawBottomMapRows(RowCount: Integer);
 procedure RedrawTopMapRows(RowCount: Integer);
@@ -55,8 +55,8 @@ procedure RenderFullMapView;
 procedure LoadRenderTablesFromFile;
 procedure AllocateAndLoadRenderTables;
 procedure FreeRenderTables;
-procedure WriteRenderState(var StateFile:File);
-procedure ReadRenderState(var StateFile:File);
+procedure WriteRenderState(var StateFile: File);
+procedure ReadRenderState(var StateFile: File);
 
 
 implementation
@@ -119,7 +119,7 @@ end;
 
 
 { ADDRESS: MAIN 0x000a0144 }
-procedure ScrollMapView(X, Y:Integer);
+procedure ScrollMapView(X, Y: Integer);
 type
   TScrollMapFormView = packed record
     Pad0: array[0..387] of Byte;
@@ -453,7 +453,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
-procedure RenderMapColumns(First, Last, Shift:Integer);
+procedure RenderMapColumns(First, Last, Shift: Integer);
 type
   TMapColumnRenderState = packed record
     Tables: array[0..8] of Pointer;
@@ -908,7 +908,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a245b }
-function IsMapTileVisible(TileX, TileY:Integer):Boolean;
+function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 var
   Projection, FirstColumn, LastColumn, LowerRow, UpperRow, FirstHeight, LastHeight: Integer;
   ViewX: Integer absolute ViewportOriginX;
@@ -1172,7 +1172,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
-procedure WriteRenderState(var StateFile:File);
+procedure WriteRenderState(var StateFile: File);
 {$I-}
 begin
   BlockWrite(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
@@ -1209,7 +1209,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a313a }
-procedure ReadRenderState(var StateFile:File);
+procedure ReadRenderState(var StateFile: File);
 {$I-}
 begin
   BlockRead(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));

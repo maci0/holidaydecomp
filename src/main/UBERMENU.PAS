@@ -26,22 +26,22 @@ type
   TMenuTextLines = array[0..10] of String[255];
   PMenuTextLines = ^TMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuPurchaseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuLocateButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuDecreaseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuIncreaseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMenuButtonState = packed record
     Left, Top, Height, Width: Integer;
@@ -54,18 +54,18 @@ type
   end;
   PMenuImageView = ^TMenuImageView;
   TMenuScrollState = packed record
-    SliderPrefixBeforeMinimum:array[0..35]of Byte;
-    Minimum:LongInt;
-    Maximum:LongInt;
-    Value:LongInt;
-    SliderTailAfterValue:array[0..13]of Byte;
+    SliderPrefixBeforeMinimum: array[0..35] of Byte;
+    Minimum: LongInt;
+    Maximum: LongInt;
+    Value: LongInt;
+    SliderTailAfterValue: array[0..13] of Byte;
   end;
   TMenuWindowState = packed record
-    Pad0:array[0..33]of Byte;
-    Width, Height:Integer;
-    PadBeforeRefreshGate:array[0..2]of Byte;
-    RefreshGateByte:Byte;
-    PadBeforeImage:array[0..337]of Byte;
+    Pad0: array[0..33] of Byte;
+    Width, Height: Integer;
+    PadBeforeRefreshGate: array[0..2] of Byte;
+    RefreshGateByte: Byte;
+    PadBeforeImage: array[0..337] of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -84,43 +84,44 @@ type
     MenuOffBitmap: Graphics.TBitmap;
     PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
     Dragging: Byte;
-    DragOffset, DragPosition:WinTypes.TPoint;
+    DragOffset, DragPosition: WinTypes.TPoint;
     ExpandedHeight: Word;
     Collapsed: Byte;
-    BackgroundBitmap:Graphics.TBitmap;
-    ScrollBar:TMenuScrollState;
+    BackgroundBitmap: Graphics.TBitmap;
+    ScrollBar: TMenuScrollState;
   end;
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls = object
     Top, Left, Width, Height: Integer;
     Enabled: Byte;
-    procedure Activate;virtual;
-    procedure Enable(Control:Pointer);virtual;
-    procedure Disable(Control, Bitmap:Pointer);virtual;
-    procedure Draw(Control:Pointer);virtual;
-    procedure RestoreBackground(Control, Bitmap:Pointer);virtual;
-    function MouseDown(X, Y:Integer;Control:Pointer):Boolean;virtual;
-    function MouseUp(X, Y:Integer;Control:Pointer):Boolean;virtual;
+    procedure Activate; virtual;
+    procedure Enable(Control: Pointer); virtual;
+    procedure Disable(Control, Bitmap: Pointer); virtual;
+    procedure Draw(Control: Pointer); virtual;
+    procedure RestoreBackground(Control, Bitmap: Pointer); virtual;
+    function MouseDown(X, Y: Integer; Control: Pointer): Boolean; virtual;
+    function MouseUp(X, Y: Integer; Control: Pointer): Boolean; virtual;
   end;
   PMenuControlCalls = ^TMenuControlCalls;
 
 procedure RefreshMenu;
-procedure DrawMenuRows(SelectedMode:Word);
-procedure MenuControlNoOp(UnusedReceiver:Pointer);
+procedure DrawMenuRows(SelectedMode: Word);
+procedure MenuControlNoOp(UnusedReceiver: Pointer);
 procedure HideMenu(Window: Pointer);
-procedure ShowMenu(var State:TMenuWindowState);
-procedure LoadMenuText(UnusedReceiver:Pointer);
-procedure InitializeMenu(var State:TMenuWindowState);
+procedure ShowMenu(var State: TMenuWindowState);
+procedure LoadMenuText(UnusedReceiver: Pointer);
+procedure InitializeMenu(var State: TMenuWindowState);
 procedure ReleaseMenuResources(Window: Pointer);
-function CanExtendConstructionDragLine(TileX, TileY:Word):Boolean;
+function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 procedure PlaceConstructionGroundTile(TileX, TileY: Word);
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
-function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY:Byte; var LastX, LastY:Byte;var NewCount:LongInt):Boolean;
+function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte; var LastX, LastY: Byte;
+  var NewCount: LongInt): Boolean;
 procedure WriteConstructionDragState(var Stream: File);
 procedure ReadConstructionDragState(var Stream: File);
 
@@ -170,28 +171,28 @@ procedure TMenuControlCalls.Activate;
 begin
 end;
 
-procedure TMenuControlCalls.Enable(Control:Pointer);
+procedure TMenuControlCalls.Enable(Control: Pointer);
 begin
 end;
 
-procedure TMenuControlCalls.Disable(Control, Bitmap:Pointer);
+procedure TMenuControlCalls.Disable(Control, Bitmap: Pointer);
 begin
 end;
 
-procedure TMenuControlCalls.Draw(Control:Pointer);
+procedure TMenuControlCalls.Draw(Control: Pointer);
 begin
 end;
 
-procedure TMenuControlCalls.RestoreBackground(Control, Bitmap:Pointer);
+procedure TMenuControlCalls.RestoreBackground(Control, Bitmap: Pointer);
 begin
 end;
 
-function TMenuControlCalls.MouseDown(X, Y:Integer;Control:Pointer):Boolean;
+function TMenuControlCalls.MouseDown(X, Y: Integer; Control: Pointer): Boolean;
 begin
   MouseDown := False;
 end;
 
-function TMenuControlCalls.MouseUp(X, Y:Integer;Control:Pointer):Boolean;
+function TMenuControlCalls.MouseUp(X, Y: Integer; Control: Pointer): Boolean;
 begin
   MouseUp := False;
 end;
@@ -290,7 +291,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
-procedure DrawMenuRows(SelectedMode:Word);
+procedure DrawMenuRows(SelectedMode: Word);
 type
   TMenuRowColorView = packed record
     Prefix: array[0..379] of Byte;
@@ -462,7 +463,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00100e8b }
-procedure MenuControlNoOp(UnusedReceiver:Pointer);
+procedure MenuControlNoOp(UnusedReceiver: Pointer);
 begin
 end;
 
@@ -473,7 +474,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00100ea8 }
-procedure ShowMenu(var State:TMenuWindowState);
+procedure ShowMenu(var State: TMenuWindowState);
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Mode: Word absolute MenuMode;
@@ -502,7 +503,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00101141 }
-procedure LoadMenuText(UnusedReceiver:Pointer);
+procedure LoadMenuText(UnusedReceiver: Pointer);
 var
   DataFile: Text;
   DataLine: String[255];
@@ -539,7 +540,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0010145f }
-procedure InitializeMenu(var State:TMenuWindowState);
+procedure InitializeMenu(var State: TMenuWindowState);
 const
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
     (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
@@ -987,7 +988,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00102831 }
-function CanExtendConstructionDragLine(TileX, TileY: Word):Boolean;
+function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
     (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
@@ -1185,8 +1186,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00103216 }
-function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY:Byte;
-  var LastX, LastY:Byte;var NewCount:LongInt):Boolean;
+function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
+  var LastX, LastY: Byte; var NewCount: LongInt): Boolean;
 var
   TileX, TileY: Byte;
   Changed: Boolean;

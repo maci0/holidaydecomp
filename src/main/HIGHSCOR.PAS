@@ -17,54 +17,54 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 
 type
   THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory2Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory3Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory4Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory5Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory6Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   THighScoreCategory8Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory9Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory10Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory11Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory12Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCategory13Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$ENDIF}
   THighScoreCategory0Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreBackButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   THighScoreClearButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 
 procedure SortHighScoreTables(UnusedWindow: Pointer);
@@ -73,9 +73,9 @@ procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string;
 procedure RedrawHighScoreRows(Window: Pointer);
 procedure ReadHighScoreFiles(UnusedWindow: Pointer);
 procedure WriteHighScoreFiles(UnusedWindow: Pointer);
-procedure ShowHighScoreWindow(var Window:TScoreBitmapView);
+procedure ShowHighScoreWindow(var Window: TScoreBitmapView);
 procedure LoadHighScoreCaptions(UnusedWindow: Pointer);
-procedure InitializeHighScoreWindow(var Window:TScoreBitmapView);
+procedure InitializeHighScoreWindow(var Window: TScoreBitmapView);
 procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 procedure InitializeHighScoreResources(Window: Pointer);
@@ -251,7 +251,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d05ff }
 { ADDRESS: MAIN 0x00081d49 }
-procedure RedrawHighScoreRows(Window:Pointer);
+procedure RedrawHighScoreRows(Window: Pointer);
 var
   ReservedDC: Word;
   RowIndex: Integer;
@@ -655,7 +655,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d2117 }
 { ADDRESS: MAIN 0x00082579 }
-procedure ShowHighScoreWindow(var Window:TScoreBitmapView);
+procedure ShowHighScoreWindow(var Window: TScoreBitmapView);
 begin
   InitializeHighScoreWindow(Window);
   TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
@@ -813,9 +813,9 @@ end;
 
 { ADDRESS: ENGLISH 0x000d29ac }
 { ADDRESS: MAIN 0x00082bf0 }
-procedure InitializeHighScoreWindow(var Window:TScoreBitmapView);
+procedure InitializeHighScoreWindow(var Window: TScoreBitmapView);
 var
-  ReservedFrameWords: array[0..2]of Word;
+  ReservedFrameWords: array[0..2] of Word;
 begin
   SortHighScoreTables(@Window);
   Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;

@@ -10,129 +10,129 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
   TStartTerrainSetting1Slider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartTerrainSetting2Slider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartOpponentCountSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartTerrainIterationsSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartEconomyLevelSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartGameButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartAuxiliaryButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenarioModeButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartLoadButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartExitButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartMode0Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartMode1Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario1Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario1Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario2Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario2Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario3Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario3Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario4Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario4Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario5Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario5Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario6Toggle = object(DATEN.TScenarioToggleCallbacks)
 {$ELSE}
   TStartScenario6Toggle = object(DATEN.TExtendedToggleCallbacks)
 {$ENDIF}
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
   TStartScenario8Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenario9Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenario10Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenario11Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenario12Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartScenario13Toggle = object(DATEN.TScenarioToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 {$ENDIF}
   TStartYellowToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartOrangeToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartRedToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartPurpleToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartPinkToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartCyanToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartBlueToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartGreenToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TStartWindowTextView = packed record
 {$IFDEF ENGLISH}
@@ -427,12 +427,12 @@ type
     Scenario6Toggle: Pointer;
     PadAfterScenario6Toggle: array[0..277] of Byte;
 {$IFDEF ENGLISH}
-    Scenario8Toggle: array[0..281]of Byte;
-    Scenario9Toggle: array[0..281]of Byte;
-    Scenario10Toggle: array[0..281]of Byte;
-    Scenario11Toggle: array[0..281]of Byte;
-    Scenario12Toggle: array[0..281]of Byte;
-    Scenario13Toggle: array[0..281]of Byte;
+    Scenario8Toggle: array[0..281] of Byte;
+    Scenario9Toggle: array[0..281] of Byte;
+    Scenario10Toggle: array[0..281] of Byte;
+    Scenario11Toggle: array[0..281] of Byte;
+    Scenario12Toggle: array[0..281] of Byte;
+    Scenario13Toggle: array[0..281] of Byte;
 {$ENDIF}
     AuxiliaryButton: Pointer;
     PadAfterAuxiliaryButton: array[0..273] of Byte;
@@ -541,18 +541,18 @@ type
 {$IFDEF ENGLISH}
     PadAfterScenario6Toggle: array[0..270] of Byte;
     Scenario8Toggle: TStartControlDispatchView;
-    PadAfterHScenario8:array[0..270]of Byte;
+    PadAfterHScenario8: array[0..270] of Byte;
     Scenario9Toggle: TStartControlDispatchView;
-    PadAfterHScenario9:array[0..270]of Byte;
+    PadAfterHScenario9: array[0..270] of Byte;
     Scenario10Toggle: TStartControlDispatchView;
-    PadAfterHScenario10:array[0..270]of Byte;
+    PadAfterHScenario10: array[0..270] of Byte;
     Scenario11Toggle: TStartControlDispatchView;
-    PadAfterHScenario11:array[0..270]of Byte;
+    PadAfterHScenario11: array[0..270] of Byte;
     Scenario12Toggle: TStartControlDispatchView;
-    PadAfterHScenario12:array[0..270]of Byte;
+    PadAfterHScenario12: array[0..270] of Byte;
     Scenario13Toggle: TStartControlDispatchView;
-    PadAfterHScenario13:array[0..270]of Byte;
-    PadAfterScenarioControls:array[0..277]of Byte;
+    PadAfterHScenario13: array[0..270] of Byte;
+    PadAfterScenarioControls: array[0..277] of Byte;
 {$ELSE}
     PadAfterScenario6Toggle: array[0..548] of Byte;
 {$ENDIF}
@@ -657,12 +657,12 @@ type
     Scenario5Toggle: TStartScenario5Toggle;
     Scenario6Toggle: TStartScenario6Toggle;
 {$IFDEF ENGLISH}
-    Scenario8Toggle:TStartScenario8Toggle;
-    Scenario9Toggle:TStartScenario9Toggle;
-    Scenario10Toggle:TStartScenario10Toggle;
-    Scenario11Toggle:TStartScenario11Toggle;
-    Scenario12Toggle:TStartScenario12Toggle;
-    Scenario13Toggle:TStartScenario13Toggle;
+    Scenario8Toggle: TStartScenario8Toggle;
+    Scenario9Toggle: TStartScenario9Toggle;
+    Scenario10Toggle: TStartScenario10Toggle;
+    Scenario11Toggle: TStartScenario11Toggle;
+    Scenario12Toggle: TStartScenario12Toggle;
+    Scenario13Toggle: TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;
     StartBackgroundBitmap: Graphics.TBitmap;

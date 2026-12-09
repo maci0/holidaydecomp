@@ -62,7 +62,7 @@ var
 
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
-function PointInSabotageControl(X, Y:Integer;ControlIndex:ShortInt):Boolean;
+function PointInSabotageControl(X, Y: Integer; ControlIndex: ShortInt): Boolean;
 begin
   PointInSabotageControl := GFX.PointWithinBounds(X, Y,
   Tables.SabotageControlBounds[ControlIndex].Left,
@@ -419,7 +419,7 @@ end;
 {$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x00053a68 }
-procedure TryLowerTerrainAtCursor(Actor:Byte);
+procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
@@ -446,7 +446,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053b7c }
-procedure TryRaiseTerrainAtCursor(Actor:Byte);
+procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
@@ -473,7 +473,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053c90 }
-procedure DemolishAtCursor(Actor:Byte);
+procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
 begin
@@ -484,7 +484,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053cb1 }
-procedure TryConstructionAtCursor(Actor:Byte);
+procedure TryConstructionAtCursor(Actor: Byte);
 var
   CursorCell: TPoint;
   PlacementResult: Word;

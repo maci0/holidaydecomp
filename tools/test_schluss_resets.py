@@ -73,10 +73,10 @@ class SchlussResetTest(unittest.TestCase):
         source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         self.assertNotIn("procedure SkipEndingTextLines(", interface)
-        declaration = "procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);"
+        declaration = "procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);"
         self.assertIn(declaration, implementation)
         self.assertGreater(implementation.index(declaration),
-                           implementation.index("procedure LoadEndingText(var Window:TEndingWindowView);"))
+                           implementation.index("procedure LoadEndingText(var Window: TEndingWindowView);"))
         prefix = implementation[:implementation.index(declaration)]
         self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
         caller = list(decompile.engine().disasm(native.segments[13].at(0x0288, 1783), 0x0288))

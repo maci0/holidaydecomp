@@ -145,8 +145,8 @@ const
 type
   PFileMenuControlView = ^TFileMenuControlView;
   TFileList = object(DATEN.TListCallbacks)
-    procedure Activate;virtual;
-    function HandlePointerEvent(PointerX, PointerY:Word; ShiftState:Byte; Image:Pointer):Boolean;virtual;
+    procedure Activate; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
   end;
   THighScoreEntry = packed record
     EntryLabelText, RecordedDateText: string[20];
@@ -187,13 +187,13 @@ type
   TScoreCaptionRows = array[0..15] of string;
   PScoreCaptionRows = ^TScoreCaptionRows;
   TFileListUpButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TFileListDownButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TFileNameInput = object(DATEN.TTextInputCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 
 procedure RestoreFileMenuRegionBackground(RegionIndex: ShortInt; Window: PMenuImageView);
@@ -269,7 +269,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080192 }
-function TFileList.HandlePointerEvent(PointerX, PointerY:Word; ShiftState:Byte; Image:Pointer):Boolean;
+function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
 var
   Selection: TFileListSelectionView absolute Self;
 begin
@@ -409,7 +409,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000805c3 }
 { ADDRESS: MAIN 0x000805a4 }
-procedure DrawPressedFileMenuButton(RegionIndex:ShortInt; Window:PMenuImageView);
+procedure DrawPressedFileMenuButton(RegionIndex: ShortInt; Window: PMenuImageView);
 var
   SourceDC, DestDC: Word;
 begin
@@ -860,7 +860,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00080e03 }
-procedure ActivateFileMenuSave(var Window:TFileMenuControlView);
+procedure ActivateFileMenuSave(var Window: TFileMenuControlView);
 begin
   if Window.NameInput.Focused <> 0 then begin
     if IsValidSaveFileBaseName(Window.NameInput.Text) then begin
@@ -892,7 +892,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080f27 }
-procedure LoadSelectedFileMenuGame(var Window:TFileMenuControlView);
+procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);
 begin
   if (Integer(Window.Scroll.SelectedRowIndex) <= Window.Scroll.RowCount) and
         (Integer(Window.Scroll.SelectedRowIndex) >= 1) then begin

@@ -26,10 +26,10 @@ const
   FinancePressedMenuButtonBitmap = 14;
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TFinanceItemBounds = packed record
     case Boolean of

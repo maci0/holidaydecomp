@@ -642,10 +642,10 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010f37 }
-procedure UpdateRegionCompositeScores(RegionState:Pointer);
+procedure UpdateRegionCompositeScores(RegionState: Pointer);
 var
   TileBalance: LongInt;
-  TransformedCategoryRows: array[0..2]of TAccountingBandRow;
+  TransformedCategoryRows: array[0..2] of TAccountingBandRow;
   CategoryIndex: ShortInt;
   WeightedScoreSums, CapacitySums: TAccountingBandRow;
   BandIndex: Integer;
@@ -983,13 +983,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }
-procedure RunAccountingPhase(Phase:Word);
+procedure RunAccountingPhase(Phase: Word);
 type
   PRegionAccountingState = ^TRegionAccountingState;
   PFirstAccountingChildRef = ^TFirstAccountingChildRef;
   PSecondAccountingChildRef = ^TSecondAccountingChildRef;
   TAccountingBoardView = packed record
-    case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
+    case Boolean of False: (Full: TAccountingBoard); True: (FirstBandRow: TAccountingBandRow);
   end;
   TRegionAccountingState = packed record
     RegionId: Integer;
@@ -1973,8 +1973,8 @@ type
   PTimedPlacementView = SCHLUSS.PPlacementNode;
   TTimedPlacementPointerView = packed record
     case Boolean of
-      False: (Value:PTimedPlacementView);
-      True: (LowWord, HighWord:Word);
+      False: (Value: PTimedPlacementView);
+      True: (LowWord, HighWord: Word);
   end;
   TInfoBoxViewportView = packed record
     Pad0: array[0..481] of Byte;

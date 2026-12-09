@@ -17,7 +17,7 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 procedure ReleaseContextHintBitmap(HintForm: PScoreBitmapView);
 procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
-procedure CollapseControlHeight(const Control:TControl);
+procedure CollapseControlHeight(const Control: TControl);
 
 
 type
@@ -61,7 +61,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
-procedure ShowContextHint(X, Y:Integer;Kind:ShortInt;var HintForm:TImageBitmapFormView);
+procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 begin
   if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then begin
   THelpform(@HintForm).HintKind := Kind;
@@ -77,7 +77,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083ead }
-procedure CollapseControlHeight(const Control:TControl);
+procedure CollapseControlHeight(const Control: TControl);
 begin
   if Control.Height <> 0 then Control.Height := 0;
 end;

@@ -17,7 +17,7 @@ uses SABOTAGE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils,
 {$ENDIF}
 
 {$F-}
-procedure TryLowerTerrainAtCursor(Actor:Byte);
+procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
@@ -43,7 +43,7 @@ end;
 {$F+}
 
 {$F-}
-procedure TryRaiseTerrainAtCursor(Actor:Byte);
+procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
@@ -69,7 +69,7 @@ end;
 {$F+}
 
 {$F-}
-procedure DemolishAtCursor(Actor:Byte);
+procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
 begin
@@ -79,7 +79,7 @@ end;
 {$F+}
 
 {$F-}
-procedure TryConstructionAtCursor(Actor:Byte);
+procedure TryConstructionAtCursor(Actor: Byte);
 var
   CursorCell: TPoint;
   PlacementResult: Word;

@@ -4,7 +4,7 @@ unit STATEIO;
 interface
 procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
-procedure ReadCoreGameState(var StateFile:file);
+procedure ReadCoreGameState(var StateFile: file);
 procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
@@ -159,7 +159,7 @@ begin
   {$I+}
 end;
 { ADDRESS: MAIN 0x00000c6a }
-procedure ReadCoreGameState(var StateFile:file);
+procedure ReadCoreGameState(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[1], 1);

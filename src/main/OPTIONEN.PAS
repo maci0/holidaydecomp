@@ -15,115 +15,115 @@ type
     Latched: Byte;
   end;
   TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsAudioEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsCategory0EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsCategory1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsCategory2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsCategory3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsAutoFinanceDisplayToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsAuctionStartPromptToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsContextHintsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsAnimationsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsDifficultyLinkedToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsDamageOverlayToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNoOverlayToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsMusicEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack4EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack5EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack6EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack7EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack1SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack2SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack3SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack4SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack5SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack6SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsTrack7SelectionToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsMidiVolumeSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsWaveVolumeSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsNewsVolumeSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsGameSpeedSlider = object(DATEN.TSliderCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsDoneButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsScoresButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TOptionsCreditsButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 
   { View for the existing control-call sites. Recovered constructors install

@@ -10,19 +10,19 @@ uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, 
 
 type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TEndingScoresButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TEndingReplayButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TEndingStartMenuButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMidiPlaylistNamesView = packed record
     Prefix: array[0..469] of Byte;
@@ -110,14 +110,14 @@ type
     MusicWasEnabled, MovieExitMode, FilmPlaying, MusicActive: Byte;
   end;
   PEndingWindowView = ^TEndingWindowView;
-procedure LoadEndingText(var Window:TEndingWindowView);
-procedure InitializeEndingWindow(var Window:TEndingWindowView);
+procedure LoadEndingText(var Window: TEndingWindowView);
+procedure InitializeEndingWindow(var Window: TEndingWindowView);
 procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
 procedure PlayQuitMovie(var WindowView: TEndingWindowView);
 procedure ShowQuitMovie(EndingForm: Pointer);
 procedure ShowGameOutcomeMovie(var WindowView: TEndingWindowView);
 procedure ShowEndingSummary(var WindowView: TEndingWindowView);
-procedure CloseEndingWindow(var WindowView:TEndingWindowView);
+procedure CloseEndingWindow(var WindowView: TEndingWindowView);
 procedure FinishEndingMovie(var WindowView: TEndingWindowView);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
@@ -231,7 +231,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
-procedure LoadEndingText(var Window:TEndingWindowView);
+procedure LoadEndingText(var Window: TEndingWindowView);
 type
   TEndingTextPath = string[144];
   PEndingTextPath = ^TEndingTextPath;
@@ -242,7 +242,7 @@ var
 {$F-}
 { ADDRESS: MAIN 0x000d023a }
 { ADDRESS: ENGLISH 0x000e023a }
-procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);
+procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);
 type
   PText = ^Text;
 var
@@ -505,7 +505,7 @@ const
   SummaryBitmapSlot = 0;
 
 { ADDRESS: MAIN 0x000d09a5 }
-procedure InitializeEndingWindow(var Window:TEndingWindowView);
+procedure InitializeEndingWindow(var Window: TEndingWindowView);
 const
   MovieFrameBitmapSlot = 1;
   SummaryButtonBitmapSlot = 2;
@@ -715,7 +715,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure CloseEndingWindow(var WindowView:TEndingWindowView);
+procedure CloseEndingWindow(var WindowView: TEndingWindowView);
 begin
   TForm(@WindowView).Hide;
   WindowView.Timer1.Enabled := False;

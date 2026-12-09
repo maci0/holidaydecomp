@@ -10,19 +10,19 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFO
 
 type
   TCompassSouthToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TCompassEastToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TCompassNorthToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TCompassWestToggle = object(DATEN.TToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TCompassCollapseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 
 procedure ReleaseCompassWindowResources(var Window);

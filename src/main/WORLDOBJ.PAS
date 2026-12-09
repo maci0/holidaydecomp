@@ -22,16 +22,16 @@ procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 procedure TransformStatisticsVector(Vector: Pointer);
-procedure UpdateCellRegionMembership(TileX, TileY:Byte);
+procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(TileY, TileX:SmallInt;var ConditionValue:Byte;var TotalValue, UnitValue:LongInt;var
-  CountOrPercent:SmallInt;var DistanceValue, ValueScore:Byte);
+procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt; var
+  CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(PlacementPtr: Pointer);
-function TryPlaceConstructionLine(StartY, StartX, EndY, EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
-procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
+function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Point: TConstructionPoint; Actor: Byte): Boolean;
+procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 procedure InitializeFinanceAndRegionState;
 procedure ReleaseRegionAndActorState;
 procedure WriteFinanceAndStatisticsState(var StateFile: File);
@@ -85,17 +85,17 @@ type
   TClassZeroEventNodeView = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0:(X, Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PClassZeroEventNodeView;
-            Gap:array[0..3]of Byte;ClassZeroCount:SmallInt;Rest:array[0..25]of Byte);
-      1: (XY:LongInt);
+      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PClassZeroEventNodeView;
+        Gap: array[0..3] of Byte; ClassZeroCount: SmallInt; Rest: array[0..25] of Byte);
+      1: (XY: LongInt);
   end;
   PSecondListEventNodeView = ^TSecondListEventNodeView;
   TSecondListEventNodeView = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0:(X, Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PSecondListEventNodeView;
-            Gap:array[0..8]of Byte;AllocatedPercent:Byte;Rest:array[0..4]of Byte);
-      1: (XY:LongInt);
+      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PSecondListEventNodeView;
+        Gap: array[0..8] of Byte; AllocatedPercent: Byte; Rest: array[0..4] of Byte);
+      1: (XY: LongInt);
   end;
 const
     SpawnPhaseCount = 30;
@@ -382,7 +382,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f09f6 }
-procedure UpdateCellRegionMembership(TileX, TileY:Byte);
+procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
   Parent: SCHLUSS.PRegionState;
@@ -645,8 +645,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(TileY, TileX:SmallInt;var ConditionValue:Byte;var TotalValue, UnitValue:LongInt;
-  var CountOrPercent:SmallInt;var DistanceValue, ValueScore:Byte);
+procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
+  var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 type
     PFirstRegionChildView = ^TFirstRegionChildView;
     PSecondRegionChildView = ^TSecondRegionChildView;
@@ -875,14 +875,14 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1de9 }
-procedure ApplyCompletedPlacementTiles(PlacementPtr:Pointer);
+procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
 type
   TCompletedPlacementFootprints = GFX.TAllocatedFootprintTable;
   PCompletedPlacementFootprints = ^TCompletedPlacementFootprints;
 
 var
   TileX, TileY, Variant: Byte;
-  Reserved: array[0..4]of Byte;
+  Reserved: array[0..4] of Byte;
 begin
   with PPlacementView(PlacementPtr)^ do
   begin
@@ -946,7 +946,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f2178 }
-procedure RefreshRegionNodeStatesAroundLine(StartX, StartY, EndX, EndY:SmallInt);
+procedure RefreshRegionNodeStatesAroundLine(StartX, StartY, EndX, EndY: SmallInt);
 type
   TLineRefreshFootprints = GFX.TAllocatedFootprintTable;
   PLineRefreshFootprints = ^TLineRefreshFootprints;
@@ -973,7 +973,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-function TryPlaceConstructionLine(StartY, StartX, EndY, EndX:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
+function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Point: TConstructionPoint; Actor: Byte): Boolean;
 var
   LastX, LastY: Byte;
   Cost, Count: LongInt;
@@ -1090,7 +1090,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f280b }
-procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
+procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 type
   TPoint = TConstructionPoint;
   TNativeCoord = GFX.TMapPoint;
@@ -1107,7 +1107,7 @@ var
   ScanPoint: TPoint absolute ScanX;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
-procedure ClearDemolitionSegmentTile(SegmentY, SegmentX:Word);
+procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
 begin
   ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
   Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;

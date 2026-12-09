@@ -58,43 +58,43 @@ const
 type
   { Callback providers for shared native control tables. }
   TLabelCallbacks = object(UIBASE.TTextLabel)
-    procedure Draw(C:Pointer);virtual;
+    procedure Draw(C: Pointer); virtual;
   end;
   TToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(C:Pointer);virtual;
-    procedure OnStateChange;virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure OnStateChange; virtual;
   end;
   TAlternateToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(C:Pointer);virtual;
-    procedure OnStateChange;virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure OnStateChange; virtual;
   end;
   TTextInputCallbacks = object(UIBASE.TTextInput)
-    procedure Draw(C:Pointer);virtual;
+    procedure Draw(C: Pointer); virtual;
   end;
   TListCallbacks = object(UIBASE.TBitmapList)
-    procedure Draw(C:Pointer);virtual;
-    procedure OnSelectionChange;virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure OnSelectionChange; virtual;
   end;
   TExtendedToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(C:Pointer);virtual;
-    procedure OnStateChange;virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure OnStateChange; virtual;
   end;
 {$IFDEF ENGLISH}
   { Scenario selectors use the native narrow caption inset; no fields added. }
   TScenarioToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(C:Pointer);virtual;
-    procedure OnStateChange;virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure OnStateChange; virtual;
   end;
 {$ENDIF}
   TSliderCallbacks = object(UIBASE.TBitmapSlider)
-    procedure OnArrowPress;virtual;
-    procedure OnRelease;virtual;
-    procedure OnPageStep;virtual;
+    procedure OnArrowPress; virtual;
+    procedure OnRelease; virtual;
+    procedure OnPageStep; virtual;
   end;
   TButtonCallbacks = object(UIBASE.TBitmapButton)
-    procedure Draw(C:Pointer);virtual;
-    function HandleMouseDown(PointerX, PointerY:Word;C:Pointer):Boolean;virtual;
-    function HandleMouseUp(PointerX, PointerY:Word;C:Pointer):Boolean;virtual;
+    procedure Draw(C: Pointer); virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
   end;
   TRegionStatisticsRow = packed record
     Total: LongInt;
@@ -118,10 +118,10 @@ procedure InitializeEconomyAndWindowTable;
 procedure FreeEconomyModelBuffers;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure WriteEconomyAndWindowStates(var StateFile:file);
+procedure WriteEconomyAndWindowStates(var StateFile: file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure ReadEconomyAndWindowStates(var StateFile:file);
+procedure ReadEconomyAndWindowStates(var StateFile: file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure ResetSessionFlags;
@@ -133,7 +133,7 @@ procedure ClearMiddleTileAtPosition(Position: LongInt);
 procedure UpdatePalmTreeGrowth;
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
-function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
+function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 function StepPriceDown(Price: LongInt): LongInt;
 function StepFeeUp(Fee: LongInt): LongInt;
 function StepFeeDown(Fee: LongInt): LongInt;
@@ -329,7 +329,7 @@ type
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
-  Names: array[0..50]of string[12];
+  Names: array[0..50] of string[12];
   Line: string;
   ActorIndex, Step: Integer;
 begin
@@ -405,12 +405,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00020799 }
-procedure WriteWindowStates(var StateFile:file);
+procedure WriteWindowStates(var StateFile: file);
 type TWindowStateView = packed record
-  Pad:array[0..29]of Byte;
-  Left, Top, Width, Height:Integer;
-  Pad26:array[0..2]of Byte;
-  Visible, Enabled:Byte;
+  Pad: array[0..29] of Byte;
+  Left, Top, Width, Height: Integer;
+  Pad26: array[0..2] of Byte;
+  Visible, Enabled: Byte;
   end;PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
   PWindowStateTable = ^TWindowStateTable;
@@ -445,7 +445,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000208d7 }
-procedure RestoreWindowStates(var StateFile:file);
+procedure RestoreWindowStates(var StateFile: file);
 type
   TStateWindows = array[0..16] of TForm;
   PStateWindows = ^TStateWindows;
@@ -496,7 +496,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020b02 }
-procedure WriteEconomyAndWindowStates(var StateFile:file);
+procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
@@ -531,7 +531,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
-procedure ReadEconomyAndWindowStates(var StateFile:file);
+procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);
@@ -954,7 +954,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
-function StepPriceUp(Price: LongInt;Kind: Byte): LongInt;
+function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 var
   SteppedPrice: LongInt;
 begin

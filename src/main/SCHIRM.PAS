@@ -10,13 +10,13 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TMainCompassToggle = object(DATEN.TAlternateToggleCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMainCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
   TMainMinimizeButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
+    procedure Activate; virtual;
   end;
 type
   { Pointer-sized tag bits are saved across message processing. }

@@ -24,8 +24,8 @@ type
   PByteValue = ^Byte;
   TPackedMapPointArgument = packed record
     case Byte of
-      0: (X, Y:Integer);
-      1: (Value:Pointer);
+      0: (X, Y: Integer);
+      1: (Value: Pointer);
   end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
@@ -88,7 +88,7 @@ type
 
 
 procedure CloseAuctionWindow;
-procedure ScheduleAuction(Selector, Amount:LongInt);
+procedure ScheduleAuction(Selector, Amount: LongInt);
 procedure LoadAuctionTextResources;
 procedure FreeAuctionTextResources;
 procedure ReadAuctionState(var StateFile: file);
@@ -136,7 +136,7 @@ var
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
-function PointInAuctionRegion(X, Y:Integer;RegionIndex:ShortInt):Boolean;
+function PointInAuctionRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
 begin
   PointInAuctionRegion := GFX.PointWithinBounds(X, Y,
     Tables.AuctionRegions[RegionIndex].Left,
@@ -257,7 +257,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000508ac }
-procedure ScheduleAuction(Selector, Amount:LongInt);
+procedure ScheduleAuction(Selector, Amount: LongInt);
 var
   Unused: Word;
 begin

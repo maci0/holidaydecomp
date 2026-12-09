@@ -139,7 +139,7 @@ type
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
-function FormatCalendarDate(var Calendar:TCalendarTextView):string;
+function FormatCalendarDate(var Calendar: TCalendarTextView): string;
 function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
 function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
 function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
@@ -277,7 +277,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060148 }
-function FormatCalendarDate(var Calendar:TCalendarTextView):string;
+function FormatCalendarDate(var Calendar: TCalendarTextView): string;
 const
   FirstOrdinalSuffix = 'st';
   SecondOrdinalSuffix = 'nd';
