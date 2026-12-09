@@ -441,7 +441,6 @@ var
   procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
   var
     LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
-    Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   begin
 {$IFDEF FREE_DATA}
     if PreviewScale < 100 then
@@ -1287,8 +1286,8 @@ procedure ReadStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
-
 {$ENDIF}
+
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
 var

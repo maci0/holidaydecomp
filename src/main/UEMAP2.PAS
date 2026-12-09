@@ -674,8 +674,8 @@ end;
 { ADDRESS: MAIN 0x00171268 }
 procedure DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 begin
-  BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTileRatingAtlasX, GetTileRatingAtlasY,
-    POverviewWindowView(Window)^);
+  BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTileRatingAtlasX,
+    GetTileRatingAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171295 }

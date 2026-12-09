@@ -52,8 +52,8 @@ type
       0: (Bits: LongInt);
       1: (X, Y: Integer);
   end;
-  { The twenty-one fields WriteMainWindowState and ReadMainWindowState transfer. }
-  { Each pad lands on the offset the call site adds to the record base. }
+  { The twenty-one fields WriteMainWindowState and ReadMainWindowState transfer.
+    Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
     SkippedBeforeScrollState: array[0..439] of Byte;                                           { 0x000 .. 0x1b7 }
     HorizontalThumbGrabOffset: Integer;                                                        { 0x1b8 .. 0x1b9 }
@@ -218,15 +218,15 @@ end;
 procedure ShowInfoBoxAtCursor(Window: Pointer);
 var
   Cursor: TPoint;
-  R: array[0..3] of Integer;
-  { The native call pushes R[1]:R[0] as one LongInt. }
-  PackedTile: LongInt absolute R;
+  CellAndAnchor: array[0..3] of Integer;
+  { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
+  PackedTile: LongInt absolute CellAndAnchor;
 begin
   WinProcs.GetCursorPos(Cursor);
-  BAUMENU.ReadCursorMapCell(R);
-  R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;
-  R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;
-  INFOBOXU.ShowInfoBoxByCursor(R[3], R[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));
+  BAUMENU.ReadCursorMapCell(CellAndAnchor);
+  CellAndAnchor[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;
+  CellAndAnchor[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;
+  INFOBOXU.ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x0004050b }

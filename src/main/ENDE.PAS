@@ -124,7 +124,7 @@ end;
 { ADDRESS: MAIN 0x000436ce }
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  PEndMenuPointerSlot = ^Pointer;
+  PEndMenuBitmapSlot = ^Pointer;
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -132,7 +132,7 @@ begin
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    6, 4: SourceDC := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
+    6, 4: SourceDC := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -210,7 +210,7 @@ end;
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PEndMenuHeight = ^Integer;
+  PEndMenuExtent = ^Integer;
 begin
   if Button = mbLeft then
   begin
@@ -252,7 +252,7 @@ begin
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
-      Height := PEndMenuHeight(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+      Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
     MAP.EndMenuResources.PressedControlId := 0;
   end;
 end;
@@ -282,7 +282,6 @@ type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
   PEndMenuExtent = ^Integer;
-  PEndMenuReceiverByte = ^Byte;
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -304,7 +303,7 @@ begin
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   DestinationDC := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
-  DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
+  DrawEndMenuCaptions(@PEndMenuReceiver(Self)^);
   EndeImage.Refresh;
 end;
 

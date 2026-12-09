@@ -558,10 +558,8 @@ begin
     begin
       MAP.FileMenuState.PressedRegion := 2;
       WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
-      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X -
-        TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
-      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
-        TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
+      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
+      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
 {$ELSE}
@@ -619,10 +617,8 @@ begin
     begin
       MAP.FileMenuState.PressedRegion := 2;
       WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
-      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X -
-        TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
-      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
-        TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
+      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
+      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
 {$ENDIF}
@@ -928,8 +924,7 @@ begin
       DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
         Window.Scroll.FileNames^[Integer(Window.Scroll.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
-      UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(
-        Pointer(TDateimenue(@Window).Dateimenuebild),
+      UIBASE.PBitmapList(@Window.Scroll)^.RestoreBackground(Pointer(TDateimenue(@Window).Dateimenuebild),
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList(@Window);
       UIBASE.PBitmapList(@Window.Scroll)^.Draw(Pointer(TDateimenue(@Window).Dateimenuebild));
@@ -1147,8 +1142,7 @@ end;
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr,
-    FileNameInput) then
+  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) then
     TImage(Dateimenuebild).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -1160,8 +1154,7 @@ begin
       VK_RETURN:
         begin
           FileNameInput.Focused := 1;
-          FileNameInput.RestoreBackground(Dateimenuebild,
-            UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+          FileNameInput.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
           FileNameInput.Draw(Dateimenuebild);
         end;
       Ord('L'): LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);

@@ -878,9 +878,7 @@ begin
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5], 0, 9, 10, 265, 281, 126, 13);
   PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0,
-    9, 10,
-    421, 230, 126, 13);
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 421, 230, 126, 13);
 {$ELSE}
   Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
@@ -894,9 +892,7 @@ begin
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2],
-    9, 421, 265,
-    100, 20);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2], 9, 421, 265, 100, 20);
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4], 0, 9, 10, 8, 237, 160, 16);

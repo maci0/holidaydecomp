@@ -688,12 +688,12 @@ end;
 { ADDRESS: MAIN 0x000e1452 }
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 var
-  ItemIndex: ShortInt;
+  AccountIndex: ShortInt;
 begin
   Window.AccountValues[FinanceAccountPeriodTotal] := 0;
-  for ItemIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
+  for AccountIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
     Window.AccountValues[FinanceAccountPeriodTotal] :=
-      Window.AccountValues[ItemIndex] + Window.AccountValues[FinanceAccountPeriodTotal];
+      Window.AccountValues[AccountIndex] + Window.AccountValues[FinanceAccountPeriodTotal];
   RefreshFinanceAccountSummary(Window);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
 end;

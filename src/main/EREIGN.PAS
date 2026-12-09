@@ -1189,10 +1189,11 @@ end;
 { ADDRESS: MAIN 0x00122ce5 }
 procedure AdvanceActorEventState(ActorIndex: Word);
 type
-  TEventPoint = packed record case Byte of
-    0: (X, Y: Integer);
-    1: (Value: LongInt);
-    2: (Raw: Pointer);
+  TEventPoint = packed record
+    case Byte of
+      0: (X, Y: Integer);
+      1: (Value: LongInt);
+      2: (Raw: Pointer);
   end;
   TActorEventSlot = packed record
     Position: TEventPoint;

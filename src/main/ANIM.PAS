@@ -165,8 +165,8 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
-procedure AssignActorSlotFields(ActorIndex: Word; TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector,
-  SpriteIndex: Word;
+procedure AssignActorSlotFields(ActorIndex: Word;
+  TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
   UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, ActorKind: Byte;
   KindSpecificState: Word;
   KindSpecificValue: LongInt;

@@ -9,6 +9,7 @@ uses Classes;
 
 type
   TConstructionPoint = packed record X, Y: SmallInt; end;
+
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 function GetActorClassZeroCount(Actor: Byte): LongInt;
 procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);

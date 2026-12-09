@@ -130,6 +130,5 @@ procedure ReadStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
-
 {$ENDIF}
 end.

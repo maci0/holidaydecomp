@@ -120,8 +120,8 @@ procedure PlaceConstructionGroundTile(TileX, TileY: Word);
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
-function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte; var LastX, LastY: Byte;
-  var NewCount: LongInt): Boolean;
+function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
+  var LastX, LastY: Byte; var NewCount: LongInt): Boolean;
 procedure WriteConstructionDragState(var Stream: file);
 procedure ReadConstructionDragState(var Stream: file);
 

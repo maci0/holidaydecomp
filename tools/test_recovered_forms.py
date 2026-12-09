@@ -239,11 +239,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _free(4, "procedure ShowInfoBoxAtCursor(Window: Pointer);")
-        self.assertIn("BAUMENU.ReadCursorMapCell(R);", body)
-        self.assertIn("R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
-        self.assertIn("R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
-        self.assertIn("PackedTile: LongInt absolute R;", body)
-        self.assertIn("INFOBOXU.ShowInfoBoxByCursor(R[3], R[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
+        self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
+        self.assertIn("CellAndAnchor[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
+        self.assertIn("CellAndAnchor[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
+        self.assertIn("PackedTile: LongInt absolute CellAndAnchor;", body)
+        self.assertIn("INFOBOXU.ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = _method("TEndeform", "EndeImageMouseMove")

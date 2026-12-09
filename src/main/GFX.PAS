@@ -136,6 +136,7 @@ type
   TGlyphByteTable = array[0..255] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
+
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
 function FormatCalendarDate(var Calendar: TCalendarTextView): string;
 function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): string;
