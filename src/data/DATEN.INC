@@ -59,7 +59,7 @@ const
     $02, $00);
   GeneratedRiverCountBytes: array[0..1] of Byte = (
     $05, $00);
-  InitialKind12ChanceBytes: array[0..1] of Byte = (
+  InitialPalmTreeChanceBytes: array[0..1] of Byte = (
     $14, $00);
   GameSpeedPeriodLowBytes: array[0..1] of Byte = (
     $04, $00);
@@ -482,7 +482,7 @@ var
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
   PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
   FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
-  InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
+  InitialPalmTreeChance: Word absolute InitialPalmTreeChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
   UnresolvedHelpSetting: Word absolute UnresolvedHelpSettingBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;

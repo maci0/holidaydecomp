@@ -656,7 +656,7 @@ begin
     begin
       if LandTileCount > 0 then
       begin
-        TileBalance := LongInt(Kind12AndFootprintCount)-LongInt(SecondaryRegionCount);
+        TileBalance := LongInt(PalmAndFootprintCount)-LongInt(SecondaryRegionCount);
         TileBalance := 50+(TileBalance*50) div LandTileCount;
         TileCountBalancePercent := MaxInt32(MinInt32(TileBalance, 100), 0);
       end
@@ -999,7 +999,7 @@ type
     BandScoreInputs: array[0..9] of Byte;
     RequestedTotal, AllowedTotal: LongInt;
     Boards: array[0..3] of TAccountingBoardView;
-    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
+    LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
     FirstChildReferences: PFirstAccountingChildRef;
     SecondChildReferences: PSecondAccountingChildRef;
     Next: PRegionAccountingState;

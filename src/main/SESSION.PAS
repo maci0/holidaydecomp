@@ -83,7 +83,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.ConstructionCosts.LinePlacementPerTile);
   ReadLn(DataFile);
-  ReadLn(DataFile, MAP.TerrainEditKind12RemovalCost);
+  ReadLn(DataFile, MAP.PalmRemovalCost);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.EconomyModelState.Statistics.UnevenGroundCost);
   ReadLn(DataFile);
@@ -305,7 +305,7 @@ begin
   BlockWrite(StateFile, MAP.TerrainLowerToZeroCost, 4);
   BlockWrite(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
   BlockWrite(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
-  BlockWrite(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockWrite(StateFile, MAP.PalmRemovalCost, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);
@@ -339,7 +339,7 @@ begin
   BlockRead(StateFile, MAP.TerrainLowerToZeroCost, 4);
   BlockRead(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
   BlockRead(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
-  BlockRead(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockRead(StateFile, MAP.PalmRemovalCost, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);

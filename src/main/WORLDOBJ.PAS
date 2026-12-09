@@ -465,8 +465,8 @@ begin
   begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      6:Region^.Kind12AndFootprintCount :=
-          Region^.Kind12AndFootprintCount+LongInt(GFX.PFootprintViews(
+      6:Region^.PalmAndFootprintCount :=
+          Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(
               MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
       else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(
           MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
@@ -527,8 +527,8 @@ begin
   begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
-      6:Region^.Kind12AndFootprintCount :=
-          Region^.Kind12AndFootprintCount-LongInt(GFX.PFootprintViews(
+      6:Region^.PalmAndFootprintCount :=
+          Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(
               MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
       else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(
           MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
@@ -825,7 +825,7 @@ begin
     begin
       if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
       begin
-        Dec(Parent^.Kind12AndFootprintCount);
+        Dec(Parent^.PalmAndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, 12, 1);
       end;
       MAP.StructureTileKindMap^[TileX, TileY] := 31;
@@ -854,7 +854,7 @@ type
 var
   CoordinateWords: TPositionWords absolute Position;
 begin
-  if Kind = 12 then DATEN.SetTileKind12(CoordinateWords.HighWord, CoordinateWords.LowWord)
+  if Kind = 12 then DATEN.PlacePalmTree(CoordinateWords.HighWord, CoordinateWords.LowWord)
   else InitializeConstructionFootprint(Kind, CoordinateWords.HighWord, CoordinateWords.LowWord, Actor, CategoryIndex);
   AdjustActorBalance(-Amount, Actor);
   if Actor = 1 then

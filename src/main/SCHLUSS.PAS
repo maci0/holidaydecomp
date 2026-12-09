@@ -70,7 +70,7 @@ type
     Board1: DATEN.TRegionStatistics;
     Board2: DATEN.TRegionStatistics;
     Board3: DATEN.TRegionStatistics;
-    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
+    LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
     FirstChildReferences: PRegionChildReference;
     SecondChildReferences: PRegionChildReference;
     Next: PRegionState;
@@ -1327,7 +1327,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d25fd }
-procedure CountRegionLandAndKind12Tiles;
+procedure CountRegionLandAndPalmTiles;
 var
   TileX, TileY: Byte;
   RegionId: Word;
@@ -1341,8 +1341,8 @@ begin
       begin
         Node := FindRegionById(RegionId);
         Inc(Node^.LandTileCount);
-        if MAP.StructureTileKindMap^[TileX, TileY] = 12 then
-          Inc(Node^.Kind12AndFootprintCount);
+        if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
+          Inc(Node^.PalmAndFootprintCount);
       end;
     end;
 end;
@@ -1370,7 +1370,7 @@ begin
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board2));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board3));
     SecondaryRegionCount := 0;
-    Kind12AndFootprintCount := 0;
+    PalmAndFootprintCount := 0;
     LandTileCount := 1;
     ResetFirstRegionChildReferences(FirstChildReferences);
     ResetSecondRegionChildReferences(SecondChildReferences);
@@ -1409,8 +1409,8 @@ begin
       Board2 := DATEN.AddRegionStatistics(Board2, SourceRegion^.Board2);
       Board3 := DATEN.AddRegionStatistics(Board3, SourceRegion^.Board3);
       SecondaryRegionCount := SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;
-      Kind12AndFootprintCount :=
-          Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
+      PalmAndFootprintCount :=
+          PalmAndFootprintCount+SourceRegion^.PalmAndFootprintCount;
         LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
       AppendFirstRegionChildReferences(FirstChildReferences, SourceRegion^.FirstChildReferences);
       AppendSecondRegionChildReferences(SecondChildReferences, SourceRegion^.SecondChildReferences);
@@ -1496,7 +1496,7 @@ begin
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board2));
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board3));
       SecondaryRegionCount := 0;
-      Kind12AndFootprintCount := 0;
+      PalmAndFootprintCount := 0;
       LandTileCount := 0;
       ResetFirstRegionChildReferences(FirstChildReferences);
       ResetSecondRegionChildReferences(SecondChildReferences);
@@ -1510,7 +1510,7 @@ begin
       end;
     end;
   end;
-  CountRegionLandAndKind12Tiles;
+  CountRegionLandAndPalmTiles;
 end;
 
 { ADDRESS: MAIN 0x000d2ce9 }

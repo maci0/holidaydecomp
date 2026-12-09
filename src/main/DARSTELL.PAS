@@ -324,7 +324,8 @@ begin
   case Tile.Kind of
     11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
     52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
-    0, 21, 12, 31, 36: RotateTileKindAndFrame := Frame;
+    MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
+      MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     begin
     RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)

@@ -127,7 +127,7 @@ procedure ReadEconomyAndWindowStates(var StateFile:file);
 procedure ResetSessionFlags;
 {$ENDIF}
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
-procedure SetTileKind12(X, Y: Word);
+procedure PlacePalmTree(X, Y: Word);
 procedure PlaceTouristTile(X, Y: Word; UnusedOwner: Byte);
 procedure ClearMiddleTileAtPosition(Position: LongInt);
 procedure UpdateRandomType12Tiles;
@@ -291,7 +291,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.ConstructionCosts.LinePlacementPerTile);
   ReadLn(DataFile);
-  ReadLn(DataFile, MAP.TerrainEditKind12RemovalCost);
+  ReadLn(DataFile, MAP.PalmRemovalCost);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.EconomyModelState.Statistics.UnevenGroundCost);
   ReadLn(DataFile);
@@ -516,7 +516,7 @@ begin
   BlockWrite(StateFile, MAP.TerrainLowerToZeroCost, 4);
   BlockWrite(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
   BlockWrite(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
-  BlockWrite(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockWrite(StateFile, MAP.PalmRemovalCost, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
   BlockWrite(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);
@@ -551,7 +551,7 @@ begin
   BlockRead(StateFile, MAP.TerrainLowerToZeroCost, 4);
   BlockRead(StateFile, MAP.TerrainLowerAboveZeroCost, 4);
   BlockRead(StateFile, MAP.ConstructionCosts.DemolitionPerTile, 4);
-  BlockRead(StateFile, MAP.TerrainEditKind12RemovalCost, 4);
+  BlockRead(StateFile, MAP.PalmRemovalCost, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.UnevenGroundCost, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.FixedCharge, 4);
   BlockRead(StateFile, MAP.EconomyModelState.Statistics.StatisticsDivisor, 4);
@@ -597,29 +597,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021129 }
-procedure SetTileKind12;
+procedure PlacePalmTree;
 var
   Region: Pointer;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  Inc(SCHLUSS.PRegionState(Region)^.Kind12AndFootprintCount);
-  MAP.StructureTileKindMap^[Y, X] := 12;
-  GFX.ApplyTileCoarseMapEffect(Y, X, 12, 0);
+  Inc(SCHLUSS.PRegionState(Region)^.PalmAndFootprintCount);
+  MAP.StructureTileKindMap^[Y, X] := MAP.PalmTreeTileKind;
+  GFX.ApplyTileCoarseMapEffect(Y, X, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[Y, X] :=
-    MAP.TileVisualVariantMap^[Y, X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod)+8;
+    MAP.TileVisualVariantMap^[Y, X]*Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind]
+      .FramePeriod)+8;
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
-const
-  { Structure kind of the beach-goer tile: Strandleben in DATA/HAUSDATA.DAT, Tourists in the English HAUSNAME.TXT. }
-  TouristTileKind = 36;
-
 { ADDRESS: MAIN 0x000211cd }
 procedure PlaceTouristTile;
 begin
-  MAP.StructureTileKindMap^[Y, X] := TouristTileKind;
-  MAP.TileVisualVariantMap^[Y, X] := Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[TouristTileKind].VariantCount);
+  MAP.StructureTileKindMap^[Y, X] := MAP.TouristTileKind;
+  MAP.TileVisualVariantMap^[Y, X] :=
+    Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
@@ -650,16 +648,17 @@ begin
  begin
   Row := Random(250);
   Col := Random(250);
-  if MAP.StructureTileKindMap^[Row, Col] = 12 then
+  if MAP.StructureTileKindMap^[Row, Col] = MAP.PalmTreeTileKind then
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod of
+   case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod
+     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
     8:Inc(MAP.TileVisualVariantMap^[Row, Col]);
     9:MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col]-9+Random(8);
    else
     if Random(100) < 60 then
     begin
      MAP.TileVisualVariantMap^[Row, Col] := Integer(MAP.TileVisualVariantMap^[Row, Col]) div
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[12].FramePeriod;
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
      MAP.StructureTileKindMap^[Row, Col] := 255;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row, Col, 12, 1);
     end;
@@ -672,7 +671,7 @@ begin
     begin
      P.X := Row;
      P.Y := Col;
-     SetTileKind12(P.Y, P.X);
+     PlacePalmTree(P.Y, P.X);
     end;
  end;
 end;

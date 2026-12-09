@@ -504,7 +504,7 @@ def _linked_symbols():
                  'RaiseTerrainVertexFree', 'LowerTerrainVertexFree', 'LevelVertexToHeightFree', 'LevelVertexToHeightWithCost', 'StepVertexTowardHeightWithCost',
                  'ResetMapLayers', 'UpdateAllTerrainSlopes', 'SwapMapCells', 'RaiseRandomTerrainPolygon',
                  'GenerateClosedPathTerrain', 'ScatterTerrainPolygonsInCircle', 'GenerateCentralTerrain', 'GenerateScatteredTerrain',
-                 'GenerateRivers', 'PopulateTerrainVariantsAndKind12', 'SmoothTerrainHeights', 'ApplyInitialCoarseMapEffects',
+                 'GenerateRivers', 'PopulateTerrainVariantsAndPalmTrees', 'SmoothTerrainHeights', 'ApplyInitialCoarseMapEffects',
                  'LoadMapDataGrids', 'ReadMapDataGrid'):
         declaration = re.search(rf'^(?:function|procedure) {name}\b',
                                 source[implementation:], re.M)
@@ -609,7 +609,7 @@ _LINKED_DATA = {
     0x5500: ('TerrainHeightMap', 0), 0x64BA: ('BlockedTileX', 0), 0x64BC: ('BlockedTileY', 0),
     0x64E2: ('TerrainLowerToZeroCost', 0), 0x64E4: ('TerrainLowerToZeroCost', 2),
     0x64E6: ('TerrainLowerAboveZeroCost', 0), 0x64E8: ('TerrainLowerAboveZeroCost', 2),
-    0x64F2: ('TerrainEditKind12RemovalCost', 0), 0x64F4: ('TerrainEditKind12RemovalCost', 2),
+    0x64F2: ('PalmRemovalCost', 0), 0x64F4: ('PalmRemovalCost', 2),
     0x64DA: ('TerrainRaiseToOneCost', 0), 0x64DC: ('TerrainRaiseToOneCost', 2),
     0x64DE: ('TerrainRaiseAboveOneCost', 0), 0x64E0: ('TerrainRaiseAboveOneCost', 2),
     0x721E: ('MapWorkspacePointers', 44), 0x7220: ('MapWorkspacePointers', 46),
@@ -617,7 +617,7 @@ _LINKED_DATA = {
     0x7226: ('MapWorkspacePointers', 52), 0x722A: ('MapWorkspacePointers', 56),
     0x7228: ('MapWorkspacePointers', 54), 0x722C: ('MapWorkspacePointers', 58), 0x722E: ('MapWorkspacePointers', 60),
     0x7232: ('MapWorkspacePointers', 64), 0x7234: ('MapWorkspacePointers', 66),
-    0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialKind12Chance', 0),
+    0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialPalmTreeChance', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
     0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('TextFilesDirectory', 0), 0x4F98: ('BitmapPathHead', 0),
@@ -4577,7 +4577,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['SetTileKind12']
+        owner, entry = symbols['PlacePalmTree']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 164)
         reference = native.segments[2].at(0x1129, 164)

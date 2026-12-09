@@ -101,6 +101,12 @@ type
           True: (FirstNamePair, PackedPosition: LongInt));
   end;
 const
+  { Structure tile kinds: rows of DATA/HAUSDATA.DAT, named as in TEXTE/HAUSNAME.TXT. }
+  CampingSiteTileKind = 0;
+  PalmTreeTileKind = 12;
+  KioskTileKind = 21;
+  ConstructionSiteTileKind = 31;
+  TouristTileKind = 36;
   TimedEventCount = 41;
   BuildingAuctionEventIndex = 9;
   ActorLiquidationEventIndex = 10;
@@ -599,7 +605,7 @@ var
   TerrainLowerAboveZeroCost: LongInt;
   DemolitionAndLineCostStorage: array[0..7] of Byte;
   ConstructionCosts: TConstructionCosts absolute DemolitionAndLineCostStorage;
-  TerrainEditKind12RemovalCost: LongInt;
+  PalmRemovalCost: LongInt;
   EconomyModelStorage: array[0..31] of Byte;
   EconomyModelState: TEconomyModelStateView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
@@ -925,7 +931,7 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
-        EditCost := EditCost + TerrainEditKind12RemovalCost;
+        EditCost := EditCost + PalmRemovalCost;
       end
       else
         Flag2 := 1;
@@ -1238,7 +1244,7 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
-        EditCost := EditCost + TerrainEditKind12RemovalCost;
+        EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
@@ -1252,7 +1258,7 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := 255;
-        EditCost := EditCost + TerrainEditKind12RemovalCost;
+        EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
@@ -1266,7 +1272,7 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := 255;
-        EditCost := EditCost + TerrainEditKind12RemovalCost;
+        EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
@@ -1280,7 +1286,7 @@ var
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
-        EditCost := EditCost + TerrainEditKind12RemovalCost;
+        EditCost := EditCost + PalmRemovalCost;
       end
       else
       begin
@@ -2927,7 +2933,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164dae }
-procedure PopulateTerrainVariantsAndKind12;
+procedure PopulateTerrainVariantsAndPalmTrees;
 var
   Col, Row: Byte;
 begin
@@ -2950,12 +2956,12 @@ begin
             TileVisualVariantMap^[Col, Row] := Random(2);
         end;
       if StructureTileKindMap^[Col, Row] = 255 then
-        if Random(100) < DATEN.InitialKind12Chance then
+        if Random(100) < DATEN.InitialPalmTreeChance then
         begin
-          StructureTileKindMap^[Col, Row] := 12;
+          StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].FramePeriod) + Random(
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].VariantCount));
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
         end;
       end;
     end;
@@ -3053,7 +3059,7 @@ begin
     WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     UpdateAllTerrainSlopes;
     WASNUN.UpdateProgressPercent(48, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
-    PopulateTerrainVariantsAndKind12;
+    PopulateTerrainVariantsAndPalmTrees;
     WASNUN.UpdateProgressPercent(51, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     GenerateRivers(GeneratedRiverCount);
     WASNUN.UpdateProgressPercent(70, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);

@@ -155,7 +155,7 @@ LOGICAL_VIEWS = {
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
-    0x0094: ('InitialKind12Chance', 'Word', 2),
+    0x0094: ('InitialPalmTreeChance', 'Word', 2),
     0x0096: ('GameSpeedPeriod', 'LongInt', 4),
     0x009C: ('UnresolvedHelpSetting', 'Word', 2),
     0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
@@ -878,7 +878,7 @@ SPLITS = {
              (0x008E, 2, "TerrainPresetRowBytes", "TerrainPresetRow", "Word"),
              (0x0090, 2, "TerrainPresetColumnBytes", "TerrainPresetColumn", "Word"),
              (0x0092, 2, "GeneratedRiverCountBytes", "GeneratedRiverCount", "Word"),
-             (0x0094, 2, "InitialKind12ChanceBytes", None),
+             (0x0094, 2, "InitialPalmTreeChanceBytes", None),
              (0x0096, 2, "GameSpeedPeriodLowBytes", None),
              (0x0098, 2, "GameSpeedPeriodHighBytes", None),
              (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
@@ -898,7 +898,7 @@ SPLITS = {
     # (piece base + 1, same +0xCE class as LevelingMinHeightSeedByte). Piece starts stay even.
     # Round 732: the 032E cells spell by element pass on the piece names
     # (0x0054/0x0055 = actor-processing options, 0x0057..0x0087 from the pair
-    # bases, 0x0096/0x009A/0x009E = InitialKind12ChanceBytes[2]/[6]/[10], 0x00A6 =
+    # bases, 0x0096/0x009A/0x009E = InitialPalmTreeChanceBytes[2]/[6]/[10], 0x00A6 =
     # RenderOptionStorage[2], 0x12BC = SlopeAndDisplayStorage[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
     # BlockWrite buffers that cross chunk seams: 0x0102 spans five pieces
     # (0x102..0x902), 0x902 spans six (0x902..0x1202), the head is the

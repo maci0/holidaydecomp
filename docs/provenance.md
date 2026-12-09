@@ -2193,3 +2193,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: structure tile kind 36 is named. `DATEN.TouristTileKind = 36` replaces the literal in `PlaceTouristTile` (was `SetTileKind36`); the ABRECHNE, DATEN and SCHIRM helpers and the storage view lose their `Kind36` placeholder for `TouristTile` (`UpdateClassZeroNodeTouristTiles`, `AddTouristTileNearNode`, `RemoveLastStoredTouristTile`, `RandomizeStoredTouristTileVariant`, `AdjustStoredTouristTileCount`, `TTouristTileStorageView`). `rebrew-functions.toml` regenerated with `make metadata`.
 - Evidence: `LoadBuildingAttributes` reads `DATA/HAUSDATA.DAT` rows 0 to 126, indexed by structure tile kind; row 36 (line 37) is `Strandleben`. Line 37 of `HAUSNAME.TXT` reads `Urlauber` in the German edition and `Tourists` in the English rip.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: palm tree and other fixed-frame tile kinds
+
+- Asked: the user's goal text, as above.
+- Change: `MAP` declares `CampingSiteTileKind = 0`, `PalmTreeTileKind = 12`, `KioskTileKind = 21`, `ConstructionSiteTileKind = 31` and `TouristTileKind = 36` (moved from DATEN) in its interface; they replace the literals in `DARSTELL.RotateTileKindAndFrame` and the kind-12 literals in DATEN, MAP and SCHLUSS. `Kind12` placeholders become palm names: `PlacePalmTree`, `PalmRemovalCost`, `PalmAndFootprintCount`, `CountRegionLandAndPalmTiles`, `PopulateTerrainVariantsAndPalmTrees`, `InitialPalmTreeChance`(`Bytes`). `rebrew-functions.toml` regenerated with `make metadata`.
+- Evidence: lines 1, 13, 22 and 32 of `TEXTE/HAUSNAME.TXT` (rows 0, 12, 21, 31 of `DATA/HAUSDATA.DAT`) read Zeltplatz, Palme, Kiosk, Baustelle (German) and Camping Site, Palm Tree, Newspapers, Construction site (English). `DATEN.LoadEconomyModelData` reads `PalmRemovalCost` from the `MoDatyp.dat` value labelled `Palmenabrisskosten`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

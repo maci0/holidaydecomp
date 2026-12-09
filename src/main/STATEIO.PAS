@@ -75,7 +75,7 @@ begin
     BlockWrite(StateFile, DATEN.TerrainPresetRow, 2);
     BlockWrite(StateFile, DATEN.TerrainPresetColumn, 2);
     BlockWrite(StateFile, DATEN.GeneratedRiverCount, 2);
-    BlockWrite(StateFile, DATEN.InitialKind12Chance, 2);
+    BlockWrite(StateFile, DATEN.InitialPalmTreeChance, 2);
     BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
     BlockWrite(StateFile, StatusMessageTicks, 2);
     BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
@@ -192,7 +192,7 @@ begin
   BlockRead(StateFile, DATEN.TerrainPresetRow, 2);
   BlockRead(StateFile, DATEN.TerrainPresetColumn, 2);
   BlockRead(StateFile, DATEN.GeneratedRiverCount, 2);
-  BlockRead(StateFile, DATEN.InitialKind12Chance, 2);
+  BlockRead(StateFile, DATEN.InitialPalmTreeChance, 2);
   BlockRead(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockRead(StateFile, DATEN.StatusMessageTicks, 2);
   BlockRead(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
@@ -488,7 +488,7 @@ begin
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
   DATEN.EconomyDifficulty := 0;
-  DATEN.InitialKind12Chance := 20;
+  DATEN.InitialPalmTreeChance := 20;
   DATEN.GameSpeedPeriod := 4;
   DATEN.StatusMessageTicks := 0;
   DATEN.UnresolvedHelpSetting := 0;
