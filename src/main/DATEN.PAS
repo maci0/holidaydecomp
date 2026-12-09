@@ -644,36 +644,36 @@ var
   Row, Col, SampleIndex: Integer;
   P: TSignedMapPoint;
 begin
- for SampleIndex := 1 to 30 do
- begin
-  Row := Random(250);
-  Col := Random(250);
-  if MAP.StructureTileKindMap^[Row, Col] = MAP.PalmTreeTileKind then
+  for SampleIndex := 1 to 30 do
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod
-     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
-    8:Inc(MAP.TileVisualVariantMap^[Row, Col]);
-    9:MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col]-9+Random(8);
-   else
-    if Random(100) < 60 then
+    Row := Random(250);
+    Col := Random(250);
+    if MAP.StructureTileKindMap^[Row, Col] = MAP.PalmTreeTileKind then
     begin
-     MAP.TileVisualVariantMap^[Row, Col] := Integer(MAP.TileVisualVariantMap^[Row, Col]) div
-       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
-     MAP.StructureTileKindMap^[Row, Col] := 255;
-     GFX.ApplyTileCoarseMapEffectAndRedraw(Row, Col, 12, 1);
-    end;
-   end;
-   DARSTELL.RedrawMapRect(Row, Col, 1, 1);
-  end
-  else if MAP.StructureTileKindMap^[Row, Col] = 255 then
-   if MAP.TerrainBaseKindMap^[Row, Col] in CoarseEffectTerrainKinds then
-    if Random(100) < 30 then
-    begin
-     P.X := Row;
-     P.Y := Col;
-     PlacePalmTree(P.Y, P.X);
-    end;
- end;
+      case Integer(MAP.TileVisualVariantMap^[Row, Col]) mod
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
+        8:Inc(MAP.TileVisualVariantMap^[Row, Col]);
+        9:MAP.TileVisualVariantMap^[Row, Col] := MAP.TileVisualVariantMap^[Row, Col]-9+Random(8);
+      else
+        if Random(100) < 60 then
+        begin
+          MAP.TileVisualVariantMap^[Row, Col] := Integer(MAP.TileVisualVariantMap^[Row, Col]) div
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
+          MAP.StructureTileKindMap^[Row, Col] := 255;
+          GFX.ApplyTileCoarseMapEffectAndRedraw(Row, Col, MAP.PalmTreeTileKind, 1);
+        end;
+      end;
+      DARSTELL.RedrawMapRect(Row, Col, 1, 1);
+    end
+    else if MAP.StructureTileKindMap^[Row, Col] = 255 then
+      if MAP.TerrainBaseKindMap^[Row, Col] in CoarseEffectTerrainKinds then
+        if Random(100) < 30 then
+        begin
+          P.X := Row;
+          P.Y := Col;
+          PlacePalmTree(P.Y, P.X);
+        end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00021432 }

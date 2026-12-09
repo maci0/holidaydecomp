@@ -2287,3 +2287,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: `SOUND.SpawnOriginLinkedKind32To33Actors` is now `SpawnSurfChampionshipActors`, `ANIM.UpdateKind32To33SpriteOffsets` is `UpdateSurfChampionshipSpriteOffsets`, `UpdateKind34To36SpriteOffsets` is `UpdateHarborActorSpriteOffsets`, and the `Kind65Offsets` view and its `TKind65OffsetSpan` type are `MissHolidayActorOffsets` and `TMissHolidayActorOffsetSpan`. No kind-numbered placeholder identifier remains in `src/main`. `rebrew-functions.toml` regenerated.
 - Evidence: `SpawnSurfChampionshipActors` spawns actor kinds 32 and 33 and is called only while a structure of kinds 113 to 120 counts down, the branch that also posts `NewsSurfChampionshipRunning`; `DATA/HAUSDATA.DAT` comments those rows `SurfWM leer` and `SurfWM voll`. EREIGN spawns kinds 34 to 36 only on `FirstHarborTileKind..LastHarborTileKind` tiles, and kind 65 only on structure kinds 123 and 124, commented `MissHI voll SW` and `MissHI voll SO`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.
+
+## 2026-12-09: palm growth routine indentation and coarse-map kinds
+
+- Asked: the user's goal text, as above.
+- Change: the palm growth loop in `DATEN.PAS` (lines 647 to 678), written with one-space steps, is re-indented to two-space steps by `.scratch/reindent.py`; no other routine in `src/main` still has a statement at column 0 or an odd column. The structure-kind argument of four `ApplyTileCoarseMapEffect`/`ApplyTileCoarseMapEffectAndRedraw` calls in DATEN and WORLDOBJ reads `PalmTreeTileKind` or `ConstructionSiteTileKind` instead of 12 or 31.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped.

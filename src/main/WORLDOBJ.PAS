@@ -826,10 +826,10 @@ begin
       if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
       begin
         Dec(Parent^.PalmAndFootprintCount);
-        GFX.ApplyTileCoarseMapEffect(TileX, TileY, 12, 1);
+        GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 1);
       end;
       MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;
-      GFX.ApplyTileCoarseMapEffect(TileX, TileY, 31, 0);
+      GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 0);
       MAP.TileVisualVariantMap^[TileX, TileY] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
         31].VariantCount);
       MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
@@ -900,7 +900,7 @@ begin
       for TileX := Byte(CellX) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
           .Width+CellX-1) do
       begin
-        GFX.ApplyTileCoarseMapEffect(TileX, TileY, 31, 1);
+        GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 1);
         MAP.StructureTileKindMap^[TileX, TileY] := Kind;
         MAP.TileVisualVariantMap^[TileX, TileY] := Byte(Word(Variant+TileX-CellX)+
             Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width)*Word(TileY-CellY));
