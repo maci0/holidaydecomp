@@ -785,15 +785,6 @@ begin
   ScoresButton.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
   CreditsButton.Text := CaptionText;
-{$IFDEF FREE_DATA}
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track1EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track2EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track3EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track4EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track5EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track6EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track7EnabledToggle.Text);
-{$ENDIF}
   System.Close(OptionsFile);
   {$I+}
 end;
