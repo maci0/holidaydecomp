@@ -2808,3 +2808,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: the `TPoint` locals filled by `GetCursorPos` are `CursorPos` (as in BAUMENU's `TBaumenue` handler) instead of `Cursor`, which in the `THauptschirm` and `TUebersichtsmap2` methods hid the form's `Cursor` property (SCHIRM `HauptbildMouseDown` also sets `Hauptbild.Cursor`). Six routines in SCHIRM, UEMAP2 and BAUMENU; SCHIRM's button-strip test wraps after its second `and` to stay within 127 columns. SCHIRM `TTimerRects` uses `WinTypes.TRect` instead of its local `TTimerRect` copy. Byte-checked.
 - Tests: `test_recovered_forms.py` cursor-compass wrapper assertions use `CursorPos`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-49 economy view name and kept restores
+
+- Asked: "continue until no more nitpicks"; round-49 reviewers A to G (every unit read at b47a9f32; C, D, E, F and G clean).
+- Change: ABRECHNE's overlay of `MAP.EconomyModelStorage` is `EconomyModel: TEconomyDecayView` instead of `Financial: TAccountingFinancial`; its one field is `DecayProbabilities` at offset 24, as in `MAP.TEconomyModelStateView`. The local view stays because it indexes category 3, past MAP's `[0..2]` bound. Byte-checked.
+- Change: UEMAP2 `MapBildMouseDown`/`MapBildMouseMove` mark their X/Y restores with a `kept:` comment. Evidence: deleting the pair in `MapBildMouseDown` makes `holiday.exe` differ at byte 507.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

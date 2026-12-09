@@ -996,7 +996,7 @@ type
     Pad4D47: Byte;
     FirstWeightedScore, SecondWeightedScore: LongInt;
   end;
-  TAccountingFinancial = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;
+  TEconomyDecayView = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;
   TGlobalAccountingView = packed record
     ClassNineOrTenRegionCount: Word;
     FirstBoard, SecondBoard: TAccountingBoardView;
@@ -1006,7 +1006,7 @@ type
   TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
 var
   G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
-  Financial: TAccountingFinancial absolute EconomyModelStorage;
+  EconomyModel: TEconomyDecayView absolute EconomyModelStorage;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
@@ -1749,7 +1749,7 @@ begin
         while G.FirstChildCursor <> nil do
         begin
           with G.FirstChildCursor^ do
-            if (Condition > 0) and (Financial.DecayProbabilities[0] > Random(100)) then Dec(Condition);
+            if (Condition > 0) and (EconomyModel.DecayProbabilities[0] > Random(100)) then Dec(Condition);
           G.FirstChildCursor := G.FirstChildCursor^.Next;
         end;
       end;
@@ -1760,7 +1760,7 @@ begin
         begin
           with G.SecondChildCursor^ do
             if (Condition > 0) and
-              (Financial.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
+              (EconomyModel.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
                 Random(100)) then
               Dec(Condition);
           G.SecondChildCursor := G.SecondChildCursor^.Next;

@@ -1604,6 +1604,7 @@ begin
       (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
       Y + Integer(POverviewWindowView(Self)^.MapScrollPixelY);
+    { kept: X and Y are not read again, but dropping this restore changes the generated code. }
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
     Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
     DrawOverviewViewportOutline(POverviewWindowView(Self)^);
@@ -1646,6 +1647,7 @@ begin
     (X + Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
     Y + Integer(POverviewWindowView(Self)^.MapScrollPixelY);
+  { kept: X and Y are not read again, but dropping this restore changes the generated code. }
   X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
   Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
   DrawOverviewViewportOutline(POverviewWindowView(Self)^);
