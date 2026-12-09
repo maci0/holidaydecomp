@@ -97,8 +97,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
-              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) =
-  12) then
+              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.Count + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
@@ -125,8 +124,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
-              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) =
-  12) then
+              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.Count + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
@@ -156,8 +154,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
-              (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) =
-  12) then
+              (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.Count + 1;
               MAP.Slots^[SlotIndex].TileX := StartX;
@@ -184,8 +181,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
-              (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) =
-  12) then
+              (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.Count + 1;
               MAP.Slots^[SlotIndex].TileX := StartX;
@@ -365,7 +361,7 @@ begin
              MAP.AuctionDecisions.SelectedSabotageItem].Cost > WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
-            0:
+            MAP.SabotagePiranhas:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
               begin
                 AllowedKindIndex := 0;
@@ -381,29 +377,29 @@ begin
                   Inc(AllowedKindIndex);
                 end;
               end;
-            3:
+            MAP.SabotageSharkDiver:
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then PreviewInvalid := False;
-            1:
+            MAP.SabotageBomb:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
-            2:
+            MAP.SabotageStinkBomb:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
-            4:
+            MAP.SabotageRats:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
-            5:
+            MAP.SabotageRunwaySoap:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
                  (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
                    MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
                    PreviewInvalid := False;
-            6:
+            MAP.SabotageConstructionDelay:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then PreviewInvalid := False;
-            7:
+            MAP.SabotageSmearCampaign:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
-            8:
+            MAP.SabotageRoad:
               if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then PreviewInvalid := False;
           end;
@@ -1684,7 +1680,8 @@ begin
                       40].AlternateDescentVariant)) then
                       case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                         26:
-                          if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 5) then
+                          if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value,
+                            MAP.SabotageRunwaySoap) then
                           begin
                             PActorEventSlots(MAP.Slots)^[ActorIndex].State := 61;
                             PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;
@@ -1711,7 +1708,8 @@ begin
                                 Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
                         32:
-                          if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value, 5) then
+                          if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Value,
+                            MAP.SabotageRunwaySoap) then
                           begin
                             PActorEventSlots(MAP.Slots)^[ActorIndex].State := 62;
                             PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0;

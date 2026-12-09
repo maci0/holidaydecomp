@@ -668,7 +668,7 @@ var
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
-    4:
+    MAP.TennisActorKind:
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
 
@@ -684,7 +684,7 @@ begin
 
       end;
     end;
-    2:
+    MAP.WhaleActorKind:
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
@@ -769,7 +769,7 @@ begin
 
       end;
     end;
-    3:
+    MAP.SharkActorKind:
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
       if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter >= PActorStateDispatchSlots(Slots)
@@ -846,7 +846,7 @@ begin
 
       end;
     end;
-    38:
+    MAP.ConstructionSiteActorKind:
     begin
       Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
 
@@ -1665,7 +1665,7 @@ begin
       ^[ActorIndex].KindSpecificLimit then
     RemoveActorSlot(ActorIndex);
   end;
-  25: begin
+  MAP.ExplosionActorKind: begin
 
     Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
 
@@ -1679,7 +1679,7 @@ begin
 
     end;
   end;
-  37: begin
+  MAP.DemolitionActorKind: begin
 
     Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
 

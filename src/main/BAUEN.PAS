@@ -758,7 +758,7 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)
       ^[Actor], Actor,
       ConstructionCost);
-  if PlacementResult = 14 then
+  if PlacementResult = MAP.StatusPlayerCannotAfford then
     PlacementResult := 0;
   if PlacementResult = 0 then
   begin
@@ -1244,8 +1244,8 @@ begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
-            20: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
-            12: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
+            MAP.StatusLevelGroundRequired: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
+            MAP.StatusTerrainTooUneven: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
           else
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
           end;

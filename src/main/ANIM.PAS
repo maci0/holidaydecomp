@@ -290,7 +290,7 @@ begin
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
-            2:
+            MAP.WhaleActorKind:
             begin
               Slots^[ActorIndex].PixelOffsetX := 0;
               Slots^[ActorIndex].PixelOffsetY := 0;
@@ -314,7 +314,7 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
             end;
-            3:
+            MAP.SharkActorKind:
             begin
               Slots^[ActorIndex].PixelOffsetX := 0;
               Slots^[ActorIndex].PixelOffsetY := 0;
@@ -333,7 +333,7 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
             end;
-            4:
+            MAP.TennisActorKind:
             begin
               Slots^[ActorIndex].PixelOffsetX := 0;
               Slots^[ActorIndex].PixelOffsetY := 0;
@@ -526,7 +526,7 @@ begin
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
             end;
-            38:
+            MAP.ConstructionSiteActorKind:
             begin
               AssignActorSlotFields(
                 ActorIndex,
@@ -1381,7 +1381,7 @@ begin
           end;
         case Kind of
           6: ;
-          25:
+          MAP.ExplosionActorKind:
           begin
             Slots^[ActorIndex].Kind := Byte(Kind);
             MAP.PActorStates(Slots)^[ActorIndex].Position := Position;
@@ -1407,7 +1407,7 @@ begin
                   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(23);
               end;
           end;
-          37:
+          MAP.DemolitionActorKind:
           begin
             Slots^[ActorIndex].Kind := Byte(Kind);
             MAP.PActorStates(Slots)^[ActorIndex].Position := Position;
@@ -1666,7 +1666,7 @@ end;
 procedure RemoveActorSlot(ActorIndex: Word);
 begin
   case Slots^[ActorIndex].Kind of
-    7, 8, 9, 46:
+    7, 8, 9, MAP.HelicopterActorKind:
       begin
         Slots^[ActorIndex].Kind := 0;
         Slots^[ActorIndex + 100].Kind := 0;
@@ -2761,7 +2761,7 @@ var
   PackedCell: LongInt absolute CellX;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 36 to 1600 do
+  for SlotIndex := 36 to LastActorSlotIndex do
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
        (PSignedActorSlots(Slots)^[SlotIndex].TileY = TileY) then
       RemoveActorSlot(SlotIndex);
@@ -2778,7 +2778,7 @@ begin
         SpawnActorAtPosition(PackedCell, MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
-        for SlotIndex := 36 to 1600 do
+        for SlotIndex := 36 to LastActorSlotIndex do
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Spot.X) + OffsetX) and
              (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Spot.Y) + OffsetY) then
             case Slots^[SlotIndex].Kind of
@@ -2792,7 +2792,7 @@ begin
                     PSignedActorSlots(Slots)^[SlotIndex].TileY] :=
                     255;
                 end;
-              25, 37, 1: ;
+              MAP.ExplosionActorKind, MAP.DemolitionActorKind, 1: ;
               else Slots^[SlotIndex].Kind := 0;
             end;
       end;
@@ -3039,7 +3039,7 @@ var
   Origin: GFX.TMapPoint;
   RotatedY, RotatedX: Integer;
 begin
-  for ActorIndex := 0 to 1600 do
+  for ActorIndex := 0 to LastActorSlotIndex do
     case Slots^[ActorIndex].Kind of
       26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
         begin
@@ -3067,7 +3067,7 @@ begin
       32, 33: UpdateSurfChampionshipSpriteOffsets(ActorIndex);
       34, 35, 36: UpdateHarborActorSpriteOffsets(ActorIndex);
       7, 8, 9: UpdatePlaneAndShadowSprites(ActorIndex);
-      46: UpdateHelicopterSpritesAndOffsets(ActorIndex);
+      MAP.HelicopterActorKind: UpdateHelicopterSpritesAndOffsets(ActorIndex);
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
@@ -3141,7 +3141,7 @@ var
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, 25, 37, 43, 44, 45:;
+      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
     else
       Slots^[ActorIndex].Visible := 0;
     end;
@@ -3154,7 +3154,7 @@ var
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, 25, 37, 43, 44, 45:;
+      6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45:;
     else
       Slots^[ActorIndex].Visible := 1;
     end;

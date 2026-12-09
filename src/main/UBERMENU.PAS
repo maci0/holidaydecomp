@@ -832,11 +832,11 @@ end;
 function GetConstructionBankOffset(TileX, TileY: Word): Word;
 begin
   case ReadBoundedTerrainBaseKind(TileX, TileY) of
-    0: GetConstructionBankOffset := 0;
-    1: GetConstructionBankOffset := 15;
-    2: GetConstructionBankOffset := 95;
+    SandTerrainKind: GetConstructionBankOffset := 0;
+    GrassTerrainKind: GetConstructionBankOffset := 15;
+    WaterTerrainKind: GetConstructionBankOffset := 95;
     3: GetConstructionBankOffset := 95;
-    4, 5: GetConstructionBankOffset := 30;
+    GrassSandTerrainKind, 5: GetConstructionBankOffset := 30;
   else
     GetConstructionBankOffset := 0;
   end;
