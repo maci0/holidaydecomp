@@ -514,7 +514,7 @@ var
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;
   TerrainDisplayStructureKinds: UIBASE.TByteSet absolute TerrainDisplayKindSetHeadBytes;
   ResetAmountBuildingKinds: UIBASE.TByteSet absolute Data1400_L0038;
-  BasePriceCappedBuildingKinds: UIBASE.TByteSet absolute Data1400_L0018;
+  RevenueRateCappedBuildingKinds: UIBASE.TByteSet absolute Data1400_L0018;
   WindowGeometryRestoreExclusions: set of 0..16 absolute Data1400_L008E;
   ModeActivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00E6;
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00F8;
@@ -523,7 +523,7 @@ var
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute PadData1200_0000_L0002;
   ScenarioKindSets: packed record ResetAmount, Scenario11Objects: UIBASE.TByteSet; end absolute Data1400_L0038;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
-  StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
+  StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
 
 

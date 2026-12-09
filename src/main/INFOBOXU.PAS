@@ -111,7 +111,7 @@ type
     TextAlignments: PInfoBoxTextAlignments;
     Labels: PInfoBoxTerrainLabels;
     StoredHeight, StoredWidth: Integer;
-    Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, UnreadDisplayByte, Rate: Byte;
+    Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, UnreadDisplayByte, Condition: Byte;
     Money: LongInt;
     Pad1AB: array[0..3] of Byte;
     Capacity: Integer;
@@ -194,7 +194,7 @@ type
     InfoTextAlignments: PInfoBoxTextAlignments;
     InfoLabels: PInfoBoxTerrainLabels;
     InfoStoredHeight, InfoStoredWidth: Integer;
-    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoUnreadDisplayByte, InfoRate: Byte;
+    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoUnreadDisplayByte, InfoCondition: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
     InfoCapacity: Integer;
@@ -298,7 +298,7 @@ begin
         Info.TextPairs^[9, 0] :=
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
-    10: Text := IntToStr(Info.Rate * 100 div 127);
+    10: Text := IntToStr(Info.Condition * 100 div 127);
     11: Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
           IntToStr(Info.Special^.TicksRemaining) + ' ' +
           DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];

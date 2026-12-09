@@ -159,7 +159,7 @@ type
     MusikPlayer: TMediaPlayer;
     Image1: TImage;
   private
-    DispatchPrefix: array[0..15] of Byte;
+    EndingBitmaps: array[0..3] of TBitmap;
     SummaryButtons: array[1..5] of TEndingSummaryButtonView;
     UnrecoveredState: array[0..2171] of Byte;
   published
@@ -1532,7 +1532,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2d49 }
-procedure RebuildRegionChildLists;
+procedure RebuildRegionChildReferences;
 var
   FirstHead: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
@@ -1754,7 +1754,7 @@ begin
   ReadFirstRegionChildren(StateFile);
   ReadSecondRegionChildren(StateFile);
   ReadPlacementNodes(StateFile);
-  RebuildRegionChildLists;
+  RebuildRegionChildReferences;
 end;
 
 { ADDRESS: MAIN 0x000d32df }

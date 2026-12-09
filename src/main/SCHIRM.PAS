@@ -64,7 +64,7 @@ type
     PreviousThumbOffset: LongInt;                                                              { 0x1c8 .. 0x1cb }
     HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte; { 0x1cc .. 0x1cf }
     UpArrowPressed, DownArrowPressed: Byte;                                                    { 0x1d0 .. 0x1d1 }
-    MapPanAnchor: TMapPanAnchor;
+    MapPanAnchor: TMapPanAnchor;                                                               { 0x1d2 .. 0x1d5 }
     AccountingTicks, CalendarTicks: Word;              { 0x1d6 .. 0x1d9 }
     TitleDoubleClick: Byte;                            { 0x1da }
     MinimizeButtonStorage: array[0..277] of Byte;      { 0x1db .. 0x2f0 }

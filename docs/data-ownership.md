@@ -433,7 +433,7 @@ A backing allocation owns bytes. A pointer cast, absolute alias, overlapping rec
 
 DGROUP's stored bytes and loader-zeroed allocation are different domains; see [native format](native-format.md#dgroup-and-mapped-bytes). A DS-relative offset is not a packed instruction address.
 
-DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `BasePriceCappedBuildingKinds` and `ResetAmountBuildingKinds` each view 32 bytes at their recorded offsets in expanded DGROUP. They share the existing constant storage. The former `$CE` displacement compensation selected different bytes; a linker displacement must not change a view's backing. [Native recovery tests](../tools/test_native_recovery.py) check both the logical positions and every byte of these sets.
+DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueRateCappedBuildingKinds` and `ResetAmountBuildingKinds` each view 32 bytes at their recorded offsets in expanded DGROUP. They share the existing constant storage. The former `$CE` displacement compensation selected different bytes; a linker displacement must not change a view's backing. [Native recovery tests](../tools/test_native_recovery.py) check both the logical positions and every byte of these sets.
 
 The `TerrainSlopeTableOffsets`, `SlopeCornerHeightDeltas`, `MapImageHeightWord` and `NewsCategoryByMessageKind` views follow the same logical-offset rule. Their complete extents are 36, 152, 2 and 180 bytes; historical piece names such as `Arr1134` remain storage fragments rather than addresses for these views.
 

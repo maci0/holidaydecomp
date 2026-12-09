@@ -1,6 +1,6 @@
 unit DATEN;
 { Pascal reconstruction of German code segment 2 (16195 bytes).
-  Role: MoDatyp/Namen/ereignis/holiday.mid, font tables.
+  Role: MoDatyp/Namen/ereignis/holiday.mid.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -223,8 +223,6 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 
 type
   PPointerSlot = ^Pointer;
-  TBuildMenuStatusByteView = BAUMENU.TBuildMenuState;
-  PBuildMenuStatusByteView = ^TBuildMenuStatusByteView;
   TSessionMainState = SCHIRM.TMainWindowStateView;
   PSessionMainState = ^TSessionMainState;
   TSessionMoneyState = GELDMENU.TFinanceWindowStateView;
@@ -970,7 +968,7 @@ begin
   case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
     9, 10, 11:SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
   else
-    if Kind in BasePriceCappedBuildingKinds then
+    if Kind in RevenueRateCappedBuildingKinds then
       SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
     else SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate*3);
   end;
@@ -1279,7 +1277,7 @@ begin
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+  if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
 
@@ -1553,7 +1551,7 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+    if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := 22;
       ActivateModeButton(22);

@@ -789,9 +789,9 @@ class LaneBodiesTest(unittest.TestCase):
         probe_source = probe_source.replace('Data1400:array[0..511]of Byte;',
             'Data1400:array[0..511]of Byte;\n'
             ' ActorCountView:packed record Pad:array[0..$77]of Byte; Bytes:array[0..1]of Byte; end absolute Data1400;\n'
-            ' BuildingKindSets:packed record Pad:array[0..$17]of Byte;\n BasePriceCappedBuildingKinds, ResetAmountBuildingKinds:set of Byte; end absolute Data1400;')
+            ' BuildingKindSets:packed record Pad:array[0..$17]of Byte;\n RevenueRateCappedBuildingKinds, ResetAmountBuildingKinds:set of Byte; end absolute Data1400;')
         probe_source = probe_source.replace('Kind in ResetAmountBuildingKinds', 'Kind in BuildingKindSets.ResetAmountBuildingKinds')
-        probe_source = probe_source.replace('Kind in BasePriceCappedBuildingKinds', 'Kind in BuildingKindSets.BasePriceCappedBuildingKinds')
+        probe_source = probe_source.replace('Kind in RevenueRateCappedBuildingKinds', 'Kind in BuildingKindSets.RevenueRateCappedBuildingKinds')
         probe_source = probe_source.replace(') and not (Kind in BuildingKindSets.', ') and\n not (Kind in BuildingKindSets.')
         probe_source = probe_source.replace('ActorCountBytes[LastConfiguredActorIndex]', 'ActorCountView.Bytes[1]')
         probe_source = probe_source.replace('EconomyModelStorage:array[0..31]of Byte;',

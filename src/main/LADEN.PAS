@@ -41,7 +41,7 @@ type
     CancelButton: TLoaderCancelButton;
     BackgroundBitmap: Graphics.TBitmap;
   public
-    { START calls this receiver helper too. }
+    { START calls this to open the map loader. }
     procedure InitializeMapLoader;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

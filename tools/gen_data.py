@@ -188,7 +188,7 @@ LOGICAL_VIEWS = {
     0x1358: ("TerrainLikeStructureKinds", "TByteSet", 32),
     0x1378: ("TerrainDisplayStructureKinds", "TByteSet", 32),
     0x1438: ("ResetAmountBuildingKinds", "TByteSet", 32),
-    0x1418: ("BasePriceCappedBuildingKinds", "TByteSet", 32),
+    0x1418: ("RevenueRateCappedBuildingKinds", "TByteSet", 32),
     0x148E: ("WindowGeometryRestoreExclusions", "set of 0..16", 3),
     0x14E6: ("ModeActivationButtonIndices", "array[6..22] of ShortInt", 17),
     0x14F8: ("ModeDeactivationButtonIndices", "array[6..22] of ShortInt", 17),
@@ -656,7 +656,7 @@ CONTROL_VMTS = {
         'KOMPASS.TCompassWestToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
-    0x197A: ('MouseVmt7', 278, (
+    0x197A: ('CollapseVmt7', 278, (
         'KOMPASS.TCompassCollapseButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
@@ -1071,7 +1071,7 @@ def _data_layout(image):
                            f" absolute {scenario_owner};")
     aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
                    " absolute ActorProcessingOptionBytes;")
-    aliases.append("  StockInitializedBuildingKinds: TByteSet absolute BasePriceCappedBuildingKinds;")
+    aliases.append("  StockInitializedBuildingKinds: TByteSet absolute RevenueRateCappedBuildingKinds;")
     aliases.append("  PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():

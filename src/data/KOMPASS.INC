@@ -21,7 +21,7 @@ type
   PNativeCompassWestToggle = ^TNativeCompassWestToggle;
   TNativeCompassWestToggle = object(TCompassWestToggle) end;
 const
-  MouseVmt7Anchor: packed record end = ();
+  CollapseVmt7Anchor: packed record end = ();
 type
   PNativeCompassCollapseButton = ^TNativeCompassCollapseButton;
   TNativeCompassCollapseButton = object(TCompassCollapseButton) end;
@@ -60,7 +60,7 @@ var
   BytesNorthVmt7: array[0..31] of Byte absolute NorthVmt7Anchor;
   WestVmt7: UIBASE.TControlVMT6 absolute WestVmt7Anchor;
   BytesWestVmt7: array[0..31] of Byte absolute WestVmt7Anchor;
-  MouseVmt7: UIBASE.TControlVMT7 absolute MouseVmt7Anchor;
-  BytesMouseVmt7: array[0..35] of Byte absolute MouseVmt7Anchor;
+  CollapseVmt7: UIBASE.TControlVMT7 absolute CollapseVmt7Anchor;
+  BytesCollapseVmt7: array[0..35] of Byte absolute CollapseVmt7Anchor;
   NewsCategoryWords15And16: array[0..1] of Word absolute NewsCategoryWords15And16Bytes;
   NewsCategoryByMessageKind: array[0..89] of Word absolute NewsCategoryTableStartBytes;

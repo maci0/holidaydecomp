@@ -751,16 +751,16 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022197a"]
-name = "MouseVmt7"
+name = "CollapseVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned TNativeCompassCollapseButton VMT. MouseVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeCompassCollapseButton VMT. CollapseVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T10:01:10+00:00"
 
 ["MAIN.0x00221e52"]
 name = "SelectorVmt7"

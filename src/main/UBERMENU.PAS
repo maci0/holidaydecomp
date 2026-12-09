@@ -223,7 +223,6 @@ end;
 
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
-{ shortcut: legacy Word pair reloads the receiver; revisit main-window pointer typing. }
 var
   Index: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;

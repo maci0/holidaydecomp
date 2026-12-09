@@ -663,7 +663,7 @@ type
     Scenario13Toggle: TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;
-    StartBackgroundBitmap: Graphics.TBitmap;
+    BackgroundBitmap: Graphics.TBitmap;
     GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartEconomyLevelSlider;
   published
@@ -735,7 +735,7 @@ begin
     DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.RestoreBackground(
     Pointer(TStartform(PStartFormSlot(@MAP.StartFormPtr)^).Bild),
-    TStartform(PStartFormSlot(@MAP.StartFormPtr)^).StartBackgroundBitmap);
+    TStartform(PStartFormSlot(@MAP.StartFormPtr)^).BackgroundBitmap);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Text :=
       IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
   TStartform(PStartFormSlot(@MAP.StartFormPtr)^).OpponentCountLabel.Draw(
@@ -953,8 +953,8 @@ begin
   for Index := 2 to 8 do
     if PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] = SelectedColor then
     begin
-      PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] := DATEN.EndingFinanceColorState[4];
-      DATEN.EndingFinanceColorState[4] := SelectedColor;
+      PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] := DATEN.PlayerColorOrder[0];
+      DATEN.PlayerColorOrder[0] := SelectedColor;
     end;
 end;
 {$F+}
@@ -1939,7 +1939,7 @@ end;
 { ADDRESS: MAIN 0x000b3b61 }
 procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 begin
-  TStartform(Window).StartBackgroundBitmap.Free;
+  TStartform(Window).BackgroundBitmap.Free;
   TStartform(Window).SliderDecreaseBitmap.Free;
   TStartform(Window).SliderIncreaseBitmap.Free;
   TStartform(Window).SliderDecreasePressedBitmap.Free;
@@ -2010,7 +2010,7 @@ begin
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle)
-      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
+      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
@@ -2040,7 +2040,7 @@ begin
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario5Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle)
-      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
+      or UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
 end;
@@ -2084,7 +2084,7 @@ begin
       {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
       Application.Terminate;
     end
-    else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
+    else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), BackgroundBitmap, GameTitleInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
   end;
 end;

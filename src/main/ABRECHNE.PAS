@@ -1641,7 +1641,7 @@ begin
             while G.SecondChildReferenceCursor <> nil do
             begin
               with G.SecondChildReferenceCursor^.Child^ do
-                if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.BasePriceCappedBuildingKinds) then
+                if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
                   G.CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                   case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of

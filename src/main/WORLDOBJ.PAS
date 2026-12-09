@@ -1106,10 +1106,6 @@ begin
 end;
 {$F+}
 
-{$F-}
-{ ClearDemolitionSegmentTile is defined in DemolishTileOrBuilding below. }
-{$F+}
-
 { ADDRESS: MAIN 0x000f280b }
 procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 type
@@ -1156,7 +1152,7 @@ begin
       end
       else if Kind <> MAP.ConstructionSiteTileKind then
       begin
-        if Kind in DATEN.BasePriceCappedBuildingKinds then
+        if Kind in DATEN.RevenueRateCappedBuildingKinds then
         begin
           if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
         end

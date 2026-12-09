@@ -136,7 +136,7 @@ def _linked_symbols():
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
                                ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
-                               '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(MouseVmt7Anchor))=0);\n'
+                               '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(CollapseVmt7Anchor))=0);\n'
                                ' LoaderAnchorCheck=1 div Ord((SizeOf(SelectorVmt7Anchor)+SizeOf(UpVmt7Anchor)+\n'
                                '  SizeOf(DownVmt7Anchor)+SizeOf(CancelVmt7Anchor)+SizeOf(LoadVmt7Anchor))=0);\n'
                                ' ScoreAnchorCheck=1 div Ord((\n'
@@ -466,7 +466,7 @@ def _linked_symbols():
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
             ('EREIGN', ('MatchesActorEventSite',)),
-            ('SCHLUSS', ('RebuildRegionChildLists', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
+            ('SCHLUSS', ('RebuildRegionChildReferences', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
             ('BAUEN', ('ComputeRandomizedBidBudget', 'ComputeActorAuctionBidLimit', 'MatchesBuildingChoiceRule', 'TryOffsetBuildCoordinate',
                        'TrySelectActorBuildCategory', 'ChooseActorBuildCategory', 'QueueBuildRouteStartsAroundFootprint', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate', 'TryPrepareQueuedBuildPosition', 'ClassifyBuildRouteTile',
@@ -2200,7 +2200,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x150A, 'CompassVMT4'), (0x152A, 'CloseVMT4'), (0x154E, 'MiniVMT4'),
                               (0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
-                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7'),
+                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'CollapseVmt7'),
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
@@ -6872,7 +6872,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
-                 (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
+                 (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildReferences', []),
                  (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
                  (13, 0X2EBC, 183, 71, 'SCHLUSS.ReadSecondRegionChildren', []),
                  (13, 0X2F73, 110, 45, 'SCHLUSS.WriteFirstRegionChildren', []),
@@ -7106,7 +7106,7 @@ class NativeRecoveryTest(unittest.TestCase):
         checked_heads = {
             'GFX.DrawBitmapText': 0x65DE,
             'EREIGN.RenderConstructionPreview': 0x6FD6,
-            'SCHLUSS.RebuildRegionChildLists': 0X6F10,
+            'SCHLUSS.RebuildRegionChildReferences': 0X6F10,
             'SCHLUSS.ReadFirstRegionChildren': 0X6F10,
             'SCHLUSS.WriteFirstRegionChildren': 0X6F10,
             'SCHLUSS.ReadSecondRegionChildren': 0X6F14,

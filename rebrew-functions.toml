@@ -27297,11 +27297,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 188
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "RebuildRegionChildLists"
+name = "RebuildRegionChildReferences"
 file = "src/main/SCHLUSS.PAS"
-symbol = "RebuildRegionChildLists"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "RebuildRegionChildReferences"
+updated_by = "intake"
+updated_at = "2026-12-09T09:59:30+00:00"
 status = "EXACT"
 similarity = 90.163934
 

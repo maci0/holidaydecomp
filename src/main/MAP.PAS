@@ -1,6 +1,7 @@
 unit MAP;
 { Pascal reconstruction of German code segment 22 (22740 bytes).
-  Role: Maperste.dat: map data.
+  Role: shared game globals, terrain raise/lower/level, island and river generation,
+  the land-region flood fill and the Maperste.dat grids.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}

@@ -9,7 +9,6 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
-  { Native building modes use indices 9 through 20. }
   TBuildMenuHitCell = packed record
     case Byte of
       0: (Left, Top, Right, Bottom: Integer);
@@ -19,6 +18,7 @@ type
   PBuildMenuHitTable = ^TBuildMenuHitTable;
   TBuildMenuStrings = array[0..9] of string[255];
   PBuildMenuStrings = ^TBuildMenuStrings;
+  { Native building modes use indices 9 through 20. }
   TBuildMenuModeCaptions = array[9..20] of string[255];
   PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuModeBytes = array[9..20] of Byte;
