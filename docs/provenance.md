@@ -2087,3 +2087,10 @@ Extended the [runtime validation](findings.md#wine-runtime-validation-2026-12-09
 ## 2026-12-09: SCHLUSS ending routines laid out one statement per line
 
 The user asked to make the code more readable while keeping the 1:1 byte match. `LoadEndingText` (with its nested `SkipEndingTextLines`), `InitializeEndingWindow`, `PlayQuitMovie`, `ShowGameOutcomeMovie`, `ShowEndingSummary` and `FinishEndingMovie` in `tools/pascal_templates/routines.py` now use two-space indentation, one statement per line, `begin`/`end` on their own lines and spaced `:=`, matching the unit's already-tidy routines (`CloseEndingWindow`, `ShowQuitMovie`). New `tools/reformat_templates.py` built the `patch_gen_tree.py` spec and confirmed every body keeps its Pascal token stream (1460, 785, 120, 547, 408 and 123 tokens); a one-literal change is refused (`tools/test_reformat_templates.py`). After `tools/gen_tree.py`, `./build.sh main` and `./build.sh english`, `cmp` finds `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe`. Test anchors that matched the old layout: `test_native_recovery.py` drops its `SkipEndingTextLines` special case (the generic `begin` match now applies); `test_english_endings.py` anchors follow the layout and the earlier `R` to `WindowView` rename (that class is skipped here: it needs a generated `DATAVAL.PAS`). `make status-measure` changed only `source_sha256`. Verified with `make check` (563 passed, 6 skipped) and `make docs-check`.
+
+## 2026-12-09: update rebrew to 6.122.0
+
+- Change: rebrew pin and `[tool.uv.sources]` tag tarball moved from 6.120.0 to 6.122.0; `uv lock` updated only rebrew.
+- Evidence: https://github.com/maci0/rebrew/releases/tag/v6.122.0 (condensed docs, `rebrew build residue` raises `ResidueError` when `.text` has no comparable bytes).
+- Decided by: user request to update all rebrew users to the latest release.
+- Verified: `uv sync --frozen` then `uv run --frozen rebrew --version` printed `rebrew 6.122.0`.
