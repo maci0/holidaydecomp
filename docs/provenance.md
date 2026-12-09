@@ -2822,3 +2822,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: DATMENU casts `Self` directly (`@PByteValue(Self)^`, `PFileMenuControlView(Self)^`, 40 sites) instead of through `Pointer(Self)`, as ENDE, PAUSE and DATMENU's own 1074/1084 already do. Byte-checked.
 - Tests: `test_recovered_forms.py` English file-menu assertions use the direct cast.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-51 EREIGN condition indent
+
+- Asked: "continue until no more nitpicks"; round-51 reviewers A to G (every unit read at 324f1ed5; all but A clean).
+- Change: EREIGN's sand-neighbour test (948-950) continues at +4 inside the open `((`, as the other `if ((... or` breaks in UBERMENU, UEMAP2 and EREIGN 1174-1175 do. Whitespace only; byte-checked.
+- Declined: GFX 1294/1308, EREIGN 519 and ANIM 1114 `X := (... -` continuations at +2; UEMAP2 470 missing `Integer(...)`; GAMELOAD/GFX `Pointer(Graphics.TBitmap.Create)` (round 35 pattern).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

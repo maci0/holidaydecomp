@@ -945,9 +945,9 @@ begin
       ANIM.SpawnActorAtPosition(PackedTile, MAP.SharkActorKind);
       Inc(MAP.SpawnedSharkCount);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
-        (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
-        (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
-        (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
+          (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
         X := X - 3;
     end;
     X := Random(MAP.LastMapTileIndex);
