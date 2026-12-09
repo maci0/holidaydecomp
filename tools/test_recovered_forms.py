@@ -242,7 +242,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("^[24]", main)
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
-        body = _free(4, "procedure ShowInfoBoxAtCursor(Window: Pointer);")
+        body = _free(4, "procedure ShowInfoBoxAtCursor(UnusedWindow: Pointer);")
         self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
         self.assertIn("CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
@@ -276,7 +276,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                       [header for header, _ in pascal_source.segment_routines(4)])
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
-        body = _free(4, "procedure DrawMainWindowHeading(Window: Pointer);")
+        body = _free(4, "procedure DrawMainWindowHeading(UnusedWindow: Pointer);")
         self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, 1,\n    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
         self.assertNotIn("THauptschirm(Window)", body)

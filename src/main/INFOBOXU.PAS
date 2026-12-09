@@ -738,8 +738,7 @@ begin
       if View.StructureKind in TerrainDisplayStructureKinds then
       begin
         if ((View.BaseTerrainKind >= FirstRoadTerrainKind) and (View.BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
-          ((View.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
-            (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
+          ((View.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
           View.DisplayMode := 11
         else
           View.DisplayMode := 12;

@@ -66,11 +66,11 @@ type
   end;
   PMainWindowStateView = ^TMainWindowStateView;
 
-procedure RedrawMainMap(Window: Pointer);
-procedure ShowInfoBoxAtCursor(Window: Pointer);
-procedure HideMainInfoBox(var Window);
-procedure IslandInfoButtonHook(var Window);
-procedure GlobalInfoButtonHook(var Window);
+procedure RedrawMainMap(UnusedWindow: Pointer);
+procedure ShowInfoBoxAtCursor(UnusedWindow: Pointer);
+procedure HideMainInfoBox(var UnusedWindow);
+procedure IslandInfoButtonHook(var UnusedWindow);
+procedure GlobalInfoButtonHook(var UnusedWindow);
 procedure RefreshMainMapScrollbars(var Window: TMainWindowStateView);
 procedure RestoreMapScrollbarBackgrounds(Window: Pointer);
 procedure SetViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);
@@ -92,7 +92,7 @@ procedure RestoreHorizontalMapScrollbarBackground(Window: Pointer);
 procedure StepHorizontalMapScrollbar(Delta: Integer; var Window: TMainWindowStateView);
 procedure ApplyMainWindowLayout(Window: Pointer);
 procedure RestoreMainWindowImageStrips(Window: Pointer);
-procedure DrawMainWindowHeading(Window: Pointer);
+procedure DrawMainWindowHeading(UnusedWindow: Pointer);
 procedure PauseMainAnimationTimer;
 procedure ResumeMainAnimationTimer;
 procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
@@ -199,13 +199,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000404b0 }
-procedure RedrawMainMap(Window: Pointer);
+procedure RedrawMainMap(UnusedWindow: Pointer);
 begin
   RenderFullMapView;
 end;
 
 { ADDRESS: MAIN 0x000404bc }
-procedure ShowInfoBoxAtCursor(Window: Pointer);
+procedure ShowInfoBoxAtCursor(UnusedWindow: Pointer);
 var
   CursorPos: TPoint;
   CellAndAnchor: array[0..3] of Integer;
@@ -220,7 +220,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004050b }
-procedure HideMainInfoBox(var Window);
+procedure HideMainInfoBox(var UnusedWindow);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
 end;
@@ -244,7 +244,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040550 }
-procedure IslandInfoButtonHook(var Window);
+procedure IslandInfoButtonHook(var UnusedWindow);
 var
   UnusedFrameLong: LongInt;
 begin
@@ -256,7 +256,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004055f }
-procedure GlobalInfoButtonHook(var Window);
+procedure GlobalInfoButtonHook(var UnusedWindow);
 begin
 end;
 
@@ -947,7 +947,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00041e4f }
-procedure DrawMainWindowHeading(Window: Pointer);
+procedure DrawMainWindowHeading(UnusedWindow: Pointer);
 begin
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, 1,

@@ -2836,3 +2836,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: INFOBOXU `InitializeInfoBoxEntryBitmaps` names its unread `Pointer` parameter `UnusedWindow`, as HIGHSCOR and UEMAP2 do for the same case (interface and implementation headers). Byte-checked.
 - Declined: renaming `InitializeInfoBoxEntryBitmaps` itself ("Entry" matches `DrawInfoGroup`); merging INFOBOXU's identical case arms 5 and 6 (jump-table layout).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-53 UnusedWindow parameters and operand join
+
+- Asked: "continue until no more nitpicks"; round-53 reviewers A to G (every unit read at 5bde785c; all but E and G clean).
+- Change: SCHIRM's six routines that never read their window parameter (`RedrawMainMap`, `ShowInfoBoxAtCursor`, `HideMainInfoBox`, `IslandInfoButtonHook`, `GlobalInfoButtonHook`, `DrawMainWindowHeading`) name it `UnusedWindow`, as round 52 did in INFOBOXU (interface and implementation headers). A scan of every implementation header with a `Window` parameter found no others. Byte-checked.
+- Change: INFOBOXU joins the bridge-span operand at 741-742 (125 columns) to match the road operand on 740. Byte-checked.
+- Tests: `test_recovered_forms.py` looks up `ShowInfoBoxAtCursor` and `DrawMainWindowHeading` by their new headers.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
