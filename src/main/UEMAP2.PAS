@@ -1839,7 +1839,7 @@ end;
 { ADDRESS: MAIN 0x001741ad }
 procedure LoadOverviewCaptionsAndBounds(var Window: TOverviewWindowView);
 type
-  TOverviewDataDirectory = string[144];
+  TOverviewGameDirectoryPath = string[144];
   THeadingCaptionLines = array[1..1] of string[255];
   PHeadingCaptionLines = ^THeadingCaptionLines;
   TPressedAtlasBoundWords = array[16..21, 0..3] of Integer;
@@ -1852,8 +1852,8 @@ var
   Layout, ControlIndex, BoundIndex: ShortInt;
   InputFile: Text;
   DataLine: string;
-  TextDirectory: TOverviewDataDirectory absolute MAP.TextFilesDirectory;
-  DataDirectory: TOverviewDataDirectory absolute MAP.GameDataPathHead;
+  TextDirectory: TOverviewGameDirectoryPath absolute MAP.TextFilesDirectory;
+  DataDirectory: TOverviewGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(InputFile, TextDirectory + 'Uebermap.txt');

@@ -181,9 +181,9 @@ begin
   if (SabotageWindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then
   begin
     GetCursorPos(CursorPoint);
-    Self.Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Self.Width),
+    Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
-    Self.Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Self.Height),
+    Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
   end;
 end;

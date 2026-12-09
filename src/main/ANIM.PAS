@@ -2050,8 +2050,8 @@ begin
   else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
       PSignedActorSlots(Slots)^[ActorIndex].TileY] =
     PActorStates(Slots)^[ActorIndex].KindSpecificState then
-    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-      255;
+    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
 end;
 
 { ADDRESS: MAIN 0x00116769 }

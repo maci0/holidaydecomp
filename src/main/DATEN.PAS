@@ -182,7 +182,7 @@ type
   PSessionMainState = ^TSessionMainState;
   TSessionMoneyState = GELDMENU.TFinanceWindowStateView;
   PSessionMoneyState = ^TSessionMoneyState;
-  TSessionDrawObj = packed record
+  TSessionToggleStorage = packed record
     Native: UIBASE.TBitmapControlCallView;
     Tail: array[0..259] of Byte;
   end;
@@ -1310,14 +1310,14 @@ type
     Pad188: array[0..19] of Byte;
     CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
-    CompassToggle: TSessionDrawObj;
+    CompassToggle: TSessionToggleStorage;
   end;
   PSessionMain = ^TSessionMain;
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
     Image: Pointer;
     Pad184: array[0..1298] of Byte;
-    ValueToggle: TSessionDrawObj;
+    ValueToggle: TSessionToggleStorage;
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
@@ -1356,14 +1356,14 @@ type
     Pad188: array[0..19] of Byte;
     CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
-    CompassToggle: TSessionDrawObj;
+    CompassToggle: TSessionToggleStorage;
   end;
   PSessionMain = ^TSessionMain;
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
     Image: Pointer;
     Pad184: array[0..1298] of Byte;
-    ValueToggle: TSessionDrawObj;
+    ValueToggle: TSessionToggleStorage;
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;

@@ -1216,7 +1216,7 @@ const
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
   MovementDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
   LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
-  HeightDataSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
+  RenderOptionStorageSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SkipSpriteUpdate: Boolean;

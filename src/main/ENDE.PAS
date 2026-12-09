@@ -200,9 +200,9 @@ begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragCursor)^);
-    TControl(Self).Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - TControl(Self).Width),
+    Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.X - PCursorPoint(@MAP.WindowDragOffset)^.X))));
-    TControl(Self).Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - TControl(Self).Height),
+    Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.Y - PCursorPoint(@MAP.WindowDragOffset)^.Y))));
   end;
 end;

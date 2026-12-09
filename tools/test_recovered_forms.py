@@ -248,8 +248,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = _method("TEndeform", "EndeImageMouseMove")
         self.assertIn("if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then", body)
-        self.assertIn("TControl(Self).Left :=", body)
-        self.assertIn("TControl(Self).Top :=", body)
+        self.assertIn("Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),", body)
+        self.assertIn("Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
 

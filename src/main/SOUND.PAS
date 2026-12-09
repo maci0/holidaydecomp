@@ -903,6 +903,7 @@ begin
             end;
             Inc(AllowedKindIndex);
           end;
+          { The original test never passes: the loop always exits with AllowedKindIndex = 6. }
           if AllowedKindIndex = 5 then GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
         end
         else

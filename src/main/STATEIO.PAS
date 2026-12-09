@@ -400,6 +400,7 @@ begin
   CloseFile(SetupFile);
   {$I+}
 {$IFDEF ENGLISH}
+  { The repeated store is kept: dropping it changes the generated code. }
   AdditionalEndingMoviesAvailable := True;
   AdditionalEndingMoviesAvailable :=
     FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and
