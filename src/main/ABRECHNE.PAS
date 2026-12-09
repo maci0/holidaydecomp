@@ -1643,8 +1643,9 @@ begin
                       else if Boards[2].Full.CategoryValues[G.CategoryIndex] > 0 then
                       begin
                         G.ScratchValue := Boards[3].Full.CategoryValues[G.CategoryIndex] * RequestedQuantity;
-                        G.CategoryRemainders[G.CategoryIndex] := G.CategoryRemainders[G.CategoryIndex] + G.ScratchValue mod
-                          Boards[2].Full.CategoryValues[G.CategoryIndex];
+                        G.CategoryRemainders[G.CategoryIndex] :=
+                          G.CategoryRemainders[G.CategoryIndex] +
+                          G.ScratchValue mod Boards[2].Full.CategoryValues[G.CategoryIndex];
                         AllocatedQuantity := G.ScratchValue div Boards[2].Full.CategoryValues[G.CategoryIndex];
                         if G.CategoryRemainders[G.CategoryIndex] >= Boards[2].Full.CategoryValues[G.CategoryIndex] then
                         begin

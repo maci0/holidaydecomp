@@ -749,6 +749,13 @@ begin
   Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
   Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
   Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+{$ELSE}
+  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
+  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
+  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
+  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
+{$ENDIF}
   PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
     @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);
@@ -757,6 +764,7 @@ begin
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265, 100, 20);
+{$IFDEF ENGLISH}
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 3, 230, 126, 13);
@@ -797,19 +805,6 @@ begin
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 421, 230, 126, 13);
 {$ELSE}
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
-  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
-  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
-  PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
-    @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);
-  PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
-  PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
-    @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265, 100, 20);
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 8, 237, 160, 16);

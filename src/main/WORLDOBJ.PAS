@@ -807,7 +807,7 @@ procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; Distanc
 type
   PClassifiedNodeStateView = ^TClassifiedNodeStateView;
   TClassifiedNodeStateView = packed record
-    UnreadKindByte, UnreadByteBeforeState, DistanceLookupValue: Byte;
+    UnreadKindByte, UnreadByteBeforeLookup, DistanceLookupValue: Byte;
     TileX, TileY: Word;
     UnreadByteBeforeLink: Byte;
     Next: PClassifiedNodeStateView;
@@ -1073,7 +1073,7 @@ procedure ClearStoredNodeAuxiliaryTiles(TileY, TileX: Word);
 type
   PAuxiliaryNode = ^TAuxiliaryNode;
   TAuxiliaryNode = packed record
-    UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeTileX: Byte;
+    UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeNodeX: Byte;
     NodeX, NodeY: Word;
     UnreadByteBeforeLink: Byte;
     Next: PAuxiliaryNode;

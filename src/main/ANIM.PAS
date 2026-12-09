@@ -38,7 +38,7 @@ type
     Deltas: array[0..4] of TAnimationDirectionDelta;
     UnresolvedControlFlag: Byte;
   end;
-  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
+  { Non-owning typed view of logical SCHLUSS.Data3200 and the bytes after it, 3200..361F. }
   TAnimationLookupSpan = packed record
     Prefix: array[0..383] of Byte;
     StructureOffsets: array[0..3, 104..107] of TAnimationDirectionDelta;

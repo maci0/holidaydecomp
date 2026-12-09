@@ -40,24 +40,24 @@ type
     AnimationBitmapDC: Word;
     BidderSeat: Word;
     UnresolvedSavedByte, PressedRegion: Byte;
-    DoubleClickFlag, Gap659B: Byte;
+    DoubleClickFlag, Pad659B: Byte;
     Snapshot: LongInt;                {659C}
     Phase: Integer;                   {65A0}
     Ticks, Limit, TickStamp: LongInt; {65A2,65A6,65AA}
     Active: Boolean;                  {65AE}
-    Gap65AF: Byte;
+    Pad65AF: Byte;
     Texts: PAuctionCaptions;          {65B0}
     StageSpriteFrame, SideSpriteFrame: Word;
     StageSpriteAnimating, SideSpriteAnimating: Boolean;
     SelectedSabotageItem: ShortInt;
-    Gap65BB: Byte;
+    Pad65BB: Byte;
   end;
   TSabotageDetailLabels = array[0..1] of string[20];
   PSabotageDetailLabels = ^TSabotageDetailLabels;
   TSabotageWindowView = packed record
     Form: Pointer;
     BackgroundBitmap, PreviewBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    PressedControlIndex, Gap65D1: Byte;
+    PressedControlIndex, Pad65D1: Byte;
     DetailLabels: PSabotageDetailLabels;
   end;
   TSabotageListEntry = packed record
@@ -614,8 +614,8 @@ begin
           begin
             Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
             Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-            WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top,
-              340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
+              Auction.PanelBitmapDC, 0, 0, SRCCOPY);
             GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 10, 128, 1, 1,
               DATEN.TileOwnerDisplayNames[Auction.Bidder] + ' ' + Auction.Texts^[9]);
             TAuktionsform(Auction.Form).Timer1.Enabled := True;
@@ -761,8 +761,8 @@ begin
       Auction.Active := True;
       Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
       Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-      WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top,
-        340, 65, Auction.PanelBitmapDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
+        Auction.PanelBitmapDC, 0, 0, SRCCOPY);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1, Auction.Texts^[8]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
         GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +

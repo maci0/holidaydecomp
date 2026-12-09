@@ -18,6 +18,7 @@ uses MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 {$ELSE}
 uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
 {$ENDIF}
+
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00023b21 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
