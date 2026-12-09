@@ -471,7 +471,7 @@ end;
 procedure ShowNewsEntry(Index: Word);
 var
   Base, Pos: TMapPoint;
-  Kind, OffsetX, OffsetY: Integer;
+  StructureKind, OffsetX, OffsetY: Integer;
   TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
@@ -490,9 +490,9 @@ begin
     if Queue^[Index].Kind = 21 then
     begin
       GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);
-      Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
-        for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1 do
+      StructureKind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
+      for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1 do
+        for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1 do
         begin
           Pos.X := Integer(Base.X) + OffsetX;
           Pos.Y := Integer(Base.Y) + OffsetY;

@@ -132,8 +132,7 @@ var
   Pass, RowIndex: Integer;
   CategoryIndex: ShortInt;
 begin
-{$IFDEF ENGLISH}
-  for CategoryIndex := 0 to 13 do
+  for CategoryIndex := 0 to {$IFDEF ENGLISH}13{$ELSE}6{$ENDIF} do
     for Pass := 0 to 9 do
       for RowIndex := 0 to 8 do
         if PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore <
@@ -156,31 +155,6 @@ begin
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := TempText;
         end;
-{$ELSE}
-  for CategoryIndex := 0 to 6 do
-    for Pass := 0 to 9 do
-      for RowIndex := 0 to 8 do
-        if PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore <
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore then
-        begin
-          TempScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore :=
-            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore := TempScore;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText :=
-            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText := TempText;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText :=
-            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText := TempText;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText :=
-            PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := TempText;
-        end;
-{$ENDIF}
   WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 end;
 
@@ -664,36 +638,21 @@ begin
   Thighscoreform(@Window).Category11Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
   Thighscoreform(@Window).Category12Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
   Thighscoreform(@Window).Category13Toggle.Enable(Pointer(Thighscoreform(@Window).Bild));
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, 214, 640, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 128, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 256, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 384, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 512, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
-{$ELSE}
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, 220, 640, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 128, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 256, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 384, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
-  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 512, 32, 128, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
 {$ENDIF}
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 1, 16, 0, 624, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 9, 0, {$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}, 640, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 0, 32, 128, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 128, 32, 128, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 256, 32, 128, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 384, 32, 128, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
+  GFX.DrawBitmapText(Pointer(Thighscoreform(@Window).Bild), 11, 512, 32, 128, 0, 1,
+    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
   RedrawHighScoreRows(@Window);
   Thighscoreform(@Window).Bild.Refresh;
   TForm(MAP.HighscoreFormPtr).Show;
@@ -712,7 +671,6 @@ begin
   {$I-}
   Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
-{$IFDEF ENGLISH}
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
   ReadLn(CaptionFile, Line);
@@ -745,40 +703,6 @@ begin
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14] := Line;
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
-{$ELSE}
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14] := Line;
-  ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
-{$ENDIF}
   IoStatus := IOResult;
   Close(CaptionFile);
 {$IFDEF ENGLISH}
@@ -1002,14 +926,11 @@ end;
 { ADDRESS: MAIN 0x0008315c }
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 begin
-{$IFDEF ENGLISH}
   FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
+{$IFDEF ENGLISH}
   FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   FreeMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
-{$ELSE}
-  FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
-  FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
 {$ENDIF}
 end;
 
@@ -1017,14 +938,11 @@ end;
 { ADDRESS: MAIN 0x00083183 }
 procedure InitializeHighScoreResources(Window: Pointer);
 begin
-{$IFDEF ENGLISH}
   GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
+{$IFDEF ENGLISH}
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
-{$ELSE}
-  GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
-  GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
 {$ENDIF}
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);

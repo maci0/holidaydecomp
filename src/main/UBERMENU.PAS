@@ -607,10 +607,10 @@ end;
 { ADDRESS: MAIN 0x00101b24 }
 procedure ReleaseMenuResources(Window: Pointer);
 var
-  TextLines: Pointer absolute MenuTextTablePointer;
+  Texts: Pointer absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
 begin
-  FreeMem(TextLines, SizeOf(TMenuTextLines));
+  FreeMem(Texts, SizeOf(TMenuTextLines));
   FreeMem(Entries, SizeOf(TMenuEntryTable));
   Tumenuform(Window).ScrollUpBitmap.Free;
   Tumenuform(Window).ScrollUpPressedBitmap.Free;

@@ -6656,8 +6656,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1', body)
-        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1',
+        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1', body)
+        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))

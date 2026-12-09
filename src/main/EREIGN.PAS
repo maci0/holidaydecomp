@@ -66,7 +66,7 @@ const
   PreviewActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
   SabotageActionsSizeCheck = 1 div Ord(SizeOf(TSabotageActions) = 5058);
   FootprintTableSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedFootprintTable) = 2032);
-  BuildingKindsSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
+  PlacementRuleTableSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
 var
   ScanX, ScanY, SlotIndex: Integer;
   ConstructionCost: LongInt;
