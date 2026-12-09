@@ -307,8 +307,7 @@ begin
     TransformedVector.Bands[OutputIndex] := 0;
     for InputIndex := 0 to 9 do
     begin
-      Product := PStatisticsVector(Vector)^.Bands[InputIndex]*LongInt(
-          Transform.StatisticsMatrix^[OutputIndex, InputIndex]);
+      Product := PStatisticsVector(Vector)^.Bands[InputIndex]*LongInt(Transform.StatisticsMatrix^[OutputIndex, InputIndex]);
       TransformedVector.Bands[OutputIndex] := TransformedVector.Bands[OutputIndex]+Product div Transform.StatisticsDivisor;
       RemainderCarry := RemainderCarry+Product mod Transform.StatisticsDivisor;
       if RemainderCarry >= Transform.StatisticsDivisor then
@@ -466,10 +465,9 @@ begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       6:Region^.PalmAndFootprintCount :=
-          Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(
-              MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-    else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(
-        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+        Region^.PalmAndFootprintCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else Region^.SecondaryRegionCount :=
+      Region^.SecondaryRegionCount+LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:begin
@@ -528,10 +526,9 @@ begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY)));
     case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
       6:Region^.PalmAndFootprintCount :=
-          Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(
-              MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
-    else Region^.SecondaryRegionCount := Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(
-        MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+        Region^.PalmAndFootprintCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
+    else Region^.SecondaryRegionCount :=
+      Region^.SecondaryRegionCount-LongInt(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan);
     end;
     case DATEN.ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID)] of
       0:begin
@@ -611,8 +608,8 @@ begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
-    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+    Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -685,8 +682,8 @@ begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
   CountOrPercent := 0;
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
-        MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+    Point.Y]].ClassID] of
     0:begin
       FirstChild := First;
       while (FirstChild <> nil) and not Found do
@@ -777,8 +774,8 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint(PackedTile, Point);
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(
-    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+    Point.Y]].ClassID] of
     0:
       begin
         FirstChild := FirstHead;
@@ -1053,8 +1050,7 @@ var
   Current: PAuxiliaryNode;
   TileIndex: Byte;
 begin
-  case GFX.PPlacementTileRuleTable(
-    MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
+  case GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
     0, 1:
       begin
         Current := Head;

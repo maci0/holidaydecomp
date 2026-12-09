@@ -278,8 +278,7 @@ begin
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1, @PChar(
-          OverviewMapFormPtr)^);
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
     end;
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then

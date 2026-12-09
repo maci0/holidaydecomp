@@ -371,9 +371,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
-            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
-            MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
+            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -395,9 +394,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
-            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
-            MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
+            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -419,9 +417,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
-            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
-            MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
+            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -443,9 +440,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX,
-            Queue^[MAP.SelectedNewsIndex].EventY, @SCHIRM.TMainWindowStateView(
-            MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
+            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);

@@ -2033,8 +2033,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario11Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario12Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario13Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput)
-  then
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
     TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
@@ -2066,8 +2065,7 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
         Scenario5Toggle) or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput)
-  then
+      UIBASE.HandleTextInputPointer(X, Y, PStartImageView(Bild), StartBackgroundBitmap, GameTitleInput) then
     TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
 end;
@@ -2101,8 +2099,7 @@ begin
       AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
       ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
         LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
-      ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    then
+      ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild)) then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 

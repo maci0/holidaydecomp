@@ -1243,17 +1243,13 @@ function GetTileStatisticsCategory(TileKind: Byte): Byte;
 type
   PTileClassViews = GFX.PPlacementTileRuleTable;
 begin
-  case ClassCategories[SmallInt(PTileClassViews(
-            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
+  case ClassCategories[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)] of
     1..2:
-      if (SmallInt(PTileClassViews(
-            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2) and
-            (SmallInt(PTileClassViews(
-            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
-        GetTileStatisticsCategory := GFX.ClassSlotIndices[SmallInt(PTileClassViews(
-          MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
-      else if SmallInt(PTileClassViews(
-            MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
+      if (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) >= 2)
+        and (SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) <= 10) then
+        GetTileStatisticsCategory :=
+          GFX.ClassSlotIndices[SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID)]
+      else if SmallInt(PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassID) = 11 then
         case Byte(TileKind) of
           28:GetTileStatisticsCategory := 9;
           32:GetTileStatisticsCategory := 7;

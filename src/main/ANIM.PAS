@@ -299,8 +299,7 @@ begin
                 Slots^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
-                PActorStates(Slots)^[ActorIndex].KindSpecificState := 28 - ((PSignedActorSlots(Slots)^[ActorIndex].TileX
-                  +
+                PActorStates(Slots)^[ActorIndex].KindSpecificState := 28 - ((PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28);
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue :=
                   Integer(PActorStates(Slots)^[ActorIndex].KindSpecificState) + 700;
@@ -1471,66 +1470,50 @@ begin
             25: if Word(Random(2)) = 1 then
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetX;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
+                  + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY + Integer(Point.Y);
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY + Integer(Point.Y);
               end
               else
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetX;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
+                  + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX;
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY + Integer(Point.Y);
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY + Integer(Point.Y);
               end;
             31: if Word(Random(2)) = 1 then
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetY;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
+                  + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY;
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].FirstOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].FirstOffsetY + Integer(Point.Y);
               end
               else
               begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord :=
-                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetY;
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24
+                  + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY;
                 PActorStates(Slots)^[ActorIndex].OriginTileX :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetX + Integer(Point.X);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetX + Integer(Point.X);
                 PActorStates(Slots)^[ActorIndex].OriginTileY :=
-                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    40].SecondOffsetY + Integer(Point.Y);
+                  Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].SecondOffsetY + Integer(Point.Y);
               end;
           end;
           PairedActorIndex := ActorIndex + 100;
@@ -1730,8 +1713,7 @@ begin
           (Integer(Slots^[Index].TileY) - ViewportOriginYSigned);
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(
-          ViewportParityBias) shl 5);
+        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 + (Integer(ViewportParityBias) shl 5);
         ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
           Integer(ElevationPixelOffset);
       end;
@@ -1745,8 +1727,7 @@ begin
         ProjectedTileRow := 26 - ProjectedTileRow;
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
-        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(
-          ViewportParityBias) shl 5);
+        ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32 - (Integer(ViewportParityBias) shl 5);
         ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
           Integer(ElevationPixelOffset);
       end;
@@ -1774,10 +1755,8 @@ begin
         ProjectedPixelY := ProjectedTileRow shl 4;
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
         ScreenX := Integer(Slots^[Index].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
-        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(
-          ElevationPixelOffset) + ((1 -
-          Integer(ViewportParityBias)) shl
-          4);
+        ScreenY := Integer(Slots^[Index].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset)
+          + ((1 - Integer(ViewportParityBias)) shl 4);
       end;
   end;
 end;
@@ -1860,15 +1839,12 @@ var
 begin
   for SortPass := 1 to VisibleActorCount - 1 do
     for EntryIndex := 1 to VisibleActorCount - 1 do
-      if VisibleActorsPtr^[EntryIndex].Key > VisibleActorsPtr^[EntryIndex +
-        1].Key then
+      if VisibleActorsPtr^[EntryIndex].Key > VisibleActorsPtr^[EntryIndex + 1].Key then
       begin
         SavedSortKey := VisibleActorsPtr^[EntryIndex].Key;
         SavedActorIndex := VisibleActorsPtr^[EntryIndex].ActorIndex;
-        VisibleActorsPtr^[EntryIndex].Key := VisibleActorsPtr^[EntryIndex +
-          1].Key;
-        VisibleActorsPtr^[EntryIndex].ActorIndex := VisibleActorsPtr^[EntryIndex
-          + 1].ActorIndex;
+        VisibleActorsPtr^[EntryIndex].Key := VisibleActorsPtr^[EntryIndex + 1].Key;
+        VisibleActorsPtr^[EntryIndex].ActorIndex := VisibleActorsPtr^[EntryIndex + 1].ActorIndex;
         VisibleActorsPtr^[EntryIndex + 1].Key := SavedSortKey;
         VisibleActorsPtr^[EntryIndex + 1].ActorIndex := SavedActorIndex;
       end;
@@ -1999,19 +1975,17 @@ begin
       0: begin
         if SpriteOrActorIndex = 9 then
           SpriteOrActorIndex :=
-            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].FirstSprite)
+            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
+            + GetRotatedTileVariant(TileX, TileY)].FirstSprite)
         else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
           SpriteOrActorIndex :=
-            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-            GetRotatedTileVariant(TileX, TileY)].FirstSprite)
-            + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
-            DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(
-            TileX, TileY)].FramePeriod
+            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
+            + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY)
+            div DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
+            TileY)].FramePeriod
         else SpriteOrActorIndex :=
-            Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-          GetRotatedTileVariant(TileX, TileY)].FirstSprite)
-            + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
+          Integer(PGroundFrameRanges(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex]
+          + GetRotatedTileVariant(TileX, TileY)].FirstSprite) + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
         Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
@@ -2357,16 +2331,12 @@ begin
     Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight := PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
     Slots^[ActorIndex].SpriteIndex].Height div 2;
-  Slots^[ActorIndex].PixelOffsetX := Integer(
-    ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
-      PActorStates(Slots)^[ActorIndex].KindSpecificState],
-      Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetX) -
-      Integer(ActorSpriteHalfWidth);
-  Slots^[ActorIndex].PixelOffsetY := Integer(
-    ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing,
-      PActorStates(Slots)^[ActorIndex].KindSpecificState],
-      Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY) -
-      MAP.SpriteHalfHeight;
+  Slots^[ActorIndex].PixelOffsetX :=
+    Integer(ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing, PActorStates(Slots)^[ActorIndex].KindSpecificState],
+    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetX) - Integer(ActorSpriteHalfWidth);
+  Slots^[ActorIndex].PixelOffsetY :=
+    Integer(ActorFrameTable^[Maps.FacingFrameRows[DATEN.MapFacing, PActorStates(Slots)^[ActorIndex].KindSpecificState],
+    Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].PixelOffsetY) - MAP.SpriteHalfHeight;
   Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
     PSignedActorSlots(Slots)^[ActorIndex].TileY);
   if (Terrain = 96) or (Terrain = 97) or (Terrain = 99) or (Terrain = 100) then
@@ -2714,14 +2684,12 @@ begin
       end;
     end;
   end
-  else if ((PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX,
-    Slots^[ActorIndex].TileY] = 255) and
-           (SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-             PActorStates(Slots)^[ActorIndex].KindSpecificState)) or
-          ((SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex]
-            .TileY] = 255) and
-           (PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
-             PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
+  else if ((PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255)
+    and (SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX,
+    Slots^[ActorIndex].TileY] = PActorStates(Slots)^[ActorIndex].KindSpecificState))
+    or ((SecondaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] = 255)
+    and (PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX,
+    Slots^[ActorIndex].TileY] = PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
   begin
     if Word(Random(100)) < 50 then
     begin
@@ -2805,13 +2773,11 @@ var
   SlotIndex: Word;
 begin
   for SlotIndex := 47 to 1400 do
-    if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX) and
-       (PSignedActorSlots(Slots)^[SlotIndex].TileX < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
-         TileKind)].Width + TileX) and
-       (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY) and
-       (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(
-         TileKind)].Height + TileY) and
-       (Slots^[SlotIndex].Kind = MAP.ConstructionSiteActorKind) then
+    if (PSignedActorSlots(Slots)^[SlotIndex].TileX >= TileX)
+      and (PSignedActorSlots(Slots)^[SlotIndex].TileX < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(TileKind)].Width
+      + TileX) and (PSignedActorSlots(Slots)^[SlotIndex].TileY >= TileY)
+      and (PSignedActorSlots(Slots)^[SlotIndex].TileY < GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Byte(TileKind)].Height
+      + TileY) and (Slots^[SlotIndex].Kind = MAP.ConstructionSiteActorKind) then
       RemoveActorSlot(SlotIndex);
 end;
 

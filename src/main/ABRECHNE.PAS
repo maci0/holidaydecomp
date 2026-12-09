@@ -674,8 +674,8 @@ begin
         with PAccountingCategoryNode(CategoryLink^.Child)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:begin
-              WeightedScoreSums.Bands[ValueBand] := WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(
-                BuildingAttributesPtr)^[Kind].Capacity;
+              WeightedScoreSums.Bands[ValueBand] :=
+                WeightedScoreSums.Bands[ValueBand]+LongInt(ValueBand)*PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               CapacitySums.Bands[ValueBand] := CapacitySums.Bands[ValueBand]+
                 PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
             end;
@@ -1176,10 +1176,9 @@ begin
                 NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
                 NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
                 NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 7), 7);
-              G.SecondWeightedScore := ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
-                DATEN.AccountingScoreInput)),
-                G.FirstWeightedScore, 9),
-                LongInt(ValueRatioScore), 8);
+              G.SecondWeightedScore :=
+                ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
+                G.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
               RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                 (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);
             end;
@@ -1498,8 +1497,8 @@ begin
                 NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
                 NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20), 20),
                 NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 21), 21);
-              G.SecondWeightedScore := ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
-                DATEN.AccountingScoreInput)),
+              G.SecondWeightedScore :=
+                ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                 LongInt(ValueRatioScore), 22), G.FirstWeightedScore, 23);
               RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                 (BuildingRules^[Kind].Capacity*G.SecondWeightedScore+50) div PercentDivisor);

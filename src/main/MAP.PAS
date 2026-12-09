@@ -1120,8 +1120,8 @@ begin
           if (X + ScanX >= 0) and (X + ScanX <= 250) and (Y + ScanY >= 0)
              and (Y + ScanY <= 250) then
           begin
-            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := TerrainHeightMap^[X +
-              ScanX, Y + ScanY];
+            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+              TerrainHeightMap^[X + ScanX, Y + ScanY];
             PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[X + ScanX, Y + ScanY];
           end
@@ -1153,8 +1153,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
-        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1, @UEMAP2.POverviewWindowView(
-          OverviewMapFormPtr)^);
+        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1,
+          @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
       end;
       FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
@@ -1261,8 +1261,8 @@ begin
           if (VertexX + ScanX >= 0) and (VertexX + ScanX <= 250) and (VertexY + ScanY >= 0)
              and (VertexY + ScanY <= 250) then
           begin
-            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := TerrainHeightMap^[VertexX
-              + ScanX, VertexY + ScanY];
+            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+              TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
             PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[VertexX + ScanX, VertexY + ScanY];
           end
@@ -1484,8 +1484,8 @@ begin
         for ScanY := -20 to 20 do
           if GFX.IsValidMapPoint(X + ScanX, Y + ScanY) then
           begin
-            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := TerrainHeightMap^[X +
-              ScanX, Y + ScanY];
+            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+              TerrainHeightMap^[X + ScanX, Y + ScanY];
             PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[X + ScanX, Y + ScanY];
           end
@@ -1516,8 +1516,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
-        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1, @UEMAP2.POverviewWindowView(
-          OverviewMapFormPtr)^);
+        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1,
+          @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
         if TerrainHeightMap^[X, Y] = 0 then
           RemoveCellFromRegion(Byte(X), Byte(Y));
       end;
@@ -1608,8 +1608,8 @@ begin
         for ScanY := -20 to 20 do
           if GFX.IsValidMapPoint(VertexX + ScanX, VertexY + ScanY) then
           begin
-            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := TerrainHeightMap^[VertexX
-              + ScanX, VertexY + ScanY];
+            PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+              TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
             PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[VertexX + ScanX, VertexY + ScanY];
           end
@@ -2067,9 +2067,9 @@ begin
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
       begin
-        if TileVisualVariantMap^[X, Y] >=
-          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
-            TerrainSlopeKindMap^[X, Y]].FrameCount) then
+        if TileVisualVariantMap^[X, Y]
+          >= Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]]
+          + TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
       end;
     end;
@@ -2128,11 +2128,11 @@ begin
       else
       begin
         SlopeKind := 0;
-        while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
-          TileY - 1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
-          1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
+        while not ((TerrainHeightMap^[TileX, TileY]
+          + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX, TileY - 1])
+          and (TerrainHeightMap^[TileX, TileY]
+          + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY - 1])
+          and (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
           and (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);
         if SlopeKind > LastSupportedSlopeKind then
@@ -2220,8 +2220,8 @@ begin
       for OffsetY := -Radius to Radius do
       begin
         PWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
-        PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] := TerrainHeightMap^[OffsetX +
-          CenterX, OffsetY + CenterY];
+        PWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] :=
+          TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY];
       end;
     CornerMinusXMinusY.X := -(LongInt(Random(Radius) + 1));
     CornerMinusXMinusY.Y := -(LongInt(Random(Radius) + 1));
@@ -3144,8 +3144,8 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
-  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or (PBackgroundStartupModeView(
-    BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
+  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0)
+    or (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
     WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;

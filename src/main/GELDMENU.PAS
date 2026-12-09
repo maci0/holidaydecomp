@@ -794,8 +794,8 @@ begin
           Top := Integer(PFinanceItemTableView(@Window)^.Items^[111].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width := Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1 - Integer(PFinanceItemTableView(
-            @Window)^.Items^[111].Left);
+          Width := Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1
+            - Integer(PFinanceItemTableView(@Window)^.Items^[111].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],

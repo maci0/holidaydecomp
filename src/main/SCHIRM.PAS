@@ -1069,8 +1069,8 @@ begin
           end;
       end;
     end;
-    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and (PMainWindowStateView(
-      Self)^.TitleDoubleClick = 0) then
+    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled
+      and (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)

@@ -1048,11 +1048,11 @@ begin
                   begin
                     PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
                       PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
-                    PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
-                      Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X,
-                      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
-                      Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y] :=
-                        PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
+                    PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+                      + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].X,
+                      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY
+                      + Directions.MotionDeltas[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].Y] :=
+                      PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
                     Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord);
                   end
                   else
@@ -1073,8 +1073,8 @@ begin
           case PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord of
             3: begin
               Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
-              if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 0 then PActorStateDispatchSlots(
-                Slots)^[ActorIndex].KindSpecificFirstWord := 0;
+              if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter = 0 then PActorStateDispatchSlots(Slots)^[
+                ActorIndex].KindSpecificFirstWord := 0;
             end;
             4: begin
               Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
@@ -1116,8 +1116,8 @@ begin
             end;
             2: begin
               Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit);
-              if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit > FrameRanges.Ranges[PActorStateDispatchSlots(
-                Slots)^[ActorIndex].Direction].LastFrame then
+              if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit > FrameRanges.Ranges[
+                PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].LastFrame then
               begin
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := 0;
                 PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
@@ -1145,8 +1145,8 @@ begin
                   if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord = 0 then
                     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 1;
                 end;
-                PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := FrameRanges.Ranges[PActorStateDispatchSlots(
-                  Slots)^[ActorIndex].Direction].InitialFrame;
+                PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit :=
+                  FrameRanges.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].InitialFrame;
               end;
             end;
           end;

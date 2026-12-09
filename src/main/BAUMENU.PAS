@@ -328,9 +328,8 @@ begin
     end;
   end;
   if (PBuildMenuState(Self)^.PressedControl = 2) and (PBuildMenuState(Self)^.TitleDoubleClick = 0) then
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildMenuState(Self)^.ControlBounds^[PBuildMenuState(
-      Self)^.LayoutIndex, 0]
-      .Bottom + 1;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
+      PBuildMenuState(Self)^.ControlBounds^[PBuildMenuState(Self)^.LayoutIndex, 0].Bottom + 1;
   PBuildMenuState(Self)^.PressedControl := 0;
 end;
 
@@ -583,21 +582,19 @@ begin
       end;
   end;
   DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
-    .BasePrice), Obj);
+  DrawBuildMenuControlText(14, 2, 9,
+    GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice), Obj);
   DrawBuildMenuControlText(17, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     MAP.SelectedConstructionKindWord].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-    MAP.BuildingCategoryNamesPtr^[GFX.PPlacementTileRuleTable(
-    MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord]
-    .Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
-    .MaintenanceCost), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(GFX.PBuildingPriceTable(
-    MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord]
-    .RevenueRate), Obj);
+    MAP.BuildingCategoryNamesPtr^[
+    GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category], Obj);
+  DrawBuildMenuControlText(20, 2, 9,
+    GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].MaintenanceCost),
+    Obj);
+  DrawBuildMenuControlText(26, 2, 9,
+    GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].RevenueRate),
+    Obj);
   DrawBuildMenuControlText(23, 2, 9, IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
     MAP.SelectedConstructionKindWord].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
@@ -1383,10 +1380,8 @@ begin
         PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
         PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
       begin
-        ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
-          - NextParity];
-        ResultPoint.Y := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1
-          - NextParity];
+        ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1 - NextParity];
+        ResultPoint.Y := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1 - NextParity];
       end
       else
       begin

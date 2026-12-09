@@ -984,8 +984,7 @@ begin
         Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
-        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle)
-    then
+        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle) then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
@@ -1009,8 +1008,7 @@ begin
     UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
     UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
       UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)
-    then
+    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider) then
     bild.Refresh
   else if Drag.Active <> 0 then
     if ssLeft in Shift then
@@ -1034,8 +1032,7 @@ begin
     UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
     UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
       UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)
-    then
+    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider) then
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;

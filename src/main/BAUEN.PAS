@@ -338,8 +338,8 @@ begin
         Attempts := 1;
         while (not CandidateFound) and (Attempts <= 100) do
         begin
-          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
-            @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
+            PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
@@ -352,8 +352,8 @@ begin
         Attempts := 1;
         while (not CandidateFound) and (Attempts <= 100) do
         begin
-          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
-            @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
+            PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
@@ -366,8 +366,8 @@ begin
         Attempts := 1;
         while (not CandidateFound) and (Attempts <= 100) do
         begin
-          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
-            @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
+            PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
             Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
@@ -376,8 +376,8 @@ begin
       end;
     1, 2, 3:
       begin
-        PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPConstructionChoices(
-          @MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
+        PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
+          PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
           Random(PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex, 0]) + 1];
         ChoiceSelected := True;
       end;
@@ -671,10 +671,10 @@ begin
   if SeedRegionId <> 0 then
     while not SiteFound and (Attempts <= 50) do
     begin
-      CandidateX := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
-        TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
-      CandidateY := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
-        TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
+      CandidateX := Random(SearchSpan)
+        + (SeedX - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1);
+      CandidateY := Random(SearchSpan)
+        + (SeedY - SearchRadius - PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         SiteFound := True;
@@ -843,8 +843,8 @@ begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
         begin
-          LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY +
-            FootprintOrigin.Y - 1];
+          LevelingState.SampledTileOwners[Actor] :=
+            TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1];
           TileHandled := True;
           LevelingResult := 1;
         end
@@ -946,8 +946,9 @@ var
 begin
   if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
-      @MAP.AIQueues.FootprintRouteQueues)^^[Actor]));
+    QueueCount :=
+      GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[
+      Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -962,8 +963,9 @@ begin
   end
   else
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(
-      @MAP.AIQueues.RouteCandidateQueues)^^[Actor]));
+    QueueCount :=
+      GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[
+      Actor]));
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
@@ -1197,11 +1199,9 @@ begin
       begin
         AIBuildStateText := FindBuildSeedText;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
-        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
-          MinInt32(8,
-            PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(
-            AIChosenBuildingTablePtr)^[Actor]].VariantSpan) * 4
-          then
+        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts > MinInt32(8,
+          PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].VariantSpan)
+          * 4 then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
           if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
@@ -1605,13 +1605,13 @@ begin
     BuildFixedState.SampledTileOwners[Actor] := 0;
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].X := Random(200) + 25;
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
-    PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] := PPConstructionCoords(
-      @MAP.AIConstruction.CandidatePoints)^^[Actor];
+    PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] :=
+      PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor] := Random(7);
     PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^[Actor] := 1;
     PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^[Actor] := Random(2) + 7;
-    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^[Actor] := PPConstructionActorWords(
-      @MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor];
+    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^[Actor] :=
+      PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor];
     PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := 9;
     PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := 2;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
@@ -1622,8 +1622,8 @@ begin
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-    PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] := PPConstructionCoords(
-      @MAP.AIConstruction.CandidatePoints)^^[Actor];
+    PPConstructionCoords(@MAP.AIConstruction.RouteStartPoints)^^[Actor] :=
+      PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
     PPConstructionActorBytes(@MAP.AIConstruction.RouteStartDirections)^^[Actor] := 0;
     for StepByteIndex := 4 to 11 do
       PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;

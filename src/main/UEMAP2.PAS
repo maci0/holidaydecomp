@@ -855,8 +855,7 @@ begin
           CoarseMapEffectExtent, CoarseMapEffectExtent
           + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
           else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
-          -
+        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel -
           Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
           Byte(StructureOverviewPadding) + BottomPixel, @Window)
           else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -873,8 +872,7 @@ begin
           CoarseMapEffectExtent, CoarseMapEffectExtent
           + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
           else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
-          -
+        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel -
           Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
           Byte(StructureOverviewPadding) + BottomPixel, @Window)
           else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);

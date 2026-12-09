@@ -743,8 +743,7 @@ begin
   if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y,
     Dateimenuebild)
     or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y,
-      Dateimenuebild)
-      then
+      Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ELSE}
   if Button = mbLeft then
@@ -824,8 +823,7 @@ begin
   if UIBASE.PBitmapButton(@FileListDownButton)^.HandleMouseUp(X, Y,
     Dateimenuebild)
     or UIBASE.PBitmapButton(@FileListUpButton)^.HandleMouseUp(X, Y,
-      Dateimenuebild)
-      then
+      Dateimenuebild) then
     TImage(Dateimenuebild).Refresh;
 {$ENDIF}
 end;

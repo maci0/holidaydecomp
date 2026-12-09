@@ -448,8 +448,7 @@ begin
     goto AfterBaseChecks;
   end;
   if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[ScanX,
-    ScanY] <= MAP.LastRiverBridgeTerrainKind)
-    then
+    ScanY] <= MAP.LastRiverBridgeTerrainKind) then
   begin
     ResultCode := MAP.StatusBridgeInWay;
     goto AfterBaseChecks;
@@ -460,8 +459,7 @@ begin
     goto AfterBaseChecks;
   end;
   if (MAP.StructureTileKindMap^[ScanX, ScanY] <> 255) and
-    (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind)
-    then
+    (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind) then
   begin
     ResultCode := MAP.StatusBuildingInWay;
     MAP.BlockedTileX := ScanX;
