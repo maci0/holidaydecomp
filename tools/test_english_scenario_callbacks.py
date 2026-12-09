@@ -223,7 +223,7 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
         for typename in ("TExtendedToggleCallbacks", "TScenarioToggleCallbacks"):
             body, = re.findall(typename + r"\s*=\s*object\(UIBASE\.TExtendedBitmapToggle\)(.*?)\bend;", clean, re.S)
             declarations = [line.strip() for line in body.splitlines() if line.strip()]
-            self.assertEqual(declarations, ["procedure Draw(C:Pointer);virtual;", "procedure OnStateChange;virtual;"])
+            self.assertEqual(declarations, ["procedure Draw(C: Pointer); virtual;", "procedure OnStateChange; virtual;"])
 
 
 if __name__ == "__main__":

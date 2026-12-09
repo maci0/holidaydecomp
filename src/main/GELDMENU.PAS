@@ -1001,9 +1001,7 @@ begin
   with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[5] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-    begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];
-    end;
     if Count < HistorySampleCapacity then Inc(Count)
     else First := (First + 1) mod HistorySampleCapacity;
   end;
@@ -1226,9 +1224,7 @@ begin
     else
       Halt(0);
     for CoordinateIndex := 0 to 3 do
-    begin
       Read(InputFile, Finance.Items^[ItemIndex].Coordinates[CoordinateIndex]);
-    end;
   end;
   Close(InputFile);
   {$I+}
@@ -1314,8 +1310,7 @@ begin
   Finance.Bitmaps[FinancePressedMenuButtonBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[FinanceMenuButtonBitmap], @Finance.Bitmaps[FinancePressedMenuButtonBitmap],
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
-    9, 8, 5, 112, 32);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[21], 9, 8, 5, 112, 32);
   Finance.Bitmaps[FinanceValueToggleBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinancePressedValueToggleBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');

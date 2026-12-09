@@ -845,9 +845,6 @@ begin
   DATEN.ActorFrameEnabled := 1;
 end;
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000a21b7 }
 function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
   UpperBoundHeight: Integer): Boolean;

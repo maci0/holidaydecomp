@@ -121,9 +121,7 @@ begin
     IsActorDirectionBlocked := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001302c3 }
 function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
@@ -147,9 +145,7 @@ begin
     IsActorDirectionTerrainBlocked := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00130357 }
 function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
@@ -200,9 +196,7 @@ begin
   else
     AdjustOctantDirectionOnce := Direction;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001304ca }
 function IsOutsideInnerMapBounds(UnusedInput, TileX, TileY: Integer): Boolean;
 begin
@@ -211,9 +205,7 @@ begin
   else
     IsOutsideInnerMapBounds := True;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001304f9 }
 procedure ChooseActorDetourOrRemove(ActorIndex: Word);
 type
@@ -624,8 +616,7 @@ type
   TActorStateDispatchSlot = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: Integer;
     Pad: array[0..7] of Byte;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup,
-      Visible, Kind: Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificCounter: Integer;
     KindSpecificLimit: LongInt;
     case Byte of
@@ -1116,8 +1107,8 @@ begin
             2:
               begin
                 Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit);
-                if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit > FrameRanges.Ranges[
-                  PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].LastFrame then
+                if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit >
+                  FrameRanges.Ranges[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction].LastFrame then
                 begin
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit := 0;
                   PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +

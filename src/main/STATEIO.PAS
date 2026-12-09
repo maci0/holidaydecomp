@@ -41,6 +41,7 @@ begin
   BlockWrite(StateFile, MAP.HighestRegionId, 2);
   {$I+}
 end;
+
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
 begin
@@ -158,6 +159,7 @@ begin
   BlockWrite(StateFile, EndingFinanceColorState[2], 1);
   {$I+}
 end;
+
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile: file);
 begin
@@ -275,6 +277,7 @@ begin
   BlockRead(StateFile, DATEN.EndingFinanceColorState[2], 1);
   {$I+}
 end;
+
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
@@ -448,10 +451,12 @@ begin
   end;
   MAP.SelectedConstructionKindWord := 0;
 end;
+
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;
 begin
 end;
+
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
 var

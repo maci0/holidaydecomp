@@ -1788,8 +1788,7 @@ begin
   DATEN.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, 104, 425, 15);
   DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, 170, 220, 180, 16);
   DATEN.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
-    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, 304, 220,
-    16, 16);
+    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, 304, 220, 16, 16);
   DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, 170, 240, 85, 16);
   DATEN.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, 260, 240, 52, 16);
   DATEN.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, 428, 240, 60, 16);
@@ -1832,41 +1831,29 @@ begin
 {$IFDEF ENGLISH}
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 269, 468, 30);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    5, 219, 111, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 219, 111, 13);
   PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    5, 236, 111, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 236, 111, 13);
   PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    5, 253, 111, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 253, 111, 13);
   PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    119, 219, 129, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 219, 129, 13);
   PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    119, 236, 129, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 236, 129, 13);
   PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    119, 253, 129, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 253, 129, 13);
   PNativeStartScenario8Toggle(@Window.Scenario8Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    251, 219, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 219, 120, 13);
   PNativeStartScenario9Toggle(@Window.Scenario9Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    251, 236, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 236, 120, 13);
   PNativeStartScenario10Toggle(@Window.Scenario10Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    251, 253, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 253, 120, 13);
   PNativeStartScenario11Toggle(@Window.Scenario11Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    374, 219, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 219, 120, 13);
   PNativeStartScenario12Toggle(@Window.Scenario12Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    374, 236, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
-    374, 253, 120, 13);
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 253, 120, 13);
 {$ELSE}
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
@@ -1986,7 +1973,8 @@ begin
       or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
+      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
+      or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle)
@@ -2022,7 +2010,8 @@ begin
       or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild))
-      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
+      or LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild))
+      or ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild))
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle)
       or UIBASE.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle)
@@ -2067,9 +2056,11 @@ begin
     or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider)
     or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider)
     or UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), RiverCountSlider)
-    or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild))
+    or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild))
+    or AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild))
     or ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild))
-    or LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild)) then
+    or LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild))
+    or ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild)) then
     TControl(@PStartImageView(Bild)^).Refresh;
 end;
 

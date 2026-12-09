@@ -846,62 +846,48 @@ begin
     PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
   PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100,
-        20);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
     @Thighscoreform(@Window).PrimaryBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265,
-    100, 20);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265, 100, 20);
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10,
-    3, 230, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 3, 230, 126, 13);
   PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10,
-    3, 247, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10, 3, 247, 126, 13);
   PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10,
-    3, 264, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10, 3, 264, 126, 13);
   PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10,
-    3, 281, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10, 3, 281, 126, 13);
   PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10,
-    129, 230, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10, 129, 230, 126, 13);
   PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10,
-    129, 247, 126, 13);
+      PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10, 129, 247, 126, 13);
   PNativeHighScoreCategory8Toggle(@Thighscoreform(@Window).Category8Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0], 0, 9, 10,
-    129, 264, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0], 0, 9, 10, 129, 264, 126, 13);
   PNativeHighScoreCategory9Toggle(@Thighscoreform(@Window).Category9Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1], 0, 9, 10,
-    129, 281, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1], 0, 9, 10, 129, 281, 126, 13);
   PNativeHighScoreCategory10Toggle(@Thighscoreform(@Window).Category10Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2], 0, 9, 10,
-    265, 230, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2], 0, 9, 10, 265, 230, 126, 13);
   PNativeHighScoreCategory11Toggle(@Thighscoreform(@Window).Category11Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3], 0, 9, 10,
-    265, 247, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3], 0, 9, 10, 265, 247, 126, 13);
   PNativeHighScoreCategory12Toggle(@Thighscoreform(@Window).Category12Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4], 0, 9, 10,
-    265, 264, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4], 0, 9, 10, 265, 264, 126, 13);
   PNativeHighScoreCategory13Toggle(@Thighscoreform(@Window).Category13Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5], 0, 9, 10,
-    265, 281, 126, 13);
+        PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5], 0, 9, 10, 265, 281, 126, 13);
   PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
       PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0,
@@ -927,32 +913,25 @@ begin
     100, 20);
   PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4], 0, 9, 10,
-    8, 237, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4], 0, 9, 10, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5], 0, 9, 10,
-    8, 257, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5], 0, 9, 10, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6], 0, 9, 10,
-    8, 277, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6], 0, 9, 10, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7], 0, 9, 10,
-    192, 237, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7], 0, 9, 10, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8], 0, 9, 10,
-    192, 257, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8], 0, 9, 10, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9], 0, 9, 10,
-    192, 277, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9], 0, 9, 10, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
     @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10], 0, 9, 10,
-    392, 237, 160, 16);
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10], 0, 9, 10, 392, 237, 160, 16);
 
 {$ENDIF}
   TForm(@Window).Height := 300;

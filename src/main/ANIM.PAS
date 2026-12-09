@@ -306,8 +306,7 @@ begin
                 if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(1);
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                  Byte(Kind);
+                  PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
               end;
             MAP.SharkActorKind:
               begin
@@ -325,8 +324,7 @@ begin
                     PSignedActorSlots(Slots)^[ActorIndex].TileX +
                     PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                  Byte(Kind);
+                  PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
               end;
             MAP.TennisActorKind:
               begin
@@ -462,8 +460,7 @@ begin
                   LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Word(Random(5))) -
                   2;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                  Byte(Kind);
+                  PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
                 MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
@@ -488,8 +485,7 @@ begin
                   LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileY) + LongInt(Word(Random(5))) -
                   2;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                  Byte(Kind);
+                  PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
                 MAP.PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
@@ -518,8 +514,7 @@ begin
                 Slots^[ActorIndex].PixelOffsetX := 0;
                 Slots^[ActorIndex].PixelOffsetY := 0;
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                  PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                  Byte(Kind);
+                  PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
               end;
             MAP.ConstructionSiteActorKind:
               begin
@@ -1445,8 +1440,7 @@ begin
               AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + 399, 1, 0, 1, Byte(Kind), 0,
                 30, 0, 0, 0, 0, 0);
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
-                PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
-                Byte(Kind);
+                PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
             end;
         end;
         if ActorIndex = Integer(ActorSlotHighWater) then UsedHighWaterSlot := True;
@@ -1693,9 +1687,7 @@ begin
   VisibleActorsPtr^[VisibleActorCount].ActorIndex := ActorIndex;
   VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001130ba }
 procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: Integer; Index: Word);
 begin
@@ -2226,8 +2218,12 @@ begin
               begin
                 if Draw.Left > Draw.ClipX then
                 begin
-                  if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then begin end
-                  else Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX);
+                  if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                  begin
+                    { Already inside the clip. }
+                  end
+                  else
+                    Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX);
                 end
                 else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
                 begin
@@ -2245,8 +2241,12 @@ begin
                 end;
                 if Draw.Top > Draw.ClipY then
                 begin
-                  if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then begin end
-                  else Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY);
+                  if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
+                  begin
+                    { Already inside the clip. }
+                  end
+                  else
+                    Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY);
                 end
                 else if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
                 begin
@@ -3082,12 +3082,10 @@ begin
           GFX.NormalizeMapPoint(MAP.PActorStates(Slots)^[ActorIndex].Position, Origin);
           RotatedX := Maps.StructureOffsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY)].X +
-              Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY)].X + Integer(Origin.X);
           RotatedY := Maps.StructureOffsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y +
-              Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y + Integer(Origin.Y);
           PSignedActorSlots(Slots)^[ActorIndex].TileX := RotatedX;
           PSignedActorSlots(Slots)^[ActorIndex].TileY := RotatedY;
         end;
@@ -3096,12 +3094,10 @@ begin
           GFX.NormalizeMapPoint(MAP.PActorStates(Slots)^[ActorIndex].Position, Origin);
           RotatedX := MissHolidayActorOffsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY)].X +
-              Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY)].X + Integer(Origin.X);
           RotatedY := MissHolidayActorOffsets.Offsets[DATEN.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y +
-              Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY)].Y + Integer(Origin.Y);
           PSignedActorSlots(Slots)^[ActorIndex].TileX := RotatedX;
           PSignedActorSlots(Slots)^[ActorIndex].TileY := RotatedY;
         end;

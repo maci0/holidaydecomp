@@ -526,7 +526,6 @@ var
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
 
-
 type
   TTerrainSlopeHeightTable = array[0..18] of Integer;
   TTerrainSlopeHeightView = packed record

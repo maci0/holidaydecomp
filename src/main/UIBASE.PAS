@@ -208,8 +208,8 @@ type
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
 
 procedure DrawControlBase(Image: Pointer; var ControlStorage);
-function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word; var
-  ListStorage: TControlBoundsView): Boolean;
+function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word;
+  var ListStorage: TControlBoundsView): Boolean;
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
 procedure NotifyListSelectionBase(ReceiverSelector, ReceiverOffset: Word);
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
@@ -439,8 +439,8 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
-function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word; var
-  ListStorage: TControlBoundsView): Boolean;
+function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word;
+  var ListStorage: TControlBoundsView): Boolean;
 var
   Receiver: TBitmapListBaseMethods absolute ListStorage;
   Image: Pointer absolute ImageOffset;
@@ -759,8 +759,7 @@ begin
     Src := Toggle.SelectedBitmap^.Canvas.Handle
   else
     Src := Toggle.NormalBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Toggle.Left, Toggle.Top, Toggle.Height, Toggle.Height,
-    Src, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Dest, Toggle.Left, Toggle.Top, Toggle.Height, Toggle.Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190666 }
@@ -877,8 +876,7 @@ begin
     Src := Button.PressedBitmap^.Canvas.Handle
   else
     Src := Button.NormalBitmap^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Button.Left, Button.Top, Button.Width, Button.Height,
-    Src, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Dest, Button.Left, Button.Top, Button.Width, Button.Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190958 }
@@ -1104,8 +1102,7 @@ var
 begin
   Slider.Changed := 0;
   if (Slider.InteractionState = SliderThumb) and ControlContainsPoint(PointerX, PointerY, Rect) and
-    (Slider.Maximum-Slider.Minimum
-    <> 0) then
+    (Slider.Maximum-Slider.Minimum <> 0) then
   begin
     PreviousValue := Slider.Value;
     if Slider.Horizontal <> 0 then

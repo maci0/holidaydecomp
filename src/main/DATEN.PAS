@@ -440,9 +440,7 @@ begin
       end;
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile: file);
 type
@@ -1032,18 +1030,14 @@ begin
   else
     AreMapTileLayersClear := False;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00021efa }
 function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
 begin
   IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and
     AreMapTileLayersClear(TileX, TileY);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00021f2d }
 function IsClearFlatWaterTile(TileX, TileY: Word): Boolean;
 begin

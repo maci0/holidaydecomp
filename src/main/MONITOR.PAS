@@ -163,8 +163,7 @@ begin
     Main.AnimationsTimer.Enabled := SavedTimer;
   end;
 end;
-{$F+}
-{$F-}
+
 { ADDRESS: MAIN 0x0009034f }
 procedure StopMonitorVideo;
 begin
@@ -181,8 +180,7 @@ begin
     MAP.NewsSpeechOpen := 0;
   end;
 end;
-{$F+}
-{$F-}
+
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
@@ -478,6 +476,7 @@ begin
       end;
   end;
 end;
+
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 var
@@ -604,6 +603,7 @@ begin
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
+
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 var
@@ -659,6 +659,7 @@ begin
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
 end;
+
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 type
@@ -699,6 +700,7 @@ begin
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
+
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 var
@@ -723,6 +725,7 @@ begin
     DrawNewsEntry(MAP.SelectedNewsIndex);
   MAP.NewsMonitorInputReady := 1;
 end;
+
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
@@ -755,8 +758,7 @@ begin
           WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
           WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
           if Random(20) = 1 then
-            WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16,
-              SRCCOPY);
+            WinProcs.BitBlt(Handles.Back, 243, 91, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16, SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
@@ -814,6 +816,7 @@ begin
     end;
   end;
 end;
+
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
 {$I-}
@@ -912,6 +915,7 @@ begin
   TObject(MAP.NewsButtonStripBitmap).Free;
   TObject(MAP.NewsAnimationBitmap).Free;
 end;
+
 { ADDRESS: MAIN 0x00092524 }
 procedure WriteNewsMonitorState(var StateFile: file);
 {$I-}
@@ -946,6 +950,7 @@ end;
 procedure TFernseher.FormShow;
 begin
 end;
+
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 {$F-}
@@ -1027,16 +1032,19 @@ begin
       CloseNewsMonitor;
     end;
 end;
+
 { ADDRESS: MAIN 0x0009286b }
 procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseDown(X, Y);
 end;
+
 { ADDRESS: MAIN 0x0009287d }
 procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseUp(X, Y);
 end;
+
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1057,6 +1065,7 @@ begin
   else
     HandleMonitorTitleMouseDown(X, Y);
 end;
+
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1068,6 +1077,7 @@ begin
   else
     HandleMonitorTitleMouseUp(X, Y);
 end;
+
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1081,6 +1091,7 @@ begin
         MaxInt32(0, LongInt(TitleDragCursor.Y - TitleDragAnchor.Y))));
     end;
 end;
+
 { ADDRESS: MAIN 0x000929e2 }
 procedure TFernseher.FormHide;
 begin
@@ -1088,6 +1099,7 @@ begin
   ActivateWaveMixer;
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;
+
 { ADDRESS: MAIN 0x00092a05 }
 procedure InitializeSessionOptions;
 begin
@@ -1095,6 +1107,7 @@ begin
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetSessionFlags;
   ANIM.ClearAnimationControlFlag;
 end;
+
 { ADDRESS: MAIN 0x00092a19 }
 procedure LoadSavedGame(FileName: string);
 {$I-}

@@ -1408,8 +1408,7 @@ begin
       Board2 := DATEN.AddRegionStatistics(Board2, SourceRegion^.Board2);
       Board3 := DATEN.AddRegionStatistics(Board3, SourceRegion^.Board3);
       SecondaryRegionCount := SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;
-      PalmAndFootprintCount :=
-          PalmAndFootprintCount+SourceRegion^.PalmAndFootprintCount;
+      PalmAndFootprintCount := PalmAndFootprintCount+SourceRegion^.PalmAndFootprintCount;
       LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
       AppendFirstRegionChildReferences(FirstChildReferences, SourceRegion^.FirstChildReferences);
       AppendSecondRegionChildReferences(SecondChildReferences, SourceRegion^.SecondChildReferences);
@@ -1554,9 +1553,7 @@ begin
     SecondChild := SecondChild^.Next;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000d2e05 }
 procedure ReadFirstRegionChildren(var StateFile: File);
 var
@@ -1582,9 +1579,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadSecondRegionChildren(var StateFile: File);
 var
@@ -1610,9 +1604,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteFirstRegionChildren(var StateFile: File);
 var
@@ -1630,9 +1621,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteSecondRegionChildren(var StateFile: File);
 var
@@ -1650,9 +1638,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var StateFile: File);
 var
@@ -1672,9 +1657,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var StateFile: File);
 var
@@ -1692,9 +1674,6 @@ begin
   end;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d313e }
 procedure ReadRegionNodes(var StateFile: File);
 var
@@ -1725,9 +1704,6 @@ begin
   Current^.Next := nil;
 end;
 {$I+}
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000d3244 }
 procedure WriteRegionNodes(var StateFile: File);
 var

@@ -148,7 +148,7 @@ class EnglishReturnMenuTest(unittest.TestCase):
                           if owner == class_segment and at <= class_offset < at + size], ["START"])
         owner, entry = unique("ReturnToStartMenu")
         begin = source.index("procedure ReturnToStartMenu;", source.index("\nimplementation\n"))
-        begin = source.index("\nbegin\n MONITOR.SaveGameToFile", begin) + 1
+        begin = re.compile(r"\nbegin\n\s+MONITOR\.SaveGameToFile").search(source, begin).start() + 1
         line = source[:begin].count("\n") + 1
         sections = re.findall(r"Line numbers for DATEN\(DATEN\.PAS\) segment DATEN\s*\n"
                               r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)

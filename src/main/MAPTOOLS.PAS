@@ -43,9 +43,6 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
-{$F+}
-
-{$F-}
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
@@ -72,9 +69,6 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
-{$F+}
-
-{$F-}
 procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
@@ -82,9 +76,6 @@ begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionAtCursor(Actor: Byte);
 var
   CursorCell: TPoint;
@@ -101,86 +92,50 @@ begin
   else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
-
-{$F-}
 procedure RequestSelectedSabotageAtCursor;
 var
   Auction: TAuctionStateView absolute MAP.AuctionStateStorage;

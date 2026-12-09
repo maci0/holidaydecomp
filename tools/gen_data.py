@@ -1277,7 +1277,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit in blocks:
             text += '\nconst\n  ' + '\n  '.join(blocks[unit]).removesuffix('\nconst') + '\n'
         if unit == 'UIBASE':
-            text += '\n' + support + '\n'
+            text += '\n' + support
         views = [declaration for _, declaration in aliases.get(unit, [])]
         if unit == 'DATEN':
             text += ('\nconst\n  ComputerOpponentCountIndex = 0;\n'
@@ -1331,7 +1331,6 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
             text += '\nvar\n' + '\n'.join(views) + '\n'
         if unit == 'DATEN':
             text += (
-                '\n'
                 '\n'
                 'type\n'
                 '  TTerrainSlopeHeightTable = array[0..18] of Integer;\n'

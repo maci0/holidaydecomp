@@ -149,9 +149,7 @@ begin
     MapFileHead := FollowingNode;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0007389d }
 procedure PrependMapFileName(FileName: string);
 var
@@ -162,9 +160,7 @@ begin
   FileNameNode^.Text := FileName;
   MapFileHead := FileNameNode;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0007390d }
 function GetMapFileNameAt(FileIndex: Integer): string;
 const
@@ -185,9 +181,7 @@ begin
   else
     GetMapFileNameAt := Missing;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00073983 }
 procedure ScanMapFiles;
 type

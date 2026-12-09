@@ -484,9 +484,7 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053b7c }
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
@@ -514,9 +512,7 @@ begin
   else if EditResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(EditResult);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor: Byte);
 var
@@ -525,9 +521,7 @@ begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor: Byte);
 var
@@ -545,97 +539,73 @@ begin
   else if PlacementResult = MAP.StatusBuildingInWay then GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
   else GFX.ShowStatusMessage(PlacementResult);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d25 }
 procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d2f }
 procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d39 }
 procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d43 }
 procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d4d }
 procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d57 }
 procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d61 }
 procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d6b }
 procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d75 }
 procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d7f }
 procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d89 }
 procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(1);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
 var

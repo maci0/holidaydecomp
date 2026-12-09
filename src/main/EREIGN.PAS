@@ -440,8 +440,7 @@ begin
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
                 MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-                MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX,
-                  Origin.Y + ScanY);
+                MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.X := MAP.Slots^[SlotIndex].TileX;
                 Preview.Y := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;

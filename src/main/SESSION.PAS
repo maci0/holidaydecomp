@@ -234,9 +234,6 @@ begin
       end;
     end;
 end;
-{$F+}
-
-{$F-}
 procedure RestoreWindowStates(var StateFile: file);
 type
   TStateWindows = array[0..16] of TForm;

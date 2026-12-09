@@ -25,8 +25,8 @@ procedure TransformStatisticsVector(Vector: Pointer);
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
-procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt; var
-  CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
+procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
+  var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(PlacementPtr: Pointer);
@@ -171,8 +171,8 @@ const
 var
   Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
 begin
-  if (DATEN.EndingFinanceColorState[0] = 0) and (Actor >= 1) and (
-        Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+  if (DATEN.EndingFinanceColorState[0] = 0) and (Actor >= 1) and
+        (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
     if (Amount > 0) and (Balance[Actor] > 0) then
     begin
@@ -186,9 +186,7 @@ begin
     end
     else Balance[Actor] := Balance[Actor]+Amount;
     if Actor = 1 then
-    begin
       GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
-    end;
     if (Actor > 1) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
         1:Balance[Actor] := Balance[Actor]-Amount div 6;
@@ -334,17 +332,13 @@ begin
     WaveValue := ComputeCompositeSineWave(0);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
   FreeMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
 var
@@ -368,9 +362,7 @@ begin
     AdvertisingLevels[1] := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
 begin
@@ -546,9 +538,7 @@ begin
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 0);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
@@ -622,9 +612,7 @@ begin
     GFX.ApplyTileCoarseMapEffect(TileX, TileY, Kind, 1);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f15d9 }
 procedure RegisterPendingPlacement(TileX, TileY, TileKind: Byte; CategoryIndex: ShortInt);
 var
@@ -637,9 +625,7 @@ begin
       MAP.EconomyModelState.CategoryCosts^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f1684 }
 procedure RemoveTileRegionContributions(TileX, TileY, TileKind: Byte);
 begin
@@ -858,9 +844,7 @@ begin
       end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 type
@@ -1110,9 +1094,7 @@ begin
       end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f273a }
 procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin

@@ -38,7 +38,6 @@ type
     Slots: array[0..6] of Pointer;
   end;
 
-
 var
   ProgressPercentIndicatorVMT: TControlVMT5 absolute ProgressPercentIndicatorVMTAnchor;
   BytesProgressPercentIndicatorVMT: array[0..27] of Byte absolute ProgressPercentIndicatorVMTAnchor;

@@ -118,7 +118,7 @@ begin
       Actor := TileOwnerIdMap^[TileX, TileY];
       if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
         (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
-          (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
+        (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
         AppendCoordinateQueueEntry(@PPlayerCoordinateQueues(MAP.AIQueues.RouteCandidateQueues)^[Actor],
           TileY, TileX, Random(4));
     end;
@@ -126,9 +126,6 @@ end;
 
 {$F-}
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00150221 }
 function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
 var
@@ -224,14 +221,14 @@ begin
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 = 255) or
      (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedClass2 =
        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
-    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = 255) or (
-      PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = BuildingKind) or
-     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = 255) or (
-       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = BuildingKind));
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding1 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding2 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding3 = BuildingKind) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = 255) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[RuleIndex].AllowedBuilding4 = BuildingKind));
 end;
 {$F+}
 
@@ -290,9 +287,7 @@ begin
   end;
   TryOffsetBuildCoordinate := Success;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0015064b }
 function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
@@ -318,9 +313,7 @@ begin
     TileClass := 0;
   ClassifyBuildRouteTile := TileClass;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0015078a }
 function SelectActorBuildingChoice(Actor: Byte): Boolean;
 var
@@ -383,13 +376,7 @@ begin
   end;
   SelectActorBuildingChoice := ChoiceSelected;
 end;
-{$F+}
-
-{$F-}
 { TrySelectActorBuildCategory is defined inside its native parent ChooseActorBuildCategory. }
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00150987 }
 function ChooseActorBuildCategory(Actor: Byte): Boolean;
 var
@@ -437,9 +424,7 @@ begin
     end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00150cb6 }
 function HasActorRoadCoverage(Actor: Byte; TileX, TileY: Integer; Width, Height: Byte): Boolean;
 var
@@ -485,9 +470,7 @@ begin
       HasActorRoadCoverage := True;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00150e30 }
 function FindActorBuildSeedInRegion(Actor: Byte; var SeedCoord: TBuildCoordinate): Boolean;
 var
@@ -524,22 +507,6 @@ begin
   end;
   FindActorBuildSeedInRegion := SeedFound;
 end;
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
 {$F+}
 
 const
@@ -683,9 +650,7 @@ begin
     end;
   FindActorBuildSiteNearSeed := SiteFound;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001513f6 }
 function PrepareActorBuildSearchSeed(ActorIndex: Byte): Boolean;
 var
@@ -698,9 +663,7 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex] := SearchSeed;
   PrepareActorBuildSearchSeed := SeedFound;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00151454 }
 function FindActorBuildingPlacement(ActorIndex: Byte): Boolean;
 var
@@ -713,9 +676,7 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex] := BuildSite;
   FindActorBuildingPlacement := SiteFound;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001514b2 }
 procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrigin: TBuildCoordinate; Actor: Byte);
 var
@@ -730,22 +691,16 @@ begin
         (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-          TileY, TileX, 0);
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 0);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-          TileY, TileX, 1);
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 1);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-          TileY, TileX, 2);
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 2);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPPlayerCoordinateQueuePointers(
-          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-          TileY, TileX, 3);
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]), TileY, TileX, 3);
       end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
 var
@@ -769,9 +724,7 @@ begin
   end;
   TryActorConstruction := PlacementResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
@@ -867,9 +820,7 @@ begin
     else StepActorFootprintLeveling := False;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
 var
@@ -930,9 +881,7 @@ begin
   end;
   ExtendActorBuildRoute := RouteExtended;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00151ded }
 function SelectQueuedBuildCandidate(Actor: Byte): Boolean;
 type
@@ -977,9 +926,7 @@ begin
       SelectQueuedBuildCandidate := False;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00151f44 }
 function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 type
@@ -1021,9 +968,7 @@ begin
   end;
   TryPrepareQueuedBuildPosition := PositionFound;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00152060 }
 function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;
 var
@@ -1032,9 +977,7 @@ begin
   PositionFound := TryPrepareQueuedBuildPosition(Actor);
   TryFindActorRoadBuildPoint := PositionFound;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0015207b }
 function FindActorStartingIsland(Actor: Byte): Boolean;
 const
@@ -1069,9 +1012,7 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := CandidateCoord;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001521de }
 function FindDifferentIslandForActor(Actor: Byte): Boolean;
 const
@@ -1113,9 +1054,7 @@ begin
     PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor] := CandidateCoord;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00152463 }
 procedure AdvanceActorBuildingState(Actor: Byte);
 const
@@ -1302,9 +1241,7 @@ begin
       end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00152a60 }
 procedure BalanceActorLoans(ActorIndex: Byte);
 type
@@ -1318,9 +1255,7 @@ begin
     (WORLDOBJ.GetActorLoanBalance(ActorIndex) >= MAP.FinanceTerms.AILoanStep) do
     TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00152ade }
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 type

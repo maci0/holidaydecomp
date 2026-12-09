@@ -141,9 +141,7 @@ begin
     Tables.AuctionRegions[RegionIndex].Right,
     Tables.AuctionRegions[RegionIndex].Bottom);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00050221 }
 procedure DrawAuctionAnimationFrame;
 begin
@@ -181,8 +179,7 @@ begin
   if Auction.SideSpriteAnimating = True then
   begin
     WinProcs.BitBlt(Auction.AuctionImageDC, 282, 149, 52, 30, Auction.AnimationBitmapDC,
-      Tables.SideSpritePositions[Auction.SideSpriteFrame].X, Tables.SideSpritePositions[Auction.SideSpriteFrame].Y,
-      SRCCOPY);
+      Tables.SideSpritePositions[Auction.SideSpriteFrame].X, Tables.SideSpritePositions[Auction.SideSpriteFrame].Y, SRCCOPY);
     Inc(Auction.SideSpriteFrame);
     if Auction.SideSpriteFrame = 4 then
     begin
@@ -385,9 +382,7 @@ begin
       end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var
@@ -414,9 +409,7 @@ begin
   else if Auction.Selector = 22 then
     SOUND.ClearActorOwnedMapObjects(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
@@ -459,8 +452,7 @@ begin
     WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
     Auction.WorkBitmap.Free;
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 1, Tables.AuctionRegions[5].Right -
-      Tables.AuctionRegions[5].Left, 0, 1,
-      Auction.Texts^[10]);
+      Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
     Auction.WorkBitmap := Graphics.TBitmap.Create;
     Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
@@ -529,9 +521,7 @@ begin
     Auction.TickStamp := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
@@ -714,8 +704,7 @@ begin
   WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.TransferBlitDC, 0, 0, SRCCOPY);
   Auction.TitleStripWorkBitmap.Free;
   GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 0, Tables.AuctionRegions[5].Right -
-    Tables.AuctionRegions[5].Left, 0, 1,
-    Auction.Texts^[10]);
+    Tables.AuctionRegions[5].Left, 0, 1, Auction.Texts^[10]);
   TAuktionsform(Auction.Form).leiste.Refresh;
   Auction.PressedRegion := 0;
 end;

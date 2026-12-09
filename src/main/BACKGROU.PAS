@@ -10,8 +10,6 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
 
 {$IFNDEF ENGLISH}
 procedure WriteStateHook(var StateFile: file);
-{$ENDIF}
-{$IFNDEF ENGLISH}
 procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 

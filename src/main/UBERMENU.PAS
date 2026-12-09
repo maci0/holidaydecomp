@@ -266,7 +266,8 @@ begin
     case MenuMode of
       0, 1:
         begin
-          with Entries^[Index]^ do Fee := StepFeeUp(Fee);
+          with Entries^[Index]^ do
+            Fee := StepFeeUp(Fee);
         end;
     else
       with Entries^[Index]^ do Price := DATEN.StepPriceUp(Price, BuildingKind);
@@ -852,9 +853,7 @@ begin
     GetConstructionBankOffset := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0010232a }
 function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
@@ -937,9 +936,7 @@ begin
     SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + TerrainKind;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0010261a }
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var

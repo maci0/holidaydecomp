@@ -758,9 +758,7 @@ begin
           View.ClassNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
         end
         else
-        begin
           View.Placement := FindPlacementContainingPoint(View.TileY, View.TileX);
-        end;
       end;
     end;
   end
@@ -1038,9 +1036,7 @@ begin
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with View.ClassifiedNode.Ptr^ do
-          begin
             Price := DATEN.StepPriceUp(Price, Kind);
-          end;
         RedrawInfoBox(State);
       end;
     4:

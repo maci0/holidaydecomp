@@ -426,8 +426,8 @@ ScanColumns:
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
   begin
-    if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
-      BuildingKind <> MAP.PalmTreeTileKind) then
+    if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
+      (BuildingKind <> MAP.PalmTreeTileKind) then
     begin
       Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
@@ -1476,9 +1476,7 @@ begin
       MAP.IsometricGrid[Col, Row].Y := -Col + Row div 2;
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
 begin
@@ -1492,9 +1490,7 @@ begin
   GetMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
   GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
 begin
@@ -1508,9 +1504,7 @@ begin
   FreeMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
   FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
@@ -1528,9 +1522,7 @@ begin
   GetMem(MAP.BuildingLongNamesPtr, SizeOf(MAP.TBuildingNameRows));
   GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062e48 }
 procedure LoadGameDataTables;
 begin
@@ -1547,18 +1539,14 @@ begin
   MONITOR.LoadBuildingNames;
   MONITOR.LoadBuildingCategoryNames;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062e89 }
 procedure InitializeGameDataTables;
 begin
   AllocateGameDataTables;
   LoadGameDataTables;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
@@ -1576,9 +1564,7 @@ begin
   FreeMem(MAP.BuildingAttributesPtr, SizeOf(TAllocatedPlacementRuleTable));
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
 type
@@ -1650,9 +1636,7 @@ begin
   WASNUN.UpdateProgressPercent(47, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
 begin

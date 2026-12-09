@@ -142,9 +142,7 @@ var
 begin
   PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00140026 }
 procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);
 type
@@ -611,9 +609,7 @@ begin
       for TileY := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
         SpawnActorAtPosition(MAP.PLongIntValue(@TileX)^, 219);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001410c6 }
 procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
@@ -727,15 +723,16 @@ begin
         case Kind of
           0:
             case StructureTileKindMap^[X, Y] of
-              111, 112: case Delay of
-                55: ReplaceBuildingFootprintKind(Y, X, 112);
-                54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
-                2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
-                1: ReplaceBuildingFootprintKind(Y, X, 111);
-              end;
+              111, 112:
+                case Delay of
+                  55: ReplaceBuildingFootprintKind(Y, X, 112);
+                  54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
+                  53: ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
+                    GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
+                  52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                  2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
+                  1: ReplaceBuildingFootprintKind(Y, X, 111);
+                end;
             end;
           1:
             if StructureTileKindMap^[X, Y] in [113..120] then
@@ -799,9 +796,7 @@ begin
     MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00141b31 }
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
@@ -826,9 +821,7 @@ begin
     MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00141d5e }
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 type

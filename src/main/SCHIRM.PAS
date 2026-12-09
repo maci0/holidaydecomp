@@ -471,8 +471,7 @@ var
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 0, 16, SRCAND);
+  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20, Src, 0, 16, SRCAND);
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
     Src, 16, 16, SRCINVERT);
   THauptschirm(@Window).NSScrollbild.Refresh;
@@ -651,8 +650,7 @@ var
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 0, 0, SRCAND);
+  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16, Src, 0, 0, SRCAND);
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
     Src, 20, 0, SRCINVERT);
   THauptschirm(@Window).WOScrollbild.Refresh;
@@ -1209,8 +1207,7 @@ begin
   Graphics.TBitmap(THauptschirm(@Window).CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
   Graphics.TBitmap(THauptschirm(@Window).PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
   THauptschirm(@Window).MainCompassToggle.Initialize(
-    @THauptschirm(@Window).CompassBitmap, @THauptschirm(@Window).PressedCompassBitmap, '', 0, 9, 0, 0, 16,
-      16);
+    @THauptschirm(@Window).CompassBitmap, @THauptschirm(@Window).PressedCompassBitmap, '', 0, 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainCompassToggle.Enable(Pointer(THauptschirm(@Window).eckimage));
   with TControl(Pointer(THauptschirm(@Window).CloseBild)) do
   begin
@@ -1234,8 +1231,7 @@ begin
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainCloseButton.Enable(Pointer(THauptschirm(@Window).CloseBild));
   THauptschirm(@Window).MainMinimizeButton.Initialize(
-    @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16,
-      16);
+    @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainMinimizeButton.Enable(Pointer(THauptschirm(@Window).Kleinbild));
   TForm(@Window).Show;
   TControl(@Window).Repaint;
@@ -1340,9 +1336,7 @@ begin
   DATEN.SetMapOrientation(Byte(Orientation));
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00042d4c }
 procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
 begin
@@ -1355,9 +1349,7 @@ begin
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00042daa }
 procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
 var

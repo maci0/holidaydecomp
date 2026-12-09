@@ -281,9 +281,7 @@ begin
       Baumenuebild.Refresh;
       {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(10);
       if HitTestBuildMenuControl(X, Y, 31, PBuildMenuState(Self)^) then
-      begin
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
-      end;
     end
     else if PBuildMenuState(Self)^.PressedControl = 10 then
     begin
@@ -659,8 +657,7 @@ begin
               Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
-              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode,
-              Index][0]], Obj);
+              MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);
           Inc(Row);
           Inc(Index);
         end;

@@ -1296,9 +1296,7 @@ begin
   RaiseTerrainVertexFree := EditResult;
   FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00161290 }
 function LowerHeightAboveZero(VertexX, VertexY: Word): Word;
   { ADDRESS: MAIN 0x00161162 }
@@ -1642,9 +1640,7 @@ begin
     EditResult := StatusAlreadyDeep;
   LowerTerrainVertexFree := EditResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001629c0 }
 procedure RebuildLandRegions;
 const
@@ -1934,9 +1930,7 @@ begin
     EditResult := StatusOutsideMap;
   LevelVertexToHeightFree := EditResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00162e03 }
 function LevelCellCornersToHeight(CellY, CellX, TargetHeight: Integer): Word;
 var
@@ -1952,9 +1946,7 @@ begin
     EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, TargetHeight);
   LevelCellCornersToHeight := EditResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00162e6f }
 function SetDirectionalCellSlope(CellY, CellX: Integer; UpperHeight, Direction: Byte): Word;
 var
@@ -2005,9 +1997,7 @@ begin
   end;
   SetDirectionalCellSlope := EditResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00163030 }
 procedure ResetMapLayers;
 var
@@ -2141,9 +2131,7 @@ begin
         RefreshTerrainTile(TileX, TileY);
       end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016371e }
 procedure SwapMapCells(var FirstCell, SecondCell: TMapTilePoint);
 var
@@ -2153,9 +2141,7 @@ begin
   FirstCell := SecondCell;
   SecondCell := SavedCell;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00163904 }
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 type
@@ -2261,9 +2247,7 @@ begin
               (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00163c5c }
 procedure GenerateClosedPathTerrain;
 const
@@ -2340,12 +2324,9 @@ begin
       PercentScale + TerrainPathPointBounds[PathSegmentCount, 0],
                 LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
       Random(PercentScale + 1) div PercentScale +
-      TerrainPathPointBounds[PathSegmentCount, 1],
-                Random(3) + 2);
+      TerrainPathPointBounds[PathSegmentCount, 1], Random(3) + 2);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016404c }
 procedure ScatterTerrainPolygonsInCircle(CenterX, CenterY, CircleRadius, ScatterOdds, PolygonRadiusLimit: Integer);
 var
@@ -2366,9 +2347,7 @@ begin
         end;
       end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016412c }
 procedure GenerateCentralTerrain;
 begin
@@ -2379,9 +2358,7 @@ begin
     PMapDataGrid(MapWorkspacePointers[CentralRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn] - 30,
     PMapDataGrid(MapWorkspacePointers[OffsetCentralOddsSlot])^[TerrainPresetRow, TerrainPresetColumn], 20);
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001641b5 }
 procedure GenerateScatteredTerrain(CircleCount: Integer);
 var
@@ -2394,9 +2371,7 @@ begin
       Random(15) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^[TerrainPresetRow, TerrainPresetColumn]), 15);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016424f }
 procedure AssignRiverTileGraphic(TileY, TileX: Word; IncomingDirection, OutgoingDirection: Byte);
 var
@@ -2416,34 +2391,22 @@ begin
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 4;
-                        end;
+                        GraphicIndex := 4;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 5;
-                        end;
+                        GraphicIndex := 5;
                     end;
                   end;
                 3:
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 25;
-                        end;
+                        GraphicIndex := 25;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 26;
-                        end;
+                        GraphicIndex := 26;
                       GrassSandTerrainKind:
-                        begin
-                          GraphicIndex := 27;
-                        end;
+                        GraphicIndex := 27;
                       WaterTerrainKind:
-                        begin
-                          GraphicIndex := 31;
-                        end;
+                        GraphicIndex := 31;
                     end;
                   end;
               end;
@@ -2452,26 +2415,18 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 12;
-                  end;
+                  GraphicIndex := 12;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 13;
-                  end;
+                  GraphicIndex := 13;
               end;
             end;
           3:
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 10;
-                  end;
+                  GraphicIndex := 10;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 11;
-                  end;
+                  GraphicIndex := 11;
               end;
             end;
         end;
@@ -2483,13 +2438,9 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 8;
-                  end;
+                  GraphicIndex := 8;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 9;
-                  end;
+                  GraphicIndex := 9;
               end;
             end;
           1:
@@ -2499,34 +2450,22 @@ begin
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 6;
-                        end;
+                        GraphicIndex := 6;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 7;
-                        end;
+                        GraphicIndex := 7;
                     end;
                   end;
                 0:
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 16;
-                        end;
+                        GraphicIndex := 16;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 17;
-                        end;
+                        GraphicIndex := 17;
                       GrassSandTerrainKind:
-                        begin
-                          GraphicIndex := 18;
-                        end;
+                        GraphicIndex := 18;
                       WaterTerrainKind:
-                        begin
-                          GraphicIndex := 28;
-                        end;
+                        GraphicIndex := 28;
                     end;
                   end;
               end;
@@ -2535,13 +2474,9 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 10;
-                  end;
+                  GraphicIndex := 10;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 11;
-                  end;
+                  GraphicIndex := 11;
               end;
             end;
         end;
@@ -2553,13 +2488,9 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 14;
-                  end;
+                  GraphicIndex := 14;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 15;
-                  end;
+                  GraphicIndex := 15;
               end;
             end;
           2:
@@ -2569,34 +2500,22 @@ begin
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 4;
-                        end;
+                        GraphicIndex := 4;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 5;
-                        end;
+                        GraphicIndex := 5;
                     end;
                   end;
                 1:
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 19;
-                        end;
+                        GraphicIndex := 19;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 20;
-                        end;
+                        GraphicIndex := 20;
                       GrassSandTerrainKind:
-                        begin
-                          GraphicIndex := 21;
-                        end;
+                        GraphicIndex := 21;
                       WaterTerrainKind:
-                        begin
-                          GraphicIndex := 29;
-                        end;
+                        GraphicIndex := 29;
                     end;
                   end;
               end;
@@ -2605,13 +2524,9 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 8;
-                  end;
+                  GraphicIndex := 8;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 9;
-                  end;
+                  GraphicIndex := 9;
               end;
             end;
         end;
@@ -2623,26 +2538,18 @@ begin
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 14;
-                  end;
+                  GraphicIndex := 14;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 15;
-                  end;
+                  GraphicIndex := 15;
               end;
             end;
           2:
             begin
               case BaseKind of
                 SandTerrainKind:
-                  begin
-                    GraphicIndex := 12;
-                  end;
+                  GraphicIndex := 12;
                 GrassTerrainKind:
-                  begin
-                    GraphicIndex := 13;
-                  end;
+                  GraphicIndex := 13;
               end;
             end;
           3:
@@ -2652,34 +2559,22 @@ begin
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 6;
-                        end;
+                        GraphicIndex := 6;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 7;
-                        end;
+                        GraphicIndex := 7;
                     end;
                   end;
                 2:
                   begin
                     case BaseKind of
                       SandTerrainKind:
-                        begin
-                          GraphicIndex := 22;
-                        end;
+                        GraphicIndex := 22;
                       GrassTerrainKind:
-                        begin
-                          GraphicIndex := 23;
-                        end;
+                        GraphicIndex := 23;
                       GrassSandTerrainKind:
-                        begin
-                          GraphicIndex := 24;
-                        end;
+                        GraphicIndex := 24;
                       WaterTerrainKind:
-                        begin
-                          GraphicIndex := 30;
-                        end;
+                        GraphicIndex := 30;
                     end;
                   end;
               end;
@@ -2694,9 +2589,7 @@ begin
     TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + FirstRiverBridgeTerrainKind;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164506 }
 function ChooseRiverSourceCandidate(var SourceCell: TMapTilePoint): Boolean;
 const
@@ -2713,9 +2606,7 @@ begin
   if AttemptCount > SourceSearchLimit then ChooseRiverSourceCandidate := False
   else ChooseRiverSourceCandidate := True;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164560 }
 procedure StepCellInCardinalDirection(Cell: PMapTilePoint; Direction: Byte);
 begin
@@ -2730,9 +2621,7 @@ begin
       Dec(Cell^.X);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016459a }
 function FlattenRiverSourcePair(SourceCell, AdjacentCell: TMapTilePoint; UnusedDirection: Byte): Word;
 var
@@ -2753,9 +2642,7 @@ begin
   else
     FlattenRiverSourcePair := 1;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164618 }
 function PlaceRiverSourcePair(var RiverCell: TMapTilePoint; var Direction: Byte): Word;
 const
@@ -2779,9 +2666,7 @@ begin
   else
     PlaceRiverSourcePair := 1;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0016470c }
 function SumCellCornerHeights(TileX, TileY: Integer): Word;
 begin
@@ -2789,9 +2674,7 @@ begin
     TerrainHeightMap^[TileX - 1, TileY] +
     TerrainHeightMap^[TileX - 1, TileY - 1];
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164786 }
 function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 begin
@@ -2803,9 +2686,7 @@ begin
   else
     HasAdjacentRiverTile := False;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001647ff }
 function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
 var
@@ -2818,9 +2699,7 @@ begin
   if TerrainBaseKindMap^[TileX, TileY + 1] >= FirstRiverBridgeTerrainKind then Inc(AdjacentCount);
   CountAdjacentRiverTiles := AdjacentCount;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001648d7 }
 function ChooseRiverDirectionByHeight(TileY, TileX: Integer; IncomingDirection: Byte): Byte;
 const
@@ -2916,9 +2795,7 @@ begin
   if TryPlusX = 1 then
     ChooseRiverDirectionByHeight := 1;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164a7d }
 function AdvanceRiverOneTile(var RiverCell: TMapTilePoint; var IncomingDirection: Byte): Word;
 var
@@ -2965,17 +2842,13 @@ begin
   end;
   AdvanceRiverOneTile := EditResult;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164bea }
 function GetOppositeCardinalDirection(Direction: Byte): ShortInt;
 begin
   GetOppositeCardinalDirection := (Direction + 2) mod 4;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164cb1 }
 procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
 var
@@ -3006,9 +2879,7 @@ begin
     EraseResult := StepToAdjacentRiverTileForErasure(RiverCell);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164d19 }
 procedure GenerateSingleRiver;
 var
@@ -3029,9 +2900,7 @@ begin
     end;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164d79 }
 procedure GenerateRivers(RiverCount: Word);
 var
@@ -3040,9 +2909,7 @@ begin
   for RiverIndex := 1 to RiverCount do
     GenerateSingleRiver;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164dae }
 procedure PopulateTerrainVariantsAndPalmTrees;
 var
@@ -3077,9 +2944,7 @@ begin
       end;
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00164fd1 }
 procedure SmoothTerrainHeights;
 var
@@ -3110,9 +2975,7 @@ begin
         RaiseHeightWithinBounds(TileX, TileY);
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x001652a4 }
 procedure ApplyInitialCoarseMapEffects;
 const

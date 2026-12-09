@@ -58,12 +58,14 @@ begin
   TForm(@FormStorage).Left := 0;
   TForm(@FormStorage).Show;
 end;
+
 { ADDRESS: MAIN 0x00003cec }
 procedure ReleaseDummyCloseImage(var FormStorage);
 begin
   TDummyForm(@FormStorage).CloseBitmap.Free;
   TForm(@FormStorage).Hide;
 end;
+
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -86,6 +88,7 @@ begin
   else
     ReadBoundedActorTileState := 0;
 end;
+
 { ADDRESS: MAIN 0x00003d9e }
 function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
 const
@@ -95,6 +98,7 @@ var
 begin
   RandomRollBelowThreshold := LongInt(Random(RollRange) + 1) < Threshold;
 end;
+
 { ADDRESS: MAIN 0x00003dc9 }
 function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
 begin
@@ -103,6 +107,7 @@ begin
   else
     ReadBoundedStructureTileKind := 255;
 end;
+
 { ADDRESS: MAIN 0x00003e0d }
 function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
 begin
@@ -111,6 +116,7 @@ begin
   else
     ReadBoundedTerrainBaseKind := WaterTerrainKind;
 end;
+
 { ADDRESS: MAIN 0x00003e51 }
 function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
 begin
@@ -119,6 +125,7 @@ begin
   else
     ReadBoundedMaxCellHeight := 0;
 end;
+
 { ADDRESS: MAIN 0x00003e8d }
 function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
 begin
@@ -127,6 +134,7 @@ begin
   else
     ReadBoundedTerrainSlopeKind := 16;
 end;
+
 { ADDRESS: MAIN 0x00003ed1 }
 function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
 begin
@@ -135,6 +143,7 @@ begin
   else
     ReadBoundedTileVisualVariant := 0;
 end;
+
 { ADDRESS: MAIN 0x00003f15 }
 function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
 begin

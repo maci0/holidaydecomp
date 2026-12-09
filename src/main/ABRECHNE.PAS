@@ -101,9 +101,7 @@ begin
   else
     IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 var
@@ -121,9 +119,6 @@ begin
   end;
   SumActorSurfRentalQuantity := AccountingTotal;
 end;
-{$F+}
-
-{$F-}
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
 function SumActorCampingSiteClassZeroCount(Actor: Byte): LongInt;
@@ -160,9 +155,7 @@ begin
   end;
   SumActorClassZeroCountsAboveFee320 := AccountingTotal;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000101d2 }
 function ComputeWeightedRegionScore: LongInt;
 var
@@ -184,9 +177,6 @@ begin
   end;
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
-{$F+}
-
-{$F-}
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010317 }
 function HasSingleRegionAtThreshold42: Boolean;
@@ -298,9 +288,7 @@ begin
   end;
   HasPlayerWonScenario := ScenarioWon;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: ENGLISH 0x0001075f }
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
@@ -343,9 +331,7 @@ begin
   end;
   HasPlayerLostScenario := ScenarioLost;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 var
@@ -419,9 +405,7 @@ begin
   else
     ComputeClampedHalfPercentRatio := 0;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 var
@@ -432,9 +416,7 @@ begin
     div PercentDivisor
     + TargetBounds.CategoryLowerTargets[CategoryIndex];
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010776 }
 function ComputeCategoryValueRatioScore(ActualValue: LongInt; Percent, CategoryIndex: Byte): Byte;
 var
@@ -450,9 +432,7 @@ begin
   else
     ComputeCategoryValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 var
@@ -461,9 +441,7 @@ begin
   InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.BaseTargetRange) div PercentDivisor +
     TargetParameters.BaseLower;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010863 }
 function ComputeBaseValueRatioScore(ActualValue: LongInt; Percent: Byte): Byte;
 var
@@ -481,9 +459,7 @@ begin
       ComputeBaseValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 var
@@ -493,9 +469,7 @@ begin
     ((Value - TargetBounds.CategoryLowerTargets[CategoryIndex]) * 10) div TargetBounds.CategoryUpperTargets[CategoryIndex] -
       TargetBounds.CategoryLowerTargets[CategoryIndex]));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
@@ -504,9 +478,7 @@ begin
   QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div
     TargetParameters.BaseTargetRange));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000109c8 }
 procedure ClearAccountingBoardTail(Board: PAccountingBoard);
 var
@@ -525,9 +497,7 @@ begin
       CategoryValues[CategoryIndex] := 0;
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
@@ -616,9 +586,7 @@ begin
       ((Score - Bounds.PercentLower^[BoundsIndex]) * MaximumPercent)
       div (Bounds.PercentUpper^[BoundsIndex] - Bounds.PercentLower^[BoundsIndex])));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
 var
@@ -628,9 +596,7 @@ begin
     (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
       + ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
 var
@@ -640,9 +606,7 @@ begin
     CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2))
       div Bounds.Upper^[WeightIndex])));
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState: Pointer);
 var
@@ -738,9 +702,6 @@ begin
     end;
 end;
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000115dd }
 procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 var
@@ -763,9 +724,7 @@ begin
       RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000116be }
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
@@ -788,9 +747,7 @@ begin
       RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0001179f }
 function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;
 var
@@ -805,9 +762,6 @@ begin
   IsClearGroundTileInRegion := Flag;
 end;
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
@@ -890,9 +844,6 @@ begin
   end;
 end;
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x000119ea }
 procedure AddTouristTileNearNode;
 var
@@ -908,9 +859,7 @@ begin
       TilePositions[TileCount] := NewTilePosition;
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
 var
@@ -922,9 +871,7 @@ begin
     Dec(TileCount);
   end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
 var
@@ -938,9 +885,7 @@ begin
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
-{$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 var
@@ -1299,9 +1244,7 @@ begin
         end;
       end;
     29:
-      begin
-        UBERMENU.RefreshMenu;
-      end;
+      UBERMENU.RefreshMenu;
     30:
       begin
         G.FirstChildCursor := FirstChildHead;
@@ -1708,9 +1651,7 @@ begin
         end;
       end;
     71:
-      begin
-        UBERMENU.RefreshMenu;
-      end;
+      UBERMENU.RefreshMenu;
     72:
       begin
         G.SecondChildCursor := SecondChildHead;
@@ -1875,8 +1816,7 @@ begin
           if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] = 0) then
           begin
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex, G.LoopIndex, 0,
-              (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5)*3+1000, 0, ViewportOriginY,
-              ViewportOriginX);
+              (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5)*3+1000, 0, ViewportOriginY, ViewportOriginX);
             ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] := 1;
           end;
         if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
@@ -1959,9 +1899,6 @@ begin
   end;
 end;
 
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00014f64 }
 procedure RunAnnualAccountingRollover;
 type
