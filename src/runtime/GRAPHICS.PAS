@@ -138,7 +138,7 @@ type
     RefCount: Integer;
     Handle: Word;
     HashCode: Word;
-    { Anonymous variant labels are proposals; member offsets/types are recovered. }
+    { Variant labels are assumed; member offsets and types are recovered. }
     case Integer of
       0: (Data: TResData);
       1: (Font: TFontData);
@@ -325,6 +325,7 @@ private
     property Pen: TPen read FPen write SetPen;
   end;
 
+  { TGraphic }
   { TGraphic is the abstract base for graphics, including metafiles, bitmaps and icons.
     LoadFromFile replaces the image from disk and raises on incompatible format.
     SaveToFile writes it to the supplied file.

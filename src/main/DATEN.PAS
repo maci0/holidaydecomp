@@ -115,7 +115,7 @@ procedure WriteEconomyAndWindowStates(var StateFile: file);
 procedure ReadEconomyAndWindowStates(var StateFile: file);
 procedure ResetSessionFlags;
 {$ENDIF}
-function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
+function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);
 procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
 procedure ClearTouristTileAtPosition(Position: LongInt);
@@ -528,7 +528,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00020faa }
-function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
+function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
 type
   TSessionMoney = GELDMENU.TFinanceWindowStateView;
   PSessionMoney = ^TSessionMoney;

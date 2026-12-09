@@ -385,10 +385,10 @@ end;
 procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
   TileY, TileX, ActorIndex: Integer;
-  SavedFlag: Byte;
+  SavedSoundEffectsEnabled: Byte;
   Coord: Pointer absolute TileX;
 begin
-  SavedFlag := DATEN.GameFeatureFlags[1];
+  SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[1];
   DATEN.GameFeatureFlags[1] := 0;
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
@@ -407,7 +407,7 @@ begin
               SecondaryActorTileStateMap^[TileX, TileY] := 255;
             end;
       end;
-  DATEN.GameFeatureFlags[1] := SavedFlag;
+  DATEN.GameFeatureFlags[1] := SavedSoundEffectsEnabled;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }

@@ -1,6 +1,7 @@
 unit DARSTELL;
 { Pascal reconstruction of German code segment 10 (16036 bytes).
-  Role: darstell.dat; stock Printers code follows it in the native segment.
+  Role: isometric map rendering, viewport scrolling and mode-bar buttons; tables from darstell.dat.
+  Stock Printers code follows it in the native segment.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -507,14 +508,14 @@ type
   end;
   TRenderBackground = packed record
     Pad0: array[0..1] of Byte;
-    First: array[0..9] of Byte;
+    SlopeTableOffsets: array[0..9] of Byte;
     RoofHeight, Reserved, SourceX, SourceY, MaskX, MaskY, Top: Integer;
   end;
   TRenderHalfWidths = packed record
     Pad0: array[0..137] of Byte;
     Values: array[0..1] of Integer;
   end;
-  TRenderPalette = packed record
+  TPlayerColorView = packed record
     Pad0: array[0..2] of Byte;
     Values: array[0..8] of Byte;
   end;
@@ -534,7 +535,7 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
-  Palette, Level: Byte;
+  Color, Level: Byte;
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
   R: TMapColumnRenderState absolute SlopeRotationTablePtr;
@@ -544,7 +545,7 @@ var
   Size: TRenderSize absolute DATEN.SlopeAndDisplayStorage;
   Background: TRenderBackground absolute DATEN.PadData1200_0000;
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
-  Palettes: TRenderPalette absolute DATEN.EndingFinanceColorState;
+  PlayerColors: TPlayerColorView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;
   Painted: Byte absolute RenderedTilePaintedStorage;
   ObjectSheet: Word absolute RenderedObjectSheet;
@@ -701,7 +702,7 @@ begin
           end
           else
           begin
-            GroundIndex := Background.First[R.GroundKind] + R.SlopeKind;
+            GroundIndex := Background.SlopeTableOffsets[R.GroundKind] + R.SlopeKind;
             if R.Kind = 255 then
               TileIndex := Integer(PRenderBases(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.Phase
             else
@@ -770,24 +771,24 @@ begin
           if Objects^[TileIndex].Overlay >= 1 then
             if DATEN.OwnershipOverlayFlag <> 0 then
             begin
-              Palette := Palettes.Values[TileOwnerIdMap^[R.WorldX, R.WorldY]];
-              ImageTop := R.ObjectElevation * 9 + PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Top;
-              R.HalfWidth := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].HalfWidth;
+              Color := PlayerColors.Values[TileOwnerIdMap^[R.WorldX, R.WorldY]];
+              ImageTop := R.ObjectElevation * 9 + PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].Top;
+              R.HalfWidth := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].HalfWidth;
               R.Span := (1 - R.Parity * 2) * (32 - R.HalfWidth -
-                PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Width2 * R.Parity);
-              ImageHeight := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].Height;
+                PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].Width2 * R.Parity);
+              ImageHeight := PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].Height;
               R.DestY := R.ScreenY - ImageTop;
               if R.DestY <= R.LimitY then
               begin
                 WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
                   MinInt32(R.LimitY - R.DestY, ImageHeight), GroundAtlasDC,
-                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskX + (32 - R.HalfWidth) * R.Parity,
-                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].MaskY, SRCAND);
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].MaskX + (32 - R.HalfWidth) * R.Parity,
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].MaskY, SRCAND);
                 WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
                   MinInt32(R.LimitY - R.DestY, ImageHeight), GroundAtlasDC,
-                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].SourceX +
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].SourceX +
                     (32 - R.HalfWidth) * R.Parity,
-                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Palette].SourceY, SRCPAINT);
+                  PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay, Color].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end

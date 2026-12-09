@@ -1008,7 +1008,7 @@ type
   PGlobalAccountingView = ^TGlobalAccountingView;
 
   { The address-of dereference preserves the native pointer argument code. }
-  PAccountingViewportByte = ^Byte;
+  POverviewWindowByte = ^Byte;
   TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
 var
   G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
@@ -1286,8 +1286,7 @@ begin
             if G.RatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1,
-                @PAccountingViewportByte(OverviewMapFormPtr)^);
+                Footprints^[Kind].Height + TileY - 1, @POverviewWindowByte(OverviewMapFormPtr)^);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
@@ -1692,8 +1691,7 @@ begin
             if G.RatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1,
-                @PAccountingViewportByte(OverviewMapFormPtr)^);
+                Footprints^[Kind].Height + TileY - 1, @POverviewWindowByte(OverviewMapFormPtr)^);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
@@ -2011,12 +2009,12 @@ var
         False: (Value: PTimedPlacementView);
         True: (LowWord, HighWord: Word);
     end;
-    TInfoBoxViewportView = packed record
+    TInfoBoxWindowView = packed record
       Pad0: array[0..481] of Byte;
       TileX, TileY: Integer;
       Active: Byte;
     end;
-    PInfoBoxViewportView = ^TInfoBoxViewportView;
+    PInfoBoxWindowView = ^TInfoBoxWindowView;
     PPlacementFootprintViews = GFX.PFootprintViews;
   var
     Current, Following: TTimedPlacementPointerView;
@@ -2029,14 +2027,14 @@ var
       Current.Value^.SignedTicksRemaining := Current.Value^.SignedTicksRemaining - 1;
       if Current.Value^.SignedTicksRemaining <= 0 then
       begin
-        if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active <> 0) and
-          (Current.Value^.CellX <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
-          (Current.Value^.CellY <= PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) and
+        if (PInfoBoxWindowView(InfoBoxFormPtr)^.Active <> 0) and
+          (Current.Value^.CellX <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
+          (Current.Value^.CellY <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) and
           (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
-            PInfoBoxViewportView(InfoBoxFormPtr)^.TileX) and
+            PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
           (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
-            PInfoBoxViewportView(InfoBoxFormPtr)^.TileY) then
-          INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
+            PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) then
+          INFOBOXU.HideInfoBox(@PInfoBoxWindowView(InfoBoxFormPtr)^);
         WORLDOBJ.CompleteTimedPlacement(Current.Value);
       end;
       Current.Value := Following.Value;

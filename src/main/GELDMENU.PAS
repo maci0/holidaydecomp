@@ -510,7 +510,6 @@ end;
 
 { ADDRESS: MAIN 0x000e0ad5 }
 procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-{ Original two-byte frame; local name and type are unresolved. }
 var
   UnusedFrameWord: Integer;
 begin

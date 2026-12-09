@@ -52,7 +52,8 @@ type
       0: (Bits: LongInt);
       1: (X, Y: Integer);
   end;
-  { The twenty-one fields WriteMainWindowState and ReadMainWindowState transfer.
+  { THauptschirm's fields from 0x1b8, for routines that take the form as a record;
+    WriteMainWindowState and ReadMainWindowState stream twenty-one of them.
     Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
     SkippedBeforeScrollState: array[0..439] of Byte;                                           { 0x000 .. 0x1b7 }
