@@ -29,24 +29,13 @@ type
     Tag: Pointer;
   end;
   PStartupTimerTagView = ^TStartupTimerTagView;
-  { What MAP.EndFormPtr points at: FormKeyDown, TMainCloseButton.Activate and
-    CloseButtonDblClick read the Byte at +0x180; extent unknown, nothing allocated. }
+  { What MAP.EndFormPtr points at: ENDE.TEndeform, whose private QuitInProgress (+0x180, after EndeImage) is not
+    visible here. FormKeyDown, TMainCloseButton.Activate and CloseButtonDblClick read it; nothing here is allocated. }
   TEndMenuQuitStateView = packed record
     Pad: array[0..383] of Byte; { 0x000 .. 0x17f }
     QuitInProgress: Byte;       { 0x180 }
   end;
   PEndMenuQuitStateView = ^TEndMenuQuitStateView;
-  TOverviewRefreshTarget = packed record
-    Pad: array[0..0] of Byte;
-  end;
-  POverviewRefreshTarget = ^TOverviewRefreshTarget;
-  { What MAP.OverviewMapFormPtr points at. Only the control pointer at +0x18c is read, to refresh
-    it, so the object's own extent is not established and nothing here is allocated. }
-  TOverviewRefreshTargetView = packed record
-    Pad: array[0..395] of Byte;             { 0x00 .. 0x18b }
-    RefreshControl: POverviewRefreshTarget; { 0x18c .. 0x18f }
-  end;
-  POverviewRefreshTargetView = ^TOverviewRefreshTargetView;
   TMapPanAnchor = packed record
     case Byte of
       0: (Bits: LongInt);
@@ -365,7 +354,7 @@ begin
   RefreshMainMapScrollbars(PMainWindowStateView(Window)^);
   DARSTELL.RenderFullMapView;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000407dc }
@@ -503,7 +492,7 @@ begin
   EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(0, ScrollDelta, Window);
   DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00040d92 }
@@ -675,7 +664,7 @@ begin
   EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(ScrollDelta, 0, Window);
   DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004151a }
@@ -829,7 +818,7 @@ begin
     ScrollMainMapViewport((-MapPanAnchor.X + Cursor.X) div 32,
       (-MapPanAnchor.Y + Cursor.Y) div 18, PMainWindowStateView(Self)^);
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end
   else
@@ -1316,7 +1305,7 @@ var
       UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
       ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
       UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-      TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+      TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
       RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
     end;
   end;

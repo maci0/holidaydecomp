@@ -574,36 +574,36 @@ type
     Bild: TImage;
   private
     { Observed private fields; original field names are unresolved. }
-    SliderDecreaseBitmap: Graphics.TBitmap;
-    SliderIncreaseBitmap: Graphics.TBitmap;
-    SliderDecreasePressedBitmap: Graphics.TBitmap;
-    SliderIncreasePressedBitmap: Graphics.TBitmap;
-    SliderThumbBitmap: Graphics.TBitmap;
-    SliderTrackBitmap: Graphics.TBitmap;
-    ButtonBitmap: Graphics.TBitmap;
-    ButtonPressedBitmap: Graphics.TBitmap;
-    ModeToggleBitmap: Graphics.TBitmap;
-    ModeToggleSelectedBitmap: Graphics.TBitmap;
+    SliderDecreaseBitmap: TBitmap;
+    SliderIncreaseBitmap: TBitmap;
+    SliderDecreasePressedBitmap: TBitmap;
+    SliderIncreasePressedBitmap: TBitmap;
+    SliderThumbBitmap: TBitmap;
+    SliderTrackBitmap: TBitmap;
+    ButtonBitmap: TBitmap;
+    ButtonPressedBitmap: TBitmap;
+    ModeToggleBitmap: TBitmap;
+    ModeToggleSelectedBitmap: TBitmap;
 {$IFDEF ENGLISH}
-    ScenarioToggleBitmap: Graphics.TBitmap;
-    ScenarioToggleSelectedBitmap: Graphics.TBitmap;
+    ScenarioToggleBitmap: TBitmap;
+    ScenarioToggleSelectedBitmap: TBitmap;
 {$ENDIF}
-    YellowToggleBitmap: Graphics.TBitmap;
-    OrangeToggleBitmap: Graphics.TBitmap;
-    RedToggleBitmap: Graphics.TBitmap;
-    PurpleToggleBitmap: Graphics.TBitmap;
-    PinkToggleBitmap: Graphics.TBitmap;
-    CyanToggleBitmap: Graphics.TBitmap;
-    BlueToggleBitmap: Graphics.TBitmap;
-    GreenToggleBitmap: Graphics.TBitmap;
-    YellowToggleSelectedBitmap: Graphics.TBitmap;
-    OrangeToggleSelectedBitmap: Graphics.TBitmap;
-    RedToggleSelectedBitmap: Graphics.TBitmap;
-    PurpleToggleSelectedBitmap: Graphics.TBitmap;
-    PinkToggleSelectedBitmap: Graphics.TBitmap;
-    CyanToggleSelectedBitmap: Graphics.TBitmap;
-    BlueToggleSelectedBitmap: Graphics.TBitmap;
-    GreenToggleSelectedBitmap: Graphics.TBitmap;
+    YellowToggleBitmap: TBitmap;
+    OrangeToggleBitmap: TBitmap;
+    RedToggleBitmap: TBitmap;
+    PurpleToggleBitmap: TBitmap;
+    PinkToggleBitmap: TBitmap;
+    CyanToggleBitmap: TBitmap;
+    BlueToggleBitmap: TBitmap;
+    GreenToggleBitmap: TBitmap;
+    YellowToggleSelectedBitmap: TBitmap;
+    OrangeToggleSelectedBitmap: TBitmap;
+    RedToggleSelectedBitmap: TBitmap;
+    PurpleToggleSelectedBitmap: TBitmap;
+    PinkToggleSelectedBitmap: TBitmap;
+    CyanToggleSelectedBitmap: TBitmap;
+    BlueToggleSelectedBitmap: TBitmap;
+    GreenToggleSelectedBitmap: TBitmap;
     TerrainPresetRowSlider: TStartTerrainPresetRowSlider;
     TerrainPresetColumnSlider: TStartTerrainPresetColumnSlider;
     OpponentCountSlider: TStartOpponentCountSlider;
@@ -662,7 +662,7 @@ type
     Scenario13Toggle: TStartScenario13Toggle;
 {$ENDIF}
     AuxiliaryButton: TStartAuxiliaryButton;
-    BackgroundBitmap: Graphics.TBitmap;
+    BackgroundBitmap: TBitmap;
     PlayerNameInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartEconomyLevelSlider;
   published

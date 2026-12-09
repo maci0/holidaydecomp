@@ -1105,7 +1105,7 @@ var
 begin
   if Y < 16 then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
+    SourceDC := TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     State.ScrollUpPressed := 1;
@@ -1116,7 +1116,7 @@ begin
   end
   else if NSScrollbild.Height - 16 <= Y then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
+    SourceDC := TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
@@ -1670,7 +1670,7 @@ begin
     if ssLeft in Shift then
     begin
       State.ActiveControl := 2;
-      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+      SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
       DestinationDC := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;

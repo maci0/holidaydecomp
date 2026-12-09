@@ -1223,7 +1223,7 @@ begin
   SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(SCHIRM.POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
   if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;

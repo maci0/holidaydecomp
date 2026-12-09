@@ -2786,3 +2786,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: layout. START drops a comment that restates the four method signatures beside it. HELP `ShowContextHint` and WASNUN `DrawProgressWindow` join their `DrawBitmapText` calls (119 and 127 columns).
 - Declined: GFX and GAMELOAD `TForm(@PByteValue(MAP.InfoBoxFormPtr)^)` (the direct `TForm(MAP.InfoBoxFormPtr)` changes `holiday.exe`); the `@GFX.PByteValue(...)^` call arguments in GELDMENU and SCHIRM (compile-sensitive).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-46 qualifiers, casts and form-view comments
+
+- Asked: "continue until no more nitpicks"; round-46 reviewers A to G (every unit read at 64585b3e; A, F and G clean).
+- Change: UEMAP2 (3 casts) and START (29 field declarations) write `TBitmap` without the `Graphics.` qualifier, as both files already do elsewhere; neither unit's scope has WinTypes' `TBitmap`. SCHLUSS passes `@Board0`..`@Board3` to `ClearRegionStatistics` without the `PRegionStatistics` cast, as WORLDOBJ does. All byte-checked.
+- Change: SCHIRM and DATEN refresh the overview map through `TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild` (published, +0x18c) and SCHIRM drops the `TOverviewRefreshTargetView`/`TOverviewRefreshTarget` overlays this orphaned. Byte-checked.
+- Change: comments. SCHIRM names `ENDE.TEndeform` as the object behind `MAP.EndFormPtr` (private `QuitInProgress` at +0x180, after `EndeImage` at +0x17c, the TForm field end per GELDMENU's 380-byte pad). BAUMENU describes `TBuildMenuState` as a view of the whole `TBaumenue` instance (380 + 4 + 127 bytes, matching `PrivateStateStorage`).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

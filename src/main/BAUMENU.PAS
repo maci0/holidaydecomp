@@ -41,7 +41,7 @@ type
     PressedButton, RotationButton, PressedRotationButton: Graphics.TBitmap;
     PressedScrollUp, PressedScrollDown: Graphics.TBitmap;
   end;
-  { Prefix view only; the original form allocation extent remains unverified. }
+  { Field view of a whole TBaumenue instance: TForm fields, Baumenuebild, then PrivateStateStorage. }
   TBuildMenuState = packed record
     Pad000: array[0..379] of Byte;
     MenuImage: TImage;
