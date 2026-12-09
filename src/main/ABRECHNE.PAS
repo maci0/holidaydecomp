@@ -1971,6 +1971,7 @@ end;
 procedure DispatchAccountingTick;
 var
   AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+
 {$F-}
   { ADDRESS: MAIN 0x00015212 }
   procedure AdvancePlacementCountdowns;
@@ -2013,6 +2014,7 @@ var
     end;
   end;
 {$F+}
+
 begin
   if GetCalendarDay(@PCalendarFieldsView(GameCalendar)^) <> AccountingClock.DayMark then
   begin

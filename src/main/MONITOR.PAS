@@ -952,6 +952,7 @@ end;
 
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+
 {$F-}
   { ADDRESS: MAIN 0x000926b7 }
   procedure StopTV;
@@ -969,6 +970,7 @@ procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSt
     end;
   end;
 {$F+}
+
 begin
   if (Shift = []) or (Shift = [ssShift]) then
   begin

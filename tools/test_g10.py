@@ -1527,7 +1527,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assertEqual(native.segments[15].data[0x203D+312:0x203D+315],bytes.fromhex('ca0400'))
         parent = routine(1, 'procedure DispatchAccountingTick;')[1]
         declaration = 'procedure AdvancePlacementCountdowns;'
-        body = declaration + parent.split(declaration, 1)[1].split('\n{$F+}\nbegin', 1)[0]
+        body = declaration + parent.split(declaration, 1)[1].split('\n{$F+}\n', 1)[0]
         source = ROOT/'.scratch/g10-expiry-loop-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'

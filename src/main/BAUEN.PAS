@@ -381,6 +381,7 @@ var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
   RegionState: SCHLUSS.PRegionState;
+
   { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
@@ -391,6 +392,7 @@ var
       TrySelectActorBuildCategory := True;
     end;
   end;
+
 begin
   CandidateCoord := PPConstructionCoords(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);

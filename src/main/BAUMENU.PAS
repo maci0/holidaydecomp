@@ -428,6 +428,7 @@ var
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
   Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
+
 {$F-}
   { ADDRESS: MAIN 0x00030b9a }
   procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
@@ -465,6 +466,7 @@ var
     end;
   end;
 {$F+}
+
 begin
   GFX.CacheBitmapCanvasHandles;
   DestinationDC := Obj.MenuImage.Canvas.Handle;

@@ -2007,6 +2007,7 @@ end;
 
 { ADDRESS: MAIN 0x00174c95 }
 procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+
 {$F-}
   { ADDRESS: MAIN 0x00174c59 }
   procedure PanOverviewFromKeyboard(DX, DY: Integer);
@@ -2016,6 +2017,7 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
     MapBild.Refresh;
   end;
 {$F+}
+
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of

@@ -126,7 +126,6 @@ type
     Kleinbild: TImage;
   private
     CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;
-  private
     HorizontalThumbGrabOffset, VerticalThumbGrabOffset: Integer;
     VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;
     HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;
@@ -1345,6 +1344,7 @@ var
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;
 {$F+}
+
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of

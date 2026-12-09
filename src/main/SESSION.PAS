@@ -212,6 +212,7 @@ var
   GeometryValue: Integer;
   SavedFlag: Byte;
 begin
+  {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
     begin
@@ -220,19 +221,20 @@ begin
         GeometryValue := 0;
         SavedFlag := 0;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
-        {$I-} BlockWrite(StateFile, GeometryValue, 2); {$I+}
+        BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
-        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        BlockWrite(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
-        {$I-} BlockWrite(StateFile, SavedFlag, 1); {$I+}
+        BlockWrite(StateFile, SavedFlag, 1);
       end;
     end;
+  {$I+}
 end;
 
 procedure RestoreWindowStates(var StateFile: file);
@@ -246,18 +248,19 @@ var
   GeometryValue: Integer;
   UnusedFramePointer: Pointer;
 begin
+  {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
     begin
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
-        {$I-} BlockRead(StateFile, GeometryValue, 2); {$I+}
+        BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
@@ -265,7 +268,7 @@ begin
               GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth)-Width));
         end;
-        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
           if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then Show
           else if WindowIndex = 15 then
@@ -278,10 +281,11 @@ begin
           end
           else if WindowIndex = 9 then
             if Visible then MONITOR.CloseNewsMonitor;
-        {$I-} BlockRead(StateFile, SavedFlag, 1); {$I+}
+        BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
     end;
+  {$I+}
 end;
 {$F+}
 

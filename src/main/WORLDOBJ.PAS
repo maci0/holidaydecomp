@@ -1118,6 +1118,7 @@ var
   Accum: LongInt;
   Pos: TPoint absolute PackedPoint;
   ScanPoint: TPoint absolute ScanX;
+
 {$F-}
   { ADDRESS: MAIN 0x000f276f }
   procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
@@ -1132,6 +1133,7 @@ var
     ANIM.ClearToolPreviewActorSlots(SegmentY, SegmentX);
   end;
 {$F+}
+
 begin
   if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
   begin

@@ -236,6 +236,7 @@ var
   TextFile: Text;
   TextLine: string;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
+
 {$F-}
   { ADDRESS: ENGLISH 0x000e023a }
   { ADDRESS: MAIN 0x000d023a }
@@ -249,6 +250,7 @@ var
       ReadLn(PText(Stream)^);
   end;
 {$F+}
+
 begin
   Assign(TextFile,
 {$IFDEF ENGLISH}
