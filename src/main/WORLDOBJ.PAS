@@ -854,7 +854,7 @@ type
 var
   CoordinateWords: TPositionWords absolute Position;
 begin
-  if Kind = 12 then DATEN.PlacePalmTree(CoordinateWords.HighWord, CoordinateWords.LowWord)
+  if Kind = MAP.PalmTreeTileKind then DATEN.PlacePalmTree(CoordinateWords.HighWord, CoordinateWords.LowWord)
   else InitializeConstructionFootprint(Kind, CoordinateWords.HighWord, CoordinateWords.LowWord, Actor, CategoryIndex);
   AdjustActorBalance(-Amount, Actor);
   if Actor = 1 then
@@ -957,7 +957,7 @@ var
   Flags: TFlags absolute MAP.EconomyModelStorage;
 begin
   P := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
-  if (MAP.PointerInput.DragStartTerrainKind <> 2) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
+  if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
     P^.SecondaryRegionCount := P^.SecondaryRegionCount+GFX.MaxInt32(Abs(StartX-EndX), Abs(StartY-EndY))+1;
   for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX)-5+1-4), 250)) to
                   SmallInt(GFX.MaxInt32(GFX.MinInt32(250, GFX.MaxInt32(StartX, EndX)+5-1), 0)) do
@@ -1113,10 +1113,10 @@ begin
   Accum := Accum + MAP.ConstructionCosts.DemolitionPerTile;
   MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
   MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
-  MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := 2;
+  MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := MAP.WaterTerrainKind;
   MAP.TileOwnerIdMap^[SegmentX, SegmentY] := 0;
   MAP.TileRatingMap^[SegmentX, SegmentY] := 0;
-  ANIM.ClearInitialObjectKinds(SegmentY, SegmentX);
+  ANIM.ClearToolPreviewActorSlots(SegmentY, SegmentX);
 end;
 {$F+}
 begin
@@ -1134,7 +1134,7 @@ begin
         if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else
-        if Kind <> 31 then
+        if Kind <> MAP.ConstructionSiteTileKind then
         begin
           if Kind in DATEN.BasePriceCappedBuildingKinds then
           begin
@@ -1182,7 +1182,7 @@ begin
                 GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
                 @PByte(MAP.OverviewMapFormPtr)^);
 
-              ANIM.ClearInitialObjectKinds(Origin.Y, Origin.X);
+              ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
             end;
           end;
         end
@@ -1200,7 +1200,7 @@ begin
                 MAP.RefreshTerrainTile(Byte(ScanX), Byte(ScanY));
                 MAP.TileOwnerIdMap^[ScanX, ScanY] := 0;
                 MAP.TileRatingMap^[ScanX, ScanY] := 0;
-                ANIM.ClearInitialObjectKinds(ScanY, ScanX);
+                ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
               end;
             Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
@@ -1264,7 +1264,7 @@ begin
             UBERMENU.RefreshAdjacentConstructionTiles(Pos.X, Pos.Y);
             DARSTELL.RedrawMapBetweenPoints(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1);
             UEMAP2.RefreshOverviewRemovalArea(Pos.X - 1, Pos.Y - 1, Pos.X + 1, Pos.Y + 1, @PByte(MAP.OverviewMapFormPtr)^);
-            ANIM.ClearInitialObjectKinds(Pos.Y, Pos.X);
+            ANIM.ClearToolPreviewActorSlots(Pos.Y, Pos.X);
           end;
       end
       else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstBridgeSpanTerrainKind) and

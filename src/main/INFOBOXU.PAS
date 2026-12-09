@@ -265,7 +265,7 @@ begin
       else Text := BuildingLongNamesPtr^[Info.Kind];
       end;
     1:
-      if Info.Kind = 31 then
+      if Info.Kind = ConstructionSiteTileKind then
         Text := BuildingLongNamesPtr^[Info.Special^.Kind]
       else
         case Info.TerrainGroup of
@@ -729,8 +729,9 @@ begin
       View.MaxTerrainCornerHeight := GetMaxCellHeight(View.TileX, View.TileY);
       if View.StructureKind in TerrainDisplayStructureKinds then
       begin
-        if ((View.BaseTerrainKind >= 10) and (View.BaseTerrainKind <= 58)) or
-          ((View.BaseTerrainKind >= 95) and (View.BaseTerrainKind <= 100)) then
+        if ((View.BaseTerrainKind >= FirstRoadTerrainKind) and (View.BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
+          ((View.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
+           (View.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
           View.Mode := 11
         else
           View.Mode := 12;
@@ -740,7 +741,7 @@ begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassId];
-        if View.StructureKind <> 31 then
+        if View.StructureKind <> ConstructionSiteTileKind then
         begin
           QueryClassifiedNodeValues(View.TileY, View.TileX, View.Condition,
             View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
@@ -756,7 +757,7 @@ begin
   else
   begin
     View.Mode := 12;
-    View.BaseTerrainKind := 2;
+    View.BaseTerrainKind := WaterTerrainKind;
     View.MaxTerrainCornerHeight := 0;
   end;
 end;

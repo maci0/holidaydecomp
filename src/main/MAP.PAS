@@ -2022,7 +2022,7 @@ begin
       TerrainHeightMap^[Col, Row] := 0;
       TerrainSlopeKindMap^[Col, Row] := 16;
       StructureTileKindMap^[Col, Row] := 255;
-      TerrainBaseKindMap^[Col, Row] := 2;
+      TerrainBaseKindMap^[Col, Row] := WaterTerrainKind;
       TileVisualVariantMap^[Col, Row] := 0;
       TileOwnerIdMap^[Col, Row] := 0;
       TileRatingMap^[Col, Row] := 0;
@@ -2046,25 +2046,25 @@ begin
     if StructureTileKindMap^[X, Y] = 255 then
     begin
       case GetMinCellHeight(X, Y) of
-        0: TerrainBaseKindMap^[X, Y] := 2;
+        0: TerrainBaseKindMap^[X, Y] := WaterTerrainKind;
         1:
           if GetMaxCellHeight(X, Y) >= 3 then
           begin
-            TerrainBaseKindMap^[X, Y] := 4;
+            TerrainBaseKindMap^[X, Y] := GrassSandTerrainKind;
             TileVisualVariantMap^[X, Y] := 1;
           end
           else
-            TerrainBaseKindMap^[X, Y] := 0;
+            TerrainBaseKindMap^[X, Y] := SandTerrainKind;
         2:
           if GetMaxCellHeight(X, Y) >= 3 then
           begin
-            TerrainBaseKindMap^[X, Y] := 4;
+            TerrainBaseKindMap^[X, Y] := GrassSandTerrainKind;
             TileVisualVariantMap^[X, Y] := 0;
           end
           else
-            TerrainBaseKindMap^[X, Y] := 0;
+            TerrainBaseKindMap^[X, Y] := SandTerrainKind;
       else
-        TerrainBaseKindMap^[X, Y] := 1;
+        TerrainBaseKindMap^[X, Y] := GrassTerrainKind;
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
       begin
@@ -2124,7 +2124,7 @@ begin
       if GetMaxCellHeight(TileX, TileY) = 0 then
       begin
         TerrainSlopeKindMap^[TileX, TileY] := 16;
-        TerrainBaseKindMap^[TileX, TileY] := 2;
+        TerrainBaseKindMap^[TileX, TileY] := WaterTerrainKind;
       end
       else
       begin

@@ -111,7 +111,7 @@ begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
     ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[TileX, TileY]
   else
-    ReadBoundedTerrainBaseKind := 2;
+    ReadBoundedTerrainBaseKind := WaterTerrainKind;
 end;
 { ADDRESS: MAIN 0x00003e51 }
 function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;

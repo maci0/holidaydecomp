@@ -138,7 +138,7 @@ function StepPriceDown(Price: LongInt): LongInt;
 function StepFeeUp(Fee: LongInt): LongInt;
 function StepFeeDown(Fee: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
-function FindClearType2TileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
+function FindClearFlatWaterTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
@@ -1046,13 +1046,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00021f2d }
-function IsClearType2Tile(TileX, TileY: Word): Boolean;
+function IsClearFlatWaterTile(TileX, TileY: Word): Boolean;
 begin
   if IsValidMapPoint(TileX, TileY) then
-    IsClearType2Tile := (MAP.TerrainBaseKindMap^[TileX, TileY] = MAP.WaterTerrainKind) and
+    IsClearFlatWaterTile := (MAP.TerrainBaseKindMap^[TileX, TileY] = MAP.WaterTerrainKind) and
       (MAP.TerrainSlopeKindMap^[TileX, TileY] = 16) and AreMapTileLayersClear(TileX, TileY)
   else
-    IsClearType2Tile := False;
+    IsClearFlatWaterTile := False;
 end;
 {$F+}
 
@@ -1128,7 +1128,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000220e0 }
-function FindClearType2TileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
+function FindClearFlatWaterTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
   RegionId, TileX, TileY, Radius: SmallInt;
   Found: Byte;
@@ -1144,19 +1144,19 @@ begin
       if Found = 0 then
       begin
         TileY := MinY - Radius;
-        if IsClearType2Tile(TileX, TileY) then
+        if IsClearFlatWaterTile(TileX, TileY) then
         begin
           Found := 1;
-          FindClearType2TileDistance := Radius;
+          FindClearFlatWaterTileDistance := Radius;
         end;
       end;
       if Found = 0 then
       begin
         TileY := MaxY + Radius;
-        if IsClearType2Tile(TileX, TileY) then
+        if IsClearFlatWaterTile(TileX, TileY) then
         begin
           Found := 1;
-          FindClearType2TileDistance := Radius;
+          FindClearFlatWaterTileDistance := Radius;
         end;
       end;
       if Found = 0 then
@@ -1169,19 +1169,19 @@ begin
       if Found = 0 then
       begin
         TileX := MinX - Radius;
-        if IsClearType2Tile(TileX, TileY) then
+        if IsClearFlatWaterTile(TileX, TileY) then
         begin
           Found := 1;
-          FindClearType2TileDistance := Radius;
+          FindClearFlatWaterTileDistance := Radius;
         end;
       end;
       if Found = 0 then
       begin
         TileX := MaxX + Radius;
-        if IsClearType2Tile(TileX, TileY) then
+        if IsClearFlatWaterTile(TileX, TileY) then
         begin
           Found := 1;
-          FindClearType2TileDistance := Radius;
+          FindClearFlatWaterTileDistance := Radius;
         end;
       end;
       if Found = 0 then
@@ -1190,7 +1190,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearType2TileDistance := TileDistanceNotFound
+    FindClearFlatWaterTileDistance := TileDistanceNotFound
   else
   begin
     FoundX^ := TileX;
@@ -1272,7 +1272,7 @@ type
   PSessionMapState = ^TSessionMapState;
   PSessionImage = SCHIRM.POverviewRefreshTargetView;
 begin
-    ANIM.ClearInitialActorSlotKinds;
+    ANIM.ClearToolPreviewActors;
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     MapFacing := ShortInt(Orientation);
     SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);

@@ -443,8 +443,8 @@ def _linked_symbols():
             ('UIBASE', ('TBitmapList.Destroy',)),
             ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
-            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
-                       'FindClearRegionTileDistance', 'FindClearType2TileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
+            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearFlatWaterTile',
+                       'FindClearRegionTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
@@ -898,7 +898,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         metadata = load_metadata(ROOT)
         for owner, offset, size, unit, name in (
-                (17, 0x6C5A, 49, 'ANIM', 'ClearInitialObjectKinds'),
+                (17, 0x6C5A, 49, 'ANIM', 'ClearToolPreviewActorSlots'),
                 (18, 0x1836, 227, 'EREIGN', 'RestoreObjectBackgroundRects'),
                 (18, 0x1919, 256, 'EREIGN', 'RestoreSortedObjectBackgroundRects')):
             self.assertEqual(symbols[unit + '.' + name], (owner, offset))
@@ -4893,7 +4893,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 122)
         self.assertEqual(actual[-4:], b'\xc9\xca\x02\x00')
         providers = {
-            (17, 0x6C8B): 'ClearInitialActorSlotKinds', (23, 0x1485): 'EraseOverviewViewportOutline',
+            (17, 0x6C8B): 'ClearToolPreviewActors', (23, 0x1485): 'EraseOverviewViewportOutline',
             (4, 0x074D): 'SetScrollCoordinatesFromViewportOrigin', (4, 0x05A7): 'RefreshMainMapScrollbars',
             (4, 0x04B0): 'RedrawMainMap', (17, 0x7FB1): 'RenderAnimationFrame',
             (23, 0x1349): 'DrawOverviewViewportOutline', (3, 0x29F7): 'RefreshSelectedBuildingPreview',
@@ -5879,7 +5879,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         targets = decompile.internal_call_address_targets(rebuilt)
-        for start, search in ((0x15DD, 'FindClearRegionTileDistance'), (0x16BE, 'FindClearType2TileDistance')):
+        for start, search in ((0x15DD, 'FindClearRegionTileDistance'), (0x16BE, 'FindClearFlatWaterTileDistance')):
             with self.subTest(start=hex(start)):
                 reference = native.segments[1].at(start, 225)
                 instructions = list(decompile.engine().disasm(reference, 0))
@@ -6940,9 +6940,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
                  (2, 0x1EA5, 85, 29, 'DATEN.AreMapTileLayersClear', []),
                  (2, 0x1EFA, 51, 19, 'DATEN.IsRegionTileClear', []),
-                 (2, 0x1F2D, 98, 34, 'DATEN.IsClearType2Tile', []),
+                 (2, 0x1F2D, 98, 34, 'DATEN.IsClearFlatWaterTile', []),
                  (2, 0x1F8F, 337, 115, 'DATEN.FindClearRegionTileDistance', []),
-                 (2, 0x20E0, 325, 111, 'DATEN.FindClearType2TileDistance', []),
+                 (2, 0x20E0, 325, 111, 'DATEN.FindClearFlatWaterTileDistance', []),
                  (21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
                  (2, 0x1931, 192, 74, 'DATEN.PurchaseItem', []),
                  (15, 0x01E7, 639, 223, 'WORLDOBJ.AdjustActorBalance', [' ']),

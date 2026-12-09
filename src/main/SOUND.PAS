@@ -610,7 +610,7 @@ begin
   Kind := StructureTileKindMap^[X, Y];
   ClearTileActorsAndSpawnDemolition(Y, X);
   DemolishTileOrBuilding(Coord, 0);
-  ClearInitialObjectKinds(Y, X);
+  ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
     for TileX := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
       for TileY := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
@@ -627,7 +627,7 @@ var
   XY: LongInt absolute X;
 begin
   for AttemptIndex := 1 to 5 do
-    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
+    if FindClearFlatWaterTileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
           if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then

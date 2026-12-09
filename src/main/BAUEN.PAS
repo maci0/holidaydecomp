@@ -1461,7 +1461,7 @@ begin
             begin
               ClearTileActorsAndSpawnDemolition(DemolitionTarget.Y, DemolitionTarget.X);
               DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
-              ClearInitialObjectKinds(DemolitionTarget.Y, DemolitionTarget.X);
+              ClearToolPreviewActorSlots(DemolitionTarget.Y, DemolitionTarget.X);
             end;
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
           end

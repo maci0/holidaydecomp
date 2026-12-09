@@ -200,7 +200,7 @@ procedure DrawSignedInfoText(S: String);
 procedure DrawRightInfoText(S: String);
 procedure DrawStatusText(S: String);
 procedure ShowStatusMessage(MessageIndex: Word);
-procedure ShowTileStatusMessage(Column, Row: Word);
+procedure ShowTileStatusMessage(TileY, TileX: Word);
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
 procedure InitializeFontResources;
@@ -1165,12 +1165,12 @@ end;
 { ADDRESS: MAIN 0x0006235a }
 procedure ShowTileStatusMessage;
 const
-  TileStatusMessageCount = 127;
+  BuildingKindCount = 127;
 var
   Kind: Byte;
 begin
-  Kind := MAP.StructureTileKindMap^[Row, Column];
-  if Kind < TileStatusMessageCount then
+  Kind := MAP.StructureTileKindMap^[TileX, TileY];
+  if Kind < BuildingKindCount then
   begin
     if Kind <> MAP.PalmTreeTileKind then
     begin

@@ -586,7 +586,7 @@ begin
         if DATEN.StormSurgeActive <> 0 then
           case GetMinCellHeight(R.WorldX, R.WorldY) of
             0:begin
-              if R.Tile >= 55 then R.Tile := 2;
+              if R.Tile >= FirstRiverBridgeTerrainKind then R.Tile := WaterTerrainKind;
               R.LandHeight := 1;
               case R.LandKind of
                 8, 9, 11:R.LandKind := R.LandKind-4;
@@ -597,7 +597,7 @@ begin
                 end;
               else R.LandKind := 16;
               end;
-              if R.Kind <> 12 then
+              if R.Kind <> PalmTreeTileKind then
               begin
                 R.Phase := 0;
                 R.Kind := 255;
@@ -610,9 +610,9 @@ begin
                 74:R.Tile := 84;
                 77:R.Tile := 85;
                 80:R.Tile := 86;
-              else R.Tile := 2;
+              else R.Tile := WaterTerrainKind;
               end;
-              if R.Kind <> 12 then
+              if R.Kind <> PalmTreeTileKind then
               begin
                 R.Phase := 0;
                 R.Kind := 255;
@@ -634,9 +634,9 @@ begin
           if Objects^[ObjectIndex].Ground = 1 then AllowGround := True else AllowGround := False;
         end;
         if AllowGround then
-          if R.Tile >= 10 then
+          if R.Tile >= FirstRoadTerrainKind then
           begin
-            if R.Tile < 55 then
+            if R.Tile < FirstRiverBridgeTerrainKind then
             begin
               TileIndex := PRenderByteRows45(R.Tables[2])^[MapFacing, R.Tile-10+0];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];
@@ -655,7 +655,7 @@ if R.BaseMask then
           Painted := 1;
               end;
             end
-            else if R.Tile <= 94 then
+            else if R.Tile <= LastRiverTerrainKind then
             begin
               TileIndex := PRenderByteRows40(R.Tables[1])^[MapFacing, R.Tile-55];
               R.DestY := R.ScreenY-Integer(R.LandHeight)*9-DATEN.TerrainSlopeHeights.Values[R.LandKind];

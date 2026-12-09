@@ -87,7 +87,7 @@ begin
     Preview.Count := 0;
     Endpoint.X := MAP.HoveredTileX;
     Endpoint.Y := MAP.HoveredTileY;
-    if (MAP.PointerInput.DragStartTerrainKind <> 2) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
+    if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
     begin
       if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
       begin
@@ -1003,7 +1003,7 @@ begin
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile, 65);
               end;
-            31:
+            MAP.ConstructionSiteTileKind:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, MAP.ConstructionSiteActorKind, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile, MAP.ConstructionSiteActorKind);

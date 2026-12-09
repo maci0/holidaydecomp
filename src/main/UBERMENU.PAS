@@ -992,12 +992,12 @@ begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
     (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
     (ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind) and
-    ((PointerInput.DragStartTerrainKind = 0) or
-     (PointerInput.DragStartTerrainKind = 1) or
-     (PointerInput.DragStartTerrainKind = 4) or
+    ((PointerInput.DragStartTerrainKind = SandTerrainKind) or
+     (PointerInput.DragStartTerrainKind = GrassTerrainKind) or
+     (PointerInput.DragStartTerrainKind = GrassSandTerrainKind) or
      (PointerInput.DragStartTerrainKind = 5) or
-     ((PointerInput.DragStartTerrainKind >= 10) and
-       (PointerInput.DragStartTerrainKind <= 58)) or
+     ((PointerInput.DragStartTerrainKind >= FirstRoadTerrainKind) and
+       (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
      ((PointerInput.DragStartTerrainKind >= 59) and
        (PointerInput.DragStartTerrainKind <= 62))) then
   begin
@@ -1197,7 +1197,7 @@ begin
   Changed := False;
   DragPreviewStartX := StartX;
   DragPreviewStartY := StartY;
-  if (PointerInput.DragStartTerrainKind <> 2) and (PointerInput.DragStartTerrainKind <> 3) then
+  if (PointerInput.DragStartTerrainKind <> WaterTerrainKind) and (PointerInput.DragStartTerrainKind <> 3) then
   begin
     if CanExtendConstructionDragLine(StartX, StartY) then
     begin

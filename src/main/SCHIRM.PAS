@@ -375,7 +375,7 @@ end;
 { ADDRESS: MAIN 0x000407dc }
 procedure ScrollMainMapViewport(DeltaX, DeltaY: Integer; var Window: TMainWindowStateView);
 begin
-  ANIM.ClearInitialActorSlotKinds;
+  ANIM.ClearToolPreviewActors;
   case DATEN.MapFacing of
     0: begin
       Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaX;

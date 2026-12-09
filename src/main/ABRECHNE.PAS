@@ -762,7 +762,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000116be }
-procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
+procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
   Root: POriginActorAllocationView absolute SecondChildAccountingCursor;
@@ -774,7 +774,7 @@ begin
     ActiveActorCount := 0;
   if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearType2TileDistance(10, OriginTileX, OriginTileY,
+    if FindClearFlatWaterTileDistance(10, OriginTileX, OriginTileY,
          OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
         PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
@@ -1847,7 +1847,11 @@ begin
           26:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(17);1:AdjustOriginActorsNearClearRegionTile(18);end;
           10:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(21);1:AdjustOriginActorsNearClearRegionTile(22);end;
           27:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(19);1:AdjustOriginActorsNearClearRegionTile(20);end;
-          109:case Random(2) of 0:AdjustOriginActorsNearClearType2Tile(32);1:AdjustOriginActorsNearClearType2Tile(33);end;
+          SurfRentalTileKind:
+            case Random(2) of
+              0: AdjustOriginActorsNearClearFlatWaterTile(32);
+              1: AdjustOriginActorsNearClearFlatWaterTile(33);
+            end;
         end;
         G.SecondChildCursor := G.SecondChildCursor^.Next;
       end;

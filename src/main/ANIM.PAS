@@ -118,8 +118,8 @@ procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
 procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
-procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
-procedure ClearInitialActorSlotKinds;
+procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
+procedure ClearToolPreviewActors;
 procedure UpdateHarborActorSpriteOffsets(ActorIndex: Word);
 procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
@@ -2808,7 +2808,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116c5a }
-procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
+procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
 var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
@@ -2820,7 +2820,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116c8b }
-procedure ClearInitialActorSlotKinds;
+procedure ClearToolPreviewActors;
 var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
