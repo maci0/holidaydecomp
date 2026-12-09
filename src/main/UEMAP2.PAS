@@ -1014,7 +1014,7 @@ begin
   TrackStartY := 16;
   TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
   ThumbY := ((ScrollValue - MinimumScrollValue) * (TrackEndY - TrackStartY) +
-    (MaximumScrollValue - MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
+      (MaximumScrollValue - MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewVerticalThumbY := ThumbY;
 end;
 
@@ -1029,7 +1029,7 @@ begin
   TrackStartY := 16;
   TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
   ScrollValue := ((ThumbPixelY - TrackStartY) * (MaximumScrollValue - MinimumScrollValue) +
-    (TrackEndY - TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
+      (TrackEndY - TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
   OverviewVerticalThumbYToScrollValue := ScrollValue;
 end;
 
@@ -1220,7 +1220,7 @@ begin
   TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
   ThumbX := ((ScrollValue - MinimumScrollValue) * (TrackEndX - TrackStartX) +
-    (MaximumScrollValue - MinimumScrollValue) * TrackStartX) div (MaximumScrollValue - MinimumScrollValue);
+      (MaximumScrollValue - MinimumScrollValue) * TrackStartX) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewHorizontalThumbX := ThumbX;
 end;
 
@@ -1236,7 +1236,7 @@ begin
   TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
   ScrollValue := ((ThumbPixelX - TrackStartX) * (MaximumScrollValue - MinimumScrollValue) +
-    (TrackEndX - TrackStartX) * MinimumScrollValue) div (TrackEndX - TrackStartX);
+      (TrackEndX - TrackStartX) * MinimumScrollValue) div (TrackEndX - TrackStartX);
   OverviewHorizontalThumbXToScrollValue := ScrollValue;
 end;
 

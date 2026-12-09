@@ -22,7 +22,7 @@ type
   TDummyForm = class(TForm)
     Bild: TImage;
   private
-    CloseBitmap: Graphics.TBitmap;
+    CloseBitmap: TBitmap;
   published
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;

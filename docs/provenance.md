@@ -2794,3 +2794,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: SCHIRM and DATEN refresh the overview map through `TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild` (published, +0x18c) and SCHIRM drops the `TOverviewRefreshTargetView`/`TOverviewRefreshTarget` overlays this orphaned. Byte-checked.
 - Change: comments. SCHIRM names `ENDE.TEndeform` as the object behind `MAP.EndFormPtr` (private `QuitInProgress` at +0x180, after `EndeImage` at +0x17c, the TForm field end per GELDMENU's 380-byte pad). BAUMENU describes `TBuildMenuState` as a view of the whole `TBaumenue` instance (380 + 4 + 127 bytes, matching `PrivateStateStorage`).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-47 indents and qualifier
+
+- Asked: "continue until no more nitpicks"; round-47 reviewers A to G (every unit read at 9b041e93; A, C, D, E and F clean).
+- Change: UEMAP2 indents the four scroll-thumb continuation lines (1017, 1032, 1223, 1239) by 6, one open bracket deep, as SCHIRM's identical thumb arithmetic does. DUMMY declares `CloseBitmap: TBitmap` without the `Graphics.` qualifier, as its `TBitmap.Create` call does (no WinTypes in scope). Byte-checked.
+- Declined: CREDIT, LADEN, KOMPASS and INFOBOXU interface `Graphics.TBitmap` (their implementations see WinTypes and use the qualified name throughout); SCHIRM 1330-1332 split arm; START 565 blank line.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
