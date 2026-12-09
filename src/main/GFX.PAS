@@ -440,19 +440,20 @@ begin
     end;
   end;
   if ResultCode <> 0 then goto AfterBaseChecks;
-  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 10) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] < 55) then
+  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRoadTerrainKind) and
+    (MAP.TerrainBaseKindMap^[ScanX, ScanY] < MAP.FirstRiverBridgeTerrainKind) then
   begin
     ResultCode := MAP.StatusRoadInWay;
     goto AfterBaseChecks;
   end;
-  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 55) and (MAP.TerrainBaseKindMap^[ScanX,
-    ScanY] <= 58)
+  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[ScanX,
+    ScanY] <= MAP.LastRiverBridgeTerrainKind)
     then
   begin
     ResultCode := MAP.StatusBridgeInWay;
     goto AfterBaseChecks;
   end;
-  if MAP.TerrainBaseKindMap^[ScanX, ScanY] > 58 then
+  if MAP.TerrainBaseKindMap^[ScanX, ScanY] > MAP.LastRiverBridgeTerrainKind then
   begin
     ResultCode := MAP.StatusRiverInWay;
     goto AfterBaseChecks;
@@ -472,30 +473,30 @@ begin
     goto AfterBaseChecks;
   end;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
-    0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
-    1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusGrassOnly;
-    2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = 2 then ResultCode := MAP.StatusWaterNotBuildable;
-    3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
+    0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
+    1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then ResultCode := MAP.StatusGrassOnly;
+    2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = MAP.WaterTerrainKind then ResultCode := MAP.StatusWaterNotBuildable;
+    3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
     4: if ScanX = OriginX then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
     5: if ScanY = OriginY then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
     6: if ScanX = OriginX then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
     7: if ScanY = OriginY then
       begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 0 then ResultCode := MAP.StatusSandOnly;
+        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
       end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusShoreOnly;
+      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
   end;
   AfterBaseChecks:
     if ResultCode <> 0 then goto NextColumn;
@@ -891,7 +892,8 @@ begin
   Eligible := False;
   if IsValidMapPoint(Integer(TileX), Integer(TileY)) and
      (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
-    if (MAP.TerrainBaseKindMap^[TileX, TileY] >= 10) and (MAP.TerrainBaseKindMap^[TileX, TileY] <= 58) then
+    if (MAP.TerrainBaseKindMap^[TileX, TileY] >= MAP.FirstRoadTerrainKind) and
+      (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[TileX, TileY] <= 127) and
       ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
@@ -908,7 +910,8 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(TileX, TileY) and (GetRegionIdAtCell(TileX, TileY) = RegionId) and
-     (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) then
+     (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+       (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;

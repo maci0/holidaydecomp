@@ -344,8 +344,8 @@ begin
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
            not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
-          if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 55) and
-             (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 94) then
+          if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
+             (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverTerrainKind) then
             PreviewInvalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DATEN.RestrictedLineTerrainKinds)
           else
             PreviewInvalid := False;
@@ -383,7 +383,7 @@ begin
               end;
             3:
               if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = 2) then PreviewInvalid := False;
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then PreviewInvalid := False;
             1:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
@@ -404,8 +404,8 @@ begin
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 PreviewInvalid := False;
             8:
-              if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 10) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 58) then PreviewInvalid := False;
+              if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then PreviewInvalid := False;
           end;
         end;
     end;
@@ -954,21 +954,21 @@ begin
     X := Random(250);
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind3Count) < 10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedKind3Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, 3);
       Inc(MAP.SpawnedKind3Count);
-      if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = 0) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = 0) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = 0) or
-          (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = 0)) and (X > 3) then
+      if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = SandTerrainKind)) and (X > 3) then
         X := X - 3;
     end;
     X := Random(250);
     Y := Random(250);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
-       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind2Count) < 10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedKind2Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
       ANIM.SpawnActorAtPosition(PackedTile, 2);

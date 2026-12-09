@@ -322,7 +322,8 @@ end;
 { ADDRESS: MAIN 0x0017045f }
 function GetOwnershipReliefAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
+  if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) and
+    (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasX := 50
   else
     GetOwnershipReliefAtlasX := 48;
@@ -333,15 +334,18 @@ function GetOwnershipReliefAtlasY;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     GetOwnershipReliefAtlasY := 24
-  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  else if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetOwnershipReliefAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
-    if TerrainBaseKindMap^[CellX, CellY] = 1 then
+    if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
       GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
     else
       GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
@@ -352,9 +356,10 @@ function GetOwnershipSlopeAtlasX;
 begin
   if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
-    if TerrainBaseKindMap^[CellX, CellY] = 1 then
+    if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
       GetOwnershipSlopeAtlasX := 54
-    else if (TerrainBaseKindMap^[CellX, CellY] = 0) or (TerrainBaseKindMap^[CellX, CellY] = 4) then
+    else if (TerrainBaseKindMap^[CellX, CellY] = SandTerrainKind) or
+      (TerrainBaseKindMap^[CellX, CellY] = GrassSandTerrainKind) then
       GetOwnershipSlopeAtlasX := 52
     else
       GetOwnershipSlopeAtlasX := 48;
@@ -368,10 +373,13 @@ function GetOwnershipSlopeAtlasY;
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     GetOwnershipSlopeAtlasY := 24
-  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  else if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetOwnershipSlopeAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipSlopeAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
@@ -382,8 +390,9 @@ end;
 { ADDRESS: MAIN 0x00170786 }
 function GetTerrainReliefAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+  if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+       (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainReliefAtlasX := 50
   else
     GetTerrainReliefAtlasX := 48;
@@ -392,10 +401,12 @@ end;
 { ADDRESS: MAIN 0x001707df }
 function GetTerrainReliefAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetTerrainReliefAtlasY := 26
-  else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+  else if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
+          ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+            (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
   else
     GetTerrainReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
@@ -404,10 +415,12 @@ end;
 { ADDRESS: MAIN 0x001708a8 }
 function GetTerrainSlopeAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetTerrainSlopeAtlasX := 48
-  else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+  else if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) or
+          ((TerrainBaseKindMap^[CellX, CellY] >= FirstGrassRoadTerrainKind) and
+            (TerrainBaseKindMap^[CellX, CellY] <= LastGrassRoadTerrainKind)) then
     GetTerrainSlopeAtlasX := 54
   else
     GetTerrainSlopeAtlasX := 52;
@@ -416,7 +429,8 @@ end;
 { ADDRESS: MAIN 0x00170934 }
 function GetTerrainSlopeAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetTerrainSlopeAtlasY := 26
   else
     GetTerrainSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
@@ -427,7 +441,8 @@ function GetStructureReliefAtlasX;
 begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
     GetStructureReliefAtlasX := 56
-  else if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
+  else if (TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind) and
+    (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetStructureReliefAtlasX := 50
   else
     GetStructureReliefAtlasX := 48;
@@ -436,13 +451,16 @@ end;
 { ADDRESS: MAIN 0x00170a0a }
 function GetStructureReliefAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
   begin
     GetStructureReliefAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
   begin
     GetStructureReliefAtlasY := 26;
     Exit;
@@ -450,7 +468,7 @@ begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
   GetStructureReliefAtlasY := (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
     CellY]].ClassID shl 1) + 2
-  else if TerrainBaseKindMap^[CellX, CellY] = 1 then
+  else if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
     GetStructureReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
@@ -463,9 +481,10 @@ begin
     GetStructureSlopeAtlasX := 56
   else if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
-    if TerrainBaseKindMap^[CellX, CellY] = 1 then
+    if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
       GetStructureSlopeAtlasX := 54
-    else if (TerrainBaseKindMap^[CellX, CellY] = 0) or (TerrainBaseKindMap^[CellX, CellY] = 4) then
+    else if (TerrainBaseKindMap^[CellX, CellY] = SandTerrainKind) or
+      (TerrainBaseKindMap^[CellX, CellY] = GrassSandTerrainKind) then
       GetStructureSlopeAtlasX := 52
     else
       GetStructureSlopeAtlasX := 48;
@@ -477,13 +496,16 @@ end;
 { ADDRESS: MAIN 0x00170c10 }
 function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
+  if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+     ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+       (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
   begin
     GetStructureSlopeAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+  if (TerrainBaseKindMap^[CellX, CellY] > LastRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
   begin
     GetStructureSlopeAtlasY := 26;
     Exit;
@@ -545,13 +567,16 @@ begin
   end
   else
   begin
-    if ((TerrainBaseKindMap^[CellX, CellY] >= 10) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
-       ((TerrainBaseKindMap^[CellX, CellY] >= 95) and (TerrainBaseKindMap^[CellX, CellY] <= 100)) then
+    if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
+       ((TerrainBaseKindMap^[CellX, CellY] >= FirstBridgeSpanTerrainKind) and
+         (TerrainBaseKindMap^[CellX, CellY] <= LastBridgeSpanTerrainKind)) then
     begin
       GetStructureClassesAtlasY := 34;
       Exit;
     end;
-    if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= 94) then
+    if (TerrainBaseKindMap^[CellX, CellY] >= FirstRiverBridgeTerrainKind) and
+      (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
       GetStructureClassesAtlasY := 32
     else
       GetStructureClassesAtlasY := 36;
@@ -605,7 +630,7 @@ begin
     begin
       OverviewPixelsToMapCell(PixelX, PixelY, CellX, CellY, PixelRemainderX, PixelRemainderY, Window);
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
-        if MAP.TerrainBaseKindMap^[CellX, CellY] <> 2 then
+        if MAP.TerrainBaseKindMap^[CellX, CellY] <> MAP.WaterTerrainKind then
           WinProcs.BitBlt(DestinationHandle, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2,
             2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), SRCCOPY);
       PixelX := PixelX + 2;

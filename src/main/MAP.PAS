@@ -107,6 +107,20 @@ const
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  { Terrain base kinds, by the INFOBOXU description each range selects: sand, grassland, water (ocean or shore),
+    grass-sand transition, roads (on sand, grass, grass-sand), river bridges, river and bridge spans. }
+  SandTerrainKind = 0;
+  GrassTerrainKind = 1;
+  WaterTerrainKind = 2;
+  GrassSandTerrainKind = 4;
+  FirstRoadTerrainKind = 10;
+  FirstGrassRoadTerrainKind = 25;
+  LastGrassRoadTerrainKind = 39;
+  FirstRiverBridgeTerrainKind = 55;
+  LastRiverBridgeTerrainKind = 58;
+  LastRiverTerrainKind = 94;
+  FirstBridgeSpanTerrainKind = 95;
+  LastBridgeSpanTerrainKind = 100;
   { Status message indices: line numbers of TEXTE/FEHLER.TXT, loaded by MONITOR.LoadErrorMessages. }
   StatusBuildingInWay = 1;
   StatusRoadInWay = 2;
@@ -967,11 +981,11 @@ var
         Flag2 := 1;
     end;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 10 then
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < 55 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < FirstRiverBridgeTerrainKind then
           Flag2 := 2;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
         Flag2 := 16;
     if Flag2 = 0 then
       if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> 255 then
@@ -1128,8 +1142,8 @@ var
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
     if Flag2 = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= 94) then
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
+         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
         Flag2 := 16;
     ValidateFreeRaiseTerrainCell := Flag2;
   end;
@@ -1328,31 +1342,39 @@ var
     end;
     if EditResult = 0 then
     begin
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 10 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
       begin
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then EditResult := StatusRiverInWay
-        else EditResult := StatusRoadInWay;
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
+          EditResult := StatusRiverInWay
+        else
+          EditResult := StatusRoadInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y;
       end
-      else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= 10 then
+      else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= FirstRoadTerrainKind then
       begin
-        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= 55 then EditResult := StatusRiverInWay
-        else EditResult := StatusRoadInWay;
+        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
+          EditResult := StatusRiverInWay
+        else
+          EditResult := StatusRoadInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y;
       end
-      else if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= 10 then
+      else if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= FirstRoadTerrainKind then
       begin
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= 55 then EditResult := StatusRiverInWay
-        else EditResult := StatusRoadInWay;
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= FirstRiverBridgeTerrainKind then
+          EditResult := StatusRiverInWay
+        else
+          EditResult := StatusRoadInWay;
         PosX := OffsetX + X;
         PosY := OffsetY + Y + 1;
       end
-      else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= 10 then
+      else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= FirstRoadTerrainKind then
       begin
-        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= 55 then EditResult := StatusRiverInWay
-        else EditResult := StatusRoadInWay;
+        if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= FirstRiverBridgeTerrainKind then
+          EditResult := StatusRiverInWay
+        else
+          EditResult := StatusRoadInWay;
         PosX := OffsetX + X + 1;
         PosY := OffsetY + Y + 1;
       end;
@@ -1474,20 +1496,20 @@ var
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= 94) then
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
+         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= 55) and
-         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= 94) then
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
+         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= 55) and
-         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= 94) then
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
+         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= 55) and
-         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= 94) then
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
+         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
     begin
@@ -1982,7 +2004,7 @@ begin
       else
         TerrainBaseKindMap^[X, Y] := 1;
       end;
-      if TerrainBaseKindMap^[X, Y] <> 4 then
+      if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
       begin
         if TileVisualVariantMap^[X, Y] >=
           Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
@@ -1997,7 +2019,6 @@ end;
 const
   LastSupportedSlopeKind = 18;
   LastInteriorTileIndex = 249;
-  FirstRiverTileKind = 55;
 
 { ADDRESS: MAIN 0x001633bc }
 procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
@@ -2022,7 +2043,7 @@ begin
             TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
           else
             TerrainSlopeKindMap^[TileX, TileY] := SlopeKind;
-          if TerrainBaseKindMap^[TileX, TileY] < 10 then
+          if TerrainBaseKindMap^[TileX, TileY] < FirstRoadTerrainKind then
             RefreshTerrainTile(Byte(TileX), Byte(TileY));
         end;
     end;
@@ -2732,10 +2753,10 @@ var
   AdjacentCount: Word;
 begin
   AdjacentCount := 0;
-  if TerrainBaseKindMap^[TileX - 1, TileY] >= FirstRiverTileKind then Inc(AdjacentCount);
-  if TerrainBaseKindMap^[TileX, TileY - 1] >= FirstRiverTileKind then Inc(AdjacentCount);
-  if TerrainBaseKindMap^[TileX + 1, TileY] >= FirstRiverTileKind then Inc(AdjacentCount);
-  if TerrainBaseKindMap^[TileX, TileY + 1] >= FirstRiverTileKind then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX - 1, TileY] >= FirstRiverBridgeTerrainKind then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX, TileY - 1] >= FirstRiverBridgeTerrainKind then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX + 1, TileY] >= FirstRiverBridgeTerrainKind then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX, TileY + 1] >= FirstRiverBridgeTerrainKind then Inc(AdjacentCount);
   CountAdjacentRiverTiles := AdjacentCount;
 end;
 {$F+}
@@ -2904,20 +2925,20 @@ var
   function StepToAdjacentRiverTileForErasure(var CurrentCell: TMapTilePoint): Word;
   begin
     StepToAdjacentRiverTileForErasure := 0;
-    if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y - 1] >= FirstRiverTileKind then
+    if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y - 1] >= FirstRiverBridgeTerrainKind then
       Dec(CurrentCell.Y)
-    else if TerrainBaseKindMap^[CurrentCell.X - 1, CurrentCell.Y] >= FirstRiverTileKind then
+    else if TerrainBaseKindMap^[CurrentCell.X - 1, CurrentCell.Y] >= FirstRiverBridgeTerrainKind then
       Dec(CurrentCell.X)
-    else if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y + 1] >= FirstRiverTileKind then
+    else if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y + 1] >= FirstRiverBridgeTerrainKind then
       Inc(CurrentCell.Y)
-    else if TerrainBaseKindMap^[CurrentCell.X + 1, CurrentCell.Y] >= FirstRiverTileKind then
+    else if TerrainBaseKindMap^[CurrentCell.X + 1, CurrentCell.Y] >= FirstRiverBridgeTerrainKind then
       Inc(CurrentCell.X)
     else
       StepToAdjacentRiverTileForErasure := 1;
   end;
 begin
   StepCellInCardinalDirection(@RiverCell, GetOppositeCardinalDirection(Direction));
-  if TerrainBaseKindMap^[RiverCell.X, RiverCell.Y] >= FirstRiverTileKind then
+  if TerrainBaseKindMap^[RiverCell.X, RiverCell.Y] >= FirstRiverBridgeTerrainKind then
     RefreshTerrainTile(Byte(RiverCell.X), Byte(RiverCell.Y));
   EraseResult := StepToAdjacentRiverTileForErasure(RiverCell);
   while EraseResult = 0 do
@@ -2971,10 +2992,10 @@ begin
   for Row := 1 to 249 do
     for Col := 1 to 249 do
     begin
-      if (TerrainBaseKindMap^[Col, Row] = 1) or (TerrainBaseKindMap^[Col, Row] = 0) or
-         (TerrainBaseKindMap^[Col, Row] = 4) then
+      if (TerrainBaseKindMap^[Col, Row] = GrassTerrainKind) or (TerrainBaseKindMap^[Col, Row] = SandTerrainKind) or
+         (TerrainBaseKindMap^[Col, Row] = GrassSandTerrainKind) then
       begin
-        if TerrainBaseKindMap^[Col, Row] <> 4 then
+        if TerrainBaseKindMap^[Col, Row] <> GrassSandTerrainKind then
         begin
           if TerrainSlopeKindMap^[Col, Row] = 16 then
             case Random(6) of
@@ -3043,12 +3064,12 @@ var
 { ADDRESS: MAIN 0x0016517b }
   procedure ApplyInitialCoarseCellEffects(TileX, TileY: Byte);
   begin
-    if TerrainBaseKindMap^[TileX, TileY] >= 55 then
+    if TerrainBaseKindMap^[TileX, TileY] >= FirstRiverBridgeTerrainKind then
       GFX.ScaleCoarseMapAtPoint(TileX, TileY, 112);
-    if TerrainBaseKindMap^[TileX, TileY] = 2 then
+    if TerrainBaseKindMap^[TileX, TileY] = WaterTerrainKind then
       if TerrainSlopeKindMap^[TileX, TileY] <> 16 then
         GFX.ScaleCoarseMapAtPoint(TileX, TileY, 108);
-    if TerrainBaseKindMap^[TileX, TileY] = 0 then
+    if TerrainBaseKindMap^[TileX, TileY] = SandTerrainKind then
       if TerrainHeightMap^[TileX, TileY] <= 1 then
         GFX.ScaleCoarseMapAtPoint(TileX, TileY, 101);
     if StructureTileKindMap^[TileX, TileY] <> 255 then

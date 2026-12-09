@@ -1049,7 +1049,7 @@ end;
 function IsClearType2Tile(TileX, TileY: Word): Boolean;
 begin
   if IsValidMapPoint(TileX, TileY) then
-    IsClearType2Tile := (MAP.TerrainBaseKindMap^[TileX, TileY] = 2) and
+    IsClearType2Tile := (MAP.TerrainBaseKindMap^[TileX, TileY] = MAP.WaterTerrainKind) and
       (MAP.TerrainSlopeKindMap^[TileX, TileY] = 16) and AreMapTileLayersClear(TileX, TileY)
   else
     IsClearType2Tile := False;

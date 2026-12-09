@@ -19,12 +19,25 @@ def flat_data_source():
     return _fixture()[0]
 
 
+@cache
+def _map_constants():
+    """{name: value} of the integer constants in MAP's interface."""
+    import pascal_source
+    text = (pascal_source.ROOT / 'src/main/MAP.PAS').read_text(encoding='latin-1')
+    interface = text[:re.search(r'(?mi)^implementation\b', text).start()]
+    return dict(re.findall(r'(?m)^  (\w+) = (\d+);$', interface))
+
+
 def flat_data_references(source):
-    """Bind canonical references to the flat storage supplied by a probe."""
+    """Bind canonical references to the flat storage supplied by a probe, and write MAP's
+    interface integer constants as their values, as the compiler does, so a probe needs
+    neither unit."""
     owners = _fixture()[1]
     def replace(match):
         unit, name = match.groups()
         return 'DataVal.' + name if owners.get(name) == unit.upper() else match[0]
+    constants = _map_constants()
+    source = re.sub(r'\b(?:MAP\.)?(\w+)\b', lambda m: constants.get(m[1], m[0]), source)
     return re.sub(r'\b(\w+)\.(\w+)', replace, source)
 
 

@@ -850,7 +850,7 @@ var
   TileKind: Word;
 begin
   NeighborMask := 0;
-  if ReadBoundedTerrainBaseKind(TileX, TileY) >= 55 then
+  if ReadBoundedTerrainBaseKind(TileX, TileY) >= FirstRiverBridgeTerrainKind then
   begin
     TileKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
@@ -884,17 +884,25 @@ begin
   else
   begin
     MAP.RefreshTerrainTile(Lo(TileX), Lo(TileY));
-    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58)) or
-       ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100)) then
+    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstRoadTerrainKind) and
+      (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastRiverBridgeTerrainKind)) or
+       ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstBridgeSpanTerrainKind) and
+         (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastBridgeSpanTerrainKind)) then
       NeighborMask := NeighborMask + 1;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58)) or
-       ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 100)) then
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= FirstRoadTerrainKind) and
+      (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= LastRiverBridgeTerrainKind)) or
+       ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= FirstBridgeSpanTerrainKind) and
+         (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= LastBridgeSpanTerrainKind)) then
       NeighborMask := NeighborMask + 2;
-    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58)) or
-       ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
+    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstRoadTerrainKind) and
+      (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastRiverBridgeTerrainKind)) or
+       ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstBridgeSpanTerrainKind) and
+         (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then
       NeighborMask := NeighborMask + 4;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58)) or
-       ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 95) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 100)) then
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstRoadTerrainKind) and
+      (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastRiverBridgeTerrainKind)) or
+       ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstBridgeSpanTerrainKind) and
+         (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastBridgeSpanTerrainKind)) then
       NeighborMask := NeighborMask + 8;
     case NeighborMask of
       0: TileKind := 10;
@@ -932,12 +940,12 @@ begin
     16:
       if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
            (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 2)) and
-          (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95) and
-          (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100)) or
+          (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstBridgeSpanTerrainKind) and
+          (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastBridgeSpanTerrainKind)) or
          (((ReadBoundedTileVisualVariant(TileX - 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX - 1, TileY) = 0) or
            (ReadBoundedTileVisualVariant(TileX - 1, TileY) = 2)) and
-          (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95) and
-          (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) then
+          (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstBridgeSpanTerrainKind) and
+          (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then
       begin
         TileKind := 99;
         StructureTileKindMap^[TileX, TileY] := 52;
@@ -983,7 +991,7 @@ function CanExtendConstructionDragLine(TileX, TileY:Word):Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
     (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
-    (ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind) and
     ((PointerInput.DragStartTerrainKind = 0) or
      (PointerInput.DragStartTerrainKind = 1) or
      (PointerInput.DragStartTerrainKind = 4) or
@@ -1019,7 +1027,7 @@ function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = 255) or
      (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
-     ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2)) then
+     ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind)) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
@@ -1033,7 +1041,7 @@ end;
 { ADDRESS: MAIN 0x00102a82 }
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 begin
-  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 3) or (ReadBoundedTerrainBaseKind(TileX, TileY) = 2) then
+  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 3) or (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
@@ -1079,17 +1087,21 @@ begin
       StructureTileKindMap^[TileX, TileY] := 255;
       TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 24;
     end;
-    if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and
-       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
+    if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and
+      (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstRoadTerrainKind) and
+       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastRiverBridgeTerrainKind) then
       TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
-    if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and
-       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
+    if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and
+      (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstRoadTerrainKind) and
+       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastRiverBridgeTerrainKind) then
       TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
-    if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
+    if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and
+      (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= FirstRoadTerrainKind) and
+       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= LastRiverBridgeTerrainKind) then
       TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
-    if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
+    if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and
+      (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstRoadTerrainKind) and
+       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastRiverBridgeTerrainKind) then
       TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
     PrimaryActorTileStateMap^[TileX, TileY] := 255;
     SecondaryActorTileStateMap^[TileX, TileY] := 255;
@@ -1106,17 +1118,21 @@ begin
     PrimaryActorTileStateMap^[TileX, TileY] := 255;
     SecondaryActorTileStateMap^[TileX, TileY] := 255;
   end;
-  if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
-  if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
-  if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
-  if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;
 {$F+}
@@ -1124,17 +1140,21 @@ end;
 { ADDRESS: MAIN 0x0010302a }
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 begin
-  if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
-  if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
-  if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
-  if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
+  if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstRoadTerrainKind) and
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastRiverBridgeTerrainKind) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;
 
@@ -1190,7 +1210,8 @@ begin
         begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileX <= EndX) do
           begin
-            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+              (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
               if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1206,7 +1227,8 @@ begin
         begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileX >= EndX) do
           begin
-            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+              (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
               if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1226,7 +1248,8 @@ begin
         begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileY <= EndY) do
           begin
-            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+              (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
               if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1242,7 +1265,8 @@ begin
         begin
           while CanExtendConstructionDragLine(TileX, TileY) and (TileY >= EndY) do
           begin
-            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+            if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+              (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
               if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1305,7 +1329,8 @@ begin
           begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileX <= EndX) do
             begin
-              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+                (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1321,7 +1346,8 @@ begin
           begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileX >= EndX) do
             begin
-              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+                (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1341,7 +1367,8 @@ begin
           begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY <= EndY) do
             begin
-              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+                (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
@@ -1357,7 +1384,8 @@ begin
           begin
             while CanPlaceConstructionCrossingTile(TileX, TileY) and (TileY >= EndY) do
             begin
-              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < 10) or (ReadBoundedTerrainBaseKind(TileX, TileY) > 58)) and
+              if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FirstRoadTerrainKind) or
+                (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
                 if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);

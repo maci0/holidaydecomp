@@ -118,7 +118,8 @@ begin
     begin
       Actor := TileOwnerIdMap^[TileX, TileY];
       if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
-        (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) and (Random(3) = 1) then
+        (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+          (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
         AppendCoordinateQueueEntry(@PPlayerCoordinateQueues(MAP.AIQueues.RouteCandidateQueues)^[Actor],
           TileY, TileX, Random(4));
     end;
@@ -303,11 +304,13 @@ begin
     TileClass := 6
   else if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
     TileClass := 3
-  else if TerrainBaseKindMap^[TileX, TileY] = 2 then
+  else if TerrainBaseKindMap^[TileX, TileY] = WaterTerrainKind then
     TileClass := 1
-  else if (TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58) then
+  else if (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+    (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
     TileClass := 4
-  else if (TerrainBaseKindMap^[TileX, TileY] > 58) and (TerrainBaseKindMap^[TileX, TileY] <= 94) and
+  else if (TerrainBaseKindMap^[TileX, TileY] > LastRiverBridgeTerrainKind) and
+    (TerrainBaseKindMap^[TileX, TileY] <= LastRiverTerrainKind) and
     not (TerrainBaseKindMap^[TileX, TileY] in DATEN.RestrictedLineTerrainKinds) then
     TileClass := 2
   else if not (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) then
@@ -453,8 +456,8 @@ begin
     ScanY := TileY - 3;
     while (Height + TileY - 1 + 3 >= ScanY) and not StripCovered do
     begin
-      if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
-        (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
+      if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind) and
+        (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
         StripCovered := True;
       Inc(ScanY);
     end;
@@ -472,8 +475,8 @@ begin
       ScanX := TileX - 3;
       while (Width + TileX - 1 + 3 >= ScanX) and not StripCovered do
       begin
-        if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= 10) and
-          (TerrainBaseKindMap^[ScanX, ScanY] <= 58) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
+        if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind) and
+          (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
           StripCovered := True;
         Inc(ScanX);
       end;
@@ -510,8 +513,8 @@ begin
         SeedCoord.X := CandidateX;
         SeedCoord.Y := CandidateY;
       end
-      else if (TerrainBaseKindMap^[CandidateX, CandidateY] >= 10) and
-        (TerrainBaseKindMap^[CandidateX, CandidateY] <= 58) then
+      else if (TerrainBaseKindMap^[CandidateX, CandidateY] >= FirstRoadTerrainKind) and
+        (TerrainBaseKindMap^[CandidateX, CandidateY] <= LastRiverBridgeTerrainKind) then
       begin
         SeedFound := True;
         SeedCoord.X := CandidateX;
@@ -575,7 +578,7 @@ begin
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
         IsBuildFootprintTerrainClear := False
-      else if TerrainBaseKindMap^[ScanX, ScanY] >= 10 then
+      else if TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind then
         IsBuildFootprintTerrainClear := False
       else if (BuildingKind >= 88) and (BuildingKind <= 107) then
       begin

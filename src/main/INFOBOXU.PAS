@@ -787,7 +787,8 @@ begin
   begin
     if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
     begin
-      if (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and (TerrainBaseKindMap^[View.TileX, View.TileY] <> 2) then
+      if (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and
+        (TerrainBaseKindMap^[View.TileX, View.TileY] <> WaterTerrainKind) then
       begin
         for GroupIndex := 0 to 7 do
           if PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then

@@ -91,7 +91,7 @@ end;
 { ADDRESS: MAIN 0x001301c0 }
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
-  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 2) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
+  if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
      (ReadBoundedActorTileState(0, TileY, TileX) = 255) and (ReadBoundedStructureTileKind(TileX, TileY) = 255) then
     IsActorNavigationTileClear := True
   else
@@ -109,7 +109,8 @@ begin
   begin
     NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
-    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = 2) and (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
+    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
+      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
        (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) and
        (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
       IsActorDirectionBlocked := 0
@@ -135,7 +136,8 @@ begin
   begin
     NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
-    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = 2) and (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
+    if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
+      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
        (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) then
       IsActorDirectionTerrainBlocked := 0
     else
@@ -246,7 +248,7 @@ begin
     begin
       Coords.TileX := Slots^[ActorIndex].TileX + Word(Word(Directions.MotionDeltas[Direction].X) * ProbeIndex);
       Coords.TileY := Slots^[ActorIndex].TileY + Word(Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex);
-      if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
+      if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
         (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
       begin
@@ -275,7 +277,7 @@ begin
         Permutations.Rows[RandomRow, ChoiceIndex]);
       for ProbeIndex := 0 to 4 do
       begin
-        if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
+        if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
           (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <>
   16) or
            IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
@@ -703,7 +705,7 @@ begin
           Frame.ProbeTileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY + Rotations.Steps[DATEN.MapFacing, 1];
           if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < 250) and (Frame.ProbeTileY > 0) and (Frame.ProbeTileY < 250) then
           begin
-            if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = 2) and
+            if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = WaterTerrainKind) and
     (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
                (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
             begin

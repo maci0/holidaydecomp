@@ -350,19 +350,19 @@ begin
   begin
     Coord.X := Random(250);
     Coord.Y := Random(250);
-    if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = 2) and
+    if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = WaterTerrainKind) and
       (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = 16) and
-      ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = 0) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = 0) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = 0) or
-       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = 0)) then
+      ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = SandTerrainKind) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = SandTerrainKind) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = SandTerrainKind) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = SandTerrainKind)) then
     begin
       AttemptIndex := 1000;
       for StepIndex := 0 to 50 do
       begin
         Next.X := Coord.X + Random(3) - 1;
         Next.Y := Coord.Y + Random(3) - 1;
-        if (DUMMY.ReadBoundedTerrainBaseKind(Next.X, Next.Y) = 2) and
+        if (DUMMY.ReadBoundedTerrainBaseKind(Next.X, Next.Y) = WaterTerrainKind) and
           (DUMMY.ReadBoundedTerrainSlopeKind(Next.X, Next.Y) = 16) then
         begin
           Coord := Next;
@@ -417,7 +417,8 @@ begin
   for TileX := 0 to 250 do
     for TileY := 0 to 250 do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
-        ((TerrainBaseKindMap^[TileX, TileY] >= 10) and (TerrainBaseKindMap^[TileX, TileY] <= 58))) and
+        ((TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
+          (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
@@ -923,7 +924,7 @@ begin
         end
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       3:
-        if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = 2) then
+        if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       1:
@@ -967,7 +968,8 @@ begin
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       8:
-        if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
+        if (TerrainBaseKindMap^[X, Y] >= FirstRoadTerrainKind) and
+          (TerrainBaseKindMap^[X, Y] <= LastRiverBridgeTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
     end;

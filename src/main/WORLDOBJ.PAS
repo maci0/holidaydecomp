@@ -891,7 +891,7 @@ begin
         12, 0, 21:Variant :=
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan)*
                 LongInt(Random(SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount))));
-        59:if MAP.TerrainBaseKindMap^[CellX, CellY] = 0 then Variant := 1 else Variant := 0;
+        59:if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then Variant := 1 else Variant := 0;
         else Variant := 0;
       end
     else Variant := 0;
@@ -1024,8 +1024,8 @@ begin
             (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
           GFX.ShowTileStatusMessage(StartY, StartX)
         else if (MAP.TerrainBaseKindMap^[StartX,
-          StartY] >= 55) and (MAP.TerrainBaseKindMap^[StartX,
-          StartY] <= 94) and not(MAP.TerrainBaseKindMap^[StartX,
+          StartY] >= MAP.FirstRiverBridgeTerrainKind) and (MAP.TerrainBaseKindMap^[StartX,
+          StartY] <= MAP.LastRiverTerrainKind) and not(MAP.TerrainBaseKindMap^[StartX,
           StartY] in DATEN.RestrictedLineTerrainKinds) then
           GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
     Point.X := LastX;
@@ -1225,7 +1225,8 @@ begin
         end;
     end
     else
-      if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= 10) and (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= 58) then
+      if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRoadTerrainKind) and
+        (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
       begin
         if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
         begin
@@ -1248,7 +1249,8 @@ begin
               ANIM.SpawnFloatingValueIndicator(LongInt(Pos), MAP.ConstructionCosts.DemolitionPerTile);
             end;
             MAP.TileOwnerIdMap^[Pos.X, Pos.Y] := 0;
-            if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= 55) and (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= 58) then
+            if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstRiverBridgeTerrainKind) and
+              (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastRiverBridgeTerrainKind) then
             begin
               MAP.StructureTileKindMap^[Pos.X, Pos.Y] := 255;
               case MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] - 55 of
@@ -1265,7 +1267,8 @@ begin
             ANIM.ClearInitialObjectKinds(Pos.Y, Pos.X);
           end;
       end
-      else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= 95) and (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= 100) then
+      else if (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] >= MAP.FirstBridgeSpanTerrainKind) and
+        (MAP.TerrainBaseKindMap^[Pos.X, Pos.Y] <= MAP.LastBridgeSpanTerrainKind) then
       begin
         if (Actor <> 0) and (MAP.TileOwnerIdMap^[Pos.X, Pos.Y] <> Actor) then
         begin
@@ -1280,7 +1283,8 @@ begin
             2, 4:
               begin
                 Dec(ScanX);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 95) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= 100) do
+                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
                 begin
                   ClearDemolitionSegmentTile(ScanY, ScanX);
                   FirstPoint := ScanPoint;
@@ -1290,7 +1294,8 @@ begin
             3, 5:
               begin
                 Inc(ScanY);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 95) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= 100) do
+                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
                 begin
                   ClearDemolitionSegmentTile(ScanY, ScanX);
                   FirstPoint := ScanPoint;
@@ -1303,7 +1308,8 @@ begin
             0, 4:
               begin
                 Inc(ScanX);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 95) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= 100) do
+                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
                 begin
                   ClearDemolitionSegmentTile(ScanY, ScanX);
                   Inc(ScanX);
@@ -1313,7 +1319,8 @@ begin
             1, 5:
               begin
                 Dec(ScanY);
-                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= 95) and (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= 100) do
+                while (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstBridgeSpanTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
                 begin
                   ClearDemolitionSegmentTile(ScanY, ScanX);
                   Dec(ScanY);
