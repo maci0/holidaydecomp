@@ -162,8 +162,7 @@ begin
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageListRegion;
-    if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <=
-      SabotageActionCount - 1 then
+    if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <= SabotageActionCount - 1 then
     begin
       SelectionState.SelectedSabotageItem :=
         Tables.SabotageRowToItem[(Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];

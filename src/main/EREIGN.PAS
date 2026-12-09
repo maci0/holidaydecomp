@@ -1212,7 +1212,7 @@ type
 const
   ActorsSizeCheck = 1 div Ord(SizeOf(TActorEventSlots) = 64040);
   CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
-  SpritesSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
+  SpriteMetricsSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
   MovementDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
   LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);

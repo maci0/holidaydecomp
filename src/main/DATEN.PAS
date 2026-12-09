@@ -996,8 +996,7 @@ end;
 { ADDRESS: MAIN 0x00021efa }
 function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
 begin
-  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and
-    AreMapTileLayersClear(TileX, TileY);
+  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
 end;
 
 { ADDRESS: MAIN 0x00021f2d }
@@ -1439,8 +1438,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-    not TControl(MAP.EndingFormPtr).Visible then
+  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
     for WindowIndex := 0 to 16 do
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
@@ -1454,8 +1452,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-    not TControl(MAP.EndingFormPtr).Visible then
+  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;

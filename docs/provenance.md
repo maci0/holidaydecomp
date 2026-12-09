@@ -2621,3 +2621,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: SCHIRM's startup-timer view field is `Tag` (`TStartupTimerTagView`, `SavedTag`), as START names the same +12 field and as `TComponent.Tag` sits there, and its comment says what is cleared and restored. DATEN's `RepairBuilding` view is `TRepairItemView` (nothing in it concerns a purchase). OBJEKT's whale step writes `MAP.WhaleActorKind` instead of `2`, as the spawn code does. SOUND's Y:X comment is plural for its two calls.
 - Tests: `test_recovered_forms.py` expects the `Tag` spelling.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-24 comment, name and joins
+
+- Asked: "continue until no more nitpicks"; round-24 reviewers A to G (every unit read; B, D and F found nothing).
+- Change: EREIGN's sprite-metrics size check is named `SpriteMetricsSizeCheck`. SCHIRM's `TMainWindowStateView` comment counts twenty-two streamed fields, since one 4-byte block carries `ScrollCoordinateX` and `ScrollCoordinateY`. SABOTAGE, MIDIPLAY and DATEN join five two-line statements that fit in 127 columns.
+- Declined: joins whose sibling calls cannot join (TIMEEVNT, AUKTION, CREDIT; HIGHSCOR 239 precedent); the INFOBOXU alias comment (round-17 alias ruling); BAUEN 1120, which continues inside an open bracket; DATEN 833 list bound (deliberate); ABRECHNE 1830 indent (statement + 4 as at 1155).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed (status test rerun after `make status-measure`), `make metadata` and `make docs-check` clean in the verify worktree.
