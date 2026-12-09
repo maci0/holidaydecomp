@@ -207,15 +207,15 @@ end;
 { ADDRESS: MAIN 0x000404bc }
 procedure ShowInfoBoxAtCursor(Window: Pointer);
 var
-  Cursor: TPoint;
+  CursorPos: TPoint;
   CellAndAnchor: array[0..3] of Integer;
   { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
   PackedTile: LongInt absolute CellAndAnchor;
 begin
-  WinProcs.GetCursorPos(Cursor);
+  WinProcs.GetCursorPos(CursorPos);
   BAUMENU.ReadCursorMapCell(CellAndAnchor);
-  CellAndAnchor[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;
-  CellAndAnchor[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;
+  CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;
+  CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;
   INFOBOXU.ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));
 end;
 
@@ -781,7 +781,7 @@ end;
 { ADDRESS: MAIN 0x00041984 }
 procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Cursor: TPoint;
+  CursorPos: TPoint;
 begin
   if Shift = [] then
     HasPointerShiftState := 0
@@ -813,10 +813,10 @@ begin
   begin
     MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
-    WinProcs.GetCursorPos(Cursor);
+    WinProcs.GetCursorPos(CursorPos);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    ScrollMainMapViewport((-MapPanAnchor.X + Cursor.X) div 32,
-      (-MapPanAnchor.Y + Cursor.Y) div 18, PMainWindowStateView(Self)^);
+    ScrollMainMapViewport((-MapPanAnchor.X + CursorPos.X) div 32,
+      (-MapPanAnchor.Y + CursorPos.Y) div 18, PMainWindowStateView(Self)^);
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
@@ -957,8 +957,7 @@ end;
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
-  TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;
-  TTimerRects = array[0..255] of TTimerRect;
+  TTimerRects = array[0..255] of TRect;
   PTimerRects = ^TTimerRects;
   TTimerMoney = packed record
     Prefix: array[0..387] of Byte;
@@ -986,7 +985,7 @@ type
 var
   UnusedFrameWord: Word;
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
-  Cursor: TPoint;
+  CursorPos: TPoint;
   Found: Boolean;
   Hints: TTimerHints absolute Data1600;
   StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
@@ -1005,10 +1004,10 @@ begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.TitleDoubleClick = 0) then
       begin
-        WinProcs.GetCursorPos(Cursor);
+        WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
-          if GELDMENU.HitTestFinanceItem(Cursor.X - (Menu.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + Menu.Top),
+          if GELDMENU.HitTestFinanceItem(CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left),
+            CursorPos.Y - (TControl(@Prefix[0]).Top + Menu.Top),
             FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
             HELP.ShowContextHint(ItemBounds^[FinanceItem].Left + Menu.Left + TControl(@Prefix[0]).Left,
@@ -1023,10 +1022,10 @@ begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
       begin
-        WinProcs.GetCursorPos(Cursor);
+        WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
-          if UEMAP2.HitTestOverviewControl(Cursor.X - (MenuImage.Left + TControl(@Prefix[0]).Left),
-            Cursor.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
+          if UEMAP2.HitTestOverviewControl(CursorPos.X - (MenuImage.Left + TControl(@Prefix[0]).Left),
+            CursorPos.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
             HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left + TControl(@Prefix[0]).Left,
@@ -1040,9 +1039,10 @@ begin
     if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and
       (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
-      WinProcs.GetCursorPos(Cursor);
+      WinProcs.GetCursorPos(CursorPos);
       { 34 and 59: top and bottom of the ButtonImageRow strip in MainControlLayoutRows. }
-      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y) and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
+      if (Top + 34 <= CursorPos.Y) and (Top + 59 >= CursorPos.Y) and
+        (CursorPos.X >= Left) and (Left + Width >= CursorPos.X) then
       begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> BAUMENU.NoMainMenuItem then

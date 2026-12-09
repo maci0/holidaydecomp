@@ -244,8 +244,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _free(4, "procedure ShowInfoBoxAtCursor(Window: Pointer);")
         self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
-        self.assertIn("CellAndAnchor[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
-        self.assertIn("CellAndAnchor[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
+        self.assertIn("CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;", body)
+        self.assertIn("CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
         self.assertIn("PackedTile: LongInt absolute CellAndAnchor;", body)
         self.assertIn("INFOBOXU.ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
 

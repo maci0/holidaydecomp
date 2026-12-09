@@ -1593,7 +1593,7 @@ type
   POverviewPanAnchorView = ^TOverviewPanAnchorView;
 var
   UnusedFrameLong: LongInt;
-  Cursor: TPoint;
+  CursorPos: TPoint;
 begin
   if Shift = [ssLeft] then
   begin
@@ -1621,8 +1621,8 @@ begin
       TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
         Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
-    WinProcs.GetCursorPos(Cursor);
-    PanOverviewMap(-POverviewPanAnchorView(Self)^.X + Cursor.X, -POverviewPanAnchorView(Self)^.Y + Cursor.Y,
+    WinProcs.GetCursorPos(CursorPos);
+    PanOverviewMap(-POverviewPanAnchorView(Self)^.X + CursorPos.X, -POverviewPanAnchorView(Self)^.Y + CursorPos.Y,
       POverviewWindowView(Self)^);
     SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
     TImage(POverviewWindowView(Self)^.MapImage).Refresh;

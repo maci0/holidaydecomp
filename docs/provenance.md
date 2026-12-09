@@ -2801,3 +2801,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: UEMAP2 indents the four scroll-thumb continuation lines (1017, 1032, 1223, 1239) by 6, one open bracket deep, as SCHIRM's identical thumb arithmetic does. DUMMY declares `CloseBitmap: TBitmap` without the `Graphics.` qualifier, as its `TBitmap.Create` call does (no WinTypes in scope). Byte-checked.
 - Declined: CREDIT, LADEN, KOMPASS and INFOBOXU interface `Graphics.TBitmap` (their implementations see WinTypes and use the qualified name throughout); SCHIRM 1330-1332 split arm; START 565 blank line.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: full-read review, round-48 cursor locals and TRect
+
+- Asked: "continue until no more nitpicks"; round-48 reviewers A to G (every unit read at 1f956ab9; all but E clean).
+- Change: the `TPoint` locals filled by `GetCursorPos` are `CursorPos` (as in BAUMENU's `TBaumenue` handler) instead of `Cursor`, which in the `THauptschirm` and `TUebersichtsmap2` methods hid the form's `Cursor` property (SCHIRM `HauptbildMouseDown` also sets `Hauptbild.Cursor`). Six routines in SCHIRM, UEMAP2 and BAUMENU; SCHIRM's button-strip test wraps after its second `and` to stay within 127 columns. SCHIRM `TTimerRects` uses `WinTypes.TRect` instead of its local `TTimerRect` copy. Byte-checked.
+- Tests: `test_recovered_forms.py` cursor-compass wrapper assertions use `CursorPos`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

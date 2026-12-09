@@ -1450,20 +1450,20 @@ end;
 { ADDRESS: MAIN 0x00033d8d }
 procedure ReadCursorMapCell(var OutputPoint);
 var
-  Cursor: TPoint;
+  CursorPos: TPoint;
 begin
-  WinProcs.GetCursorPos(Cursor);
-  ScreenPointToMapCell(Cursor.Y, Cursor.X, OutputPoint);
+  WinProcs.GetCursorPos(CursorPos);
+  ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 
 { ADDRESS: MAIN 0x00033dad }
 procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 var
-  Cursor: TPoint;
+  CursorPos: TPoint;
 begin
-  WinProcs.GetCursorPos(Cursor);
-  Cursor.Y := Cursor.Y - 16;
-  ScreenPointToMapCell(Cursor.Y, Cursor.X, OutputPoint);
+  WinProcs.GetCursorPos(CursorPos);
+  CursorPos.Y := CursorPos.Y - 16;
+  ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 
 { ADDRESS: MAIN 0x00033dd6 }
