@@ -1401,30 +1401,40 @@ end;
 function MergeRegions(TargetId, SourceId: Word): Word;
 var HalfX,MapY:Byte;SourceRegion,TargetRegion:PRegionState;Index:Word;
 begin
- if TargetId=0 then MergeRegions:=SourceId
- else if (SourceId=0) or (SourceId=TargetId) then MergeRegions:=TargetId
+ if TargetId=0 then MergeRegions := SourceId
+ else if (SourceId=0) or (SourceId=TargetId) then MergeRegions := TargetId
  else
  begin
-  SourceRegion:=FindRegionById(SourceId);TargetRegion:=FindRegionById(TargetId);
+  SourceRegion := FindRegionById(SourceId);
+  TargetRegion := FindRegionById(TargetId);
   with TargetRegion^ do
   begin
-   ClassNineOrTenTileCount:=ClassNineOrTenTileCount+SourceRegion^.ClassNineOrTenTileCount;
-   RequestedTotal:=RequestedTotal+SourceRegion^.RequestedTotal;AllowedTotal:=AllowedTotal+SourceRegion^.AllowedTotal;
-   Board1:=DATEN.AddRegionStatistics(Board1,SourceRegion^.Board1);
-   Board0:=DATEN.AddRegionStatistics(Board0,SourceRegion^.Board0);
-   Board2:=DATEN.AddRegionStatistics(Board2,SourceRegion^.Board2);
-   Board3:=DATEN.AddRegionStatistics(Board3,SourceRegion^.Board3);
-   SecondaryRegionCount:=SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;Kind12AndFootprintCount:=
+   ClassNineOrTenTileCount := ClassNineOrTenTileCount+SourceRegion^.ClassNineOrTenTileCount;
+   RequestedTotal := RequestedTotal+SourceRegion^.RequestedTotal;
+   AllowedTotal := AllowedTotal+SourceRegion^.AllowedTotal;
+   Board1 := DATEN.AddRegionStatistics(Board1,SourceRegion^.Board1);
+   Board0 := DATEN.AddRegionStatistics(Board0,SourceRegion^.Board0);
+   Board2 := DATEN.AddRegionStatistics(Board2,SourceRegion^.Board2);
+   Board3 := DATEN.AddRegionStatistics(Board3,SourceRegion^.Board3);
+   SecondaryRegionCount := SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;
+   Kind12AndFootprintCount :=
      Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
-    LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
+    LandTileCount := LandTileCount+SourceRegion^.LandTileCount;
    AppendFirstRegionChildReferences(FirstChildReferences,SourceRegion^.FirstChildReferences);
    AppendSecondRegionChildReferences(SecondChildReferences,SourceRegion^.SecondChildReferences);
-   TileCountBalancePercent:=50;CompositePercent:=50;WeightedMeanPercent:=50;
-   for Index:=0 to 9 do begin BandCompositePercents[Index]:=50;BandScoreInputs[Index]:=50;end;
+   TileCountBalancePercent := 50;
+   CompositePercent := 50;
+   WeightedMeanPercent := 50;
+   for Index := 0 to 9 do
+   begin
+     BandCompositePercents[Index] := 50;
+     BandScoreInputs[Index] := 50;
+   end;
   end;
-  for HalfX:=0 to 125 do for MapY:=0 to 250 do
-   if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
-  RemoveRegionAndCompactIds(SourceId);MergeRegions:=TargetRegion^.RegionId;
+  for HalfX := 0 to 125 do for MapY := 0 to 250 do
+   if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY] := TargetId;
+  RemoveRegionAndCompactIds(SourceId);
+  MergeRegions := TargetRegion^.RegionId;
  end;
 end;
 

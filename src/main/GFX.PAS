@@ -286,15 +286,15 @@ begin
   case MAP.LocaleMode of
     1,2:
       case Calendar.Day of
-        1,21,31:Suffix:=FirstOrdinalSuffix;
-        2,22:Suffix:=SecondOrdinalSuffix;
-        3,23:Suffix:=ThirdOrdinalSuffix;
-      else Suffix:=DefaultOrdinalSuffix;
+        1,21,31:Suffix := FirstOrdinalSuffix;
+        2,22:Suffix := SecondOrdinalSuffix;
+        3,23:Suffix := ThirdOrdinalSuffix;
+      else Suffix := DefaultOrdinalSuffix;
       end;
-    0:Suffix:=DayPeriod;
+    0:Suffix := DayPeriod;
     3:Suffix:='';
   end;
-  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+DateSpace+
+  FormatCalendarDate := IntToStr(Calendar.Day)+Suffix+DateSpace+
     PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);
 end;
 
@@ -1615,8 +1615,7 @@ begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;
 
-DATEN.ResetModeButtonStates
-;
+DATEN.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ABRECHNE.InitializeAccountingTables;
@@ -1644,16 +1643,14 @@ DATEN.ResetModeButtonStates
   GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
-DATEN.AllocateAndLoadTimedEvents
-;
+DATEN.AllocateAndLoadTimedEvents;
   WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.UpdateProgressPercent(92, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.UpdateProgressPercent(94, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
-BAUMENU.ResetMidiPlaylist
-;
+BAUMENU.ResetMidiPlaylist;
   WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1670,19 +1667,16 @@ begin
   Randomize;
   DUMMY.InitializeDummyCloseImage(DummyFormPtr^);
 
-DATEN.InitializeEconomyAndWindowTable
-;
+DATEN.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
 
-SOUND.InitializeWaveMixer
-;
+SOUND.InitializeWaveMixer;
 
-ENDE.InitializeCommonTextResources
-;
+ENDE.InitializeCommonTextResources;
 end;
 
 { ADDRESS: MAIN 0x000638da }
@@ -1692,16 +1686,13 @@ begin
   ReleaseMapDataGrids;
   ReleaseMapLayers;
 
-DATEN.FreeEconomyModelBuffers
-;
+DATEN.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
 
-SOUND.ShutdownWaveMixer
-;
+SOUND.ShutdownWaveMixer;
 
-ENDE.ReleaseCommonTextResources
-;
+ENDE.ReleaseCommonTextResources;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;
 
@@ -1741,13 +1732,11 @@ begin
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
 
-BAUMENU.CloseMidiPlayer
-;
+BAUMENU.CloseMidiPlayer;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
 
-DATEN.FreeTimedEventsTable
-;
+DATEN.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));

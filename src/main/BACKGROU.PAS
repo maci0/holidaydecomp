@@ -118,9 +118,13 @@ end;
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
- PPointerSlot=^Pointer;PLongIntValue=^LongInt;PShortString=^string;
- TSessionPath=string[144];PSessionPath=^TSessionPath;
- TSessionStartInit=START.TStartWindowStateView;PSessionStartInit=^TSessionStartInit;
+ PPointerSlot=^Pointer;
+ PLongIntValue=^LongInt;
+ PShortString=^string;
+ TSessionPath=string[144];
+ PSessionPath=^TSessionPath;
+ TSessionStartInit=START.TStartWindowStateView;
+ PSessionStartInit=^TSessionStartInit;
  TPlayerColorOrderCopy=packed record Bytes:array[0..7]of Byte;end;PPlayerColorOrderCopy=^TPlayerColorOrderCopy;
  TSessionOptionWords=UIBASE.TOptionWords;
 {$IFDEF ENGLISH}
@@ -141,17 +145,16 @@ begin
  case Word(Timer1.Tag)of
   100:begin
 
-GAMELOAD.InitializeGameResources
-;
-   MAP.ShutdownObjects[0]:=TBitmap.Create;
-   MAP.ShutdownObjects[1]:=TBitmap.Create;
-   MAP.ShutdownObjects[2]:=TBitmap.Create;
-   MAP.ShutdownObjects[3]:=TBitmap.Create;
-   MAP.ShutdownObjects[4]:=TBitmap.Create;
-   MAP.ShutdownObjects[5]:=TBitmap.Create;
-   MAP.ShutdownObjects[6]:=TBitmap.Create;
-   MAP.ShutdownObjects[7]:=TBitmap.Create;
-   MAP.ShutdownObjects[8]:=TBitmap.Create;
+GAMELOAD.InitializeGameResources;
+   MAP.ShutdownObjects[0] := TBitmap.Create;
+   MAP.ShutdownObjects[1] := TBitmap.Create;
+   MAP.ShutdownObjects[2] := TBitmap.Create;
+   MAP.ShutdownObjects[3] := TBitmap.Create;
+   MAP.ShutdownObjects[4] := TBitmap.Create;
+   MAP.ShutdownObjects[5] := TBitmap.Create;
+   MAP.ShutdownObjects[6] := TBitmap.Create;
+   MAP.ShutdownObjects[7] := TBitmap.Create;
+   MAP.ShutdownObjects[8] := TBitmap.Create;
    TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
    TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
    TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
@@ -161,75 +164,96 @@ GAMELOAD.InitializeGameResources
    TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
    TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
    TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
-   Timer1.Tag:=422;
-   Timer1.Interval:=1;
+   Timer1.Tag := 422;
+   Timer1.Interval := 1;
   end;
   110:begin
 
-WAVEFX.DeactivateWaveMixer
-;
-   FilmPanel.Height:=320;
-   FilmPanel.Width:=432;
-   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
-   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
+WAVEFX.DeactivateWaveMixer;
+   FilmPanel.Height := 320;
+   FilmPanel.Width := 432;
+   FilmPanel.Top := (Height-FilmPanel.Height)div 2;
+   FilmPanel.Left := (Width-FilmPanel.Width)div 2;
    if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
-   begin MAP.DisplayWidth:=800;MAP.DisplayHeight:=600;end
+   begin
+     MAP.DisplayWidth := 800;
+     MAP.DisplayHeight := 600;
+   end
    else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
-   begin MAP.DisplayWidth:=640;MAP.DisplayHeight:=480;end
+   begin
+     MAP.DisplayWidth := 640;
+     MAP.DisplayHeight := 480;
+   end
    else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
-   begin MAP.DisplayWidth:=1024;MAP.DisplayHeight:=768;end
+   begin
+     MAP.DisplayWidth := 1024;
+     MAP.DisplayHeight := 768;
+   end
    else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
-   begin MAP.DisplayWidth:=1152;MAP.DisplayHeight:=870;end
+   begin
+     MAP.DisplayWidth := 1152;
+     MAP.DisplayHeight := 870;
+   end
    else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
-   begin MAP.DisplayWidth:=1280;MAP.DisplayHeight:=1024;end
-   else begin MAP.DisplayWidth:=Width;MAP.DisplayHeight:=Height;end;
-   backgroundimage.Width:=MAP.DisplayWidth;
-   backgroundimage.Height:=MAP.DisplayHeight;
-   backgroundimage.Top:=0;
-   backgroundimage.Left:=0;
-   Timer1.Tag:=300;
-   Timer1.Interval:=1;
+   begin
+     MAP.DisplayWidth := 1280;
+     MAP.DisplayHeight := 1024;
+   end
+   else
+   begin
+     MAP.DisplayWidth := Width;
+     MAP.DisplayHeight := Height;
+   end;
+   backgroundimage.Width := MAP.DisplayWidth;
+   backgroundimage.Height := MAP.DisplayHeight;
+   backgroundimage.Top := 0;
+   backgroundimage.Left := 0;
+   Timer1.Tag := 300;
+   Timer1.Interval := 1;
   end;
   300:begin
-   Timer1.Tag:=400;
-   Timer1.Interval:=1;
+   Timer1.Tag := 400;
+   Timer1.Interval := 1;
   end;
   400:begin
-   Timer1.Tag:=410;
-   Timer1.Interval:=200;
-   Enabled:=True;
-   backgroundimage.Enabled:=True;
-   FilmPanel.Enabled:=True;
+   Timer1.Tag := 410;
+   Timer1.Interval := 200;
+   Enabled := True;
+   backgroundimage.Enabled := True;
+   FilmPanel.Enabled := True;
    FilmPanel.Show;
    FilmPanel.BringToFront;
    FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'sunflow.avi';
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
-   else Timer1.Tag:=420;
+   else Timer1.Tag := 420;
   end;
   410:begin
    if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
-   begin Timer1.Tag:=420;Timer1.Interval:=1;end;
+   begin
+     Timer1.Tag := 420;
+     Timer1.Interval := 1;
+   end;
   end;
   420:begin
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
    FilmMediaPlayer.Close;
    FilmPanel.Hide;
-   Enabled:=False;
-   backgroundimage.Enabled:=False;
-   Timer1.Interval:=10;
-   Timer1.Tag:=100;
+   Enabled := False;
+   backgroundimage.Enabled := False;
+   Timer1.Interval := 10;
+   Timer1.Tag := 100;
   end;
   422:begin
    MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
    MusikMediaPlayer.Open;
-   Timer1.Interval:=1;
-   Timer1.Tag:=424;
+   Timer1.Interval := 1;
+   Timer1.Tag := 424;
   end;
   424:begin
    if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;
-   Timer1.Interval:=1000;
-   Timer1.Tag:=430;
+   Timer1.Interval := 1000;
+   Timer1.Tag := 430;
   end;
   430:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -242,13 +266,13 @@ WAVEFX.DeactivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
-   Timer1.Interval:=1;
-   Timer1.Tag:=440;
+   Timer1.Interval := 1;
+   Timer1.Tag := 440;
   end;
   440:begin
    backgroundimage.Show;
-   Timer1.Interval:=3000;
-   Timer1.Tag:=450;
+   Timer1.Interval := 3000;
+   Timer1.Tag := 450;
   end;
   450:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -261,25 +285,23 @@ WAVEFX.DeactivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
-   Timer1.Interval:=1;
-   Timer1.Tag:=500;
+   Timer1.Interval := 1;
+   Timer1.Tag := 500;
   end;
   500:begin
-   Timer1.Enabled:=False;
-   Enabled:=False;
-   PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   Timer1.Enabled := False;
+   Enabled := False;
+   PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
 
-WAVEFX.ActivateWaveMixer
-;
+WAVEFX.ActivateWaveMixer;
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
-   Timer1.Enabled:=False;
-   Enabled:=False;
+   Timer1.Enabled := False;
+   Enabled := False;
 
-GAMELOAD.GenerateMapWithBusyCursor
-;
+GAMELOAD.GenerateMapWithBusyCursor;
    MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
@@ -287,50 +309,51 @@ GAMELOAD.GenerateMapWithBusyCursor
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if Byte(ScenarioModeFlag)<>0 then
    begin
-    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
       PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
-   Timer1.Tag:=1111;
-   Timer1.Interval:=1;
+   Timer1.Tag := 1111;
+   Timer1.Interval := 1;
   end;
   1111:begin
-   Timer1.Tag:=1113;
-   Timer1.Interval:=200;
-   Enabled:=True;
+   Timer1.Tag := 1113;
+   Timer1.Interval := 200;
+   Enabled := True;
 
-WAVEFX.DeactivateWaveMixer
-;
-   backgroundimage.Enabled:=True;
-   FilmPanel.Enabled:=True;
+WAVEFX.DeactivateWaveMixer;
+   backgroundimage.Enabled := True;
+   FilmPanel.Enabled := True;
    TForm(MAP.DummyFormPtr).SetFocus;
    FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'titel.avi';
    FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
-   else Timer1.Tag:=1120;
+   else Timer1.Tag := 1120;
    Application.ProcessMessages;
    FilmPanel.Show;
    FilmPanel.BringToFront;
   end;
   1113:begin
    if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
-   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;
+   begin
+     Timer1.Tag := 1120;
+     Timer1.Interval := 1;
+   end;
   end;
   1120:begin
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
    FilmMediaPlayer.Close;
    FilmPanel.Hide;
-   Enabled:=False;
-   backgroundimage.Enabled:=False;
+   Enabled := False;
+   backgroundimage.Enabled := False;
 
-WAVEFX.ActivateWaveMixer
-;
+WAVEFX.ActivateWaveMixer;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
-   Timer1.Interval:=10;
-   Timer1.Tag:=1200;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1200;
   end;
   1130:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -343,46 +366,44 @@ WAVEFX.ActivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
-   Timer1.Interval:=10;
-   Timer1.Tag:=1140;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1140;
   end;
   1140:begin
    backgroundimage.Show;
-   Timer1.Interval:=10;
-   Timer1.Tag:=1200;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1200;
   end;
   1200:begin
-   MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]:=Pointer(WASNUN.TWasNunForm.Create(Self));
+   MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := Pointer(WASNUN.TWasNunForm.Create(Self));
    WASNUN.ShowProgressWindow(DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-   Enabled:=False;
-   Timer1.Tag:=1210;
-   Timer1.Interval:=10;
+   Enabled := False;
+   Timer1.Tag := 1210;
+   Timer1.Interval := 10;
   end;
   1210:begin
-   Timer1.Enabled:=False;
-   Timer1.Tag:=1220;
-   Timer1.Interval:=10;
+   Timer1.Enabled := False;
+   Timer1.Tag := 1220;
+   Timer1.Interval := 10;
 
-GAMELOAD.GenerateMapWithBusyCursor
-;
-   Timer1.Enabled:=True;
+GAMELOAD.GenerateMapWithBusyCursor;
+   Timer1.Enabled := True;
   end;
   1220:begin
-   Timer1.Enabled:=False;
-   Timer1.Tag:=1225;
-   Timer1.Interval:=200;
+   Timer1.Enabled := False;
+   Timer1.Tag := 1225;
+   Timer1.Interval := 200;
    WASNUN.ShowProgressMessage(2,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
-GAMELOAD.LoadGameResources
-;
-   Timer1.Tag:=1500;
-   Timer1.Interval:=2;
-   Timer1.Enabled:=True;
+GAMELOAD.LoadGameResources;
+   Timer1.Tag := 1500;
+   Timer1.Interval := 2;
+   Timer1.Enabled := True;
   end;
   1225:;
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-   Timer1.Enabled:=False;
+   Timer1.Enabled := False;
    if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -411,102 +432,102 @@ GAMELOAD.LoadGameResources
      12:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
      13:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
     PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
       PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
-    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
+    DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=0;
-      DATEN.PlayerRatingPenaltyFlag:=1;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 0;
+      DATEN.PlayerRatingPenaltyFlag := 1;
      end;
      1:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=1;
-      DATEN.PlayerRatingPenaltyFlag:=0;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 1;
+      DATEN.PlayerRatingPenaltyFlag := 0;
      end;
      2:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=1;
-      DATEN.PlayerRatingPenaltyFlag:=0;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 1;
+      DATEN.PlayerRatingPenaltyFlag := 0;
      end;
     end;
-    MAP.FinanceTerms.LoanChargeFactor:=6;
-    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
+    MAP.FinanceTerms.LoanChargeFactor := 6;
+    MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign2.dat');
      end;
      3:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign3.dat');
      end;
      4:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign5.dat');
      end;
      6:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;
      8:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
       RemoveScenarioBuildingChoices;
      end;
      9:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
      end;
      10:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
       BAUEN.SetScenario10BuildingChoiceCount;
      end;
      11:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
       RemoveScenario11BuildingChoices;
      end;
      12:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
@@ -514,21 +535,21 @@ TIMEEVNT.LoadTimedEventsFromFile
       BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildMenuHit(MAP.BuildMenuFormPtr)^);
      end;
      13:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=5;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;
 
 TIMEEVNT.LoadTimedEventsFromFile
 (PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
       RemoveScenarioBuildingChoices;
      end;
     end;
-    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.ActorStatusPtr
-      ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.ActorStatusPtr
-      ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
+    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.ActorStatusPtr
+      ^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
+    for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.ActorStatusPtr
+      ^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.NewsAudioAndPauseFlags[0]:=1;
-    DATEN.MusicOptionsView.Enabled:=1;
+    DATEN.NewsAudioAndPauseFlags[0] := 1;
+    DATEN.MusicOptionsView.Enabled := 1;
     case ShortInt(DATEN.ScenarioStateFlags[0])of
      1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
     end;
@@ -544,17 +565,16 @@ TIMEEVNT.LoadTimedEventsFromFile
  case Word(Timer1.Tag)of
   100:begin
 
-GFX.InitializeGameResources
-;
-   MAP.ShutdownObjects[0]:=TBitmap.Create;
-   MAP.ShutdownObjects[1]:=TBitmap.Create;
-   MAP.ShutdownObjects[2]:=TBitmap.Create;
-   MAP.ShutdownObjects[3]:=TBitmap.Create;
-   MAP.ShutdownObjects[4]:=TBitmap.Create;
-   MAP.ShutdownObjects[5]:=TBitmap.Create;
-   MAP.ShutdownObjects[6]:=TBitmap.Create;
-   MAP.ShutdownObjects[7]:=TBitmap.Create;
-   MAP.ShutdownObjects[8]:=TBitmap.Create;
+GFX.InitializeGameResources;
+   MAP.ShutdownObjects[0] := TBitmap.Create;
+   MAP.ShutdownObjects[1] := TBitmap.Create;
+   MAP.ShutdownObjects[2] := TBitmap.Create;
+   MAP.ShutdownObjects[3] := TBitmap.Create;
+   MAP.ShutdownObjects[4] := TBitmap.Create;
+   MAP.ShutdownObjects[5] := TBitmap.Create;
+   MAP.ShutdownObjects[6] := TBitmap.Create;
+   MAP.ShutdownObjects[7] := TBitmap.Create;
+   MAP.ShutdownObjects[8] := TBitmap.Create;
    TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
    TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
    TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
@@ -565,76 +585,97 @@ GFX.InitializeGameResources
    TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
    TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
 
-SOUND.DeactivateWaveMixer
-;
-   Timer1.Tag:=110;
-   Timer1.Interval:=1;
+SOUND.DeactivateWaveMixer;
+   Timer1.Tag := 110;
+   Timer1.Interval := 1;
   end;
   110:begin
-   FilmPanel.Height:=320;
-   FilmPanel.Width:=432;
-   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
-   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
+   FilmPanel.Height := 320;
+   FilmPanel.Width := 432;
+   FilmPanel.Top := (Height-FilmPanel.Height)div 2;
+   FilmPanel.Left := (Width-FilmPanel.Width)div 2;
    if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
-   begin MAP.DisplayWidth:=800;MAP.DisplayHeight:=600;end
+   begin
+     MAP.DisplayWidth := 800;
+     MAP.DisplayHeight := 600;
+   end
    else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
-   begin MAP.DisplayWidth:=640;MAP.DisplayHeight:=480;end
+   begin
+     MAP.DisplayWidth := 640;
+     MAP.DisplayHeight := 480;
+   end
    else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
-   begin MAP.DisplayWidth:=1024;MAP.DisplayHeight:=768;end
+   begin
+     MAP.DisplayWidth := 1024;
+     MAP.DisplayHeight := 768;
+   end
    else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
-   begin MAP.DisplayWidth:=1152;MAP.DisplayHeight:=870;end
+   begin
+     MAP.DisplayWidth := 1152;
+     MAP.DisplayHeight := 870;
+   end
    else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
-   begin MAP.DisplayWidth:=1280;MAP.DisplayHeight:=1024;end
-   else begin MAP.DisplayWidth:=Width;MAP.DisplayHeight:=Height;end;
-   backgroundimage.Width:=MAP.DisplayWidth;
-   backgroundimage.Height:=MAP.DisplayHeight;
-   backgroundimage.Top:=0;
-   backgroundimage.Left:=0;
-   Timer1.Tag:=300;
-   Timer1.Interval:=1;
+   begin
+     MAP.DisplayWidth := 1280;
+     MAP.DisplayHeight := 1024;
+   end
+   else
+   begin
+     MAP.DisplayWidth := Width;
+     MAP.DisplayHeight := Height;
+   end;
+   backgroundimage.Width := MAP.DisplayWidth;
+   backgroundimage.Height := MAP.DisplayHeight;
+   backgroundimage.Top := 0;
+   backgroundimage.Left := 0;
+   Timer1.Tag := 300;
+   Timer1.Interval := 1;
   end;
   300:begin
-   Timer1.Tag:=400;
-   Timer1.Interval:=1;
+   Timer1.Tag := 400;
+   Timer1.Interval := 1;
   end;
   400:begin
-   Timer1.Tag:=410;
-   Timer1.Interval:=200;
-   Enabled:=True;
-   backgroundimage.Enabled:=True;
-   FilmPanel.Enabled:=True;
+   Timer1.Tag := 410;
+   Timer1.Interval := 200;
+   Enabled := True;
+   backgroundimage.Enabled := True;
+   FilmPanel.Enabled := True;
    FilmPanel.Show;
    FilmPanel.BringToFront;
    FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'sunflow.avi';
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
-   else Timer1.Tag:=420;
+   else Timer1.Tag := 420;
   end;
   410:begin
    if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
-   begin Timer1.Tag:=420;Timer1.Interval:=1;end;
+   begin
+     Timer1.Tag := 420;
+     Timer1.Interval := 1;
+   end;
   end;
   420:begin
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
    FilmMediaPlayer.Close;
    FilmPanel.Hide;
-   Enabled:=False;
-   backgroundimage.Enabled:=False;
+   Enabled := False;
+   backgroundimage.Enabled := False;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
-   Timer1.Interval:=10;
-   Timer1.Tag:=422;
+   Timer1.Interval := 10;
+   Timer1.Tag := 422;
   end;
   422:begin
    MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
    MusikMediaPlayer.Open;
-   Timer1.Interval:=1;
-   Timer1.Tag:=424;
+   Timer1.Interval := 1;
+   Timer1.Tag := 424;
   end;
   424:begin
    if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;
-   Timer1.Interval:=1000;
-   Timer1.Tag:=430;
+   Timer1.Interval := 1000;
+   Timer1.Tag := 430;
   end;
   430:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -647,13 +688,13 @@ SOUND.DeactivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
-   Timer1.Interval:=1;
-   Timer1.Tag:=440;
+   Timer1.Interval := 1;
+   Timer1.Tag := 440;
   end;
   440:begin
    backgroundimage.Show;
-   Timer1.Interval:=3000;
-   Timer1.Tag:=450;
+   Timer1.Interval := 3000;
+   Timer1.Tag := 450;
   end;
   450:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -666,25 +707,23 @@ SOUND.DeactivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
-   Timer1.Interval:=1;
-   Timer1.Tag:=500;
+   Timer1.Interval := 1;
+   Timer1.Tag := 500;
   end;
   500:begin
-   Timer1.Enabled:=False;
-   Enabled:=False;
-   PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   Timer1.Enabled := False;
+   Enabled := False;
+   PPointerSlot(@MAP.StartFormPtr)^ := Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
 
-SOUND.ActivateWaveMixer
-;
+SOUND.ActivateWaveMixer;
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
-   Timer1.Enabled:=False;
-   Enabled:=False;
+   Timer1.Enabled := False;
+   Enabled := False;
 
-GFX.GenerateMapWithBusyCursor
-;
+GFX.GenerateMapWithBusyCursor;
    MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
@@ -692,50 +731,51 @@ GFX.GenerateMapWithBusyCursor
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if Byte(ScenarioModeFlag)<>0 then
    begin
-    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
       PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot := PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
-   Timer1.Tag:=1111;
-   Timer1.Interval:=1;
+   Timer1.Tag := 1111;
+   Timer1.Interval := 1;
   end;
   1111:begin
-   Timer1.Tag:=1113;
-   Timer1.Interval:=200;
-   Enabled:=True;
+   Timer1.Tag := 1113;
+   Timer1.Interval := 200;
+   Enabled := True;
 
-SOUND.DeactivateWaveMixer
-;
-   backgroundimage.Enabled:=True;
-   FilmPanel.Enabled:=True;
+SOUND.DeactivateWaveMixer;
+   backgroundimage.Enabled := True;
+   FilmPanel.Enabled := True;
    TForm(MAP.DummyFormPtr).SetFocus;
    FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'titel.avi';
    FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
-   else Timer1.Tag:=1120;
+   else Timer1.Tag := 1120;
    Application.ProcessMessages;
    FilmPanel.Show;
    FilmPanel.BringToFront;
   end;
   1113:begin
    if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
-   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;
+   begin
+     Timer1.Tag := 1120;
+     Timer1.Interval := 1;
+   end;
   end;
   1120:begin
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
    FilmMediaPlayer.Close;
    FilmPanel.Hide;
-   Enabled:=False;
-   backgroundimage.Enabled:=False;
+   Enabled := False;
+   backgroundimage.Enabled := False;
 
-SOUND.ActivateWaveMixer
-;
+SOUND.ActivateWaveMixer;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
-   Timer1.Interval:=10;
-   Timer1.Tag:=1200;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1200;
   end;
   1130:begin
    if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
@@ -748,46 +788,44 @@ SOUND.ActivateWaveMixer
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
-   Timer1.Interval:=10;
-   Timer1.Tag:=1140;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1140;
   end;
   1140:begin
    backgroundimage.Show;
-   Timer1.Interval:=10;
-   Timer1.Tag:=1200;
+   Timer1.Interval := 10;
+   Timer1.Tag := 1200;
   end;
   1200:begin
-   MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]:=Pointer(WASNUN.TWasNunForm.Create(Self));
+   MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := Pointer(WASNUN.TWasNunForm.Create(Self));
    WASNUN.ShowProgressWindow(DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-   Enabled:=False;
-   Timer1.Tag:=1210;
-   Timer1.Interval:=10;
+   Enabled := False;
+   Timer1.Tag := 1210;
+   Timer1.Interval := 10;
   end;
   1210:begin
-   Timer1.Enabled:=False;
-   Timer1.Tag:=1220;
-   Timer1.Interval:=10;
+   Timer1.Enabled := False;
+   Timer1.Tag := 1220;
+   Timer1.Interval := 10;
 
-GFX.GenerateMapWithBusyCursor
-;
-   Timer1.Enabled:=True;
+GFX.GenerateMapWithBusyCursor;
+   Timer1.Enabled := True;
   end;
   1220:begin
-   Timer1.Enabled:=False;
-   Timer1.Tag:=1225;
-   Timer1.Interval:=200;
+   Timer1.Enabled := False;
+   Timer1.Tag := 1225;
+   Timer1.Interval := 200;
    WASNUN.ShowProgressMessage(2,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
-GFX.LoadGameResources
-;
-   Timer1.Tag:=1500;
-   Timer1.Interval:=2;
-   Timer1.Enabled:=True;
+GFX.LoadGameResources;
+   Timer1.Tag := 1500;
+   Timer1.Interval := 2;
+   Timer1.Enabled := True;
   end;
   1225:;
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-   Timer1.Enabled:=False;
+   Timer1.Enabled := False;
    if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -810,82 +848,82 @@ GFX.LoadGameResources
      5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
      6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
     PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
       PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
-    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
+    DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=0;
-      DATEN.PlayerRatingPenaltyFlag:=1;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit*2;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 0;
+      DATEN.PlayerRatingPenaltyFlag := 1;
      end;
      1:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=1;
-      DATEN.PlayerRatingPenaltyFlag:=0;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 1;
+      DATEN.PlayerRatingPenaltyFlag := 0;
      end;
      2:begin
-      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
-      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameFeatureFlags[5]:=1;
-      DATEN.PlayerRatingPenaltyFlag:=0;
+      MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
+      MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
+      DATEN.GameFeatureFlags[5] := 1;
+      DATEN.PlayerRatingPenaltyFlag := 0;
      end;
     end;
-    MAP.FinanceTerms.LoanChargeFactor:=6;
-    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
+    MAP.FinanceTerms.LoanChargeFactor := 6;
+    MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign2.dat');
      end;
      3:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign3.dat');
      end;
      4:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign5.dat');
      end;
      6:begin
-      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
 
 DATEN.LoadTimedEventsFromFile
 (MAP.GameDataDirectory+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;
     end;
-    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for ActorIndex:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.ActorStatusPtr
-      ^.BankruptcyEventIssuedBytes[ActorIndex]:=0;
-    for ActorIndex:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.ActorStatusPtr
-      ^.BankruptcyEventIssuedBytes[ActorIndex]:=1;
+    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do MAP.ActorStatusPtr
+      ^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
+    for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do MAP.ActorStatusPtr
+      ^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.NewsAudioAndPauseFlags[0]:=1;
-    DATEN.MusicOptionsView.Enabled:=1;
+    DATEN.NewsAudioAndPauseFlags[0] := 1;
+    DATEN.MusicOptionsView.Enabled := 1;
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;

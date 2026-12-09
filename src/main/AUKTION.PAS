@@ -134,7 +134,7 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
 function PointInAuctionRegion(X,Y:Integer;RegionIndex:ShortInt):Boolean;
 var Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
- PointInAuctionRegion:=GFX.PointWithinBounds(X,Y,
+ PointInAuctionRegion := GFX.PointWithinBounds(X,Y,
  Tables.AuctionRegions[RegionIndex].Left,
  Tables.AuctionRegions[RegionIndex].Top,
  Tables.AuctionRegions[RegionIndex].Right,
@@ -174,7 +174,11 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (20);
-if Auction.StageSpriteFrame = 7 then begin Auction.StageSpriteFrame := 0; Auction.StageSpriteAnimating := False; end;
+if Auction.StageSpriteFrame = 7 then
+begin
+  Auction.StageSpriteFrame := 0;
+  Auction.StageSpriteAnimating := False;
+end;
 end else
  WinProcs.BitBlt(Auction.AuctionImageDC, 194, 124, 54, 34, Auction.AnimationBitmapDC, Tables.StageSpritePositions[0].X,
    Tables.StageSpritePositions[0].Y, SRCCOPY);
@@ -183,7 +187,11 @@ if Auction.SideSpriteAnimating = True then begin
    Tables.SideSpritePositions[Auction.SideSpriteFrame].X, Tables.SideSpritePositions[Auction.SideSpriteFrame].Y,
    SRCCOPY);
  Inc(Auction.SideSpriteFrame);
-if Auction.SideSpriteFrame = 4 then begin Auction.SideSpriteFrame := 0; Auction.SideSpriteAnimating := False; end;
+if Auction.SideSpriteFrame = 4 then
+begin
+  Auction.SideSpriteFrame := 0;
+  Auction.SideSpriteAnimating := False;
+end;
 end else
  WinProcs.BitBlt(Auction.AuctionImageDC, 282, 149, 52, 30, Auction.AnimationBitmapDC, Tables.SideSpritePositions[0].X,
    Tables.SideSpritePositions[0].Y, SRCCOPY);
@@ -259,10 +267,10 @@ procedure ScheduleAuction(Selector,Amount:LongInt);
 var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
  Unused:Word;
 begin
- Auction.Amounts[0]:=Amount;
- Auction.Snapshot:=Auction.Amounts[0];
- Auction.Selector:=Integer(Selector);
- TAuktionsform(Auction.Form).Timer2.Enabled:=True;
+ Auction.Amounts[0] := Amount;
+ Auction.Snapshot := Auction.Amounts[0];
+ Auction.Selector := Integer(Selector);
+ TAuktionsform(Auction.Form).Timer2.Enabled := True;
 end;
 
 {$F-}
@@ -555,7 +563,7 @@ end;
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
- TAuktionsform(Auction.Form).Timer1.Enabled:=False;
+ TAuktionsform(Auction.Form).Timer1.Enabled := False;
  if Timer1.Tag=0 then CloseAuctionWindow;
  SettleWinningAuctionBid;
 end;
@@ -565,7 +573,7 @@ procedure TAuktionsform.Timer2Timer(Sender: TObject);
 var Auction:TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
  if MAP.NewsSpeechOpen=0 then begin
-  TAuktionsform(Auction.Form).Timer2.Enabled:=False;
+  TAuktionsform(Auction.Form).Timer2.Enabled := False;
   BeginAuction(LongInt(Auction.Selector),Auction.Amounts[0]);
  end;
 end;
@@ -856,7 +864,11 @@ Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
- 27,32: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
+ 27,32:
+ begin
+   CloseAuctionWindow;
+   ResolveAuctionWithComputerBid;
+ end;
 {$IFNDEF ENGLISH}
  13: if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then begin
   Auction.Active := True;
@@ -880,7 +892,8 @@ TAuktionsform(Auction.Form).knopfimage.Refresh;
 {$ENDIF}
  end;
 end else if (Shift = [ssAlt]) and (Key = 115) then begin
- CloseAuctionWindow; ResolveAuctionWithComputerBid;
+ CloseAuctionWindow;
+ ResolveAuctionWithComputerBid;
 end;
 end;
 end.

@@ -188,12 +188,12 @@ end;
 
 function TMenuControlCalls.MouseDown(X,Y:Integer;Control:Pointer):Boolean;
 begin
-  MouseDown:=False;
+  MouseDown := False;
 end;
 
 function TMenuControlCalls.MouseUp(X,Y:Integer;Control:Pointer):Boolean;
 begin
-  MouseUp:=False;
+  MouseUp := False;
 end;
 
 { ADDRESS: MAIN 0x00100123 }
@@ -309,48 +309,48 @@ var
   FirstChildHead:PMenuEntryView absolute FirstRegionChildHeadOffset;
   SecondChildHead:PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
-  Unused:=0;
+  Unused := 0;
   BitBlt(Menu.bild.Canvas.Handle,0,47,290,201,
     Menu.BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
   BitBlt(Menu.bild.Canvas.Handle,200,265,67,16,
     Menu.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
-      FirstChild:=FirstChildHead;
-      Count:=0;
+      FirstChild := FirstChildHead;
+      Count := 0;
       while FirstChild<>nil do
       begin
         with FirstChild^ do
           if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
             (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
           begin
-            Entries^[Count]:=FirstChild;
+            Entries^[Count] := FirstChild;
             Inc(Count);
           end;
-        FirstChild:=FirstChild^.Next;
+        FirstChild := FirstChild^.Next;
       end;
     end;
   else
-    SecondChild:=SecondChildHead;
-    Count:=0;
+    SecondChild := SecondChildHead;
+    Count := 0;
     while SecondChild<>nil do
     begin
       with SecondChild^ do
         if (Count<=500) and (TileOwnerIdMap^[TileX,TileY]=1) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID=Mode) then
         begin
-          Entries^[Count]:=SecondChild;
+          Entries^[Count] := SecondChild;
           Inc(Count);
         end;
-      SecondChild:=SecondChild^.Next;
+      SecondChild := SecondChild^.Next;
     end;
   end;
-  Last:=Count-1;
-  Menu.ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
+  Last := Count-1;
+  Menu.ScrollBar.Maximum := MaxInt32(0,LongInt(Last-11));
   PMenuControlCalls(@Menu.ScrollBar)^.Draw(Pointer(Menu.bild));
-  for Count:=0 to 11 do
+  for Count := 0 to 11 do
   begin
-    Index:=Count+Menu.ScrollBar.Value;
+    Index := Count+Menu.ScrollBar.Value;
     if Index<=Last then
       case Mode of
         0,1:with Entries^[Index]^ do
@@ -480,8 +480,8 @@ var
   Menu:Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
-  TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
-  TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight)-State.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth)-State.Width) div 2;
   TImage(State.Image).Canvas.Draw(0,0,Tumenuform(@State).BackgroundBitmap);
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).PurchaseButton)^.Enable(State.Image);
@@ -513,27 +513,27 @@ begin
   Assign(DataFile,FilePath+'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile,DataLine);
-  Texts^[0]:=DataLine;
+  Texts^[0] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[1]:=DataLine;
+  Texts^[1] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[2]:=DataLine;
+  Texts^[2] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[3]:=DataLine;
+  Texts^[3] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[4]:=DataLine;
+  Texts^[4] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[5]:=DataLine;
+  Texts^[5] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[6]:=DataLine;
+  Texts^[6] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[7]:=DataLine;
+  Texts^[7] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[8]:=DataLine;
+  Texts^[8] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[9]:=DataLine;
+  Texts^[9] := DataLine;
   ReadLn(DataFile,DataLine);
-  Texts^[10]:=DataLine;
+  Texts^[10] := DataLine;
   Close(DataFile);
 end;
 {$I+}
@@ -551,27 +551,27 @@ var
   Mode:Integer absolute MenuMode;
   Selection:Integer absolute MenuSelectedIndex;
 begin
-  Mode:=0;
-  Selection:=0;
+  Mode := 0;
+  Selection := 0;
   GetMem(Texts,SizeOf(TMenuTextLines));
   GetMem(Entries,SizeOf(TMenuEntryTable));
   LoadMenuText(@State);
-  Tumenuform(@State).ScrollUpBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollUpPressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollDownBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollDownPressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).DecreaseBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).DecreasePressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).IncreaseBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).IncreasePressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollLeftBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollRightBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuButtonBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuButtonPressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).CloseBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).ClosePressedBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuOffBitmap:=Graphics.TBitmap.Create;
-  Tumenuform(@State).BackgroundBitmap:=Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollUpBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollUpPressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollDownBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollDownPressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).DecreaseBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).DecreasePressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).IncreaseBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).IncreasePressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollLeftBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ScrollRightBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuButtonBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuButtonPressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).CloseBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).ClosePressedBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).MenuOffBitmap := Graphics.TBitmap.Create;
+  Tumenuform(@State).BackgroundBitmap := Graphics.TBitmap.Create;
   Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
   Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
   Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
@@ -591,8 +591,8 @@ begin
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap,@Tumenuform(@State).ScrollDownBitmap,
     @Tumenuform(@State).ScrollUpPressedBitmap,@Tumenuform(@State).ScrollDownPressedBitmap,
     @Tumenuform(@State).ScrollLeftBitmap,@Tumenuform(@State).ScrollRightBitmap,299,49,16,197);
-  Tumenuform(@State).ScrollBar.Minimum:=0;
-  Tumenuform(@State).ScrollBar.Value:=0;
+  Tumenuform(@State).ScrollBar.Minimum := 0;
+  Tumenuform(@State).ScrollBar.Value := 0;
   PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
     @Tumenuform(@State).MenuButtonBitmap,@Tumenuform(@State).MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
   PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
@@ -604,14 +604,14 @@ begin
   PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
     @ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16);
   MenuControlNoOp(@State);
-  TForm(@State).Height:=320;
-  TForm(@State).Width:=320;
-  TControl(State.Image).Height:=320;
-  TControl(State.Image).Width:=320;
-  TControl(State.Image).Top:=0;
-  TControl(State.Image).Left:=0;
-  TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
-  TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
+  TForm(@State).Height := 320;
+  TForm(@State).Width := 320;
+  TControl(State.Image).Height := 320;
+  TControl(State.Image).Width := 320;
+  TControl(State.Image).Top := 0;
+  TControl(State.Image).Left := 0;
+  TForm(@State).Top := (Integer(DisplayHeight)-State.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth)-State.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
@@ -656,12 +656,12 @@ begin
     if (X >= 8) and (X <= {$IFDEF ENGLISH}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
     begin
 {$IFDEF ENGLISH}
-      PreviousMode:=Mode;
+      PreviousMode := Mode;
 {$ENDIF}
       Mode := (X-8) div 25;
       if Mode >= 7 then Inc(Mode);
 {$IFDEF ENGLISH}
-      if PreviousMode<>Mode then Index:=0;
+      if PreviousMode<>Mode then Index := 0;
 {$ENDIF}
       DrawMenuModeHeader(Mode);
       bild.Refresh;
@@ -754,21 +754,21 @@ begin
         bild.Refresh;
       end;
       37: begin
-        if Mode=0 then Mode:=11 else Dec(Mode);
-        if Mode=7 then Mode:=6;
+        if Mode=0 then Mode := 11 else Dec(Mode);
+        if Mode=7 then Mode := 6;
 {$IFDEF ENGLISH}
-        Menu.ScrollBar.Value:=0;
-        Index:=0;
+        Menu.ScrollBar.Value := 0;
+        Index := 0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
         bild.Refresh;
       end;
       39: begin
-        if Mode=11 then Mode:=0 else Inc(Mode);
-        if Mode=7 then Mode:=8;
+        if Mode=11 then Mode := 0 else Inc(Mode);
+        if Mode=7 then Mode := 8;
 {$IFDEF ENGLISH}
-        Menu.ScrollBar.Value:=0;
-        Index:=0;
+        Menu.ScrollBar.Value := 0;
+        Index := 0;
 {$ENDIF}
         DrawMenuModeHeader(Mode);
         bild.Refresh;
@@ -779,9 +779,9 @@ begin
         if LongInt(Index)>Menu.ScrollBar.Value then
         begin
 {$IFDEF ENGLISH}
-          Menu.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
+          Menu.ScrollBar.Value := MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
 {$ELSE}
-          Menu.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          Menu.ScrollBar.Value := MinInt32(LongInt(Index),LongInt(Limit-11));
 {$ENDIF}
           Menu.ScrollBar.Draw(Pointer(Menu.bild));
         end;
@@ -794,9 +794,9 @@ begin
         if Index>=11 then
         begin
 {$IFDEF ENGLISH}
-          Menu.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
+          Menu.ScrollBar.Value := MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
 {$ELSE}
-          Menu.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          Menu.ScrollBar.Value := MinInt32(LongInt(Index-11),LongInt(Limit));
 {$ENDIF}
           Menu.ScrollBar.Draw(Pointer(Menu.bild));
         end;
@@ -820,7 +820,7 @@ begin
     end
   else if (Shift=[ssAlt]) and (Key=115) then
   begin
-    Key:=255;
+    Key := 255;
     HideMenu(@PMenuWindowState(Self)^);
   end;
 end;
@@ -994,23 +994,23 @@ begin
   begin
     if ReadBoundedTerrainSlopeKind(TileX,TileY)<>16 then
       case ReadBoundedTerrainSlopeKind(TileX,TileY) of
-        0:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        1:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        2:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        3:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-      else CanExtendConstructionDragLine:=False;
+        0:if DragPreviewStartY=TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        1:if DragPreviewStartX=TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        2:if DragPreviewStartY=TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        3:if DragPreviewStartX=TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+      else CanExtendConstructionDragLine := False;
       end
     else if ReadBoundedTerrainBaseKind(TileX,TileY)>=58 then
       case ReadBoundedTerrainBaseKind(TileX,TileY) of
-        59:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        60:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        61:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        62:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-      else CanExtendConstructionDragLine:=False;
+        59:if DragPreviewStartY=TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        60:if DragPreviewStartY=TileY then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        61:if DragPreviewStartX=TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+        62:if DragPreviewStartX=TileX then CanExtendConstructionDragLine := True else CanExtendConstructionDragLine := False;
+      else CanExtendConstructionDragLine := False;
       end
-    else CanExtendConstructionDragLine:=True;
+    else CanExtendConstructionDragLine := True;
   end
-  else CanExtendConstructionDragLine:=False;
+  else CanExtendConstructionDragLine := False;
 end;
 
 { ADDRESS: MAIN 0x001029d8 }
@@ -1170,20 +1170,20 @@ var
   Changed:Boolean;
   StartDirection,EndDirection:Integer;
 begin
-  NewCount:=0;
-  DATEN.ActorFrameEnabled:=0;
-  Changed:=False;
-  DragPreviewStartX:=StartX;
-  DragPreviewStartY:=StartY;
+  NewCount := 0;
+  DATEN.ActorFrameEnabled := 0;
+  Changed := False;
+  DragPreviewStartX := StartX;
+  DragPreviewStartY := StartY;
   if (PointerInput.DragStartTerrainKind<>2) and (PointerInput.DragStartTerrainKind<>3) then
   begin
     if CanExtendConstructionDragLine(StartX,StartY) then
     begin
-      TileX:=StartX;
-      TileY:=StartY;
+      TileX := StartX;
+      TileY := StartY;
       if Abs(EndX-StartX)>Abs(EndY-StartY) then
       begin
-        LastY:=StartY;
+        LastY := StartY;
         if StartX<EndX then
         begin
           while CanExtendConstructionDragLine(TileX,TileY) and (TileX<=EndX) do
@@ -1193,10 +1193,10 @@ begin
             begin
               if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
               PlaceConstructionGroundTile(TileX,TileY);
-              TileOwnerIdMap^[TileX,TileY]:=Owner;
-              Changed:=True;
+              TileOwnerIdMap^[TileX,TileY] := Owner;
+              Changed := True;
             end;
-            LastX:=TileX;
+            LastX := TileX;
             Inc(TileX);
           end;
         end
@@ -1209,17 +1209,17 @@ begin
             begin
               if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
               PlaceConstructionGroundTile(TileX,TileY);
-              TileOwnerIdMap^[TileX,TileY]:=Owner;
-              Changed:=True;
+              TileOwnerIdMap^[TileX,TileY] := Owner;
+              Changed := True;
             end;
-            LastX:=TileX;
+            LastX := TileX;
             Dec(TileX);
           end;
         end;
       end
       else
       begin
-        LastX:=StartX;
+        LastX := StartX;
         if StartY<EndY then
         begin
           while CanExtendConstructionDragLine(TileX,TileY) and (TileY<=EndY) do
@@ -1229,10 +1229,10 @@ begin
             begin
               if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
               PlaceConstructionGroundTile(TileX,TileY);
-              TileOwnerIdMap^[TileX,TileY]:=Owner;
-              Changed:=True;
+              TileOwnerIdMap^[TileX,TileY] := Owner;
+              Changed := True;
             end;
-            LastY:=TileY;
+            LastY := TileY;
             Inc(TileY);
           end;
         end
@@ -1245,10 +1245,10 @@ begin
             begin
               if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
               PlaceConstructionGroundTile(TileX,TileY);
-              TileOwnerIdMap^[TileX,TileY]:=Owner;
-              Changed:=True;
+              TileOwnerIdMap^[TileX,TileY] := Owner;
+              Changed := True;
             end;
-            LastY:=TileY;
+            LastY := TileY;
             Dec(TileY);
           end;
         end;
@@ -1257,8 +1257,8 @@ begin
   end
   else
   begin
-    TileX:=StartX;
-    TileY:=StartY;
+    TileX := StartX;
+    TileY := StartY;
     if Abs(EndX-StartX)>Abs(EndY-StartY) then
     begin
       if StartX<EndX then
@@ -1285,20 +1285,20 @@ begin
         Inc(TileY);
       end;
     end;
-    StartDirection:=ReadBoundedTerrainSlopeKind(StartX,StartY);
-    EndDirection:=ReadBoundedTerrainSlopeKind(TileX,TileY);
-    Changed:=False;
+    StartDirection := ReadBoundedTerrainSlopeKind(StartX,StartY);
+    EndDirection := ReadBoundedTerrainSlopeKind(TileX,TileY);
+    Changed := False;
     if ((StartDirection=0) and (EndDirection=2)) or
       ((StartDirection=2) and (EndDirection=0)) or
       ((StartDirection=1) and (EndDirection=3)) or
       ((StartDirection=3) and (EndDirection=1)) then
       if CanPlaceConstructionCrossingTile(StartX,StartY) then
       begin
-        TileX:=StartX;
-        TileY:=StartY;
+        TileX := StartX;
+        TileY := StartY;
         if Abs(EndX-StartX)>Abs(EndY-StartY) then
         begin
-          LastY:=StartY;
+          LastY := StartY;
           if StartX<EndX then
           begin
             while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileX<=EndX) do
@@ -1308,10 +1308,10 @@ begin
               begin
                 if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(TileX,TileY);
-                TileOwnerIdMap^[TileX,TileY]:=Owner;
-                Changed:=True;
+                TileOwnerIdMap^[TileX,TileY] := Owner;
+                Changed := True;
               end;
-              LastX:=TileX;
+              LastX := TileX;
               Inc(TileX);
             end;
           end
@@ -1324,17 +1324,17 @@ begin
               begin
                 if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(TileX,TileY);
-                TileOwnerIdMap^[TileX,TileY]:=Owner;
-                Changed:=True;
+                TileOwnerIdMap^[TileX,TileY] := Owner;
+                Changed := True;
               end;
-              LastX:=TileX;
+              LastX := TileX;
               Dec(TileX);
             end;
           end;
         end
         else
         begin
-          LastX:=StartX;
+          LastX := StartX;
           if StartY<EndY then
           begin
             while CanPlaceConstructionCrossingTile(TileX,TileY) and (TileY<=EndY) do
@@ -1344,10 +1344,10 @@ begin
               begin
                 if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(TileX,TileY);
-                TileOwnerIdMap^[TileX,TileY]:=Owner;
-                Changed:=True;
+                TileOwnerIdMap^[TileX,TileY] := Owner;
+                Changed := True;
               end;
-              LastY:=TileY;
+              LastY := TileY;
               Inc(TileY);
             end;
           end
@@ -1360,10 +1360,10 @@ begin
               begin
                 if TileOwnerIdMap^[TileX,TileY]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(TileX,TileY);
-                TileOwnerIdMap^[TileX,TileY]:=Owner;
-                Changed:=True;
+                TileOwnerIdMap^[TileX,TileY] := Owner;
+                Changed := True;
               end;
-              LastY:=TileY;
+              LastY := TileY;
               Dec(TileY);
             end;
           end;
@@ -1377,9 +1377,9 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (17);
-  DragPreviewActiveFlag:=0;
-  DATEN.ActorFrameEnabled:=1;
-  TryPlaceOwnedTileLine:=Changed;
+  DragPreviewActiveFlag := 0;
+  DATEN.ActorFrameEnabled := 1;
+  TryPlaceOwnedTileLine := Changed;
 end;
 
 

@@ -162,8 +162,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
 procedure AssignActorSlotFields(ActorIndex: Word; TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector,
-  SpriteIndex: Word; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, ActorKind: Byte;
-  KindSpecificState: Word; KindSpecificValue: LongInt;
+  SpriteIndex: Word;
+  UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, ActorKind: Byte;
+  KindSpecificState: Word;
+  KindSpecificValue: LongInt;
   KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
 begin
   Slots^[ActorIndex].TileX := TileX;
@@ -3180,8 +3182,7 @@ var
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, 25, 37, 43, 44, 45:
-        ;
+      6, 42, 70, 1, 25, 37, 43, 44, 45:;
     else
       Slots^[ActorIndex].Visible := 0;
     end;
@@ -3194,8 +3195,7 @@ var
 begin
   for ActorIndex := 47 to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
-      6, 42, 70, 1, 25, 37, 43, 44, 45:
-        ;
+      6, 42, 70, 1, 25, 37, 43, 44, 45:;
     else
       Slots^[ActorIndex].Visible := 1;
     end;

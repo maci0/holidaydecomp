@@ -58,7 +58,7 @@ const
 function PointInSabotageControl(X,Y:Integer;ControlIndex:ShortInt):Boolean;
 var Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
- PointInSabotageControl:=GFX.PointWithinBounds(X,Y,
+ PointInSabotageControl := GFX.PointWithinBounds(X,Y,
  Tables.SabotageControlBounds[ControlIndex].Left,
  Tables.SabotageControlBounds[ControlIndex].Top,
  Tables.SabotageControlBounds[ControlIndex].Right,
@@ -128,7 +128,8 @@ begin
 WindowState.PressedControlIndex := SabotageNoPressedControl;
 if Button <> mbLeft then Exit;
 if PointInSabotageControl(X,Y,SabotageCloseRegion) then begin
- WindowState.PressedControlIndex := SabotageCloseRegion; Malbuttonpressed(SabotageCloseRegion);
+ WindowState.PressedControlIndex := SabotageCloseRegion;
+ Malbuttonpressed(SabotageCloseRegion);
    Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -137,7 +138,8 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
 end else if PointInSabotageControl(X,Y,SabotageCancelRegion) then begin
- WindowState.PressedControlIndex := SabotageCancelRegion; Malbuttonpressed(SabotageCancelRegion);
+ WindowState.PressedControlIndex := SabotageCancelRegion;
+ Malbuttonpressed(SabotageCancelRegion);
    Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -146,7 +148,8 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
 end else if PointInSabotageControl(X,Y,SabotageApplyRegion) then begin
- WindowState.PressedControlIndex := SabotageApplyRegion; Malbuttonpressed(SabotageApplyRegion);
+ WindowState.PressedControlIndex := SabotageApplyRegion;
+ Malbuttonpressed(SabotageApplyRegion);
    Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -196,7 +199,8 @@ WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 begin
 if Button <> mbLeft then Exit;
 if WindowState.PressedControlIndex = SabotageCloseRegion then begin
- Malbuttonunpressed(SabotageCloseRegion); Saboimage.Refresh;
+ Malbuttonunpressed(SabotageCloseRegion);
+ Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
@@ -208,7 +212,8 @@ SOUND.PlaySoundEffect
 {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if WindowState.PressedControlIndex = SabotageCancelRegion then begin
- Malbuttonunpressed(SabotageCancelRegion); Saboimage.Refresh;
+ Malbuttonunpressed(SabotageCancelRegion);
+ Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
@@ -220,7 +225,8 @@ SOUND.PlaySoundEffect
 {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if WindowState.PressedControlIndex = SabotageApplyRegion then begin
- Malbuttonunpressed(SabotageApplyRegion); Saboimage.Refresh;
+ Malbuttonunpressed(SabotageApplyRegion);
+ Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
@@ -374,15 +380,22 @@ GetMem(Items,SizeOf(TSabotageListEntries));
 GetMem(WindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(DataFile,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(DataFile);
-ReadLn(DataFile,Line); WindowState.DetailLabels^[0] := Line;
-ReadLn(DataFile,Line); WindowState.DetailLabels^[1] := Line;
+ReadLn(DataFile,Line);
+WindowState.DetailLabels^[0] := Line;
+ReadLn(DataFile,Line);
+WindowState.DetailLabels^[1] := Line;
 for ActionIndex := 0 to SabotageActionCount - 1 do begin
  if not EOF(DataFile) then begin
-  ReadLn(DataFile,Line); Items^[ActionIndex].Name := Line;
-  ReadLn(DataFile,Line); Items^[ActionIndex].ImageName := Line;
-  ReadLn(DataFile,Line); Items^[ActionIndex].Description := Line;
-  ReadLn(DataFile,Line); Items^[ActionIndex].Description2 := Line;
-  ReadLn(DataFile,Line); Items^[ActionIndex].Cost := StrToInt(Line);
+  ReadLn(DataFile,Line);
+  Items^[ActionIndex].Name := Line;
+  ReadLn(DataFile,Line);
+  Items^[ActionIndex].ImageName := Line;
+  ReadLn(DataFile,Line);
+  Items^[ActionIndex].Description := Line;
+  ReadLn(DataFile,Line);
+  Items^[ActionIndex].Description2 := Line;
+  ReadLn(DataFile,Line);
+  Items^[ActionIndex].Cost := StrToInt(Line);
   ReadLn(DataFile,Line);
   for AllowedKindIndex := 0 to SabotageAllowedBuildingCount - 1 do begin
    Items^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] := Integer(StrToInt(Copy(Line,1,5)));
@@ -421,20 +434,27 @@ if (Shift = []) or (Shift = [ssShift]) then begin
 {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
   38: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then begin
-   Dec(SelectionState.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
+   Dec(SelectionState.SelectedSabotageItem);
+   Textefestlegen;
+   Saboimage.Refresh;
   end;
   40: if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] < 8 then begin
-   Inc(SelectionState.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
+   Inc(SelectionState.SelectedSabotageItem);
+   Textefestlegen;
+   Saboimage.Refresh;
   end;
   13: begin
-   Malbuttonunpressed(6); Saboimage.Refresh;
+   Malbuttonunpressed(6);
+   Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-   MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(WindowState.Form).Hide;
+   MAP.ActiveMapToolMode := 21;
+   MAP.SabotageTargetSelectionFlag := 1;
+   TSabowin(WindowState.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = 115) then begin

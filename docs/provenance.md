@@ -2113,3 +2113,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: 192 call sites in 23 units that the removed generator had folded into seven lines (blank line, `{$IFDEF ENGLISH}`, English owner, `{$ELSE}`, German owner, `{$ENDIF}`, then the argument list at column 0) now read as one indented statement, for example `{$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.PlaySoundEffect(8);`. Each edition compiles the same tokens as before. The ten edition-specific `uses` lists keep their block form. One `ArmTimedEvent` call in INFOBOXU.PAS wraps at an argument separator to stay within the 126-character line limit.
 - Tests: the German-arm helpers in `test_native_recovery.py` and `test_g10.py` and one ordering assertion in `test_recovered_forms.py` read the one-line form.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped; `make status-measure` changed only the source fingerprint.
+
+## 2026-12-09: one statement per line in the main units
+
+- Asked: the active goal "make the code more readable while retaining 1:1 byte match".
+- Change: in 25 `src/main` units, lines holding several statements without structural keywords were split at top-level `;`, `begin`/`end` blocks packed on one line were expanded, and `:=` gained surrounding spaces (2,397 insertions, 1,813 deletions). `DemolishTileOrBuilding` in WORLDOBJ.PAS was laid out by hand. Every unit was checked to produce the same token stream as before; a group whose split would exceed 126 characters kept its old lines.
+- Docs: `docs/codegen-patterns.md` no longer states a 126-character limit; committed lines of 127 characters compile, so the sentence now names only the error.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 516 passed, 6 skipped; `make status-measure` changed only the source fingerprint.

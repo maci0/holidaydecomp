@@ -6,7 +6,7 @@ These rules describe stock Delphi 1 specifically. Compile and compare each spell
 
 The pinned Delphi 1 compiler rejected `//` at program scope with Error 36, “BEGIN expected.” A brace-comment control compiled successfully. The [syntax receipt](evidence/comment-syntax.json) records both inputs and outcomes.
 
-Native address comments use `{ ADDRESS: MAIN 0x... }`. They are references to managed identities, not evidence of a byte verdict. Delphi 1 rejects source lines over 126 characters (`Error 11: Line too long`).
+Native address comments use `{ ADDRESS: MAIN 0x... }`. They are references to managed identities, not evidence of a byte verdict. Delphi 1 rejects overlong source lines with `Error 11: Line too long`; committed lines compile at up to 127 characters.
 
 ## Pointer argument shapes
 

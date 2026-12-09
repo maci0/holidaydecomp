@@ -925,17 +925,13 @@ begin
       begin
       Routing := 0;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 1;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 1;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 2;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 2;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 4;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 4;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 8;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 8;
       if Routes.DirectionByRoute[Routing] = 255 then
         ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
       else
@@ -949,17 +945,13 @@ begin
           ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
       Routing := 0;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 1;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 1;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 2;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 2;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 4;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 4;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 8;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 8;
       if Routes.DirectionByRoute[Routing] = 255 then
         ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
       else
@@ -1001,17 +993,13 @@ begin
           begin
       Routing := 0;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 1;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 1;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing
-    := Routing + 2;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then Routing := Routing + 2;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 4;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 4;
       if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
-        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing
-    := Routing + 8;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then Routing := Routing + 8;
             if Routes.DirectionByRoute[Routing] = 255 then
             begin
               if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =

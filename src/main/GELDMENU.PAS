@@ -910,7 +910,8 @@ procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
 const
   PaintViewSize14 = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var
-  Src, Dst: Word; N: ShortInt;
+  Src, Dst: Word;
+  N: ShortInt;
   Finance: TFinanceWindowStateView absolute Window;
 begin
   RestoreFinanceItemBackground(8, PFinanceItemTableView(@Window));

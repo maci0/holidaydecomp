@@ -48,7 +48,7 @@ begin
   'E':MAP.LocaleMode:=2;
   'A':MAP.LocaleMode:=1;
   'F':MAP.LocaleMode:=3;
- else MAP.LocaleMode:=0;
+ else MAP.LocaleMode := 0;
  end;
  ReadLn(DataFile);
  ReadLn(DataFile,MAP.CoarseMapEffectExtent);
@@ -87,18 +87,18 @@ begin
  ReadLn(DataFile);
  ReadLn(DataFile,MAP.EconomyModelState.Statistics.StatisticsDivisor);
  ReadLn(DataFile);
- for EntryIndex:=0 to 9 do
+ for EntryIndex := 0 to 9 do
  begin
-  for ColumnIndex:=0 to 9 do Read(DataFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
+  for ColumnIndex := 0 to 9 do Read(DataFile,MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex,ColumnIndex]);
   ReadLn(DataFile);
  end;
  ReadLn(DataFile);
  ReadLn(DataFile,MAP.EconomyModelState.RoadConnectionDivisor);
  ReadLn(DataFile);
- for EntryIndex:=-1 to 4 do Read(DataFile,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
+ for EntryIndex := -1 to 4 do Read(DataFile,MAP.EconomyModelState.RoadConnectionConversions[EntryIndex]);
  ReadLn(DataFile);
  ReadLn(DataFile);
- for DecayIndex:=0 to 2 do Read(DataFile,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
+ for DecayIndex := 0 to 2 do Read(DataFile,MAP.EconomyModelState.DecayProbabilities[DecayIndex]);
  ReadLn(DataFile);
  CloseFile(DataFile);
  {$I+}
@@ -107,7 +107,8 @@ end;
 
 procedure LoadEconomyLabelsAndPlayerNames;
 type
- TSessionPath=string[144];PSessionPath=^TSessionPath;
+ TSessionPath=string[144];
+ PSessionPath=^TSessionPath;
  TAdvertisingCaptions=MAP.TAdvertisingCaptions;
  PAdvertisingCaptions=^TAdvertisingCaptions;
  TRenovationCaptions=MAP.TRenovationCaptions;
@@ -118,34 +119,34 @@ begin
  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
  Reset(DataFile);
  ReadLn(DataFile);
- for EntryIndex:=0 to 7 do
+ for EntryIndex := 0 to 7 do
   ReadLn(DataFile,PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
  ReadLn(DataFile);
- for EntryIndex:=0 to 5 do
+ for EntryIndex := 0 to 5 do
   ReadLn(DataFile,PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
  CloseFile(DataFile);
  AssignFile(DataFile,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
  Reset(DataFile);
  ReadLn(DataFile,Line);
- TileOwnerDisplayNames[0]:=Line;
+ TileOwnerDisplayNames[0] := Line;
  ReadLn(DataFile,Line);
- TileOwnerDisplayNames[1]:=Line;
- EntryIndex:=0;
+ TileOwnerDisplayNames[1] := Line;
+ EntryIndex := 0;
  repeat
   ReadLn(DataFile,Line);
-  Names[EntryIndex]:=Line;
+  Names[EntryIndex] := Line;
   Inc(EntryIndex);
  until Line='';
- NameCount:=EntryIndex-1;
+ NameCount := EntryIndex-1;
  CloseFile(DataFile);
- Step:=PlayerNameSelectionStrides[Random(10)];
- EntryIndex:=Random(NameCount);
- for ActorIndex:=2 to 8 do
+ Step := PlayerNameSelectionStrides[Random(10)];
+ EntryIndex := Random(NameCount);
+ for ActorIndex := 2 to 8 do
  begin
-  TileOwnerDisplayNames[ActorIndex]:=Names[EntryIndex];
-  EntryIndex:=(EntryIndex+Step)mod NameCount;
+  TileOwnerDisplayNames[ActorIndex] := Names[EntryIndex];
+  EntryIndex := (EntryIndex+Step)mod NameCount;
  end;
- for EntryIndex:=0 to 7 do PlayerNames[EntryIndex]:=TileOwnerDisplayNames[EntryIndex+1];
+ for EntryIndex := 0 to 7 do PlayerNames[EntryIndex] := TileOwnerDisplayNames[EntryIndex+1];
  {$I+}
 end;
 
@@ -195,23 +196,24 @@ type TWindowStateView=packed record
  TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
 var WindowIndex:ShortInt;GeometryValue:Integer;SavedFlag:Byte;
 begin
- for WindowIndex:=0 to 16 do
+ for WindowIndex := 0 to 16 do
   if WindowIndex<>2 then
   begin
    with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
    begin
-   GeometryValue:=0;SavedFlag:=0;
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Top;
+   GeometryValue := 0;
+   SavedFlag := 0;
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Top;
    {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Left;
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Left;
    {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Width;
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Width;
    {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Height;
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue := Height;
    {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag:=Visible;
+   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Visible;
    {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag:=Enabled;
+   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag := Enabled;
    {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
    end;
   end;
@@ -225,24 +227,24 @@ type
  PWindowPointer=^Pointer;
 var WindowIndex:ShortInt;SavedFlag:Byte;GeometryValue:Integer;UnusedSlot:Pointer;
 begin
- for WindowIndex:=0 to 16 do
+ for WindowIndex := 0 to 16 do
   if WindowIndex<>2 then
   begin
    with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
    begin
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Top:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Left:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Width:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in WindowGeometryRestoreExclusions) then Height:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
    if(WindowIndex<>11)and(WindowIndex<>10)then
    begin
-    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
+    Top := GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
       GFX.MaxInt32(LongInt(Height),16));
-    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
+    Left := GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
    end;
    {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
    if(WindowIndex<>11)and(WindowIndex<>10)then
@@ -258,7 +260,7 @@ begin
     else if WindowIndex=9 then
      if Visible then MONITOR.CloseNewsMonitor;
    {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
-   if(WindowIndex<>11)and(WindowIndex<>10)then Enabled:=Boolean(SavedFlag);
+   if(WindowIndex<>11)and(WindowIndex<>10)then Enabled := Boolean(SavedFlag);
    end;
   end;
 end;
@@ -383,7 +385,7 @@ begin
  begin
    if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown<>0 then
    begin
-    MAP.ActiveMapToolMode:=22;
+    MAP.ActiveMapToolMode := 22;
     ActivateModeButton(22);
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
    end
@@ -395,10 +397,10 @@ begin
  end
  else
   begin
-   MAP.ActiveMapToolMode:=22;
+   MAP.ActiveMapToolMode := 22;
    ActivateModeButton(22);
   end;
- MAP.DragPreviewActiveFlag:=0;
+ MAP.DragPreviewActiveFlag := 0;
 end;
 
 procedure DeactivateModeAndSelectDefault;
@@ -456,7 +458,7 @@ begin
     15:RestoreBuildOrDefaultMode;
     16:RestoreBuildOrDefaultMode;
     17:begin RestoreBuildOrDefaultMode;
-MAP.DragPreviewActiveFlag:=0;
+MAP.DragPreviewActiveFlag := 0;
 end;
     18:RestoreBuildOrDefaultMode;
     19:RestoreBuildOrDefaultMode;
@@ -465,7 +467,7 @@ end;
 RestoreBuildOrDefaultMode;
 end;
     22:begin ActivateModeButton(22);
-MAP.ActiveMapToolMode:=22;
+MAP.ActiveMapToolMode := 22;
 end;
    end;
   end
@@ -476,64 +478,64 @@ end;
     MAP.ActiveMapToolMode);
    case ShortInt(MAP.MainMenuItemIndex)of
     0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
-    1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot]:=Pointer(PAUSE.TPauseform.Create(Application));
+    1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
 PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
 end;
-    2:begin PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^:=Pointer(OPTIONEN.TOptionenform.Create(Application));
+    2:begin PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^ := Pointer(OPTIONEN.TOptionenform.Create(Application));
 OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).ShowOptionsWindow;
 end;
-    3:begin MAP.NewsCenterOnEvent:=0;
+    3:begin MAP.NewsCenterOnEvent := 0;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
     4:GELDMENU.OpenFinanceView(0,GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    6:MAP.ActiveMapToolMode:=6;
-    7:MAP.ActiveMapToolMode:=7;
-    8:MAP.ActiveMapToolMode:=8;
-    9:begin MAP.ActiveMapToolMode:=9;
+    6:MAP.ActiveMapToolMode := 6;
+    7:MAP.ActiveMapToolMode := 7;
+    8:MAP.ActiveMapToolMode := 8;
+    9:begin MAP.ActiveMapToolMode := 9;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    10:begin MAP.ActiveMapToolMode:=10;
+    10:begin MAP.ActiveMapToolMode := 10;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    11:begin MAP.ActiveMapToolMode:=11;
+    11:begin MAP.ActiveMapToolMode := 11;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    12:begin MAP.ActiveMapToolMode:=12;
+    12:begin MAP.ActiveMapToolMode := 12;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    13:begin MAP.ActiveMapToolMode:=13;
+    13:begin MAP.ActiveMapToolMode := 13;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    14:begin MAP.ActiveMapToolMode:=14;
+    14:begin MAP.ActiveMapToolMode := 14;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    15:begin MAP.ActiveMapToolMode:=15;
+    15:begin MAP.ActiveMapToolMode := 15;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    16:begin MAP.ActiveMapToolMode:=16;
-MAP.DragPreviewStartX:=MAP.HoveredTileX;
-MAP.DragPreviewStartY:=MAP.HoveredTileY;
-MAP.DragPreviewEnd.X:=MAP.HoveredTileX;
-MAP.DragPreviewEnd.Y:=MAP.HoveredTileY;
-MAP.SelectedConstructionKindWord:=1;
+    16:begin MAP.ActiveMapToolMode := 16;
+MAP.DragPreviewStartX := MAP.HoveredTileX;
+MAP.DragPreviewStartY := MAP.HoveredTileY;
+MAP.DragPreviewEnd.X := MAP.HoveredTileX;
+MAP.DragPreviewEnd.Y := MAP.HoveredTileY;
+MAP.SelectedConstructionKindWord := 1;
 end;
-    17:begin MAP.ActiveMapToolMode:=17;
+    17:begin MAP.ActiveMapToolMode := 17;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    18:begin MAP.ActiveMapToolMode:=18;
+    18:begin MAP.ActiveMapToolMode := 18;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    19:begin MAP.ActiveMapToolMode:=19;
+    19:begin MAP.ActiveMapToolMode := 19;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    20:begin MAP.ActiveMapToolMode:=20;
+    20:begin MAP.ActiveMapToolMode := 20;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
-    21:begin MAP.ActiveMapToolMode:=21;
+    21:begin MAP.ActiveMapToolMode := 21;
 TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
 end;
-    22:MAP.ActiveMapToolMode:=22;
+    22:MAP.ActiveMapToolMode := 22;
    end;
   end;
  end;

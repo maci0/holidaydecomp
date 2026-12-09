@@ -1223,14 +1223,19 @@ end;
 procedure AdvanceActorEventState(ActorIndex: Word);
 type
   TEventPoint = packed record case Byte of
-    0: (X, Y: Integer); 1: (Value: LongInt); 2: (Raw: Pointer);
+    0: (X, Y: Integer);
+    1: (Value: LongInt);
+    2: (Raw: Pointer);
   end;
   TActorEventSlot = packed record
-    Position: TEventPoint; PixelOffsetX, PixelOffsetY, State: Integer; SpriteIndex: Word;
+    Position: TEventPoint;
+    PixelOffsetX, PixelOffsetY, State: Integer;
+    SpriteIndex: Word;
     Pad: array[0..7] of Byte; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
-    KindSpecificValue: LongInt; TargetPosition: TEventPoint;
+    KindSpecificValue: LongInt;
+    TargetPosition: TEventPoint;
     OriginTileX, OriginTileY, ElevationPixels: Integer;
   end;
   TActorEventSlots = array[0..1600] of TActorEventSlot; PActorEventSlots = ^TActorEventSlots;

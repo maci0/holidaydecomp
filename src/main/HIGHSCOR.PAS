@@ -251,7 +251,7 @@ var ReservedDC:Word; RowIndex:Integer;
 begin
  WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle,0,48,640,160,
   Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle,0,48,SRCCOPY);
- for RowIndex:=0 to 9 do begin
+ for RowIndex := 0 to 9 do begin
   if RowIndex<>9 then GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,0,RowIndex*16+48,128,0,1,IntToStr(RowIndex+1))
   else GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,0,RowIndex*16+48,128,0,1,'...');
   GFX.DrawBitmapText(Pointer(Thighscoreform(Window).Bild),9,128,RowIndex*16+48,128,0,1,
@@ -641,8 +641,8 @@ end;
 procedure ShowHighScoreWindow(var Window:TScoreBitmapView);
 begin
  InitializeHighScoreWindow(Window);
- TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
+ TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  Thighscoreform(@Window).Bild.Canvas.Draw(0,0,Thighscoreform(@Window).HighScoreBackgroundBitmap);
  Thighscoreform(@Window).CloseButton.Enable(Pointer(Thighscoreform(@Window).Bild));
  Thighscoreform(@Window).BackButton.Enable(Pointer(Thighscoreform(@Window).Bild));
@@ -689,8 +689,8 @@ begin
  RedrawHighScoreRows(@Window);
  Thighscoreform(@Window).Bild.Refresh;
  TForm(MAP.HighscoreFormPtr).Show;
- TForm(@Window).Enabled:=True;
- Thighscoreform(@Window).ReturnToOptions:=0;
+ TForm(@Window).Enabled := True;
+ Thighscoreform(@Window).ReturnToOptions := 0;
 end;
 
 { ADDRESS: ENGLISH 0x000d2493 }
@@ -800,11 +800,11 @@ procedure InitializeHighScoreWindow(var Window:TScoreBitmapView);
 var ReservedFrameWords:array[0..2]of Word;
 begin
  SortHighScoreTables(@Window);
- Thighscoreform(@Window).HighScoreBackgroundBitmap:=TBitmap.Create;
- Thighscoreform(@Window).PrimaryBitmap:=TBitmap.Create;
- Thighscoreform(@Window).PressedActionButtonBitmap:=TBitmap.Create;
- Thighscoreform(@Window).CategoryToggleBitmap:=TBitmap.Create;
- Thighscoreform(@Window).SelectedCategoryToggleBitmap:=TBitmap.Create;
+ Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;
+ Thighscoreform(@Window).PrimaryBitmap := TBitmap.Create;
+ Thighscoreform(@Window).PressedActionButtonBitmap := TBitmap.Create;
+ Thighscoreform(@Window).CategoryToggleBitmap := TBitmap.Create;
+ Thighscoreform(@Window).SelectedCategoryToggleBitmap := TBitmap.Create;
 {$IFDEF ENGLISH}
  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(
   PShortString(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
@@ -940,65 +940,66 @@ begin
   392,237,160,16);
 
 {$ENDIF}
- TForm(@Window).Height:=300;TForm(@Window).Width:=640;
- Thighscoreform(@Window).Bild.Height:=300;
- Thighscoreform(@Window).Bild.Width:=640;
- Thighscoreform(@Window).Bild.Top:=0;
- Thighscoreform(@Window).Bild.Left:=0;
- TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
+ TForm(@Window).Height := 300;
+ TForm(@Window).Width := 640;
+ Thighscoreform(@Window).Bild.Height := 300;
+ Thighscoreform(@Window).Bild.Width := 640;
+ Thighscoreform(@Window).Bild.Top := 0;
+ Thighscoreform(@Window).Bild.Left := 0;
+ TForm(@Window).Top := (Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left := (Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DATEN.ScenarioIndex of
   0:begin
-   Thighscoreform(@Window).Category0Toggle.Selected:=1;
+   Thighscoreform(@Window).Category0Toggle.Selected := 1;
    Thighscoreform(@Window).Category0Toggle.Activate;
   end;
   1:begin
-   Thighscoreform(@Window).Category1Toggle.Selected:=1;
+   Thighscoreform(@Window).Category1Toggle.Selected := 1;
    Thighscoreform(@Window).Category1Toggle.Activate;
   end;
   2:begin
-   Thighscoreform(@Window).Category2Toggle.Selected:=1;
+   Thighscoreform(@Window).Category2Toggle.Selected := 1;
    Thighscoreform(@Window).Category2Toggle.Activate;
   end;
   3:begin
-   Thighscoreform(@Window).Category3Toggle.Selected:=1;
+   Thighscoreform(@Window).Category3Toggle.Selected := 1;
    Thighscoreform(@Window).Category3Toggle.Activate;
   end;
   4:begin
-   Thighscoreform(@Window).Category4Toggle.Selected:=1;
+   Thighscoreform(@Window).Category4Toggle.Selected := 1;
    Thighscoreform(@Window).Category4Toggle.Activate;
   end;
   5:begin
-   Thighscoreform(@Window).Category5Toggle.Selected:=1;
+   Thighscoreform(@Window).Category5Toggle.Selected := 1;
    Thighscoreform(@Window).Category5Toggle.Activate;
   end;
   6:begin
-   Thighscoreform(@Window).Category6Toggle.Selected:=1;
+   Thighscoreform(@Window).Category6Toggle.Selected := 1;
    Thighscoreform(@Window).Category6Toggle.Activate;
   end;
 {$IFDEF ENGLISH}
   8:begin
-   Thighscoreform(@Window).Category8Toggle.Selected:=1;
+   Thighscoreform(@Window).Category8Toggle.Selected := 1;
    Thighscoreform(@Window).Category8Toggle.Activate;
   end;
   9:begin
-   Thighscoreform(@Window).Category9Toggle.Selected:=1;
+   Thighscoreform(@Window).Category9Toggle.Selected := 1;
    Thighscoreform(@Window).Category9Toggle.Activate;
   end;
   10:begin
-   Thighscoreform(@Window).Category10Toggle.Selected:=1;
+   Thighscoreform(@Window).Category10Toggle.Selected := 1;
    Thighscoreform(@Window).Category10Toggle.Activate;
   end;
   11:begin
-   Thighscoreform(@Window).Category11Toggle.Selected:=1;
+   Thighscoreform(@Window).Category11Toggle.Selected := 1;
    Thighscoreform(@Window).Category11Toggle.Activate;
   end;
   12:begin
-   Thighscoreform(@Window).Category12Toggle.Selected:=1;
+   Thighscoreform(@Window).Category12Toggle.Selected := 1;
    Thighscoreform(@Window).Category12Toggle.Activate;
   end;
   13:begin
-   Thighscoreform(@Window).Category13Toggle.Selected:=1;
+   Thighscoreform(@Window).Category13Toggle.Selected := 1;
    Thighscoreform(@Window).Category13Toggle.Activate;
   end;
 {$ENDIF}

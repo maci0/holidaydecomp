@@ -297,10 +297,10 @@ var SetupFile:Text;SetupLine:string;
 begin
  if not FileExists('setup.dat')then
  begin
-  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
+  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
   case Byte(1) of
-   0:MessageText:=MissingSetupMessage;
+   0:MessageText := MissingSetupMessage;
    3:MessageText:='D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
    1,2:MessageText:='Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
   end;
@@ -313,7 +313,7 @@ begin
  AssignFile(SetupFile,'setup.dat');
  Reset(SetupFile);
  ReadLn(SetupFile,SetupLine);
- MAP.InstallationDirectory:=SetupLine;
+ MAP.InstallationDirectory := SetupLine;
  MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
  PInstallationPath(@MAP.TextFilesDirectory)^:=MAP.InstallationDirectory+'Texte\';
  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
@@ -377,18 +377,18 @@ begin
  else MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmhi\';
  ReadLn(SetupFile,SetupLine);
  DATEN.WaveAudioInstalled:=Ord(SetupLine<>'N');
- MAP.GraphicResources.LowQualitySound:=0;
+ MAP.GraphicResources.LowQualitySound := 0;
  if DATEN.WaveAudioInstalled<>0 then
   if SetupLine='L' then
   begin
    MAP.MapScenarioSoundPaths.SoundDirectory:='SoundLo\';
-   MAP.GraphicResources.LowQualitySound:=1;
+   MAP.GraphicResources.LowQualitySound := 1;
   end;
  CloseFile(SetupFile);
  {$I+}
 {$IFDEF ENGLISH}
- AdditionalEndingMoviesAvailable:=True;
- AdditionalEndingMoviesAvailable:=
+ AdditionalEndingMoviesAvailable := True;
+ AdditionalEndingMoviesAvailable :=
   FileExists(MAP.MovieDirectoryView.Directory+'ABFries.avi') and
   FileExists(MAP.MovieDirectoryView.Directory+'ABCamper.avi') and
   FileExists(MAP.MovieDirectoryView.Directory+'ABBBonly.avi') and
@@ -422,10 +422,10 @@ begin
   FileExists(MAP.MovieDirectoryView.Directory+'tuschel.avi') and
   FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi'))then
  begin
-  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
+  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
   case Byte(1) of
-   0:MessageText:=MissingMediaMessage;
+   0:MessageText := MissingMediaMessage;
    3:MessageText:='Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
    1,2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
   end;
@@ -435,7 +435,7 @@ begin
   if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
 {$ENDIF}
  end;
- MAP.SelectedConstructionKindWord:=0;
+ MAP.SelectedConstructionKindWord := 0;
 end;
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;

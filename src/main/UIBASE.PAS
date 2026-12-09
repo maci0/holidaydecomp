@@ -504,7 +504,13 @@ end;
 { ADDRESS: MAIN 0x00180002 }
 constructor TBitmapControl.Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
   InitialHeight:Integer; InitiallyEnabled:Byte);
-begin Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;Enabled:=InitiallyEnabled end;
+begin
+  Top := InitialTop;
+  Left := InitialLeft;
+  Width := InitialWidth;
+  Height := InitialHeight;
+  Enabled := InitiallyEnabled
+end;
 
 { ADDRESS: ENGLISH 0x0019003e }
 { ADDRESS: MAIN 0x0018003e }
@@ -560,18 +566,24 @@ begin end;
 procedure TBitmapControl.RestoreBackground(C:Pointer;var Back:TBitmap);
 var Dest,Src:Word;
 begin
- Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
+ Dest := TImage(C).Canvas.Handle;
+ Src := Back.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190181 }
 { ADDRESS: MAIN 0x00180181 }
 constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef:POwnedBitmapReference;
-  OverlayBitmapRef:POwnedBitmapReference; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+  OverlayBitmapRef:POwnedBitmapReference;
+  InitialLeft:Integer;
+  InitialTop:Integer;
+  InitialWidth:Integer;
   InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- BaseBitmap:=BaseBitmapRef;OverlayBitmap:=OverlayBitmapRef;Percent:=0;
+ BaseBitmap := BaseBitmapRef;
+ OverlayBitmap := OverlayBitmapRef;
+ Percent := 0;
 end;
 
 { ADDRESS: ENGLISH 0x001901dc }
@@ -579,9 +591,10 @@ end;
 procedure TBitmapPercentIndicator.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
- Dest:=TImage(C).Canvas.Handle;Src:=BaseBitmap^.Canvas.Handle;
+ Dest := TImage(C).Canvas.Handle;
+ Src := BaseBitmap^.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
- Src:=OverlayBitmap^.Canvas.Handle;
+ Src := OverlayBitmap^.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,SRCCOPY);
 end;
 
@@ -591,24 +604,32 @@ constructor TTextLabel.Initialize(Caption:string; InitialTextAlignment:Word; Ini
   InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- Text:=Caption;TextAlignment:=InitialTextAlignment;FontIndex:=InitialFontIndex;
+ Text := Caption;
+ TextAlignment := InitialTextAlignment;
+ FontIndex := InitialFontIndex;
 end;
 
 { ADDRESS: ENGLISH 0x00190316 }
 { ADDRESS: MAIN 0x00180316 }
 constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
-  InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
+  InitialSelectedFontIndex:Integer;
+  InitialRowHeight:Integer;
+  InitialLeft:Integer;
+  InitialTop:Integer;
   InitialWidth:Integer; InitialHeight:Integer);
 type
   TBitmapListItems = array[1..100] of string;
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
  GetMem(Items,SizeOf(TBitmapListItems));
- NormalFontIndex:=InitialNormalFontIndex;
- SelectedFontIndex:=InitialSelectedFontIndex;
- RowHeight:=InitialRowHeight;
- BackgroundBitmap:=BackgroundBitmapRef;
- SelectedIndex:=0;ItemCount:=0;VisibleCapacity:=Height div RowHeight;FirstVisibleIndex:=1;
+ NormalFontIndex := InitialNormalFontIndex;
+ SelectedFontIndex := InitialSelectedFontIndex;
+ RowHeight := InitialRowHeight;
+ BackgroundBitmap := BackgroundBitmapRef;
+ SelectedIndex := 0;
+ ItemCount := 0;
+ VisibleCapacity := Height div RowHeight;
+ FirstVisibleIndex := 1;
 end;
 
 { ADDRESS: ENGLISH 0x0019039d }
@@ -654,7 +675,11 @@ begin
     if ShiftState = ListActivateShift then
     begin
       ClickedIndex := (Integer(PointerY) - List.Top) div List.RowHeight + List.FirstVisibleIndex;
-      if ClickedIndex = List.SelectedIndex then begin List.OnSelectionChange; List.Activate end;
+      if ClickedIndex = List.SelectedIndex then
+      begin
+        List.OnSelectionChange;
+        List.Activate
+      end;
     end
     else if ShiftState = ListSelectShift then
     begin
@@ -675,7 +700,8 @@ end;
 procedure TBitmapList.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
- Dest:=TImage(C).Canvas.Handle;Src:=BackgroundBitmap^.Canvas.Handle;
+ Dest := TImage(C).Canvas.Handle;
+ Src := BackgroundBitmap^.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
 end;
 
@@ -687,11 +713,17 @@ begin end;
 { ADDRESS: ENGLISH 0x00190559 }
 { ADDRESS: MAIN 0x00180559 }
 constructor TBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
-  Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
+  Caption:string;
+  InitialTextAlignment:Word;
+  InitialFontIndex:Word;
+  InitialLeft:Integer;
+  InitialTop:Integer;
   InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,InitialTop,InitialWidth,InitialHeight);
- NormalBitmap:=NormalBitmapRef;SelectedBitmap:=SelectedBitmapRef;Selected:=0;
+ NormalBitmap := NormalBitmapRef;
+ SelectedBitmap := SelectedBitmapRef;
+ Selected := 0;
 end;
 
 { ADDRESS: ENGLISH 0x001905d6 }
@@ -756,12 +788,15 @@ begin end;
 { ADDRESS: ENGLISH 0x0019072c }
 { ADDRESS: MAIN 0x0018072c }
 constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference;
-  SelectedBitmapRef:POwnedBitmapReference; Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word;
+  SelectedBitmapRef:POwnedBitmapReference;
+  Caption:string;
+  InitialTextAlignment:Word;
+  InitialFontIndex:Word;
   InitialSelectedFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(NormalBitmapRef,SelectedBitmapRef,Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,
    InitialTop,InitialWidth,InitialHeight);
- SelectedFontIndex:=InitialSelectedFontIndex;
+ SelectedFontIndex := InitialSelectedFontIndex;
 end;
 
 { ADDRESS: ENGLISH 0x00190797 }
@@ -795,11 +830,19 @@ end;
 { ADDRESS: ENGLISH 0x0019083b }
 { ADDRESS: MAIN 0x0018083b }
 constructor TBitmapButton.Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
-  Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+  Caption:string;
+  InitialFontIndex:Word;
+  InitialLeft:Integer;
+  InitialTop:Integer;
+  InitialWidth:Integer;
   InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- NormalBitmap:=NormalBitmapRef;PressedBitmap:=PressedBitmapRef;Pressed:=0;Text:=Caption;FontIndex:=InitialFontIndex;
+ NormalBitmap := NormalBitmapRef;
+ PressedBitmap := PressedBitmapRef;
+ Pressed := 0;
+ Text := Caption;
+ FontIndex := InitialFontIndex;
 end;
 
 { ADDRESS: ENGLISH 0x001908cb }
@@ -851,21 +894,34 @@ end;
 { ADDRESS: ENGLISH 0x001909eb }
 { ADDRESS: MAIN 0x001809eb }
 constructor TBitmapSlider.Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;
-  DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;
-  ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer; InitialTop:Integer;
+  DecreasePressedBitmapRef:POwnedBitmapReference;
+  IncreasePressedBitmapRef:POwnedBitmapReference;
+  ThumbBitmapRef:POwnedBitmapReference;
+  TrackBitmapRef:POwnedBitmapReference;
+  InitialLeft:Integer;
+  InitialTop:Integer;
   InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- Horizontal:=Byte(InitialWidth>=InitialHeight);
- Images[DecreaseImageSlot]:=DecreaseBitmapRef;
- Images[IncreaseImageSlot]:=IncreaseBitmapRef;
- Images[DecreasePressedImageSlot]:=DecreasePressedBitmapRef;
- Images[IncreasePressedImageSlot]:=IncreasePressedBitmapRef;
- Images[ThumbImageSlot]:=ThumbBitmapRef;
- Images[TrackImageSlot]:=TrackBitmapRef;
- Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;
- Minimum:=0;Maximum:=100;Value:=1;Step:=1;Page:=10;
- InteractionState:=SliderIdle;PointerX:=0;PointerY:=0;
+ Horizontal := Byte(InitialWidth>=InitialHeight);
+ Images[DecreaseImageSlot] := DecreaseBitmapRef;
+ Images[IncreaseImageSlot] := IncreaseBitmapRef;
+ Images[DecreasePressedImageSlot] := DecreasePressedBitmapRef;
+ Images[IncreasePressedImageSlot] := IncreasePressedBitmapRef;
+ Images[ThumbImageSlot] := ThumbBitmapRef;
+ Images[TrackImageSlot] := TrackBitmapRef;
+ Top := InitialTop;
+ Left := InitialLeft;
+ Width := InitialWidth;
+ Height := InitialHeight;
+ Minimum := 0;
+ Maximum := 100;
+ Value := 1;
+ Step := 1;
+ Page := 10;
+ InteractionState := SliderIdle;
+ PointerX := 0;
+ PointerY := 0;
 end;
 
 { ADDRESS: ENGLISH 0x00190aec }
@@ -915,7 +971,11 @@ var Slider: TBitmapSliderCallView absolute SliderStorage;
 begin
   Slider.InteractionState := HitPart;
   case Slider.InteractionState of
-    SliderDecreaseArrow, SliderIncreaseArrow: begin Slider.Changed := 1; Slider.OnArrowPress end;
+    SliderDecreaseArrow, SliderIncreaseArrow:
+    begin
+      Slider.Changed := 1;
+      Slider.OnArrowPress
+    end;
     SliderPageDecrease: begin
       Slider.Value := Slider.Value - Slider.Page;
       if Slider.Value < Slider.Minimum then Slider.Value := Slider.Minimum;
@@ -1117,12 +1177,13 @@ constructor TTextInput.Initialize(MaximumLength:Byte; InitialText:string; Initia
   InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- ActiveFontIndex:=InitialActiveFontIndex;
- Focused:=0;
- InactiveFontIndex:=InitialInactiveFontIndex;
- UnknownStateByte:=0;
- Text:=InitialText;
- MaxLength:=MaximumLength;Cursor:=Length(Text);
+ ActiveFontIndex := InitialActiveFontIndex;
+ Focused := 0;
+ InactiveFontIndex := InitialInactiveFontIndex;
+ UnknownStateByte := 0;
+ Text := InitialText;
+ MaxLength := MaximumLength;
+ Cursor := Length(Text);
 end;
 
 { ADDRESS: ENGLISH 0x001919c0 }
@@ -1157,16 +1218,28 @@ begin
         if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
       48..57,32: InsertTextInputCharacter(ShortInt(Key),InputStorage);
       96..105: InsertTextInputCharacter(ShortInt(Key+48-96),InputStorage);
-      8: if Input.Cursor > 0 then begin Delete(Input.Text,Input.Cursor,1); Dec(Input.Cursor) end;
+      8: if Input.Cursor > 0 then
+      begin
+        Delete(Input.Text,Input.Cursor,1);
+        Dec(Input.Cursor)
+      end;
       36: Input.Cursor := 0;
       35: Input.Cursor := Length(Input.Text);
       46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
       37: if Input.Cursor > 0 then Dec(Input.Cursor);
       39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
-      13: begin Input.Activate; Input.Focused := 0 end;
+      13:
+      begin
+        Input.Activate;
+        Input.Focused := 0
+      end;
       else Handled := False;
     end;
-    if Handled then begin Input.RestoreBackground(Image,Background); Input.Draw(Image) end;
+    if Handled then
+    begin
+      Input.RestoreBackground(Image,Background);
+      Input.Draw(Image)
+    end;
     HandleTextInputKeyDown := Handled;
   end
   else HandleTextInputKeyDown := False;
