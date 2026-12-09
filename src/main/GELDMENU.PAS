@@ -580,11 +580,11 @@ end;
 { ADDRESS: MAIN 0x000e0cef }
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PFinanceItemTableView);
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
-  DestDC := GetFinanceItemImageDC(ItemIndex, Window^);
-  WinProcs.BitBlt(DestDC, Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top,
+  DestinationDC := GetFinanceItemImageDC(ItemIndex, Window^);
+  WinProcs.BitBlt(DestinationDC, Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top,
     Window^.Items^[ItemIndex].Right - Window^.Items^[ItemIndex].Left + 1,
     Window^.Items^[ItemIndex].Bottom - Window^.Items^[ItemIndex].Top + 1, SourceDC,
     Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top, SRCCOPY);
@@ -701,11 +701,11 @@ end;
 { ADDRESS: MAIN 0x000e14b4 }
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
 var
-  DestDC, SourceDC: Word;
+  DestinationDC, SourceDC: Word;
 begin
-  DestDC := Window.Image.Canvas.Handle;
+  DestinationDC := Window.Image.Canvas.Handle;
   SourceDC := Window.Bitmaps[FinanceGraphColorsBitmap].Canvas.Handle;
-  WinProcs.BitBlt(DestDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000e151b }
@@ -899,15 +899,15 @@ end;
 { ADDRESS: MAIN 0x000e1f79 }
 procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
   SelectedItemIndex: ShortInt;
   Finance: TFinanceWindowStateView absolute Window;
 begin
   RestoreFinanceItemBackground(8, PFinanceItemTableView(@Window));
   SourceDC := Finance.Bitmaps[FinancePressedMenuBitmap].Canvas.Handle;
-  DestDC := Finance.Menu.Canvas.Handle;
+  DestinationDC := Finance.Menu.Canvas.Handle;
   SelectedItemIndex := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];
-  WinProcs.BitBlt(DestDC,
+  WinProcs.BitBlt(DestinationDC,
     Finance.ItemBounds^[SelectedItemIndex].Left, Finance.ItemBounds^[SelectedItemIndex].Top,
     Finance.ItemBounds^[SelectedItemIndex].Right - Finance.ItemBounds^[SelectedItemIndex].Left + 1,
     Finance.ItemBounds^[SelectedItemIndex].Bottom - Finance.ItemBounds^[SelectedItemIndex].Top + 1,

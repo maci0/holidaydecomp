@@ -11,7 +11,7 @@ type
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
     Pad180: array[0..383] of Byte;
-    PrimaryBitmap: Pointer;
+    ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;

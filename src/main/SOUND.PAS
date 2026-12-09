@@ -1224,13 +1224,13 @@ end;
 { ADDRESS: MAIN 0x00143145 }
 procedure WriteStateHook(var StateFile: file);
 begin
-  { Native callback intentionally has no operations. }
+  { The native callback has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
 procedure ReadStateHook(var StateFile: file);
 begin
-  { Native callback intentionally has no operations. }
+  { The native callback has no operations. }
 end;
 {$ENDIF}
 

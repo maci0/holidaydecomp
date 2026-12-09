@@ -12,7 +12,7 @@ type
   TOverviewScrollTimerTag = packed record
     Pad: array[0..11] of Byte;
     Direction: Word;
-    More: Word;
+    TagHighWord: Word;
   end;
   POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
   TOverviewVerticalTimerView = packed record
@@ -2008,9 +2008,9 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
 
 {$F-}
   { ADDRESS: MAIN 0x00174c59 }
-  procedure PanOverviewFromKeyboard(DX, DY: Integer);
+  procedure PanOverviewFromKeyboard(DeltaX, DeltaY: Integer);
   begin
-    PanOverviewMap(DX, DY, POverviewWindowView(Self)^);
+    PanOverviewMap(DeltaX, DeltaY, POverviewWindowView(Self)^);
     SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
     MapBild.Refresh;
   end;

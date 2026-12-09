@@ -1361,7 +1361,7 @@ begin
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:
 {$IFDEF ENGLISH}
-        if DATEN.ScenarioStateFlags[0] <> 10 then
+        if DATEN.ScenarioIndex <> 10 then
 {$ENDIF}
           ToggleModeButtonFromKeyboard(10);
       VK_F3: ToggleModeButtonFromKeyboard(11);

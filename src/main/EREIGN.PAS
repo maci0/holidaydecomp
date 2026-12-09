@@ -567,6 +567,7 @@ begin
           if ToolPreviewState.AnimationFrame > 7 then
             ToolPreviewState.AnimationFrame := 0;
           Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 68;
+          { Subtracts 1000 where the sibling arms add it; the native code does the same. }
           ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
             (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) - 1000) div 2 - 500;
           ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +

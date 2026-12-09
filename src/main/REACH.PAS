@@ -68,7 +68,7 @@ var
 
 procedure UseRTL;
 var
-  TextFile: Text;
+  ProbeFile: Text;
   BinaryFile: file;
   BytesRead: Integer;
   FileBuffer: array[0..15] of Byte;
@@ -94,14 +94,14 @@ begin
   TextValue := ExtractFilePath('a\b\c.dat');
   TextValue := ChangeFileExt('a.dat', '.txt');
   TextValue := ExtractFileName(TextValue);
-  Assign(TextFile, 'x.txt');
-  Rewrite(TextFile);
-  WriteLn(TextFile, TextValue);
-  Close(TextFile);
-  Assign(TextFile, 'x.txt');
-  Reset(TextFile);
-  ReadLn(TextFile, TextValue);
-  Close(TextFile);
+  Assign(ProbeFile, 'x.txt');
+  Rewrite(ProbeFile);
+  WriteLn(ProbeFile, TextValue);
+  Close(ProbeFile);
+  Assign(ProbeFile, 'x.txt');
+  Reset(ProbeFile);
+  ReadLn(ProbeFile, TextValue);
+  Close(ProbeFile);
   Assign(BinaryFile, 'x.txt');
   Reset(BinaryFile, 1);
   BlockRead(BinaryFile, FileBuffer, SizeOf(FileBuffer), BytesRead);

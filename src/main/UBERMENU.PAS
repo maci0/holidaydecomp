@@ -83,10 +83,10 @@ type
     ClosePressedBitmap: Graphics.TBitmap;
     PercentGaugeBitmap: Graphics.TBitmap;
     PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
-    Dragging: Byte;
-    DragOffset, DragPosition: WinTypes.TPoint;
-    ExpandedHeight: Word;
-    Collapsed: Byte;
+    TitleDragging: Byte;
+    TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
+    TitleExpandedHeight: Word;
+    TitleCollapsed: Byte;
     BackgroundBitmap: Graphics.TBitmap;
     ScrollBar: TMenuScrollState;
   end;

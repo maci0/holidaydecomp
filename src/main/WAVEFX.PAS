@@ -248,11 +248,11 @@ end;
 
 procedure WriteStateHook(var StateFile: file);
 begin
-  { Native callback intentionally has no operations. }
+  { The native callback has no operations. }
 end;
 
 procedure ReadStateHook(var StateFile: file);
 begin
-  { Native callback intentionally has no operations. }
+  { The native callback has no operations. }
 end;
 end.

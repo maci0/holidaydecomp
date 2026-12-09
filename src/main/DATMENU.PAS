@@ -29,7 +29,7 @@ type
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
     Pad180: array[0..383] of Byte;
-    PrimaryBitmap: Pointer;
+    ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
@@ -330,11 +330,11 @@ end;
 { ADDRESS: MAIN 0x00080327 }
 procedure RestoreFileMenuRegionBackground(RegionIndex: ShortInt; Window: PMenuImageView);
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   SourceDC := TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
-  DestDC := TImage(Window^.Image).Canvas.Handle;
-  WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
+  DestinationDC := TImage(Window^.Image).Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
       PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
@@ -420,15 +420,15 @@ end;
 { ADDRESS: MAIN 0x000805a4 }
 procedure DrawPressedFileMenuButton(RegionIndex: ShortInt; Window: PMenuImageView);
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
 {$IFDEF ENGLISH}
-  DestDC := TImage(Window^.Image).Canvas.Handle;
+  DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
     1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     8, 10, 15, 17, 21, 19, 13: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
-  WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
+  WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
       PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
@@ -458,12 +458,12 @@ begin
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 {$ELSE}
-  DestDC := TImage(Window^.Image).Canvas.Handle;
+  DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
     1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     8, 10, 13, 15, 19, 17: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
-  WinProcs.BitBlt(DestDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
+  WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
       PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
@@ -1075,7 +1075,7 @@ end;
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow(Sender: TObject);
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
@@ -1095,8 +1095,8 @@ begin
   TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
 {$ENDIF}
   SourceDC := TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
-  DestDC := TImage(Dateimenuebild).Canvas.Handle;
-  WinProcs.BitBlt(DestDC, 0, 0, TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth,
+  DestinationDC := TImage(Dateimenuebild).Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth,
     TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight, SourceDC, 0, 0, SRCCOPY);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(

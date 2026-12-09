@@ -26,29 +26,29 @@ type
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
 var
-  TextFile: Text;
+  CaptionFile: Text;
   CaptionIndex: ShortInt;
   UnusedFrameByte: Byte;
   HintIndex: ShortInt;
 begin
   {$I-}
 {$IFDEF ENGLISH}
-  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
+  Assign(CaptionFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
-  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
+  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
 {$ENDIF}
-  Reset(TextFile);
-  ReadLn(TextFile);
-  ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);
+  Reset(CaptionFile);
+  ReadLn(CaptionFile);
+  ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
-    ReadLn(TextFile);
-    ReadLn(TextFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
+    ReadLn(CaptionFile);
+    ReadLn(CaptionFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
-  ReadLn(TextFile);
+  ReadLn(CaptionFile);
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
-    ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
-  Close(TextFile);
+    ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
+  Close(CaptionFile);
   {$I+}
 end;
 {$F+}

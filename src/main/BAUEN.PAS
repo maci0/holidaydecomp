@@ -1315,7 +1315,7 @@ end;
 { ADDRESS: MAIN 0x00152d5a }
 procedure AdvanceActorTaskState(Actor: Byte);
 type
-  TActorFlags = array[1..8] of Byte;
+  TLoanRequestFlags = array[1..8] of Byte;
 const
   PlanNextStepText = 'WLTNaechstenSchrittueberlegen';
   DemolishBuildingText = 'WLTGebaeudeabreissen';
@@ -1324,7 +1324,7 @@ const
 var
   BuildingOrigin: TMapPoint;
   UnusedFrameLong: LongInt;
-  LoanRequestFlags: TActorFlags absolute MAP.ActorLoanRequestFlags;
+  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   DemolitionTarget: TBuildCoordinate;
   BuildingKind: Byte;
 begin

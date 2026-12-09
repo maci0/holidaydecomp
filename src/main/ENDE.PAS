@@ -71,11 +71,11 @@ procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer)
 type
   PEndMenuBitmapSlot = ^Pointer;
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   SourceDC := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
-  DestDC := TEndeform(Window).EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(DestDC,
+  DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
@@ -126,15 +126,15 @@ procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
   PEndMenuPointerSlot = ^Pointer;
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
-  DestDC := TEndeform(Window).EndeImage.Canvas.Handle;
+  DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     6, 4: SourceDC := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
-  WinProcs.BitBlt(DestDC,
+  WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
@@ -202,12 +202,10 @@ begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragCursor)^);
-    TControl(Self).Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayWidth) - TControl(Self).Width),
-      GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.X - PCursorPoint(@MAP.WindowDragOffset)^.X))));
-    TControl(Self).Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayHeight) - TControl(Self).Height),
-      GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.Y - PCursorPoint(@MAP.WindowDragOffset)^.Y))));
+    TControl(Self).Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - TControl(Self).Width),
+        GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.X - PCursorPoint(@MAP.WindowDragOffset)^.X))));
+    TControl(Self).Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - TControl(Self).Height),
+        GFX.MaxInt32(0, LongInt(PCursorPoint(@MAP.WindowDragCursor)^.Y - PCursorPoint(@MAP.WindowDragOffset)^.Y))));
   end;
 end;
 
@@ -288,7 +286,7 @@ type
   PEndMenuExtent = ^Integer;
   PEndMenuReceiverByte = ^Byte;
 var
-  SourceDC, DestDC: Word;
+  SourceDC, DestinationDC: Word;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
@@ -306,8 +304,8 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
-  DestDC := EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(DestDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
+  DestinationDC := EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
   DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
   EndeImage.Refresh;
 end;
@@ -352,25 +350,25 @@ type
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
 var
-  TextFile: Text;
+  CaptionFile: Text;
   CaptionIndex: ShortInt;
   UnusedFrameByte: Byte;
   HintIndex: ShortInt;
 begin
   {$I-}
-  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
-  Reset(TextFile);
-  ReadLn(TextFile);
-  ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);
+  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
+  Reset(CaptionFile);
+  ReadLn(CaptionFile);
+  ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
-    ReadLn(TextFile);
-    ReadLn(TextFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
+    ReadLn(CaptionFile);
+    ReadLn(CaptionFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
-  ReadLn(TextFile);
+  ReadLn(CaptionFile);
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
-    ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
-  Close(TextFile);
+    ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
+  Close(CaptionFile);
   {$I+}
 end;
 {$F+}

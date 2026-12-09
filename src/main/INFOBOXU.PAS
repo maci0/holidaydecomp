@@ -331,13 +331,13 @@ end;
 { ADDRESS: MAIN 0x0007098d }
 procedure DrawInfoBoxReleasedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
 var
-  DestDC, SourceDC: HDC;
+  DestinationDC, SourceDC: HDC;
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
-    DestDC := Info.Image.Canvas.Handle;
+    DestinationDC := Info.Image.Canvas.Handle;
     SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
-    WinProcs.BitBlt(DestDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Pointer(Info.Image), 9, Left, Top + 2, Width, 0, 1, Text);
   end;
 end;
@@ -345,13 +345,13 @@ end;
 { ADDRESS: MAIN 0x00070a44 }
 procedure DrawInfoBoxPressedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
 var
-  DestDC, SourceDC: HDC;
+  DestinationDC, SourceDC: HDC;
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
-    DestDC := Info.Image.Canvas.Handle;
+    DestinationDC := Info.Image.Canvas.Handle;
     SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
-    WinProcs.BitBlt(DestDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Pointer(Info.Image), 9, Left + 1, Top + 3, Width, 0, 1, Text);
   end;
 end;
@@ -449,7 +449,7 @@ const
   AlignCenter = 1;
   AlignRight = 2;
 var
-  RowIndex, Group, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
+  RowIndex, ModeIndex, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
   DataFile: TextFile;
   Line: string;
   UnusedFrameWord: Word;
@@ -459,15 +459,15 @@ begin
   AssignFile(DataFile, MAP.GameDataDirectory + 'Infobox.dat');
   Reset(DataFile);
   ReadLn(DataFile);
-  for Group := 0 to 14 do
+  for ModeIndex := 0 to 14 do
   begin
     for RowIndex := 0 to 16 do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 0
+        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[ModeIndex, RowIndex] := 0
       else
-        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, RowIndex] := 1;
+        PInfoBoxRowMasks(Info.RowVisibilityMasks)^[ModeIndex, RowIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -589,15 +589,15 @@ begin
   end;
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for Group := 0 to 14 do
+  for ModeIndex := 0 to 14 do
   begin
     for LayoutIndex := 0 to 7 do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 0
+        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 0
       else
-        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Group, LayoutIndex] := 1;
+        PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -812,20 +812,20 @@ end;
 { ADDRESS: MAIN 0x00071b92 }
 procedure RedrawInfoBox(var Info: TInfoBoxState);
 var
-  DestDC, SourceDC: HDC;
+  DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-  DestDC := Info.Image.Canvas.Handle;
-  WinProcs.BitBlt(DestDC, 0, 0, Info.WidthRef^, Info.HeightRef^, SourceDC, 0, 0, SRCCOPY);
+  DestinationDC := Info.Image.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, Info.WidthRef^, Info.HeightRef^, SourceDC, 0, 0, SRCCOPY);
   UpdateInfoBoxDescriptor(Info);
   Info.StoredWidth := 0;
   Info.StoredHeight := 3;
   DrawVisibleInfoBoxSections(Info);
   Info.StoredHeight := Info.StoredHeight + 2;
-  DestDC := Info.Image.Canvas.Handle;
+  DestinationDC := Info.Image.Canvas.Handle;
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-  WinProcs.BitBlt(DestDC, Info.StoredWidth - 3, 0, 4, Info.StoredHeight, SourceDC, 283, 0, SRCCOPY);
-  WinProcs.BitBlt(DestDC, 0, Info.StoredHeight - 3, Info.StoredWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Info.StoredWidth - 3, 0, 4, Info.StoredHeight, SourceDC, 283, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, 0, Info.StoredHeight - 3, Info.StoredWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
   Info.Image.Refresh;
 end;
 

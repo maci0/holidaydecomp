@@ -39,7 +39,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 { ADDRESS: MAIN 0x00083a45 }
 procedure ShowPauseWindow(PauseWindow: Pointer);
 var
-  SourceDC, DestDC: HDC;
+  SourceDC, DestinationDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
@@ -55,8 +55,9 @@ begin
   TPauseform(PauseWindow).PauseBitmap := TBitmap.Create;
   TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Pause1.BMP');
   SourceDC := TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
-  DestDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
-  WinProcs.BitBlt(DestDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight, SourceDC, 0, 0, SRCCOPY);
+  DestinationDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight,
+    SourceDC, 0, 0, SRCCOPY);
   TForm(PauseWindow).Show;
 end;
 

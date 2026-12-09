@@ -638,8 +638,7 @@ begin
   inherited Draw(C);
   if Button.Pressed <> 0 then
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left + 1,
-      (Button.Height - 14) div 2 + Button.Top + 1,
-      Button.Width, 0, 1, Button.Text)
+      (Button.Height - 14) div 2 + Button.Top + 1, Button.Width, 0, 1, Button.Text)
   else
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
       (Button.Height - 14) div 2 + Button.Top, Button.Width, 0, 1, Button.Text);

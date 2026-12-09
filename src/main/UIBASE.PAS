@@ -61,7 +61,7 @@ type
     Items: Pointer;
     SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Control: Pointer): Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean; virtual;
   end;
   TTextInputCallView = object(TBitmapControlCallView)
     InactiveFontIndex, ActiveFontIndex: Word;
@@ -377,11 +377,11 @@ begin
   Receiver.CallBaseOnPageStep;
 end;
 
-function TBitmapListCallView.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Control: Pointer): Boolean;
+function TBitmapListCallView.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; C: Pointer): Boolean;
 var
   Receiver: TBitmapListBaseMethods absolute Self;
 begin
-  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX, PointerY, ShiftState, Control);
+  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX, PointerY, ShiftState, C);
 end;
 
 procedure TBitmapListCallView.OnSelectionChange;

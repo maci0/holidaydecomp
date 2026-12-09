@@ -153,8 +153,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PContextHintRows = ^TContextHintRows;", types)
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
-        german = "  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
-        english = "  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
+        german = "  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
+        english = "  Assign(CaptionFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
         # MAIN copy in ENDE (segment 4); the ENGLISH copy moved to COMMONTX.
         for unit, assign in (("ENDE", german),
                              ("COMMONTX", "{$IFDEF ENGLISH}\n" + english + "{$ELSE}\n" + german + "{$ENDIF}\n")):
@@ -162,12 +162,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 source = _unit(unit)
                 body = _find(pascal_source.routines(source), "procedure LoadCommonTextResources;")
                 self.assertIsNotNone(body)
-                self.assertIn("begin\n  {$I-}\n" + assign + "  Reset(TextFile);", body)
-                self.assertIn("ReadLn(TextFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
-                self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)
+                self.assertIn("begin\n  {$I-}\n" + assign + "  Reset(CaptionFile);", body)
+                self.assertIn("ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
+                self.assertIn("ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);", body)
                 self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
                 self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
-                self.assertEqual(body.count("ReadLn(TextFile);"), 3)
+                self.assertEqual(body.count("ReadLn(CaptionFile);"), 3)
                 self.assertIn("UnusedFrameByte: Byte;", body)
                 self.assertIn("{$I-}", body)
                 self.assertIn("  {$I+}\nend;", body)

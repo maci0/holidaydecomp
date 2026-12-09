@@ -124,17 +124,17 @@ end;
 { ADDRESS: ENGLISH 0x00010134 }
 function SumActorCampingSiteClassZeroCount(ActorIndex: Byte): LongInt;
 var
-  ActorValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ActorValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
-  ActorValueCursor := ActorValueHead;
-  while ActorValueCursor <> nil do
+  ClassZeroCursor := ClassZeroHead;
+  while ClassZeroCursor <> nil do
   begin
-    with ActorValueCursor^ do
+    with ClassZeroCursor^ do
       if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
-    ActorValueCursor := ActorValueCursor^.Next;
+    ClassZeroCursor := ClassZeroCursor^.Next;
   end;
   SumActorCampingSiteClassZeroCount := AccountingTotal;
 end;
@@ -226,22 +226,22 @@ var
   RegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
-  ValueHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ValueCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   for RegionIndex := 0 to 3000 do RegionClassZeroTotals[RegionIndex] := 0;
-  ValueCursor := ValueHead;
-  while ValueCursor <> nil do
+  ClassZeroCursor := ClassZeroHead;
+  while ClassZeroCursor <> nil do
   begin
-    with ValueCursor^ do
+    with ClassZeroCursor^ do
       if TileOwnerIdMap^[TileX, TileY] = 1 then
       begin
         RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
         RegionClassZeroTotals[RegionId] := LongInt(ClassZeroCount) + RegionClassZeroTotals[RegionId];
       end;
-    ValueCursor := ValueCursor^.Next;
+    ClassZeroCursor := ClassZeroCursor^.Next;
   end;
   AllRegionsMeetThreshold := True;
   RegionCursor := RegionHead;
@@ -1089,6 +1089,7 @@ begin
         G.RegionCursor := RegionHead;
         while G.RegionCursor <> nil do
         begin
+          { The "with" is kept: dropping it changes the generated code. }
           with G.RegionCursor^ do UpdateRegionCompositeScores(G.RegionCursor);
           G.RegionCursor := G.RegionCursor^.Next;
         end;
@@ -1485,8 +1486,7 @@ begin
                               Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)), 13), 13),
                           NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
                             Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),
-                            14),
-                          14),
+                            14), 14),
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16),
                       16),
@@ -2066,19 +2066,19 @@ end;
 { ADDRESS: MAIN 0x0001539f }
 procedure ReadAccountingStateFromFile(var StateFile: file);
 var
-  Stream: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+  StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
   BlockRead(StateFile, DATEN.AccountingScoreBytes[0], 1);
-  BlockRead(StateFile, Stream.DayMark, 2);
-  BlockRead(StateFile, Stream.Tick, 4);
-  BlockRead(StateFile, Stream.BaseLower, 4);
-  BlockRead(StateFile, Stream.BaseUpper, 4);
-  BlockRead(StateFile, Stream.BaseTargetRange, 4);
-  BlockRead(StateFile, Stream.CategoryLowerTargets, SizeOf(Stream.CategoryLowerTargets));
-  BlockRead(StateFile, Stream.CategoryUpperTargets, SizeOf(Stream.CategoryUpperTargets));
+  BlockRead(StateFile, StateHeader.DayMark, 2);
+  BlockRead(StateFile, StateHeader.Tick, 4);
+  BlockRead(StateFile, StateHeader.BaseLower, 4);
+  BlockRead(StateFile, StateHeader.BaseUpper, 4);
+  BlockRead(StateFile, StateHeader.BaseTargetRange, 4);
+  BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
+  BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
@@ -2090,19 +2090,19 @@ end;
 { ADDRESS: MAIN 0x000154c0 }
 procedure WriteAccountingStateToFile(var StateFile: file);
 var
-  Stream: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+  StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
   BlockWrite(StateFile, DATEN.AccountingScoreBytes[0], 1);
-  BlockWrite(StateFile, Stream.DayMark, 2);
-  BlockWrite(StateFile, Stream.Tick, 4);
-  BlockWrite(StateFile, Stream.BaseLower, 4);
-  BlockWrite(StateFile, Stream.BaseUpper, 4);
-  BlockWrite(StateFile, Stream.BaseTargetRange, 4);
-  BlockWrite(StateFile, Stream.CategoryLowerTargets, SizeOf(Stream.CategoryLowerTargets));
-  BlockWrite(StateFile, Stream.CategoryUpperTargets, SizeOf(Stream.CategoryUpperTargets));
+  BlockWrite(StateFile, StateHeader.DayMark, 2);
+  BlockWrite(StateFile, StateHeader.Tick, 4);
+  BlockWrite(StateFile, StateHeader.BaseLower, 4);
+  BlockWrite(StateFile, StateHeader.BaseUpper, 4);
+  BlockWrite(StateFile, StateHeader.BaseTargetRange, 4);
+  BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
+  BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));

@@ -650,7 +650,7 @@ procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 type
   TMonitorCanvasHandles = packed record
     Source, Dest: Word;
-    Spare: Word;
+    Back: Word;
   end;
 var
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;

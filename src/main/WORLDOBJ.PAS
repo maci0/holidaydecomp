@@ -378,7 +378,7 @@ end;
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
-  Parent: SCHLUSS.PRegionState;
+  Region: SCHLUSS.PRegionState;
   RegionId: Word;
 begin
   if TileX >= 1 then
@@ -409,8 +409,8 @@ begin
     if ((Up = 0) or (Up = RegionId)) and ((Down = 0) or (Down = RegionId)) and
       ((Right = 0) or (Right = RegionId)) and ((Left = 0) or (Left = RegionId)) then
     begin
-      Parent := SCHLUSS.FindRegionById(RegionId);
-      Inc(Parent^.LandTileCount);
+      Region := SCHLUSS.FindRegionById(RegionId);
+      Inc(Region^.LandTileCount);
       MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := RegionId;
     end
     else
@@ -429,7 +429,7 @@ end;
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
-  Parent: SCHLUSS.PRegionState;
+  Region: SCHLUSS.PRegionState;
   RegionId: Word;
 begin
   if TileX >= 1 then
@@ -451,15 +451,15 @@ begin
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
   if RegionId <> 0 then
   begin
-    Parent := SCHLUSS.FindRegionById(RegionId);
-    if (Up + Right + Down + Left = 0) and (Parent^.LandTileCount <= 1) then
+    Region := SCHLUSS.FindRegionById(RegionId);
+    if (Up + Right + Down + Left = 0) and (Region^.LandTileCount <= 1) then
     begin
       SCHLUSS.RemoveRegionAndCompactIds(RegionId);
       MAP.TileRegionIdHalfMap^[TileX div 2, TileY] := 0;
     end
     else
     begin
-      Dec(Parent^.LandTileCount);
+      Dec(Region^.LandTileCount);
       if Integer(TileX) mod 2 = 0 then
       begin
         if (TileX < MAP.LastMapTileIndex) and (MAP.TerrainHeightMap^[TileX + 1, TileY] = 0) then
@@ -858,16 +858,16 @@ type
   TTileVariantCounts = GFX.TAllocatedFootprintTable;
   PTileVariantCounts = ^TTileVariantCounts;
 var
-  Parent: SCHLUSS.PRegionState;
+  Region: SCHLUSS.PRegionState;
   TileX, TileY: Byte;
 begin
-  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
+  Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
   for TileX := Byte(OriginX) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1) do
     for TileY := Byte(OriginY) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1) do
     begin
       if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
       begin
-        Dec(Parent^.PalmAndFootprintCount);
+        Dec(Region^.PalmAndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 1);
       end;
       MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;

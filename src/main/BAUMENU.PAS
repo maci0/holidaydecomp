@@ -698,9 +698,9 @@ begin
           (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
-            DrawBuildChoiceRow(Row, 1, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj)
+            DrawBuildChoiceRow(Row, 1, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index, 0]], Obj)
           else
-            DrawBuildChoiceRow(Row, 0, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index][0]], Obj);
+            DrawBuildChoiceRow(Row, 0, MAP.BuildingShortNamesPtr^[Obj.ChoiceVariants^[Obj.BuildMode, Index, 0]], Obj);
           Inc(Row);
           Inc(Index);
         end;
