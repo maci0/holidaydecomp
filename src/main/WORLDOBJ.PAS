@@ -87,11 +87,11 @@ type
         Gap: array[0..3] of Byte; ClassZeroCount: SmallInt; Rest: array[0..25] of Byte);
       1: (XY: LongInt);
   end;
-  PSecondListEventNodeView = ^TSecondListEventNodeView;
-  TSecondListEventNodeView = packed record
+  PClassOneOrTwoEventNodeView = ^TClassOneOrTwoEventNodeView;
+  TClassOneOrTwoEventNodeView = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PSecondListEventNodeView;
+      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PClassOneOrTwoEventNodeView;
         Gap: array[0..8] of Byte; AllocatedPercent: Byte; Rest: array[0..4] of Byte);
       1: (XY: LongInt);
   end;
@@ -100,9 +100,9 @@ const
   ChancePercentRange = 100;
 var
   ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
-  SecondEventNodeHead: PSecondListEventNodeView absolute MAP.SecondRegionChildHeadOffset;
+  ClassOneOrTwoNodeHead: PClassOneOrTwoEventNodeView absolute MAP.SecondRegionChildHeadOffset;
   First: PClassZeroEventNodeView;
-  Second: PSecondListEventNodeView;
+  Second: PClassOneOrTwoEventNodeView;
 begin
   First := ClassZeroNodeHead;
   while First <> nil do
@@ -114,7 +114,7 @@ begin
           EREIGN.SpawnActorsForTileKind(XY);
     First := First^.Next;
   end;
-  Second := SecondEventNodeHead;
+  Second := ClassOneOrTwoNodeHead;
   while Second <> nil do
   begin
     with Second^ do

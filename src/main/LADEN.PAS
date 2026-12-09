@@ -117,9 +117,9 @@ end;
 { ADDRESS: MAIN 0x00073817 }
 procedure TLoaderCancelButton.Activate;
 type
-  PMapLoaderControl = ^TControl;
+  PStartFormControl = ^TControl;
 begin
-  PMapLoaderControl(@MAP.StartFormPtr)^.Enabled := True;
+  PStartFormControl(@MAP.StartFormPtr)^.Enabled := True;
   CloseMapLoader(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 

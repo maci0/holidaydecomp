@@ -2576,3 +2576,11 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Declined: ANIM's `Maps` overlay stays (`FacingTables` pushes 45 lines past 127 columns, `Facing` 19, and `Facing.FacingOffsets` repeats itself); HIGHSCOR 239-240 stays split to match 241-242, which cannot join.
 - Tests: `test_recovered_forms.py` expects `CellAndAnchor`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-09: full-read review, round-19 names
+
+- Asked: "continue until no more nitpicks"; round-19 reviewers A to G (every unit read; A found nothing).
+- Change: names, one indent, one address spelling. START's numbered terrain sliders are `TStartTerrainPresetRowSlider` and `TStartTerrainPresetColumnSlider` (their `Activate` writes `DATEN.TerrainPresetRow`/`TerrainPresetColumn`, and each sits on the matching label row), with their fields, views, VMT anchors in `src/data/START.INC`, `tools/gen_data.py`, `rebrew-data.toml` (`rebrew data set`), `rebrew-functions.toml` (`make metadata`) and the `docs/findings.md` paragraph that called them unresolved. OBJEKT's route bitmask overlay is `RouteMask` as EREIGN computes the same value; WORLDOBJ's second event list is `ClassOneOrTwo*` as the same storage is named at line 652; MONITOR's template tables are `TSharedMonitorTemplateTable`; DATEN's session aliases are `PSessionOverview` and `TSessionInfoBox` after the windows they cast; LADEN's local `PStartFormControl` casts `MAP.StartFormPtr`; SOUND's earthquake routine uses `Coord` like its three siblings; DARSTELL writes `DCs`, UBERMENU `VMTOffset`. SESSION takes `@MAP.SabotageWindowStorage` without `[0]` like its other three uses. INFOBOXU 289 indents by bracket depth.
+- Byte-checked: the SESSION address spelling builds identical.
+- Tests: `test_native_recovery.py` expects the new slider and template-table names.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) with the other editor's files at HEAD; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

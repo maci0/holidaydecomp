@@ -641,7 +641,7 @@ type
   end;
 var
   Frame: TActorStepProbeFrame;
-  Routing: Integer absolute MAP.ActorRouteMask;
+  RouteMask: Integer absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
   Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
@@ -864,48 +864,48 @@ begin
             (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
                 Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit)].Y = 15) then
           begin
-            Routing := 0;
+            RouteMask := 0;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-              Routing := Routing + 1;
+              RouteMask := RouteMask + 1;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-              Routing := Routing + 2;
+              RouteMask := RouteMask + 2;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-              Routing := Routing + 4;
+              RouteMask := RouteMask + 4;
             if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-              Routing := Routing + 8;
-            if Routes.DirectionByRoute[Routing] = 255 then
+              RouteMask := RouteMask + 8;
+            if Routes.DirectionByRoute[RouteMask] = 255 then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
-              PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
+              PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
               PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit :=
                 Timings.LimitsByDirection[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction];
             end;
             if CanActorStepToClearTile(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction, ActorIndex) = 0 then
             begin
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
-              Routing := 0;
+              RouteMask := 0;
               if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-                Routing := Routing + 1;
+                RouteMask := RouteMask + 1;
               if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-                Routing := Routing + 2;
+                RouteMask := RouteMask + 2;
               if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-                Routing := Routing + 4;
+                RouteMask := RouteMask + 4;
               if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-                Routing := Routing + 8;
-              if Routes.DirectionByRoute[Routing] = 255 then
+                RouteMask := RouteMask + 8;
+              if Routes.DirectionByRoute[RouteMask] = 255 then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
-                PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
+                PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
                 PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit :=
                   Timings.LimitsByDirection[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction];
               end;
@@ -940,20 +940,20 @@ begin
             begin
               if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificTailWord = 0 then
               begin
-                Routing := 0;
+                RouteMask := 0;
                 if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX >
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-                  Routing := Routing + 1;
+                  RouteMask := RouteMask + 1;
                 if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX <
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord then
-                  Routing := Routing + 2;
+                  RouteMask := RouteMask + 2;
                 if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY >
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-                  Routing := Routing + 4;
+                  RouteMask := RouteMask + 4;
                 if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY <
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord then
-                  Routing := Routing + 8;
-                if Routes.DirectionByRoute[Routing] = 255 then
+                  RouteMask := RouteMask + 8;
+                if Routes.DirectionByRoute[RouteMask] = 255 then
                 begin
                   if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =
                       PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord) and
@@ -974,7 +974,7 @@ begin
                 end
                 else
                 begin
-                  PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[Routing];
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
                   PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit :=
                     Timings.LimitsByDirection[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction];
                 end;

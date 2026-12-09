@@ -42,8 +42,8 @@ COMPILER_CONTROL_TYPES = {
     0x256A: ('SCHLUSS.TEndingQuitButton', 'TNativeEndingQuitButton'),
     0x258E: ('SCHLUSS.TEndingStartMenuButton', 'TNativeEndingStartMenuButton'),
     0x25B2: ('SCHLUSS.TEndingCloseButton', 'TNativeEndingCloseButton'),
-    0x1ADA: ('START.TStartTerrainSetting1Slider', 'TNativeStartTerrainSetting1Slider'),
-    0x1B02: ('START.TStartTerrainSetting2Slider', 'TNativeStartTerrainSetting2Slider'),
+    0x1ADA: ('START.TStartTerrainPresetRowSlider', 'TNativeStartTerrainPresetRowSlider'),
+    0x1B02: ('START.TStartTerrainPresetColumnSlider', 'TNativeStartTerrainPresetColumnSlider'),
     0x1B2A: ('START.TStartOpponentCountSlider', 'TNativeStartOpponentCountSlider'),
     0x1B52: ('START.TStartRiverCountSlider', 'TNativeStartRiverCountSlider'),
     0x1C6A: ('START.TStartEconomyLevelSlider', 'TNativeStartEconomyLevelSlider'),
@@ -284,14 +284,14 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1ADA: ('StartTerrainSetting1SliderVMT', 62, (
-        'START.TStartTerrainSetting1Slider.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1ADA: ('StartTerrainPresetRowSliderVMT', 62, (
+        'START.TStartTerrainPresetRowSlider.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B02: ('StartTerrainSetting2SliderVMT', 62, (
-        'START.TStartTerrainSetting2Slider.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1B02: ('StartTerrainPresetColumnSliderVMT', 62, (
+        'START.TStartTerrainPresetColumnSlider.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',

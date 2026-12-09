@@ -188,8 +188,8 @@ type
   end;
   TSessionBuild = BAUMENU.TBuildMenuState;
   PSessionBuild = ^TSessionBuild;
-  TSessionEnableState = INFOBOXU.TInfoBoxState;
-  PSessionEnableState = ^TSessionEnableState;
+  TSessionInfoBox = INFOBOXU.TInfoBoxState;
+  PSessionInfoBox = ^TSessionInfoBox;
 
 {$IFNDEF ENGLISH}
 {$F-}
@@ -1224,7 +1224,7 @@ procedure SetMapOrientation(Orientation: Byte);
 type
   TSessionMapState = SCHIRM.TMainWindowStateView;
   PSessionMapState = ^TSessionMapState;
-  PSessionImage = SCHIRM.POverviewRefreshTargetView;
+  PSessionOverview = SCHIRM.POverviewRefreshTargetView;
 begin
   ANIM.ClearToolPreviewActors;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -1235,7 +1235,7 @@ begin
   SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  TControl(PSessionImage(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
+  TControl(PSessionOverview(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
   if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
@@ -1439,7 +1439,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
+  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
     not TControl(MAP.EndingFormPtr).Visible then
     for WindowIndex := 0 to 16 do
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
@@ -1454,7 +1454,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
+  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
     not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;

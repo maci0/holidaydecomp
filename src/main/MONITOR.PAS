@@ -16,8 +16,8 @@ type
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
   TSharedMonitorHeader = string[30];
   PSharedMonitorHeader = ^TSharedMonitorHeader;
-  TSharedMonitorPlane = array[0..89] of string;
-  PSharedMonitorPlane = ^TSharedMonitorPlane;
+  TSharedMonitorTemplateTable = array[0..89] of string;
+  PSharedMonitorTemplateTable = ^TSharedMonitorTemplateTable;
   { One of the 26 news queue entries (284 bytes). LoadNewsMonitorResources marks every entry
     free (Stamp = -1, DateText 'kein Datum'). QueueNewsMessage writes the first free entry;
     when none before the last is free it shifts entries 1..25 down one and writes entry 25. }
@@ -187,7 +187,7 @@ var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
   Unused: TMonitorUnused;
-  Templates: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
+  Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -818,14 +818,14 @@ var
   DataFile: Text;
   ScreenHeight: Integer absolute MAP.DisplayHeight;
   ScreenWidth: Integer absolute MAP.DisplayWidth;
-  Templates: array[0..2] of PSharedMonitorPlane absolute MAP.NewsTemplateTablePtrs;
+  Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
   MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
   {$I-}
-  for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorPlane));
+  for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorTemplateTable));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(DataFile);
@@ -899,7 +899,7 @@ var
   TemplateIndex: Word;
 begin
   for TemplateIndex := 0 to 2 do
-    FreeMem(MAP.NewsTemplateTablePtrs[TemplateIndex], SizeOf(TSharedMonitorPlane));
+    FreeMem(MAP.NewsTemplateTablePtrs[TemplateIndex], SizeOf(TSharedMonitorTemplateTable));
   FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   FreeMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));

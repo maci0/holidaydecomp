@@ -220,8 +220,8 @@ def _linked_symbols():
                                ' StartScenario4:TNativeStartScenario4Toggle;\n'
                                ' StartScenario5:TNativeStartScenario5Toggle;\n'
                                ' StartScenario6:TNativeStartScenario6Toggle;\n'
-                               ' StartTerrainSetting1Slider:TNativeStartTerrainSetting1Slider;\n'
-                               ' StartTerrainSetting2Slider:TNativeStartTerrainSetting2Slider;\n'
+                               ' StartTerrainPresetRowSlider:TNativeStartTerrainPresetRowSlider;\n'
+                               ' StartTerrainPresetColumnSlider:TNativeStartTerrainPresetColumnSlider;\n'
                                ' StartOpponentCountSlider:TNativeStartOpponentCountSlider;\n'
                                ' StartRiverCountSlider:TNativeStartRiverCountSlider;\n'
                                ' StartEconomyLevelSlider:TNativeStartEconomyLevelSlider;\n'
@@ -325,8 +325,8 @@ def _linked_symbols():
                                " StartScenario4.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " StartScenario5.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " StartScenario6.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
-                               " StartTerrainSetting1Slider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
-                               " StartTerrainSetting2Slider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " StartTerrainPresetRowSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " StartTerrainPresetColumnSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartOpponentCountSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartRiverCountSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " StartEconomyLevelSlider.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
@@ -427,7 +427,7 @@ def _linked_symbols():
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
-            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
+            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('ENDE', ('PointInEndMenuRegion',)),
             ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
@@ -2194,7 +2194,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x1C0A, 'StartMode0ToggleVMT'), (0x1C2A, 'StartMode1ToggleVMT'), (0x1C4A, 'StartMode2ToggleVMT'), (0x1D92, 'StartScenario1ToggleVMT'), (0x1DB2, 'StartScenario2ToggleVMT'), (0x1DD2, 'StartScenario3ToggleVMT'), (0x1DF2, 'StartScenario4ToggleVMT'), (0x1E12, 'StartScenario5ToggleVMT'), (0x1E32, 'StartScenario6ToggleVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((0x1ADA, 'StartTerrainSetting1SliderVMT'), (0x1B02, 'StartTerrainSetting2SliderVMT'), (0x1B2A, 'StartOpponentCountSliderVMT'), (0x1B52, 'StartRiverCountSliderVMT'), (0x1C6A, 'StartEconomyLevelSliderVMT'), (0x1B7A, 'StartGameButtonVMT'), (0x1AB6, 'StartAuxiliaryButtonVMT'), (0x1B9E, 'StartScenarioModeButtonVMT'), (0x1BC2, 'StartLoadButtonVMT'), (0x1BE6, 'StartExitButtonVMT'), (0x14AE, 'StartTextInputVMT')):
+        for address, name in ((0x1ADA, 'StartTerrainPresetRowSliderVMT'), (0x1B02, 'StartTerrainPresetColumnSliderVMT'), (0x1B2A, 'StartOpponentCountSliderVMT'), (0x1B52, 'StartRiverCountSliderVMT'), (0x1C6A, 'StartEconomyLevelSliderVMT'), (0x1B7A, 'StartGameButtonVMT'), (0x1AB6, 'StartAuxiliaryButtonVMT'), (0x1B9E, 'StartScenarioModeButtonVMT'), (0x1BC2, 'StartLoadButtonVMT'), (0x1BE6, 'StartExitButtonVMT'), (0x14AE, 'StartTextInputVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x2522, 'EndingResumeButtonVMT'), (0x2546, 'EndingScoresButtonVMT'), (0x256A, 'EndingQuitButtonVMT'), (0x258E, 'EndingStartMenuButtonVMT'), (0x25B2, 'EndingCloseButtonVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
@@ -6734,8 +6734,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count("FormattedMessage := FormattedMessage + ' ';"), 3)
         self.assertIn('until Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('TileOwnerDisplayNames: array[0..8] of string[255]', (ROOT / 'src/data/DATEN.INC').read_text())
-        self.assertIn('TSharedMonitorPlane = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
-        self.assertIn('Templates: array[0..2] of PSharedMonitorPlane', body)
+        self.assertIn('TSharedMonitorTemplateTable = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('Templates: array[0..2] of PSharedMonitorTemplateTable', body)
         self.assertIn('FormatNewsMessage := FormattedMessage;', body)
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
@@ -6903,8 +6903,8 @@ class NativeRecoveryTest(unittest.TestCase):
                   ['schlrahm.bmp', 'schlkn.bmp', 'schlknpr.bmp'] + [''] * 13),
                  (11, 0x27E6, 4987, 1995, 'START.InitializeStartWindow',
                   ['start1.bmp', 'scrli.bmp', 'scrre.bmp', 'scrlipr.bmp', 'scrrepr.bmp', 'scrolli.bmp', 'scrpanel.bmp', 'stkn.bmp', 'stknpr.bmp', 'strakn.bmp', 'straknpr.bmp', 'stgelb.bmp', 'storan.bmp', 'strot.bmp', 'stlila.bmp', 'strosa.bmp', 'stcyan.bmp', 'stblau.bmp', 'stgrue.bmp', 'stgelbpr.bmp', 'storanpr.bmp', 'strotpr.bmp', 'stlilapr.bmp', 'strosapr.bmp', 'stcyanpr.bmp', 'stblaupr.bmp', 'stgruepr.bmp'] + [''] * 6 + ['Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 36),
-                 (11, 0x014D, 17, 7, 'START.TStartTerrainSetting1Slider.Activate', []),
-                 (11, 0x015E, 17, 7, 'START.TStartTerrainSetting2Slider.Activate', []),
+                 (11, 0x014D, 17, 7, 'START.TStartTerrainPresetRowSlider.Activate', []),
+                 (11, 0x015E, 17, 7, 'START.TStartTerrainPresetColumnSlider.Activate', []),
                  (11, 0x016F, 137, 47, 'START.TStartOpponentCountSlider.Activate', []),
                  (11, 0x01F8, 17, 7, 'START.TStartRiverCountSlider.Activate', []),
                  (11, 0x0209, 17, 7, 'START.TStartEconomyLevelSlider.Activate', []),
@@ -8015,7 +8015,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for TemplateIndex := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
-                         ['TSharedMonitorPlane', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TSharedMonitorHeader'])
+                         ['TSharedMonitorTemplateTable', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TSharedMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)

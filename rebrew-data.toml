@@ -871,28 +871,28 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ada"]
-name = "StartTerrainSetting1SliderVMT"
+name = "StartTerrainPresetRowSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
-note = "Compiler-owned TNativeStartTerrainSetting1Slider VMT. StartTerrainSetting1SliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeStartTerrainPresetRowSlider VMT. StartTerrainPresetRowSliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T15:28:45+00:00"
 
 ["MAIN.0x00221b02"]
-name = "StartTerrainSetting2SliderVMT"
+name = "StartTerrainPresetColumnSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
-note = "Compiler-owned TNativeStartTerrainSetting2Slider VMT. StartTerrainSetting2SliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeStartTerrainPresetColumnSlider VMT. StartTerrainPresetColumnSliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-09T15:28:45+00:00"
 
 ["MAIN.0x00221b2a"]
 name = "StartOpponentCountSliderVMT"

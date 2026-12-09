@@ -22319,9 +22319,10 @@ The complete native 4987-byte/1995-instruction initializer agrees outside
 entire frame, argument ordering, field offsets, virtual calls, centering,
 selection defaults and return, rather than treating matching size as a match.
 
-The five sliders have descriptive owning types and callbacks. TerrainSetting1
-and TerrainSetting2 remain numbered because their user-facing meanings are
-unresolved; both index terrain-generation parameter grids. TerrainIterations
+The five sliders have descriptive owning types and callbacks. TerrainPresetRow
+and TerrainPresetColumn write `DATEN.TerrainPresetRow` and
+`DATEN.TerrainPresetColumn`, the two indexes into the terrain-generation
+parameter grids. TerrainIterations
 sets the count used by the bounded terrain-pass loop. EconomyLevel controls the
 existing finance-level setting, including opponent cost rebates. OpponentCount
 writes the existing opponent count and count-plus-one player limit, restores the

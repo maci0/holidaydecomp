@@ -182,7 +182,7 @@ begin
   MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
   MAP.WindowUiState.References[10] := nil;
   MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
+  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage)^;
   MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
   MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
   MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;

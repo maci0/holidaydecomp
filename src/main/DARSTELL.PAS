@@ -527,7 +527,7 @@ type
     Image: TImage;
   end;
   PRenderImage = ^TRenderImage;
-  TRenderDcs = array[0..16] of Word;
+  TRenderDCs = array[0..16] of Word;
 const
   GroupSpriteSizeCheck = 1 div Ord(SizeOf(TGroupSpritePositions) = SizeOf(MAP.TGroupPositionTable));
   RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions) = SizeOf(MAP.TRoadPositionTable));
@@ -545,7 +545,7 @@ var
   Background: TRenderBackground absolute DATEN.PadData1200_0000;
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
   Palettes: TRenderPalette absolute DATEN.EndingFinanceColorState;
-  Dcs: TRenderDcs absolute PalmAtlasDC;
+  DCs: TRenderDCs absolute PalmAtlasDC;
   Painted: Byte absolute RenderedTilePaintedStorage;
   ObjectSheet: Word absolute RenderedObjectSheet;
   TileIndex: Integer absolute SpriteDescriptorIndex;
@@ -759,10 +759,10 @@ begin
           if R.DestY <= R.LimitY then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
-              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height), Dcs[ObjectSheet],
+              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height), DCs[ObjectSheet],
               Objects^[TileIndex].MaskX + (32 - R.HalfWidth) * R.Parity, Objects^[TileIndex].MaskY, SRCAND);
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span,
-              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height), Dcs[ObjectSheet],
+              MinInt32(R.LimitY - R.DestY, Objects^[TileIndex].Height), DCs[ObjectSheet],
               Objects^[TileIndex].SourceX + (32 - R.HalfWidth) * R.Parity, Objects^[TileIndex].SourceY,
               SRCINVERT);
             Painted := 1;
@@ -854,9 +854,9 @@ begin
             R.Span := (1 - R.Parity * 2) * (32 - R.HalfWidth - Objects^[TileIndex].Width2 * R.Parity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.Kind].ObjectSheetIndex;
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span, R.LimitY - R.DestY,
-              Dcs[ObjectSheet], Objects^[TileIndex].MaskX + (32 - R.HalfWidth) * R.Parity, Objects^[TileIndex].MaskY, SRCAND);
+              DCs[ObjectSheet], Objects^[TileIndex].MaskX + (32 - R.HalfWidth) * R.Parity, Objects^[TileIndex].MaskY, SRCAND);
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.Parity) * R.HalfWidth + R.ScreenX, R.DestY, R.Span, R.LimitY - R.DestY,
-              Dcs[ObjectSheet], Objects^[TileIndex].SourceX + (32 - R.HalfWidth) * R.Parity,
+              DCs[ObjectSheet], Objects^[TileIndex].SourceX + (32 - R.HalfWidth) * R.Parity,
               Objects^[TileIndex].SourceY, SRCPAINT);
           end;
         end;

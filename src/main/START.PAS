@@ -9,10 +9,10 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  TStartTerrainSetting1Slider = object(DATEN.TSliderCallbacks)
+  TStartTerrainPresetRowSlider = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
-  TStartTerrainSetting2Slider = object(DATEN.TSliderCallbacks)
+  TStartTerrainPresetColumnSlider = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
   TStartOpponentCountSlider = object(DATEN.TSliderCallbacks)
@@ -255,14 +255,14 @@ type
     Tag: LongInt;                       { 0x0C }
   end;
 
-  TTerrainSetting1SliderView = packed record
+  TTerrainPresetRowSliderView = packed record
     SliderPrefixBeforeMinimum: array[0..35] of Byte;
     Minimum: LongInt;
     MaximumLowWord: Word;
     MaximumHighWord: Word;
     Value: LongInt;
   end;
-  TTerrainSetting2SliderView = packed record
+  TTerrainPresetColumnSliderView = packed record
     SliderPrefixBeforeMinimum: array[0..35] of Byte;
     Minimum: LongInt;
     MaximumLowWord: Word;
@@ -326,10 +326,10 @@ type
     CyanToggleSelectedBitmap: TBitmap;
     BlueToggleSelectedBitmap: TBitmap;
     GreenToggleSelectedBitmap: TBitmap;
-    TerrainSetting1Slider: TTerrainSetting1SliderView;
-    PadAfterTerrainSetting1Slider: array[0..13] of Byte;
-    TerrainSetting2Slider: TTerrainSetting2SliderView;
-    PadAfterTerrainSetting2Slider: array[0..13] of Byte;
+    TerrainPresetRowSlider: TTerrainPresetRowSliderView;
+    PadAfterTerrainPresetRowSlider: array[0..13] of Byte;
+    TerrainPresetColumnSlider: TTerrainPresetColumnSliderView;
+    PadAfterTerrainPresetColumnSlider: array[0..13] of Byte;
     OpponentCountSlider: TOpponentCountSliderView;
     PadAfterOpponentCountSlider: array[0..13] of Byte;
     RiverCountSlider: TRiverCountSliderView;
@@ -447,10 +447,10 @@ type
 {$ELSE}
     PadAfterStartImage: array[0..103] of Byte;
 {$ENDIF}
-    TerrainSetting1Slider: TStartControlDispatchView;
-    PadAfterTerrainSetting1Slider: array[0..50] of Byte;
-    TerrainSetting2Slider: TStartControlDispatchView;
-    PadAfterTerrainSetting2Slider: array[0..50] of Byte;
+    TerrainPresetRowSlider: TStartControlDispatchView;
+    PadAfterTerrainPresetRowSlider: array[0..50] of Byte;
+    TerrainPresetColumnSlider: TStartControlDispatchView;
+    PadAfterTerrainPresetColumnSlider: array[0..50] of Byte;
     OpponentCountSlider: TStartControlDispatchView;
     PadAfterOpponentCountSlider: array[0..50] of Byte;
     RiverCountSlider: TStartControlDispatchView;
@@ -605,8 +605,8 @@ type
     CyanToggleSelectedBitmap: Graphics.TBitmap;
     BlueToggleSelectedBitmap: Graphics.TBitmap;
     GreenToggleSelectedBitmap: Graphics.TBitmap;
-    TerrainSetting1Slider: TStartTerrainSetting1Slider;
-    TerrainSetting2Slider: TStartTerrainSetting2Slider;
+    TerrainPresetRowSlider: TStartTerrainPresetRowSlider;
+    TerrainPresetColumnSlider: TStartTerrainPresetColumnSlider;
     OpponentCountSlider: TStartOpponentCountSlider;
     RiverCountSlider: TStartRiverCountSlider;
     StartGameButton: TStartGameButton;
@@ -716,13 +716,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b014d }
-procedure TStartTerrainSetting1Slider.Activate;
+procedure TStartTerrainPresetRowSlider.Activate;
 begin
   DATEN.TerrainPresetRow := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b015e }
-procedure TStartTerrainSetting2Slider.Activate;
+procedure TStartTerrainPresetColumnSlider.Activate;
 begin
   DATEN.TerrainPresetColumn := Word(Value);
 end;
@@ -800,8 +800,8 @@ begin
       Mode0Toggle.Disable(StartImage, @BackgroundBitmap);
       Mode2Toggle.Disable(StartImage, @BackgroundBitmap);
       Mode1Toggle.Disable(StartImage, @BackgroundBitmap);
-      TerrainSetting1Slider.Disable(StartImage, @BackgroundBitmap);
-      TerrainSetting2Slider.Disable(StartImage, @BackgroundBitmap);
+      TerrainPresetRowSlider.Disable(StartImage, @BackgroundBitmap);
+      TerrainPresetColumnSlider.Disable(StartImage, @BackgroundBitmap);
       OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
       RiverCountSlider.Disable(StartImage, @BackgroundBitmap);
       UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartScenarioModeCaption)^;
@@ -867,8 +867,8 @@ begin
       Mode0Toggle.Enable(StartImage);
       Mode2Toggle.Enable(StartImage);
       Mode1Toggle.Enable(StartImage);
-      TerrainSetting1Slider.Enable(StartImage);
-      TerrainSetting2Slider.Enable(StartImage);
+      TerrainPresetRowSlider.Enable(StartImage);
+      TerrainPresetColumnSlider.Enable(StartImage);
       OpponentCountSlider.Enable(StartImage);
       RiverCountSlider.Enable(StartImage);
       UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := PShortString(@MAP.StartNormalModeCaption)^;
@@ -1451,8 +1451,8 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
   TImage(Window.StartImage).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
-  Window.TerrainSetting1Slider.Enable(Window.StartImage);
-  Window.TerrainSetting2Slider.Enable(Window.StartImage);
+  Window.TerrainPresetRowSlider.Enable(Window.StartImage);
+  Window.TerrainPresetColumnSlider.Enable(Window.StartImage);
   Window.OpponentCountSlider.Enable(Window.StartImage);
   Window.RiverCountSlider.Enable(Window.StartImage);
   Window.StartGameButton.Enable(Window.StartImage);
@@ -1696,11 +1696,11 @@ begin
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, 322, 280, 96, 16);
-  PNativeStartTerrainSetting2Slider(@Window.TerrainSetting2Slider)^.Initialize(
+  PNativeStartTerrainPresetColumnSlider(@Window.TerrainPresetColumnSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, 322, 260, 96, 16);
-  PNativeStartTerrainSetting1Slider(@Window.TerrainSetting1Slider)^.Initialize(
+  PNativeStartTerrainPresetRowSlider(@Window.TerrainPresetRowSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, 322, 240, 96, 16);
@@ -1830,13 +1830,13 @@ begin
     Maximum := 10;
     Value := DATEN.GeneratedRiverCount;
   end;
-  with TStartform(@Window).TerrainSetting2Slider do
+  with TStartform(@Window).TerrainPresetColumnSlider do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DATEN.TerrainPresetColumn;
   end;
-  with TStartform(@Window).TerrainSetting1Slider do
+  with TStartform(@Window).TerrainPresetRowSlider do
   begin
     Minimum := 0;
     Maximum := 4;
@@ -1901,8 +1901,8 @@ procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift:
 begin
 {$IFDEF ENGLISH}
   if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
-      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainPresetColumnSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainPresetRowSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider) or
@@ -1938,8 +1938,8 @@ begin
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
-      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+    if UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainPresetColumnSlider) or
+      UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainPresetRowSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
       UIBASE.HandleSliderMouseDown(X, Y, PStartImageView(Bild), RiverCountSlider) or
@@ -1975,8 +1975,8 @@ end;
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
-      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+    if UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainPresetColumnSlider) or
+      UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainPresetRowSlider) or
       UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), OpponentCountSlider) or
       UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), RiverCountSlider) or
       UIBASE.HandleSliderMouseMove(X, Y, PStartImageView(Bild), EconomyLevelSlider) then
@@ -1987,8 +1987,8 @@ end;
 { ADDRESS: MAIN 0x000b41fb }
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
-    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting1Slider) or
+  if UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainPresetColumnSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainPresetRowSlider) or
     UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider) or
     UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
     UIBASE.HandleSliderMouseUp(X, Y, PStartImageView(Bild), RiverCountSlider) or

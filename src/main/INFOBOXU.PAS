@@ -286,7 +286,7 @@ begin
     2: ;
     3:
       Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
-        PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
+          PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
     5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
     6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);

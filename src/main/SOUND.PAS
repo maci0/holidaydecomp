@@ -466,7 +466,7 @@ var
   SampleIndex: Word;
   TileY: Word;
   TileX: Word;
-  Coordinate: Pointer absolute TileX;
+  Coord: Pointer absolute TileX;
 begin
   for SampleIndex := 1 to 100 do
   begin
@@ -478,7 +478,7 @@ begin
         EventCompensationAmount := EventCompensationAmount +
           PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
-      DemolishTileOrBuilding(Coordinate, 0);
+      DemolishTileOrBuilding(Coord, 0);
     end;
   end;
 end;

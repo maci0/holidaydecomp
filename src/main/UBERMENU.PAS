@@ -46,7 +46,7 @@ type
   TMenuButtonState = packed record
     Top, Left, Width, Height: Integer;
     Enabled: Byte;
-    VmtOffset: Word;
+    VMTOffset: Word;
     Pad0B: array[0..266] of Byte;
   end;
   TMenuImageView = packed record

@@ -6,15 +6,15 @@ type
   PNativeStartAuxiliaryButton = ^TNativeStartAuxiliaryButton;
   TNativeStartAuxiliaryButton = object(TStartAuxiliaryButton) end;
 const
-  StartTerrainSetting1SliderVMTAnchor: packed record end = ();
+  StartTerrainPresetRowSliderVMTAnchor: packed record end = ();
 type
-  PNativeStartTerrainSetting1Slider = ^TNativeStartTerrainSetting1Slider;
-  TNativeStartTerrainSetting1Slider = object(TStartTerrainSetting1Slider) end;
+  PNativeStartTerrainPresetRowSlider = ^TNativeStartTerrainPresetRowSlider;
+  TNativeStartTerrainPresetRowSlider = object(TStartTerrainPresetRowSlider) end;
 const
-  StartTerrainSetting2SliderVMTAnchor: packed record end = ();
+  StartTerrainPresetColumnSliderVMTAnchor: packed record end = ();
 type
-  PNativeStartTerrainSetting2Slider = ^TNativeStartTerrainSetting2Slider;
-  TNativeStartTerrainSetting2Slider = object(TStartTerrainSetting2Slider) end;
+  PNativeStartTerrainPresetColumnSlider = ^TNativeStartTerrainPresetColumnSlider;
+  TNativeStartTerrainPresetColumnSlider = object(TStartTerrainPresetColumnSlider) end;
 const
   StartOpponentCountSliderVMTAnchor: packed record end = ();
 type
@@ -172,10 +172,10 @@ type
 var
   StartAuxiliaryButtonVMT: UIBASE.TControlVMT7 absolute StartAuxiliaryButtonVMTAnchor;
   BytesStartAuxiliaryButtonVMT: array[0..35] of Byte absolute StartAuxiliaryButtonVMTAnchor;
-  StartTerrainSetting1SliderVMT: UIBASE.TControlVMT8 absolute StartTerrainSetting1SliderVMTAnchor;
-  BytesStartTerrainSetting1SliderVMT: array[0..39] of Byte absolute StartTerrainSetting1SliderVMTAnchor;
-  StartTerrainSetting2SliderVMT: UIBASE.TControlVMT8 absolute StartTerrainSetting2SliderVMTAnchor;
-  BytesStartTerrainSetting2SliderVMT: array[0..39] of Byte absolute StartTerrainSetting2SliderVMTAnchor;
+  StartTerrainPresetRowSliderVMT: UIBASE.TControlVMT8 absolute StartTerrainPresetRowSliderVMTAnchor;
+  BytesStartTerrainPresetRowSliderVMT: array[0..39] of Byte absolute StartTerrainPresetRowSliderVMTAnchor;
+  StartTerrainPresetColumnSliderVMT: UIBASE.TControlVMT8 absolute StartTerrainPresetColumnSliderVMTAnchor;
+  BytesStartTerrainPresetColumnSliderVMT: array[0..39] of Byte absolute StartTerrainPresetColumnSliderVMTAnchor;
   StartOpponentCountSliderVMT: UIBASE.TControlVMT8 absolute StartOpponentCountSliderVMTAnchor;
   BytesStartOpponentCountSliderVMT: array[0..39] of Byte absolute StartOpponentCountSliderVMTAnchor;
   StartRiverCountSliderVMT: UIBASE.TControlVMT8 absolute StartRiverCountSliderVMTAnchor;
