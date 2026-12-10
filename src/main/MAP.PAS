@@ -940,7 +940,7 @@ var
   BuildingAttributesPtr: Pointer;
   { ADDRESS: MAIN 0x00227376 }
   UnresolvedBuffer: Pointer;
-  { ADDRESS: MAIN 0x0022737A }
+  { ADDRESS: MAIN 0x0022737a }
   ContextHints: Pointer;
 
 implementation
@@ -2258,9 +2258,9 @@ begin
   for PathIndex := 0 to PathSegmentCount - 1 do
   begin
     PathPoints[PathIndex].X := TerrainPathPointBounds[PathIndex, 0] + Random(TerrainPathPointBounds[PathIndex, 2] -
-      TerrainPathPointBounds[PathIndex, 0]);
+        TerrainPathPointBounds[PathIndex, 0]);
     PathPoints[PathIndex].Y := TerrainPathPointBounds[PathIndex, 1] + Random(TerrainPathPointBounds[PathIndex, 3] -
-      TerrainPathPointBounds[PathIndex, 1]);
+        TerrainPathPointBounds[PathIndex, 1]);
   end;
   PathPoints[PathSegmentCount] := PathPoints[0];
   for PathIndex := 0 to PathSegmentCount - 1 do
@@ -2309,10 +2309,10 @@ begin
   ExtraPolygonCount := Random(30) + 20;
   for PathIndex := 1 to ExtraPolygonCount do
     RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[PathSegmentCount, 2] -
-        TerrainPathPointBounds[PathSegmentCount, 0]) * Random(PercentScale + 1) div PercentScale +
-      TerrainPathPointBounds[PathSegmentCount, 0],
+          TerrainPathPointBounds[PathSegmentCount, 0]) * Random(PercentScale + 1) div PercentScale +
+        TerrainPathPointBounds[PathSegmentCount, 0],
       LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
-      Random(PercentScale + 1) div PercentScale + TerrainPathPointBounds[PathSegmentCount, 1],
+        Random(PercentScale + 1) div PercentScale + TerrainPathPointBounds[PathSegmentCount, 1],
       Random(3) + 2);
 end;
 

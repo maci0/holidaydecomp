@@ -127,7 +127,6 @@ end;
 function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
 var
   BidLimit: LongInt;
-
   { ADDRESS: MAIN 0x00150167 }
   function ComputeRandomizedBidBudget: LongInt;
   var
@@ -376,7 +375,6 @@ var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
   Region: SCHLUSS.PRegionState;
-
   { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
@@ -520,7 +518,6 @@ var
   Attempts: Word;
   SiteFound: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
-
   { ADDRESS: MAIN 0x00151269 }
   function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
 
