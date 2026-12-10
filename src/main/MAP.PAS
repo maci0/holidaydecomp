@@ -1878,6 +1878,7 @@ begin
       TotalCost := TotalCost + StepCost;
     end;
   end;
+  { The original leaves EditResult unset for border and out-of-map vertices; every caller ignores the result. }
   LevelVertexToHeightWithCost := EditResult;
 end;
 
@@ -2501,6 +2502,8 @@ begin
     SourceCell.X := Random(LastInteriorTileIndex) + 1;
     SourceCell.Y := Random(LastInteriorTileIndex) + 1;
   until (AttemptCount >= SourceSearchLimit) or (GetMinCellHeight(SourceCell.X, SourceCell.Y) >= 4);
+  { The original test never passes: the loop exits at AttemptCount = SourceSearchLimit, so a failed search
+    still returns True with the last random cell. }
   if AttemptCount > SourceSearchLimit then
     ChooseRiverSourceCandidate := False
   else

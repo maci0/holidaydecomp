@@ -2921,3 +2921,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "Do the maps stuff too as long as byte identical binary"; round-64 reviewers M (clean) and N re-read MAP.PAS and the relaid BAUEN lines at 373c33fd.
 - Change: BAUEN's `IsValidActorBuildSite` header is followed directly by its first nested routine's ADDRESS comment; it was the only nested-routine header in `src/` followed by a blank line.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: MAP.PAS logic quirks documented
+
+- Asked: "fix it", after the round-65 report named two logic quirks that a code change cannot fix without changing the EXE.
+- Change: comments only. `ChooseRiverSourceCandidate`'s `AttemptCount > SourceSearchLimit` test never passes (the `repeat` exits at `>=`), so a failed search returns True with the last random cell. `LevelVertexToHeightWithCost` leaves `EditResult` unset for border and out-of-map vertices; its six callers in `TryLevelTerrainEdge` discard the result (MAP.PAS, `rg -n LevelVertexToHeightWithCost src`).
+- Note: the MAP.PAS staging seen in rounds 59 and 61 came from those commands' own shape: a heredoc ended the `&&` chain, so the `git add`/`git apply --cached` lines after it ran even though an earlier copy failed. Follow-ups 11869c55 and e3524e28 completed both commits.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
