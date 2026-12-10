@@ -2915,3 +2915,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: MAP's `{ ADDRESS: MAIN 0x0022737a }` uses lowercase hex like every other ADDRESS comment and `rebrew-data.toml`. `GenerateClosedPathTerrain`'s two `Random(... -` breaks and the `RaiseRandomTerrainPolygon` call take the +2 for an operator break inside an argument list, which the round-9 sweep had left out of MAP.PAS.
 - Change: BAUEN's three nested routines no longer follow a blank line after the `var` locals, as everywhere else in the tree.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: MAP.PAS review, round 64
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-64 reviewers M (clean) and N re-read MAP.PAS and the relaid BAUEN lines at 373c33fd.
+- Change: BAUEN's `IsValidActorBuildSite` header is followed directly by its first nested routine's ADDRESS comment; it was the only nested-routine header in `src/` followed by a blank line.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

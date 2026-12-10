@@ -520,7 +520,6 @@ var
   SeedX, SeedY, CandidateX, CandidateY: Integer;
   { ADDRESS: MAIN 0x00151269 }
   function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
-
     { ADDRESS: MAIN 0x00150f67 }
     function IsBuildFootprintTerrainClear: Boolean;
     var
