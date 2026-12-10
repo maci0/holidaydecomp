@@ -2881,3 +2881,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: the flood-fill comment names every outer local its nested routines reach (`TileX`, `TileY`, `ResumeStep` too); `SetCell(StartTileX, StartTileY)` drops identity `Byte` casts; `HasAdjacentRiverTile` indexes `TerrainBaseKindMap^[a, b]` like every other use.
 - Kept, commented: the two `if SlopeKind > LastSupportedSlopeKind` statements store `SlopeKind` in both branches; merging them makes holiday.exe differ at byte 499, so each gets a `kept:` comment.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) in the verify worktree and in the main checkout with the uncommitted MAP.PAS/OPTIONEN.PAS edits present; `make check` 522 passed, `make metadata` and `make docs-check` clean. Only the reviewed hunks are committed; the uncommitted `EditRadius` work in MAP.PAS gets the same loop-header join in the working copy.
+
+## 2026-12-10: MAP.PAS review, round 59
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-59 reviewers M and N re-read MAP.PAS at 2c0e2d32.
+- Change (abbc65d0): MAP's `GraphicsPathSpan` is `BitmapPathSpan`: it spans exactly `BitmapPathHead` (4 bytes) and `BitmapPathTail` (244), as `GameDataPathSpan` is named after `GameDataPathHead`. Layout: `RefreshTerrainTile` breaks at `+` instead of inside `TerrainBaseKindMap^[X, Y]`; `UpdateAllTerrainSlopes` puts `(SlopeKind <= LastSupportedSlopeKind)` on its own line like its twin in `UpdateTerrainSlopesInRect`.
+- Change (follow-up): abbc65d0 left out the `rebrew-data.toml` half of the rename (the file is read-only to plain copies); the `BitmapDirectory` (MAIN 0x00224f98) backing is now `BitmapPathSpan`, set with `uv run rebrew data set --backing`.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree with both halves applied. Only reviewed hunks are committed from MAP.PAS.

@@ -1995,7 +1995,7 @@ updated_at = "2026-12-04T04:39:59+00:00"
 
 ["MAIN.0x00224f98"]
 storage_kind = "alias"
-backing = "GraphicsPathSpan"
+backing = "BitmapPathSpan"
 type = "string[144]"
 name = "BitmapDirectory"
 size = 145
@@ -2004,4 +2004,4 @@ file = "src/main/MAP.PAS"
 kind = "GLOBAL"
 note = "Bounded shortstring view of the bitmap directory set by installation path setup. The composite backing covers the retained four-Char head and 244-byte following storage. The string view ends before the adjacent film path at DS:502A."
 updated_by = "data"
-updated_at = "2026-12-04T04:39:59+00:00"
+updated_at = "2026-12-10T00:15:07+00:00"
