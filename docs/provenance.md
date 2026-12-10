@@ -2888,3 +2888,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change (abbc65d0): MAP's `GraphicsPathSpan` is `BitmapPathSpan`: it spans exactly `BitmapPathHead` (4 bytes) and `BitmapPathTail` (244), as `GameDataPathSpan` is named after `GameDataPathHead`. Layout: `RefreshTerrainTile` breaks at `+` instead of inside `TerrainBaseKindMap^[X, Y]`; `UpdateAllTerrainSlopes` puts `(SlopeKind <= LastSupportedSlopeKind)` on its own line like its twin in `UpdateTerrainSlopesInRect`.
 - Change (follow-up): abbc65d0 left out the `rebrew-data.toml` half of the rename (the file is read-only to plain copies); the `BitmapDirectory` (MAIN 0x00224f98) backing is now `BitmapPathSpan`, set with `uv run rebrew data set --backing`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree with both halves applied. Only reviewed hunks are committed from MAP.PAS.
+
+## 2026-12-10: MAP.PAS review, round 60
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-60 reviewers M (clean) and N re-read MAP.PAS at 11869c55.
+- Change: the palm variant continuation in `InitializeMapStructures` sits at column 18 (was 20, set in round 58): statement 12, two open brackets, plus 2 for the operator break, the same count its next line (16) already uses.
+- Declined: `ChooseRiverSourceCandidate`'s `AttemptCount > SourceSearchLimit` can never hold after the `>=` loop exit, but changing it changes code.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
