@@ -976,7 +976,6 @@ function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
     if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y - 1] = 2 then
       RaiseHeightRecursive(X, Y - 1);
   end;
-
 begin
   if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
     (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
@@ -1331,7 +1330,6 @@ function LowerHeightAboveZero(VertexX, VertexY: Word): Word;
     if TerrainHeightMap^[X, Y - 1] - TerrainHeightMap^[X, Y] = 2 then
       LowerHeightRecursive(X, Y - 1);
   end;
-
 begin
   if TerrainHeightMap^[VertexX, VertexY] > 0 then
   begin

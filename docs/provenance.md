@@ -2902,3 +2902,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change (0a950011): `RaiseTerrainVertexWithCost`'s bounds test joins onto one line (127 columns); the blank line between the flood fill's last nested routine and its body goes, as in every other routine.
 - Change (follow-up): BAUEN's `IsValidActorBuildSite` had the same blank line after both nested routines and loses it; `status.json` and this entry, which 0a950011 left out.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: MAP.PAS review, round 62
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-62 reviewers M and N (N clean) re-read MAP.PAS at e3524e28.
+- Change: no blank line between a top-level routine's last nested routine and its body `begin`. MAP's `RaiseHeightWithinBounds` and `LowerHeightAboveZero` and BAUEN's three top-level routines were the only five in the tree with one (`rg -cU '^  end;\n\nbegin' src/main/*.PAS`); MAP already had ten without.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

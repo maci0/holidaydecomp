@@ -139,7 +139,6 @@ var
     else
       ComputeRandomizedBidBudget := Budget + Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
   end;
-
 begin
   if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
@@ -388,7 +387,6 @@ var
       TrySelectActorBuildCategory := True;
     end;
   end;
-
 begin
   CandidateCoord := PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
@@ -607,7 +605,6 @@ var
           if MeetsActorBuildSiteRules then
             IsValidActorBuildSite := True;
   end;
-
 begin
   BuildingKind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
