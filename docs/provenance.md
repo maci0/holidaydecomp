@@ -2895,3 +2895,10 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: the palm variant continuation in `InitializeMapStructures` sits at column 18 (was 20, set in round 58): statement 12, two open brackets, plus 2 for the operator break, the same count its next line (16) already uses.
 - Declined: `ChooseRiverSourceCandidate`'s `AttemptCount > SourceSearchLimit` can never hold after the `>=` loop exit, but changing it changes code.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-10: MAP.PAS review, round 61
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-61 reviewers M and N re-read MAP.PAS at 52944179.
+- Change (0a950011): `RaiseTerrainVertexWithCost`'s bounds test joins onto one line (127 columns); the blank line between the flood fill's last nested routine and its body goes, as in every other routine.
+- Change (follow-up): BAUEN's `IsValidActorBuildSite` had the same blank line after both nested routines and loses it; `status.json` and this entry, which 0a950011 left out.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

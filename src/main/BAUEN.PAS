@@ -582,7 +582,6 @@ var
           Inc(ScanX);
         end;
       end;
-
     begin
       MeetsActorBuildSiteRules := True;
       case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
@@ -596,7 +595,6 @@ var
             MeetsActorBuildSiteRules := False;
       end;
     end;
-
   begin
     IsValidActorBuildSite := False;
     if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
