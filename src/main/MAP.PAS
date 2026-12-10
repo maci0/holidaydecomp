@@ -379,10 +379,10 @@ type
     CategoryNames: Pointer;
   end;
 const
-  PointerInputStateSize = 1 div Ord(SizeOf(TPointerInputState) = 12);
-  AIConstructionViewSize = 1 div Ord(SizeOf(TAIConstructionView) = 70);
-  AIQueueViewSize = 1 div Ord(SizeOf(TAIQueueView) = 12);
-  InfoBoxTablePointersSize = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
+  PointerInputStateSizeCheck = 1 div Ord(SizeOf(TPointerInputState) = 12);
+  AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionView) = 70);
+  AIQueueViewSizeCheck = 1 div Ord(SizeOf(TAIQueueView) = 12);
+  InfoBoxTablePointersSizeCheck = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
   ScatterOddsSlot = 0;
   ScatterRadiusSlot = 1;
   CentralRadiusSlot = 2;
@@ -1511,10 +1511,8 @@ begin
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, X - 20)) to
-                  Integer(GFX.MinInt32(LastMapTileIndex, X + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, Y - 20)) to
-                    Integer(GFX.MinInt32(LastMapTileIndex, Y + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, X - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, X + 20)) do
+          for ScanY := Integer(GFX.MaxInt32(0, Y - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + 20)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
@@ -1673,8 +1671,8 @@ var
     TileX: Byte;
     PendingCount: Word;
     CurrentStep: Byte;
-    { PushState, PopState and SetCell reach PendingCount and the Pending* lists through the
-      static link instead of parameters. }
+    { PushState, PopState and SetCell reach TileX, TileY, ResumeStep, PendingCount and the
+      Pending* lists through the static link instead of parameters. }
     { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
     begin
@@ -1702,7 +1700,7 @@ var
   begin
     PendingCount := 0;
     FillFinished := 0;
-    SetCell(Byte(StartTileX), Byte(StartTileY));
+    SetCell(StartTileX, StartTileY);
   LoopTop:
     if FillFinished <> 0 then
       Exit;
@@ -2083,6 +2081,7 @@ begin
             TerrainHeightMap^[TileX - 1, TileY])) and
         (SlopeKind <= LastSupportedSlopeKind) do
         Inc(SlopeKind);
+      { kept: both branches store SlopeKind, but merging them changes the generated code. }
       if SlopeKind > LastSupportedSlopeKind then
         TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
       else
@@ -2111,12 +2110,13 @@ begin
       begin
         SlopeKind := 0;
         while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
-            TerrainHeightMap^[TileX, TileY - 1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
-            TerrainHeightMap^[TileX - 1, TileY - 1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
-            TerrainHeightMap^[TileX - 1, TileY])) and (SlopeKind <= LastSupportedSlopeKind) do
+              TerrainHeightMap^[TileX, TileY - 1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+              TerrainHeightMap^[TileX - 1, TileY - 1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+              TerrainHeightMap^[TileX - 1, TileY])) and (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);
+        { kept: both branches store SlopeKind, but merging them changes the generated code. }
         if SlopeKind > LastSupportedSlopeKind then
           TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
         else
@@ -2504,8 +2504,10 @@ begin
     SourceCell.X := Random(LastInteriorTileIndex) + 1;
     SourceCell.Y := Random(LastInteriorTileIndex) + 1;
   until (AttemptCount >= SourceSearchLimit) or (GetMinCellHeight(SourceCell.X, SourceCell.Y) >= 4);
-  if AttemptCount > SourceSearchLimit then ChooseRiverSourceCandidate := False
-  else ChooseRiverSourceCandidate := True;
+  if AttemptCount > SourceSearchLimit then
+    ChooseRiverSourceCandidate := False
+  else
+    ChooseRiverSourceCandidate := True;
 end;
 
 { ADDRESS: MAIN 0x00164560 }
@@ -2574,10 +2576,10 @@ end;
 { ADDRESS: MAIN 0x00164786 }
 function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 begin
-  if (TerrainBaseKindMap^[TileX - 1][TileY] >= FirstRiverBridgeTerrainKind) or
-    (TerrainBaseKindMap^[TileX + 1][TileY] >= FirstRiverBridgeTerrainKind) or
-    (TerrainBaseKindMap^[TileX][TileY - 1] >= FirstRiverBridgeTerrainKind) or
-    (TerrainBaseKindMap^[TileX][TileY + 1] >= FirstRiverBridgeTerrainKind) then
+  if (TerrainBaseKindMap^[TileX - 1, TileY] >= FirstRiverBridgeTerrainKind) or
+    (TerrainBaseKindMap^[TileX + 1, TileY] >= FirstRiverBridgeTerrainKind) or
+    (TerrainBaseKindMap^[TileX, TileY - 1] >= FirstRiverBridgeTerrainKind) or
+    (TerrainBaseKindMap^[TileX, TileY + 1] >= FirstRiverBridgeTerrainKind) then
     HasAdjacentRiverTile := True
   else
     HasAdjacentRiverTile := False;
@@ -2829,8 +2831,8 @@ begin
           begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
             TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) + Random(
-              PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
+                    PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) +
+                Random(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
           end;
       end;
 end;

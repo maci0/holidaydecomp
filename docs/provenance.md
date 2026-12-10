@@ -2872,3 +2872,12 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: MAP's `TAdvertisingCaptions`/`TRenovationCaptions` spell `string[20]` like the rest of the tree.
 - Checked, no change: every HIGHSCOR `Category*Toggle.Activate` clears all toggles but its own (the form has no Category7 toggle). GFX's `TCalendarState` comment ("eight data bytes followed by its constructor VMT word") holds: a compile-time probe gives `SizeOf(TCalendarState) = 10`.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) after each change; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree. MAP.PAS hunks are staged on their own; the other editor's uncommitted MAP.PAS and OPTIONEN.PAS edits stay unstaged.
+
+## 2026-12-10: MAP.PAS readability review, round 58
+
+- Asked: "Do the maps stuff too as long as byte identical binary"; round-58 reviewers M and N read MAP.PAS (committed copy at 66e40814), which earlier rounds skipped.
+- Change: the four size assertions `PointerInputStateSize`, `AIConstructionViewSize`, `AIQueueViewSize`, `InfoBoxTablePointersSize` are `*SizeCheck` like every other `1 div Ord(SizeOf(...) = N)` constant (referenced nowhere else).
+- Change: layout. The `LowerTerrain` restore loop headers join (as at the raise routines); `UpdateAllTerrainSlopes`'s `while` continuations take the bracket-depth indent; `ChooseRiverSourceCandidate`'s then/else bodies go on their own lines; the palm variant assignment breaks after `+` instead of inside `Random(`.
+- Change: the flood-fill comment names every outer local its nested routines reach (`TileX`, `TileY`, `ResumeStep` too); `SetCell(StartTileX, StartTileY)` drops identity `Byte` casts; `HasAdjacentRiverTile` indexes `TerrainBaseKindMap^[a, b]` like every other use.
+- Kept, commented: the two `if SlopeKind > LastSupportedSlopeKind` statements store `SlopeKind` in both branches; merging them makes holiday.exe differ at byte 499, so each gets a `kept:` comment.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) in the verify worktree and in the main checkout with the uncommitted MAP.PAS/OPTIONEN.PAS edits present; `make check` 522 passed, `make metadata` and `make docs-check` clean. Only the reviewed hunks are committed; the uncommitted `EditRadius` work in MAP.PAS gets the same loop-header join in the working copy.
