@@ -1131,8 +1131,7 @@ begin
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
-          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and
-            (Y + ScanY <= LastMapTileIndex) then
+          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and (Y + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
@@ -1696,7 +1695,6 @@ var
       TileY := NextTileY;
       ResumeStep := 0;
     end;
-
   begin
     PendingCount := 0;
     FillFinished := 0;
