@@ -589,7 +589,7 @@ var
   MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
   BitmapPathHead: array[0..3] of Char;
   BitmapPathTail: array[0..243] of Byte;
-  GraphicsPathSpan: array[0..247] of Byte absolute BitmapPathHead;
+  BitmapPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
   MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
   MapScenarioSoundPathStorage: array[0..481] of Byte;
@@ -2052,8 +2052,8 @@ begin
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
         if TileVisualVariantMap^[X, Y] >=
-          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X,
-                  Y]] + TerrainSlopeKindMap^[X, Y]].FrameCount) then
+          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
+                TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
     end;
 end;
@@ -2114,7 +2114,8 @@ begin
             (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
               TerrainHeightMap^[TileX - 1, TileY - 1]) and
             (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
-              TerrainHeightMap^[TileX - 1, TileY])) and (SlopeKind <= LastSupportedSlopeKind) do
+              TerrainHeightMap^[TileX - 1, TileY])) and
+          (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);
         { kept: both branches store SlopeKind, but merging them changes the generated code. }
         if SlopeKind > LastSupportedSlopeKind then
