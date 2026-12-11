@@ -179,7 +179,7 @@ function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
-function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
+function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
@@ -919,16 +919,16 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000616a2 }
-function GetRegionTileRangeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
+function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 var
-  MatchesRange: Byte;
+  IsRoadOrBridge: Byte;
 begin
-  MatchesRange := 0;
+  IsRoadOrBridge := 0;
   if IsValidMapPoint(TileX, TileY) and (GetRegionIdAtCell(TileX, TileY) = RegionId) and
     (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
     (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
-    MatchesRange := 1;
-  GetRegionTileRangeFlag := MatchesRange;
+    IsRoadOrBridge := 1;
+  GetRegionRoadOrBridgeFlag := IsRoadOrBridge;
 end;
 
 { ADDRESS: MAIN 0x00061706 }

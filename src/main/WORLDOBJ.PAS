@@ -30,7 +30,8 @@ procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: 
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(PlacementPtr: Pointer);
-function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Point: TConstructionPoint; Actor: Byte): Boolean;
+function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var LastPoint: TConstructionPoint;
+  Actor: Byte): Boolean;
 procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 procedure InitializeFinanceAndRegionState;
 procedure ReleaseRegionAndActorState;
@@ -63,7 +64,7 @@ type
   PGlobalStatisticsView = ^TGlobalStatisticsView;
   TGlobalStatisticsView = packed record
     ClassNineOrTenRegionCount: Word;
-    First, Second: DATEN.TRegionStatistics;
+    FirstBoard, SecondBoard: DATEN.TRegionStatistics;
     WaveValue: Byte;
   end;
   TGlobalStatisticsSlot = packed record
@@ -324,8 +325,8 @@ begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
   begin
-    DATEN.ClearRegionStatistics(@First);
-    DATEN.ClearRegionStatistics(@Second);
+    DATEN.ClearRegionStatistics(@FirstBoard);
+    DATEN.ClearRegionStatistics(@SecondBoard);
     ClassNineOrTenRegionCount := 0;
     WaveValue := ComputeCompositeSineWave(0);
   end;
@@ -494,8 +495,8 @@ begin
             Board0.Groups[-1].Total :=
               Board0.Groups[-1].Total + LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Groups[-1].Total :=
-              First.Groups[-1].Total + LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+            FirstBoard.Groups[-1].Total :=
+              FirstBoard.Groups[-1].Total + LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       1:
         begin
@@ -505,8 +506,8 @@ begin
               Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
+            FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       2:
@@ -517,8 +518,8 @@ begin
               Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
+            FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
     end;
@@ -570,8 +571,8 @@ begin
             Board0.Groups[-1].Total :=
               Board0.Groups[-1].Total - LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Groups[-1].Total :=
-              First.Groups[-1].Total - LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+            FirstBoard.Groups[-1].Total :=
+              FirstBoard.Groups[-1].Total - LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       1:
         begin
@@ -581,8 +582,8 @@ begin
               Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
+            FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
       2:
@@ -593,8 +594,8 @@ begin
               Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
+            FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
         end;
     end;
@@ -1010,7 +1011,8 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Point: TConstructionPoint; Actor: Byte): Boolean;
+function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var LastPoint: TConstructionPoint;
+  Actor: Byte): Boolean;
 var
   LastX, LastY: Byte;
   Cost, PlacedTileCount: LongInt;
@@ -1054,8 +1056,8 @@ begin
         (MAP.TerrainBaseKindMap^[StartX, StartY] <= MAP.LastRiverTerrainKind) and
         not (MAP.TerrainBaseKindMap^[StartX, StartY] in DATEN.RestrictedLineTerrainKinds) then
         GFX.ShowStatusMessage(MAP.StatusBridgeNotPossible);
-    Point.X := LastX;
-    Point.Y := LastY;
+    LastPoint.X := LastX;
+    LastPoint.Y := LastY;
   end
   else
     MAP.DragPreviewActiveFlag := 0;

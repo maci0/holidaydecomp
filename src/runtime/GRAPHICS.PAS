@@ -3693,15 +3693,15 @@ end;
 
 {$F+}
 procedure TBitmapCanvas.FreeContext;
-var SavedDC: HDC;
+var DC: HDC;
 begin
   if FHandle <> 0 then
   begin
     if FOldBitmap <> 0 then SelectObject(FHandle, FOldBitmap);
     if FOldPalette <> 0 then SelectPalette(FHandle, FOldPalette, True);
-    SavedDC := FHandle;
+    DC := FHandle;
     Handle := 0;
-    DeleteDC(SavedDC);
+    DeleteDC(DC);
     BitmapCanvasList.Remove(Self);
   end;
 end;
@@ -4047,18 +4047,18 @@ procedure TBitmap.LoadFromClipboardFormat(AFormat: Word; AData: THandle;
   APalette: HPalette);
 var
   NewBitmap: HBitmap;
-  Bitmap: WinTypes.TBitmap;
+  BitmapInfo: WinTypes.TBitmap;
 begin
   if (AFormat <> CF_BITMAP) or (AData = 0) then InvalidGraphic($F01F);
   FreeContext;
-  GetObject(AData, SizeOf(Bitmap), @Bitmap);
-  NewBitmap := CopyBitmap(AData, APalette, Bitmap.bmWidth, Bitmap.bmHeight,
-    nil, (Bitmap.bmPlanes = 1) and (Bitmap.bmBitsPixel = 1));
+  GetObject(AData, SizeOf(BitmapInfo), @BitmapInfo);
+  NewBitmap := CopyBitmap(AData, APalette, BitmapInfo.bmWidth, BitmapInfo.bmHeight,
+    nil, (BitmapInfo.bmPlanes = 1) and (BitmapInfo.bmBitsPixel = 1));
   try
     APalette := CopyPalette(APalette);
     try
-      NewImage(NewBitmap, APalette, Bitmap.bmWidth, Bitmap.bmHeight,
-        (Bitmap.bmPlanes = 1) and (Bitmap.bmBitsPixel = 1), nil);
+      NewImage(NewBitmap, APalette, BitmapInfo.bmWidth, BitmapInfo.bmHeight,
+        (BitmapInfo.bmPlanes = 1) and (BitmapInfo.bmBitsPixel = 1), nil);
     except
       DeleteObject(APalette);
       raise;
@@ -4566,7 +4566,7 @@ var
   UnusedFrameBytes: array[0..7] of Byte;
   Info: TImageListEntry;
   OldMode: TCopyMode;
-  OldText, OldBackground: TColor;
+  OldTextColor, OldBkColor: TColor;
 begin
   Info.Value := FInfo[Index];
   DestRect.Left := X;
@@ -4588,14 +4588,14 @@ begin
     begin
       OldMode := CopyMode;
       CopyMode := cmSrcAnd;
-      OldText := SetTextColor(Handle, clBlack);
-      OldBackground := SetBkColor(Handle, clWhite);
+      OldTextColor := SetTextColor(Handle, clBlack);
+      OldBkColor := SetBkColor(Handle, clWhite);
       CopyRect(DestRect, FMask.Canvas, SourceRect);
       CopyMode := cmSrcInvert;
       CopyRect(DestRect, FImage.Canvas, SourceRect);
       CopyMode := OldMode;
-      SetTextColor(Handle, OldText);
-      SetBkColor(Handle, OldBackground);
+      SetTextColor(Handle, OldTextColor);
+      SetBkColor(Handle, OldBkColor);
     end;
 end;
 

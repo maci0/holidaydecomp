@@ -386,7 +386,7 @@ procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
   TileY, TileX, ActorIndex: Integer;
   SavedSoundEffectsEnabled: Byte;
-  Coord: Pointer absolute TileX;
+  PackedTile: Pointer absolute TileX;
 begin
   SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[1];
   DATEN.GameFeatureFlags[1] := 0;
@@ -397,7 +397,7 @@ begin
             (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
-        WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
+        WORLDOBJ.DemolishTileOrBuilding(PackedTile, 0);
         if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
           for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
@@ -414,7 +414,7 @@ end;
 procedure ApplyStormSurge;
 var
   TileY, TileX, ActorIndex: Integer;
-  Coord: Pointer absolute TileX;
+  PackedTile: Pointer absolute TileX;
 begin
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   EventCompensationAmount := 0;
@@ -427,7 +427,7 @@ begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
             EventCompensationAmount := EventCompensationAmount +
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
-          WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
+          WORLDOBJ.DemolishTileOrBuilding(PackedTile, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
           ((PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255)) then
@@ -466,7 +466,7 @@ var
   SampleIndex: Word;
   TileY: Word;
   TileX: Word;
-  Coord: Pointer absolute TileX;
+  PackedTile: Pointer absolute TileX;
 begin
   for SampleIndex := 1 to 100 do
   begin
@@ -478,7 +478,7 @@ begin
         EventCompensationAmount := EventCompensationAmount +
           PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
-      DemolishTileOrBuilding(Coord, 0);
+      DemolishTileOrBuilding(PackedTile, 0);
     end;
   end;
 end;
@@ -500,19 +500,19 @@ procedure ShortenRunwaySoapCountdown(Location: LongInt);
 var
   EventIndex: Integer;
   Found: Boolean;
-  Coord: TMapPoint;
-  CoordValue: LongInt absolute Coord;
-  Input: TPackedMapPointWords absolute Location;
+  Origin: TMapPoint;
+  PackedOrigin: LongInt absolute Origin;
+  LocationPoint: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.X, Input.Y] in TerrainLikeStructureKinds) then
-    NormalizeMapPoint(Location, Coord)
+  if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
+    NormalizeMapPoint(Location, Origin)
   else
-    CoordValue := Location;
+    PackedOrigin := Location;
   EventIndex := 1;
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
-    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, CoordValue) and
+    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, PackedOrigin) and
       (SabotageEvents^[EventIndex].Kind = MAP.SabotageRunwaySoap) then
       Found := True
     else
@@ -526,20 +526,20 @@ function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 var
   EventIndex: Integer;
   Found: Boolean;
-  Coord: TMapPoint;
-  CoordValue: LongInt absolute Coord;
-  Input: TPackedMapPointWords absolute Location;
+  Origin: TMapPoint;
+  PackedOrigin: LongInt absolute Origin;
+  LocationPoint: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.X, Input.Y] in TerrainLikeStructureKinds) then
-    NormalizeMapPoint(Location, Coord)
+  if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
+    NormalizeMapPoint(Location, Origin)
   else
-    CoordValue := Location;
+    PackedOrigin := Location;
   EventIndex := 1;
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
   begin
-    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, CoordValue) and
+    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, PackedOrigin) and
       (SabotageEvents^[EventIndex].Kind = Kind) then
       Found := True;
     Inc(EventIndex);
@@ -581,11 +581,11 @@ type
 var
   TileY, TileX: Integer;
   Kind: Byte;
-  Coord: Pointer absolute X;
+  PackedTile: Pointer absolute X;
 begin
   Kind := StructureTileKindMap^[X, Y];
   ClearTileActorsAndSpawnDemolition(Y, X);
-  DemolishTileOrBuilding(Coord, 0);
+  DemolishTileOrBuilding(PackedTile, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
     for TileX := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
@@ -1079,53 +1079,53 @@ end;
 { ADDRESS: MAIN 0x00142824 }
 function GetSoundEffectFilePath(WaveIndex: Byte): string;
 var
-  Name: string;
+  FilePath: string;
 begin
   case WaveIndex of
-    1: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'waal.wav';
-    2: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'chikli8b.wav';
-    3: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe.wav';
-    4: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe3.wav';
-    5: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'abris18b.wav';
-    6: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'elektriz.wav';
-    7: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'loewe8b.wav';
-    8: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'butthi8b.wav';
-    9: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'buttmi8b.wav';
-    10: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'buttlo8b.wav';
-    11: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'clicla8b.wav';
-    12: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'duck8b.wav';
-    13: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'auf8b.wav';
-    14: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'zu8b.wav';
-    15: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'bike38b.wav';
-    16: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'brandung.wav';
-    17: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'strasb8b.wav';
-    18: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'brems8b.wav';
-    19: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hammer.wav';
-    20: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'aukha8b.wav';
-    21: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'crashku1.wav';
-    22: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'exploku1.wav';
-    23: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'exploku2.wav';
-    24: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'fliegst2.wav';
-    25: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'elefant.wav';
-    26: Name := MAP.SpeechDirectoryPaths[0] + 'zum1.wav';
-    27: Name := MAP.SpeechDirectoryPaths[0] + 'zum2.wav';
-    28: Name := MAP.SpeechDirectoryPaths[0] + 'zum3.wav';
-    29: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hublop8b.wav';
-    30: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'klaerku.wav';
-    31: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'klonga8b.wav';
-    32: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'kranku.wav';
-    33: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'kreisse.wav';
-    34: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'moew2.wav';
-    35: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'nebel48b.wav';
-    36: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'newskurz.wav';
-    37: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'payedit2.wav';
-    38: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'pressl.wav';
-    39: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'saege.wav';
-    40: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'putt.wav';
-    41: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hole-in.wav';
-    42: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'disco.wav';
+    1: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'waal.wav';
+    2: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'chikli8b.wav';
+    3: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe.wav';
+    4: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe3.wav';
+    5: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'abris18b.wav';
+    6: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'elektriz.wav';
+    7: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'loewe8b.wav';
+    8: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'butthi8b.wav';
+    9: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'buttmi8b.wav';
+    10: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'buttlo8b.wav';
+    11: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'clicla8b.wav';
+    12: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'duck8b.wav';
+    13: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'auf8b.wav';
+    14: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'zu8b.wav';
+    15: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'bike38b.wav';
+    16: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'brandung.wav';
+    17: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'strasb8b.wav';
+    18: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'brems8b.wav';
+    19: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'hammer.wav';
+    20: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'aukha8b.wav';
+    21: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'crashku1.wav';
+    22: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'exploku1.wav';
+    23: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'exploku2.wav';
+    24: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'fliegst2.wav';
+    25: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'elefant.wav';
+    26: FilePath := MAP.SpeechDirectoryPaths[0] + 'zum1.wav';
+    27: FilePath := MAP.SpeechDirectoryPaths[0] + 'zum2.wav';
+    28: FilePath := MAP.SpeechDirectoryPaths[0] + 'zum3.wav';
+    29: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'hublop8b.wav';
+    30: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'klaerku.wav';
+    31: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'klonga8b.wav';
+    32: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'kranku.wav';
+    33: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'kreisse.wav';
+    34: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'moew2.wav';
+    35: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'nebel48b.wav';
+    36: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'newskurz.wav';
+    37: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'payedit2.wav';
+    38: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'pressl.wav';
+    39: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'saege.wav';
+    40: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'putt.wav';
+    41: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'hole-in.wav';
+    42: FilePath := MAP.MapScenarioSoundPaths.SoundDirectory + 'disco.wav';
   end;
-  GetSoundEffectFilePath := Name;
+  GetSoundEffectFilePath := FilePath;
 end;
 {$F+}
 

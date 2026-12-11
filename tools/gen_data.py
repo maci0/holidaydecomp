@@ -130,7 +130,7 @@ COMPILER_CONTROL_TYPES = {
     0x22CE: ('OPTIONEN.TOptionsAuctionStartPromptToggle', 'TNativeOptionsAuctionStartPromptToggle'),
     0x22EE: ('OPTIONEN.TOptionsContextHintsEnabledToggle', 'TNativeOptionsContextHintsEnabledToggle'),
     0x230E: ('OPTIONEN.TOptionsAnimationsEnabledToggle', 'TNativeOptionsAnimationsEnabledToggle'),
-    0x2356: ('OPTIONEN.TOptionsDifficultyLinkedToggle', 'TNativeOptionsDifficultyLinkedToggle'),
+    0x2356: ('OPTIONEN.TOptionsDisastersEnabledToggle', 'TNativeOptionsDisastersEnabledToggle'),
     0x2376: ('OPTIONEN.TOptionsOwnershipOverlayToggle', 'TNativeOptionsOwnershipOverlayToggle'),
     0x2396: ('OPTIONEN.TOptionsDamageOverlayToggle', 'TNativeOptionsDamageOverlayToggle'),
     0x23B6: ('OPTIONEN.TOptionsNoOverlayToggle', 'TNativeOptionsNoOverlayToggle'),
@@ -569,8 +569,8 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x2356: ('OptionsDifficultyLinkedToggleVMT', 280, (
-        'OPTIONEN.TOptionsDifficultyLinkedToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x2356: ('OptionsDisastersEnabledToggleVMT', 280, (
+        'OPTIONEN.TOptionsDisastersEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),

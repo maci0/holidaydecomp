@@ -127,8 +127,8 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 { ADDRESS: MAIN 0x00081853 }
 procedure SortHighScoreTables(UnusedWindow: Pointer);
 var
-  TempScore: LongInt;
-  TempText: string;
+  SwapScore: LongInt;
+  SwapText: string;
   Pass, RowIndex: Integer;
   CategoryIndex: ShortInt;
 begin
@@ -138,22 +138,22 @@ begin
         if PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore <
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore then
         begin
-          TempScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
+          SwapScore := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RatingScore :=
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore := TempScore;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RatingScore := SwapScore;
+          SwapText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].EntryLabelText :=
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText := TempText;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].EntryLabelText := SwapText;
+          SwapText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].NetWorthText :=
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText := TempText;
-          TempText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].NetWorthText := SwapText;
+          SwapText := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, CategoryIndex].RecordedDateText :=
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText;
-          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := TempText;
+          PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := SwapText;
         end;
   WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 end;

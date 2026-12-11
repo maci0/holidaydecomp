@@ -542,7 +542,7 @@ var
   ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
-  Region: Byte absolute MAP.NewsPressedRegionStorage;
+  PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
@@ -558,27 +558,27 @@ begin
   MAP.NewsMonitorCloseRequested := 0;
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 2;
+    PressedRegion := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[2].MinX, Bounds.Regions[2].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 3;
+    PressedRegion := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[3].MinX, Bounds.Regions[3].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 1;
+    PressedRegion := 1;
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 4;
+    PressedRegion := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[4].MinX, Bounds.Regions[4].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(8);
@@ -589,9 +589,9 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 var
-  Region: Byte absolute MAP.NewsPressedRegionStorage;
+  PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
 begin
-  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 0) and (Region = 2) then
+  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 2) then
   begin
     if Integer(MAP.SelectedNewsIndex) > 0 then
       Dec(MAP.SelectedNewsIndex)
@@ -601,7 +601,7 @@ begin
     DrawNewsEntry(MAP.SelectedNewsIndex);
     PlaySoundEffect(10);
   end;
-  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (Region = 3) then
+  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 3) then
   begin
     if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
       Inc(MAP.SelectedNewsIndex)
@@ -611,7 +611,7 @@ begin
     DrawNewsEntry(MAP.SelectedNewsIndex);
     PlaySoundEffect(10);
   end;
-  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (Region = 1) then
+  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 1) then
   begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
@@ -630,7 +630,7 @@ begin
       PlaySoundEffect(10);
     end;
   end;
-  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (Region = 4) then
+  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 4) then
   begin
     MAP.NewsMonitorCloseRequested := 1;
     PlaySoundEffect(10);
@@ -651,7 +651,7 @@ type
 var
   ButtonBitmaps: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
   Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
-  Region: Byte absolute MAP.NewsPressedRegionStorage;
+  PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if MAP.NewsVideoPlaying = 1 then
@@ -665,7 +665,7 @@ begin
   end;
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 5;
+    PressedRegion := 5;
     Handles.Source := ButtonBitmaps[1].Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 16, 16, Handles.Source, 0, 0, SRCCOPY);
@@ -673,7 +673,7 @@ begin
   end;
   if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    Region := 6;
+    PressedRegion := 6;
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TV.Left;
     DragOffset.Y := DragOffset.Y - TV.Top;
@@ -688,11 +688,11 @@ var
   TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
-  Region: Byte absolute MAP.NewsPressedRegionStorage;
+  PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
 begin
-  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5) then
+  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 5) then
     MAP.NewsMonitorCloseRequested := 1;
-  if Region = 6 then
+  if PressedRegion = 6 then
     TV.ClientHeight := 335;
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;

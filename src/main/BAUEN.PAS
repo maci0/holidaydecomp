@@ -859,7 +859,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00151ded }
-function SelectQueuedBuildCandidate(Actor: Byte): Boolean;
+function SelectQueuedRouteStart(Actor: Byte): Boolean;
 type
   TRouteStartMapPoints = array[2..8] of GFX.TMapPoint;
   PRouteStartMapPoints = ^TRouteStartMapPoints;
@@ -877,10 +877,10 @@ begin
         GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor], QueueIndex,
           PPRouteStartMapPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor], QueueIndex);
-      SelectQueuedBuildCandidate := True;
+      SelectQueuedRouteStart := True;
     end
     else
-      SelectQueuedBuildCandidate := False;
+      SelectQueuedRouteStart := False;
   end
   else
   begin
@@ -892,10 +892,10 @@ begin
         GFX.GetCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], QueueIndex,
           PPRouteStartMapPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor], QueueIndex);
-      SelectQueuedBuildCandidate := True;
+      SelectQueuedRouteStart := True;
     end
     else
-      SelectQueuedBuildCandidate := False;
+      SelectQueuedRouteStart := False;
   end;
 end;
 
@@ -911,7 +911,7 @@ begin
   QueueEmpty := False;
   Attempts := 1;
   while (Attempts <= 10) and not PositionFound and not QueueEmpty do
-    if SelectQueuedBuildCandidate(Actor) then
+    if SelectQueuedRouteStart(Actor) then
     begin
       RouteCoord := PPConstructionActorPoints(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
       RouteDirection := PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor];

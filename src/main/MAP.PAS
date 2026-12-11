@@ -1668,7 +1668,7 @@ var
     TileX: Byte;
     PendingCount: Word;
     CurrentStep: Byte;
-    { PushState, PopState and SetCell reach TileX, TileY, ResumeStep, PendingCount and the
+    { PushState, PopState and EnterCell reach TileX, TileY, ResumeStep, PendingCount and the
       Pending* lists through the static link instead of parameters. }
     { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
@@ -1687,7 +1687,7 @@ var
       ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
     end;
     { ADDRESS: MAIN 0x0016239a }
-    procedure SetCell(NextTileX, NextTileY: Byte);
+    procedure EnterCell(NextTileX, NextTileY: Byte);
     begin
       TileX := NextTileX;
       TileY := NextTileY;
@@ -1696,7 +1696,7 @@ var
   begin
     PendingCount := 0;
     FillFinished := 0;
-    SetCell(StartTileX, StartTileY);
+    EnterCell(StartTileX, StartTileY);
   LoopTop:
     if FillFinished <> 0 then
       Exit;
@@ -1714,14 +1714,14 @@ var
             (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
           begin
             PushState(2);
-            SetCell(TileX, TileY - 1);
+            EnterCell(TileX, TileY - 1);
           end
           else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
             (TerrainHeightMap^[TileX + 1, TileY - 1] > 0) and
             (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
           begin
             PushState(2);
-            SetCell(TileX + 1, TileY - 1);
+            EnterCell(TileX + 1, TileY - 1);
           end
           else
             ResumeStep := 2;
@@ -1730,14 +1730,14 @@ var
           (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
         begin
           PushState(2);
-          SetCell(TileX, TileY - 1);
+          EnterCell(TileX, TileY - 1);
         end
         else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and
           (TerrainHeightMap^[TileX - 1, TileY - 1] > 0) and
           (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = UnassignedRegionId) then
         begin
           PushState(2);
-          SetCell(TileX - 1, TileY - 1);
+          EnterCell(TileX - 1, TileY - 1);
         end
         else
           ResumeStep := 2;
@@ -1748,14 +1748,14 @@ var
             (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
           begin
             PushState(3);
-            SetCell(TileX, TileY + 1);
+            EnterCell(TileX, TileY + 1);
           end
           else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and
             (TerrainHeightMap^[TileX + 1, TileY + 1] > 0) and
             (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
           begin
             PushState(3);
-            SetCell(TileX + 1, TileY + 1);
+            EnterCell(TileX + 1, TileY + 1);
           end
           else
             ResumeStep := 3;
@@ -1764,14 +1764,14 @@ var
           (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
         begin
           PushState(3);
-          SetCell(TileX, TileY + 1);
+          EnterCell(TileX, TileY + 1);
         end
         else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and
           (TerrainHeightMap^[TileX - 1, TileY + 1] > 0) and
           (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = UnassignedRegionId) then
         begin
           PushState(3);
-          SetCell(TileX - 1, TileY + 1);
+          EnterCell(TileX - 1, TileY + 1);
         end
         else
           ResumeStep := 3;
@@ -1782,7 +1782,7 @@ var
             (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
           begin
             PushState(4);
-            SetCell(TileX - 1, TileY);
+            EnterCell(TileX - 1, TileY);
           end
           else
             ResumeStep := 4;
@@ -1791,7 +1791,7 @@ var
           (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = UnassignedRegionId) then
         begin
           PushState(4);
-          SetCell(TileX - 2, TileY);
+          EnterCell(TileX - 2, TileY);
         end
         else
           ResumeStep := 4;
@@ -1802,7 +1802,7 @@ var
             (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
           begin
             PushState(5);
-            SetCell(TileX + 2, TileY);
+            EnterCell(TileX + 2, TileY);
           end
           else
             ResumeStep := 5;
@@ -1811,7 +1811,7 @@ var
           (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = UnassignedRegionId) then
         begin
           PushState(5);
-          SetCell(TileX + 1, TileY);
+          EnterCell(TileX + 1, TileY);
         end
         else
           ResumeStep := 5;

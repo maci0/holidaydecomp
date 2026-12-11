@@ -236,7 +236,7 @@ var
   Point: GFX.TMapPoint absolute Position;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
-  FrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
+  CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> MAP.HelicopterActorKind) then
   begin
@@ -939,7 +939,7 @@ begin
           Slots^[ActorIndex].KindSpecificSelector := Random(8);
           PActorStates(Slots)^[ActorIndex].KindSpecificState := 20;
           PActorStates(Slots)^[ActorIndex].KindSpecificValue :=
-            FrameRanges.Ranges[Slots^[ActorIndex].KindSpecificSelector].InitialFrame;
+            CoordinateFrameRanges.Ranges[Slots^[ActorIndex].KindSpecificSelector].InitialFrame;
           Slots^[ActorIndex].SpriteIndex := 408;
           PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 0;
           Slots^[PairedActorIndex].Kind := Byte(Kind + 1);
@@ -2096,7 +2096,7 @@ var
   OffsetX, OffsetY: Integer;
   PackedTile: LongInt absolute TileX;
   PackedCell: LongInt absolute CellX;
-  PreviewKind: Word absolute PreviewKindStorage;
+  FootprintKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
@@ -2106,9 +2106,9 @@ begin
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
     GFX.NormalizeMapPoint(PackedTile, Origin);
-    PreviewKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
-    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
-      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
+    FootprintKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
+    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Width - 1 do
+      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Height - 1 do
       begin
         CellX := Integer(Origin.X) + OffsetX;
         CellY := Integer(Origin.Y) + OffsetY;

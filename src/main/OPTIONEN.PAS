@@ -44,7 +44,7 @@ type
   TOptionsAnimationsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TOptionsDifficultyLinkedToggle = object(DATEN.TAlternateToggleCallbacks)
+  TOptionsDisastersEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate; virtual;
   end;
   TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)
@@ -198,7 +198,7 @@ type
     ContextHintsEnabledToggle: TOptionsContextHintsEnabledToggle;
     AnimationsEnabledToggle: TOptionsAnimationsEnabledToggle;
     GameSpeedSlider: TOptionsGameSpeedSlider;
-    DifficultyLinkedToggle: TOptionsDifficultyLinkedToggle;
+    DisastersEnabledToggle: TOptionsDisastersEnabledToggle;
     HeaderLabel: UIBASE.TTextLabel;
     MusicVolumeLabel: UIBASE.TTextLabel;
     WaveVolumeLabel: UIBASE.TTextLabel;
@@ -548,7 +548,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
-procedure TOptionsDifficultyLinkedToggle.Activate;
+procedure TOptionsDisastersEnabledToggle.Activate;
 begin
   GameFeatureFlags[5] := Selected;
   if Selected = 0 then
@@ -652,7 +652,7 @@ begin
   GameSpeedSlider.Value := 100 - DATEN.GameSpeedPeriod;
   GameSpeedSlider.Minimum := 80;
   GameSpeedSlider.Maximum := 99;
-  DifficultyLinkedToggle.Selected := DATEN.GameFeatureFlags[5];
+  DisastersEnabledToggle.Selected := DATEN.GameFeatureFlags[5];
   OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
   DamageOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
   NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
@@ -690,7 +690,7 @@ begin
   ContextHintsEnabledToggle.Enable(Pointer(bild));
   AnimationsEnabledToggle.Enable(Pointer(bild));
   GameSpeedSlider.Enable(Pointer(bild));
-  DifficultyLinkedToggle.Enable(Pointer(bild));
+  DisastersEnabledToggle.Enable(Pointer(bild));
   OwnershipOverlayToggle.Enable(Pointer(bild));
   DamageOverlayToggle.Enable(Pointer(bild));
   NoOverlayToggle.Enable(Pointer(bild));
@@ -778,7 +778,7 @@ begin
   System.ReadLn(OptionsFile, CaptionText);
   AnimationsEnabledToggle.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
-  DifficultyLinkedToggle.Text := CaptionText;
+  DisastersEnabledToggle.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
   DoneButton.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
@@ -894,7 +894,7 @@ begin
   PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 12, 353, 151, 16);
-  PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
+  PNativeOptionsDisastersEnabledToggle(@DisastersEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 295, 122, 16);
   PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 139, 122, 16);
@@ -976,7 +976,7 @@ begin
     Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
     Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
     UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DisastersEnabledToggle)) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle) then
@@ -1087,7 +1087,7 @@ begin
           GameSpeedSlider.Activate;
           GameSpeedSlider.Draw(Pointer(bild));
         end;
-      Ord('K'): UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
+      Ord('K'): UIBASE.ToggleBitmapSelection(Pointer(bild), DisastersEnabledToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of

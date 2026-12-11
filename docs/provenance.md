@@ -2962,3 +2962,12 @@ The user asked for no placeholder names. A census of `Unresolved*`, `Unknown*` a
 - Kept: GRAPHICS `UnknownHandleCache1..3` (VCL unit; created, never read).
 - Evidence: every use listed with `rg -w`; written-only and save/load-only status read from each site.
 - Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `gen_data.py --check`, `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: naming review, round 69
+
+The user asked for good names on every identifier. A second full-file naming pass over every unit, including the runtime GRAPHICS unit, read the code after rounds 67 and 68.
+
+- Change: 23 names now say what the code does with them. Examples: MAP `SetCell` to `EnterCell` (moves the flood fill, writes no cell); BAUEN `SelectQueuedBuildCandidate` to `SelectQueuedRouteStart` (writes only route-start fields); GFX `GetRegionTileRangeFlag` to `GetRegionRoadOrBridgeFlag`; OPTIONEN `DifficultyLinkedToggle` to `DisastersEnabledToggle` (writes `GameFeatureFlags[5]`, which gates storm surge, earthquake and oil spill events); UEMAP2 `ActiveControl` to `PressedControl`; INFOBOXU `StoredHeight`/`StoredWidth` to `LayoutHeight`/`LayoutWidth` (the layout cursor while drawing); SOUND packed-tile overlays to `PackedTile`; WORLDOBJ statistics boards to `FirstBoard`/`SecondBoard` as in ABRECHNE; GRAPHICS locals to the names their sibling routines use.
+- Not changed: UIBASE slider `PointerX`/`PointerY` (mouse-up stores a plain position there, so `GrabOffset` would be wrong for that write); DARSTELL `TMapColumnRenderState` field names (renaming would rewrap most of `RenderMapColumns`); AUKTION `PByteValue` and `TPackedMapPointArgument` stay because PAUSE, CREDIT, MAPTOOLS, ABRECHNE and SCHIRM use them.
+- Evidence: per-name reads and writes from the review of each file; `rg -w` collision checks.
+- Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `gen_data.py --check`, `make docs-check` and `make metadata` clean in the verify worktree. Tests that asserted old names were updated.

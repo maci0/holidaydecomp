@@ -182,23 +182,23 @@ end;
 procedure ScanMapFiles;
 var
   Search: TSearchRec;
-  Count: Integer;
+  MapFileCount: Integer;
 begin
   ClearMapFileList;
-  Count := 0;
+  MapFileCount := 0;
   if FindFirst(MAP.MapScenarioSoundPaths.MapDirectory + '*.map', faAnyFile, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);
-    Count := 1;
+    MapFileCount := 1;
     while FindNext(Search) = 0 do
     begin
       Delete(Search.Name, Length(Search.Name) - 3, 4);
       PrependMapFileName(Search.Name);
-      Inc(Count);
+      Inc(MapFileCount);
     end;
   end;
-  MapFileCache.Count := Count;
+  MapFileCache.Count := MapFileCount;
 end;
 {$F+}
 

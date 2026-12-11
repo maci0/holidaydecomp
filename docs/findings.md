@@ -19891,7 +19891,7 @@ GUI/input/audio are not rerun for this continuation.
 BAUEN now contains no inline assembly. Six remaining bridges are replaced by
 ordinary Pascal over the existing coordinate, queue and actor-state storage.
 The routines are named TryActorConstruction, ExtendActorBuildRoute and
-SelectQueuedBuildCandidate. Direction names the route's existing byte local;
+SelectQueuedRouteStart. Direction names the route's existing byte local;
 the loop bounds, queue choice, random selection, ignored append results and
 state-update order remain native. No helper, storage allocation or guard is
 introduced.
@@ -22029,7 +22029,7 @@ The previous image remains in .scratch/coordinate-payment-baseline/HOLIDAY.EXE.
 
 ## Native clear-tile predicates and perimeter searches
 
-GetRegionTileRangeFlag at GFX 6:16A2 compared the Word region getter with
+GetRegionRoadOrBridgeFlag at GFX 6:16A2 compared the Word region getter with
 an Integer parameter. Delphi promoted both operands to LongInt, adding
 13 bytes. RegionId is now Word, matching the native direct 16-bit equality
 comparison and preserving every incoming bit. Row and Column remain signed

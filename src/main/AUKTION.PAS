@@ -73,7 +73,7 @@ type
   PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
   TAuctionBidderSeatMap = packed record
     Prefix: array[0..2] of Byte;
-    Values: array[0..8] of Byte;
+    OwnerPaletteIndices: array[0..8] of Byte;
   end;
   TAuctionSabotageTablesView = packed record
     Prefix: array[0..83] of Byte;
@@ -521,7 +521,7 @@ var
   SpriteY: Integer;
 begin
   TAuktionsform(Auction.Form).Timer3.Enabled := False;
-  Auction.BidderSeat := BidderSeatMap.Values[Bidder];
+  Auction.BidderSeat := BidderSeatMap.OwnerPaletteIndices[Bidder];
   Auction.Phase := 0;
   Auction.Amounts[0] := Auction.Amounts[0] div 20 + Auction.Amounts[0];
   Auction.LastBidAmount := Auction.Amounts[0];
@@ -589,7 +589,7 @@ end;
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var
-  BidderIndex, UnusedFrameLong: LongInt;
+  Bidder, UnusedFrameLong: LongInt;
 begin
   if Auction.Active then
   begin
@@ -626,12 +626,12 @@ begin
       end;
     if not TAuktionsform(Auction.Form).Timer1.Enabled then
     begin
-      BidderIndex := Random(7) + 2;
-      if LongInt(Auction.Bidder) <> BidderIndex then
+      Bidder := Random(7) + 2;
+      if LongInt(Auction.Bidder) <> Bidder then
         if Auction.PressedRegion = 0 then
           if Random(30) = 1 then
-            if Auction.Amounts[Integer(BidderIndex)] > Auction.Amounts[0] then
-              RaiseAuctionBid(Integer(BidderIndex));
+            if Auction.Amounts[Integer(Bidder)] > Auction.Amounts[0] then
+              RaiseAuctionBid(Integer(Bidder));
     end;
     if TAuktionsform(Auction.Form).AuktionsImage.Visible = True then DrawAuctionAnimationFrame;
   end;

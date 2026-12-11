@@ -166,10 +166,10 @@ type
   PNativeOptionsGameSpeedSlider = ^TNativeOptionsGameSpeedSlider;
   TNativeOptionsGameSpeedSlider = object(TOptionsGameSpeedSlider) end;
 const
-  OptionsDifficultyLinkedToggleVMTAnchor: packed record end = ();
+  OptionsDisastersEnabledToggleVMTAnchor: packed record end = ();
 type
-  PNativeOptionsDifficultyLinkedToggle = ^TNativeOptionsDifficultyLinkedToggle;
-  TNativeOptionsDifficultyLinkedToggle = object(TOptionsDifficultyLinkedToggle) end;
+  PNativeOptionsDisastersEnabledToggle = ^TNativeOptionsDisastersEnabledToggle;
+  TNativeOptionsDisastersEnabledToggle = object(TOptionsDisastersEnabledToggle) end;
 const
   OptionsOwnershipOverlayToggleVMTAnchor: packed record end = ();
 type
@@ -253,8 +253,8 @@ var
   BytesOptionsAnimationsEnabledToggleVMT: array[0..31] of Byte absolute OptionsAnimationsEnabledToggleVMTAnchor;
   OptionsGameSpeedSliderVMT: UIBASE.TControlVMT8 absolute OptionsGameSpeedSliderVMTAnchor;
   BytesOptionsGameSpeedSliderVMT: array[0..39] of Byte absolute OptionsGameSpeedSliderVMTAnchor;
-  OptionsDifficultyLinkedToggleVMT: UIBASE.TControlVMT6 absolute OptionsDifficultyLinkedToggleVMTAnchor;
-  BytesOptionsDifficultyLinkedToggleVMT: array[0..31] of Byte absolute OptionsDifficultyLinkedToggleVMTAnchor;
+  OptionsDisastersEnabledToggleVMT: UIBASE.TControlVMT6 absolute OptionsDisastersEnabledToggleVMTAnchor;
+  BytesOptionsDisastersEnabledToggleVMT: array[0..31] of Byte absolute OptionsDisastersEnabledToggleVMTAnchor;
   OptionsOwnershipOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsOwnershipOverlayToggleVMTAnchor;
   BytesOptionsOwnershipOverlayToggleVMT: array[0..31] of Byte absolute OptionsOwnershipOverlayToggleVMTAnchor;
   OptionsDamageOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsDamageOverlayToggleVMTAnchor;

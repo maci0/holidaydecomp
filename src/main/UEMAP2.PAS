@@ -41,7 +41,7 @@ type
   TOverviewFormState = packed record
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
-    ActiveControl: Byte;
+    PressedControl: Byte;
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
@@ -96,7 +96,7 @@ type
     ScrollTimers: array[0..7] of Byte;
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
-    ActiveControl: Byte;
+    PressedControl: Byte;
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
@@ -944,7 +944,7 @@ begin
     else
       SourceDC := State.PressedSlopeToggleBitmap.Canvas.Handle;
     DestinationDC := Umschaltbild.Canvas.Handle;
-    State.ActiveControl := 4;
+    State.PressedControl := 4;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
@@ -958,7 +958,7 @@ var
 begin
   if Button = mbLeft then
   begin
-    if State.ActiveControl = 4 then
+    if State.PressedControl = 4 then
       if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then
       begin
         if State.ReliefEnabled = 1 then
@@ -976,7 +976,7 @@ begin
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(10);
-    State.ActiveControl := 0;
+    State.PressedControl := 0;
   end;
 end;
 
@@ -1318,7 +1318,7 @@ begin
     SourceDC := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationDC := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := 12;
+    POverviewWindowView(Self)^.PressedControl := 12;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
@@ -1331,7 +1331,7 @@ begin
     WinProcs.BitBlt(DestinationDC,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
       SourceDC, 0, 0, SRCCOPY);
-    POverviewWindowView(Self)^.ActiveControl := 14;
+    POverviewWindowView(Self)^.PressedControl := 14;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
     StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
@@ -1355,32 +1355,32 @@ begin
     begin
       POverviewWindowView(Self)^.HorizontalThumbGrabX := X - GetOverviewHorizontalThumbX(POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      POverviewWindowView(Self)^.ActiveControl := 13;
+      POverviewWindowView(Self)^.PressedControl := 13;
     end;
   end
   else if HitTestOverviewControl(X, Y, 16, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := 16;
+    POverviewWindowView(Self)^.PressedControl := 16;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, 17, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := 17;
+    POverviewWindowView(Self)^.PressedControl := 17;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, 18, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := 18;
+    POverviewWindowView(Self)^.PressedControl := 18;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, 19, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := 19;
+    POverviewWindowView(Self)^.PressedControl := 19;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, 20, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := 20;
+    POverviewWindowView(Self)^.PressedControl := 20;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, 21, POverviewWindowView(Self)^) <> 0 then
@@ -1398,7 +1398,7 @@ begin
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
         POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left, 0, SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
-    POverviewWindowView(Self)^.ActiveControl := 21;
+    POverviewWindowView(Self)^.PressedControl := 21;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(8);
   end;
@@ -1411,7 +1411,7 @@ var
   UnusedFrameWord: Integer;
 begin
   if ssLeft in Shift then
-    if State.ActiveControl = 13 then
+    if State.PressedControl = 13 then
     begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
       if ThumbPixelX < 0 then
@@ -1428,7 +1428,7 @@ procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton
 var
   UnusedFrameLong: LongInt;
 begin
-  case State.ActiveControl of
+  case State.PressedControl of
     12:
       begin
         if State.LayoutIndex = 0 then
@@ -1446,8 +1446,8 @@ begin
         Menubild.Refresh;
       end;
     16..20:
-      if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
-        SelectOverviewLayer(State.ActiveControl, POverviewWindowView(Self)^);
+      if HitTestOverviewControl(X, Y, State.PressedControl, POverviewWindowView(Self)^) <> 0 then
+        SelectOverviewLayer(State.PressedControl, POverviewWindowView(Self)^);
     21:
       begin
         if State.LayoutIndex = 0 then
@@ -1457,11 +1457,11 @@ begin
         DrawOverviewCloseCaption(POverviewWindowView(Self)^);
         Menubild.Refresh;
         PlaySoundEffect(10);
-        if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
+        if HitTestOverviewControl(X, Y, State.PressedControl, POverviewWindowView(Self)^) <> 0 then
           CloseOverviewWindow(POverviewWindowView(Self)^);
       end;
   end;
-  State.ActiveControl := 0;
+  State.PressedControl := 0;
   StopOverviewHorizontalScroll(@POverviewWindowView(Self)^);
 end;
 
@@ -1673,7 +1673,7 @@ begin
   begin
     if ssLeft in Shift then
     begin
-      State.ActiveControl := 2;
+      State.PressedControl := 2;
       SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
       DestinationDC := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
@@ -1685,7 +1685,7 @@ begin
   begin
     if ssLeft in Shift then
     begin
-      State.ActiveControl := 3;
+      State.PressedControl := 3;
       if State.LayoutIndex = 0 then
         SourceDC := State.SmallPressedHeadingBitmap.Canvas.Handle
       else
@@ -1699,7 +1699,7 @@ begin
   end
   else
   begin
-    State.ActiveControl := 1;
+    State.PressedControl := 1;
     WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
     PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
@@ -1720,7 +1720,7 @@ type
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
 begin
   if ssLeft in Shift then
-    if State.ActiveControl = 1 then
+    if State.PressedControl = 1 then
     begin
       WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
@@ -1733,7 +1733,7 @@ end;
 { ADDRESS: MAIN 0x00173d2b }
 procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if State.ActiveControl = 2 then
+  if State.PressedControl = 2 then
   begin
     RestoreOverviewControlBitmap(Ueberschriftbild, 2, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
@@ -1741,7 +1741,7 @@ begin
     if HitTestOverviewControl(X, Y, 2, POverviewWindowView(Self)^) <> 0 then
       CloseOverviewWindow(POverviewWindowView(Self)^);
   end
-  else if State.ActiveControl = 3 then
+  else if State.PressedControl = 3 then
   begin
     if State.LayoutIndex = 0 then
       RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.LargeHeadingBitmap, POverviewWindowView(Self)^)
@@ -1758,10 +1758,10 @@ begin
       ResizeOverviewForLayout(POverviewWindowView(Self)^);
     end;
   end
-  else if State.ActiveControl = 1 then
+  else if State.PressedControl = 1 then
     if State.HeadingDoubleClick = 0 then
       Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
-  State.ActiveControl := 0;
+  State.PressedControl := 0;
 end;
 
 { ADDRESS: MAIN 0x00173e73 }
@@ -1960,7 +1960,7 @@ begin
   Window.ScrollDownPressed := 0;
   Window.ReliefEnabled := 1;
   Window.SelectedLayerControl := 10;
-  Window.ActiveControl := 0;
+  Window.PressedControl := 0;
   Window.LayerIndex := 5;
   LayoutOverviewControls(Window);
   TForm(@Window).Height := 0;
@@ -2050,7 +2050,7 @@ begin
   {$I-}
   BlockWrite(Stream, Window.SelectedLayerControl, 1);
   BlockWrite(Stream, Window.LayerIndex, 1);
-  BlockWrite(Stream, Window.ActiveControl, 1);
+  BlockWrite(Stream, Window.PressedControl, 1);
   BlockWrite(Stream, Window.MapImageWidth, 2);
   BlockWrite(Stream, Window.MapImageHeight, 2);
   BlockWrite(Stream, Window.ReliefEnabled, 1);
@@ -2084,7 +2084,7 @@ begin
   {$I-}
   BlockRead(Stream, Window.SelectedLayerControl, 1);
   BlockRead(Stream, Window.LayerIndex, 1);
-  BlockRead(Stream, Window.ActiveControl, 1);
+  BlockRead(Stream, Window.PressedControl, 1);
   BlockRead(Stream, Window.MapImageWidth, 2);
   BlockRead(Stream, Window.MapImageHeight, 2);
   BlockRead(Stream, Window.ReliefEnabled, 1);

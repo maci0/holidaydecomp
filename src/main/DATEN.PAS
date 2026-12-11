@@ -988,7 +988,7 @@ end;
 { ADDRESS: MAIN 0x00021efa }
 function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
 begin
-  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
+  IsRegionTileClear := (GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
 end;
 
 { ADDRESS: MAIN 0x00021f2d }

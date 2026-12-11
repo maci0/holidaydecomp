@@ -211,7 +211,7 @@ type
   TDetourTilePoint = packed record
     case Byte of
       0: (TileX, TileY: Word);
-      1: (Value: LongInt);
+      1: (Position: LongInt);
   end;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
@@ -260,7 +260,7 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      ProbeTile.Value := PActorStates(Slots)^[ActorIndex].Position;
+      ProbeTile.Position := PActorStates(Slots)^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
           Permutations.Rows[RandomRow, ChoiceIndex]);

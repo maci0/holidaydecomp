@@ -110,7 +110,7 @@ type
     TextPairs: PInfoBoxRowTextPairs;
     TextAlignments: PInfoBoxTextAlignments;
     Labels: PInfoBoxTerrainLabels;
-    StoredHeight, StoredWidth: Integer;
+    LayoutHeight, LayoutWidth: Integer;
     Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition: Byte;
     Money: LongInt;
     UnitValue: array[0..3] of Byte;
@@ -193,7 +193,7 @@ type
     InfoTextPairs: PInfoBoxRowTextPairs;
     InfoTextAlignments: PInfoBoxTextAlignments;
     InfoLabels: PInfoBoxTerrainLabels;
-    InfoStoredHeight, InfoStoredWidth: Integer;
+    InfoLayoutHeight, InfoLayoutWidth: Integer;
     InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoDistanceLookupValue, InfoCondition: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
@@ -314,19 +314,19 @@ begin
     16: ValueText := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].LeadingTextRight - Info.TextRows^[RowIndex].LeadingTextLeft, 0,
       Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
   if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
       Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.StoredHeight,
+    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
       Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
-  Info.StoredHeight := Info.StoredHeight + Info.TextRows^[RowIndex].HeightAdvance;
-  Info.StoredWidth := GFX.MaxInt32(Info.StoredWidth, Info.TextRows^[RowIndex].MinimumWindowWidth);
+  Info.LayoutHeight := Info.LayoutHeight + Info.TextRows^[RowIndex].HeightAdvance;
+  Info.LayoutWidth := GFX.MaxInt32(Info.LayoutWidth, Info.TextRows^[RowIndex].MinimumWindowWidth);
 end;
 
 { ADDRESS: MAIN 0x0007098d }
@@ -362,7 +362,7 @@ procedure PlaceInfoBoxButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
-    Top := Info.StoredHeight;
+    Top := Info.LayoutHeight;
     Visible := 1;
     Pressed := 0;
   end;
@@ -378,11 +378,11 @@ begin
   if Group = 2 then
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
-        DrawBitmapText(Info.Image, 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0,
+        DrawBitmapText(Info.Image, 9, HeaderLeft, Info.LayoutHeight, HeaderWidth, 0, 0,
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-      DrawBitmapText(Info.Image, 9, HeaderLeft, Info.StoredHeight, HeaderWidth, 0, 0, Text);
+      DrawBitmapText(Info.Image, 9, HeaderLeft, Info.LayoutHeight, HeaderWidth, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -394,12 +394,12 @@ begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
     case Group of
       1:
-        DrawBitmapText(Info.Image, 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
+        DrawBitmapText(Info.Image, 9, FooterLeft, Info.LayoutHeight, FooterWidth, 0, 1,
           FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
         with Info.Building^ do
-          DrawBitmapText(Info.Image, 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
+          DrawBitmapText(Info.Image, 9, FooterLeft, Info.LayoutHeight, FooterWidth, 0, 1,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
@@ -426,8 +426,8 @@ begin
       DrawInfoGroupHeader(Group, Info);
     if HasFooter <> 0 then
       DrawInfoGroupFooter(Group, Info);
-    Info.StoredHeight := Info.StoredHeight + HeightAdvance;
-    Info.StoredWidth := MaxInt32(Info.StoredWidth, MinimumWindowWidth);
+    Info.LayoutHeight := Info.LayoutHeight + HeightAdvance;
+    Info.LayoutWidth := MaxInt32(Info.LayoutWidth, MinimumWindowWidth);
   end;
 end;
 
@@ -816,14 +816,14 @@ begin
   DestinationDC := Info.Image.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, Info.WidthRef^, Info.HeightRef^, SourceDC, 0, 0, SRCCOPY);
   UpdateInfoBoxDescriptor(Info);
-  Info.StoredWidth := 0;
-  Info.StoredHeight := 3;
+  Info.LayoutWidth := 0;
+  Info.LayoutHeight := 3;
   DrawVisibleInfoBoxSections(Info);
-  Info.StoredHeight := Info.StoredHeight + 2;
+  Info.LayoutHeight := Info.LayoutHeight + 2;
   DestinationDC := Info.Image.Canvas.Handle;
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, Info.StoredWidth - 3, 0, 4, Info.StoredHeight, SourceDC, 283, 0, SRCCOPY);
-  WinProcs.BitBlt(DestinationDC, 0, Info.StoredHeight - 3, Info.StoredWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
   Info.Image.Refresh;
 end;
 
@@ -838,9 +838,9 @@ begin
   Info.Image.Width := Info.WidthRef^;
   Info.Image.Height := Info.HeightRef^;
   RedrawInfoBox(Info);
-  TForm(@Info).Width := Info.StoredWidth;
-  Info.Image.Width := Info.StoredWidth;
-  Info.Image.Height := Info.StoredHeight;
+  TForm(@Info).Width := Info.LayoutWidth;
+  Info.Image.Width := Info.LayoutWidth;
+  Info.Image.Height := Info.LayoutHeight;
   if Info.UseStoredScreenPosition <> 0 then
   begin
     TForm(@Info).Left := AnchorX;
@@ -848,17 +848,17 @@ begin
   end
   else
   begin
-    if AnchorX + InfoBoxCursorClearance + Info.StoredWidth < TForm(MainScreenFormPtr).ClientWidth then
+    if AnchorX + InfoBoxCursorClearance + Info.LayoutWidth < TForm(MainScreenFormPtr).ClientWidth then
       TForm(@Info).Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
     else
-      TForm(@Info).Left := AnchorX - InfoBoxCursorGap - Info.StoredWidth + TForm(MainScreenFormPtr).Left;
-    if AnchorY + InfoBoxCursorClearance + Info.StoredHeight < TForm(MainScreenFormPtr).ClientHeight then
+      TForm(@Info).Left := AnchorX - InfoBoxCursorGap - Info.LayoutWidth + TForm(MainScreenFormPtr).Left;
+    if AnchorY + InfoBoxCursorClearance + Info.LayoutHeight < TForm(MainScreenFormPtr).ClientHeight then
       TForm(@Info).Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
     else
-      TForm(@Info).Top := AnchorY - InfoBoxCursorGap - Info.StoredHeight + TForm(MainScreenFormPtr).Top;
+      TForm(@Info).Top := AnchorY - InfoBoxCursorGap - Info.LayoutHeight + TForm(MainScreenFormPtr).Top;
   end;
   TForm(@Info).BringToFront;
-  TForm(@Info).Height := Info.StoredHeight;
+  TForm(@Info).Height := Info.LayoutHeight;
 end;
 
 { ADDRESS: MAIN 0x00071e83 }
