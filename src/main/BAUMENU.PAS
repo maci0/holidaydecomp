@@ -494,6 +494,7 @@ begin
   Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
+  { kept: VariantSpan is not read; dropping the store changes the generated code. }
   VariantSpan := Word(Defs^[Kind].VariantSpan);
   ClipWidth := Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1;
   ClipHeight := Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1;

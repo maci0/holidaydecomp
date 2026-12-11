@@ -448,6 +448,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 0;
                 Slots^[ActorIndex].SpriteIndex := 291;
+                { kept: overwritten below before any read, but dropping it changes the generated code. }
                 PActorStates(Slots)^[ActorIndex].SpawnOriginPosition := Position;
                 PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Random(5)) - 2;
@@ -1332,8 +1333,7 @@ begin
   else
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(SampleX, SampleY);
     MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
-    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 +
-      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
+    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := Integer(Slots^[SpriteOrActorIndex].ScreenLeft);
@@ -1861,6 +1861,7 @@ end;
 { ADDRESS: MAIN 0x0011571e }
 procedure ClearActorTileLayers(ActorIndex: Word);
 begin
+  { kept: the two conditional clears are overwritten below; dropping them changes the generated code. }
   if PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] =
     PActorStates(Slots)^[ActorIndex].KindSpecificState then
     PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
@@ -1874,6 +1875,7 @@ end;
 { ADDRESS: MAIN 0x00115841 }
 procedure ClearActorTransitionTileLayers(ActorIndex: Word);
 begin
+  { kept: in each arm the two conditional clears are overwritten; dropping them changes the generated code. }
   case ActorFrameTable^[PActorStates(Slots)^[ActorIndex].KindSpecificState,
     Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].StepAction of
     10:
@@ -2028,6 +2030,7 @@ begin
     end;
   PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255;
+  { kept: both layers hold 255 here, so this test only rewrites 255; dropping it changes the generated code. }
   if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] =
     PActorStates(Slots)^[ActorIndex].KindSpecificState then
     PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] := 255

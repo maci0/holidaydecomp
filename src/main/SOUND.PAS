@@ -558,6 +558,7 @@ begin
   GetMem(BuildingEvents, SizeOf(TBuildingEventSlots));
   FillChar(SabotageEvents^, SizeOf(TSabotageEventSlots), 0);
   FillChar(BuildingEvents^, SizeOf(TBuildingEventSlots), 0);
+  { kept: FillChar already cleared every Used flag; dropping the loops changes the generated code. }
   for EventIndex := 1 to SabotageEventSlotCount do
     PSabotageEventSlots(SabotageEvents)^[EventIndex].Used := 0;
   for EventIndex := 1 to BuildingEventSlotCount do
@@ -1164,6 +1165,7 @@ begin
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
+    { kept: the code below overwrites both stores before any read; dropping them changes the generated code. }
     FillChar(Mixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
     Mixer.MixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);

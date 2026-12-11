@@ -500,6 +500,7 @@ AfterBaseChecks:
       if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11) then
         ResultCode := MAP.StatusTerrainTooSteep;
     2:
+      { kept: TerrainSlopeKindMap holds Bytes, so the "< 0" test never passes; dropping it changes the generated code. }
       if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3) then
         ResultCode := MAP.StatusCannotBuildHere;
     4:
@@ -1231,6 +1232,7 @@ begin
   LineIndex := 0;
   WidthOrCursorX := 0;
   SavedWidthOrLineCount := 0;
+  { kept: the loop above already zeroed these fields; dropping the repeated stores changes the generated code. }
   Lines[0].EndIndex := 0;
   Lines[1].EndIndex := 1;
   Lines[0].OffsetX := 0;
@@ -1541,7 +1543,7 @@ begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
-  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));
+  FreeMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
   FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(MAP.TRiverPositionTable));

@@ -315,6 +315,7 @@ var
 begin
   CategoryIndex := PActorByteTable(AIChosenCategoryTablePtr)^[Actor];
   ChoiceSelected := False;
+  { kept: each while loop below runs once, since its body sets CandidateFound; plain statements change the generated code. }
   case CategoryIndex of
     0:
       begin
@@ -537,6 +538,7 @@ var
           else if (BuildingKind >= MAP.FirstHarborTileKind) and (BuildingKind <= MAP.LastHarborTileKind) then
             if GetMaxCellHeight(ScanX, ScanY) <> 1 then
               IsBuildFootprintTerrainClear := False
+            { kept: never true after the "<> 1" test above; dropping it changes the generated code. }
             else if GetMaxCellHeight(ScanX, ScanY) < 1 then
               IsBuildFootprintTerrainClear := False;
     end;

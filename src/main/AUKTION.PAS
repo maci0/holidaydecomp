@@ -69,8 +69,6 @@ type
   end;
   TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
-  TAuctionItemBitmapNames = array[0..89] of string[38];
-  PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
   TAuctionBidderSeatMap = packed record
     Prefix: array[0..2] of Byte;
     OwnerPaletteIndices: array[0..8] of Byte;
@@ -406,7 +404,7 @@ end;
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
-  ItemBitmapNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
+  ItemBitmapNames: MONITOR.PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
   if (Selector = 21) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
@@ -453,7 +451,7 @@ begin
     Auction.AuctionAnimationBitmap := Graphics.TBitmap.Create;
     Auction.AuctionAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
     Auction.WorkBitmap := Graphics.TBitmap.Create;
-    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + ItemBitmapNames^[Integer(Selector)]);
+    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + ItemBitmapNames^[Integer(Selector)].Image);
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
     Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
     WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
@@ -527,6 +525,7 @@ begin
   Auction.LastBidAmount := Auction.Amounts[0];
   Auction.Bidder := Bidder;
   DrawAuctionBidPanel(Bidder);
+  { kept: the loop below stores these again before any read; dropping them changes the generated code. }
   Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
   Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
   Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;

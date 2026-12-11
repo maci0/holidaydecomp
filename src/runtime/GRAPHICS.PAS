@@ -2383,7 +2383,7 @@ begin
           List.DIBSize := MonoSize - MonoHeaderSize + ColorSize - ColorHeaderSize;
           List.DIBOffset := SizeOf(CI) + SizeOf(List);
           Stream.Write(List, SizeOf(List));
-          with PBitmapInfoHeader(Pointer(LongInt(ColorDIB) + ColorHeaderSize))^ do
+          with PBitmapInfoHeader(LongInt(ColorDIB) + ColorHeaderSize)^ do
             Inc(biHeight, biHeight);
           Stream.Write(Pointer(LongInt(ColorDIB) + ColorHeaderSize)^, ColorSize - ColorHeaderSize);
           Stream.Write(Pointer(LongInt(MonoDIB) + MonoHeaderSize)^, MonoSize - MonoHeaderSize);

@@ -864,9 +864,9 @@ begin
             DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3:
           if ExpandLayerBounds <> 0 then
-            DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding),
-              TopPixel - Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
-              Byte(StructureOverviewPadding) + BottomPixel, @Window)
+            DrawOverviewStructureClasses(LeftPixel - Byte(StructureClassEffectExtent),
+              TopPixel - Byte(StructureClassEffectExtent), Byte(StructureClassEffectExtent) + RightPixel,
+              Byte(StructureClassEffectExtent) + BottomPixel, @Window)
           else
             DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -884,9 +884,9 @@ begin
             DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         3:
           if ExpandLayerBounds <> 0 then
-            DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding),
-              TopPixel - Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
-              Byte(StructureOverviewPadding) + BottomPixel, @Window)
+            DrawOverviewStructureClasses(LeftPixel - Byte(StructureClassEffectExtent),
+              TopPixel - Byte(StructureClassEffectExtent), Byte(StructureClassEffectExtent) + RightPixel,
+              Byte(StructureClassEffectExtent) + BottomPixel, @Window)
           else
             DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);

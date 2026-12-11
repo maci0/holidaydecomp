@@ -1323,6 +1323,7 @@ begin
     end;
     StartSlopeKind := ReadBoundedTerrainSlopeKind(StartX, StartY);
     EndSlopeKind := ReadBoundedTerrainSlopeKind(TileX, TileY);
+    { The repeated store is kept: dropping it changes the generated code. }
     Changed := False;
     if ((StartSlopeKind = 0) and (EndSlopeKind = 2)) or
       ((StartSlopeKind = 2) and (EndSlopeKind = 0)) or

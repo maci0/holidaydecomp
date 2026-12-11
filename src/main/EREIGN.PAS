@@ -944,6 +944,7 @@ begin
     begin
       ANIM.SpawnActorAtPosition(PackedTile, MAP.SharkActorKind);
       Inc(MAP.SpawnedSharkCount);
+      { kept: X is drawn again below before any read, but dropping this test and store changes the generated code. }
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
           (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = SandTerrainKind) or
           (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = SandTerrainKind) or
@@ -983,6 +984,7 @@ begin
             124, 123:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
+                { kept: this arm never reads OffsetTileX/Y; dropping the stores changes the generated code. }
                 OffsetTileX := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                 OffsetTileY := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
@@ -1494,6 +1496,7 @@ begin
                                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
                       end
+                    { kept: the selector is 25, 30 or 31, so both range tests pass; dropping them changes the generated code. }
                     else if (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector < 0) or
                       (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector > 24) then
                       if (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector < 36) or

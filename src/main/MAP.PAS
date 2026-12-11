@@ -723,7 +723,7 @@ var
   LocaleModeStorage: array[0..0] of Byte;
   LocaleMode: Byte absolute LocaleModeStorage;
   CoarseMapEffectExtent: Byte;
-  StructureOverviewPadding: Word;
+  StructureClassEffectExtent: Word;
   FinanceParametersStorage: array[0..23] of Byte;
   FinanceTerms: TFinanceTerms absolute FinanceParametersStorage;
   TerrainRaiseToOneCost: LongInt;
@@ -789,8 +789,8 @@ var
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
   SlopeRotationTablePtr: Pointer;
-  RotatedUpperGroundTilesPtr: Pointer;
-  RotatedLowerGroundTilesPtr: Pointer;
+  RotatedRiverTilesPtr: Pointer;
+  RotatedRoadTilesPtr: Pointer;
   RowStepXTablePtr: Pointer;
   RowStepYTablePtr: Pointer;
   ColumnTileXOffsetsPtr: Pointer;
@@ -1933,6 +1933,7 @@ begin
   if (X > 0) and (Y > 0) and (X < LastMapTileIndex) and (Y < LastMapTileIndex) then
   begin
     EditResult := 0;
+    { kept: EditResult is still 0 in both tests below, but dropping them changes the generated code. }
     if (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) then
     begin
       EditResult := RaiseTerrainVertexWithCost(X, Y, ActorIndex, StepCost);

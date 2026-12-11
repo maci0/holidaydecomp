@@ -3077,3 +3077,27 @@ The user asked to continue until a full review finds no nitpicks while both edit
   - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
   - `make check`: 593 passed. `make docs-check` passes.
   - `make metadata` and `make status-measure` regenerated `rebrew-functions.toml` and `status.json`.
+
+## 2026-12-11: review round 80
+
+- Names:
+  - The DARSTELL/MAP rotation tables named "upper ground" and "lower ground" are now `River` and `Road` (`RotatedRiverTilesPtr`, `RotatedRoadTilesPtr`, `TRiverRotations`, `TRoadRotations` and their pointer and row types). The "lower" table is indexed by `GroundKind - FirstRoadTerrainKind` and selects `Terrain.Road` sprites. The "upper" table is indexed by `GroundKind - FirstRiverBridgeTerrainKind` and selects `Terrain.River` sprites (DARSTELL 654-687). The table sizes, 45 and 40, match the two kind ranges.
+  - `StructureOverviewPadding` is now `StructureClassEffectExtent`. MODATYP.DAT labels the value `_MaxGrueneinfluss_`, a maximum influence radius, next to `_MaxLageeinfluss_` (`CoarseMapEffectExtent`). UEMAP2 grows the structure-class redraw rectangle by it the same way it grows the coarse-value rectangle.
+- Casts removed:
+  - START: `PStartImageView(Bild)` passed to `Pointer` parameters (77 places).
+  - SCHIRM: `Self.` on `HasPointerShiftState`.
+  - GFX and GAMELOAD: `PPointerSlot(@MAP.GroundNumberTablePtr)^` in `FreeMem`.
+  - GRAPHICS: the inner `Pointer(...)` in the icon header cast.
+- AUKTION: the item bitmap names now read through `MONITOR.PSharedMonitorMediaNames` (`.Image`) instead of the local `string[38]` overlay of the same buffer.
+- `kept:` comments mark stores overwritten before any read, and tests whose result is fixed:
+  - ABRECHNE (2), ANIM (4), AUKTION, BAUEN (2), BAUMENU, DATEN (3), EREIGN (3), GFX (2), MAP, MONITOR (2), OBJEKT, SESSION, SOUND (2), UBERMENU.
+- ANIM: one two-line statement joined (127 columns).
+- Tests: test_g10.py uses the new names. test_recovered_forms.py asserts the unqualified `HasPointerShiftState` read, which still goes through the static link.
+- Why: the round-80 review findings, requested by the user ("continue until 0 nitpicks on the whole codebase while retaining the identical compilation").
+- Evidence:
+  - Every new `kept:` comment was checked by removing the statement or test it covers, one at a time, and rebuilding. Each removal changed the EXE.
+  - Each removed cast and the AUKTION view change was built on its own and left both EXEs identical.
+- Not changed, since these are cross-routine or arithmetic deductions rather than local defects: EREIGN 532, SESSION 471 and DATEN 1575 (the callee repeats the store), ABRECHNE 369, 740, 763 and 1832, and MIDIPLAY/BAUMENU `MidiResultCode`, which follows the result-code idiom.
+- Verification:
+  - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
+  - `make check`: 593 passed. `make docs-check` passes. `make status-measure` updated status.json.

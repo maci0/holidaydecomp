@@ -768,6 +768,7 @@ begin
         begin
           if Playback.Phase = 0 then
             PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+          { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
           if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
 {$IFDEF FREE_DATA}
             if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
@@ -789,6 +790,7 @@ begin
       begin
         if Playback.Phase = 0 then
           PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+        { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
         if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
 {$IFDEF FREE_DATA}
           if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then

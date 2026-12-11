@@ -300,7 +300,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"
         body = _free(4, declaration)
-        self.assertIn("Self.HasPointerShiftState = 0", body)
+        self.assertIn("if HasPointerShiftState = 0 then", body)
         self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)

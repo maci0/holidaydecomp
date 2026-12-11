@@ -26,8 +26,8 @@ type
   TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
   PTileRenderDefinitions = ^TTileRenderDefinitions;
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
-  TUpperGroundRotations = array[0..3, 0..39] of Byte;
-  TLowerGroundRotations = array[0..3, 0..44] of Byte;
+  TRiverRotations = array[0..3, 0..39] of Byte;
+  TRoadRotations = array[0..3, 0..44] of Byte;
   TGroundSpritePosition = packed record
     Height, ImageX, ImageY, Width, MaskX, MaskY: Integer;
   end;
@@ -466,8 +466,8 @@ type
   TRenderRects = GFX.TBuildingSpritePosition;
   TRenderRectsArray = GFX.TAllocatedBuildingSpritePositions;
   PRenderRectsArray = ^TRenderRectsArray;
-  PRenderUpperGroundRotations = ^TUpperGroundRotations;
-  PRenderLowerGroundRotations = ^TLowerGroundRotations;
+  PRenderRiverRotations = ^TRiverRotations;
+  PRenderRoadRotations = ^TRoadRotations;
   TRenderColumnOffsets = MAP.TViewportColumnOffsets;
   PRenderColumnOffsets = ^TRenderColumnOffsets;
   TRenderRowOffsets = MAP.TViewportRowOffsets;
@@ -651,7 +651,7 @@ begin
             if R.GroundKind < FirstRiverBridgeTerrainKind then
             begin
               { The "+ 0" is kept: dropping it changes the generated code. }
-              SpriteIndex := PRenderLowerGroundRotations(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
+              SpriteIndex := PRenderRoadRotations(R.Tables[2])^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
@@ -670,7 +670,7 @@ begin
             end
             else if R.GroundKind <= LastRiverTerrainKind then
             begin
-              SpriteIndex := PRenderUpperGroundRotations(R.Tables[1])^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
+              SpriteIndex := PRenderRiverRotations(R.Tables[1])^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
@@ -1028,8 +1028,8 @@ end;
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
 type
-  PUpperGroundRotationRows = ^TUpperGroundRotations;
-  PLowerGroundRotationRows = ^TLowerGroundRotations;
+  PRiverRotationRows = ^TRiverRotations;
+  PRoadRotationRows = ^TRoadRotations;
   PRowStepPairs = ^TRowStepPairs;
   PColumnOffsetRows = ^TColumnOffsetRows;
   PRowOffsetRows = ^TRowOffsetRows;
@@ -1043,8 +1043,8 @@ var
   ByteValue: Byte;
   IntegerValue: Integer;
   SlopeRotations: PSlopeRotationRows absolute SlopeRotationTablePtr;
-  UpperGroundRotations: PUpperGroundRotationRows absolute RotatedUpperGroundTilesPtr;
-  LowerGroundRotations: PLowerGroundRotationRows absolute RotatedLowerGroundTilesPtr;
+  RiverRotations: PRiverRotationRows absolute RotatedRiverTilesPtr;
+  RoadRotations: PRoadRotationRows absolute RotatedRoadTilesPtr;
   RowStepsX: PRowStepPairs absolute RowStepXTablePtr;
   RowStepsY: PRowStepPairs absolute RowStepYTablePtr;
   ColumnOffsetsX: PColumnOffsetRows absolute ColumnTileXOffsetsPtr;
@@ -1079,7 +1079,7 @@ begin
     for TableRow := 0 to 39 do
     begin
       Read(RenderDataFile, ByteValue);
-      UpperGroundRotations^[RotationIndex, TableRow] := ByteValue;
+      RiverRotations^[RotationIndex, TableRow] := ByteValue;
     end;
     ReadLn(RenderDataFile);
   end;
@@ -1092,7 +1092,7 @@ begin
     for TableRow := 0 to 44 do
     begin
       Read(RenderDataFile, ByteValue);
-      LowerGroundRotations^[RotationIndex, TableRow] := ByteValue;
+      RoadRotations^[RotationIndex, TableRow] := ByteValue;
     end;
     ReadLn(RenderDataFile);
   end;
@@ -1212,8 +1212,8 @@ begin
   GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleTableWords));
   GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
   GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
-  GetMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotations));
-  GetMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotations));
+  GetMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
+  GetMem(RotatedRoadTilesPtr, SizeOf(TRoadRotations));
   GetMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
   GetMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
   GetMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
@@ -1227,8 +1227,8 @@ end;
 procedure FreeRenderTables;
 begin
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
-  FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotations));
-  FreeMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotations));
+  FreeMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
+  FreeMem(RotatedRoadTilesPtr, SizeOf(TRoadRotations));
   FreeMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
   FreeMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
   FreeMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
@@ -1244,8 +1244,8 @@ procedure WriteRenderState(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
-  BlockWrite(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotations));
-  BlockWrite(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotations));
+  BlockWrite(StateFile, RotatedRiverTilesPtr^, SizeOf(TRiverRotations));
+  BlockWrite(StateFile, RotatedRoadTilesPtr^, SizeOf(TRoadRotations));
   BlockWrite(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
   BlockWrite(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
   BlockWrite(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
@@ -1281,8 +1281,8 @@ procedure ReadRenderState(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
-  BlockRead(StateFile, RotatedUpperGroundTilesPtr^, SizeOf(TUpperGroundRotations));
-  BlockRead(StateFile, RotatedLowerGroundTilesPtr^, SizeOf(TLowerGroundRotations));
+  BlockRead(StateFile, RotatedRiverTilesPtr^, SizeOf(TRiverRotations));
+  BlockRead(StateFile, RotatedRoadTilesPtr^, SizeOf(TRoadRotations));
   BlockRead(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
   BlockRead(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
   BlockRead(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));

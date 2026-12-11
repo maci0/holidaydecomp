@@ -803,6 +803,7 @@ begin
     X := StartX - Radius;
     while (not Found) and (X <= EndX + Radius) do
     begin
+      { kept: the loop condition already ensures "not Found"; dropping the test changes the generated code. }
       if not Found then
       begin
         Y := StartY - Radius;
@@ -828,6 +829,7 @@ begin
       Y := StartY - Radius + 1;
     while (not Found) and (Y <= EndY + Radius - 1) do
     begin
+      { kept: the loop condition already ensures "not Found"; dropping the test changes the generated code. }
       if not Found then
       begin
         X := StartX - Radius;

@@ -1012,6 +1012,7 @@ begin
           else
           begin
             Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter);
+            { kept: the 34, 35, 36 arm already fixes Kind; dropping the test changes the generated code. }
             if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);
           end;
           if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);

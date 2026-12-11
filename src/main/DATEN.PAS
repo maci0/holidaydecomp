@@ -218,7 +218,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
-  ReadLn(DataFile, PByteValue(@MAP.StructureOverviewPadding)^);
+  ReadLn(DataFile, PByteValue(@MAP.StructureClassEffectExtent)^);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.FinanceTerms.RepairCostFactor);
   ReadLn(DataFile);
@@ -427,6 +427,7 @@ begin
         end;
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
+          { kept: the enclosing test already excludes window 2; dropping "WindowIndex <> 2" changes the generated code. }
           if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
             Show
           else if WindowIndex = 15 then
@@ -455,7 +456,7 @@ begin
   BlockWrite(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockWrite(StateFile, RenovationPeriods, 8);
   BlockWrite(StateFile, MAP.CoarseMapEffectExtent, 1);
-  BlockWrite(StateFile, MAP.StructureOverviewPadding, 1);
+  BlockWrite(StateFile, MAP.StructureClassEffectExtent, 1);
   BlockWrite(StateFile, MAP.FinanceTerms.RepairCostFactor, 4);
   BlockWrite(StateFile, MAP.FinanceTerms.CompanyChargeMultiplier, 4);
   BlockWrite(StateFile, MAP.FinanceTerms.AILoanStep, 4);
@@ -490,7 +491,7 @@ begin
   BlockRead(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockRead(StateFile, RenovationPeriods, 8);
   BlockRead(StateFile, MAP.CoarseMapEffectExtent, 1);
-  BlockRead(StateFile, MAP.StructureOverviewPadding, 1);
+  BlockRead(StateFile, MAP.StructureClassEffectExtent, 1);
   BlockRead(StateFile, MAP.FinanceTerms.RepairCostFactor, 4);
   BlockRead(StateFile, MAP.FinanceTerms.CompanyChargeMultiplier, 4);
   BlockRead(StateFile, MAP.FinanceTerms.AILoanStep, 4);
@@ -1011,6 +1012,7 @@ begin
   RegionId := GetRegionIdAtCell(MinX, MinY);
   Found := 0;
   Radius := 1;
+  { kept: each inner loop's first "if Found = 0" test is always true; dropping it changes the generated code. }
   while (Found = 0) and (Radius <= MaxRadius) do
   begin
     TileX := MinX - Radius;
@@ -1082,6 +1084,7 @@ begin
   RegionId := GetRegionIdAtCell(MinX, MinY);
   Found := 0;
   Radius := 1;
+  { kept: each inner loop's first "if Found = 0" test is always true; dropping it changes the generated code. }
   while (Found = 0) and (Radius <= MaxRadius) do
   begin
     TileX := MinX - Radius;

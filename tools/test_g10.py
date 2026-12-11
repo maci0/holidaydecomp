@@ -25,7 +25,7 @@ MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + (ROOT / 'src/main/UBERMENU.PAS')
 PROBE_UNIT_DECLARATIONS = {
     1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
     10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference', 'TMainModeImageView',
-                      'PMainModeImageView', 'TUpperGroundRotationRows', 'TLowerGroundRotationRows', 'TRowStepPairs',
+                      'PMainModeImageView', 'TRiverRotationRows', 'TRoadRotationRows', 'TRowStepPairs',
                       'TColumnOffsetRows', 'TRowOffsetRows', 'TDamageRectangleWords', 'TOwnerMarkRectangleWords')),
 }
 
@@ -162,8 +162,8 @@ def add_types(source, declarations):
     source.write_text(text.replace('\nimplementation\n', '\nimplementation\n' + declarations, 1))
 
 
-RENDER_TABLE_TYPES = 'type\n' + source_types('DARSTELL', 'TSlopeRotationRows', 'TUpperGroundRotations',
-                                              'TLowerGroundRotations', 'TDamageRectangleTableWords',
+RENDER_TABLE_TYPES = 'type\n' + source_types('DARSTELL', 'TSlopeRotationRows', 'TRiverRotations',
+                                              'TRoadRotations', 'TDamageRectangleTableWords',
                                               'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows') + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
 # Unit-level ABRECHNE, SCHLUSS and UBERMENU types that recovered bodies name.
 ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlacementTileRuleView',
@@ -401,7 +401,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = routine(10, declaration)[1]
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n' + RENDER_TABLE_TYPES +
-                          'var SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          'var SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
                           'RenderSpanWidth,RenderHalfWidth,RenderObjectElevation,RenderRowParity,RenderColumnParity,\n'
@@ -2095,7 +2095,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
                           'implementation\n' + RENDER_TABLE_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
-                          'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
                           'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
@@ -2158,7 +2158,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadRenderTablesFromFile;\nimplementation\n' + RENDER_TABLE_TYPES + 'var '
-                          'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
                           'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'
