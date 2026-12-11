@@ -6,10 +6,10 @@ type
   PNativeMenuScrollBar = ^TNativeMenuScrollBar;
   TNativeMenuScrollBar = object(TMenuScrollBar) end;
 const
-  MenuPurchaseButtonVMTAnchor: packed record end = ();
+  MenuRepairButtonVMTAnchor: packed record end = ();
 type
-  PNativeMenuPurchaseButton = ^TNativeMenuPurchaseButton;
-  TNativeMenuPurchaseButton = object(TMenuPurchaseButton) end;
+  PNativeMenuRepairButton = ^TNativeMenuRepairButton;
+  TNativeMenuRepairButton = object(TMenuRepairButton) end;
 const
   MenuLocateButtonVMTAnchor: packed record end = ();
 type
@@ -188,8 +188,8 @@ const
 var
   MenuScrollVMT: UIBASE.TControlVMT8 absolute MenuScrollVMTAnchor;
   BytesMenuScrollVMT: array[0..39] of Byte absolute MenuScrollVMTAnchor;
-  MenuPurchaseButtonVMT: UIBASE.TControlVMT7 absolute MenuPurchaseButtonVMTAnchor;
-  BytesMenuPurchaseButtonVMT: array[0..35] of Byte absolute MenuPurchaseButtonVMTAnchor;
+  MenuRepairButtonVMT: UIBASE.TControlVMT7 absolute MenuRepairButtonVMTAnchor;
+  BytesMenuRepairButtonVMT: array[0..35] of Byte absolute MenuRepairButtonVMTAnchor;
   MenuLocateButtonVMT: UIBASE.TControlVMT7 absolute MenuLocateButtonVMTAnchor;
   BytesMenuLocateButtonVMT: array[0..35] of Byte absolute MenuLocateButtonVMTAnchor;
   MenuDecreaseButtonVMT: UIBASE.TControlVMT7 absolute MenuDecreaseButtonVMTAnchor;

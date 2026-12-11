@@ -185,7 +185,7 @@ MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuE
 # Field view of the menu form: each control object becomes its equal-size state record,
 # so fields keep the native TMenuWindowState offsets without the control VMTs.
 MENU_FORM_VIEW = re.sub(r'(?s)  published\n.*?(?=  end;)', '', source_types('UBERMENU', 'Tumenuform'))
-MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Purchase|Locate|Decrease|Increase|Close)Button\b', 'TMenuButtonState',
+MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Repair|Locate|Decrease|Increase|Close)Button\b', 'TMenuButtonState',
                         MENU_FORM_VIEW).replace('TMenuScrollBar', 'TMenuScrollState')
 MENU_WINDOW_VIEWS = MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]
 MENU_FORM_USES = 'uses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'
@@ -2861,8 +2861,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_menu_selection_preserves_gate_and_pointer_payload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
-        body = routine(16, 'procedure TMenuPurchaseButton.Activate;')[1]
+        declaration = 'procedure RepairSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
+        body = routine(16, 'procedure TMenuRepairButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
@@ -2872,7 +2872,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor: Word;\n'
                           'procedure DrawMenuRows(A0: Word); begin end;\n'
                           'procedure RepairBuilding(A0: Pointer; A1: Byte); begin end;\n' + body +
-                          '\nprocedure Run;\nbegin PurchaseSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
+                          '\nprocedure Run;\nbegin RepairSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')
         self.assertTrue(probes)

@@ -74,7 +74,7 @@ COMPILER_CONTROL_TYPES = {
     0x152A: ('SCHIRM.TMainCloseButton', 'TNativeMainCloseButton'),
     0x154E: ('SCHIRM.TMainMinimizeButton', 'TNativeMainMinimizeButton'),
     0x32A0: ('UBERMENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
-    0x32C8: ('UBERMENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
+    0x32C8: ('UBERMENU.TMenuRepairButton', 'TNativeMenuRepairButton'),
     0x32EC: ('UBERMENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
     0x3310: ('UBERMENU.TMenuDecreaseButton', 'TNativeMenuDecreaseButton'),
     0x3334: ('UBERMENU.TMenuIncreaseButton', 'TNativeMenuIncreaseButton'),
@@ -222,8 +222,8 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x32C8: ('MenuPurchaseButtonVMT', 278, (
-        'UBERMENU.TMenuPurchaseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x32C8: ('MenuRepairButtonVMT', 278, (
+        'UBERMENU.TMenuRepairButton.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',

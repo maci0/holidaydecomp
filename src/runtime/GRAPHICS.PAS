@@ -2420,7 +2420,7 @@ var Header: TPlaceableMetafileHeader; Meta: HMETAFILE; Memory: THandle;
 begin
   FillChar(Header, SizeOf(Header), 0);
   Header.Key := $9AC6CDD7;
-  Header.Bounds := Classes.Rect(0, 0, Width, Height);
+  Header.Bounds := Rect(0, 0, Width, Height);
   Header.Inch := Inch;
   Header.Checksum := MetafileChecksum(Header);
   Meta := CopyMetaFile(Handle, nil);

@@ -194,7 +194,7 @@ def _linked_symbols():
                                'var FileListProbe:TNativeFileList;FileUpProbe:TNativeFileListUpButton;\n'
                                ' FileDownProbe:TNativeFileListDownButton;FileTextProbe:TNativeFileNameInput;\n'
                                ' LabelProbe:TNativeTextLabel;\n'
-                               ' MenuScroll:TNativeMenuScrollBar;MenuPurchase:TNativeMenuPurchaseButton;\n'
+                               ' MenuScroll:TNativeMenuScrollBar;MenuRepair:TNativeMenuRepairButton;\n'
                                ' MenuLocate:TNativeMenuLocateButton;MenuDecrease:TNativeMenuDecreaseButton;\n'
                                ' MenuIncrease:TNativeMenuIncreaseButton;MenuClose:TNativeMenuCloseButton;\n'
                                ' CalendarProbe:PNativeCalendarState;\n'
@@ -295,7 +295,7 @@ def _linked_symbols():
                                " FileDownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " FileTextProbe.Initialize(0,'',0,0,0,0,0,0);\n"
                                " MenuScroll.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
-                               " MenuPurchase.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MenuRepair.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " MenuLocate.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " MenuDecrease.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " MenuIncrease.Initialize(nil,nil,'',0,0,0,0,0);\n"
@@ -420,7 +420,7 @@ def _linked_symbols():
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
             ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeDistanceLookupsAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
-            ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
+            ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuRepairButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('BAUMENU', ('TBaumenue.CollapseBuildMenu',)),
@@ -6986,7 +6986,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (16, 0x1E54, 196, 75, 'UBERMENU.Tumenuform.BildMouseMove', []),
                  (16, 0x1F18, 275, 92, 'UBERMENU.Tumenuform.BildMouseUp', []),
                  (16, 0x202B, 647, 217, 'UBERMENU.Tumenuform.FormKeyDown', []),
-                 (16, 0x014C, 51, 17, 'UBERMENU.TMenuPurchaseButton.Activate', []),
+                 (16, 0x014C, 51, 17, 'UBERMENU.TMenuRepairButton.Activate', []),
                  (16, 0x017F, 51, 17, 'UBERMENU.TMenuLocateButton.Activate', []),
                  (16, 0x01B2, 131, 40, 'UBERMENU.TMenuDecreaseButton.Activate', []),
                  (16, 0x0235, 135, 42, 'UBERMENU.TMenuIncreaseButton.Activate', []),

@@ -440,9 +440,9 @@ type
     FormFields: array[0..379] of Byte;
     StartImage: Pointer;
 {$IFDEF ENGLISH}
-    StartImageRest: array[0..111] of Byte;
+    BitmapFields: array[0..111] of Byte;
 {$ELSE}
-    StartImageRest: array[0..103] of Byte;
+    BitmapFields: array[0..103] of Byte;
 {$ENDIF}
     TerrainPresetRowSlider: TStartControlDispatchView;
     TerrainPresetRowSliderRest: array[0..50] of Byte;
@@ -463,7 +463,7 @@ type
     FullWidthLabel: TStartControlDispatchView;
     FullWidthLabelRest: array[0..259] of Byte;
     CreditHeaderLabel: TStartControlDispatchView;
-    CreditLabelsRest: array[0..1343] of Byte;
+    CreditAndSecondaryWideLabelsRest: array[0..1343] of Byte;
     OpponentCountRowMiddleLabel: TStartControlDispatchView;
     OpponentCountRowMiddleLabelRest: array[0..259] of Byte;
     OpponentCountLabel: TStartControlDispatchView;

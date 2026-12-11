@@ -98,7 +98,7 @@ begin
   BlockWrite(StateFile, TileRegionIdHalfMap^, RegionIdGridBytes);
   BlockWrite(StateFile, HighestRegionId, 2);
   BlockWrite(StateFile, SavedOnlyWord1, 1);
-  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, PackedViewportOrigin, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
   BlockWrite(StateFile, IsometricGrid, SizeOf(TIsometricCoordinateGrid));
   BlockWrite(StateFile, SavedOnlyWord2, 1);
@@ -115,7 +115,7 @@ begin
   BlockWrite(StateFile, HoldMouseHistory, 1);
   BlockWrite(StateFile, ActiveMapToolMode, 2);
   BlockWrite(StateFile, SelectedConstructionKindStorage, 2);
-  BlockWrite(StateFile, HoveredTileX, 4);
+  BlockWrite(StateFile, HoveredTilePosition, 4);
   BlockWrite(StateFile, SavedOnlyWord8, 2);
   BlockWrite(StateFile, ProjectedPixelX, 2);
   BlockWrite(StateFile, ProjectedPixelY, 2);
@@ -149,7 +149,7 @@ begin
   BlockWrite(StateFile, DragPreviewStartX, 4);
   BlockWrite(StateFile, DragPreviewEnd, 4);
   BlockWrite(StateFile, DragPreviewActiveFlag, 1);
-  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, PackedViewportOrigin, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
   BlockWrite(StateFile, SavedOnlyWord6, 2);
   BlockWrite(StateFile, SavedOnlyWord7, 2);
@@ -216,7 +216,7 @@ begin
   BlockRead(StateFile, MAP.TileRegionIdHalfMap^, RegionIdGridBytes);
   BlockRead(StateFile, MAP.HighestRegionId, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord1, 1);
-  BlockRead(StateFile, MAP.ViewportOriginX, 4);
+  BlockRead(StateFile, MAP.PackedViewportOrigin, 4);
   BlockRead(StateFile, MAP.ViewportParityBias, 2);
   BlockRead(StateFile, MAP.IsometricGrid, SizeOf(TIsometricCoordinateGrid));
   BlockRead(StateFile, MAP.SavedOnlyWord2, 1);
@@ -233,7 +233,7 @@ begin
   BlockRead(StateFile, MAP.HoldMouseHistory, 1);
   BlockRead(StateFile, MAP.ActiveMapToolMode, 2);
   BlockRead(StateFile, MAP.SelectedConstructionKindStorage, 2);
-  BlockRead(StateFile, MAP.HoveredTileX, 4);
+  BlockRead(StateFile, MAP.HoveredTilePosition, 4);
   BlockRead(StateFile, MAP.SavedOnlyWord8, 2);
   BlockRead(StateFile, MAP.ProjectedPixelX, 2);
   BlockRead(StateFile, MAP.ProjectedPixelY, 2);
@@ -267,7 +267,7 @@ begin
   BlockRead(StateFile, MAP.DragPreviewStartX, 4);
   BlockRead(StateFile, MAP.DragPreviewEnd, 4);
   BlockRead(StateFile, MAP.DragPreviewActiveFlag, 1);
-  BlockRead(StateFile, MAP.ViewportOriginX, 4);
+  BlockRead(StateFile, MAP.PackedViewportOrigin, 4);
   BlockRead(StateFile, MAP.ViewportParityBias, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord6, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);

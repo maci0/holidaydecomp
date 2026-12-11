@@ -19689,7 +19689,7 @@ type and data names. Fifteen native procedure bindings retain their addresses:
 locate forwards the selected coordinates; decrease/increase preserve the original
 mode-dependent value transforms. No more specific business meaning is claimed.
 
-TMenuWindowState exposes PurchaseButton, LocateButton, DecreaseButton,
+TMenuWindowState exposes RepairButton, LocateButton, DecreaseButton,
 IncreaseButton and CloseButton rather than numeric array positions. Bitmap fields
 are named from their loaded files and use sites. Dragging, ExpandedHeight and
 Collapsed describe the existing title-bar interaction. The six menu VMT aliases

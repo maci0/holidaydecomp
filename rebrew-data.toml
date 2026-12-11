@@ -1639,7 +1639,7 @@ updated_by = "data"
 updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002232c8"]
-name = "MenuPurchaseButtonVMT"
+name = "MenuRepairButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/UBERMENU.PAS"
@@ -1648,7 +1648,7 @@ size = 36
 storage_kind = "literal"
 note = "Compiler-owned menu control table at native DS:32C8, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-11T04:10:39+00:00"
 
 ["MAIN.0x002232ec"]
 name = "MenuLocateButtonVMT"

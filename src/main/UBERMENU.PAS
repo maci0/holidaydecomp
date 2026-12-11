@@ -26,7 +26,7 @@ type
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
-  TMenuPurchaseButton = object(DATEN.TButtonCallbacks)
+  TMenuRepairButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
   TMenuLocateButton = object(DATEN.TButtonCallbacks)
@@ -80,7 +80,7 @@ type
     CloseBitmap: Graphics.TBitmap;
     ClosePressedBitmap: Graphics.TBitmap;
     PercentGaugeBitmap: Graphics.TBitmap;
-    PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
+    RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
     TitleDragging: Byte;
     TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
     TitleExpandedHeight: Word;
@@ -134,7 +134,7 @@ type
     ScrollThumbBitmap, ScrollTrackBitmap: Graphics.TBitmap;
     MenuButtonBitmap, MenuButtonPressedBitmap: Graphics.TBitmap;
     CloseBitmap, ClosePressedBitmap, PercentGaugeBitmap: Graphics.TBitmap;
-    PurchaseButton: TMenuPurchaseButton;
+    RepairButton: TMenuRepairButton;
     LocateButton: TMenuLocateButton;
     DecreaseButton: TMenuDecreaseButton;
     IncreaseButton: TMenuIncreaseButton;
@@ -206,7 +206,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0010014c }
-procedure TMenuPurchaseButton.Activate;
+procedure TMenuRepairButton.Activate;
 var
   Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
@@ -473,7 +473,7 @@ begin
   TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
   TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).PurchaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@Tumenuform(@State).RepairButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).LocateButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).DecreaseButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).IncreaseButton)^.Enable(State.Image);
@@ -530,7 +530,7 @@ end;
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State: TMenuWindowState);
 const
-  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuPurchaseButton) = 278) and
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = 278) and
       (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
       (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
@@ -582,7 +582,7 @@ begin
     @Tumenuform(@State).ScrollThumbBitmap, @Tumenuform(@State).ScrollTrackBitmap, 299, 49, 16, 197);
   Tumenuform(@State).ScrollBar.Minimum := 0;
   Tumenuform(@State).ScrollBar.Value := 0;
-  PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
+  PNativeMenuRepairButton(@State.RepairButton)^.Initialize(
     @Tumenuform(@State).MenuButtonBitmap, @Tumenuform(@State).MenuButtonPressedBitmap, Texts^[9], 9, 8, 261, 80, 20);
   PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
     @Tumenuform(@State).MenuButtonBitmap, @Tumenuform(@State).MenuButtonPressedBitmap, Texts^[10], 9, 96, 261, 80, 20);
@@ -662,7 +662,7 @@ begin
       bild.Refresh;
     end;
     if UIBASE.HandleSliderMouseDown(X, Y, bild, ScrollBar) or
-      PurchaseButton.HandleMouseDown(X, Y, bild) or
+      RepairButton.HandleMouseDown(X, Y, bild) or
       LocateButton.HandleMouseDown(X, Y, bild) or
       DecreaseButton.HandleMouseDown(X, Y, bild) or
       IncreaseButton.HandleMouseDown(X, Y, bild) or
@@ -703,7 +703,7 @@ end;
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if UIBASE.HandleSliderMouseUp(X, Y, bild, ScrollBar) or
-    PurchaseButton.HandleMouseUp(X, Y, bild) or
+    RepairButton.HandleMouseUp(X, Y, bild) or
     LocateButton.HandleMouseUp(X, Y, bild) or
     DecreaseButton.HandleMouseUp(X, Y, bild) or
     IncreaseButton.HandleMouseUp(X, Y, bild) or
@@ -727,7 +727,7 @@ begin
       VK_ESCAPE, VK_SPACE: HideMenu(@PMenuWindowState(Self)^);
       Ord('R'):
         begin
-          PurchaseButton.Activate;
+          RepairButton.Activate;
           bild.Refresh;
         end;
       VK_LEFT:

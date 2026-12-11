@@ -30674,11 +30674,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TMenuPurchaseButton.Activate"
+name = "TMenuRepairButton.Activate"
 file = "src/main/UBERMENU.PAS"
-symbol = "TMenuPurchaseButton.Activate"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "TMenuRepairButton.Activate"
+updated_by = "intake"
+updated_at = "2026-12-11T04:10:32+00:00"
 status = "EXACT"
 similarity = 88.235294
 
