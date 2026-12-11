@@ -60,7 +60,7 @@ var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
   SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
   SelectionState: TAuctionStateView absolute MAP.AuctionStateStorage;
-  DragOrigin: TPoint absolute MAP.WindowDragOffset;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
   SabotageActions: PSabotageListEntries absolute MAP.SabotageActionsPtr;
 
 {$F-}
@@ -154,9 +154,9 @@ begin
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageTitleRegion;
-    GetCursorPos(DragOrigin);
-    DragOrigin.X := DragOrigin.X - TSabowin(SabotageWindowState.Form).Left;
-    DragOrigin.Y := DragOrigin.Y - TSabowin(SabotageWindowState.Form).Top;
+    GetCursorPos(DragOffset);
+    DragOffset.X := DragOffset.X - TSabowin(SabotageWindowState.Form).Left;
+    DragOffset.Y := DragOffset.Y - TSabowin(SabotageWindowState.Form).Top;
     TSabowin(SabotageWindowState.Form).ClientHeight := 16;
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
@@ -182,9 +182,9 @@ begin
   begin
     GetCursorPos(CursorPoint);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
+        GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOffset.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+        GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOffset.Y))));
   end;
 end;
 

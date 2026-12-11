@@ -1199,10 +1199,10 @@ end;
 { ADDRESS: MAIN 0x001031ed }
 procedure PlaceSelectedConstructionLine;
 var
-  Point: WORLDOBJ.TConstructionPoint;
+  LastPoint: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X, LastPoint, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

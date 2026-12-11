@@ -129,7 +129,7 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
 var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
   Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
-  DragOrigin: TPoint absolute MAP.WindowDragOffset;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -652,9 +652,9 @@ begin
   if PointInAuctionRegion(X, Y, 5) then
   begin
     Auction.PressedRegion := 5;
-    GetCursorPos(DragOrigin);
-    DragOrigin.X := DragOrigin.X - TAuktionsform(Auction.Form).Left;
-    DragOrigin.Y := DragOrigin.Y - TAuktionsform(Auction.Form).Top;
+    GetCursorPos(DragOffset);
+    DragOffset.X := DragOffset.X - TAuktionsform(Auction.Form).Left;
+    DragOffset.Y := DragOffset.Y - TAuktionsform(Auction.Form).Top;
     TAuktionsform(Auction.Form).ClientHeight := 16;
     Auction.TitleCollapsed := Byte(ssDouble in Shift);
   end;
@@ -670,10 +670,10 @@ begin
     GetCursorPos(CursorPoint);
     TAuktionsform(Auction.Form).Left := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayWidth) - TAuktionsform(Auction.Form).Width),
-      GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
+      GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOffset.X))));
     TAuktionsform(Auction.Form).Top := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayHeight) - TAuktionsform(Auction.Form).Height),
-      GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+      GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOffset.Y))));
   end;
 end;
 

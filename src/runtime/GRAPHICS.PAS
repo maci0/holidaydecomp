@@ -935,14 +935,12 @@ var I: Integer;
 begin
   Result := False;
   for I := Low(Colors) to High(Colors) do
-  begin
     if Colors[I].Value = Color then
     begin
       Result := True;
       Ident := StrPas(Colors[I].Name);
       Exit;
     end;
-  end;
 end;
 
 {$F+}
@@ -952,14 +950,12 @@ begin
   Result := False;
   StrPLCopy(Buffer, Ident, SizeOf(Buffer) - 1);
   for I := Low(Colors) to High(Colors) do
-  begin
     if StrIComp(Colors[I].Name, Buffer) = 0 then
     begin
       Result := True;
       Color := Colors[I].Value;
       Exit;
     end;
-  end;
 end;
 
 {$F+}
@@ -1047,7 +1043,8 @@ begin
         case Pitch of
           fpVariable: lfPitchAndFamily := VARIABLE_PITCH;
           fpFixed: lfPitchAndFamily := FIXED_PITCH;
-        else lfPitchAndFamily := DEFAULT_PITCH;
+        else
+          lfPitchAndFamily := DEFAULT_PITCH;
         end;
       end;
       Handle := CreateFontIndirect(LogFont);
@@ -2163,8 +2160,7 @@ begin
         ResData := MemAlloc(Length);
         try
           AndMem := ResData;
-          with AndInfo do
-            XorMem := Pointer(LongInt(ResData) + AndLen);
+          XorMem := Pointer(LongInt(ResData) + AndLen);
           GetBitmapBits(AndBits, AndLen, AndMem);
           GetBitmapBits(XorBits, XorLen, XorMem);
           DeleteObject(XorBits);
@@ -2262,7 +2258,8 @@ begin
   InitializeBitmapInfo(Bitmap, Header, Colors);
   case Header.biBitCount of
     24: InfoSize := SizeOf(Header);
-  else InfoSize := SizeOf(Header) + (1 shl Header.biBitCount) * SizeOf(TRGBQuad);
+  else
+    InfoSize := SizeOf(Header) + (1 shl Header.biBitCount) * SizeOf(TRGBQuad);
   end;
   ImageSize := Header.biSizeImage;
 end;
@@ -3003,11 +3000,9 @@ procedure DeselectBitmap(Bitmap: HBitmap);
 var I: Integer;
 begin
   for I := BitmapCanvasList.Count - 1 downto 0 do
-  begin
     with TBitmapCanvas(BitmapCanvasList[I]) do
       if (FBitmap <> nil) and (FBitmap.FImage.FHandle = Bitmap) then
         FreeContext;
-  end;
 end;
 
 {$F+}

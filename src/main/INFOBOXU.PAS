@@ -996,12 +996,7 @@ type
     TerrainThroughValueRatioScore: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
   end;
-  TInfoBoxActionRule = packed record
-    Pad0: array[0..9] of Byte;
-    ClassID: Word;
-    PadC: array[0..7] of Byte;
-  end;
-  TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
+  TInfoBoxActionRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
 var
   UnusedFrameBytes: array[0..7] of Byte;

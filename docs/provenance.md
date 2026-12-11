@@ -3033,3 +3033,13 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Change, names: UBERMENU `TMenuPurchaseButton`/`PurchaseButton` to `TMenuRepairButton`/`RepairButton` (its `Activate` calls `DATEN.RepairBuilding`, bound to the R key), with the generated `MenuRepairButtonVMT*`/`TNativeMenuRepairButton` names in `tools/gen_data.py`, `src/data/UBERMENU.INC` and `rebrew-data.toml` (`rebrew data set --name`); START view fields `StartImageRest` to `BitmapFields` (the 26 or 28 bitmap fields after `StartImage`) and `CreditLabelsRest` to `CreditAndSecondaryWideLabelsRest` (it also spans `SecondaryWideLabel`).
 - Change, other: STATEIO saves and loads the 4-byte viewport origin and hovered tile through `PackedViewportOrigin` and `HoveredTilePosition` instead of their X halves; OPTIONEN key codes 187 and 189 carry UBERMENU's comments; GRAPHICS `Classes.Rect` unqualified like its siblings; `test_g10` menu fixtures follow the rename.
 - Verified: both editions rebuild identical (`cmp`); `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: review round 76
+
+The user asked to continue until a full review finds no nitpicks while both editions stay byte-identical. Thirteen groups reviewed every unit, `src/runtime/GRAPHICS.PAS` and `src/data/*.INC`; nine found nothing.
+
+- Change, names: AUKTION and SABOTAGE `DragOrigin` to `DragOffset` (cursor minus form origin; MONITOR, BAUMENU and DATMENU already name the `MAP.WindowDragOffset` overlay so); UBERMENU `PlaceSelectedConstructionLine` local `Point` to `LastPoint` (the `var LastPoint` argument it receives).
+- Change, types: INFOBOXU `DispatchInfoBoxAction` reads class IDs through `GFX.TByteIndexedPlacementRules`, as `DrawInfoBoxTextRow` does, instead of a local 20-byte record copy.
+- Change, GRAPHICS: case `else` statements on their own line; `begin`/`end` around single `for` bodies in `ColorToIdent`, `IdentToColor` and `DeselectBitmap` removed; a `with AndInfo do` that used no `AndInfo` field removed.
+- Rejected: ANIM 2034-2035 join (129 columns).
+- Verified: both editions rebuild identical (`cmp`); `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
