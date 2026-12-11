@@ -30377,11 +30377,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 188
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "ClearStoredNodeAuxiliaryTiles"
+name = "ClearStoredNodeTouristTiles"
 file = "src/main/WORLDOBJ.PAS"
-symbol = "ClearStoredNodeAuxiliaryTiles"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "ClearStoredNodeTouristTiles"
+updated_by = "intake"
+updated_at = "2026-12-11T14:56:19+00:00"
 status = "EXACT"
 similarity = 98.4375
 

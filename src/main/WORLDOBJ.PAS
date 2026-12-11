@@ -1066,21 +1066,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f267e }
-procedure ClearStoredNodeAuxiliaryTiles(TileY, TileX: Word);
+procedure ClearStoredNodeTouristTiles(TileY, TileX: Word);
 type
-  PAuxiliaryNode = ^TAuxiliaryNode;
-  TAuxiliaryNode = packed record
+  PTouristTileNode = ^TTouristTileNode;
+  TTouristTileNode = packed record
     UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeNodeX: Byte;
     NodeX, NodeY: Word;
     UnreadByteBeforeLink: Byte;
-    Next: PAuxiliaryNode;
+    Next: PTouristTileNode;
     UnreadBytesBeforeTilePositions: array[0..10] of Byte;
-    AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
-    AuxiliaryTileCount: Byte;
+    TouristTilePositions: array[1..5] of GFX.TMapPoint;
+    TouristTileCount: Byte;
   end;
 var
-  Head: PAuxiliaryNode absolute MAP.FirstRegionChildHeadOffset;
-  Current: PAuxiliaryNode;
+  Head: PTouristTileNode absolute MAP.FirstRegionChildHeadOffset;
+  Current: PTouristTileNode;
   TileIndex: Byte;
 begin
   case GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
@@ -1091,8 +1091,8 @@ begin
           with Current^ do
             if (NodeX = TileX) and (NodeY = TileY) then
             begin
-              for TileIndex := 1 to AuxiliaryTileCount do
-                DATEN.ClearTouristTileAtPosition(LongInt(AuxiliaryTilePositions[TileIndex]));
+              for TileIndex := 1 to TouristTileCount do
+                DATEN.ClearTouristTileAtPosition(LongInt(TouristTilePositions[TileIndex]));
               Current := nil;
             end
             else
@@ -1179,7 +1179,7 @@ begin
             end;
             GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
             if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
-            ClearStoredNodeAuxiliaryTiles(Origin.Y, Origin.X);
+            ClearStoredNodeTouristTiles(Origin.Y, Origin.X);
             RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
             ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
             RemoveTileRegionContributions(Byte(Origin.X), Byte(Origin.Y), Kind);

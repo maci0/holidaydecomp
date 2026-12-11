@@ -2504,15 +2504,15 @@ begin
     begin
       SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         UpdateMapToolPreview;
       RenderSortedVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         RenderMapToolPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
-      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
+      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;

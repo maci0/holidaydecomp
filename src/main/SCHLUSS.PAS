@@ -856,8 +856,8 @@ type
     ClassZeroCount: Word;
     Fee: LongInt;
     ValueRatioScore: Byte;
-    AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
-    AuxiliaryTileCount: Byte;
+    TouristTilePositions: array[1..5] of GFX.TMapPoint;
+    TouristTileCount: Byte;
   end;
 var
   Head: PFirstRegionChild absolute MAP.FirstRegionChildHeadOffset;
@@ -873,7 +873,7 @@ begin
     Kind := StructureKind;
     Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 80;
-    AuxiliaryTileCount := 0;
+    TouristTileCount := 0;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;

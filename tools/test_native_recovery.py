@@ -418,7 +418,7 @@ def _linked_symbols():
             ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddTouristTileNearNode', 'RemoveLastStoredTouristTile', 'RandomizeStoredTouristTileVariant', 'AdjustStoredTouristTileCount',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
-            ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeDistanceLookupsAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
+            ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeDistanceLookupsAroundLine', 'ClearStoredNodeTouristTiles')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuRepairButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
@@ -4783,7 +4783,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (1, 0x1A52, 47, 'ABRECHNE.RemoveLastStoredTouristTile'),
                 (1, 0x1AEA, 97, 'ABRECHNE.AdjustStoredTouristTileCount'),
                 (2, 0x11CD, 98, 'PlaceTouristTile'), (2, 0x122F, 111, 'ClearTouristTileAtPosition'),
-                (15, 0x267E, 188, 'WORLDOBJ.ClearStoredNodeAuxiliaryTiles')):
+                (15, 0x267E, 188, 'WORLDOBJ.ClearStoredNodeTouristTiles')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
