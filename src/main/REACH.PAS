@@ -887,5 +887,4 @@ begin
   Pen.Free;
   Font.Free;
 end;
-
 end.

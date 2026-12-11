@@ -393,5 +393,4 @@ procedure ReadStateHook(var StateFile: file);
 begin
 end;
 {$ENDIF}
-
 end.

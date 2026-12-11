@@ -1231,5 +1231,4 @@ begin
   { The native callback has no operations. }
 end;
 {$ENDIF}
-
 end.

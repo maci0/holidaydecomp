@@ -1771,5 +1771,4 @@ begin
   ReleaseGameResources;
 end;
 {$ENDIF}
-
 end.

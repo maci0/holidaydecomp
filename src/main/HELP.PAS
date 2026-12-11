@@ -80,5 +80,4 @@ procedure CollapseControlHeight(const Control: TControl);
 begin
   if Control.Height <> 0 then Control.Height := 0;
 end;
-
 end.

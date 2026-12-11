@@ -3248,3 +3248,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: round-91 review. The round-90 label scan only matched all-numeric lists; GRAPHICS's short headers left parameters declared hundreds of lines above the body; the other items were inconsistencies with the rest of the tree.
 - Evidence: each label list was sorted on its own and rebuilt, and every one gave DIFFERS (`.scratch/sorttest.sh`). Constant values: MAP.PAS ExplosionActorKind 25, DemolitionActorKind 37, SurfRentalTileKind 109; VK_ADD 107, VK_SUBTRACT 109. `.scratch/shorthdr.py` finds no other short headers for parameterized routines in src/main or src/runtime.
 - Verified: `.scratch/bt.sh` IDENTICAL for main and English after every kept change; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).
+
+## 2026-12-11 review round 92: unit endings
+
+- What: removed the blank line before the final `end.` in ENDE, GFX, HELP, REACH, SABOTAGE, SESSION and SOUND, so every unit in src/main ends the same way. src/runtime/GRAPHICS.PAS keeps its Borland layout.
+- Why: round-92 review. All 13 review groups reported no actionable findings; this layout inconsistency came up while checking the GFX/SOUND reviewer's note.
+- Evidence: a tail scan of the tracked `src/**/*.PAS` files found these seven src/main units with the blank line and 40 units without it.
+- Verified: `.scratch/bt.sh` IDENTICAL for main and English; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).
