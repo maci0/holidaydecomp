@@ -522,6 +522,9 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
+{$IFDEF FREE_DATA}
+  BackdropOnly: Boolean;
+{$ENDIF}
   Color, RatingBand: Byte;
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
@@ -562,6 +565,13 @@ begin
   else
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$IFDEF FREE_DATA}
+  { Shared building frames can cover parts of adjacent tiles. }
+  for BackdropOnly := True downto False do
+  begin
+    R.ScreenX := First * 32;
+    R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
+{$ENDIF}
   for R.ColumnIndex := First to Last do
   begin
     R.ScreenY := StartRow * 16 + (-16);
@@ -646,6 +656,13 @@ begin
           else
             AllowGround := False;
         end;
+{$IFDEF FREE_DATA}
+        if BackdropOnly then
+        begin
+          AllowGround := True;
+          HasObject := False;
+        end;
+{$ENDIF}
         if AllowGround then
           if R.GroundKind >= FirstRoadTerrainKind then
           begin
@@ -656,7 +673,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF FREE_DATA}
                 if R.GroundMaskPending then
+{$ENDIF}
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
@@ -675,7 +694,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF FREE_DATA}
                 if R.GroundMaskPending then
+{$ENDIF}
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
@@ -826,6 +847,9 @@ begin
       R.WorldY := R.WorldY + PRenderSteps(R.Tables[4])^[MapFacing, R.RowParity];
       R.RowParity := 1 - R.RowParity;
     until Painted = 0;
+{$IFDEF FREE_DATA}
+    if not BackdropOnly then
+{$ENDIF}
     for R.ExtraRowIndex := 1 to 15 do
     begin
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
@@ -848,11 +872,19 @@ begin
             R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
+{$ELSE}
               R.LimitY - R.DestinationY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].MaskY, SRCAND);
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
+{$ELSE}
               R.LimitY - R.DestinationY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].SourceY, SRCPAINT);
           end;
@@ -866,6 +898,9 @@ begin
     R.ScreenX := R.ScreenX + 32;
     R.ColumnParity := 1 - R.ColumnParity;
   end;
+{$IFDEF FREE_DATA}
+  end;
+{$ENDIF}
   DATEN.ActorFrameEnabled := 1;
 end;
 
