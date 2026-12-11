@@ -321,7 +321,7 @@ begin
       begin
         CandidateFound := False;
         Attempts := 1;
-        while (not CandidateFound) and (Attempts <= 100) do
+        while not CandidateFound and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
@@ -335,7 +335,7 @@ begin
       begin
         CandidateFound := False;
         Attempts := 1;
-        while (not CandidateFound) and (Attempts <= 100) do
+        while not CandidateFound and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
@@ -349,7 +349,7 @@ begin
       begin
         CandidateFound := False;
         Attempts := 1;
-        while (not CandidateFound) and (Attempts <= 100) do
+        while not CandidateFound and (Attempts <= 100) do
         begin
           PActorByteTable(AIChosenBuildingTablePtr)^[Actor] :=
             PPConstructionChoices(@MAP.AIQueues.BuildingChoiceBuckets)^^[CategoryIndex,
@@ -762,12 +762,12 @@ begin
     ColumnAttempt := 1;
     ColumnCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Width + 1;
     TileX := Random(ColumnCount);
-    while (ColumnAttempt <= ColumnCount) and (not TileHandled) do
+    while (ColumnAttempt <= ColumnCount) and not TileHandled do
     begin
       RowAttempt := 1;
       RowCount := PBuildFootprintTable(TileRenderDefinitionsPtr)^[BuildingKind].Height + 1;
       TileY := Random(RowCount);
-      while (RowAttempt <= RowCount) and (not TileHandled) do
+      while (RowAttempt <= RowCount) and not TileHandled do
       begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
@@ -790,7 +790,7 @@ begin
       Inc(ColumnAttempt);
       TileX := (TileX + 17) mod ColumnCount;
     end;
-    if (not TileHandled) or (LevelingResult <> 0) then
+    if not TileHandled or (LevelingResult <> 0) then
     begin
       StepActorFootprintLeveling := True;
       LevelingState.LevelingPhases[Actor] := SelectLevelHeight;

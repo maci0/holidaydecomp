@@ -844,7 +844,7 @@ begin
   begin
     EventIndex := 1;
     Queued := False;
-    while (EventIndex <= SabotageEventSlotCount) and (not Queued) do
+    while (EventIndex <= SabotageEventSlotCount) and not Queued do
     begin
       if SabotageEvents^[EventIndex].Used = 0 then
       begin

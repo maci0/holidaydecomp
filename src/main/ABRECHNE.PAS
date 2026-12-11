@@ -799,10 +799,10 @@ begin
   RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
-  while (not Found) and (Radius <= MaximumSearchRadius) do
+  while not Found and (Radius <= MaximumSearchRadius) do
   begin
     X := StartX - Radius;
-    while (not Found) and (X <= EndX + Radius) do
+    while not Found and (X <= EndX + Radius) do
     begin
       { kept: the loop condition already ensures "not Found"; dropping the test changes the generated code. }
       if not Found then
@@ -828,7 +828,7 @@ begin
     end;
     if not Found then
       Y := StartY - Radius + 1;
-    while (not Found) and (Y <= EndY + Radius - 1) do
+    while not Found and (Y <= EndY + Radius - 1) do
     begin
       { kept: the loop condition already ensures "not Found"; dropping the test changes the generated code. }
       if not Found then

@@ -2404,8 +2404,7 @@ end;
 {$F-}
 procedure WriteMetafileData(Stream: TStream; Handle: HMETAFILE; WriteSize: Boolean;
   Width, Height: Integer; Inch: Word);
-var Header: TPlaceableMetafileHeader; Meta: HMETAFILE; Memory: THandle;
-  Bits: Pointer; Size: LongInt;
+var Header: TPlaceableMetafileHeader; Meta: HMETAFILE; Memory: THandle; Bits: Pointer; Size: LongInt;
 begin
   FillChar(Header, SizeOf(Header), 0);
   Header.Key := $9AC6CDD7;

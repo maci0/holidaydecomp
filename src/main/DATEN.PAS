@@ -825,8 +825,7 @@ begin
   inherited Draw(C);
   VisibleRow := 0;
   for ItemIndex := ListState.FirstVisibleIndex to
-    Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1),
-        LongInt(ListState.ItemCount))) do
+    Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1), LongInt(ListState.ItemCount))) do
   begin
     if ItemIndex = ListState.SelectedIndex then
       DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,

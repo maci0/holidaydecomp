@@ -3176,3 +3176,17 @@ The user asked to continue until a full review finds no nitpicks while both edit
   declaration stays and the comment records why.
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 86: redundant parentheses, var-list and for-header joins, MONITOR application alias
+
+- What: ANIM's 22 `AssignActorSlotFields` calls drop the parentheses around whole arguments and are refilled (no line over
+  127). Every `(not X)` operand with a plain identifier (EREIGN, SOUND, BAUEN, ABRECHNE, SCHLUSS; 12 sites) loses its
+  parentheses, matching the bare `and not Found` form used about 25 times elsewhere. GRAPHICS `WriteMetafileData` var list and
+  DATEN `TListCallbacks.Draw` for-header continuation joined (101 and 124 columns). MONITOR `PlayMonitorVideo` drops the
+  local `App: TApplication absolute Forms.Application` and calls `Application.ProcessMessages`; the
+  tools/test_native_recovery.py assertion follows.
+- Why: round-86 review groups b, g, j, l and m; user asked to continue until zero nitpicks with identical compilation.
+- Evidence: DARSTELL 566 `StartRow * 16 + (-16)` rewritten as `- 16` built DIFFERS, so it stays (same shape as the
+  round-55 SCHIRM `+ (-126)`).
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.

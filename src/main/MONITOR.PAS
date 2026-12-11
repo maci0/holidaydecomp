@@ -122,7 +122,6 @@ var
   SavedTimerEnabled, SavedMainEnabled: Boolean;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   InfoBox: TForm absolute MAP.InfoBoxFormPtr;
-  App: TApplication absolute Forms.Application;
 begin
   if TV.Visible then
   begin
@@ -133,7 +132,7 @@ begin
     Main.Enabled := True;
     Main.SetFocus;
     Main.Enabled := SavedMainEnabled;
-    App.ProcessMessages;
+    Application.ProcessMessages;
     Playback.Phase := 1;
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
@@ -145,7 +144,7 @@ begin
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
     TV.MediaPlayer1.Open;
     TV.MediaPlayer1.Play;
-    App.ProcessMessages;
+    Application.ProcessMessages;
     TV.Panel1.Height := 256;
     Main.AnimationsTimer.Enabled := SavedTimerEnabled;
   end;

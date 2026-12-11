@@ -526,8 +526,8 @@ begin
             40:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 33, 5, 0, 364, 1, 0, 1, Byte(Kind), 0, 32, 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 33, 5, 0, 364, 1, 0, 1, Byte(Kind), 0, 32, 0,
                   0, 0, 0, 0);
               end;
             41: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 32, 3, 0, 372, 1, 0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
@@ -535,16 +535,16 @@ begin
             49:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 19, Word(-2), 0, 438, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 19, Word(-2), 0, 438, 1, 0, 1, Byte(Kind), 0,
                   9, 0, 0, 0, 0, 0);
               end;
             50:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 24, Word(-22), 0, 447, 1, 0, 1, Byte(Kind),
-                  0, 7, 0, 0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 24, Word(-22), 0, 447, 1, 0, 1, Byte(Kind), 0,
+                  7, 0, 0, 0, 0, 0);
               end;
             51:
               begin
@@ -574,8 +574,8 @@ begin
             52:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), Word(-29), Word(-34), 0, 461, 1, 0, 1,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), Word(-29), Word(-34), 0, 461, 1, 0, 1,
                   Byte(Kind), 0, 17, 0, 0, 0, 0, 0);
               end;
             53:
@@ -612,8 +612,8 @@ begin
             59:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), Word(-16), Word(-29), 0, 502, 1, 0, 1,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-16), Word(-29), 0, 502, 1, 0, 1,
                   Byte(Kind), 0, 20, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(42);
@@ -621,36 +621,36 @@ begin
             60:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 8, Word(-89), 0, 504, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 8, Word(-89), 0, 504, 1, 0, 1, Byte(Kind), 0,
                   20, 0, 0, 0, 0, 0);
               end;
             61:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 7, Word(-15), 0, 514, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 7, Word(-15), 0, 514, 1, 0, 1, Byte(Kind), 0,
                   20, 0, 0, 0, 0, 0);
               end;
             62:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 2].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y)), 54, Word(-33), 0, 524, 1, 0, 1, Byte(Kind),
-                  0, 18, 0, 0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 2].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y), 54, Word(-33), 0, 524, 1, 0, 1, Byte(Kind), 0,
+                  18, 0, 0, 0, 0, 0);
               end;
             63:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 0, 2, 0, 533, 1, 0, 1, Byte(Kind), 0, 40, 0,
-                  0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 0, 2, 0, 533, 1, 0, 1, Byte(Kind), 0, 40, 0, 0,
+                  0, 0, 0);
               end;
             64:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 10, 2, 0, 543, 1, 0, 1, Byte(Kind), 0, 20, 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 10, 2, 0, 543, 1, 0, 1, Byte(Kind), 0, 20, 0,
                   0, 0, 0, 0);
               end;
             65:
@@ -686,22 +686,22 @@ begin
             68:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 2, Word(-35), 0, 583, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 2, Word(-35), 0, 583, 1, 0, 1, Byte(Kind), 0,
                   100, 0, 0, 0, 0, 0);
               end;
             69:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 16, Word(-7), 0, 593, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 16, Word(-7), 0, 593, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
               end;
             71:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 59, 2, 0, 603, 1, 0, 1, Byte(Kind), 0, 10, 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 59, 2, 0, 603, 1, 0, 1, Byte(Kind), 0, 10, 0,
                   0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
@@ -709,8 +709,8 @@ begin
             72:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), Word(-8), Word(-4), 0, 613, 1, 0, 1,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-8), Word(-4), 0, 613, 1, 0, 1,
                   Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
@@ -718,8 +718,8 @@ begin
             73:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 49, Word(-9), 0, 623, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 49, Word(-9), 0, 623, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
@@ -727,8 +727,8 @@ begin
             74:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 22, 0, 0, 633, 1, 0, 1, Byte(Kind), 0, 10, 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 22, 0, 0, 633, 1, 0, 1, Byte(Kind), 0, 10, 0,
                   0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
@@ -736,47 +736,47 @@ begin
             75:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 27, 11, 0, 643, 1, 0, 1, Byte(Kind), 0, 10,
-                  0, 0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 27, 11, 0, 643, 1, 0, 1, Byte(Kind), 0, 10, 0,
+                  0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
               end;
             76:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y)), 10, Word(-12), 0, 653, 1, 0, 1, Byte(Kind),
-                  0, 10, 0, 0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 10, Word(-12), 0, 653, 1, 0, 1, Byte(Kind), 0,
+                  10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(40);
               end;
             77:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 0, Word(-55), 0, 663, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, Word(-55), 0, 663, 1, 0, 1, Byte(Kind), 0,
                   60, 0, 0, 0, 0, 0);
               end;
             78:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 64, Word(-23), 0, 673, 1, 0, 1, Byte(Kind),
-                  0, 60, 0, 0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 64, Word(-23), 0, 673, 1, 0, 1, Byte(Kind), 0,
+                  60, 0, 0, 0, 0, 0);
               end;
             79:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 0, 9, 0, 663, 1, 0, 1, Byte(Kind), 0, 60, 0,
-                  0, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, 9, 0, 663, 1, 0, 1, Byte(Kind), 0, 60, 0, 0,
+                  0, 0, 0);
               end;
             80:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
-                AssignActorSlotFields(ActorIndex, (Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X)),
-                  (Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y)), 0, Word(-23), 0, 663, 1, 0, 1, Byte(Kind), 0,
+                AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, Word(-23), 0, 663, 1, 0, 1, Byte(Kind), 0,
                   60, 0, 0, 0, 0, 0);
               end;
           end;

@@ -6647,7 +6647,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if TV.Visible then', body)
         self.assertLess(body.index('SavedTimerEnabled := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
         self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedMainEnabled;'))
-        self.assertEqual(body.count('App.ProcessMessages;'), 2)
+        self.assertEqual(body.count('Application.ProcessMessages;'), 2)
         self.assertIn('PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName', body)
         self.assertLess(body.index('TV.MediaPlayer1.Open;'), body.index('TV.MediaPlayer1.Play;'))
         self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimerEnabled;\n  end;\nend;'))

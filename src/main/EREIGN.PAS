@@ -1806,7 +1806,7 @@ begin
                 end;
             end;
           if (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 27) and
-            (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 35) and (not SkipSpriteUpdate) then
+            (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 35) and not SkipSpriteUpdate then
           begin
             SpriteHalfWidth :=
               ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[

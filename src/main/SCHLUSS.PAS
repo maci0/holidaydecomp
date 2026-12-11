@@ -1297,7 +1297,7 @@ var
 begin
   Found := False;
   Current := Head;
-  while (not Found) and (Current <> nil) do
+  while not Found and (Current <> nil) do
     if LongInt(Current^.RegionId) = LongInt(RegionId) then
       Found := True
     else
