@@ -2132,6 +2132,7 @@ begin
                   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[SlotIndex].TileX,
                     PSignedActorSlots(Slots)^[SlotIndex].TileY] := 255;
                 end;
+              { kept: this label order is the native compare order; sorting the labels changes the generated code. }
               MAP.ExplosionActorKind, MAP.DemolitionActorKind, 1: ;
             else
               Slots^[SlotIndex].Kind := 0;
@@ -2472,6 +2473,7 @@ var
 begin
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45: ;
     else
       Slots^[ActorIndex].Visible := 0;
@@ -2485,6 +2487,7 @@ var
 begin
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
     case Slots^[ActorIndex].Kind of
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       6, 42, 70, 1, MAP.ExplosionActorKind, MAP.DemolitionActorKind, 43, 44, 45: ;
     else
       Slots^[ActorIndex].Visible := 1;

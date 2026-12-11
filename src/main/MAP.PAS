@@ -2874,8 +2874,8 @@ begin
           if Random(100) < DATEN.InitialPalmTreeChance then
           begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
-            TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-                  PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod) +
+            TileVisualVariantMap^[Col, Row] := Byte(TileVisualVariantMap^[Col, Row] *
+                PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod +
                 Random(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
           end;
       end;

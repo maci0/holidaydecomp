@@ -1081,12 +1081,14 @@ begin
       VK_F10: UIBASE.ToggleBitmapSelection(bild, AuctionStartPromptToggle);
       VK_F11: UIBASE.ToggleBitmapSelection(bild, ContextHintsEnabledToggle);
       VK_F12: UIBASE.ToggleBitmapSelection(bild, AnimationsEnabledToggle);
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
         begin
           GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
           GameSpeedSlider.Activate;
           GameSpeedSlider.Draw(bild);
         end;
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       187, VK_ADD: { 187 is the main-keyboard plus key }
         begin
           GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);

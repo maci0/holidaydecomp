@@ -754,8 +754,7 @@ begin
               Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].MaskY, SRCAND);
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[ObjectSheet],
-              Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].SourceY,
-              SRCINVERT);
+              Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].SourceY, SRCINVERT);
             Painted := 1;
           end;
           if Objects^[SpriteIndex].Overlay >= 1 then

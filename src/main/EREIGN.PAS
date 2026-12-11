@@ -583,9 +583,9 @@ end;
 
 { ADDRESS: MAIN 0x0012155b }
 procedure RenderMapToolPreview;
+label AfterLoop;
 var
   ActorIndex: Integer;
-label AfterLoop;
 begin
   case Integer(ActiveMapToolMode) of
     6, 7:

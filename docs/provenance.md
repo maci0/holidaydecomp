@@ -3241,3 +3241,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
   VK_PAUSE:` DIFFERS; moving INFOBOXU `DispatchInfoBoxAction`'s `3:` arm above `4:` DIFFERS.
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 91: mixed case-label notes, full GRAPHICS headers, small cleanups
+
+- What: added the label kept note above the eight unsorted case-label lists that mix numbers with named constants (ANIM 2135/2475/2488, UBERMENU 793/799, OPTIONEN 1084/1090, WORLDOBJ 1108) and changed the count in docs/codegen-patterns.md from 17 to 25. Gave the six GRAPHICS routines that used the short implementation header (ColorToRGB, ColorToIdent, IdentToColor, MemAlloc, TBitmap.NewImage, TBitmap.ReadStream) their full parameter lists. Replaced GFX TCalendarState.Initialize's local `PShortString = ^string` with SysUtils `PString`, dropped the identity `Integer(...)` cast in MAP's palm-tree variant seed, moved EREIGN RenderMapToolPreview's `label` above its `var`, and joined DARSTELL's SRCINVERT argument onto the previous line to match the SRCAND sibling.
+- Why: round-91 review. The round-90 label scan only matched all-numeric lists; GRAPHICS's short headers left parameters declared hundreds of lines above the body; the other items were inconsistencies with the rest of the tree.
+- Evidence: each label list was sorted on its own and rebuilt, and every one gave DIFFERS (`.scratch/sorttest.sh`). Constant values: MAP.PAS ExplosionActorKind 25, DemolitionActorKind 37, SurfRentalTileKind 109; VK_ADD 107, VK_SUBTRACT 109. `.scratch/shorthdr.py` finds no other short headers for parameterized routines in src/main or src/runtime.
+- Verified: `.scratch/bt.sh` IDENTICAL for main and English after every kept change; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).

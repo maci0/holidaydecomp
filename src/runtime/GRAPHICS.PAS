@@ -895,7 +895,7 @@ end;
 var CanvasList: TList;
 
 {$F+}
-function ColorToRGB;
+function ColorToRGB(Color: TColor): LongInt;
 begin
   Result := Color;
   if Color < 0 then Result := GetSysColor(-Color - 1);
@@ -927,7 +927,7 @@ begin
 end;
 
 {$F+}
-function ColorToIdent;
+function ColorToIdent(Color: LongInt; var Ident: string): Boolean;
 var I: Integer;
 begin
   Result := False;
@@ -941,7 +941,7 @@ begin
 end;
 
 {$F+}
-function IdentToColor;
+function IdentToColor(const Ident: string; var Color: LongInt): Boolean;
 var I: Integer; Buffer: array[0..63] of Char;
 begin
   Result := False;
@@ -1722,7 +1722,7 @@ begin
 end;
 
 {$F+}
-function MemAlloc;
+function MemAlloc(Size: LongInt): Pointer;
 var Mem: THandle;
 begin
   if Size < 65535 then
@@ -3404,7 +3404,8 @@ begin
 end;
 
 {$F+}
-procedure TBitmap.NewImage;
+procedure TBitmap.NewImage(NewHandle: Word; NewPalette: Word; NewWidth: Integer; NewHeight: Integer; NewMonochrome: Boolean;
+  NewImage: TMemoryStream);
 var
   Image: TBitmapImage;
 begin
@@ -3435,7 +3436,7 @@ begin
 end;
 
 {$F+}
-procedure TBitmap.ReadStream;
+procedure TBitmap.ReadStream(Size: LongInt; Stream: TStream);
 var
   FileHeader: TBitmapFileHeader;
   CoreHeader: TBitmapCoreHeader;

@@ -790,12 +790,14 @@ begin
           DrawMenuRows(Selected);
           bild.Refresh;
         end;
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       187, VK_ADD: { 187 is the main-keyboard plus key }
         begin
           IncreaseButton.Activate;
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
         begin
           DecreaseButton.Activate;

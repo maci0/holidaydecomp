@@ -232,8 +232,6 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, EN
 
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
-type
-  PShortString = ^string;
 var
   MonthIndex: Byte;
   DataFile: Text;
@@ -241,7 +239,7 @@ var
 begin
   {$I-}
   GetMem(MonthNames, SizeOf(TMonthNameTable));
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
+  Assign(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(DataFile);
   for MonthIndex := 1 to 12 do
     if not Eof(DataFile) then
