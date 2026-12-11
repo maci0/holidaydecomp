@@ -2928,3 +2928,9 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: comments only. `ChooseRiverSourceCandidate`'s `AttemptCount > SourceSearchLimit` test never passes (the `repeat` exits at `>=`), so a failed search returns True with the last random cell. `LevelVertexToHeightWithCost` leaves `EditResult` unset for border and out-of-map vertices; its six callers in `TryLevelTerrainEdge` discard the result (MAP.PAS, `rg -n LevelVertexToHeightWithCost src`).
 - Note: the MAP.PAS staging seen in rounds 59 and 61 came from those commands' own shape: a heredoc ended the `&&` chain, so the `git add`/`git apply --cached` lines after it ran even though an earlier copy failed. Follow-ups 11869c55 and e3524e28 completed both commits.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-11: original game bugs documented
+
+- Asked: "Document those game bugs but don't touch them."
+- Change: GFX and GAMELOAD `ReleaseGameSession` note that `StatusStripBackgroundBitmap` and `GroundAnimation2Bitmap` (created in `LoadGameBitmaps`) are never freed (`rg` finds no `Free` of either). `docs/findings.md` gains a table of the original bugs kept for the byte match, pointing at each commented site.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.

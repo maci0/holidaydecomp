@@ -24988,3 +24988,16 @@ Recorded with rebrew 6.120.0 (`tools/prepare_build_inputs.py <t>`, then `uv run 
 The EXTRACT_ERROR row is `MAIN.0x000e3bf8` (`GELDMENU.ReadFinanceWindowState`, 209 bytes). Its last byte is the high byte of `retf 8`; the packaged segment 15 stores 0x3cc8 bytes on disk with a minimum allocation of 0x3cc9, so the loader zero-fills it, while the raw DCC segment stores 0x3cc9 bytes. rebrew reads only on-disk bytes, so the row size is correct and the comparison cannot run until rebrew treats the zero-filled tail as part of the segment.
 
 A scratch copy with `ActorFrameEnabled := 2` in `STATEIO.InitializeGameOptions` reports that row as `NEAR_MATCHING: 1 byte diffs` while `WriteTerrainSnapshot` stays EXACT. A verdict pins the whole program's inputs: editing any unit makes every stored verdict stale until verify runs again.
+
+## Original game bugs kept for the byte match
+
+These behave as in the shipped EXEs and stay in the source; each site carries a comment. Fixing any of them changes the build.
+
+| Where | Bug |
+| --- | --- |
+| `GFX.ReleaseGameSession`, `GAMELOAD.ReleaseGameSession` | `StatusStripBackgroundBitmap` and `GroundAnimation2Bitmap` are created in `LoadGameBitmaps` and never freed. |
+| `MAP.ChooseRiverSourceCandidate` | The `AttemptCount > SourceSearchLimit` test never passes, so a failed search still returns True with the last random cell. |
+| `MAP.LevelVertexToHeightWithCost` | Returns `EditResult` unset for border and out-of-map vertices; all callers discard it. |
+| `SOUND` sabotage dispatch | The `AllowedKindIndex = 5` test never passes, so the sabotage-not-possible message never shows. |
+| `UIBASE` (line 755 comment) | A blit passes `Height` as both width and height. |
+| `STATEIO` media checks | The dialog result is tested although both branches halt. |

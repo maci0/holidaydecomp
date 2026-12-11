@@ -1721,6 +1721,8 @@ begin
   WASNUN.UpdateProgressPercent(100, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;
 
+{ The original frees neither StatusStripBackgroundBitmap nor GroundAnimation2Bitmap here, although
+  LoadGameBitmaps creates both; they stay allocated until the program exits. }
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin
