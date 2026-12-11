@@ -498,6 +498,7 @@ begin
   VariantSpan := Word(Defs^[Kind].VariantSpan);
   ClipWidth := Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1;
   ClipHeight := Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1;
+  { kept: only the FREE_DATA preview scaling reads CenterX/CenterY; dropping the stores changes the generated code. }
   CenterX := Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + ClipWidth div 2;
   CenterY := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + ClipHeight div 2;
   ColumnCount := Word(Defs^[Kind].Width);

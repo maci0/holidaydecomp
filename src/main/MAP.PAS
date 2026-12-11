@@ -562,7 +562,7 @@ var
   AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
-  RegionScoreLinkCursor: Pointer;
+  SecondChildReferenceCursor: Pointer;
   FirstChildAccountingCursor: Pointer;
   SecondChildAccountingCursor: Pointer;
   PlacementValueCursor: Pointer;
@@ -580,7 +580,7 @@ var
   CategoryRemainders: array[3..9] of LongInt;
   AccountingTileRating: Integer;
   AccountingRatingBandChanged: Boolean;
-  AccountingRatingBandReserved: Byte;
+  UnusedAfterAccountingRatingBandChanged: Byte;
   FirstWeightedScore: LongInt;
   SecondWeightedScore: LongInt;
   InstallationDirectoryStorage: array[0..145] of Byte;

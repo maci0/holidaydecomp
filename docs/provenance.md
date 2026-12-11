@@ -3132,3 +3132,21 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Verification:
   - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
   - `make check`: 593 passed. `make docs-check` passes.
+
+## 2026-12-11: review round 83
+
+- Changes:
+  - MAP names:
+    - `RegionScoreLinkCursor` became `SecondChildReferenceCursor`. It is the name ABRECHNE's accounting-phase overlay already gives the same storage slot (offset 516). Every use walks a region's `SecondChildReferences` list, and the sibling globals are `FirstChildReferenceCursor` and `First`/`SecondChildAccountingCursor`.
+    - `AccountingRatingBandReserved` became `UnusedAfterAccountingRatingBandChanged`, matching its overlay twin (`UnusedAfterRatingBandChanged`) and MAP's `UnusedAfter*` padding names. Nothing reads it.
+    - tools/test_g10.py uses the new cursor name.
+  - BAUMENU kept comment: `CenterX`/`CenterY` are read only by the FREE_DATA preview scaling.
+  - UEMAP2 `BlitOverviewTiles`: the last two BitBlt calls no longer break operands after `+` that fit on one line, matching their sibling call.
+- Why: the round-83 review, requested by the user ("continue until 0 nitpicks on the whole codebase while retaining the identical compilation").
+- Evidence:
+  - 9 of the 13 review groups reported no actionable findings.
+  - Removing the BAUMENU stores changed HOLIDAY.EXE.
+- Tried and left unchanged: calling the UBERMENU `ScrollBar.Draw` and the six button `Enable` calls directly instead of through `PMenuControlCalls` keeps the EXE identical. It breaks the g10 menu probes, though, because their state-record form view has no methods, so the call view stays.
+- Verification:
+  - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
+  - `make check`: 593 passed. `make docs-check` passes.

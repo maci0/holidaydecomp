@@ -604,11 +604,11 @@ begin
         SourceDC, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationDC,
-      ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-        Integer(LeftPixel), PixelY * AtlasBackdropHeight + Integer(TopPixel),
+      ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
+      PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) -
-        (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-          Integer(LeftPixel)), AtlasBackdropHeight, SourceDC, 0, 0, SRCCOPY);
+        (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel)),
+      AtlasBackdropHeight, SourceDC, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationDC, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -617,16 +617,13 @@ begin
         (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
       SourceDC, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC,
-    ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-      Integer(LeftPixel),
-    ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight +
-      Integer(TopPixel),
+    ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
+    ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
     Integer(RightPixel) -
-      (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth +
-        Integer(LeftPixel)),
+      (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel)),
     Integer(BottomPixel) -
-      (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight +
-        Integer(TopPixel)), SourceDC, 0, 0, SRCCOPY);
+      (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
+    SourceDC, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
