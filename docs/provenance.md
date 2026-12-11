@@ -2979,3 +2979,10 @@ The user asked for no fixed addresses in names.
 - Change: 15 padding fields and globals named after their DS address (`Pad659B`, `Pad0DFC`, ...) become `UnusedAfter<preceding field>` (AUKTION's two global blocks: `UnusedAuctionBytesBeforeWord`, `UnusedAuctionBytesAfterWord`). The DS-address comments in AUKTION `TAuctionStateView` (`{6544}` ...) are removed.
 - Evidence: `rg -w` shows each name only at its declaration.
 - Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: naming review, round 71
+
+A third full-file naming pass over every unit, reporting only names that are clearly wrong, misleading or placeholders. Ten of 13 review groups found nothing.
+
+- Change: GELDMENU `FinanceAccountPeriod8` to `FinanceAccountInvestments` (its only writers subtract building base prices, WORLDOBJ, and won auction bids, AUKTION); INFOBOXU `Capacity`/`InfoCapacity` to `CountOrPercent`/`InfoCountOrPercent` (printed against the building's real capacity; the descriptor overlay already used `CountOrPercent`); INFOBOXU `Sub5F9` to `UnusedControlList`; GFX local `IsRoadOrBridge` to `RoadOrBridgeFlag` (a Byte); BACKGROU `TSessionStartOptions` to `TStartFormPlayerSetupView` and its `Name` field to `PlayerDisplayName` (the round 69 rename that was not applied).
+- Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree.

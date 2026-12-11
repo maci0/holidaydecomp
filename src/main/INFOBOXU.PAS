@@ -114,7 +114,7 @@ type
     Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition: Byte;
     Money: LongInt;
     UnitValue: array[0..3] of Byte;
-    Capacity: Integer;
+    CountOrPercent: Integer;
     ValueRatioScore: Byte;
     Placement: PInfoBoxPlacementView;
     Building: PInfoBoxBuildingView;
@@ -153,7 +153,7 @@ type
     Image: PFormImageAnchor;
     MapList: TEmbeddedControlListView;
     Buttons: array[0..3] of TMapLoaderButtonStorage;
-    Sub5F9: TEmbeddedControlListView;
+    UnusedControlList: TEmbeddedControlListView;
   end;
   PMainCompassControlView = ^TMainCompassControlView;
   TMainCompassControlView = packed record
@@ -197,7 +197,7 @@ type
     InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoDistanceLookupValue, InfoCondition: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
-    InfoCapacity: Integer;
+    InfoCountOrPercent: Integer;
     InfoValueRatioScore: Byte;
     InfoPlacement: PInfoBoxPlacementView;
     InfoBuilding: PInfoBoxBuildingView;
@@ -289,10 +289,12 @@ begin
           PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: ValueText := GFX.FormatScaledInteger(Info.Money);
     5: ValueText := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
-    6: ValueText := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
+    6:
+      ValueText := IntToStr(Info.CountOrPercent) + '/' +
+        IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     7:
       ValueText :=
-        IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div 100) +
+        IntToStr(LongInt(Info.CountOrPercent) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div 100) +
         '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     8: ValueText := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
     9:

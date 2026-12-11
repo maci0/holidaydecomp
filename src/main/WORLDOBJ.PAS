@@ -898,7 +898,8 @@ begin
   AdjustActorBalance(-Amount, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8, -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
+    GELDMENU.AddFinanceAccountValue(FinanceAccountInvestments,
+      -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(Position, Amount);

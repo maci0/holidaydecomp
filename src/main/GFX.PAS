@@ -921,14 +921,14 @@ end;
 { ADDRESS: MAIN 0x000616a2 }
 function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 var
-  IsRoadOrBridge: Byte;
+  RoadOrBridgeFlag: Byte;
 begin
-  IsRoadOrBridge := 0;
+  RoadOrBridgeFlag := 0;
   if IsValidMapPoint(TileX, TileY) and (GetRegionIdAtCell(TileX, TileY) = RegionId) and
     (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
     (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
-    IsRoadOrBridge := 1;
-  GetRegionRoadOrBridgeFlag := IsRoadOrBridge;
+    RoadOrBridgeFlag := 1;
+  GetRegionRoadOrBridgeFlag := RoadOrBridgeFlag;
 end;
 
 { ADDRESS: MAIN 0x00061706 }
