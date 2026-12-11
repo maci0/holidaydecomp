@@ -45,9 +45,9 @@ type
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
-    UnresolvedFirstSavedWord: Word;
-    UnresolvedSecondSavedWord: Word;
-    UnresolvedSavedByte: Byte;
+    SavedOnlyFirstWord: Word;
+    SavedOnlySecondWord: Word;
+    SavedOnlyByte: Byte;
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
@@ -63,7 +63,8 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    UnresolvedSavedTailBytes: array[0..5] of Byte;
+    PanAnchorX, PanAnchorY: Integer;
+    SavedOnlyTailWord: Word;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -99,9 +100,9 @@ type
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
-    UnresolvedFirstSavedWord: Word;
-    UnresolvedSecondSavedWord: Word;
-    UnresolvedSavedByte: Byte;
+    SavedOnlyFirstWord: Word;
+    SavedOnlySecondWord: Word;
+    SavedOnlyByte: Byte;
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
@@ -117,7 +118,8 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    UnresolvedSavedTailBytes: array[0..5] of Byte;
+    PanAnchorX, PanAnchorY: Integer;
+    SavedOnlyTailWord: Word;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -1949,10 +1951,10 @@ begin
   LoadOverviewCaptionsAndBounds(Window);
   Window.MapImageWidth := 0;
   Window.MapImageHeight := 0;
-  Window.UnresolvedFirstSavedWord := 0;
-  Window.UnresolvedSecondSavedWord := 0;
+  Window.SavedOnlyFirstWord := 0;
+  Window.SavedOnlySecondWord := 0;
   Window.LayoutIndex := 0;
-  Window.UnresolvedSavedByte := 0;
+  Window.SavedOnlyByte := 0;
   Window.DraggingVerticalThumb := 0;
   Window.ScrollUpPressed := 0;
   Window.ScrollDownPressed := 0;
@@ -2052,10 +2054,10 @@ begin
   BlockWrite(Stream, Window.MapImageWidth, 2);
   BlockWrite(Stream, Window.MapImageHeight, 2);
   BlockWrite(Stream, Window.ReliefEnabled, 1);
-  BlockWrite(Stream, Window.UnresolvedFirstSavedWord, 2);
-  BlockWrite(Stream, Window.UnresolvedSecondSavedWord, 2);
+  BlockWrite(Stream, Window.SavedOnlyFirstWord, 2);
+  BlockWrite(Stream, Window.SavedOnlySecondWord, 2);
   BlockWrite(Stream, Window.LayoutIndex, 1);
-  BlockWrite(Stream, Window.UnresolvedSavedByte, 1);
+  BlockWrite(Stream, Window.SavedOnlyByte, 1);
   BlockWrite(Stream, Window.DraggingVerticalThumb, 1);
   BlockWrite(Stream, Window.ScrollUpPressed, 1);
   BlockWrite(Stream, Window.ScrollDownPressed, 1);
@@ -2070,8 +2072,8 @@ begin
   BlockWrite(Stream, Window.HorizontalScrollMaximum, 2);
   BlockWrite(Stream, Window.HorizontalScrollMinimum, 2);
   BlockWrite(Stream, Window.HorizontalScrollValue, 2);
-  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[0], 4);
-  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[4], 2);
+  BlockWrite(Stream, Window.PanAnchorX, 4);
+  BlockWrite(Stream, Window.SavedOnlyTailWord, 2);
   BlockWrite(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;
@@ -2086,10 +2088,10 @@ begin
   BlockRead(Stream, Window.MapImageWidth, 2);
   BlockRead(Stream, Window.MapImageHeight, 2);
   BlockRead(Stream, Window.ReliefEnabled, 1);
-  BlockRead(Stream, Window.UnresolvedFirstSavedWord, 2);
-  BlockRead(Stream, Window.UnresolvedSecondSavedWord, 2);
+  BlockRead(Stream, Window.SavedOnlyFirstWord, 2);
+  BlockRead(Stream, Window.SavedOnlySecondWord, 2);
   BlockRead(Stream, Window.LayoutIndex, 1);
-  BlockRead(Stream, Window.UnresolvedSavedByte, 1);
+  BlockRead(Stream, Window.SavedOnlyByte, 1);
   BlockRead(Stream, Window.DraggingVerticalThumb, 1);
   BlockRead(Stream, Window.ScrollUpPressed, 1);
   BlockRead(Stream, Window.ScrollDownPressed, 1);
@@ -2104,8 +2106,8 @@ begin
   BlockRead(Stream, Window.HorizontalScrollMaximum, 2);
   BlockRead(Stream, Window.HorizontalScrollMinimum, 2);
   BlockRead(Stream, Window.HorizontalScrollValue, 2);
-  BlockRead(Stream, Window.UnresolvedSavedTailBytes[0], 4);
-  BlockRead(Stream, Window.UnresolvedSavedTailBytes[4], 2);
+  BlockRead(Stream, Window.PanAnchorX, 4);
+  BlockRead(Stream, Window.SavedOnlyTailWord, 2);
   BlockRead(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;

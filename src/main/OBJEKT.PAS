@@ -613,7 +613,7 @@ type
   TActorStateDispatchSlot = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: Integer;
     Pad: array[0..7] of Byte;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificCounter: Integer;
     KindSpecificLimit: LongInt;
     case Byte of

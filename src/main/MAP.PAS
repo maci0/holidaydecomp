@@ -49,7 +49,7 @@ type
   TObjectSlotView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
     ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible: Byte;
+    UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible: Byte;
     Kind, LayerValue: Byte;
     Tail: array[0..14] of Byte;
   end;
@@ -77,7 +77,7 @@ type
       0: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
         ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
         { Set during actor setup and cleared during drawing; no direct reads are recovered. }
-        UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+        UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
         KindSpecificState: Word;
         KindSpecificValue: LongInt;
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
@@ -90,7 +90,7 @@ type
   TActorStatusTable = packed record
     AdvertisingLevels: array[1..8] of Byte;
     WeightedValueRatioAverages: array[1..8] of LongInt;
-    ClassCapacityRatioScores, Ratings, UnresolvedActorValues: array[1..8] of Byte;
+    ClassCapacityRatioScores, Ratings, UnusedActorValues: array[1..8] of Byte;
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     case Boolean of
       False: (BankruptcyEventIssued: array[1..8] of Boolean);
@@ -107,7 +107,7 @@ type
       False: (Values: array[0..12] of LongInt);
       True: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
         Data: LongInt;
-        StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
+        StartMessage, EndMessage, UnusedMessage: TTimedEventWordPair;
         BuildingKind: Byte;
         Pad25: array[0..2] of Byte;
         Kind, KindHighWord: Word;
@@ -276,14 +276,14 @@ type
     ScenarioModeFlag: Byte;
   end;
   PBackgroundStartupModeView = ^TBackgroundStartupModeView;
-  TCompassOpaqueItem = packed record
+  TUnusedCompassItemBytes = packed record
     Pad: array[0..279] of Byte;
   end;
   TCompassButtonArrayView = packed record
     FormFields: array[0..379] of Byte;
     Image: Pointer;
     Bitmaps: array[0..35] of Byte;
-    Items: array[0..3] of TCompassOpaqueItem;
+    Items: array[0..3] of TUnusedCompassItemBytes;
   end;
   PCompassButtonArrayView = ^TCompassButtonArrayView;
   TActorSortEntry = packed record
@@ -335,7 +335,7 @@ procedure ReleaseMapDataGrids;
 type
   TPointerInputState = packed record
     MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;
-    ShiftBits, UnresolvedByte: Byte;
+    ShiftBits, UnusedAfterShiftBits: Byte;
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
   TAIConstructionView = packed record
@@ -438,7 +438,7 @@ type
     Left, Top: Integer;
   end;
   TAuctionDecisionView = packed record
-    UnresolvedTimedEventWord: Word;
+    SavedOnlyEventWord: Word;
     SavedMainWindowPosition: TSavedWindowPosition;
     FormPtr: Pointer;
     SkippedBeforeBidLimits: array[0..5] of Byte;
@@ -449,7 +449,7 @@ type
     SkippedTailByte: Byte;
   end;
   TWaveOutputStateView = packed record
-    UnresolvedPrefix: array[0..3] of Byte;
+    UnusedPrefix: array[0..3] of Byte;
     SavedOutputVolume: LongInt;
   end;
   TPlayerSetupSnapshotView = packed record
@@ -487,7 +487,7 @@ type
     UpPressedBitmap, DownPressedBitmap: Pointer;
   end;
   TAdditionalBitmapSlots = packed record
-    UnresolvedPrefix: array[0..3] of Byte;
+    UnusedPrefix: array[0..3] of Byte;
     GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Pointer;
   end;
   TCurrencyDisplayState = packed record
@@ -662,7 +662,7 @@ var
   SavedMapPointBits: Pointer;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
-  UnresolvedByteAfterMouseHistory: Byte;
+  UnusedAfterMouseHistory: Byte;
   ActiveMapToolMode: Word;
   SelectedConstructionKindStorage: array[0..1] of Byte;
   SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
@@ -939,7 +939,7 @@ var
   BuildingPricesPtr: Pointer;
   BuildingAttributesPtr: Pointer;
   { ADDRESS: MAIN 0x00227376 }
-  UnresolvedBuffer: Pointer;
+  UnusedTextBuffer: Pointer;
   { ADDRESS: MAIN 0x0022737a }
   ContextHints: Pointer;
 

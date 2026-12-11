@@ -48,15 +48,15 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
 
 type
   TActorClassZeroCountView = packed record
-    Opaque: array[0..91] of Byte;
+    SkippedBeforeClassZeroCounts: array[0..91] of Byte;
     Counts: array[0..8] of LongInt;
   end;
   TActorLoanBalanceView = packed record
-    Opaque: array[0..27] of Byte;
+    SkippedBeforeLoanBalances: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
   TActorLoanChargeView = packed record
-    Opaque: array[0..59] of Byte;
+    SkippedBeforeLoanCharges: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
 
@@ -67,7 +67,7 @@ type
     WaveValue: Byte;
   end;
   TGlobalStatisticsSlot = packed record
-    Opaque: Word;
+    UnusedPrefixWord: Word;
     State: PGlobalStatisticsView;
   end;
 
@@ -347,7 +347,7 @@ begin
   begin
     for ActorIndex := 1 to 8 do
     begin
-      UnresolvedActorValues[ActorIndex] := 50;
+      UnusedActorValues[ActorIndex] := 50;
       Ratings[ActorIndex] := 50;
       AdvertisingLevels[ActorIndex] := 7;
       ClassCapacityRatioScores[ActorIndex] := 50;
@@ -1071,7 +1071,7 @@ type
     NodeX, NodeY: Word;
     UnreadByteBeforeLink: Byte;
     Next: PAuxiliaryNode;
-    Opaque: array[0..10] of Byte;
+    UnreadBytesBeforeTilePositions: array[0..10] of Byte;
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
     AuxiliaryTileCount: Byte;
   end;

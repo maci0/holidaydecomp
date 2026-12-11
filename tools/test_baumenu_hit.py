@@ -119,7 +119,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("HoldMouseHistory", "UnresolvedByteAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
+                        for name in ("HoldMouseHistory", "UnusedAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
                                      "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumePercent", "BuildingAttributesPtr", "SharedTextPointerStorage", "SharedTextPointers", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
@@ -191,7 +191,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "  MAP.SharedButtonBitmaps[1],MAP.GraphicResourceStorage,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4],\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
-                           "  MAP.UnresolvedByteAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
+                           "  MAP.UnusedAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(TBuildMenuHitTable));\nProbeObj.ControlBounds:=P;\nProbeObj.LayoutIndex:=2;\n"
                            "HitTestBuildMenuControl(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(TBuildMenuHitTable));\n"
                            "GetMem(P,SizeOf(TBuildMenuStrings));\nProbeObj.ControlCaptions:=P;\nRestoreBuildMenuKeepToolButton(ProbeObj);\n"

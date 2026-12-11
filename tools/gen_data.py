@@ -157,7 +157,7 @@ LOGICAL_VIEWS = {
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
     0x0094: ('InitialPalmTreeChance', 'Word', 2),
     0x0096: ('GameSpeedPeriod', 'LongInt', 4),
-    0x009C: ('UnresolvedHelpSetting', 'Word', 2),
+    0x009C: ('UnusedHelpSetting', 'Word', 2),
     0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
     0x12BC: ('MapImageWidthWord', 'Word', 2),
     0x12BE: ('MapImageHeightWord', 'Word', 2),
@@ -882,7 +882,7 @@ SPLITS = {
              (0x0096, 2, "GameSpeedPeriodLowBytes", None),
              (0x0098, 2, "GameSpeedPeriodHighBytes", None),
              (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
-             (0x009C, 2, "UnresolvedHelpSettingBytes", None),
+             (0x009C, 2, "UnusedHelpSettingBytes", None),
              (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
              (0x00A0, 2, "WindowActivationRestoreStorage", None),
              (0x00A2, 2, "LevelingMinHeightSeedBytes", "LevelingMinHeightSeedByte"),
@@ -1116,7 +1116,7 @@ def _data_layout(image):
         'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
-        "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;\n"
+        "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
         '  TModeButtonBounds = packed record Left, Right: Integer; end;\n'
         '  TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;\n'
         '  TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;\n'

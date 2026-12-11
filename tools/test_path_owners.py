@@ -122,8 +122,8 @@ begin
  AuctionCaptured[15]:=SizeOf(MAP.SabotageWindowStorage);
  AuctionCaptured[16]:=Ofs(MAP.GameCalendar);
  AuctionCaptured[17]:=SizeOf(MAP.GameCalendar);
- AuctionCaptured[18]:=Ofs(MAP.AuctionDecisions.UnresolvedTimedEventWord);
- AuctionCaptured[19]:=SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord);
+ AuctionCaptured[18]:=Ofs(MAP.AuctionDecisions.SavedOnlyEventWord);
+ AuctionCaptured[19]:=SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord);
  AuctionCaptured[20]:=Ofs(MAP.AuctionDecisions.SavedMainWindowPosition);
  AuctionCaptured[21]:=SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition);
  AuctionCaptured[22]:=Ofs(MAP.AuctionDecisions.SavedMainWindowPosition.Left);
@@ -221,8 +221,8 @@ begin
  CompleteBitmapCaptured[41]:=SizeOf(MAP.AdditionalBitmapStorage);
  CompleteBitmapCaptured[42]:=Ofs(MAP.AdditionalBitmapSlots);
  CompleteBitmapCaptured[43]:=SizeOf(MAP.AdditionalBitmapSlots);
- CompleteBitmapCaptured[44]:=Ofs(MAP.AdditionalBitmapSlots.UnresolvedPrefix);
- CompleteBitmapCaptured[45]:=SizeOf(MAP.AdditionalBitmapSlots.UnresolvedPrefix);
+ CompleteBitmapCaptured[44]:=Ofs(MAP.AdditionalBitmapSlots.UnusedPrefix);
+ CompleteBitmapCaptured[45]:=SizeOf(MAP.AdditionalBitmapSlots.UnusedPrefix);
  CompleteBitmapCaptured[46]:=Ofs(MAP.AdditionalBitmapSlots.GroundAnimationBitmap);
  CompleteBitmapCaptured[47]:=SizeOf(MAP.AdditionalBitmapSlots.GroundAnimationBitmap);
  CompleteBitmapCaptured[48]:=Ofs(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap);

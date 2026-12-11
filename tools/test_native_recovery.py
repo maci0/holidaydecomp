@@ -1278,7 +1278,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(symbols[unit.upper() + '.$CODE'][0], index)
         self.assertEqual(symbols['STATEIO.$CODE'][0], 0)
         for name, address in (('ProgramAndAccountingStorage', 0x4A82), ('BuildingAttributesPtr', 0x7372),
-                              ('UnresolvedBuffer', 0x7376), ('ContextHints', 0x737A)):
+                              ('UnusedTextBuffer', 0x7376), ('ContextHints', 0x737A)):
             with self.subTest(storage=name):
                 self.assertEqual(symbols[name], (data_segment, address))
 

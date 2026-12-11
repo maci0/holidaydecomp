@@ -56,7 +56,7 @@ begin
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
   BlockWrite(StateFile, MapOverlayFlags[0], 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
-  BlockWrite(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
+  BlockWrite(StateFile, DATEN.MusicOptionsView.SavedOnlyByte, 1);
   BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
   BlockWrite(StateFile, GameFeatureFlags[1], 1);
   BlockWrite(StateFile, GameFeatureFlags[0], 1);
@@ -174,7 +174,7 @@ begin
   BlockRead(StateFile, DATEN.ActorUpdateFlags[1], 1);
   BlockRead(StateFile, DATEN.MapOverlayFlags[0], 1);
   BlockRead(StateFile, DATEN.MapOverlayFlags[1], 1);
-  BlockRead(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
+  BlockRead(StateFile, DATEN.MusicOptionsView.SavedOnlyByte, 1);
   BlockRead(StateFile, DATEN.MusicOptionsView.Enabled, 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[1], 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[0], 1);
@@ -472,7 +472,7 @@ begin
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;
   MapOverlayFlags[1] := 1;
-  DATEN.MusicOptionsView.UnresolvedSavedByte := 0;
+  DATEN.MusicOptionsView.SavedOnlyByte := 0;
   DATEN.MusicOptionsView.Enabled := 1;
   NewsCategory0Flag := 1;
   NewsCategoryFlags01[1] := 1;
@@ -511,7 +511,7 @@ begin
   DATEN.InitialPalmTreeChance := 20;
   DATEN.GameSpeedPeriod := 4;
   DATEN.StatusMessageTicks := 0;
-  DATEN.UnresolvedHelpSetting := 0;
+  DATEN.UnusedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
   DATEN.LevelingMinHeightSeedSaveWord := 20;

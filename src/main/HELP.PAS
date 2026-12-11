@@ -72,7 +72,7 @@ begin
     TForm(@HintForm).Height := 16;
     TControl(@HintForm).BringToFront;
   end;
-  DATEN.UnresolvedHelpSetting := 10;
+  DATEN.UnusedHelpSetting := 10;
 end;
 
 { ADDRESS: MAIN 0x00083ead }

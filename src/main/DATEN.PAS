@@ -30,7 +30,7 @@ const
   FacingRotationTablesSizeCheck = 1 div Ord(SizeOf(TFacingRotationTables) = 8);
 type
   TMusicOptionsState = packed record
-    UnresolvedSavedByte, Enabled: Byte;
+    SavedOnlyByte, Enabled: Byte;
   end;
 const
   MusicOptionsStateSizeCheck = 1 div Ord(SizeOf(TMusicOptionsState) = 2);
@@ -1910,7 +1910,7 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].UnusedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
@@ -1957,7 +1957,7 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].UnresolvedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].UnusedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
@@ -1982,7 +1982,7 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord));
+  BlockRead(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
   {$I+}
 end;
@@ -1993,7 +1993,7 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord));
+  BlockWrite(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
   {$I+}
 end;

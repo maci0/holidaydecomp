@@ -8,7 +8,7 @@ type
 
 type
   TByteSet = set of 0..255;
-  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;
+  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;
   TModeButtonBounds = packed record Left, Right: Integer; end;
   TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;
   TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;

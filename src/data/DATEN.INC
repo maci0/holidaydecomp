@@ -67,7 +67,7 @@ const
     $00, $00);
   StatusMessageTicksBytes: array[0..1] of Byte = (
     $00, $00);
-  UnresolvedHelpSettingBytes: array[0..1] of Byte = (
+  UnusedHelpSettingBytes: array[0..1] of Byte = (
     $00, $00);
   ScheduledEventPhaseBytes: array[0..1] of Byte = (
     $00, $00);
@@ -484,7 +484,7 @@ var
   FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
   InitialPalmTreeChance: Word absolute InitialPalmTreeChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
-  UnresolvedHelpSetting: Word absolute UnresolvedHelpSettingBytes;
+  UnusedHelpSetting: Word absolute UnusedHelpSettingBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   MapImageWidthWord: Word absolute MapImageWidthBytes;
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;

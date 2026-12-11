@@ -65,7 +65,7 @@ type
   end;
   TTextInputCallView = object(TBitmapControlCallView)
     InactiveFontIndex, ActiveFontIndex: Word;
-    Focused, UnknownStateByte: Byte;
+    Focused, UnusedTextInputByte: Byte;
     Text: string;
     Cursor, MaxLength: Byte;
   end;
@@ -115,7 +115,7 @@ type
   end;
   TTextInput = object(TBitmapControl)
     InactiveFontIndex, ActiveFontIndex: Word;
-    Focused, UnknownStateByte: Byte;
+    Focused, UnusedTextInputByte: Byte;
     Text: string;
     Cursor, MaxLength: Byte;
     procedure Draw(C: Pointer); virtual;
@@ -1230,7 +1230,7 @@ begin
   ActiveFontIndex := InitialActiveFontIndex;
   Focused := 0;
   InactiveFontIndex := InitialInactiveFontIndex;
-  UnknownStateByte := 0;
+  UnusedTextInputByte := 0;
   Text := InitialText;
   MaxLength := MaximumLength;
   Cursor := Length(Text);

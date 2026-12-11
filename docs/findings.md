@@ -23016,7 +23016,7 @@ the isolated candidate, with SHA-256
 
 DATWIN's two pointer declarations previously moved ahead of MAP's BSS when
 code order changed, shifting the entire block by eight bytes. Their sole
-storage owner is now MAP, after G7372. UnresolvedBuffer names DS:7376 without
+storage owner is now MAP, after G7372. UnusedTextBuffer names DS:7376 without
 inventing its content role. ContextHints at DS:737A holds the 35 String[30]
 rows loaded from Sonstige.txt and used by context tips and finance captions.
 The 1224-byte and 1085-byte allocations and release sequence are unchanged.

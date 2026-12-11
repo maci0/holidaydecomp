@@ -125,21 +125,21 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = _free(4, "procedure ReleaseCommonTextResources;")
-        calls = ["FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
+        calls = ["FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
                  "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
-        self.assertIn("  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", _unit("ENDE"))
+        self.assertIn("  TUnusedTextBuffer = array[0..1223] of Byte;", _unit("ENDE"))
         types = _unit("DATEN")
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
         owners = "\n".join(_unit(path.stem) for path in sorted(SOURCE.glob("*.PAS")))
-        self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
+        self.assertEqual(owners.count("UnusedTextBuffer: Pointer;"), 1)
         self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
 
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = _free(4, "procedure InitializeCommonTextResources;")
         types = _unit("DATEN")
-        self.assertIn("GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", body)
+        self.assertIn("GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));", body)
         self.assertIn("GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));", body)
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)

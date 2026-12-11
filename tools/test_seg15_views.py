@@ -25,7 +25,7 @@ class Seg15ViewTest(unittest.TestCase):
                 self.assertIsNotNone(routine)
                 self.assertRegex(implementation, rf"\b{re.escape(view)} absolute MAP\.ActorLedgerAndWaveStorage")
                 pattern = (rf"{re.escape(view)} = packed record\s+"
-                           r"Opaque: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
+                           r"SkippedBefore\w+: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
                            rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")
                 match = re.search(pattern, text)
                 self.assertIsNotNone(match)

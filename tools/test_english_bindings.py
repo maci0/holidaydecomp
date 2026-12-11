@@ -51,7 +51,7 @@ def _english_datmenu_fixture():
             " CommonSlots[1] := Ofs(MAP.WaveMixerHintAndCurrencyStorage[$100]);\n"
             " CommonSlots[2] := Ofs(MAP.SharedTextPointers.CommonCaptionsPtr);\n"
             " CommonSlots[3] := Ofs(MAP.SharedTextPointers.CurrencyTextPtr);\n"
-            " CommonSlots[4] := Ofs(MAP.UnresolvedBuffer);\n"
+            " CommonSlots[4] := Ofs(MAP.UnusedTextBuffer);\n"
             " CommonSlots[5] := Ofs(MAP.ContextHints);\n"
             " CommonSlots[6] := Ofs(MAP.TextFilesDirectory[0]);\n"
             " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"

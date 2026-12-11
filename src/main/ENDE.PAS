@@ -148,7 +148,7 @@ begin
 end;
 
 type
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
+  TUnusedTextBuffer = array[0..1223] of Byte;
 
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -366,7 +366,7 @@ type
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
-  GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
+  GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
@@ -376,7 +376,7 @@ end;
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
 begin
-  FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
+  FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));

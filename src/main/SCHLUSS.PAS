@@ -99,7 +99,7 @@ type
     TextAlignment, FontIndex: Word;
   end;
   TEndingWindowView = packed record
-    Opaque: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Bild: TImage;
     Panel1: TPanel;
     Filmplayer: TMediaPlayer;

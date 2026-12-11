@@ -387,7 +387,7 @@ for economy difficulty, initial kind-12 chance, status ticks, event phase,
 terrain mode, river count, help setting, leveling seed and terrain presets.
 Duplicate save-only aliases for those cells are retired. Accounting, actor
 finance and START use the same EconomyDifficulty view. Context hints write
-UnresolvedHelpSetting. The timer keeps its signed tick view; the leveling
+UnusedHelpSetting. The timer keeps its signed tick view; the leveling
 seed keeps a wider unsigned save view beside its signed byte runtime alias.
 These state transfers retain their original order and two-byte widths.
 
@@ -400,7 +400,7 @@ or unit dependency is introduced.
 
 MusicOptionsView is a packed two-byte TMusicOptionsState over the unchanged
 MusicOptionBytes initializer. Enabled is the Byte used by MIDI playback and
-the options toggle. UnresolvedSavedByte retains the preceding byte without
+the options toggle. SavedOnlyByte retains the preceding byte without
 assigning it an unsupported role. State IO transfers each byte separately,
 in the original order. Both bytes keep their original defaults.
 
@@ -487,7 +487,7 @@ Initialized procedure-pointer adapters also shift DataVal. GELD's obsolete query
 
 Uninitialized variables follow in the same unit order from 0x4A82, the end of the initialized image. MAP's block is the first: `ProgramAndAccountingStorage` holds the 108 native bytes [0x4A82, 0x4AEE) before `AccountingSaveBlockHead`, and the records overlaid on it (ABRECHNE's accounting and stream views, the DPR's `ModuleState`) count their pads from 0x4A82. The stock units' BSS begins at 0x737E, right after MAP's `ContextHints` (library segment 26 reads 0x737E natively). Game code reads the library's `Application` (DS 0x74CA) directly; no game unit declares a slot over it.
 
-MAP owns the four-byte pointer slots `UnresolvedBuffer` at DS:7376 and `ContextHints` at DS:737A, immediately after `BuildingAttributesPtr`. ENDE in the German edition and COMMONTX in the English edition allocate and free their 1224-byte and 1085-byte heap buffers. The latter holds 35 short strings used by context tips and finance captions; the former's content role remains unresolved. Keeping both slots in MAP preserves the native BSS addresses when game code units follow native segment order. GELDMENU reads `MAP.ContextHints` directly. These source owners are reconstruction choices, not recovered original declarations.
+MAP owns the four-byte pointer slots `UnusedTextBuffer` at DS:7376 and `ContextHints` at DS:737A, immediately after `BuildingAttributesPtr`. ENDE in the German edition and COMMONTX in the English edition allocate and free their 1224-byte and 1085-byte heap buffers. The latter holds 35 short strings used by context tips and finance captions; the former's content role remains unresolved. Keeping both slots in MAP preserves the native BSS addresses when game code units follow native segment order. GELDMENU reads `MAP.ContextHints` directly. These source owners are reconstruction choices, not recovered original declarations.
 
 The program no longer calls `LoadData`. The shared backing remains linked
 at [0x0040, 0x3E6A). Non-pointer bytes, including VMT headers, agree; relocated

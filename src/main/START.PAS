@@ -290,7 +290,7 @@ type
     Value: LongInt;
   end;
   TStartWindowStateView = packed record
-    OpaqueFormPrefix: array[0..33] of Byte;
+    FormFieldsBeforeWindowWords: array[0..33] of Byte;
     UnusedFirstWindowWord: Word;
     UnusedSecondWindowWord: Word;
     PadBeforeStartImage: array[0..341] of Byte;
@@ -439,7 +439,7 @@ type
     EconomyLevelSlider: TEconomyLevelSliderView;
   end;
   TStartModeControlsView = record
-    OpaqueFormPrefix: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     StartImage: Pointer;
 {$IFDEF ENGLISH}
     StartImageRest: array[0..111] of Byte;

@@ -54,7 +54,7 @@ end;
 {$F+}
 
 type
-  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
+  TUnusedTextBuffer = array[0..1223] of Byte;
 
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
@@ -64,7 +64,7 @@ type
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
-  GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
+  GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
@@ -74,7 +74,7 @@ end;
 { ADDRESS: ENGLISH 0x00023f80 }
 procedure ReleaseCommonTextResources;
 begin
-  FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
+  FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));

@@ -100,7 +100,7 @@ begin
               MAP.Slots^[SlotIndex].TileY := StartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
               MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-              MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                 ANIM.GetRotatedTileVariant(ScanX, StartY);
@@ -127,7 +127,7 @@ begin
               MAP.Slots^[SlotIndex].TileY := StartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
               MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-              MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+              MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                 ANIM.GetRotatedTileVariant(ScanX, StartY);
@@ -155,7 +155,7 @@ begin
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(StartX, ScanY);
@@ -182,7 +182,7 @@ begin
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(StartX, ScanY);
@@ -209,7 +209,7 @@ begin
           MAP.Slots^[SlotIndex].TileY := StartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
           MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-          MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+          MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
             ANIM.GetRotatedTileVariant(ScanX, StartY);
@@ -232,7 +232,7 @@ begin
           MAP.Slots^[SlotIndex].TileY := StartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
           MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-          MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+          MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
             ANIM.GetRotatedTileVariant(ScanX, StartY);
@@ -256,7 +256,7 @@ begin
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
         MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-        MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+        MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
           ANIM.GetRotatedTileVariant(StartX, ScanY);
@@ -279,7 +279,7 @@ begin
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
         MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-        MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+        MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
           ANIM.GetRotatedTileVariant(StartX, ScanY);
@@ -414,7 +414,7 @@ begin
                 MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
                 MAP.Slots^[SlotIndex].PixelOffsetX := 0;
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-                MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
                   ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
@@ -431,7 +431,7 @@ begin
                 MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
                 MAP.Slots^[SlotIndex].PixelOffsetX := 0;
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-                MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+                MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
@@ -454,7 +454,7 @@ begin
             MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
@@ -471,7 +471,7 @@ begin
             MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
-            MAP.Slots^[SlotIndex].UnresolvedByteBeforeOcclusion := 1;
+            MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
@@ -499,7 +499,7 @@ begin
         ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
         Slots^[0].PixelOffsetX := 25;
         Slots^[0].PixelOffsetY := 6;
-        Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+        Slots^[0].UnusedSlotFlag := 1;
         Slots^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
@@ -538,7 +538,7 @@ begin
           ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
           Slots^[0].PixelOffsetX := 16;
           Slots^[0].PixelOffsetY := 0;
-          Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+          Slots^[0].UnusedSlotFlag := 1;
           Slots^[0].SkipOcclusionAndTileCleanup := 1;
           Inc(ToolPreviewState.AnimationFrame);
           if ToolPreviewState.AnimationFrame > 7 then
@@ -560,7 +560,7 @@ begin
           ANIM.PSignedActorSlots(Slots)^[0].TileY := HoveredTileY;
           Slots^[0].PixelOffsetX := 22;
           Slots^[0].PixelOffsetY := 0;
-          Slots^[0].UnresolvedByteBeforeOcclusion := 1;
+          Slots^[0].UnusedSlotFlag := 1;
           Slots^[0].SkipOcclusionAndTileCleanup := 1;
           Inc(ToolPreviewState.AnimationFrame);
           if ToolPreviewState.AnimationFrame > 7 then
@@ -1199,7 +1199,7 @@ type
     PixelOffsetX, PixelOffsetY, KindSpecificSelector: Integer;
     SpriteIndex: Word;
     Pad: array[0..7] of Byte;
-    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or a timing counter, depending on state. }
     KindSpecificValue: LongInt;

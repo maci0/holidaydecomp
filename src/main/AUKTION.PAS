@@ -39,7 +39,7 @@ type
     AuctionAnimationBitmap: Graphics.TBitmap;
     AnimationBitmapDC: Word;
     BidderSeat: Word;
-    UnresolvedSavedByte, PressedRegion: Byte;
+    SavedOnlyByte, PressedRegion: Byte;
     TitleCollapsed, Pad659B: Byte;
     LastBidAmount: LongInt;                {659C}
     Phase: Integer;                   {65A0}
@@ -820,7 +820,7 @@ begin
   BlockRead(StateFile, Auction.Amounts[0], 4);
   BlockRead(StateFile, Auction.BidderSeat, 2);
   BlockRead(StateFile, Auction.Selector, 2);
-  BlockRead(StateFile, Auction.UnresolvedSavedByte, 1);
+  BlockRead(StateFile, Auction.SavedOnlyByte, 1);
   BlockRead(StateFile, Auction.PressedRegion, 1);
   BlockRead(StateFile, Auction.TitleCollapsed, 1);
   BlockRead(StateFile, Auction.LastBidAmount, 4);
@@ -838,7 +838,7 @@ begin
   BlockWrite(StateFile, Auction.Amounts[0], 4);
   BlockWrite(StateFile, Auction.BidderSeat, 2);
   BlockWrite(StateFile, Auction.Selector, 2);
-  BlockWrite(StateFile, Auction.UnresolvedSavedByte, 1);
+  BlockWrite(StateFile, Auction.SavedOnlyByte, 1);
   BlockWrite(StateFile, Auction.PressedRegion, 1);
   BlockWrite(StateFile, Auction.TitleCollapsed, 1);
   BlockWrite(StateFile, Auction.LastBidAmount, 4);

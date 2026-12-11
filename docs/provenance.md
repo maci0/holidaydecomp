@@ -2953,3 +2953,12 @@ The user asked for good names on every variable, function and global, and for an
 - Kept: MAP `TLocalByteMask` (the main tree holds uncommitted edits to those lines).
 - Evidence: per-name reads and writes listed by full-file reviews of every unit; `rg -w` collision checks for each new name.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree. Tests that asserted old names were updated.
+
+## 2026-12-11: placeholder names, round 68
+
+The user asked for no placeholder names. A census of `Unresolved*`, `Unknown*` and `Opaque*` names found 25 left.
+
+- Change: fields nothing reads become `Unused*` (`UnusedSlotFlag`, written in ANIM/EREIGN/OBJEKT and never read; `UnusedTextBuffer`, only allocated and freed; `UnusedMessage`, `UnusedHelpSetting`, `UnusedOptionWord`, `UnusedActorValues`, `UnusedTextInputByte` and others). Fields only initialized, saved and loaded become `SavedOnly*`. The skipped prefixes of the WORLDOBJ ledger views are `SkippedBeforeClassZeroCounts`, `SkippedBeforeLoanBalances`, `SkippedBeforeLoanCharges`; 380-byte form prefixes are `FormFields`, as in MAP. UEMAP2 `UnresolvedSavedTailBytes` splits into `PanAnchorX`, `PanAnchorY` (offset 460, the right-click pan anchor `TOverviewPanAnchorView` writes) and `SavedOnlyTailWord`.
+- Kept: GRAPHICS `UnknownHandleCache1..3` (VCL unit; created, never read).
+- Evidence: every use listed with `rg -w`; written-only and save/load-only status read from each site.
+- Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `gen_data.py --check`, `make docs-check` and `make metadata` clean in the verify worktree.
