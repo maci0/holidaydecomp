@@ -22835,7 +22835,7 @@ window interaction remain unchecked.
 
 ## 2026-12-02: construction-preview case layout
 
-EREIGN 18:155B is RenderConstructionPreview. Its mode-8-through-21 work now
+EREIGN 18:155B is RenderMapToolPreview. Its mode-8-through-21 work now
 stays inside the owning case arm. The former jump to an external shared block
 produced inverted short range tests and a shared exit. Keeping the work in
 the case restores both signed range guards and their separate long exit

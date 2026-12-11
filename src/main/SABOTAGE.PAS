@@ -276,7 +276,7 @@ begin
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 42,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
-    SabotageActions^[SelectionState.SelectedSabotageItem].Description2);
+    SabotageActions^[SelectionState.SelectedSabotageItem].UsableOnText);
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 28,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right - Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, 1,
@@ -379,7 +379,7 @@ begin
       ReadLn(DataFile, Line);
       SabotageActions^[ActionIndex].Description := Line;
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].Description2 := Line;
+      SabotageActions^[ActionIndex].UsableOnText := Line;
       ReadLn(DataFile, Line);
       SabotageActions^[ActionIndex].Cost := StrToInt(Line);
       ReadLn(DataFile, Line);

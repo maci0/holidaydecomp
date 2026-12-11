@@ -107,7 +107,7 @@ type
     case Byte of
       0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
           OverlayIndex, Behind, GroundFlag, Occlusion: Integer);
-      1: (Width2, SourceX, SourceY, MaskX, MaskY: Word;
+      1: (UnsignedWidth, SourceX, SourceY, MaskX, MaskY: Word;
           Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
   end;
   TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
@@ -148,7 +148,7 @@ function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
-function GetMappedCategoryName(Category: Byte): string;
+function GetMappedCategoryName(ClassID: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByteValue);
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
@@ -372,14 +372,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060465 }
-function GetMappedCategoryName(Category: Byte): string;
+function GetMappedCategoryName(ClassID: Byte): string;
 type
   TCategoryNameSlots = array[0..10] of string[25];
   PCategoryNameSlots = ^TCategoryNameSlots;
 begin
-  if (Category >= 2) and (Category <> 7) and (Category <= 11) then
-    if Category <= 10 then
-      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[Category]]
+  if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= 11) then
+    if ClassID <= 10 then
+      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[ClassID]]
     else
       GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[7];
 end;
@@ -1498,7 +1498,7 @@ procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
-  GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  GetMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
   GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
@@ -1516,7 +1516,7 @@ procedure LoadGameDataTables;
 begin
   MONITOR.LoadBuildingPositions;
   MONITOR.LoadBuildingNumbers;
-  MONITOR.LoadGroupPositions;
+  MONITOR.LoadGroundPositions;
   MONITOR.LoadGroundNumbers;
   MONITOR.LoadGraphicPositions;
   MONITOR.LoadRoadPositions;
@@ -1540,7 +1540,7 @@ procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
-  FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  FreeMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));

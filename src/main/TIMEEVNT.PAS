@@ -129,8 +129,7 @@ begin
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);
-              AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
-                MAP.TimedEventTablePtr^[Index].Amount);
+              AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value, MAP.TimedEventTablePtr^[Index].Amount);
             end;
           2:
             if (TerrainEventFlags.StormSurgeActive <> 0) or

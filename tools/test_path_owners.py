@@ -70,8 +70,8 @@ begin
  ResourceCaptured[5]:=SizeOf(MAP.GraphicResources.LowQualitySound);
  ResourceCaptured[6]:=Ofs(MAP.GraphicResources.GraphicPositionsPtr);
  ResourceCaptured[7]:=SizeOf(MAP.GraphicResources.GraphicPositionsPtr);
- ResourceCaptured[8]:=Ofs(MAP.GraphicResources.GroupPositionsPtr);
- ResourceCaptured[9]:=SizeOf(MAP.GraphicResources.GroupPositionsPtr);
+ ResourceCaptured[8]:=Ofs(MAP.GraphicResources.GroundPositionsPtr);
+ ResourceCaptured[9]:=SizeOf(MAP.GraphicResources.GroundPositionsPtr);
  ResourceCaptured[10]:=Ofs(MAP.TerrainPositionPointerStorage);
  ResourceCaptured[11]:=SizeOf(MAP.TerrainPositionPointerStorage);
  ResourceCaptured[12]:=Ofs(MAP.TerrainPositionTables.RoadPositionsPtr);

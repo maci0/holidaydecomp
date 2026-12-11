@@ -1,7 +1,7 @@
 unit Monitor;
 { Pascal reconstruction of German code segment 9 (16016 bytes).
   Role: form TFernseher (component count 5): the news monitor, saved-game load and save, terrain map
-  save, session option setup, and the building, group, graphic, ground, road, river, price, name,
+  save, session option setup, and the building, ground position, graphic, ground number, road, river, price, name,
   sabotage text and message table loaders.
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
@@ -60,7 +60,7 @@ procedure SaveGameToFile(FileName: string);
 procedure SaveTerrainMapToFile(FileName: string);
 procedure LoadBuildingPositions;
 procedure LoadBuildingNumbers;
-procedure LoadGroupPositions;
+procedure LoadGroundPositions;
 procedure LoadGroundNumbers;
 procedure LoadGraphicPositions;
 procedure LoadRoadPositions;
@@ -1268,7 +1268,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00092fbd }
-procedure LoadGroupPositions;
+procedure LoadGroundPositions;
 var
   RowIndex: Integer;
   FieldIndex: Integer;
@@ -1284,7 +1284,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 5 do
     begin
-      MAP.GraphicResources.GroupPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GraphicResources.GroundPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;

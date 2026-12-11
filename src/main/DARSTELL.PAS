@@ -31,8 +31,8 @@ type
   TGroundSpritePosition = packed record
     Height, ImageX, ImageY, Width, MaskX, MaskY: Integer;
   end;
-  TGroupSpritePositions = array[0..140] of TGroundSpritePosition;
-  PGroupSpritePositions = ^TGroupSpritePositions;
+  TGroundSpritePositions = array[0..140] of TGroundSpritePosition;
+  PGroundSpritePositions = ^TGroundSpritePositions;
   TRoadSpritePositions = array[0..44] of TGroundSpritePosition;
   PRoadSpritePositions = ^TRoadSpritePositions;
   TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
@@ -486,7 +486,7 @@ type
   TRenderResourceRoots = packed record
     Pad0: array[0..1] of Byte;
     Graphic: PGraphicPositionView;
-    Group: PGroupSpritePositions;
+    Ground: PGroundSpritePositions;
   end;
   TTerrainSprites = packed record
     Road: PRoadSpritePositions;
@@ -516,7 +516,7 @@ type
   PRenderImage = ^TRenderImage;
   TRenderDCs = array[0..16] of Word;
 const
-  GroupSpriteSizeCheck = 1 div Ord(SizeOf(TGroupSpritePositions) = SizeOf(MAP.TGroupPositionTable));
+  GroundSpriteSizeCheck = 1 div Ord(SizeOf(TGroundSpritePositions) = SizeOf(MAP.TGroundPositionTable));
   RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions) = SizeOf(MAP.TRoadPositionTable));
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
@@ -707,13 +707,13 @@ begin
 {$ENDIF}
               begin
                 WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
-                  MinInt32(Roots.Group^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
-                  Roots.Group^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Roots.Group^[SpriteIndex].MaskY, SRCAND);
+                  MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
+                  Roots.Ground^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].MaskY, SRCAND);
                 R.GroundMaskPending := False;
               end;
               WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
-                MinInt32(Roots.Group^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
-                Roots.Group^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Roots.Group^[SpriteIndex].ImageY, SRCPAINT);
+                MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
+                Roots.Ground^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].ImageY, SRCPAINT);
               Painted := 1;
             end;
           end;
@@ -744,7 +744,7 @@ begin
           SpriteIndex := ObjectIndex;
           ImageTop := R.ObjectElevation * 9 + Objects^[SpriteIndex].Top;
           R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
-          R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].Width2 * R.RowParity);
+          R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
           R.DestinationY := R.ScreenY - ImageTop;
           if R.DestinationY <= R.LimitY then
           begin
@@ -764,7 +764,7 @@ begin
               ImageTop := R.ObjectElevation * 9 + PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].Top;
               R.HalfWidth := PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].HalfWidth;
               R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth -
-                PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].Width2 * R.RowParity);
+                PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].UnsignedWidth * R.RowParity);
               ImageHeight := PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].Height;
               R.DestinationY := R.ScreenY - ImageTop;
               if R.DestinationY <= R.LimitY then
@@ -789,7 +789,7 @@ begin
                 PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].Top;
               R.HalfWidth := PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].HalfWidth;
               R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth -
-                PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].Width2 * R.RowParity);
+                PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].UnsignedWidth * R.RowParity);
               ImageHeight := PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].Height;
               R.DestinationY := R.ScreenY - ImageTop;
               if R.DestinationY <= R.LimitY then
@@ -845,7 +845,7 @@ begin
           if R.DestinationY <= R.LimitY then
           begin
             R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
-            R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].Width2 * R.RowParity);
+            R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
             WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               R.LimitY - R.DestinationY,

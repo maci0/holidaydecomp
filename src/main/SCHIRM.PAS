@@ -1115,7 +1115,7 @@ begin
       ANIM.RenderSortedVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
-        EREIGN.RenderConstructionPreview;
+        EREIGN.RenderMapToolPreview;
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then

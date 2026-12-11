@@ -29,7 +29,7 @@ var
   SpawnOffsets: TSpawnOffsetTable absolute UBERMENU.SpawnOffsetBackingBytes;
 procedure UpdateConstructionPreview;
 procedure UpdateMapToolPreview;
-procedure RenderConstructionPreview;
+procedure RenderMapToolPreview;
 procedure RestoreObjectBackgroundRects;
 procedure RestoreSortedObjectBackgroundRects;
 procedure SpawnActorsForTileKind(Coord: LongInt);
@@ -581,7 +581,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0012155b }
-procedure RenderConstructionPreview;
+procedure RenderMapToolPreview;
 var
   ActorIndex: Integer;
 label AfterLoop;

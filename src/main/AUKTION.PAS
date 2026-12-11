@@ -63,7 +63,7 @@ type
   TSabotageListEntry = packed record
     Name: string[20];
     ImageName: string[12];
-    Description, Description2: string;
+    Description, UsableOnText: string;
     Cost: LongInt;
     AllowedBuildingKinds: array[0..SabotageAllowedBuildingCount - 1] of Integer;
   end;

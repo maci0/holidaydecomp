@@ -1269,7 +1269,7 @@ type
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
-  TGroupSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroupSpritePositions; end;
+  TGroundSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroundSpritePositions; end;
   TTerrainSpriteTables = packed record Road: DARSTELL.PRoadSpritePositions; River: DARSTELL.PRiverSpritePositions; end;
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
@@ -1287,7 +1287,7 @@ var
   Frame: Byte;
   Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
-  Group: TGroupSpriteView absolute MAP.GraphicResourceStorage;
+  Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
   Terrain: TTerrainSpriteTables absolute MAP.TerrainPositionPointerStorage;
   Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
@@ -1360,12 +1360,12 @@ begin
                   GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := Group.Sprites^[MAP.SpriteDescriptorIndex].Height;
-          Draw.ClipWidth := Group.Sprites^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipSourceX := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
+          Draw.ClipHeight := Ground.Sprites^[MAP.SpriteDescriptorIndex].Height;
+          Draw.ClipWidth := Ground.Sprites^[MAP.SpriteDescriptorIndex].Width;
+          Draw.ClipSourceX := Ground.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipSourceY := Ground.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipMaskX := Ground.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipMaskY := Ground.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       1:
@@ -2503,7 +2503,7 @@ begin
       RenderSortedVisibleActors;
       if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
-        RenderConstructionPreview;
+        RenderMapToolPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
       if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then

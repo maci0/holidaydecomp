@@ -995,7 +995,7 @@ type
     CategoryRemainders: array[3..9] of LongInt;
     TileRating: Integer;
     RatingBandChanged: Boolean;
-    RatingBandReserved: Byte;
+    UnusedAfterRatingBandChanged: Byte;
     FirstWeightedScore, SecondWeightedScore: LongInt;
   end;
   TEconomyDecayView = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;

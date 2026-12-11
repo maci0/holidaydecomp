@@ -126,7 +126,7 @@ type
     procedure Activate; virtual;
   end;
 
-  { Unreferenced control view. Recovered constructors install the native near
+  { Control view that GELDMENU and SCHLUSS use for VMT calls. Recovered constructors install the native near
     VMT pointer at +9. Its local stubs are not native providers. }
   TControlDispatchView = object
     Top, Left, Width, Height: Integer;
@@ -370,13 +370,10 @@ procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
   TBackgroundMusicPlayerView = packed record Pad: array[0..391] of Byte; Player: TMediaPlayer; end;
-  TTrackFilename = string[12];
-  TTrackFilenames = array[0..6] of TTrackFilename;
-  TTrackFilenameDataView = packed record Prefix: array[0..469] of Byte; Names: TTrackFilenames; end;
 var
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
-  TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
@@ -397,7 +394,7 @@ begin
       Music^.Player.Close;
     end;
     SelectedTrack := TrackNumber - 1;
-    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + TrackData.Names[TrackNumber - 1];
+    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
       Music^.Player.Open;

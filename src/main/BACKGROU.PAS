@@ -59,12 +59,12 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 {$IFDEF FREE_DATA}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 var
-  Position, Length: LongInt;
+  Position, MediaLength: LongInt;
 begin
   Position := Player.Position;
-  Length := Player.Length;
+  MediaLength := Player.Length;
   { AVI drivers may stop at the last frame index instead of the frame count. }
-  AVIPlaybackFinished := (Position = Length) or ((Position = Length - 1) and (Player.Mode = mpStopped));
+  AVIPlaybackFinished := (Position = MediaLength) or ((Position = MediaLength - 1) and (Player.Mode = mpStopped));
 end;
 {$ENDIF}
 

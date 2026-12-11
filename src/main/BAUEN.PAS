@@ -1276,8 +1276,7 @@ begin
   begin
     with SecondChild^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost >
-          AllocatedPercent * Price div 100 then
+        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost > AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
             if PConstructionRules(BuildingAttributesPtr)^[StructureKind].BuildChoiceExclusionCode <> 1 then
             begin

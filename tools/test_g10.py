@@ -1007,10 +1007,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, RENDER_TABLE_TYPES + 'type\n' +
                   source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions') +
-                  source_types('DARSTELL', 'TGroundSpritePosition', 'TGroupSpritePositions', 'PGroupSpritePositions',
+                  source_types('DARSTELL', 'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions') +
-                  source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroupPositionTable',
+                  source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroundPositionTable',
                                'TRoadPositionTable', 'TRiverPositionTable') +
                   source_types('DATEN.INC', 'TTerrainSlopeHeightTable', 'TTerrainSlopeHeightView'))
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')

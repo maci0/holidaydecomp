@@ -79,7 +79,7 @@ procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
-  GetMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  GetMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
   GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
   GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
@@ -96,7 +96,7 @@ procedure LoadGameDataTables;
 begin
   MONITOR.LoadBuildingPositions;
   MONITOR.LoadBuildingNumbers;
-  MONITOR.LoadGroupPositions;
+  MONITOR.LoadGroundPositions;
   MONITOR.LoadGroundNumbers;
   MONITOR.LoadGraphicPositions;
   MONITOR.LoadRoadPositions;
@@ -118,7 +118,7 @@ procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
-  FreeMem(MAP.GraphicResources.GroupPositionsPtr, SizeOf(MAP.TGroupPositionTable));
+  FreeMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, SizeOf(MAP.TGroundNumberWords));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));

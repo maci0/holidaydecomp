@@ -6426,7 +6426,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         self.assertEqual(sum(i.op_str == 'di, ptr [bp + 8]' for i in body), 2)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        self.assertIn('function GetMappedCategoryName(Category: Byte): string;', source.split('\nimplementation\n', 1)[0])
+        self.assertIn('function GetMappedCategoryName(ClassID: Byte): string;', source.split('\nimplementation\n', 1)[0])
         self.assertNotIn('procedure GetMappedCategoryName', source)
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
@@ -6555,9 +6555,9 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure SelectMusicTrack('))
         choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(Pointer\(bild\)\);', body)
         self.assertEqual(choices, [(str(i), str(i)) for i in range(1, 8)])
-        self.assertIn('TTrackFilename = string[12];', body)
-        self.assertIn('TTrackFilenames = array[0..6] of TTrackFilename;', body)
-        self.assertIn('TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;', body)
+        self.assertIn('TrackFileNames: array[0..6] of string[12];', (ROOT / 'src/main/SCHLUSS.PAS').read_text())
+        self.assertIn('Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;', body)
+        self.assertIn('Playlist.TrackFileNames[TrackNumber - 1];', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
                       'SelectedTrack := TrackNumber - 1;', 'Music^.Player.FileName :=',
@@ -6868,7 +6868,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (23, 0x15F4, 48, 19, 'UEMAP2.RefreshOverviewRouteArea', []),
                  (23, 0x1624, 48, 19, 'UEMAP2.RefreshOverviewChangedArea', []),
                  (23, 0x1654, 48, 19, 'UEMAP2.RefreshOverviewLayers1To4Area', []),
-                 (18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
+                 (18, 0x155B, 731, 236, 'EREIGN.RenderMapToolPreview', []),
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
@@ -7105,7 +7105,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (7, 0x3B46, 692, 269, 'LADEN.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
         checked_heads = {
             'GFX.DrawBitmapText': 0x65DE,
-            'EREIGN.RenderConstructionPreview': 0x6FD6,
+            'EREIGN.RenderMapToolPreview': 0x6FD6,
             'SCHLUSS.RebuildRegionChildReferences': 0X6F10,
             'SCHLUSS.ReadFirstRegionChildren': 0X6F10,
             'SCHLUSS.WriteFirstRegionChildren': 0X6F10,

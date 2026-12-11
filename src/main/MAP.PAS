@@ -253,8 +253,8 @@ type
   PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
   TBuildingPositionWords = array[0..672, 0..11] of Word;
   PBuildingPositionWords = ^TBuildingPositionWords;
-  TGroupPositionTable = array[0..140, 0..5] of Word;
-  PGroupPositionTable = ^TGroupPositionTable;
+  TGroundPositionTable = array[0..140, 0..5] of Word;
+  PGroundPositionTable = ^TGroundPositionTable;
   TGraphicPositionTable = array[0..132, 0..5] of Word;
   PGraphicPositionTable = ^TGraphicPositionTable;
   TRoadPositionTable = array[0..44, 0..5] of Word;
@@ -465,7 +465,7 @@ type
   TGraphicResourceStateView = packed record
     LowQualitySound, UnusedAfterSoundQuality: Byte;
     GraphicPositionsPtr: PGraphicPositionTable;
-    GroupPositionsPtr: PGroupPositionTable;
+    GroundPositionsPtr: PGroundPositionTable;
   end;
   TTerrainPositionPointers = packed record
     RoadPositionsPtr: PRoadPositionTable;
@@ -532,7 +532,7 @@ const
   BuildingNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNameRows) = 32512);
   BuildingCategoryNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingCategoryNameRows) = 2048);
   BuildingPositionWordsSizeCheck = 1 div Ord(SizeOf(TBuildingPositionWords) = 16152);
-  GroupPositionTableSizeCheck = 1 div Ord(SizeOf(TGroupPositionTable) = 1692);
+  GroundPositionTableSizeCheck = 1 div Ord(SizeOf(TGroundPositionTable) = 1692);
   GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);

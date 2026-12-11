@@ -147,9 +147,9 @@ type
   end;
 
   TGraphicsObject = class(TPersistent)
-private
-  FOnChange: TNotifyEvent; { offset 4 }
-  FResource: PResource; { offset 12 }
+  private
+    FOnChange: TNotifyEvent; { offset 4 }
+    FResource: PResource; { offset 12 }
   protected
     procedure Changed; dynamic;
   public
@@ -157,11 +157,11 @@ private
   end;
 
   TFont = class(TGraphicsObject)
-private
-  FColor: TColor; { offset 16 }
-  FPixelsPerInch: Integer; { offset 20 }
-  procedure GetData(var FontData: TFontData);
-  procedure SetData(const FontData: TFontData);
+  private
+    FColor: TColor; { offset 16 }
+    FPixelsPerInch: Integer; { offset 20 }
+    procedure GetData(var FontData: TFontData);
+    procedure SetData(const FontData: TFontData);
   protected
     function GetHandle: HFont;
     function GetHeight: Integer;
@@ -192,10 +192,10 @@ private
   end;
 
   TPen = class(TGraphicsObject)
-private
-  FMode: TPenMode; { offset 16 }
-  procedure GetData(var PenData: TPenData);
-  procedure SetData(const PenData: TPenData);
+  private
+    FMode: TPenMode; { offset 16 }
+    procedure GetData(var PenData: TPenData);
+    procedure SetData(const PenData: TPenData);
   protected
     function GetColor: TColor;
     procedure SetColor(Value: TColor);
@@ -219,9 +219,9 @@ private
   end;
 
   TBrush = class(TGraphicsObject)
-private
-  procedure GetData(var BrushData: TBrushData);
-  procedure SetData(const BrushData: TBrushData);
+  private
+    procedure GetData(var BrushData: TBrushData);
+    procedure SetData(const BrushData: TBrushData);
   protected
     function GetBitmap: TBitmap;
     procedure SetBitmap(Value: TBitmap);
@@ -246,40 +246,40 @@ private
 
   TFillMode = (fmAlternate, fmWinding);
 
-  TCopyMode = Longint;
+  TCopyMode = LongInt;
 
   TCanvasStates = (csHandleValid, csFontValid, csPenValid, csBrushValid);
   TCanvasState = set of TCanvasStates;
 
   TCanvas = class(TPersistent)
-private
-  FHandle: Word; { offset 4 }
-  State: TCanvasState; { offset 6 }
-  FFont: TFont; { offset 7 }
-  FPen: TPen; { offset 11 }
-  FBrush: TBrush; { offset 15 }
-  FPenPos: TPoint; { offset 19 }
-  FCopyMode: LongInt; { offset 23 }
-  FOnChange: TNotifyEvent; { offset 27 }
-  FOnChanging: TNotifyEvent; { offset 35 }
-  procedure CreateBrush;
-  procedure CreateFont;
-  procedure CreatePen;
-  procedure BrushChanged(ABrush: TObject);
-  procedure DeselectHandles;
-  function GetClipRect: TRect;
-  function GetHandle: Word;
-  function GetPenPos: TPoint;
-  function GetPixel(X: Integer; Y: Integer): TColor;
-  procedure FontChanged(AFont: TObject);
-  procedure PenChanged(APen: TObject);
-  procedure SetBrush(Value: TBrush);
-  procedure SetFont(Value: TFont);
-  procedure SetHandle(Value: Word);
-  procedure SetPen(Value: TPen);
-  procedure SetPenPos(Value: TPoint);
-  procedure SetPixel(X: Integer; Y: Integer; Value: TColor);
-  procedure RequiredState(ReqState: TCanvasState);
+  private
+    FHandle: Word; { offset 4 }
+    State: TCanvasState; { offset 6 }
+    FFont: TFont; { offset 7 }
+    FPen: TPen; { offset 11 }
+    FBrush: TBrush; { offset 15 }
+    FPenPos: TPoint; { offset 19 }
+    FCopyMode: LongInt; { offset 23 }
+    FOnChange: TNotifyEvent; { offset 27 }
+    FOnChanging: TNotifyEvent; { offset 35 }
+    procedure CreateBrush;
+    procedure CreateFont;
+    procedure CreatePen;
+    procedure BrushChanged(ABrush: TObject);
+    procedure DeselectHandles;
+    function GetClipRect: TRect;
+    function GetHandle: Word;
+    function GetPenPos: TPoint;
+    function GetPixel(X: Integer; Y: Integer): TColor;
+    procedure FontChanged(AFont: TObject);
+    procedure PenChanged(APen: TObject);
+    procedure SetBrush(Value: TBrush);
+    procedure SetFont(Value: TFont);
+    procedure SetHandle(Value: Word);
+    procedure SetPen(Value: TPen);
+    procedure SetPenPos(Value: TPoint);
+    procedure SetPixel(X: Integer; Y: Integer; Value: TColor);
+    procedure RequiredState(ReqState: TCanvasState);
   protected
     procedure Changed; virtual;
     procedure Changing; virtual;
@@ -336,11 +336,11 @@ private
     OnChange runs whenever the graphic changes. }
 
   TGraphic = class(TPersistent)
-private
-  FOnChange: TNotifyEvent; { offset 4 }
-  FModified: Boolean; { offset 12 }
-  FReserved: Byte; { offset 13 }
-  procedure SetModified(Value: Boolean);
+  private
+    FOnChange: TNotifyEvent; { offset 4 }
+    FModified: Boolean; { offset 12 }
+    FReserved: Byte; { offset 13 }
+    procedure SetModified(Value: Boolean);
   protected
     constructor Create; virtual;
     procedure Changed(Sender: TObject);
@@ -386,21 +386,21 @@ private
     Bitmap and Icon replace mismatched contents with a blank bitmap or icon.
     Metafile replaces contents with a blank metafile when they are not already a metafile. }
   TPicture = class(TPersistent)
-private
-  FGraphic: TGraphic; { offset 4 }
-  FOnChange: TNotifyEvent; { offset 8 }
-  procedure ForceType(GraphicType: TGraphicClass);
-  function GetBitmap: TBitmap;
-  function GetHeight: Integer;
-  function GetIcon: TIcon;
-  function GetMetafile: TMetafile;
-  function GetWidth: Integer;
-  procedure ReadData(Stream: TStream);
-  procedure SetBitmap(Value: TBitmap);
-  procedure SetGraphic(Value: TGraphic);
-  procedure SetIcon(Value: TIcon);
-  procedure SetMetafile(Value: TMetafile);
-  procedure WriteData(Stream: TStream);
+  private
+    FGraphic: TGraphic; { offset 4 }
+    FOnChange: TNotifyEvent; { offset 8 }
+    procedure ForceType(GraphicType: TGraphicClass);
+    function GetBitmap: TBitmap;
+    function GetHeight: Integer;
+    function GetIcon: TIcon;
+    function GetMetafile: TMetafile;
+    function GetWidth: Integer;
+    procedure ReadData(Stream: TStream);
+    procedure SetBitmap(Value: TBitmap);
+    procedure SetGraphic(Value: TGraphic);
+    procedure SetIcon(Value: TIcon);
+    procedure SetMetafile(Value: TMetafile);
+    procedure WriteData(Stream: TStream);
   protected
     procedure Changed(Sender: TObject);
     procedure DefineProperties(Filer: TFiler); override;
@@ -433,26 +433,26 @@ private
     Inch 0 means no scaling: Width and Height return the stored size. }
 
   TMetafileImage = class(TObject)
-private
-  FRefCount: Integer; { offset 4 }
-  FHandle: Word; { offset 6 }
-  FWidth: Integer; { offset 8 }
-  FHeight: Integer; { offset 10 }
-  FInch: Word; { offset 12 }
-  FReserved: Word; { offset 14 }
-  procedure Reference;
-  procedure Release;
+  private
+    FRefCount: Integer; { offset 4 }
+    FHandle: Word; { offset 6 }
+    FWidth: Integer; { offset 8 }
+    FHeight: Integer; { offset 10 }
+    FInch: Word; { offset 12 }
+    FReserved: Word; { offset 14 }
+    procedure Reference;
+    procedure Release;
   end;
 
   TMetafile = class(TGraphic)
-private
-  FImage: TMetafileImage; { offset 14 }
-  function GetHandle: Word;
-  function GetInch: Word;
-  procedure NewImage;
-  procedure SetHandle(Value: Word);
-  procedure SetInch(Value: Word);
-  procedure UniqueImage;
+  private
+    FImage: TMetafileImage; { offset 14 }
+    function GetHandle: Word;
+    function GetInch: Word;
+    procedure NewImage;
+    procedure SetHandle(Value: Word);
+    procedure SetInch(Value: Word);
+    procedure UniqueImage;
   protected
     function GetEmpty: Boolean; override;
     function GetHeight: Integer; override;
@@ -484,46 +484,46 @@ private
     Palette is the realized HPALETTE. Monochrome identifies monochrome bitmaps. }
 
   TInternalImage = class(TObject)
-private
-  FRefCount: Integer; { offset 4 }
-  FMemoryImage: TMemoryStream; { offset 6 }
-  procedure Reference;
-  procedure Release;
-  procedure FreeHandle; virtual; abstract;
+  private
+    FRefCount: Integer; { offset 4 }
+    FMemoryImage: TMemoryStream; { offset 6 }
+    procedure Reference;
+    procedure Release;
+    procedure FreeHandle; virtual; abstract;
   end;
 
   TBitmapImage = class(TInternalImage)
-private
-  FHandle: Word; { offset 10 }
-  FPalette: Word; { offset 12 }
-  FWidth: Integer; { offset 14 }
-  FHeight: Integer; { offset 16 }
-  FMonochrome: Boolean; { offset 18 }
-  FReserved: Byte; { offset 19 }
-  procedure FreeHandle; override;
+  private
+    FHandle: Word; { offset 10 }
+    FPalette: Word; { offset 12 }
+    FWidth: Integer; { offset 14 }
+    FHeight: Integer; { offset 16 }
+    FMonochrome: Boolean; { offset 18 }
+    FReserved: Byte; { offset 19 }
+    procedure FreeHandle; override;
   end;
 
   TBitmap = class(TGraphic)
-private
-  FImage: TBitmapImage; { offset 14 }
-  FCanvas: TCanvas; { offset 18 }
-  procedure Changing(Sender: TObject);
-  procedure CopyImage(AHandle: Word; APalette: Word; AWidth: Integer; AHeight: Integer; AMonochrome: Boolean);
-  procedure FreeContext;
-  function GetCanvas: TCanvas;
-  function GetHandle: Word;
-  function GetMonochrome: Boolean;
-  function GetPalette: Word;
-  function GetTransparentColor: TColor;
-  procedure HandleNeeded;
-  procedure ReadStream(Size: LongInt; Stream: TStream);
-  procedure SetHandle(Value: Word);
-  procedure SetMonochrome(Value: Boolean);
-  procedure SetPalette(Value: Word);
-  procedure MemoryImageNeeded;
-  procedure NewImage(NewHandle: Word; NewPalette: Word; NewWidth: Integer; NewHeight: Integer; NewMonochrome: Boolean;
-    NewImage: TMemoryStream);
-  procedure WriteStream(Stream: TStream; WriteSize: Boolean);
+  private
+    FImage: TBitmapImage; { offset 14 }
+    FCanvas: TCanvas; { offset 18 }
+    procedure Changing(Sender: TObject);
+    procedure CopyImage(AHandle: Word; APalette: Word; AWidth: Integer; AHeight: Integer; AMonochrome: Boolean);
+    procedure FreeContext;
+    function GetCanvas: TCanvas;
+    function GetHandle: Word;
+    function GetMonochrome: Boolean;
+    function GetPalette: Word;
+    function GetTransparentColor: TColor;
+    procedure HandleNeeded;
+    procedure ReadStream(Size: LongInt; Stream: TStream);
+    procedure SetHandle(Value: Word);
+    procedure SetMonochrome(Value: Boolean);
+    procedure SetPalette(Value: Word);
+    procedure MemoryImageNeeded;
+    procedure NewImage(NewHandle: Word; NewPalette: Word; NewWidth: Integer; NewHeight: Integer; NewMonochrome: Boolean;
+      NewImage: TMemoryStream);
+    procedure WriteStream(Stream: TStream; WriteSize: Boolean);
   protected
     procedure Draw(ACanvas: TCanvas; const Rect: TRect); override;
     function GetEmpty: Boolean; override;
@@ -558,19 +558,19 @@ private
   { TIcon wraps a Windows HICON, exposed as Handle. Drawing cannot stretch it. }
 
   TIconImage = class(TInternalImage)
-private
-  FHandle: Word; { offset 10 }
-  procedure FreeHandle; override;
+  private
+    FHandle: Word; { offset 10 }
+    procedure FreeHandle; override;
   end;
 
   TIcon = class(TGraphic)
-private
-  FImage: TIconImage; { offset 14 }
-  function GetHandle: Word;
-  procedure HandleNeeded;
-  procedure ImageNeeded;
-  procedure NewImage(NewHandle: Word; NewImage: TMemoryStream);
-  procedure SetHandle(Value: Word);
+  private
+    FImage: TIconImage; { offset 14 }
+    function GetHandle: Word;
+    procedure HandleNeeded;
+    procedure ImageNeeded;
+    procedure NewImage(NewHandle: Word; NewImage: TMemoryStream);
+    procedure SetHandle(Value: Word);
   protected
     procedure Draw(ACanvas: TCanvas; const Rect: TRect); override;
     function GetEmpty: Boolean; override;
@@ -593,17 +593,17 @@ private
   { TImageList }
 
   TImageList = class
-private
-  FWidth: Integer; { offset 4 }
-  FHeight: Integer; { offset 6 }
-  FUsed: LongInt; { offset 8 }
-  FDelta: Integer; { offset 12 }
-  FImage: TBitmap; { offset 14 }
-  FMask: TBitmap; { offset 18 }
-  FInfo: TList; { offset 22 }
-  function AllocateSpace: Integer;
-  procedure CheckImage(Value: TBitmap);
-  function GetCount: Integer;
+  private
+    FWidth: Integer; { offset 4 }
+    FHeight: Integer; { offset 6 }
+    FUsed: LongInt; { offset 8 }
+    FDelta: Integer; { offset 12 }
+    FImage: TBitmap; { offset 14 }
+    FMask: TBitmap; { offset 18 }
+    FInfo: TList; { offset 22 }
+    function AllocateSpace: Integer;
+    procedure CheckImage(Value: TBitmap);
+    function GetCount: Integer;
   public
     constructor Create(AWidth, AHeight: Integer);
     destructor Destroy; override;
@@ -622,16 +622,16 @@ private
 function GraphicFilter(GraphicClass: TGraphicClass): string;
 function GraphicExtension(GraphicClass: TGraphicClass): string;
 
-function ColorToRGB(Color: TColor): Longint;
+function ColorToRGB(Color: TColor): LongInt;
 function ColorToString(Color: TColor): string;
 function StringToColor(S: string): TColor;
 procedure GetColorValues(Proc: TGetStrProc);
-function ColorToIdent(Color: Longint; var Ident: string): Boolean;
-function IdentToColor(const Ident: string; var Color: Longint): Boolean;
+function ColorToIdent(Color: LongInt; var Ident: string): Boolean;
+function IdentToColor(const Ident: string; var Color: LongInt): Boolean;
 
-function MemAlloc(Size: Longint): Pointer;
+function MemAlloc(Size: LongInt): Pointer;
 procedure GetDIBSizes(Bitmap: HBITMAP; var InfoHeaderSize: Integer;
-  var ImageSize: Longint);
+  var ImageSize: LongInt);
 function GetDIB(Bitmap: HBITMAP; Palette: HPALETTE; var BitmapInfo; var Bits): Boolean;
 
 procedure InitGraphics;
@@ -642,7 +642,7 @@ implementation
 uses Controls, Forms, Consts;
 
 type
-  TColorEntry = record Value:LongInt; Name:PChar; end;
+  TColorEntry = record Value: LongInt; Name: PChar; end;
 
 type
   TIconFileHeader = packed record Reserved, wType, Count: Word; end;
@@ -653,7 +653,7 @@ type
   TIconRec = packed record
     Width, Height: Byte;
     Colors, Reserved1, Reserved2: Word;
-    DIBSize, DIBOffset: Longint;
+    DIBSize, DIBOffset: LongInt;
   end;
 
 type
@@ -665,18 +665,9 @@ type
     PlaneCount, BitsPerPixel: Byte;
   end;
 
-
 type
   TIconDIBColors = array[0..1] of LongInt; PIconDIBColors = ^TIconDIBColors;
-  TCoreDIBInfo = record bmiHeader:TBitmapCoreHeader; Colors:array[0..0]of TRGBTriple; end; PCoreDIBInfo=^TCoreDIBInfo;
-
-
-
-
-
-
-
-
+  TCoreDIBInfo = record bmiHeader: TBitmapCoreHeader; Colors: array[0..0] of TRGBTriple; end; PCoreDIBInfo = ^TCoreDIBInfo;
 
 type
   { Only the default registry records' complete 16-byte extent is established. }
@@ -688,13 +679,8 @@ type
     Next: PFileFormatView;
   end;
 
-
-
 const
   ResInfoSize = SizeOf(TResource) - SizeOf(TFontData);
-
-
-{$F+}
 
 {$F-}
 procedure InvalidGraphic(Ident: Word); forward;
@@ -734,151 +720,6 @@ procedure ReadDIB(Stream: TStream; var Bitmap: HBitmap;
 procedure ReadIcon(Stream: TStream; var Icon: HICON; ImageCount: Integer;
   StartOffset: Integer); forward;
 procedure WriteIcon(Stream: TStream; Icon: HICON; WriteLength: Boolean); forward;
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F-}
-
-
-{$F+}
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-{$F-}
-
-
-{$F-}
-
-
-{$F-}
-
-
-{$F+}
-
-{$F+}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 type
   TImageListEntry = record
@@ -886,285 +727,6 @@ type
       0: (Value: Pointer);
       1: (Offset: Integer; Masked: Boolean);
   end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{$F+}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{$F-}
-
-
 
 type
   TPlaceableMetafileHeader = packed record
@@ -1177,268 +739,6 @@ type
   end;
   PMetafileWord = ^Word;
 
-
-
-
-
-
-{$F+}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-
-
-{$F+}
-
-
-
-
-
-
-
-
-{$F+}
-
-
-{$F+}
-
-
-{$F+}
-
-
-
-
-
-
-
-
-{$F+}
-
-
-
-
-
 var
   ScreenLogPixels: Integer;
   StockPen: HPen;
@@ -1447,7 +747,7 @@ var
   StockIcon: HIcon;
 
 const
-Colors: array[0..36] of TColorEntry = (
+  Colors: array[0..36] of TColorEntry = (
     (Value:clBlack; Name:'clBlack'),
     (Value:clMaroon; Name:'clMaroon'),
     (Value:clGreen; Name:'clGreen'),
@@ -1485,13 +785,12 @@ Colors: array[0..36] of TColorEntry = (
     (Value:clBtnText; Name:'clBtnText'),
     (Value:clInactiveCaptionText; Name:'clInactiveCaptionText'),
     (Value:clBtnHighlight; Name:'clBtnHighlight'));
-DefFontData: TFontData = (Handle:0; Height:0; Pitch:fpDefault;
+  DefFontData: TFontData = (Handle:0; Height:0; Pitch:fpDefault;
     Style:[]; Name:'System');
-DefPenData:TPenData=(Handle:0;Color:clBlack;Width:1;Style:psSolid);
-PenStyles:array[TPenStyle]of Word=(PS_SOLID,PS_DASH,PS_DOT,PS_DASHDOT,
-    PS_DASHDOTDOT,PS_NULL,PS_INSIDEFRAME);
-DefBrushData: TBrushData = (Handle:0; Color:clWhite; Bitmap:nil; Style:bsSolid);
-PenModes: array[TPenMode] of Integer = (
+  DefPenData: TPenData = (Handle:0; Color:clBlack; Width:1; Style:psSolid);
+  PenStyles: array[TPenStyle] of Word = (PS_SOLID, PS_DASH, PS_DOT, PS_DASHDOT, PS_DASHDOTDOT, PS_NULL, PS_INSIDEFRAME);
+  DefBrushData: TBrushData = (Handle:0; Color:clWhite; Bitmap:nil; Style:bsSolid);
+  PenModes: array[TPenMode] of Integer = (
     R2_BLACK, R2_WHITE, R2_NOP, R2_NOT, R2_COPYPEN, R2_NOTCOPYPEN,
     R2_MERGEPENNOT, R2_MASKPENNOT, R2_MERGENOTPEN, R2_MASKNOTPEN,
     R2_MERGEPEN, R2_NOTMERGEPEN, R2_MASKPEN, R2_NOTMASKPEN,
@@ -1510,10 +809,7 @@ type
 var
   FontManager, PenManager, BrushManager: TResourceManager;
 
-
 {$I SDKPRIM.INC}
-{$F+}
-
 {$F+}
 constructor TResourceManager.Create(AResDataSize: Word);
 begin
@@ -1611,17 +907,17 @@ end;
 {$F+}
 procedure PaletteChanged;
 var I: Integer;
-  {$F-}
+{$F-}
   procedure ClearColor(Resource: PResource);
   begin
     while Resource <> nil do
     begin
       with Resource^ do
-      if (Handle <> 0) and (Pen.Color < 0) then
-      begin
-        DeleteObject(Handle);
-        Handle := 0;
-      end;
+        if (Handle <> 0) and (Pen.Color < 0) then
+        begin
+          DeleteObject(Handle);
+          Handle := 0;
+        end;
       Resource := Resource^.Next;
     end;
   end;
@@ -1736,7 +1032,10 @@ begin
         lfWidth := 0;
         lfEscapement := 0;
         lfOrientation := 0;
-        if fsBold in Font.Style then lfWeight := FW_BOLD else lfWeight := FW_NORMAL;
+        if fsBold in Font.Style then
+          lfWeight := FW_BOLD
+        else
+          lfWeight := FW_NORMAL;
         lfItalic := Byte(fsItalic in Font.Style);
         lfUnderline := Byte(fsUnderline in Font.Style);
         lfStrikeOut := Byte(fsStrikeOut in Font.Style);
@@ -2268,13 +1567,12 @@ end;
 {$F+}
 procedure TCanvas.DeselectHandles;
 begin
-  if (FHandle <> 0) and
-    (State-[csFontValid, csPenValid, csBrushValid] <> State) then
+  if (FHandle <> 0) and (State - [csFontValid, csPenValid, csBrushValid] <> State) then
   begin
     SelectObject(FHandle, StockPen);
     SelectObject(FHandle, StockBrush);
     SelectObject(FHandle, StockFont);
-    State := State-[csFontValid, csPenValid, csBrushValid];
+    State := State - [csFontValid, csPenValid, csBrushValid];
   end;
 end;
 
@@ -2431,9 +1729,10 @@ end;
 
 {$F+}
 function MemAlloc;
-var Mem:THandle;
+var Mem: THandle;
 begin
-  if Size < 65535 then GetMem(Result, Size)
+  if Size < 65535 then
+    GetMem(Result, Size)
   else
   begin
     Mem := GlobalAlloc(HeapAllocFlags, Size);
@@ -2495,7 +1794,7 @@ function PaletteFromInfoDIB(var Info: TBitmapInfo): HPalette;
 var
   Palette: PLogPalette;
   ColorCount, I: Integer;
-  PaletteSize: Longint;
+  PaletteSize: LongInt;
   DC: HDC;
   Window: HWnd;
   { Native frame contains this unread region; its original declaration is unknown. }
@@ -2616,7 +1915,7 @@ function PaletteFromCoreDIB(var Info: TCoreDIBInfo): HPalette;
 var
   Palette: PLogPalette;
   ColorCount, I: Integer;
-  PaletteSize: Longint;
+  PaletteSize: LongInt;
 begin
   Result := 0;
   ColorCount := DIBColorCount(Info.bmiHeader.bcBitCount);
@@ -2865,7 +2164,7 @@ begin
         try
           AndMem := ResData;
           with AndInfo do
-            XorMem := Pointer(Longint(ResData) + AndLen);
+            XorMem := Pointer(LongInt(ResData) + AndLen);
           GetBitmapBits(AndBits, AndLen, AndMem);
           GetBitmapBits(XorBits, XorLen, XorMem);
           DeleteObject(XorBits);
@@ -3045,7 +2344,7 @@ end;
 {$F-}
 procedure WriteIcon(Stream: TStream; Icon: HICON; WriteLength: Boolean);
 var
-  Length, MonoSize, ColorSize: Longint;
+  Length, MonoSize, ColorSize: LongInt;
   CI: TCursorOrIcon;
   List: TIconRec;
   IconData: Pointer;
@@ -3070,8 +2369,8 @@ begin
   end;
   Width := PNativeIconImage(IconData)^.Width;
   Height := PNativeIconImage(IconData)^.Height;
-  MonoDIB := Pointer(Longint(IconData) + SizeOf(TNativeIconImage));
-  ColorDIB := Pointer(Longint(MonoDIB) + Height * IconScanlineBytes(Width));
+  MonoDIB := Pointer(LongInt(IconData) + SizeOf(TNativeIconImage));
+  ColorDIB := Pointer(LongInt(MonoDIB) + Height * IconScanlineBytes(Width));
   ColorBitmap := CreateBitmap(Width, Height, DevicePlanes, BitsPerPixel, ColorDIB);
   try
     MonoBitmap := CreateBitmap(Width, Height, 1, 1, MonoDIB);
@@ -3095,10 +2394,10 @@ begin
           List.DIBSize := MonoSize - MonoHeaderSize + ColorSize - ColorHeaderSize;
           List.DIBOffset := SizeOf(CI) + SizeOf(List);
           Stream.Write(List, SizeOf(List));
-          with PBitmapInfoHeader(Pointer(Longint(ColorDIB) + ColorHeaderSize))^ do
+          with PBitmapInfoHeader(Pointer(LongInt(ColorDIB) + ColorHeaderSize))^ do
             Inc(biHeight, biHeight);
-          Stream.Write(Pointer(Longint(ColorDIB) + ColorHeaderSize)^, ColorSize - ColorHeaderSize);
-          Stream.Write(Pointer(Longint(MonoDIB) + MonoHeaderSize)^, MonoSize - MonoHeaderSize);
+          Stream.Write(Pointer(LongInt(ColorDIB) + ColorHeaderSize)^, ColorSize - ColorHeaderSize);
+          Stream.Write(Pointer(LongInt(MonoDIB) + MonoHeaderSize)^, MonoSize - MonoHeaderSize);
         finally
           FreeMem(MonoDIB, MonoSize);
         end;
@@ -3317,7 +2616,8 @@ begin
   Format := FileFormatList;
   while Format <> nil do
     with Format^ do
-      if Extension <> Ext then Format := Next
+      if Extension <> Ext then
+        Format := Next
       else
       begin
         NewGraphic := GraphicClass.Create;
@@ -3369,7 +2669,8 @@ begin
     Format := FileFormatList;
     while Format <> nil do
       with Format^ do
-        if GraphicClass.ClassName <> CName then Format := Next
+        if GraphicClass.ClassName <> CName then
+          Format := Next
         else
         begin
           NewGraphic := GraphicClass.Create;
@@ -3652,7 +2953,8 @@ begin
         with MetaPict^, FImage do
         begin
           mm := MM_HIMETRIC;
-          if FInch = Screen.PixelsPerInch then mm := MM_TEXT
+          if FInch = Screen.PixelsPerInch then
+            mm := MM_TEXT
           else
             for I := 0 to 4 do
               if FInch <= Inches[I] then
@@ -4929,7 +4231,7 @@ end;
 
 {$F+}
 procedure GetDIBSizes(Bitmap: HBITMAP; var InfoHeaderSize: Integer;
-  var ImageSize: Longint);
+  var ImageSize: LongInt);
 begin
 end;
 

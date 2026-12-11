@@ -210,10 +210,8 @@ type
     Scenario12ToggleText: string;
     PadBeforeScenario13ToggleText: array[0..25] of Byte;
     Scenario13ToggleText: string;
-    Scenario13ToggleTextRest: array[0..34] of Byte;
-{$ELSE}
-    PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
 {$ENDIF}
+    PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
     AuxiliaryButtonText: string;
   end;
   PStartWindowTextView = ^TStartWindowTextView;
@@ -535,8 +533,8 @@ type
     Scenario5Toggle: TStartControlDispatchView;
     Scenario5ToggleRest: array[0..270] of Byte;
     Scenario6Toggle: TStartControlDispatchView;
-{$IFDEF ENGLISH}
     Scenario6ToggleRest: array[0..270] of Byte;
+{$IFDEF ENGLISH}
     Scenario8Toggle: TStartControlDispatchView;
     Scenario8ToggleRest: array[0..270] of Byte;
     Scenario9Toggle: TStartControlDispatchView;
@@ -549,10 +547,8 @@ type
     Scenario12ToggleRest: array[0..270] of Byte;
     Scenario13Toggle: TStartControlDispatchView;
     Scenario13ToggleRest: array[0..270] of Byte;
-    AuxiliaryButton: array[0..277] of Byte;
-{$ELSE}
-    PadAfterScenario6Toggle: array[0..548] of Byte; { toggle tail and AuxiliaryButton }
 {$ENDIF}
+    AuxiliaryButton: array[0..277] of Byte;
     BackgroundBitmap: TBitmap;
     PlayerNameInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;

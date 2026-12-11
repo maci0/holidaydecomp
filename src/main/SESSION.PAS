@@ -308,7 +308,7 @@ begin
   BlockWrite(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
   BlockWrite(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
   BlockWrite(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
-  BlockWrite(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
+  BlockWrite(StateFile, MAP.WindowUiState.EnabledStates, SizeOf(MAP.WindowUiState.EnabledStates));
   WriteWindowStates(StateFile);
   {$I+}
 end;
@@ -342,7 +342,7 @@ begin
   BlockRead(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
   BlockRead(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
   BlockRead(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
-  BlockRead(StateFile, MAP.WindowUiStateStorage, SizeOf(MAP.WindowUiState.EnabledStates));
+  BlockRead(StateFile, MAP.WindowUiState.EnabledStates, SizeOf(MAP.WindowUiState.EnabledStates));
   RestoreWindowStates(StateFile);
   {$I+}
 end;
