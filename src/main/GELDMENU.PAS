@@ -50,7 +50,7 @@ type
     ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
     PadB: array[0..1280] of Byte;
-    Items: PFinanceByteIndexedItemBounds;
+    ItemBounds: PFinanceByteIndexedItemBounds;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
@@ -66,7 +66,7 @@ type
   PFinanceInteractionView = ^TFinanceInteractionView;
   TFinanceBackgroundBitmapView = object
     FormFieldsAndImages: array[1..392] of Byte;
-    Mode: Byte;
+    ViewMode: Byte;
     LabelsThroughFirstBitmap: array[1..138] of Byte;
     Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
@@ -267,8 +267,8 @@ end;
 { ADDRESS: MAIN 0x000e0294 }
 function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TFinanceItemTableView): Byte;
 begin
-  HitTestFinanceItem := Byte(GFX.PointWithinBounds(X, Y, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-      Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
+  HitTestFinanceItem := Byte(GFX.PointWithinBounds(X, Y, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+      Window.ItemBounds^[ItemIndex].Right, Window.ItemBounds^[ItemIndex].Bottom));
 end;
 
 { ADDRESS: MAIN 0x000e0300 }
@@ -547,7 +547,7 @@ function TFinanceBackgroundBitmapView.SelectBitmap(ItemIndex: ShortInt): Graphic
 begin
   if (ItemIndex >= 17) and (ItemIndex <= FinanceItemBoundsCount - 1) then
   begin
-    case Mode of
+    case ViewMode of
       0: SelectBitmap := Mode0Bitmap;
       1: SelectBitmap := Mode1Bitmap;
     else
@@ -580,10 +580,10 @@ var
 begin
   SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
   DestinationDC := GetFinanceItemImageDC(ItemIndex, Window^);
-  WinProcs.BitBlt(DestinationDC, Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top,
-    Window^.Items^[ItemIndex].Right - Window^.Items^[ItemIndex].Left + 1,
-    Window^.Items^[ItemIndex].Bottom - Window^.Items^[ItemIndex].Top + 1, SourceDC,
-    Window^.Items^[ItemIndex].Left, Window^.Items^[ItemIndex].Top, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Window^.ItemBounds^[ItemIndex].Left, Window^.ItemBounds^[ItemIndex].Top,
+    Window^.ItemBounds^[ItemIndex].Right - Window^.ItemBounds^[ItemIndex].Left + 1,
+    Window^.ItemBounds^[ItemIndex].Bottom - Window^.ItemBounds^[ItemIndex].Top + 1, SourceDC,
+    Window^.ItemBounds^[ItemIndex].Left, Window^.ItemBounds^[ItemIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000e0dea }
@@ -597,23 +597,23 @@ begin
   Image := SelectFinanceItemImage(ItemIndex, @Window);
   case Style of
     2, 6:
-      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 0, Text);
+      GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 0, Text);
     1, 5, 9:
-      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
+      GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
     3:
-      GFX.DrawBitmapText(Image, 1, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
+      GFX.DrawBitmapText(Image, 1, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
     0, 4:
-      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 2, Text);
+      GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 2, Text);
     7:
-      GFX.DrawBitmapText(Image, 11, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 2, Text);
+      GFX.DrawBitmapText(Image, 11, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 2, Text);
     8:
-      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left + 1, Window.Items^[ItemIndex].Top + 1,
-        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
+      GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left + 1, Window.ItemBounds^[ItemIndex].Top + 1,
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
   end;
 end;
 
@@ -641,9 +641,9 @@ begin
     21, 19: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
     15: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedCloseBitmap].Canvas.Handle;
   end;
-  WinProcs.BitBlt(DestinationDC, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
-    Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
-    Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
+    Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1,
+    Window.ItemBounds^[ItemIndex].Bottom - Window.ItemBounds^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
     23: DrawFinanceText(FinanceTakeLoanLabelIndex, 8, Window.ItemLabels^[FinanceTakeLoanLabelIndex], Window);
     24: DrawFinanceText(FinanceRepayLoanLabelIndex, 8, Window.ItemLabels^[FinanceRepayLoanLabelIndex], Window);
@@ -764,18 +764,18 @@ begin
         Span := MaxValue div 2 - MinValue div 2;
         if Span <> 0 then
         begin
-          Bottom := Integer(PFinanceItemTableView(@Window)^.Items^[111].Bottom) - 1;
-          Top := Integer(PFinanceItemTableView(@Window)^.Items^[111].Top);
+          Bottom := Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Bottom) - 1;
+          Top := Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width := Integer(PFinanceItemTableView(@Window)^.Items^[111].Right) - 1 -
-            Integer(PFinanceItemTableView(@Window)^.Items^[111].Left);
+          Width := Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Right) - 1 -
+            Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],
-                Integer(PFinanceItemTableView(@Window)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
+                Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Left) + (Sample - 1) * Width div (Count - 1),
                 Round(Rows[(First + Sample - 1) mod HistorySampleCapacity, Series] * Scale + Origin),
-                Integer(PFinanceItemTableView(@Window)^.Items^[111].Left) + Sample * Width div (Count - 1),
+                Integer(PFinanceItemTableView(@Window)^.ItemBounds^[111].Left) + Sample * Width div (Count - 1),
                 Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin),
                 PFinanceWindowStateView(@Window)^);
         end;
@@ -1071,8 +1071,8 @@ end;
 { ADDRESS: MAIN 0x000e28d3 }
 procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);
 const
-  MenuLabelsSizeCheck = 1 div Ord(SizeOf(TFinanceWindowLabels) = 6400);
-  ShortLabelsSizeCheck = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
+  WindowLabelsSizeCheck = 1 div Ord(SizeOf(TFinanceWindowLabels) = 6400);
+  ContextHintRowsSizeCheck = 1 div Ord(SizeOf(DATEN.TContextHintRows) = 1085);
 var
   ItemIndex: ShortInt;
 begin
@@ -1139,7 +1139,7 @@ begin
   Window.PressedButton := 17;
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
-  TControl(@Window).Height := PFinanceItemTableView(@Window)^.Items^[0].Bottom - 1;
+  TControl(@Window).Height := PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1;
   PlaySoundEffect(13);
   if Window.ViewMode = 1 then
     PlaySoundEffect(37)
@@ -1190,7 +1190,7 @@ begin
     else
       Halt(0);
     for CoordinateIndex := 0 to 3 do
-      Read(InputFile, Finance.Items^[ItemIndex].Coordinates[CoordinateIndex]);
+      Read(InputFile, Finance.ItemBounds^[ItemIndex].Coordinates[CoordinateIndex]);
   end;
   Close(InputFile);
   {$I+}

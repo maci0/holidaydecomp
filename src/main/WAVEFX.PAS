@@ -27,7 +27,7 @@ const
   WaveMixOpenAll = 1;
   WaveMixAll = 1;
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
-function WaveMixPlay(var P: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
+function WaveMixPlay(var Params: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
 function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far; external 'WAVEMIX' index 10;
 function WaveMixCloseSession(Session: Word): Word; far; external 'WAVEMIX' index 11;
 function WaveMixFlushChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 8;
@@ -104,11 +104,11 @@ begin
 end;
 
 {$F-}
-function GetSoundEffectFilePath(Index: Byte): string;
+function GetSoundEffectFilePath(WaveIndex: Byte): string;
 var
   Name: string;
 begin
-  case Index of
+  case WaveIndex of
     1: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'waal.wav';
     2: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'chikli8b.wav';
     3: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe.wav';

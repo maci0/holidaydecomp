@@ -253,64 +253,65 @@ const
   TrailingTextAlignmentColumn = 1;
   ValueTextAlignmentColumn = 2;
 var
-  Text: string;
+  ValueText: string;
 begin
-  Text := '';
+  ValueText := '';
   case RowIndex of
     0:
       case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
-        0, 1, 2: Text := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
+        0, 1, 2: ValueText := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
       else
-        Text := BuildingLongNamesPtr^[Info.Kind];
+        ValueText := BuildingLongNamesPtr^[Info.Kind];
       end;
     1:
       if Info.Kind = ConstructionSiteTileKind then
-        Text := BuildingLongNamesPtr^[Info.Placement^.Kind]
+        ValueText := BuildingLongNamesPtr^[Info.Placement^.Kind]
       else
         case Info.BaseTerrainKind of
           WaterTerrainKind:
             if Info.MaxTerrainCornerHeight = 0 then
-              Text := Info.Labels^[0]
+              ValueText := Info.Labels^[0]
             else
-              Text := Info.Labels^[1];
-          GrassTerrainKind: Text := Info.Labels^[2];
-          SandTerrainKind: Text := Info.Labels^[3];
-          GrassSandTerrainKind: Text := Info.Labels^[4];
-          FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: Text := Info.Labels^[5];
-          FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: Text := Info.Labels^[6];
-          LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: Text := Info.Labels^[7];
+              ValueText := Info.Labels^[1];
+          GrassTerrainKind: ValueText := Info.Labels^[2];
+          SandTerrainKind: ValueText := Info.Labels^[3];
+          GrassSandTerrainKind: ValueText := Info.Labels^[4];
+          FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: ValueText := Info.Labels^[5];
+          FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: ValueText := Info.Labels^[6];
+          LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: ValueText := Info.Labels^[7];
           FirstRiverBridgeTerrainKind..LastRiverBridgeTerrainKind, FirstBridgeSpanTerrainKind..LastBridgeSpanTerrainKind:
-            Text := Info.Labels^[8];
-          LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: Text := Info.Labels^[9];
+            ValueText := Info.Labels^[8];
+          LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: ValueText := Info.Labels^[9];
         end;
     2: ;
     3:
-      Text := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
+      ValueText := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
           PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
-    4: Text := GFX.FormatScaledInteger(Info.Money);
-    5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
-    6: Text := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
+    4: ValueText := GFX.FormatScaledInteger(Info.Money);
+    5: ValueText := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
+    6: ValueText := IntToStr(Info.Capacity) + '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
     7:
-      Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div 100) +
+      ValueText :=
+        IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div 100) +
         '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
-    8: Text := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
+    8: ValueText := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
     9:
       with Info.Building^ do
       begin
-        Text := GFX.FormatScaledHundredths((Price * 100 div 30) div
+        ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
           PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
         Info.TextPairs^[9, 0] :=
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
-    10: Text := IntToStr(Info.Condition * 100 div 127);
+    10: ValueText := IntToStr(Info.Condition * 100 div 127);
     11:
-      Text := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+      ValueText := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
         IntToStr(Info.Placement^.TicksRemaining) + ' ' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
-    12: Text := IntToStr(Info.MaxTerrainCornerHeight * 3);
-    14: Text := IntToStr(Info.Region^.CompositePercent);
-    15: Text := IntToStr(Info.Region^.Board1Total);
-    16: Text := IntToStr(Info.Region^.LandTileCount);
+    12: ValueText := IntToStr(Info.MaxTerrainCornerHeight * 3);
+    14: ValueText := IntToStr(Info.Region^.CompositePercent);
+    15: ValueText := IntToStr(Info.Region^.Board1Total);
+    16: ValueText := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
     GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.StoredHeight,
@@ -319,7 +320,7 @@ begin
   if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
     GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
-      Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], Text);
+      Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
     GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.StoredHeight,
       Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
@@ -414,11 +415,11 @@ type
 { ADDRESS: MAIN 0x00070d3a }
 procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 var
-  Entry: ShortInt;
+  ButtonIndex: ShortInt;
 begin
-  for Entry := 0 to 8 do
-    if PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, Entry] <> 0 then
-      PlaceInfoBoxButton(Entry, Info);
+  for ButtonIndex := 0 to 8 do
+    if PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, ButtonIndex] <> 0 then
+      PlaceInfoBoxButton(ButtonIndex, Info);
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   begin
     if HasHeader <> 0 then
@@ -447,7 +448,7 @@ const
   AlignCenter = 1;
   AlignRight = 2;
 var
-  RowIndex, ModeIndex, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
+  RowIndex, ModeIndex, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, ButtonIndex, NameIndex: ShortInt;
   DataFile: TextFile;
   Line: string;
   UnusedFrameWord: Word;
@@ -563,8 +564,8 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for EntryIndex := 0 to 8 do
-    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[EntryIndex] do
+  for ButtonIndex := 0 to 8 do
+    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
     begin
       Read(DataFile, Left);
       Read(DataFile, Width);
@@ -575,13 +576,13 @@ begin
   ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
   begin
-    for EntryIndex := 0 to 8 do
+    for ButtonIndex := 0 to 8 do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 0
+        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, ButtonIndex] := 0
       else
-        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, EntryIndex] := 1;
+        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, ButtonIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -639,8 +640,8 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for EntryIndex := 0 to 8 do
-    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[EntryIndex] do
+  for ButtonIndex := 0 to 8 do
+    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
     begin
       Read(DataFile, Text);
       ReadLn(DataFile);

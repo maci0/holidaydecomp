@@ -219,7 +219,7 @@ type
   end;
 var
   ProbeIndex, ChoiceIndex: Word;
-  Coords: TDetourTilePoint;
+  ProbeTile: TDetourTilePoint;
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
@@ -235,11 +235,11 @@ begin
         Permutations.Rows[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
-      Coords.TileX := Slots^[ActorIndex].TileX + Word(Directions.MotionDeltas[Direction].X) * ProbeIndex;
-      Coords.TileY := Slots^[ActorIndex].TileY + Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex;
-      if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
-        (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
-        IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
+      ProbeTile.TileX := Slots^[ActorIndex].TileX + Word(Directions.MotionDeltas[Direction].X) * ProbeIndex;
+      ProbeTile.TileY := Slots^[ActorIndex].TileY + Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex;
+      if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
+        (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> 16) or
+        IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
       begin
         Clear := False;
         Break;
@@ -260,14 +260,14 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      Coords.Value := PActorStates(Slots)^[ActorIndex].Position;
+      ProbeTile.Value := PActorStates(Slots)^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
           Permutations.Rows[RandomRow, ChoiceIndex]);
       for ProbeIndex := 0 to 4 do
-        if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> WaterTerrainKind) or
-          (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
-          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
+        if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
+          (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> 16) or
+          IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
         begin
           Clear := False;
           Break;

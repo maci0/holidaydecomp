@@ -187,14 +187,14 @@ procedure DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPix
 procedure DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
 procedure EraseOverviewViewportOutline(var Window: TOverviewWindowView);
-procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewTileRatingArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewCoarseValueArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
-procedure RefreshOverviewLayers1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewMapArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewTileRatingArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewPlacementArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewRemovalArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewCoarseValueArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewRouteArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewChangedArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
+procedure RefreshOverviewLayers1To4Area(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
   ExpandLayerBounds: Byte; Window: Pointer);
 procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
@@ -745,58 +745,58 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171504 }
-procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewMapArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(63, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(63, FirstCellX, FirstCellY, LastCellX, LastCellY, 0, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171534 }
-procedure RefreshOverviewTileRatingArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewTileRatingArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(16, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(16, FirstCellX, FirstCellY, LastCellX, LastCellY, 0, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171564 }
-procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewPlacementArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171594 }
-procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewRemovalArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715c4 }
-procedure RefreshOverviewCoarseValueArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewCoarseValueArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(4, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(4, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715f4 }
-procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewRouteArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171624 }
-procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewChangedArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171654 }
-procedure RefreshOverviewLayers1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewLayers1To4Area(FirstCellX, FirstCellY, LastCellX, LastCellY: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(30, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(30, FirstCellX, FirstCellY, LastCellX, LastCellY, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 

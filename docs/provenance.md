@@ -2944,3 +2944,12 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Change: fields nothing reads or writes start with `Unused`; MAP fields only saved and loaded are `SavedOnlyWord1`..`23`, `SavedOnlyCell`, `SavedOnlySpan`. No hex offset remains in those names.
 - Kept: GRAPHICS `UnknownHandleCache1..3` and UIBASE `UnknownStateByte` (assigned, role unproven); composite page bases (`Data1600`, `Data3200`, ...) viewed as several unrelated types; published form fields (RTTI).
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) after each group; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree. Tests that asserted old names were updated.
+
+## 2026-12-11: naming review, round 67
+
+The user asked for good names on every variable, function and global, and for anything missed to be included.
+
+- Change: locals, parameters and record fields renamed after what the code does with them. Examples: MONITOR `Index` to `NewsIndex`, `Stamp` to `EventClock`; MAP `PosX`/`PosY`/`PackedPosition` to `FailureX`/`FailureY`/`PackedFailurePosition`; EREIGN `TActorEventSlot.State` and ANIM `TSpawnVehicle.Kind` to `KindSpecificSelector` (the slot field they fill); `BuildingPrice` to `Price` (set from `RevenueRate`, stepped by `StepPrice*`); AUKTION `DoubleClickFlag` to `TitleCollapsed`, `Snapshot` to `LastBidAmount`; SOUND `Lo`/`Hi` to `X`/`Y`, `Actor`/`Owner` to `InitiatingActor`/`TargetOwner` (the overlaid slot fields); GELDMENU `Items` to `ItemBounds`, `Mode` to `ViewMode`, size checks named after the types they check; DATMENU control view fields named like the form fields they overlay; ANIM `OpaqueWord*` to `Unused*`.
+- Kept: MAP `TLocalByteMask` (the main tree holds uncommitted edits to those lines).
+- Evidence: per-name reads and writes listed by full-file reviews of every unit; `rg -w` collision checks for each new name.
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree. Tests that asserted old names were updated.

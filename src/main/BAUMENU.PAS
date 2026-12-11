@@ -341,7 +341,7 @@ type
 var
   Mode: Byte;
   EntryIndex, VariantIndex: Integer;
-  CaptionIndex, HitIndex, FieldIndex: ShortInt;
+  CaptionIndex, ControlIndex, FieldIndex: ShortInt;
   DataFile: Text;
   Line: string;
   TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
@@ -397,7 +397,7 @@ begin
   else
     Halt(0);
   for EntryIndex := 1 to 2 do
-    for HitIndex := 0 to 31 do
+    for ControlIndex := 0 to 31 do
     begin
       if not Eof(DataFile) then
         ReadLn(DataFile, Line)
@@ -405,7 +405,7 @@ begin
         Halt(0);
       for FieldIndex := 0 to 3 do
       begin
-        Obj.ControlBounds^[EntryIndex, HitIndex].Coordinates[FieldIndex] := StrToInt(Copy(Line, 1, 5));
+        Obj.ControlBounds^[EntryIndex, ControlIndex].Coordinates[FieldIndex] := StrToInt(Copy(Line, 1, 5));
         Delete(Line, 1, 5);
       end;
     end;
@@ -543,11 +543,11 @@ end;
 procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
-  Selected: Integer absolute MAP.SelectedConstructionKindStorage;
+  SelectedKind: Integer absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
   { The terrain placement rule also selects the preview background. }
-  if PlacementRules^[Selected].TerrainPlacementRule = 0 then
+  if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
@@ -1282,18 +1282,18 @@ end;
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
 var
-  Index: ShortInt;
+  ItemIndex: ShortInt;
 begin
 {$IFDEF ENGLISH}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
   MAP.MainMenuItemIndex := NoMainMenuItem;
-  for Index := 0 to 22 do
-    if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
-      (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
+  for ItemIndex := 0 to 22 do
+    if (DATEN.ModeBarGeometry.Bounds[ItemIndex].Left <= MAP.PointerInput.MouseX) and
+      (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
-      MAP.MainMenuItemIndex := Index;
-      Index := 22;
+      MAP.MainMenuItemIndex := ItemIndex;
+      ItemIndex := 22;
     end;
 {$ENDIF}
 end;
@@ -1301,7 +1301,7 @@ end;
 { ADDRESS: MAIN 0x0003394e }
 function GetMainMenuItemUnderCursor: ShortInt;
 var
-  Index: ShortInt;
+  ItemIndex: ShortInt;
 {$IFDEF ENGLISH}
   MenuItem: ShortInt;
 {$ENDIF}
@@ -1311,16 +1311,16 @@ begin
 {$ELSE}
   GetMainMenuItemUnderCursor := NoMainMenuItem;
 {$ENDIF}
-  for Index := 0 to 22 do
-    if (DATEN.ModeBarGeometry.Bounds[Index].Left <= MAP.PointerInput.MouseX) and
-      (DATEN.ModeBarGeometry.Bounds[Index].Right >= MAP.PointerInput.MouseX) then
+  for ItemIndex := 0 to 22 do
+    if (DATEN.ModeBarGeometry.Bounds[ItemIndex].Left <= MAP.PointerInput.MouseX) and
+      (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
 {$IFDEF ENGLISH}
-      MenuItem := Index;
+      MenuItem := ItemIndex;
 {$ELSE}
-      GetMainMenuItemUnderCursor := Index;
+      GetMainMenuItemUnderCursor := ItemIndex;
 {$ENDIF}
-      Index := 22;
+      ItemIndex := 22;
     end;
 {$IFDEF ENGLISH}
   if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then
@@ -1366,8 +1366,8 @@ type
   TBuildMenuFrames = array[0..18] of DARSTELL.TGroundSpritePosition;
   PBuildMenuFrames = ^TBuildMenuFrames;
 var
-  Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
-  WorldX, WorldY, Height, SlopeVariant, HeightPixels: Integer;
+  Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
+  WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
 begin
@@ -1393,18 +1393,18 @@ begin
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
     begin
-      Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
+      CornerHeight := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
       SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
         MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
-      Height := 0;
+      CornerHeight := 0;
       SlopeVariant := 16;
     end;
-    HeightPixels := 9 * Height + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
-    Top := YOffset - HeightPixels;
-    if Top > MouseY then
+    HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
+    TileTop := YOffset - HeightPixels;
+    if TileTop > MouseY then
     begin
       Found := True;
       YOffset := YOffset - 16;
@@ -1413,18 +1413,18 @@ begin
       WorldY := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
       begin
-        Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
+        CornerHeight := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
         SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
           MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin
-        Height := 0;
+        CornerHeight := 0;
         SlopeVariant := 16;
       end;
-      HeightPixels := 9 * Height + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
-      Top := YOffset - HeightPixels;
-      PixelY := MouseY - Top;
+      HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
+      TileTop := YOffset - HeightPixels;
+      PixelY := MouseY - TileTop;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
         PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,

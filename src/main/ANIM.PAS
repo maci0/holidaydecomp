@@ -221,8 +221,8 @@ type
       1: (Skip: array[0..431] of Byte; SpriteOffsets: array[0..61] of Word);
   end;
   TSpawnVehicle = packed record
-    FirstOffsetX, FirstOffsetY, OpaqueWord04, OpaqueWord06, Kind: Integer;
-    SecondOffsetX, SecondOffsetY, OpaqueWord0E, OpaqueWord10: Integer;
+    FirstOffsetX, FirstOffsetY, UnusedFirstWord1, UnusedFirstWord2, KindSpecificSelector: Integer;
+    SecondOffsetX, SecondOffsetY, UnusedSecondWord1, UnusedSecondWord2: Integer;
   end;
   TSpawnVehicles = packed record
     Prefix: array[0..463] of Byte;
@@ -846,7 +846,7 @@ begin
         if Kind <> MAP.HelicopterActorKind then
         begin
           Slots^[ActorIndex].KindSpecificSelector :=
-            Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
+            Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].KindSpecificSelector;
           case Slots^[ActorIndex].KindSpecificSelector of
             25:
               if Random(2) = 1 then
@@ -1281,7 +1281,7 @@ type
   TRenderHandles = array[0..8] of Word;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
-  Source: Word;
+  SourceDC: Word;
   ProjectedColumn: Integer absolute MAP.ProjectedTileColumn;
   ProjectedRow: Integer absolute MAP.ProjectedTileRow;
   Frame: Byte;
@@ -1366,7 +1366,7 @@ begin
           Draw.ClipSourceY := Group.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
           Draw.ClipMaskX := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
           Draw.ClipMaskY := Group.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
-          Source := MAP.GroundAtlasDC;
+          SourceDC := MAP.GroundAtlasDC;
         end;
       1:
         begin
@@ -1377,7 +1377,7 @@ begin
           Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
           Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
           Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
-          Source := MAP.GroundAtlasDC;
+          SourceDC := MAP.GroundAtlasDC;
         end;
       2:
         begin
@@ -1395,7 +1395,7 @@ begin
           Draw.ClipMaskY :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Slots^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
-          Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          SourceDC := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
       3:
@@ -1407,7 +1407,7 @@ begin
           Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
           Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
           Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
-          Source := MAP.GroundAtlasDC;
+          SourceDC := MAP.GroundAtlasDC;
         end;
       4:
         begin
@@ -1424,14 +1424,14 @@ begin
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
           Draw.ClipMaskY :=
             PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-          Source := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
+          SourceDC := Handles[PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
+      SourceDC, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
+      SourceDC, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
       if Slots^[SpriteOrActorIndex].Kind <> 59 then

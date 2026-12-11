@@ -43,8 +43,8 @@ type
   PNewsQueueStorage = ^TNewsQueueStorage;
 procedure CloseNewsMonitor;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
-  FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
-procedure ShowNewsEntry(Index: Word);
+  FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean);
+procedure ShowNewsEntry(NewsIndex: Word);
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
@@ -169,7 +169,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000903c5 }
-function FormatNewsMessage(Index: Word): string;
+function FormatNewsMessage(NewsIndex: Word): string;
 type
   TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
@@ -192,19 +192,19 @@ begin
   Unused.UnusedSecondWord := 0;
   Unused.UnusedFirstWord := 0;
   repeat
-    case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+    case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
       '&':
         begin
           Inc(TemplateCharIndex);
-          case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+          case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
-                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].FirstNameIndex];
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[NewsIndex].FirstNameIndex];
                 Inc(TemplateCharIndex);
               end;
             '2':
               begin
-                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[Index].SecondNameIndex];
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[NewsIndex].SecondNameIndex];
                 Inc(TemplateCharIndex);
               end;
           end;
@@ -213,15 +213,15 @@ begin
       '}':
         begin
           Inc(TemplateCharIndex);
-          case Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] of
+          case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[NewsIndex].FirstAmount);
                 Inc(TemplateCharIndex);
               end;
             '2':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].SecondAmount);
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[NewsIndex].SecondAmount);
                 Inc(TemplateCharIndex);
               end;
           end;
@@ -235,10 +235,10 @@ begin
         end;
     else
       FormattedMessage := FormattedMessage +
-        Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex];
+        Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
-  until Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] = '*';
+  until Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] = '*';
   FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
@@ -282,7 +282,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
-procedure DrawNewsEntry(Index: Word);
+procedure DrawNewsEntry(NewsIndex: Word);
 var
   WindowBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
@@ -295,7 +295,7 @@ begin
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
-  Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[Index].Kind].Image);
+  Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 54, 72, 125, 125, Handles.Source, 0, 0, SRCCOPY);
@@ -305,19 +305,19 @@ begin
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[1].MinX, Bounds.Regions[1].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, 1, Queue^[Index].DateText);
-  GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, 1, FormatNewsMessage(Index));
+  GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, 1, Queue^[NewsIndex].DateText);
+  GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, 1, FormatNewsMessage(NewsIndex));
   TV.tvimage.Refresh;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00090a54 }
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
-  FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean);
+  FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean);
 var
   UnusedFrameWord, ShiftIndex, SlotIndex: Integer;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
-  Stamp: LongInt absolute MAP.EventClockStorage;
+  EventClock: LongInt absolute MAP.EventClockStorage;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
@@ -342,7 +342,7 @@ begin
       SlotIndex := 25;
     end;
   MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
-  Queue^[MAP.SelectedNewsIndex].Stamp := Stamp;
+  Queue^[MAP.SelectedNewsIndex].Stamp := EventClock;
   Queue^[MAP.SelectedNewsIndex].FirstNameIndex := FirstNameIndex;
   Queue^[MAP.SelectedNewsIndex].SecondNameIndex := SecondNameIndex;
   Queue^[MAP.SelectedNewsIndex].FirstAmount := FirstAmount;
@@ -351,7 +351,7 @@ begin
   Queue^[MAP.SelectedNewsIndex].Kind := MessageKind;
   Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
   Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
-  Queue^[MAP.SelectedNewsIndex].EventPoint := EventPosition;
+  Queue^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
   case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
     0:
       if DATEN.NewsCategoryFlags01[0] <> 0 then
@@ -465,7 +465,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000912e9 }
-procedure ShowNewsEntry(Index: Word);
+procedure ShowNewsEntry(NewsIndex: Word);
 var
   Base, FootprintTile: TMapPoint;
   StructureKind, OffsetX, OffsetY: Integer;
@@ -484,9 +484,9 @@ begin
     Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
-    if Queue^[Index].Kind = 21 then
+    if Queue^[NewsIndex].Kind = 21 then
     begin
-      GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);
+      GFX.NormalizeMapPoint(Queue^[NewsIndex].EventPoint, Base);
       StructureKind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1 do
         for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1 do
@@ -507,7 +507,7 @@ begin
     TV.tvleiimage.Left := 0;
     TV.tvimage.Width := 352;
     TV.tvimage.Height := 319;
-    DrawNewsEntry(Index);
+    DrawNewsEntry(NewsIndex);
     Handles.Source := TitleBackground.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);

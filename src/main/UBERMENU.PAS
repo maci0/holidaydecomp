@@ -208,13 +208,13 @@ end;
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuPurchaseButton.Activate;
 var
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
-  if Index <= Limit then
+  if Selected <= Limit then
   begin
-    RepairBuilding(Entries^[Index], 1);
+    RepairBuilding(Entries^[Selected], 1);
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -222,30 +222,30 @@ end;
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 var
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
-  if Index <= Limit then
-    with Entries^[Index]^ do
+  if Selected <= Limit then
+    with Entries^[Selected]^ do
       RecenterMainMapViewport(TileX, TileY, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 var
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
-  if Index <= Limit then
+  if Selected <= Limit then
   begin
     case MenuMode of
       0, 1:
-        with Entries^[Index]^ do
+        with Entries^[Selected]^ do
           UnitFee := StepFeeDown(UnitFee);
     else
-      with Entries^[Index]^ do
+      with Entries^[Selected]^ do
         CategoryPrice := StepPriceDown(CategoryPrice);
     end;
     DrawMenuRows(MenuMode);
@@ -255,18 +255,18 @@ end;
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 var
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
-  if Index <= Limit then
+  if Selected <= Limit then
   begin
     case MenuMode of
       0, 1:
-        with Entries^[Index]^ do
+        with Entries^[Selected]^ do
           UnitFee := StepFeeUp(UnitFee);
     else
-      with Entries^[Index]^ do
+      with Entries^[Selected]^ do
         CategoryPrice := DATEN.StepPriceUp(CategoryPrice, BuildingKind);
     end;
     DrawMenuRows(MenuMode);
@@ -538,10 +538,10 @@ var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
   Mode: Integer absolute MenuMode;
-  Selection: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
 begin
   Mode := 0;
-  Selection := 0;
+  Selected := 0;
   GetMem(Texts, SizeOf(TMenuTextLines));
   GetMem(Entries, SizeOf(TMenuEntryTable));
   LoadMenuText(@State);
@@ -634,7 +634,7 @@ end;
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Mode: Integer absolute MenuMode;
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
 {$IFDEF ENGLISH}
   PreviousMode: Integer;
 {$ENDIF}
@@ -650,14 +650,14 @@ begin
       Mode := (X - 8) div 25;
       if Mode >= 7 then Inc(Mode);
 {$IFDEF ENGLISH}
-      if PreviousMode <> Mode then Index := 0;
+      if PreviousMode <> Mode then Selected := 0;
 {$ENDIF}
       DrawMenuModeHeader(Mode);
       bild.Refresh;
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Index := ((Y - 48) div 16) + ScrollBar.Value;
+      Selected := ((Y - 48) div 16) + ScrollBar.Value;
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
@@ -719,7 +719,7 @@ procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSt
 var
   Menu: Tumenuform absolute MenuWindowOffset;
   Mode: Integer absolute MenuMode;
-  Index: Integer absolute MenuSelectedIndex;
+  Selected: Integer absolute MenuSelectedIndex;
   Limit: Integer absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
@@ -739,7 +739,7 @@ begin
           if Mode = 7 then Mode := 6;
 {$IFDEF ENGLISH}
           Menu.ScrollBar.Value := 0;
-          Index := 0;
+          Selected := 0;
 {$ENDIF}
           DrawMenuModeHeader(Mode);
           bild.Refresh;
@@ -753,41 +753,41 @@ begin
           if Mode = 7 then Mode := 8;
 {$IFDEF ENGLISH}
           Menu.ScrollBar.Value := 0;
-          Index := 0;
+          Selected := 0;
 {$ENDIF}
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
       VK_UP:
         begin
-          if Index > 0 then Dec(Index);
+          if Selected > 0 then Dec(Selected);
           DrawMenuModeHeader(Mode);
-          if LongInt(Index) > Menu.ScrollBar.Value then
+          if LongInt(Selected) > Menu.ScrollBar.Value then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index), LongInt(Limit - 11)));
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected), LongInt(Limit - 11)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Index), LongInt(Limit - 11));
+            Menu.ScrollBar.Value := MinInt32(LongInt(Selected), LongInt(Limit - 11));
 {$ENDIF}
             Menu.ScrollBar.Draw(Menu.bild);
           end;
-          DrawMenuRows(Index);
+          DrawMenuRows(Selected);
           bild.Refresh;
         end;
       VK_DOWN:
         begin
-          if Index < Limit then Inc(Index);
+          if Selected < Limit then Inc(Selected);
           DrawMenuModeHeader(Mode);
-          if Index >= 11 then
+          if Selected >= 11 then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Index - 11), LongInt(Limit)));
+            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected - 11), LongInt(Limit)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Index - 11), LongInt(Limit));
+            Menu.ScrollBar.Value := MinInt32(LongInt(Selected - 11), LongInt(Limit));
 {$ENDIF}
             Menu.ScrollBar.Draw(Menu.bild);
           end;
-          DrawMenuRows(Index);
+          DrawMenuRows(Selected);
           bild.Refresh;
         end;
       187, VK_ADD: { 187 is the main-keyboard plus key }

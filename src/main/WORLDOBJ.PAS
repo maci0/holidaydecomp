@@ -706,7 +706,7 @@ type
     Next: PSecondRegionChildView;
     Pad: array[0..8] of Byte;
     AllocatedPercent: Byte;
-    BuildingPrice: LongInt;
+    Price: LongInt;
     ValueRatioScore: Byte;
   end;
 var
@@ -749,8 +749,8 @@ begin
           if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
           begin
             ConditionValue := SecondChild^.Condition;
-            TotalValue := (SecondChild^.BuildingPrice * LongInt(SecondChild^.AllocatedPercent)) div 100;
-            UnitValue := SecondChild^.BuildingPrice;
+            TotalValue := (SecondChild^.Price * LongInt(SecondChild^.AllocatedPercent)) div 100;
+            UnitValue := SecondChild^.Price;
             CountOrPercent := SecondChild^.AllocatedPercent;
             DistanceValue := SecondChild^.DistanceLookupValue;
             Found := True;
@@ -1013,7 +1013,7 @@ end;
 function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Point: TConstructionPoint; Actor: Byte): Boolean;
 var
   LastX, LastY: Byte;
-  Cost, Count: LongInt;
+  Cost, PlacedTileCount: LongInt;
   { Each Y word was pushed above its X word, forming a packed coordinate. }
   PackedStart: LongInt absolute StartX;
   PackedEnd: LongInt absolute EndX;
@@ -1028,14 +1028,15 @@ begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;
     end
-    else if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY, Count) then
+    else if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY,
+      PlacedTileCount) then
     begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
       UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByteValue(MAP.OverviewMapFormPtr)^);
       DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY, LastY) - 1),
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
-      Cost := MAP.ConstructionCosts.LinePlacementPerTile * Count;
+      Cost := MAP.ConstructionCosts.LinePlacementPerTile * PlacedTileCount;
       AdjustActorBalance(-Cost, Actor);
       if Actor = 1 then
       begin

@@ -993,9 +993,9 @@ end;
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
   EditResult: Word;
-  PosY: Word;
-  PosX: Word;
-  PackedPosition: LongInt absolute PosX;
+  FailureY: Word;
+  FailureX: Word;
+  PackedFailurePosition: LongInt absolute FailureX;
   PackedBlockedTile: LongInt absolute BlockedTileX;
   RaisedCells: PWordValue;
   DirtyMinX: Byte;
@@ -1062,8 +1062,8 @@ var
           CellStatus := 28;
       if CellStatus <> 0 then
       begin
-        PosX := OffsetX + X;
-        PosY := OffsetY + Y;
+        FailureX := OffsetX + X;
+        FailureY := OffsetY + Y;
       end;
       ValidateRaiseTerrainCell := CellStatus;
     end;
@@ -1108,8 +1108,8 @@ var
 begin
   GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
-  PosX := X;
-  PosY := Y;
+  FailureX := X;
+  FailureY := Y;
   EditResult := 0;
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
@@ -1176,8 +1176,8 @@ begin
     EditResult := StatusWaterTooDeep;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PackedPosition, 42);
-    PackedBlockedTile := PackedPosition;
+    SpawnActorAtPosition(PackedFailurePosition, 42);
+    PackedBlockedTile := PackedFailurePosition;
   end;
   RaiseTerrainVertexWithCost := EditResult;
   FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
@@ -1345,9 +1345,9 @@ end;
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
   EditResult: Word;
-  PosY: Word;
-  PosX: Word;
-  PackedPosition: LongInt absolute PosX;
+  FailureY: Word;
+  FailureX: Word;
+  PackedFailurePosition: LongInt absolute FailureX;
   PackedBlockedTile: LongInt absolute BlockedTileX;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
@@ -1368,8 +1368,8 @@ var
       else
       begin
         EditResult := StatusBuildingInWay;
-        PosX := OffsetX + X;
-        PosY := OffsetY + Y;
+        FailureX := OffsetX + X;
+        FailureY := OffsetY + Y;
       end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> 255 then
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
@@ -1380,8 +1380,8 @@ var
       else
       begin
         EditResult := StatusBuildingInWay;
-        PosX := OffsetX + X + 1;
-        PosY := OffsetY + Y;
+        FailureX := OffsetX + X + 1;
+        FailureY := OffsetY + Y;
       end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> 255 then
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
@@ -1392,8 +1392,8 @@ var
       else
       begin
         EditResult := StatusBuildingInWay;
-        PosX := OffsetX + X;
-        PosY := OffsetY + Y + 1;
+        FailureX := OffsetX + X;
+        FailureY := OffsetY + Y + 1;
       end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] =
@@ -1405,8 +1405,8 @@ var
       else
       begin
         EditResult := StatusBuildingInWay;
-        PosX := OffsetX + X + 1;
-        PosY := OffsetY + Y + 1;
+        FailureX := OffsetX + X + 1;
+        FailureY := OffsetY + Y + 1;
       end;
     if EditResult = 0 then
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
@@ -1415,8 +1415,8 @@ var
           EditResult := StatusRiverInWay
         else
           EditResult := StatusRoadInWay;
-        PosX := OffsetX + X;
-        PosY := OffsetY + Y;
+        FailureX := OffsetX + X;
+        FailureY := OffsetY + Y;
       end
       else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y] >= FirstRoadTerrainKind then
       begin
@@ -1424,8 +1424,8 @@ var
           EditResult := StatusRiverInWay
         else
           EditResult := StatusRoadInWay;
-        PosX := OffsetX + X + 1;
-        PosY := OffsetY + Y;
+        FailureX := OffsetX + X + 1;
+        FailureY := OffsetY + Y;
       end
       else if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y + 1] >= FirstRoadTerrainKind then
       begin
@@ -1433,8 +1433,8 @@ var
           EditResult := StatusRiverInWay
         else
           EditResult := StatusRoadInWay;
-        PosX := OffsetX + X;
-        PosY := OffsetY + Y + 1;
+        FailureX := OffsetX + X;
+        FailureY := OffsetY + Y + 1;
       end
       else if TerrainBaseKindMap^[OffsetX + X + 1, OffsetY + Y + 1] >= FirstRoadTerrainKind then
       begin
@@ -1442,8 +1442,8 @@ var
           EditResult := StatusRiverInWay
         else
           EditResult := StatusRoadInWay;
-        PosX := OffsetX + X + 1;
-        PosY := OffsetY + Y + 1;
+        FailureX := OffsetX + X + 1;
+        FailureY := OffsetY + Y + 1;
       end;
     if EditResult = 0 then
     begin
@@ -1472,8 +1472,8 @@ var
   end;
 {$F+}
 begin
-  PosX := X;
-  PosY := Y;
+  FailureX := X;
+  FailureY := Y;
   EditResult := 0;
   EditCost := 0;
   if (X >= 0) and (X <= LastMapTileIndex) and (Y >= 0) and (Y <= LastMapTileIndex) then
@@ -1531,8 +1531,8 @@ begin
     EditResult := StatusAlreadyDeep;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PackedPosition, 42);
-    PackedBlockedTile := PackedPosition;
+    SpawnActorAtPosition(PackedFailurePosition, 42);
+    PackedBlockedTile := PackedFailurePosition;
   end;
   LowerTerrainVertexWithCost := EditResult;
 end;

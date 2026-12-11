@@ -31,8 +31,8 @@ type
   TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
   PSabotageEventSlots = ^TSabotageEventSlots;
   TPackedMapPointWords = packed record
-    Lo: Word;
-    Hi: Word;
+    X: Word;
+    Y: Word;
   end;
   { 42 is MAP.SoundEffectCount; MAP is not visible in this interface. }
   TSoundReplayCountdownTable = array[1..42] of Word;
@@ -132,7 +132,7 @@ var
   Left: TPackedMapPointWords absolute FirstPosition;
   Right: TPackedMapPointWords absolute SecondPosition;
 begin
-  PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
+  PackedMapPositionsEqual := (Left.X = Right.X) and (Left.Y = Right.Y);
 end;
 
 { ADDRESS: MAIN 0x00140026 }
@@ -249,38 +249,38 @@ var
   TileX, TileY: Byte;
   Coord: TPackedMapPointWords absolute Position;
 begin
-  if StructureTileKindMap^[Coord.Lo, Coord.Hi] = ConstructionSiteTileKind then
-    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
+  if StructureTileKindMap^[Coord.X, Coord.Y] = ConstructionSiteTileKind then
+    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Y, Coord.X))^ do
     begin
-      for TileX := Byte(Coord.Lo) to
-        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1) do
-        for TileY := Byte(Coord.Hi) to
-          Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1) do
+      for TileX := Byte(Coord.X) to
+        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1) do
+        for TileY := Byte(Coord.Y) to
+          Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
-      DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1);
-      UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.Lo - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
+      DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1);
+      UEMAP2.RefreshOverviewChangedArea(Coord.X, Coord.Y,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1, @PChar(OverviewMapFormPtr)^);
     end
-  else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> 255 then
+  else if StructureTileKindMap^[Coord.X, Coord.Y] <> 255 then
   begin
-    for TileX := Byte(Coord.Lo) to
-      Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) +
-        Coord.Lo - 1) do
-      for TileY := Byte(Coord.Hi) to
-        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
-          Coord.Hi - 1) do
+    for TileX := Byte(Coord.X) to
+      Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
+        Coord.X - 1) do
+      for TileY := Byte(Coord.Y) to
+        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+          Coord.Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
-    DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
-        Coord.Hi - 1);
-    UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width) + Coord.Lo - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height) +
-        Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
+    DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+        Coord.Y - 1);
+    UEMAP2.RefreshOverviewChangedArea(Coord.X, Coord.Y,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+        Coord.Y - 1, @PChar(OverviewMapFormPtr)^);
   end;
 end;
 
@@ -505,7 +505,7 @@ var
   Input: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
+  if not (StructureTileKindMap^[Input.X, Input.Y] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
@@ -531,7 +531,7 @@ var
   Input: TPackedMapPointWords absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
+  if not (StructureTileKindMap^[Input.X, Input.Y] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
@@ -617,7 +617,7 @@ end;
 procedure AdvanceSabotageAndBuildingEvents;
 type
   TSabotageEventDispatchView = packed record
-    Actor, Owner: Byte;
+    InitiatingActor, TargetOwner: Byte;
     Kind: ShortInt;
     case Byte of
       0: (X, Y: Integer; Delay: Word; Used: Byte);
@@ -653,13 +653,13 @@ begin
             end;
           MAP.SabotageSharkDiver:
             case Delay of
-              119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, Actor, 0, 0, 0, XY, False);
+              119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, InitiatingActor, 0, 0, 0, XY, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           MAP.SabotageBomb:
             case Delay of
-              9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, Actor, Owner, 0, 0, XY, False);
+              9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, InitiatingActor, TargetOwner, 0, 0, XY, False);
             end;
           MAP.SabotageStinkBomb:
             case Delay of
@@ -674,7 +674,7 @@ begin
           MAP.SabotageRunwaySoap:
             case Delay of
               2: Delay := 1;
-              1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, Actor, 0, 0, 0, XY, False);
+              1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, InitiatingActor, 0, 0, 0, XY, False);
             end;
           MAP.SabotageConstructionDelay:
             case Delay of
@@ -691,7 +691,7 @@ begin
             end;
           MAP.SabotageSmearCampaign:
             case Delay of
-              10: ActorStatusPtr^.Ratings[Owner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Owner] - 50);
+              10: ActorStatusPtr^.Ratings[TargetOwner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[TargetOwner] - 50);
             end;
         end;
         if Delay <= 0 then
@@ -821,7 +821,7 @@ var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
   EventIndex: Integer;
-  Done: Boolean;
+  Queued: Boolean;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
@@ -842,12 +842,12 @@ begin
   else
   begin
     EventIndex := 1;
-    Done := False;
-    while (EventIndex <= SabotageEventSlotCount) and (not Done) do
+    Queued := False;
+    while (EventIndex <= SabotageEventSlotCount) and (not Queued) do
     begin
       if SabotageEvents^[EventIndex].Used = 0 then
       begin
-        Done := True;
+        Queued := True;
         SabotageEvents^[EventIndex].InitiatingActor := Actor;
         SabotageEvents^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
         SabotageEvents^[EventIndex].Kind := Kind;
@@ -857,7 +857,7 @@ begin
       end;
       Inc(EventIndex);
     end;
-    if not Done then
+    if not Queued then
       MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
       ApplySuccessfulSabotageEffects(Actor, Kind, Y, X);
@@ -1077,11 +1077,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00142824 }
-function GetSoundEffectFilePath(Index: Byte): string;
+function GetSoundEffectFilePath(WaveIndex: Byte): string;
 var
   Name: string;
 begin
-  case Index of
+  case WaveIndex of
     1: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'waal.wav';
     2: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'chikli8b.wav';
     3: Name := MAP.MapScenarioSoundPaths.SoundDirectory + 'hupe.wav';

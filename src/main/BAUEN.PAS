@@ -376,10 +376,10 @@ var
   RegionId: Word;
   Region: SCHLUSS.PRegionState;
   { ADDRESS: MAIN 0x00150927 }
-  function TrySelectActorBuildCategory(ExtraValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
+  function TrySelectActorBuildCategory(AddedCost, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + ExtraValue <= Threshold then
+    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + AddedCost <= Threshold then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(CategoryIndex);
       TrySelectActorBuildCategory := True;
@@ -1244,7 +1244,7 @@ type
     Next: PSecondRegionChildView;
     AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
-    BuildingPrice: LongInt;
+    Price: LongInt;
   end;
   TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
@@ -1277,7 +1277,7 @@ begin
     with SecondChild^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost >
-          AllocatedPercent * BuildingPrice div 100 then
+          AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
             if PConstructionRules(BuildingAttributesPtr)^[StructureKind].BuildChoiceExclusionCode <> 1 then
             begin

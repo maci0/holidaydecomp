@@ -6655,7 +6655,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
-        self.assertIn('GFX.NormalizeMapPoint(Queue^[Index].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('GFX.NormalizeMapPoint(Queue^[NewsIndex].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1', body)
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
@@ -6706,8 +6706,8 @@ class NativeRecoveryTest(unittest.TestCase):
                       (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
-        self.assertIn('Queue^[Index].DateText);', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('FormatNewsMessage(Index));', body)
+        self.assertIn('Queue^[NewsIndex].DateText);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('FormatNewsMessage(NewsIndex));', body)
         self.assertIn('54, 72, 125, 125', body)
         self.assertIn('TV.tvimage.Refresh;', body)
 
@@ -6732,7 +6732,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(TemplateCharIndex)'), 8)
         self.assertEqual(body.count("FormattedMessage := FormattedMessage + ' ';"), 3)
-        self.assertIn('until Templates[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('until Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('TileOwnerDisplayNames: array[0..8] of string[255]', (ROOT / 'src/data/DATEN.INC').read_text())
         self.assertIn('TSharedMonitorTemplateTable = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('Templates: array[0..2] of PSharedMonitorTemplateTable', body)
@@ -7700,12 +7700,12 @@ class NativeRecoveryTest(unittest.TestCase):
         decl, body = next(row for row in _segment_routines(9)
                             if row[0].startswith('procedure QueueNewsMessage('))
         self.assertIn('MessageKind, FirstNameIndex, SecondNameIndex: Word; '
-                      'FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean',
+                      'FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean',
                       ' '.join(decl.split()))
         self.assertTrue(body.startswith(decl + '\n'))
         for field, parameter in (('FirstNameIndex', 'FirstNameIndex'), ('SecondNameIndex', 'SecondNameIndex'),
                                  ('FirstAmount', 'FirstAmount'), ('SecondAmount', 'SecondAmount'),
-                                 ('EventPoint', 'EventPosition'), ('Kind', 'MessageKind')):
+                                 ('EventPoint', 'EventPoint'), ('Kind', 'MessageKind')):
             self.assertIn(f'Queue^[MAP.SelectedNewsIndex].{field} := {parameter};', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('MAP.NewsCenterOnEvent := Ord(CenterOnEvent);', ' '.join(body.split()).replace('] .', '].'))
 

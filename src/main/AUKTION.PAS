@@ -40,8 +40,8 @@ type
     AnimationBitmapDC: Word;
     BidderSeat: Word;
     UnresolvedSavedByte, PressedRegion: Byte;
-    DoubleClickFlag, Pad659B: Byte;
-    Snapshot: LongInt;                {659C}
+    TitleCollapsed, Pad659B: Byte;
+    LastBidAmount: LongInt;                {659C}
     Phase: Integer;                   {65A0}
     Ticks, Limit, TickStamp: LongInt; {65A2,65A6,65AA}
     Active: Boolean;                  {65AE}
@@ -263,7 +263,7 @@ var
   UnusedFrameWord: Word;
 begin
   Auction.Amounts[0] := Amount;
-  Auction.Snapshot := Auction.Amounts[0];
+  Auction.LastBidAmount := Auction.Amounts[0];
   Auction.Selector := Integer(Selector);
   TAuktionsform(Auction.Form).Timer2.Enabled := True;
 end;
@@ -524,7 +524,7 @@ begin
   Auction.BidderSeat := BidderSeatMap.Values[Bidder];
   Auction.Phase := 0;
   Auction.Amounts[0] := Auction.Amounts[0] div 20 + Auction.Amounts[0];
-  Auction.Snapshot := Auction.Amounts[0];
+  Auction.LastBidAmount := Auction.Amounts[0];
   Auction.Bidder := Bidder;
   DrawAuctionBidPanel(Bidder);
   Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
@@ -656,7 +656,7 @@ begin
     DragOrigin.X := DragOrigin.X - TAuktionsform(Auction.Form).Left;
     DragOrigin.Y := DragOrigin.Y - TAuktionsform(Auction.Form).Top;
     TAuktionsform(Auction.Form).ClientHeight := 16;
-    Auction.DoubleClickFlag := Byte(ssDouble in Shift);
+    Auction.TitleCollapsed := Byte(ssDouble in Shift);
   end;
 end;
 
@@ -680,7 +680,7 @@ end;
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Auction.PressedRegion = 5) and (Auction.DoubleClickFlag = 0) then TAuktionsform(Auction.Form).ClientHeight := 316;
+  if (Auction.PressedRegion = 5) and (Auction.TitleCollapsed = 0) then TAuktionsform(Auction.Form).ClientHeight := 316;
   if PointInAuctionRegion(X, Y, 6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.TitleStripWorkBitmap := Graphics.TBitmap.Create;
   Auction.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
@@ -822,8 +822,8 @@ begin
   BlockRead(StateFile, Auction.Selector, 2);
   BlockRead(StateFile, Auction.UnresolvedSavedByte, 1);
   BlockRead(StateFile, Auction.PressedRegion, 1);
-  BlockRead(StateFile, Auction.DoubleClickFlag, 1);
-  BlockRead(StateFile, Auction.Snapshot, 4);
+  BlockRead(StateFile, Auction.TitleCollapsed, 1);
+  BlockRead(StateFile, Auction.LastBidAmount, 4);
   BlockRead(StateFile, Auction.Phase, 2);
   BlockRead(StateFile, Auction.Ticks, 4);
   BlockRead(StateFile, Auction.Limit, 4);
@@ -840,8 +840,8 @@ begin
   BlockWrite(StateFile, Auction.Selector, 2);
   BlockWrite(StateFile, Auction.UnresolvedSavedByte, 1);
   BlockWrite(StateFile, Auction.PressedRegion, 1);
-  BlockWrite(StateFile, Auction.DoubleClickFlag, 1);
-  BlockWrite(StateFile, Auction.Snapshot, 4);
+  BlockWrite(StateFile, Auction.TitleCollapsed, 1);
+  BlockWrite(StateFile, Auction.LastBidAmount, 4);
   BlockWrite(StateFile, Auction.Phase, 2);
   BlockWrite(StateFile, Auction.Ticks, 4);
   BlockWrite(StateFile, Auction.Limit, 4);

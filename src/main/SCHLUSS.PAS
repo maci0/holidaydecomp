@@ -899,7 +899,7 @@ type
     Next: PSecondRegionChild;
     AllocatedCount, RequestedCount: LongInt;
     ValueBand, AllocatedPercent: Byte;
-    BuildingPrice: LongInt;
+    Price: LongInt;
     ValueRatioScore: Byte;
   end;
 var
@@ -923,7 +923,7 @@ begin
     RequestedCount := 0;
     ValueBand := 0;
     AllocatedPercent := 0;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
+    Price := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 0;
   end;
   Head := Node;

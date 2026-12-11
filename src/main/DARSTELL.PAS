@@ -44,8 +44,8 @@ const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
 
-procedure DrawActiveModeButton(Index: ShortInt);
-procedure DrawInactiveModeButtons(Index: ShortInt);
+procedure DrawActiveModeButton(ButtonIndex: ShortInt);
+procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 procedure ScrollMapView(X, Y: Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
@@ -85,18 +85,18 @@ type
   TRowOffsetRows = MAP.TViewportRowOffsets;
 
 { ADDRESS: MAIN 0x000a0002 }
-procedure DrawActiveModeButton(Index: ShortInt);
+procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-  WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
-    MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
+  WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
+    MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000a0074 }
-procedure DrawInactiveModeButtons(Index: ShortInt);
+procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 begin
-  if Index = AllModeButtons then
+  if ButtonIndex = AllModeButtons then
   begin
     MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
@@ -106,8 +106,8 @@ begin
   begin
     MAP.ModeButtonCanvasHandle := TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
     MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, 25, 25,
-      MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[Index].Left, 0, SRCCOPY);
+    WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
+      MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
   end;
 end;
 
