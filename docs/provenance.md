@@ -3304,3 +3304,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the routine computes `(Value - Lower) * 10 div Upper - Lower` where its sibling `QuantizeBaseValueBand` divides by the `Upper - Lower` range; findings.md (2026-11-12, table accounting clamp at 1:0907) recorded the native order but the bug table did not list it.
 - Evidence: ABRECHNE QuantizeCategoryValueBand and QuantizeBaseValueBand bodies; `BaseTargetRange` set from the abrechne.dat bounds next to the category target reads.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. All other 12 review groups reported no findings.
+
+## 2026-12-12 review round 98: search flag name, one-label case note
+
+- What: MAP `IsRaisedTerrainCellQueued` local `Stopped` renamed to `Found`; BAUEN `MeetsActorBuildSiteRules` gets a `kept:` note on its one-label `case`.
+- Why: the flag is set only when a queued cell matches and is the function result, and `Found` is the tree's name for that role; the one-label `case` reads like a leftover without the note.
+- Evidence: MAP.PAS 1019-1033; BAUEN one-label `case` rewritten as `if ... = 10 then if ...` builds DIFFERS.
+- Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. The other 11 review groups reported no findings.

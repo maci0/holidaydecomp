@@ -580,6 +580,7 @@ var
       end;
     begin
       MeetsActorBuildSiteRules := True;
+      { kept: a one-label case; an if test changes the generated code. }
       case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
         10:
           if GetCoarseMapValue(SiteX, SiteY) < 180 then

@@ -1016,21 +1016,21 @@ var
   function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
   var
     QueueIndex: Word;
-    Stopped: Byte;
+    Found: Byte;
   begin
     QueueIndex := 1;
-    Stopped := 0;
-    while (QueueIndex <= RaisedCells^) and (Stopped = 0) do
+    Found := 0;
+    while (QueueIndex <= RaisedCells^) and (Found = 0) do
       if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
         (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
       begin
         { The repeated store is kept: dropping it changes the generated code. }
         IsRaisedTerrainCellQueued := 1;
-        Stopped := 1;
+        Found := 1;
       end
       else
         Inc(QueueIndex);
-    IsRaisedTerrainCellQueued := Stopped;
+    IsRaisedTerrainCellQueued := Found;
   end;
   { ADDRESS: MAIN 0x0016025b }
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
