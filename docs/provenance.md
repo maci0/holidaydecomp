@@ -3202,3 +3202,15 @@ The user asked to continue until a full review finds no nitpicks while both edit
   stays.
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 88: finance view argument spelling, wave mixer kept stores
+
+- What: SOUND 373/451/491 pass `@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^` instead of
+  `GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^)`, the spelling SOUND 830 already uses. WAVEFX
+  `InitializeWaveMixer` gets the kept note its German twin carries at SOUND 1166.
+- Why: round-88 review groups b and h; user asked to continue until zero nitpicks with identical compilation. Eleven of
+  thirteen groups reported no actionable findings.
+- Evidence: dropping WAVEFX 193-194 (`FillChar(Mixer.Waves[1], ...)`, `Mixer.MixSession := 0`) built DIFFERS. The plain
+  `GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)` argument also built DIFFERS, so the `@...^` wrapper stays.
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.

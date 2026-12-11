@@ -190,6 +190,7 @@ begin
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
+    { kept: the code below overwrites both stores before any read; dropping them changes the generated code. }
     FillChar(Mixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
     Mixer.MixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);

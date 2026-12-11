@@ -370,7 +370,7 @@ begin
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
   for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
@@ -448,7 +448,7 @@ begin
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
 end;
@@ -488,7 +488,7 @@ begin
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
 end;
