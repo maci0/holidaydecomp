@@ -371,7 +371,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("Kleinbild.Refresh;", body)
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
-        body = _free(17, "function GetRotatedTileVariant(TileX, TileY: Word): Byte;")
+        body = _free(17, "function GetRotatedSlopeKind(TileX, TileY: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
         self.assertIn("PRotatedSlopeKindRows(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]",
                       " ".join(body.split()))

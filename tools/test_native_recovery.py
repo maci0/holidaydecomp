@@ -644,7 +644,7 @@ _LINKED_DATA = {
     0x54E2: ('GraphicResourceStorage', 6), 0x54E6: ('GroundNumberTablePtr', 0),
     0x54EA: ('TerrainPositionPointerStorage', 0), 0x54EE: ('TerrainPositionPointerStorage', 4), 0x54F6: ('BuildingPositionPointerStorage', 0),
     0x5FC0: ('PalmAtlasDC', 0), 0x5FC2: ('HouseAtlasDC', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
-    0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedTileVariant', 0),
+    0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedSlopeKind', 0),
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('SpriteRenderScratchStorage', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
@@ -2507,7 +2507,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         metadata = load_metadata(ROOT)
-        queries = {(16, 0x2831): 'CanExtendConstructionDragLine', (17, 0x4BFA): 'GetRotatedTileVariant',
+        queries = {(16, 0x2831): 'CanExtendConstructionDragLine', (17, 0x4BFA): 'GetRotatedSlopeKind',
                    (10, 0x245B): 'IsMapTileVisible', (0, 0x3E51): 'ReadBoundedMaxCellHeight',
                    (19, 0x00EF): 'GetNearestMapCorner', (20, 0x0EC8): 'HasSabotageKindAtPosition',
                    (17, 0x5386): 'IsNextActorStepBlocked'}
@@ -6553,7 +6553,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure SelectMusicTrack('))
-        choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(Pointer\(bild\)\);', body)
+        choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(bild\);', body)
         self.assertEqual(choices, [(str(i), str(i)) for i in range(1, 8)])
         self.assertIn('TrackFileNames: array[0..6] of string[12];', (ROOT / 'src/main/SCHLUSS.PAS').read_text())
         self.assertIn('Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;', body)
@@ -7641,7 +7641,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn('DATEN.ActorProcessingOptions.AnimationsEnabled := Selected;', body)
             self.assertIn('ANIM.HideFilteredActorKinds;', body)
             self.assertIn('ANIM.RenderAnimationFrame', body)
-            self.assertIn('TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;', body)
+            self.assertIn('SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;', body)
 
     def test_option_music_selector_preserves_receiver_and_literal(self) -> None:
         import decompile

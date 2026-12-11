@@ -3060,3 +3060,20 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Change, layout: eleven GRAPHICS statements and declarations that fit in 127 columns joined (`TPenStyle`, `TBrushStyle`, the resource-manager `while`, `StretchBlt`, `GetSystemPaletteEntries`, `CreateDIBitmap`, `CreateIcon`, the metafile header test, `MapModes`, `ReadDIB`).
 - Documented, kept: WORLDOBJ bridge demolition sums `DemolitionPerTile` into `BridgeDemolitionCost` but never charges it, so removing a bridge is free while other demolition is charged (comment at the site, row in `docs/findings.md`).
 - Verified: both editions rebuild identical (`cmp`); `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: review round 79
+
+- What changed:
+  - Names: ANIM `GetRotatedTileVariant` became `GetRotatedSlopeKind`, and MAP `ProjectedTileVariant` became `ProjectedSlopeKind`. Both hold the rotated terrain slope kind, the value DARSTELL stores as `R.SlopeKind` (DARSTELL.PAS:578). `TileVariant` names the separate visual variant.
+  - LADEN: dropped the `MapFileHead` alias. It duplicated `MapFileCache.Head`, and the list routines now use that field.
+  - OPTIONEN: `Pointer(bild)` became `bild` at the 140 call sites whose parameter is already `Pointer`. `TControl(...Hauptbild).Refresh` became `...Hauptbild.Refresh`. Rounds 34 and 36 had already removed these casts from the other units.
+  - MAP: three overwritten stores (in `IsRaisedTerrainCellQueued`, `LevelCellCornersToHeight` and `AdvanceRiverOneTile`) and the always-true `CellStatus = 0` test in `ValidateFreeRaiseTerrainCell` carry kept comments.
+  - OBJEKT: a kept comment on the second detour pass of `ChooseActorDetourOrRemove`, which never advances `ProbeTile`. It is also a new row in the findings.md table of game bugs kept for the byte match.
+  - Tests: test_native_recovery.py, test_recovered_forms.py and the two OPTIONEN assertions use the new names and forms.
+- Why: the round-79 review findings, requested by the user ("continue until 0 nitpicks on the whole codebase while retaining the identical compilation").
+- Evidence:
+  - For each kept comment, removing the statement or test (four separate main builds) changed HOLIDAY.EXE.
+- Verification:
+  - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
+  - `make check`: 593 passed. `make docs-check` passes.
+  - `make metadata` and `make status-measure` regenerated `rebrew-functions.toml` and `status.json`.

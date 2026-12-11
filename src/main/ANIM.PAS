@@ -101,7 +101,7 @@ procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawT
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
-function GetRotatedTileVariant(TileX, TileY: Word): Byte;
+function GetRotatedSlopeKind(TileX, TileY: Word): Byte;
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
 procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
@@ -822,10 +822,10 @@ begin
                 end;
             end;
           42:
-            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + 380,
+            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedSlopeKind(Point.X, Point.Y) + 380,
               1, 1, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
           70:
-            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + 380,
+            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0, GetRotatedSlopeKind(Point.X, Point.Y) + 380,
               1, 1, 1, Byte(Kind), 0, 100, 0, 0, 0, 0, 0);
           43, 44, 45:
             begin
@@ -1167,14 +1167,14 @@ begin
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
       68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
-        MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
+        MAP.ProjectedSlopeKind := GetRotatedSlopeKind(TileX, TileY);
         MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(TileX, TileY)) * 9;
       end;
   else
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(TileX, TileY);
-    MAP.ProjectedTileVariant := GetRotatedTileVariant(TileX, TileY);
+    MAP.ProjectedSlopeKind := GetRotatedSlopeKind(TileX, TileY);
     MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
-      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
+      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
     if ActorIndex = 0 then
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
   end;
@@ -1326,14 +1326,14 @@ begin
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
       68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
-        MAP.ProjectedTileVariant := GetRotatedTileVariant(SampleX, SampleY);
+        MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
         MAP.ElevationPixelOffset := GFX.GetMaxCellHeight(SampleX, SampleY) * 9;
       end;
   else
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(SampleX, SampleY);
-    MAP.ProjectedTileVariant := GetRotatedTileVariant(SampleX, SampleY);
+    MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
     MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 +
-      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
+      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := Integer(Slots^[SpriteOrActorIndex].ScreenLeft);
@@ -1346,18 +1346,18 @@ begin
           if SpriteOrActorIndex = 9 then
             SpriteOrActorIndex :=
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-                  GetRotatedTileVariant(TileX, TileY)].FirstSprite)
+                  GetRotatedSlopeKind(TileX, TileY)].FirstSprite)
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
             SpriteOrActorIndex :=
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-                  GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
+                  GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
               DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
-                  GetRotatedTileVariant(TileX, TileY)].FirstSprite) +
+                  GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
           Draw.ClipHeight := Ground.Sprites^[MAP.SpriteDescriptorIndex].Height;
@@ -1694,12 +1694,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114bfa }
-function GetRotatedTileVariant(TileX, TileY: Word): Byte;
+function GetRotatedSlopeKind(TileX, TileY: Word): Byte;
 type
   TRotatedSlopeKindRows = array[0..0, 0..18] of Byte;
   PRotatedSlopeKindRows = ^TRotatedSlopeKindRows;
 begin
-  GetRotatedTileVariant :=
+  GetRotatedSlopeKind :=
     PRotatedSlopeKindRows(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)];
 end;
 
@@ -2390,7 +2390,7 @@ begin
           PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y);
         end;
       42, 70:
-        Slots^[ActorIndex].SpriteIndex := GetRotatedTileVariant(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        Slots^[ActorIndex].SpriteIndex := GetRotatedSlopeKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
           PSignedActorSlots(Slots)^[ActorIndex].TileY) + 380;
       17, 18, 19, 20, 21, 22: UpdateRoadTrafficSpriteOffsets(ActorIndex);
       32, 33: UpdateSurfChampionshipSpriteOffsets(ActorIndex);

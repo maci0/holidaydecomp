@@ -129,7 +129,6 @@ begin
 end;
 
 var
-  MapFileHead: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
   MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 
 {$F-}
@@ -138,11 +137,11 @@ procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
 begin
-  while MapFileHead <> nil do
+  while MapFileCache.Head <> nil do
   begin
-    FollowingNode := MapFileHead^.Next;
-    FreeMem(MapFileHead, SizeOf(TMapFileNameNode));
-    MapFileHead := FollowingNode;
+    FollowingNode := MapFileCache.Head^.Next;
+    FreeMem(MapFileCache.Head, SizeOf(TMapFileNameNode));
+    MapFileCache.Head := FollowingNode;
   end;
 end;
 
@@ -152,9 +151,9 @@ var
   FileNameNode: PMapFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
-  FileNameNode^.Next := MapFileHead;
+  FileNameNode^.Next := MapFileCache.Head;
   FileNameNode^.Text := FileName;
-  MapFileHead := FileNameNode;
+  MapFileCache.Head := FileNameNode;
 end;
 
 { ADDRESS: MAIN 0x0007390d }
@@ -166,7 +165,7 @@ var
   Node: PMapFileNameNode;
 begin
   NodeIndex := 0;
-  Node := MapFileHead;
+  Node := MapFileCache.Head;
   while (NodeIndex < FileIndex) and (Node <> nil) do
   begin
     Inc(NodeIndex);

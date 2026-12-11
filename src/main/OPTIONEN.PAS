@@ -379,13 +379,13 @@ begin
   begin
     with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
     begin
-      if TrackNumber <> 1 then Track1SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 2 then Track2SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 3 then Track3SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 4 then Track4SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 5 then Track5SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 6 then Track6SelectionToggle.ClearSelection(Pointer(bild));
-      if TrackNumber <> 7 then Track7SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 1 then Track1SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 2 then Track2SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 3 then Track3SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 4 then Track4SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 5 then Track5SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 6 then Track6SelectionToggle.ClearSelection(bild);
+      if TrackNumber <> 7 then Track7SelectionToggle.ClearSelection(bild);
     end;
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
@@ -533,7 +533,7 @@ begin
   else
   begin
     SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
-    TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
   end;
 end;
 
@@ -558,11 +558,11 @@ begin
   DATEN.MapOverlayFlags[1] := 0;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    DamageOverlayToggle.ClearSelection(Pointer(bild));
-    NoOverlayToggle.ClearSelection(Pointer(bild));
+    DamageOverlayToggle.ClearSelection(bild);
+    NoOverlayToggle.ClearSelection(bild);
   end;
   SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
-  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
@@ -572,11 +572,11 @@ begin
   DATEN.MapOverlayFlags[1] := 1;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
-    NoOverlayToggle.ClearSelection(Pointer(bild));
+    OwnershipOverlayToggle.ClearSelection(bild);
+    NoOverlayToggle.ClearSelection(bild);
   end;
   SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
-  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c071e }
@@ -586,11 +586,11 @@ begin
   DATEN.MapOverlayFlags[1] := 0;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
-    DamageOverlayToggle.ClearSelection(Pointer(bild));
+    OwnershipOverlayToggle.ClearSelection(bild);
+    DamageOverlayToggle.ClearSelection(bild);
   end;
   SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
-  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c0782 }
@@ -653,51 +653,51 @@ begin
   DamageOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
   NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  CloseButton.Enable(Pointer(bild));
-  DoneButton.Enable(Pointer(bild));
-  ScoresButton.Enable(Pointer(bild));
-  CreditsButton.Enable(Pointer(bild));
-  MusicEnabledToggle.Enable(Pointer(bild));
-  Track1EnabledToggle.Enable(Pointer(bild));
-  Track2EnabledToggle.Enable(Pointer(bild));
-  Track3EnabledToggle.Enable(Pointer(bild));
-  Track4EnabledToggle.Enable(Pointer(bild));
-  Track5EnabledToggle.Enable(Pointer(bild));
-  Track6EnabledToggle.Enable(Pointer(bild));
-  Track7EnabledToggle.Enable(Pointer(bild));
-  Track1SelectionToggle.Enable(Pointer(bild));
-  Track2SelectionToggle.Enable(Pointer(bild));
-  Track3SelectionToggle.Enable(Pointer(bild));
-  Track4SelectionToggle.Enable(Pointer(bild));
-  Track5SelectionToggle.Enable(Pointer(bild));
-  Track6SelectionToggle.Enable(Pointer(bild));
-  Track7SelectionToggle.Enable(Pointer(bild));
-  MidiVolumeSlider.Enable(Pointer(bild));
-  SoundEffectsEnabledToggle.Enable(Pointer(bild));
-  WaveVolumeSlider.Enable(Pointer(bild));
-  NewsAudioEnabledToggle.Enable(Pointer(bild));
-  NewsVolumeSlider.Enable(Pointer(bild));
-  NewsCategory0EnabledToggle.Enable(Pointer(bild));
-  NewsCategory1EnabledToggle.Enable(Pointer(bild));
-  NewsCategory2EnabledToggle.Enable(Pointer(bild));
-  NewsCategory3EnabledToggle.Enable(Pointer(bild));
-  AutoFinanceDisplayToggle.Enable(Pointer(bild));
-  AuctionStartPromptToggle.Enable(Pointer(bild));
-  ContextHintsEnabledToggle.Enable(Pointer(bild));
-  AnimationsEnabledToggle.Enable(Pointer(bild));
-  GameSpeedSlider.Enable(Pointer(bild));
-  DisastersEnabledToggle.Enable(Pointer(bild));
-  OwnershipOverlayToggle.Enable(Pointer(bild));
-  DamageOverlayToggle.Enable(Pointer(bild));
-  NoOverlayToggle.Enable(Pointer(bild));
-  HeaderLabel.Enable(Pointer(bild));
-  MusicVolumeLabel.Enable(Pointer(bild));
-  WaveVolumeLabel.Enable(Pointer(bild));
-  NewsVolumeLabel.Enable(Pointer(bild));
-  GameSpeedLabel.Enable(Pointer(bild));
-  NewsCategoryLabel.Enable(Pointer(bild));
-  OverlayLabel.Enable(Pointer(bild));
-  AutomaticActionsLabel.Enable(Pointer(bild));
+  CloseButton.Enable(bild);
+  DoneButton.Enable(bild);
+  ScoresButton.Enable(bild);
+  CreditsButton.Enable(bild);
+  MusicEnabledToggle.Enable(bild);
+  Track1EnabledToggle.Enable(bild);
+  Track2EnabledToggle.Enable(bild);
+  Track3EnabledToggle.Enable(bild);
+  Track4EnabledToggle.Enable(bild);
+  Track5EnabledToggle.Enable(bild);
+  Track6EnabledToggle.Enable(bild);
+  Track7EnabledToggle.Enable(bild);
+  Track1SelectionToggle.Enable(bild);
+  Track2SelectionToggle.Enable(bild);
+  Track3SelectionToggle.Enable(bild);
+  Track4SelectionToggle.Enable(bild);
+  Track5SelectionToggle.Enable(bild);
+  Track6SelectionToggle.Enable(bild);
+  Track7SelectionToggle.Enable(bild);
+  MidiVolumeSlider.Enable(bild);
+  SoundEffectsEnabledToggle.Enable(bild);
+  WaveVolumeSlider.Enable(bild);
+  NewsAudioEnabledToggle.Enable(bild);
+  NewsVolumeSlider.Enable(bild);
+  NewsCategory0EnabledToggle.Enable(bild);
+  NewsCategory1EnabledToggle.Enable(bild);
+  NewsCategory2EnabledToggle.Enable(bild);
+  NewsCategory3EnabledToggle.Enable(bild);
+  AutoFinanceDisplayToggle.Enable(bild);
+  AuctionStartPromptToggle.Enable(bild);
+  ContextHintsEnabledToggle.Enable(bild);
+  AnimationsEnabledToggle.Enable(bild);
+  GameSpeedSlider.Enable(bild);
+  DisastersEnabledToggle.Enable(bild);
+  OwnershipOverlayToggle.Enable(bild);
+  DamageOverlayToggle.Enable(bild);
+  NoOverlayToggle.Enable(bild);
+  HeaderLabel.Enable(bild);
+  MusicVolumeLabel.Enable(bild);
+  WaveVolumeLabel.Enable(bild);
+  NewsVolumeLabel.Enable(bild);
+  GameSpeedLabel.Enable(bild);
+  NewsCategoryLabel.Enable(bild);
+  OverlayLabel.Enable(bild);
+  AutomaticActionsLabel.Enable(bild);
   Show;
 end;
 
@@ -950,41 +950,41 @@ end;
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if CloseButton.HandleMouseDown(X, Y, Pointer(bild)) or DoneButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    ScoresButton.HandleMouseDown(X, Y, Pointer(bild)) or CreditsButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle)) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DisastersEnabledToggle)) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle) then
+  if CloseButton.HandleMouseDown(X, Y, bild) or DoneButton.HandleMouseDown(X, Y, bild) or
+    ScoresButton.HandleMouseDown(X, Y, bild) or CreditsButton.HandleMouseDown(X, Y, bild) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, MusicEnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track1EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track2EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track3EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track4EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track5EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track6EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track7EnabledToggle)) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track1SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track2SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track3SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track4SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track5SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track6SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track7SelectionToggle) or
+    UIBASE.HandleSliderMouseDown(X, Y, bild, MidiVolumeSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, SoundEffectsEnabledToggle)) or
+    UIBASE.HandleSliderMouseDown(X, Y, bild, WaveVolumeSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsAudioEnabledToggle)) or
+    UIBASE.HandleSliderMouseDown(X, Y, bild, NewsVolumeSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory0EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory1EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory2EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory3EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AutoFinanceDisplayToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AuctionStartPromptToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, ContextHintsEnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AnimationsEnabledToggle)) or
+    UIBASE.HandleSliderMouseDown(X, Y, bild, GameSpeedSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, DisastersEnabledToggle)) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, OwnershipOverlayToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, DamageOverlayToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, NoOverlayToggle) then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
@@ -1004,10 +1004,10 @@ end;
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider) then
+  if UIBASE.HandleSliderMouseMove(X, Y, bild, MidiVolumeSlider) or
+    UIBASE.HandleSliderMouseMove(X, Y, bild, WaveVolumeSlider) or
+    UIBASE.HandleSliderMouseMove(X, Y, bild, NewsVolumeSlider) or
+    UIBASE.HandleSliderMouseMove(X, Y, bild, GameSpeedSlider) then
     bild.Refresh
   else if Drag.Active <> 0 then
     if ssLeft in Shift then
@@ -1021,12 +1021,12 @@ end;
 { ADDRESS: MAIN 0x000c2b17 }
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if CloseButton.HandleMouseUp(X, Y, Pointer(bild)) or DoneButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider) then
+  if CloseButton.HandleMouseUp(X, Y, bild) or DoneButton.HandleMouseUp(X, Y, bild) or
+    ScoresButton.HandleMouseUp(X, Y, bild) or CreditsButton.HandleMouseUp(X, Y, bild) or
+    UIBASE.HandleSliderMouseUp(X, Y, bild, MidiVolumeSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, bild, WaveVolumeSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, bild, NewsVolumeSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, bild, GameSpeedSlider) then
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
@@ -1040,59 +1040,59 @@ begin
       VK_ESCAPE, VK_RETURN: CloseButton.Activate;
       VK_SPACE: CreditsButton.Activate;
       Ord('T'): ScoresButton.Activate;
-      Ord('M'): UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
-      Ord('1'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
-      Ord('2'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
-      Ord('3'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
-      Ord('4'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
-      Ord('5'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
-      Ord('6'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
-      Ord('7'): UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
-      VK_NUMPAD1: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
-      VK_NUMPAD2: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
-      VK_NUMPAD3: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
-      VK_NUMPAD4: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
-      VK_NUMPAD5: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
-      VK_NUMPAD6: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
-      VK_NUMPAD7: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
+      Ord('M'): UIBASE.ToggleBitmapSelection(bild, MusicEnabledToggle);
+      Ord('1'): UIBASE.ToggleBitmapSelection(bild, Track1EnabledToggle);
+      Ord('2'): UIBASE.ToggleBitmapSelection(bild, Track2EnabledToggle);
+      Ord('3'): UIBASE.ToggleBitmapSelection(bild, Track3EnabledToggle);
+      Ord('4'): UIBASE.ToggleBitmapSelection(bild, Track4EnabledToggle);
+      Ord('5'): UIBASE.ToggleBitmapSelection(bild, Track5EnabledToggle);
+      Ord('6'): UIBASE.ToggleBitmapSelection(bild, Track6EnabledToggle);
+      Ord('7'): UIBASE.ToggleBitmapSelection(bild, Track7EnabledToggle);
+      VK_NUMPAD1: UIBASE.SelectBitmapToggle(bild, Track1SelectionToggle);
+      VK_NUMPAD2: UIBASE.SelectBitmapToggle(bild, Track2SelectionToggle);
+      VK_NUMPAD3: UIBASE.SelectBitmapToggle(bild, Track3SelectionToggle);
+      VK_NUMPAD4: UIBASE.SelectBitmapToggle(bild, Track4SelectionToggle);
+      VK_NUMPAD5: UIBASE.SelectBitmapToggle(bild, Track5SelectionToggle);
+      VK_NUMPAD6: UIBASE.SelectBitmapToggle(bild, Track6SelectionToggle);
+      VK_NUMPAD7: UIBASE.SelectBitmapToggle(bild, Track7SelectionToggle);
       VK_LEFT:
         begin
           MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
           MidiVolumeSlider.Activate;
-          MidiVolumeSlider.Draw(Pointer(bild));
+          MidiVolumeSlider.Draw(bild);
         end;
       VK_RIGHT:
         begin
           MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
           MidiVolumeSlider.Activate;
-          MidiVolumeSlider.Draw(Pointer(bild));
+          MidiVolumeSlider.Draw(bild);
         end;
-      Ord('G'): UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
-      Ord('S'): UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
-      VK_F1: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
-      VK_F2: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
-      VK_F3: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
-      VK_F4: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
-      VK_F5: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
-      VK_F6: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
-      VK_F7: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
-      VK_F9: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
-      VK_F10: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
-      VK_F11: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
-      VK_F12: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
+      Ord('G'): UIBASE.ToggleBitmapSelection(bild, SoundEffectsEnabledToggle);
+      Ord('S'): UIBASE.ToggleBitmapSelection(bild, NewsAudioEnabledToggle);
+      VK_F1: UIBASE.ToggleBitmapSelection(bild, NewsCategory0EnabledToggle);
+      VK_F2: UIBASE.ToggleBitmapSelection(bild, NewsCategory1EnabledToggle);
+      VK_F3: UIBASE.ToggleBitmapSelection(bild, NewsCategory2EnabledToggle);
+      VK_F4: UIBASE.ToggleBitmapSelection(bild, NewsCategory3EnabledToggle);
+      VK_F5: UIBASE.SelectBitmapToggle(bild, OwnershipOverlayToggle);
+      VK_F6: UIBASE.SelectBitmapToggle(bild, DamageOverlayToggle);
+      VK_F7: UIBASE.SelectBitmapToggle(bild, NoOverlayToggle);
+      VK_F9: UIBASE.ToggleBitmapSelection(bild, AutoFinanceDisplayToggle);
+      VK_F10: UIBASE.ToggleBitmapSelection(bild, AuctionStartPromptToggle);
+      VK_F11: UIBASE.ToggleBitmapSelection(bild, ContextHintsEnabledToggle);
+      VK_F12: UIBASE.ToggleBitmapSelection(bild, AnimationsEnabledToggle);
       189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
         begin
           GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
           GameSpeedSlider.Activate;
-          GameSpeedSlider.Draw(Pointer(bild));
+          GameSpeedSlider.Draw(bild);
         end;
       187, VK_ADD: { 187 is the main-keyboard plus key }
         begin
           GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
           GameSpeedSlider.Activate;
-          GameSpeedSlider.Draw(Pointer(bild));
+          GameSpeedSlider.Draw(bild);
         end;
-      Ord('K'): UIBASE.ToggleBitmapSelection(Pointer(bild), DisastersEnabledToggle);
+      Ord('K'): UIBASE.ToggleBitmapSelection(bild, DisastersEnabledToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of
@@ -1100,13 +1100,13 @@ begin
         begin
           WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
           WaveVolumeSlider.Activate;
-          WaveVolumeSlider.Draw(Pointer(bild));
+          WaveVolumeSlider.Draw(bild);
         end;
       VK_RIGHT:
         begin
           WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
           WaveVolumeSlider.Activate;
-          WaveVolumeSlider.Draw(Pointer(bild));
+          WaveVolumeSlider.Draw(bild);
         end;
     end
   else if Shift = [ssAlt] then
@@ -1115,13 +1115,13 @@ begin
         begin
           NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1, NewsVolumeSlider.Minimum);
           NewsVolumeSlider.Activate;
-          NewsVolumeSlider.Draw(Pointer(bild));
+          NewsVolumeSlider.Draw(bild);
         end;
       VK_RIGHT:
         begin
           NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1, NewsVolumeSlider.Maximum);
           NewsVolumeSlider.Activate;
-          NewsVolumeSlider.Draw(Pointer(bild));
+          NewsVolumeSlider.Draw(bild);
         end;
       VK_F4:
         begin

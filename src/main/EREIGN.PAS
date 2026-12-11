@@ -103,7 +103,7 @@ begin
               MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                ANIM.GetRotatedTileVariant(ScanX, StartY);
+                ANIM.GetRotatedSlopeKind(ScanX, StartY);
               Preview.TileX := MAP.Slots^[SlotIndex].TileX;
               Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
@@ -130,7 +130,7 @@ begin
               MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                ANIM.GetRotatedTileVariant(ScanX, StartY);
+                ANIM.GetRotatedSlopeKind(ScanX, StartY);
               Preview.TileX := MAP.Slots^[SlotIndex].TileX;
               Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
@@ -158,7 +158,7 @@ begin
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedTileVariant(StartX, ScanY);
+              ANIM.GetRotatedSlopeKind(StartX, ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -185,7 +185,7 @@ begin
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedTileVariant(StartX, ScanY);
+              ANIM.GetRotatedSlopeKind(StartX, ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -212,7 +212,7 @@ begin
           MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-            ANIM.GetRotatedTileVariant(ScanX, StartY);
+            ANIM.GetRotatedSlopeKind(ScanX, StartY);
           Preview.TileX := MAP.Slots^[SlotIndex].TileX;
           Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
@@ -235,7 +235,7 @@ begin
           MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-            ANIM.GetRotatedTileVariant(ScanX, StartY);
+            ANIM.GetRotatedSlopeKind(ScanX, StartY);
           Preview.TileX := MAP.Slots^[SlotIndex].TileX;
           Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
@@ -259,7 +259,7 @@ begin
         MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-          ANIM.GetRotatedTileVariant(StartX, ScanY);
+          ANIM.GetRotatedSlopeKind(StartX, ScanY);
         Preview.TileX := MAP.Slots^[SlotIndex].TileX;
         Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
@@ -282,7 +282,7 @@ begin
         MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-          ANIM.GetRotatedTileVariant(StartX, ScanY);
+          ANIM.GetRotatedSlopeKind(StartX, ScanY);
         Preview.TileX := MAP.Slots^[SlotIndex].TileX;
         Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
@@ -417,7 +417,7 @@ begin
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                  ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+                  ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
                 Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
@@ -433,7 +433,7 @@ begin
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-                MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+                MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
                 Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
@@ -457,7 +457,7 @@ begin
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -473,7 +473,7 @@ begin
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedTileVariant(Origin.X + ScanX, Origin.Y + ScanY);
+            MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -1821,7 +1821,7 @@ begin
               PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 5 +
               (Integer(ANIM.GetViewCornerHeightOrZero(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
-              DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedTileVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
+              DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].SpriteIndex :=
               ((Integer(PActorEventSlots(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + 131 +

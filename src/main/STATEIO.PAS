@@ -133,7 +133,7 @@ begin
   BlockWrite(StateFile, SavedOnlyWord19, 2);
   BlockWrite(StateFile, SavedOnlyWord20, 2);
   BlockWrite(StateFile, ProjectedCornerHeight, 1);
-  BlockWrite(StateFile, ProjectedTileVariant, 1);
+  BlockWrite(StateFile, ProjectedSlopeKind, 1);
   BlockWrite(StateFile, SavedOnlyWord21, 1);
   BlockWrite(StateFile, ElevationPixelOffset, 2);
   BlockWrite(StateFile, RenderedTileImageHeightStorage, 2);
@@ -251,7 +251,7 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord19, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord20, 2);
   BlockRead(StateFile, MAP.ProjectedCornerHeight, 1);
-  BlockRead(StateFile, MAP.ProjectedTileVariant, 1);
+  BlockRead(StateFile, MAP.ProjectedSlopeKind, 1);
   BlockRead(StateFile, MAP.SavedOnlyWord21, 1);
   BlockRead(StateFile, MAP.ElevationPixelOffset, 2);
   BlockRead(StateFile, MAP.RenderedTileImageHeightStorage, 2);

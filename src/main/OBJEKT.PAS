@@ -264,6 +264,7 @@ begin
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
           Permutations.Rows[RandomRow, ChoiceIndex]);
+      { kept: ProbeTile never moves, so this pass tests the actor's own tile five times; Direction is not read. }
       for ProbeIndex := 0 to 4 do
         if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
           (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> 16) or

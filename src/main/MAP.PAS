@@ -694,7 +694,7 @@ var
   SavedOnlyWord19: Word;
   SavedOnlyWord20: Word;
   ProjectedCornerHeight: Byte;
-  ProjectedTileVariant: Byte;
+  ProjectedSlopeKind: Byte;
   SavedOnlyWord21: array[0..1] of Byte;
   ElevationPixelOffset: Word;
   RenderedTileImageHeightStorage: Word;
@@ -1024,6 +1024,7 @@ var
       if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
         (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
       begin
+        { The repeated store is kept: dropping it changes the generated code. }
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
       end
@@ -1229,6 +1230,7 @@ var
       CellStatus := 0;
       if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+      { kept: CellStatus is still 0 here, but dropping the test changes the generated code. }
       if CellStatus = 0 then
         if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
           (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
@@ -1971,6 +1973,7 @@ function LevelCellCornersToHeight(CellY, CellX, TargetHeight: Integer): Word;
 var
   EditResult: Word;
 begin
+  { The repeated store is kept: dropping it changes the generated code. }
   EditResult := 0;
   EditResult := LevelVertexToHeightFree(CellX, CellY, TargetHeight);
   if EditResult = 0 then
@@ -2749,6 +2752,7 @@ begin
     CandidateHeight := EntryHeight
   else
     CandidateHeight := GFX.MaxInt32(0, EntryHeight - 1);
+  { The repeated store is kept: dropping it changes the generated code. }
   EditResult := 0;
   if CandidateHeight = EntryHeight then
   begin
