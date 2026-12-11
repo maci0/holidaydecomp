@@ -5,10 +5,10 @@ disassembled with WDISASM, UV_install's register allocation is patched to the
 original's (no tested source or switch reproduces it), WASM reassembles, and
 WLINK links against the CD's CLIBL and a WLIB import library for PMPRO61.
 
-The Watcom tools are Win32 binaries from the 10.5 CD, run with wibo inside a
-docker image. Both locations are deployment-specific and must be given:
-  --watcom-cd  extracted Watcom C/C++ 10.5 CD (holds BINNT, BINW, H, LIB286)
-  --image      docker image providing `wibo` on PATH
+The Watcom tools are Win32 binaries from the 10.5 CD, run with wibo in the
+recompile-toolchains `watcom-10.5-win16` image (rebrew/watcom:10.5-win16),
+which installs the CD's BINNT, BINW, H and LIB286 under CD_ROOT and sets
+INCLUDE. Pass its tag with --image.
 """
 
 import argparse
@@ -19,6 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+CD_ROOT = "/opt/watcom-10.5-cd"
 ORIGINAL_SHA256 = "0c193447355141d7f0cb5c5c4ca60acb5eac3c4403109b4539246b62a75847b7"
 BASE_CFLAGS = ["-zq", "-bt=windows", "-ml", "-zW", "-s"]
 MAIN_CFLAGS = BASE_CFLAGS + ["-d2", "-0"]
@@ -38,8 +39,8 @@ LINK_SCRIPT = """\
 option osname='Windows 16-bit'
 format windows
 option stack=8k, heapsize=1k
-libpath Z:\\cd\\LIB286
-libpath Z:\\cd\\LIB286\\WIN
+libpath Z:\\opt\\watcom-10.5-cd\\LIB286
+libpath Z:\\opt\\watcom-10.5-cd\\LIB286\\WIN
 library windows
 library pm.lib
 name holliday.exe
@@ -216,14 +217,10 @@ def patch_uv_install(asm: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--watcom-cd", type=Path, required=True)
     ap.add_argument("--image", required=True)
     ap.add_argument("--output", type=Path, default=Path("bin/holiuvbe/HOLIUVBE.EXE"))
     args = ap.parse_args()
     root = find_root()
-    cd = args.watcom_cd.resolve()
-    if not (cd / "BINNT" / "WCC.EXE").is_file():
-        sys.exit(f"build_holiuvbe: {cd} has no BINNT/WCC.EXE")
     work = root / "build" / "holiuvbe"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
@@ -232,9 +229,8 @@ def main() -> None:
 
     def tool(exe: str, *argv: str) -> None:
         # No in-process Watcom exists; the tools run under wibo in docker.
-        cmd = ["docker", "run", "--rm", "-v", f"{work}:/w", "-v", f"{cd}:/cd:ro", "-w", "/w",
-               "-e", "WATCOM=Z:\\cd", "-e", "INCLUDE=Z:\\cd\\H;Z:\\cd\\H\\WIN",
-               "--entrypoint", "wibo", args.image, f"/cd/BINNT/{exe}", *argv]
+        cmd = ["docker", "run", "--rm", "-v", f"{work}:/w", "-w", "/w",
+               "--entrypoint", "wibo", args.image, f"{CD_ROOT}/BINNT/{exe}", *argv]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f"build_holiuvbe: {exe} failed ({r.returncode})\n{r.stdout}{r.stderr}")

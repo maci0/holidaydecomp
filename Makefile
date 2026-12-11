@@ -49,7 +49,7 @@ build:
 	./build.sh
 
 holiuvbe:
-	$(UV) run --frozen python tools/build_holiuvbe.py --watcom-cd "$(WATCOM_CD)" --image "$(WIBO_IMAGE)"
+	$(UV) run --frozen python tools/build_holiuvbe.py --image "$(WATCOM_IMAGE)"
 
 compare:
 	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16
