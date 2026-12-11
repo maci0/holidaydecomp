@@ -3164,3 +3164,15 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Who: round-84 review group i finding; user asked to continue until zero nitpicks with identical compilation.
 - Verified: both builds byte-identical (normal and --free-data); make check, make docs-check and make status-measure pass;
   no source line over 127 columns.
+
+## 2026-12-11 review round 85: redundant parentheses, English-unused local documented
+
+- What: EREIGN.PAS 2068/2084/2100/2116 drop the parentheses around the first `not ANIM.MatchesActorStepTerrain(...)` operand
+  (`not` binds tighter than `or`). BAUMENU.PAS `UpdateHoveredMainMenuItem` gets a kept note on `ItemIndex`, which only the
+  German arm reads.
+- Why: round-85 review groups c and l; user asked to continue until zero nitpicks with identical compilation. Eleven of
+  thirteen groups reported no actionable findings.
+- Evidence: guarding the `ItemIndex` declaration with `{$IFNDEF ENGLISH}` built DIFFERS (English stack frame), so the
+  declaration stays and the comment records why.
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.

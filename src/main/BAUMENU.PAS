@@ -1284,7 +1284,7 @@ end;
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
 var
-  ItemIndex: ShortInt;
+  ItemIndex: ShortInt; { kept in the English build too: dropping it there changes the stack frame. }
 begin
 {$IFDEF ENGLISH}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;

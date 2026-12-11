@@ -2065,7 +2065,7 @@ begin
                 begin
                   if (RoadPieceIndex = 2) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
                     (RoadPieceIndex = 17) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
-                    if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.IsNextActorStepBlocked(2, Index) then
+                    if not ANIM.MatchesActorStepTerrain(0, Index) or not ANIM.IsNextActorStepBlocked(2, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
                 end;
@@ -2081,7 +2081,7 @@ begin
                 begin
                   if (RoadPieceIndex = 3) or (RoadPieceIndex = 4) or (RoadPieceIndex = 6) or
                     (RoadPieceIndex = 18) or (RoadPieceIndex = 19) or (RoadPieceIndex = 21) then
-                    if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.IsNextActorStepBlocked(3, Index) then
+                    if not ANIM.MatchesActorStepTerrain(1, Index) or not ANIM.IsNextActorStepBlocked(3, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
                 end;
@@ -2097,7 +2097,7 @@ begin
                 begin
                   if (RoadPieceIndex = 3) or (RoadPieceIndex = 2) or (RoadPieceIndex = 6) or
                     (RoadPieceIndex = 18) or (RoadPieceIndex = 17) or (RoadPieceIndex = 21) then
-                    if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.IsNextActorStepBlocked(1, Index) then
+                    if not ANIM.MatchesActorStepTerrain(2, Index) or not ANIM.IsNextActorStepBlocked(1, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
                 end;
@@ -2113,7 +2113,7 @@ begin
                 begin
                   if (RoadPieceIndex = 4) or (RoadPieceIndex = 5) or (RoadPieceIndex = 6) or
                     (RoadPieceIndex = 19) or (RoadPieceIndex = 20) or (RoadPieceIndex = 21) then
-                    if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.IsNextActorStepBlocked(0, Index) then
+                    if not ANIM.MatchesActorStepTerrain(3, Index) or not ANIM.IsNextActorStepBlocked(0, Index) then
                       ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
                   ANIM.UpdateRoadTrafficSpriteOffsets(Index);
                 end;
