@@ -3120,3 +3120,15 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Verification:
   - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
   - `make check`: 593 passed. `make docs-check` passes.
+
+## 2026-12-11: review round 82
+
+- What changed: in DATMENU, the procedural-type `Handler` field now fits on one line at 127 columns. It was left split after a parameter rename.
+- Why: the round-82 review, requested by the user ("continue until 0 nitpicks on the whole codebase while retaining the identical compilation").
+- Evidence:
+  - 12 of the 13 review groups reported no actionable findings.
+  - In UEMAP2, the 12 `@POverviewWindowView(Window)^` and 10 `@POverviewWindowView(Self)^` arguments were tried as plain `Window` and `Self`. Both changed the EXE, so they stay, as ENDE and DATMENU did.
+  - `TRegionState.Board1`..`Board3` keep their names. `Board0` holds the category statistics that WORLDOBJ writes and BAUEN/ABRECHNE read. `Board1` is read only for its total (ABRECHNE, SOUND, INFOBOXU). `Board2` and `Board3` are only cleared and summed. That is no evidence for a role-based name.
+- Verification:
+  - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
+  - `make check`: 593 passed. `make docs-check` passes.

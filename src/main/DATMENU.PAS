@@ -164,8 +164,7 @@ type
   PHighScoreTable = ^THighScoreTable;
   TUnusedFileMenuDispatchView = record
     Pad: array[0..31] of Byte;
-    Handler: function(UnusedLeadingWord, UnusedTrailingWord: Word;
-      UnusedLeadingPointer, UnusedTrailingPointer: Pointer): Byte;
+    Handler: function(UnusedLeadingWord, UnusedTrailingWord: Word; UnusedLeadingPointer, UnusedTrailingPointer: Pointer): Byte;
   end;
   PUnusedFileMenuDispatchView = ^TUnusedFileMenuDispatchView;
   TFileMenuItemStorageView = packed record
