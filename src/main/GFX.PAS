@@ -1232,7 +1232,7 @@ begin
   LineIndex := 0;
   WidthOrCursorX := 0;
   SavedWidthOrLineCount := 0;
-  { kept: the loop above already zeroed these fields; dropping the repeated stores changes the generated code. }
+  { kept: the loop above already zeroed these fields; dropping the three zero stores changes the generated code. }
   Lines[0].EndIndex := 0;
   Lines[1].EndIndex := 1;
   Lines[0].OffsetX := 0;

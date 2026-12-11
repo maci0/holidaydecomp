@@ -134,7 +134,8 @@ type
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
-      The reserved RestoreBackground lane retains its unresolved zero-argument signature. }
+      Slot 5 is UIBASE's RestoreBackground(C: Pointer; var Back: TBitmap); nothing calls it through this view,
+      so it keeps a zero-argument placeholder. }
     procedure Disable(Image, Background: Pointer); virtual;
     procedure Draw(Image: Pointer); virtual;
     procedure ReservedRestoreBackgroundSlot; virtual;

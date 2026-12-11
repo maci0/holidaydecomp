@@ -3101,3 +3101,22 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Verification:
   - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
   - `make check`: 593 passed. `make docs-check` passes. `make status-measure` updated status.json.
+
+## 2026-12-11: review round 81
+
+- Changes:
+  - AUKTION: the nested `MaxInt32` condition in `ResolveAuctionWithComputerBid` now follows the continuation-indent rule (indents 10 and 14).
+  - GFX: the kept comment over the line-table stores names only the three zero stores. `Lines[1].EndIndex := 1` is a real store, read by the single-character path.
+  - OPTIONEN: the dispatch-view comment names slot 5 as UIBASE's `RestoreBackground(C: Pointer; var Back: TBitmap)`, never called through this view, instead of calling it unresolved. docs/source-layout.md says the same.
+  - New kept comments:
+    - ABRECHNE: `TransformedCategoryRows` is transformed but never read, and the band scores use the untransformed rows. `TransformStatisticsVector` writes only its argument.
+    - EREIGN `UpdateMapToolPreview`: `Slots^[0].Kind := 0` is overwritten by the mode 6 and 7 arms.
+    - BAUEN `StepActorFootprintLeveling`: the phase is written back to the value just tested.
+- Why: the round-81 review findings, requested by the user ("continue until 0 nitpicks on the whole codebase while retaining the identical compilation").
+- Evidence:
+  - Removing each newly commented statement changed HOLIDAY.EXE.
+  - Replacing DATMENU's `@Window^` arguments with `Window` also changed the EXE, as ENDE's did in round 38, so they stay.
+  - Six of the 13 review groups reported no actionable findings.
+- Verification:
+  - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
+  - `make check`: 593 passed. `make docs-check` passes.

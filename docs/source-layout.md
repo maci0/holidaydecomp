@@ -181,8 +181,9 @@ The news slider, its compiler-owned VMT and the NewsVolume global share the
 same role name. The options control writes the four-byte value at DS:6338;
 SOUND reads it when setting news playback volume. Its pointer-typed serialization
 view shares that storage. Reviewed control dispatch slots name their
-operations while preserving their existing signatures; OPTIONEN's unresolved
-zero-argument Slot5 remains explicit. Published RTTI names are preserved.
+operations while preserving their existing signatures; OPTIONEN's Slot5 (UIBASE's
+RestoreBackground, never called through that view) stays a zero-argument
+placeholder. Published RTTI names are preserved.
 
 Audio routines name news-volume application, mixer activation, shutdown,
 initialization, effect-path lookup and effect playback. WaveMixFreeWave and

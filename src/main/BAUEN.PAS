@@ -747,6 +747,7 @@ begin
     end
     else
     begin
+      { kept: the phase is already SelectLevelHeight here; dropping the store changes the generated code. }
       LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
       StepActorFootprintLeveling := True;
     end;

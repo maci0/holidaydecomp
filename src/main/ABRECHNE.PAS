@@ -697,6 +697,7 @@ begin
         CompositePercent := TileCountBalancePercent;
       if Board0.Total > 0 then
       begin
+        { kept: the transformed rows are never read; the band scores below use the untransformed Board0.CategoryRows. }
         for CategoryIndex := 0 to 2 do
         begin
           TransformedCategoryRows[CategoryIndex] := Board0.CategoryRows[CategoryIndex];

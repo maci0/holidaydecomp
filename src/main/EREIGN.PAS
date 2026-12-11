@@ -493,6 +493,7 @@ begin
     6, 7:
       begin
         ReadCursorMapCellAbovePointer(HoveredTileX);
+        { kept: the mode 6 and 7 arms below set Kind again before any read; dropping this store changes the generated code. }
         Slots^[0].Kind := 0;
         ToolPreviewState.ActorCount := 0;
         ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
