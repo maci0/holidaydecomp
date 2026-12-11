@@ -1291,6 +1291,7 @@ begin
       end
       else
       begin
+        { kept: BridgeDemolitionCost sums DemolitionPerTile for every bridge tile but is never charged. }
         BridgeDemolitionCost := 0;
         ScanPoint := TargetPoint;
         FirstPoint := TargetPoint;

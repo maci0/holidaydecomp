@@ -3051,3 +3051,12 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Change, names: MAP `TAuctionDecisionView.SelectorBits` to `Selector` (compared with 21/22 and used as an index, never as bits; AUKTION names the same word `Selector`); DATEN `IsRegionTileClear`/`FindClearRegionTileDistance` and ABRECHNE `AdjustOriginActorsNearClearRegionTile` to `...ClearRegionRoadTile...` (the test requires road or river-bridge terrain, `GetRegionRoadOrBridgeFlag`); DATEN set `CoarseEffectTerrainKinds` to `PalmGrowthTerrainKinds` (its one use is the palm-growth test; renamed in `tools/gen_data.py` and `src/data/DATEN.INC`); MAP `EconomyModelState.CategoryCosts` and its table types to `CategoryCapacities` (WORLDOBJ adds and removes building `Capacity`), with BAUEN's compared argument `AddedCost` to `RegionValue`; SOUND `WaveMixPlay` parameter `P` to `Params` like its WAVEFX twin.
 - Change, comments: GFX tile-rule comment moved back above `TPlacementTileRuleView`, which `TPlacementBaseScore` had separated from it; MAP notes that SOUND reads `BuildingEventSlotsOffset` as a far pointer whose selector is `AIWaitTicks[0]`.
 - Verified: both editions rebuild identical (`cmp`); regenerated data matches `src/data/*.INC`; `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: review round 78
+
+The user asked to continue until a full review finds no nitpicks while both editions stay byte-identical. Thirteen groups reviewed every unit, `src/runtime/GRAPHICS.PAS` and `src/data/*.INC`; ten found nothing.
+
+- Change, names: ANIM `TAnimationFrame` Word view `OffsetX`/`OffsetY` to `UnsignedX`/`UnsignedY`, beside `UnsignedDirection` (six EREIGN reads follow).
+- Change, layout: eleven GRAPHICS statements and declarations that fit in 127 columns joined (`TPenStyle`, `TBrushStyle`, the resource-manager `while`, `StretchBlt`, `GetSystemPaletteEntries`, `CreateDIBitmap`, `CreateIcon`, the metafile header test, `MapModes`, `ReadDIB`).
+- Documented, kept: WORLDOBJ bridge demolition sums `DemolitionPerTile` into `BridgeDemolitionCost` but never charges it, so removing a bridge is free while other demolition is charged (comment at the site, row in `docs/findings.md`).
+- Verified: both editions rebuild identical (`cmp`); `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.

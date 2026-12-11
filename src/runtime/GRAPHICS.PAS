@@ -109,8 +109,7 @@ type
     Name: TFontName;
   end;
 
-  TPenStyle = (psSolid, psDash, psDot, psDashDot, psDashDotDot, psClear,
-    psInsideFrame);
+  TPenStyle = (psSolid, psDash, psDot, psDashDot, psDashDotDot, psClear, psInsideFrame);
   TPenMode = (pmBlack, pmWhite, pmNop, pmNot, pmCopy, pmNotCopy,
     pmMergePenNot, pmMaskPenNot, pmMergeNotPen, pmMaskNotPen, pmMerge,
     pmNotMerge, pmMask, pmNotMask, pmXor, pmNotXor);
@@ -122,8 +121,7 @@ type
     Style: TPenStyle;
   end;
 
-  TBrushStyle = (bsSolid, bsClear, bsHorizontal, bsVertical,
-    bsFDiagonal, bsBDiagonal, bsCross, bsDiagCross);
+  TBrushStyle = (bsSolid, bsClear, bsHorizontal, bsVertical, bsFDiagonal, bsBDiagonal, bsCross, bsDiagCross);
 
   TBrushData = record
     Handle: HBrush;
@@ -823,8 +821,7 @@ var
 begin
   ResHash := GetHashCode(ResData, ResDataSize);
   Result := ResList;
-  while (Result <> nil) and ((Result^.HashCode <> ResHash) or
-    not BlockCompare(Result^.Data, ResData, ResDataSize)) do
+  while (Result <> nil) and ((Result^.HashCode <> ResHash) or not BlockCompare(Result^.Data, ResData, ResDataSize)) do
     Result := Result^.Next;
   if Result = nil then
   begin
@@ -1767,8 +1764,7 @@ begin
   begin
     OldSourceBitmap := SelectObject(SourceDC, Bitmap);
     OldDestBitmap := SelectObject(DestDC, Result);
-    StretchBlt(DestDC, 0, 0, Width, Height, SourceDC, 0, 0,
-      BitmapInfo.bmWidth, BitmapInfo.bmHeight, SRCCOPY);
+    StretchBlt(DestDC, 0, 0, Width, Height, SourceDC, 0, 0, BitmapInfo.bmWidth, BitmapInfo.bmHeight, SRCCOPY);
     if OldSourceBitmap <> 0 then SelectObject(SourceDC, OldSourceBitmap);
     if OldDestBitmap <> 0 then SelectObject(DestDC, OldDestBitmap);
   end;
@@ -1822,8 +1818,7 @@ begin
           begin
             GetSystemPaletteEntries(DC, 0, 8, palPalEntry);
             HalfCount := 8;
-            GetSystemPaletteEntries(DC, SystemColorCount - HalfCount, HalfCount,
-              palPalEntry[HalfCount]);
+            GetSystemPaletteEntries(DC, SystemColorCount - HalfCount, HalfCount, palPalEntry[HalfCount]);
           end
           else
             for I := 0 to ColorCount - 1 do
@@ -1981,8 +1976,7 @@ begin
             RealizePalette(DC);
           end;
           try
-            Bitmap := CreateDIBitmap(DC, PBitmapInfoHeader(@bmiHeader)^, CBM_INIT,
-              Bits, PBitmapInfo(Info)^, DIB_RGB_COLORS);
+            Bitmap := CreateDIBitmap(DC, PBitmapInfoHeader(@bmiHeader)^, CBM_INIT, Bits, PBitmapInfo(Info)^, DIB_RGB_COLORS);
             if Bitmap = 0 then OutOfResources;
           finally
             if OldPalette <> 0 then SelectPalette(DC, OldPalette, False);
@@ -2165,8 +2159,7 @@ begin
           GetBitmapBits(XorBits, XorLen, XorMem);
           DeleteObject(XorBits);
           DeleteObject(AndBits);
-          Icon := CreateIcon(HInstance, IconSize.X, IconSize.Y,
-            XorInfo.bmPlanes, XorInfo.bmBitsPixel, AndMem, XorMem);
+          Icon := CreateIcon(HInstance, IconSize.X, IconSize.Y, XorInfo.bmPlanes, XorInfo.bmBitsPixel, AndMem, XorMem);
           if Icon = 0 then OutOfResources;
         finally
           FreeMem(ResData, Length);
@@ -2200,8 +2193,7 @@ procedure ReadMetafileData(Stream: TStream; var Handle: HMETAFILE; Size: LongInt
 var Header: TPlaceableMetafileHeader; Memory: THandle; Bits: Pointer;
 begin
   Stream.Read(Header, SizeOf(Header));
-  if (Header.Key <> $9AC6CDD7) or
-    (MetafileChecksum(Header) <> Header.Checksum) then InvalidMetafile;
+  if (Header.Key <> $9AC6CDD7) or (MetafileChecksum(Header) <> Header.Checksum) then InvalidMetafile;
   Dec(Size, SizeOf(Header));
   Memory := GlobalAlloc(GMEM_MOVEABLE, Size);
   try
@@ -2935,8 +2927,7 @@ procedure TMetafile.SaveToClipboardFormat(var AFormat: Word; var AData: THandle;
       var APalette: HPALETTE);
 const
   Inches: array[0..4] of Integer = (100, 254, 1000, 1440, 2540);
-  MapModes: array[0..4] of Integer =
-    (MM_LOENGLISH, MM_LOMETRIC, MM_HIENGLISH, MM_TWIPS, MM_HIMETRIC);
+  MapModes: array[0..4] of Integer = (MM_LOENGLISH, MM_LOMETRIC, MM_HIENGLISH, MM_TWIPS, MM_HIMETRIC);
 var MetaPict: PMetaFilePict; I: Integer;
 begin
   if FImage <> nil then
@@ -3257,8 +3248,7 @@ begin
   Canvas.RequiredState([csHandleValid, csFontValid, csPenValid, csBrushValid]);
   if not Monochrome then SetStretchBltMode(ACanvas.Handle, COLORONCOLOR);
   with Rect, FImage do
-    StretchBlt(ACanvas.Handle, Left, Top, Right - Left, Bottom - Top,
-      Canvas.FHandle, 0, 0, FWidth, FHeight, ACanvas.CopyMode);
+    StretchBlt(ACanvas.Handle, Left, Top, Right - Left, Bottom - Top, Canvas.FHandle, 0, 0, FWidth, FHeight, ACanvas.CopyMode);
 end;
 
 {$F+}
@@ -3355,8 +3345,7 @@ begin
     if FMemoryImage.Size <> 0 then
     begin
       FMemoryImage.Read(FileHeader, SizeOf(FileHeader));
-      ReadDIB(FMemoryImage, FHandle, FPalette,
-        FMemoryImage.Size - SizeOf(FileHeader));
+      ReadDIB(FMemoryImage, FHandle, FPalette, FMemoryImage.Size - SizeOf(FileHeader));
     end;
   end;
 end;

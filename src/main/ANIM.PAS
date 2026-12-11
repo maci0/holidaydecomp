@@ -62,7 +62,7 @@ type
   TAnimationFrame = packed record
     case Boolean of
       False: (X, Y, Direction: Integer);
-      True: (OffsetX, OffsetY, UnsignedDirection: Word);
+      True: (UnsignedX, UnsignedY, UnsignedDirection: Word);
   end;
   TAnimationFrames = array[0..7, 0..15] of TAnimationFrame;
   PAnimationFrames = ^TAnimationFrames;

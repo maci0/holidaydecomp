@@ -1267,9 +1267,9 @@ begin
                 end;
             end;
             if (ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = 31) and
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedX = 31) and
               (ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY = 15) then
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedY = 15) then
               case PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector of
                 0..24:
                   begin
@@ -1813,11 +1813,11 @@ begin
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - SpriteHalfWidth;
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) -
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedY) -
               PActorEventSlots(MAP.Slots)^[ActorIndex].ElevationPixels - 5 +
               (Integer(ANIM.GetViewCornerHeightOrZero(PActorEventSlots(MAP.Slots)^[ActorIndex].Position.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Position.Y)) - 1) * 9 +
@@ -1831,11 +1831,11 @@ begin
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - SpriteHalfWidth;
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY) - MAP.SpriteHalfHeight;
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].UnsignedY) - MAP.SpriteHalfHeight;
           end
           else if SkipSpriteUpdate then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector of

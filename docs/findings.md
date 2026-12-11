@@ -25002,3 +25002,4 @@ These behave as in the shipped EXEs and stay in the source; each site carries a 
 | `UIBASE` (line 755 comment) | A blit passes `Height` as both width and height. |
 | `STATEIO` media checks | The dialog result is tested although both branches halt. |
 | `ABRECHNE.UpdateRegionCompositeScores` | The per-band loop writes every band's mean into the single `WeightedMeanPercent`, overwriting the total computed just before it, so band 9 (or 50) decides; `BandScoreInputs` is never written and stays at the 50 that SCHLUSS sets. |
+| `WORLDOBJ` bridge demolition | `BridgeDemolitionCost` adds `DemolitionPerTile` for each removed bridge tile, but nothing charges it, so demolishing a bridge is free; other demolition charges the tile cost. |
