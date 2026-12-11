@@ -25001,6 +25001,7 @@ These behave as in the shipped EXEs and stay in the source; each site carries a 
 | `SOUND` sabotage dispatch | The `AllowedKindIndex = 5` test never passes, so the sabotage-not-possible message never shows. |
 | `UIBASE` (line 755 comment) | A blit passes `Height` as both width and height. |
 | `STATEIO` media checks | The dialog result is tested although both branches halt. |
+| `ABRECHNE.QuantizeCategoryValueBand` | Computes `(Value - Lower) * 10 div Upper - Lower` instead of dividing by `Upper - Lower` as `QuantizeBaseValueBand` does, so category price bands are skewed. |
 | `ABRECHNE.UpdateRegionCompositeScores` | The per-band loop writes every band's mean into the single `WeightedMeanPercent`, overwriting the total computed just before it, so band 9 (or 50) decides; `BandScoreInputs` is never written and stays at the 50 that SCHLUSS sets. |
 | `WORLDOBJ` bridge demolition | `BridgeDemolitionCost` adds `DemolitionPerTile` for each removed bridge tile, but nothing charges it, so demolishing a bridge is free; other demolition charges the tile cost. |
 | `OBJEKT` short detour probe | When no 10-tile water path is clear, `ChooseActorDetourOrRemove` tries a 5-tile pass, but it never advances `ProbeTile` along `Direction`, so it tests the actor's own tile five times and accepts the first candidate direction whenever that tile is flat water inside the inner map bounds. |

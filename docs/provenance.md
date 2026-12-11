@@ -3297,3 +3297,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - What: docs/game-binaries.md now points at recompile-toolchains PR 8 (release 1.21.0) for the `watcom-10.5-win16` image instead of an unreleased branch.
 - Why: the user asked to fix the open upstream items. GitHub main had three commits the local mirror lacked, so the branch was rebased onto it and sent as a PR; the mirror push that diverged from GitHub was undone. The rebrew side (vendor 1.21.0, register the profile, trust winworldpc.com, smoke golden) is a rebrew PR that depends on PR 8.
 - Verified: recompile-toolchains `make lint` (with ShellCheck 0.12 findings fixed) and `make test` pass on the rebased branch; its toolchains.json is byte-identical to the copy vendored in rebrew; `rebrew toolchain smoke watcom-10.5-win16` OK; `make docs-check` clean.
+
+## 2026-12-12 review round 97: QuantizeCategoryValueBand kept-bug note
+
+- What: `ABRECHNE.QuantizeCategoryValueBand` gets a `kept:` comment, and docs/findings.md "Original game bugs kept for the byte match" gets a row for it.
+- Why: the routine computes `(Value - Lower) * 10 div Upper - Lower` where its sibling `QuantizeBaseValueBand` divides by the `Upper - Lower` range; findings.md (2026-11-12, table accounting clamp at 1:0907) recorded the native order but the bug table did not list it.
+- Evidence: ABRECHNE QuantizeCategoryValueBand and QuantizeBaseValueBand bodies; `BaseTargetRange` set from the abrechne.dat bounds next to the category target reads.
+- Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. All other 12 review groups reported no findings.

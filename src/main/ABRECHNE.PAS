@@ -472,6 +472,8 @@ function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byt
 var
   TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
+  { kept: divides by the upper target, then subtracts the lower target; QuantizeBaseValueBand
+    divides by the upper-minus-lower range. }
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
     ((Value - TargetBounds.CategoryLowerTargets[CategoryIndex]) * 10) div TargetBounds.CategoryUpperTargets[CategoryIndex] -
       TargetBounds.CategoryLowerTargets[CategoryIndex]));
