@@ -96,6 +96,25 @@ with SHA-256
 The build uses the English form model and enables the `ENGLISH` conditional.
 See [binary variants](docs/game-binaries.md) for the edition differences.
 
+## Build from C
+
+`tools/pas2c.py SRC_DIR OUT_DIR` translates every `.PAS`, `.INC` and `.DPR` in
+`SRC_DIR` into C syntax (`begin`/`end` as braces, `if( ... )`, `switch`, `==`,
+`!=`, C strings and hex, `/* */` comments), keeping all whitespace. The
+translation is lossless: `pas2c.to_pas` restores the Pascal exactly. Only
+Delphi 1 reproduces the shipped bytes and no C compiler accepts the output
+(declarations, sets and ranges stay Pascal), so building the C means lowering
+it back and compiling that:
+
+```sh
+uv run --frozen python tools/build_from_c.py
+```
+
+It stages a project copy in `.scratch/c-build`, replaces `src/main` with Pascal
+regenerated from the C, builds both targets and prints `MATCH` when each
+`dist` EXE has the reference SHA-256 from `status.json` (exit 1 otherwise).
+`tools/test_pas2c.py` checks the round trip of every unit.
+
 ## Extract game assets
 
 Use your own game CD image or installation. ISO input requires `bsdtar`.

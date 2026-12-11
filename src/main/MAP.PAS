@@ -228,6 +228,12 @@ const
   StatusSpectatorsProtest = 29;
   StatusInTheWay = 30;
   StatusBridgeNotPossible = 31;
+{$IFDEF FREE_DATA}
+  { A 35-level replacement island can propagate an edit 35 tiles before the neighbor check. }
+  EditRadius = 36;
+{$ELSE}
+  EditRadius = 20;
+{$ENDIF}
   TimedEventCount = 41;
   BuildingAuctionEventIndex = 9;
   ActorLiquidationEventIndex = 10;
@@ -262,7 +268,7 @@ type
   TLocalWordGrid = array[-50..50, -50..50] of Word;
   PLocalWordGrid = ^TLocalWordGrid;
   TLocalByteMask = record
-    Cells: array[-20..20, -20..20] of Byte;
+    Cells: array[-EditRadius..EditRadius, -EditRadius..EditRadius] of Byte;
   end;
   PLocalByteMask = ^TLocalByteMask;
   PWordValue = ^Word;
@@ -1068,6 +1074,13 @@ var
       ValidateRaiseTerrainCell := CellStatus;
     end;
   begin
+{$IFDEF FREE_DATA}
+    if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
+    begin
+      EditResult := StatusTerrainTooSteep;
+      Exit;
+    end;
+{$ENDIF}
     if EditResult = 0 then
       EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY);
     if EditResult = 0 then
@@ -1128,8 +1141,8 @@ begin
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
-      for ScanX := -20 to 20 do
-        for ScanY := -20 to 20 do
+      for ScanX := -EditRadius to EditRadius do
+        for ScanY := -EditRadius to EditRadius do
           if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and (Y + ScanY <= LastMapTileIndex) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
@@ -1152,8 +1165,8 @@ begin
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
-        for ScanX := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32(LastMapTileIndex, X + 20)) do
-          for ScanY := Integer(MaxInt32(0, Y - 20)) to Integer(MinInt32(LastMapTileIndex, Y + 20)) do
+        for ScanX := Integer(MaxInt32(0, X - EditRadius)) to Integer(MinInt32(LastMapTileIndex, X + EditRadius)) do
+          for ScanY := Integer(MaxInt32(0, Y - EditRadius)) to Integer(MinInt32(LastMapTileIndex, Y + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
@@ -1222,6 +1235,13 @@ var
       ValidateFreeRaiseTerrainCell := CellStatus;
     end;
   begin
+{$IFDEF FREE_DATA}
+    if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
+    begin
+      EditResult := StatusTerrainTooSteep;
+      Exit;
+    end;
+{$ENDIF}
     if EditResult = 0 then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX, OffsetY);
     if EditResult = 0 then
@@ -1273,8 +1293,8 @@ begin
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
-      for ScanX := -20 to 20 do
-        for ScanY := -20 to 20 do
+      for ScanX := -EditRadius to EditRadius do
+        for ScanY := -EditRadius to EditRadius do
           if (VertexX + ScanX >= 0) and (VertexX + ScanX <= LastMapTileIndex) and (VertexY + ScanY >= 0) and
             (VertexY + ScanY <= LastMapTileIndex) then
           begin
@@ -1295,8 +1315,10 @@ begin
       PropagateFreeTerrainRaise(0, 0);
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexX + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexY + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, VertexX - EditRadius)) to
+          Integer(GFX.MinInt32(LastMapTileIndex, VertexX + EditRadius)) do
+          for ScanY := Integer(GFX.MaxInt32(0, VertexY - EditRadius)) to
+            Integer(GFX.MinInt32(LastMapTileIndex, VertexY + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
@@ -1359,6 +1381,13 @@ var
   { ADDRESS: MAIN 0x001612c7 }
   procedure PropagateTerrainLower(OffsetX, OffsetY: Integer);
   begin
+{$IFDEF FREE_DATA}
+    if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
+    begin
+      EditResult := StatusTerrainTooSteep;
+      Exit;
+    end;
+{$ENDIF}
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
       if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
@@ -1484,8 +1513,8 @@ begin
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
-      for ScanX := -20 to 20 do
-        for ScanY := -20 to 20 do
+      for ScanX := -EditRadius to EditRadius do
+        for ScanY := -EditRadius to EditRadius do
           if GFX.IsValidMapPoint(X + ScanX, Y + ScanY) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
@@ -1508,8 +1537,8 @@ begin
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, X - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, X + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, Y - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
+          for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
@@ -1551,6 +1580,13 @@ var
   { ADDRESS: MAIN 0x00161c54 }
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
+{$IFDEF FREE_DATA}
+    if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
+    begin
+      EditResult := StatusTerrainTooSteep;
+      Exit;
+    end;
+{$ENDIF}
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
@@ -1606,8 +1642,8 @@ begin
     begin
       GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
-      for ScanX := -20 to 20 do
-        for ScanY := -20 to 20 do
+      for ScanX := -EditRadius to EditRadius do
+        for ScanY := -EditRadius to EditRadius do
           if GFX.IsValidMapPoint(VertexX + ScanX, VertexY + ScanY) then
           begin
             PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
@@ -1627,8 +1663,10 @@ begin
       PropagateFreeTerrainLower(0, 0);
       if EditResult = 0 then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, VertexX - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexX + 20)) do
-          for ScanY := Integer(GFX.MaxInt32(0, VertexY - 20)) to Integer(GFX.MinInt32(LastMapTileIndex, VertexY + 20)) do
+        for ScanX := Integer(GFX.MaxInt32(0, VertexX - EditRadius)) to
+          Integer(GFX.MinInt32(LastMapTileIndex, VertexX + EditRadius)) do
+          for ScanY := Integer(GFX.MaxInt32(0, VertexY - EditRadius)) to
+            Integer(GFX.MinInt32(LastMapTileIndex, VertexY + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];

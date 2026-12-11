@@ -2986,3 +2986,16 @@ A third full-file naming pass over every unit, reporting only names that are cle
 
 - Change: GELDMENU `FinanceAccountPeriod8` to `FinanceAccountInvestments` (its only writers subtract building base prices, WORLDOBJ, and won auction bids, AUKTION); INFOBOXU `Capacity`/`InfoCapacity` to `CountOrPercent`/`InfoCountOrPercent` (printed against the building's real capacity; the descriptor overlay already used `CountOrPercent`); INFOBOXU `Sub5F9` to `UnusedControlList`; GFX local `IsRoadOrBridge` to `RoadOrBridgeFlag` (a Byte); BACKGROU `TSessionStartOptions` to `TStartFormPlayerSetupView` and its `Name` field to `PlayerDisplayName` (the round 69 rename that was not applied).
 - Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11 — Pascal to C translation with byte-identical build
+
+The project owner asked for a tool that converts the Delphi source to C and compiles it to identical bytes. `tools/pas2c.py` translates Pascal to C syntax and back losslessly; `tools/build_from_c.py` builds both editions from the C by lowering it to Pascal for the pinned Delphi 1 toolchain, the only compiler that emits these bytes. The C is not valid input for a C compiler.
+
+Verified: `tools/build_from_c.py` printed `MATCH` for `dist/HOLIDAY.EXE` (`dfdfe07f…`) and `dist/HOLIDAYE.EXE` (`cfdda08c…`), built from the working tree including uncommitted MAP and OPTIONEN edits; `pytest tools/test_pas2c.py` 71 passed (all 63 units round-trip exactly).
+
+## 2026-12-11: uncommitted work merged
+
+The user asked to merge all uncommitted work.
+
+- Change: `FREE_DATA` MAP edits (`EditRadius` 36 instead of 20 for terrain edit grids, with an early `StatusTerrainTooSteep` exit when an edit reaches the grid edge) and OPTIONEN edits (track toggle captions read from the options text file when present); the Pascal to C tools recorded in the entry above; `experiments/watcom` (hand C translations of small procedures compared against the reference bytes). Not committed: `experiments/watcom/od.obj` (build output) and `.playwright-mcp/` (browser tool log).
+- Verified: both default editions rebuild identical (`cmp`); `make check` 593 passed (includes `tools/test_pas2c.py`); `make docs-check` and `make metadata` clean in the verify worktree. The `FREE_DATA` build was not checked here.

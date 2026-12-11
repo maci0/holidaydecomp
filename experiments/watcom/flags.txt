@@ -1,0 +1,10 @@
+-2 -od
+-2 -od -zdp
+-2 -os
+-2 -os -zdp
+-2 -os -zdp -r
+-2 -ot
+-2 -ox
+-2 -ox -of+
+-3 -ox
+-0 -od
