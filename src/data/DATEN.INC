@@ -401,7 +401,7 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80, $13, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  CoarseEffectTerrainKindBytes: array[0..31] of Byte = (
+  PalmGrowthTerrainKindBytes: array[0..31] of Byte = (
     $13, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
   BuildRouteSlopeKindBytes: array[0..31] of Byte = (
@@ -508,7 +508,7 @@ var
   PlayerRatingPenaltyFlag: Byte absolute PlayerRatingPenaltyFlagBytes;
   MapOrientationSetFlag: Byte absolute MapOrientationSetFlagBytes;
   ClassCategories: array[-1..11] of Byte absolute ClassCategoryHeadBytes;
-  CoarseEffectTerrainKinds: UIBASE.TByteSet absolute CoarseEffectTerrainKindBytes;
+  PalmGrowthTerrainKinds: UIBASE.TByteSet absolute PalmGrowthTerrainKindBytes;
   BuildRouteSlopeKinds: UIBASE.TByteSet absolute BuildRouteSlopeKindBytes;
   RestrictedLineTerrainKinds: UIBASE.TByteSet absolute RestrictedLineTerrainKindHeadBytes;
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;

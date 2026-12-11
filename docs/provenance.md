@@ -3043,3 +3043,11 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Change, GRAPHICS: case `else` statements on their own line; `begin`/`end` around single `for` bodies in `ColorToIdent`, `IdentToColor` and `DeselectBitmap` removed; a `with AndInfo do` that used no `AndInfo` field removed.
 - Rejected: ANIM 2034-2035 join (129 columns).
 - Verified: both editions rebuild identical (`cmp`); `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11: review round 77
+
+The user asked to continue until a full review finds no nitpicks while both editions stay byte-identical. Thirteen groups reviewed every unit, `src/runtime/GRAPHICS.PAS` and `src/data/*.INC`; ten found nothing, GRAPHICS and the data files included.
+
+- Change, names: MAP `TAuctionDecisionView.SelectorBits` to `Selector` (compared with 21/22 and used as an index, never as bits; AUKTION names the same word `Selector`); DATEN `IsRegionTileClear`/`FindClearRegionTileDistance` and ABRECHNE `AdjustOriginActorsNearClearRegionTile` to `...ClearRegionRoadTile...` (the test requires road or river-bridge terrain, `GetRegionRoadOrBridgeFlag`); DATEN set `CoarseEffectTerrainKinds` to `PalmGrowthTerrainKinds` (its one use is the palm-growth test; renamed in `tools/gen_data.py` and `src/data/DATEN.INC`); MAP `EconomyModelState.CategoryCosts` and its table types to `CategoryCapacities` (WORLDOBJ adds and removes building `Capacity`), with BAUEN's compared argument `AddedCost` to `RegionValue`; SOUND `WaveMixPlay` parameter `P` to `Params` like its WAVEFX twin.
+- Change, comments: GFX tile-rule comment moved back above `TPlacementTileRuleView`, which `TPlacementBaseScore` had separated from it; MAP notes that SOUND reads `BuildingEventSlotsOffset` as a far pointer whose selector is `AIWaitTicks[0]`.
+- Verified: both editions rebuild identical (`cmp`); regenerated data matches `src/data/*.INC`; `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.

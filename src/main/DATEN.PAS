@@ -126,7 +126,7 @@ function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 function StepPriceDown(Price: LongInt): LongInt;
 function StepFeeUp(Fee: LongInt): LongInt;
 function StepFeeDown(Fee: LongInt): LongInt;
-function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
+function FindClearRegionRoadTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 function FindClearFlatWaterTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
@@ -475,7 +475,7 @@ begin
   BlockWrite(StateFile, MAP.EconomyModelState.RoadConnectionDivisor, 1);
   BlockWrite(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
   BlockWrite(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
-  BlockWrite(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
+  BlockWrite(StateFile, MAP.EconomyModelState.CategoryCapacities^, SizeOf(MAP.TAICategoryCapacityTable));
   BlockWrite(StateFile, MAP.WindowUiState.EnabledStates, SizeOf(MAP.WindowUiState.EnabledStates));
   {$I+}
   WriteWindowStates(StateFile);
@@ -510,7 +510,7 @@ begin
   BlockRead(StateFile, MAP.EconomyModelState.RoadConnectionDivisor, 1);
   BlockRead(StateFile, MAP.EconomyModelState.RoadConnectionConversions, 6);
   BlockRead(StateFile, MAP.EconomyModelState.DecayProbabilities, 3);
-  BlockRead(StateFile, MAP.EconomyModelState.CategoryCosts^, SizeOf(MAP.TAICategoryCostTable));
+  BlockRead(StateFile, MAP.EconomyModelState.CategoryCapacities^, SizeOf(MAP.TAICategoryCapacityTable));
   BlockRead(StateFile, MAP.WindowUiState.EnabledStates, SizeOf(MAP.WindowUiState.EnabledStates));
   {$I+}
   RestoreWindowStates(StateFile);
@@ -613,7 +613,7 @@ begin
       DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
     end
     else if MAP.StructureTileKindMap^[TileX, TileY] = 255 then
-      if MAP.TerrainBaseKindMap^[TileX, TileY] in CoarseEffectTerrainKinds then
+      if MAP.TerrainBaseKindMap^[TileX, TileY] in PalmGrowthTerrainKinds then
         if Random(100) < 30 then
         begin
           PalmTile.X := TileX;
@@ -986,9 +986,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021efa }
-function IsRegionTileClear(RegionId, TileX, TileY: Word): Boolean;
+function IsClearRegionRoadTile(RegionId, TileX, TileY: Word): Boolean;
 begin
-  IsRegionTileClear := (GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
+  IsClearRegionRoadTile := (GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
 end;
 
 { ADDRESS: MAIN 0x00021f2d }
@@ -1003,7 +1003,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00021f8f }
-function FindClearRegionTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
+function FindClearRegionRoadTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
   RegionId, TileX, TileY, Radius: SmallInt;
   Found: Byte;
@@ -1019,19 +1019,19 @@ begin
       if Found = 0 then
       begin
         TileY := MinY - Radius;
-        if IsRegionTileClear(RegionId, TileX, TileY) then
+        if IsClearRegionRoadTile(RegionId, TileX, TileY) then
         begin
           Found := 1;
-          FindClearRegionTileDistance := Radius;
+          FindClearRegionRoadTileDistance := Radius;
         end;
       end;
       if Found = 0 then
       begin
         TileY := MaxY + Radius;
-        if IsRegionTileClear(RegionId, TileX, TileY) then
+        if IsClearRegionRoadTile(RegionId, TileX, TileY) then
         begin
           Found := 1;
-          FindClearRegionTileDistance := Radius;
+          FindClearRegionRoadTileDistance := Radius;
         end;
       end;
       if Found = 0 then
@@ -1044,19 +1044,19 @@ begin
       if Found = 0 then
       begin
         TileX := MinX - Radius;
-        if IsRegionTileClear(RegionId, TileX, TileY) then
+        if IsClearRegionRoadTile(RegionId, TileX, TileY) then
         begin
           Found := 1;
-          FindClearRegionTileDistance := Radius;
+          FindClearRegionRoadTileDistance := Radius;
         end;
       end;
       if Found = 0 then
       begin
         TileX := MaxX + Radius;
-        if IsRegionTileClear(RegionId, TileX, TileY) then
+        if IsClearRegionRoadTile(RegionId, TileX, TileY) then
         begin
           Found := 1;
-          FindClearRegionTileDistance := Radius;
+          FindClearRegionRoadTileDistance := Radius;
         end;
       end;
       if Found = 0 then
@@ -1065,7 +1065,7 @@ begin
     Inc(Radius);
   end;
   if Found = 0 then
-    FindClearRegionTileDistance := TileDistanceNotFound
+    FindClearRegionRoadTileDistance := TileDistanceNotFound
   else
   begin
     FoundX^ := TileX;

@@ -445,8 +445,8 @@ def _linked_symbols():
             ('UIBASE', ('TBitmapList.Destroy',)),
             ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
-            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'ActivateMappedModeButton', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearFlatWaterTile',
-                       'FindClearRegionTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
+            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'ActivateMappedModeButton', 'AreMapTileLayersClear', 'IsClearRegionRoadTile', 'IsClearFlatWaterTile',
+                       'FindClearRegionRoadTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
@@ -5879,7 +5879,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         targets = decompile.internal_call_address_targets(rebuilt)
-        for start, search in ((0x15DD, 'FindClearRegionTileDistance'), (0x16BE, 'FindClearFlatWaterTileDistance')):
+        for start, search in ((0x15DD, 'FindClearRegionRoadTileDistance'), (0x16BE, 'FindClearFlatWaterTileDistance')):
             with self.subTest(start=hex(start)):
                 reference = native.segments[1].at(start, 225)
                 instructions = list(decompile.engine().disasm(reference, 0))
@@ -6939,9 +6939,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (17, 0x6769, 380, 120, 'ANIM.UpdateActorMotionForTerrain', []),
                  (6, 0x16A2, 100, 32, 'GFX.GetRegionRoadOrBridgeFlag', []),
                  (2, 0x1EA5, 85, 29, 'DATEN.AreMapTileLayersClear', []),
-                 (2, 0x1EFA, 51, 19, 'DATEN.IsRegionTileClear', []),
+                 (2, 0x1EFA, 51, 19, 'DATEN.IsClearRegionRoadTile', []),
                  (2, 0x1F2D, 98, 34, 'DATEN.IsClearFlatWaterTile', []),
-                 (2, 0x1F8F, 337, 115, 'DATEN.FindClearRegionTileDistance', []),
+                 (2, 0x1F8F, 337, 115, 'DATEN.FindClearRegionRoadTileDistance', []),
                  (2, 0x20E0, 325, 111, 'DATEN.FindClearFlatWaterTileDistance', []),
                  (21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
                  (2, 0x1931, 192, 74, 'DATEN.RepairBuilding', []),

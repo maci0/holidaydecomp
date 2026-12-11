@@ -67,14 +67,14 @@ type
   TFootprintView = TMultiTileFootprintView;
   TFootprintViews = array[0..126] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
-  { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
-    127 records, terrain rule at +$E and slope rule at +$10 for the two
-    placement checks, and coarse-map scale at +$12. }
   TPlacementBaseScore = packed record
     case Byte of
       0: (Value: SmallInt);
       1: (LowByte, HighByte: Byte);
   end;
+  { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
+    127 records, terrain rule at +$E and slope rule at +$10 for the two
+    placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
     BuildTime: Integer;

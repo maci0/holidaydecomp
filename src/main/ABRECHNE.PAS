@@ -720,7 +720,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000115dd }
-procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
+procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
   Node: POriginActorAllocationView absolute SecondChildAccountingCursor;
@@ -732,7 +732,7 @@ begin
       ActiveActorCount := 0;
     if (Integer(CapacityPercent) - 1) div 20 >= ActiveActorCount then
     begin
-      if FindClearRegionTileDistance(10, OriginTileX, OriginTileY,
+      if FindClearRegionRoadTileDistance(10, OriginTileX, OriginTileY,
         OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
         if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
           PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
@@ -1859,18 +1859,18 @@ begin
           case G.SecondChildCursor^.Kind of
             26:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionTile(17);
-                1: AdjustOriginActorsNearClearRegionTile(18);
+                0: AdjustOriginActorsNearClearRegionRoadTile(17);
+                1: AdjustOriginActorsNearClearRegionRoadTile(18);
               end;
             10:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionTile(21);
-                1: AdjustOriginActorsNearClearRegionTile(22);
+                0: AdjustOriginActorsNearClearRegionRoadTile(21);
+                1: AdjustOriginActorsNearClearRegionRoadTile(22);
               end;
             27:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionTile(19);
-                1: AdjustOriginActorsNearClearRegionTile(20);
+                0: AdjustOriginActorsNearClearRegionRoadTile(19);
+                1: AdjustOriginActorsNearClearRegionRoadTile(20);
               end;
             SurfRentalTileKind:
               case Random(2) of

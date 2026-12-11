@@ -627,8 +627,8 @@ begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-    MAP.EconomyModelState.CategoryCosts^[Owner, CategoryIndex] :=
-      MAP.EconomyModelState.CategoryCosts^[Owner, CategoryIndex] +
+    MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
+      MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;
 
@@ -973,8 +973,8 @@ begin
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
     if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-      MAP.EconomyModelState.CategoryCosts^[Owner, SignedCategoryIndex] :=
-        MAP.EconomyModelState.CategoryCosts^[Owner, SignedCategoryIndex] -
+      MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
+        MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
         LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in [111..124] then

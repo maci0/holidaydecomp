@@ -364,15 +364,15 @@ type
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
     StatisticsMatrix: PEconomyStatisticsMatrix;
   end;
-  TAICategoryCostTable = array[2..8, 0..12] of LongInt;
-  PAICategoryCostTable = ^TAICategoryCostTable;
+  TAICategoryCapacityTable = array[2..8, 0..12] of LongInt;
+  PAICategoryCapacityTable = ^TAICategoryCapacityTable;
   TEconomyModelStateView = packed record
     Statistics: TEconomyStatisticsView;
     RoadConnectionDivisor, UnusedBeforeConversions: Byte;
     RoadConnectionConversions: array[-1..4] of Byte;
     DecayProbabilities: array[0..2] of Byte;
     UnusedBeforeCategoryCosts: Byte;
-    CategoryCosts: PAICategoryCostTable;
+    CategoryCapacities: PAICategoryCapacityTable;
   end;
   TAIQueueView = packed record
     FootprintRouteQueues, RouteCandidateQueues, BuildingChoiceBuckets: Pointer;
@@ -449,7 +449,7 @@ type
     FormPtr: Pointer;
     SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
-    SelectorBits: Word;
+    Selector: Word;
     SkippedBeforeSabotageItem: array[0..73] of Byte;
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
@@ -913,6 +913,7 @@ var
   OilSpillCenterY: Word;
   SabotageEventSlotsOffset: Word;
   SabotageEventSlotsSelector: Word;
+  { SOUND reads this word and the next as one far pointer, so its selector is AIWaitTicks[0]. }
   BuildingEventSlotsOffset: Word;
   AIWaitTicks: array[0..7] of Word;
   AIRedevelopmentTicks: array[0..7] of Word;

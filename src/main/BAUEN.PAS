@@ -68,7 +68,7 @@ type
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionActorPoints = ^TConstructionActorPoints;
   PPConstructionActorPoints = ^PConstructionActorPoints;
-  TConstructionCategoryCosts = MAP.TAICategoryCostTable;
+  TConstructionCategoryCapacities = MAP.TAICategoryCapacityTable;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildFixedState = packed record
@@ -143,7 +143,7 @@ begin
   begin
     if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
       BidLimit := 0
-    else if MAP.AuctionDecisions.SelectorBits = 21 then
+    else if MAP.AuctionDecisions.Selector = 21 then
     begin
       if IsValidPackedMapPoint(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition) then
       begin
@@ -156,7 +156,7 @@ begin
       else
         BidLimit := ComputeRandomizedBidBudget;
     end
-    else if MAP.AuctionDecisions.SelectorBits <> 22 then
+    else if MAP.AuctionDecisions.Selector <> 22 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[ActorIndex] <> 0 then
         BidLimit := 0
@@ -169,7 +169,7 @@ begin
   else if ActorIndex = 1 then
   begin
     BidLimit := GetActorBalance(1);
-    if (MAP.AuctionDecisions.SelectorBits = 21) and
+    if (MAP.AuctionDecisions.Selector = 21) and
       IsValidPackedMapPoint(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition) and
       (TileOwnerIdMap^[MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Lo,
           MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
@@ -376,10 +376,10 @@ var
   RegionId: Word;
   Region: SCHLUSS.PRegionState;
   { ADDRESS: MAIN 0x00150927 }
-  function TrySelectActorBuildCategory(AddedCost, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
+  function TrySelectActorBuildCategory(RegionValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
     TrySelectActorBuildCategory := False;
-    if MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] + AddedCost <= Threshold then
+    if MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] + RegionValue <= Threshold then
     begin
       PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(CategoryIndex);
       TrySelectActorBuildCategory := True;
@@ -1508,7 +1508,7 @@ begin
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for CategoryIndex := 0 to 12 do
-      MAP.EconomyModelState.CategoryCosts^[Actor, CategoryIndex] := 0;
+      MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
     GFX.ClearCoordinateQueue(@PPPlayerCoordinateQueuePointers(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
@@ -1572,7 +1572,7 @@ begin
   GetMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));
-  GetMem(MAP.EconomyModelState.CategoryCosts, SizeOf(TConstructionCategoryCosts));
+  GetMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(TConstructionCategoryCapacities));
   GetMem(AIBuildStepStateTablePtr, SizeOf(TConstructionActorCells));
   GetMem(MAP.AIQueues.FootprintRouteQueues, SizeOf(TPlayerCoordinateQueues));
   GetMem(MAP.AIQueues.RouteCandidateQueues, SizeOf(TPlayerCoordinateQueues));
@@ -1620,7 +1620,7 @@ begin
   FreeMem(AIBuildStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AITaskStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenCategoryTablePtr, SizeOf(TConstructionActorBytes));
-  FreeMem(MAP.EconomyModelState.CategoryCosts, SizeOf(TConstructionCategoryCosts));
+  FreeMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(TConstructionCategoryCapacities));
   FreeMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));

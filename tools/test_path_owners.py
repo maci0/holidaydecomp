@@ -114,8 +114,8 @@ begin
  AuctionCaptured[7]:=SizeOf(MAP.AuctionDecisions.BidLimits[1]);
  AuctionCaptured[8]:=Ofs(MAP.AuctionDecisions.BidLimits[8]);
  AuctionCaptured[9]:=SizeOf(MAP.AuctionDecisions.BidLimits[8]);
- AuctionCaptured[10]:=Ofs(MAP.AuctionDecisions.SelectorBits);
- AuctionCaptured[11]:=SizeOf(MAP.AuctionDecisions.SelectorBits);
+ AuctionCaptured[10]:=Ofs(MAP.AuctionDecisions.Selector);
+ AuctionCaptured[11]:=SizeOf(MAP.AuctionDecisions.Selector);
  AuctionCaptured[12]:=Ofs(MAP.AuctionDecisions.SelectedSabotageItem);
  AuctionCaptured[13]:=SizeOf(MAP.AuctionDecisions.SelectedSabotageItem);
  AuctionCaptured[14]:=Ofs(MAP.SabotageWindowStorage);
