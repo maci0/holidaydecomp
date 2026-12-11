@@ -28,7 +28,7 @@ DATA_VIEWS = {
 }
 POINTER_HIGH_WORDS = (0x4E10, 0x4E1C, 0x4E20, 0x4E28, 0x7738, 0x773C, 0x7740)
 PRIVATE_SYMBOLS = {
-    0x0002: "IsActorBankrupt", 0x00A2: "SumActorSurfRentalQuantity",
+    0x0002: "IsActorNewlyBankrupt", 0x00A2: "SumActorSurfRentalQuantity",
     0x0134: "SumActorCampingSiteClassZeroCount", 0x01C4: "SumActorClassZeroCountsAboveFee320",
     0x0262: "ComputeWeightedRegionScore", 0x0317: "HasSingleRegionAtThreshold42",
     0x036E: "HasNineScenario11Objects", 0x03FC: "AllRegionsMeetScenario13Threshold",

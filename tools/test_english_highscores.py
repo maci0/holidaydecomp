@@ -45,7 +45,7 @@ def _fixture():
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
 uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, UIBASE, Forms, ExtCtrls, Graphics, Controls, SysUtils;
-var Captured: array[0..39] of Word; Window: DATVIEWS.TScoreBitmapView;
+var Captured: array[0..39] of Word; Window: DATVIEWS.THighScoreFormView;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
  P:Pointer; IoStatus:Integer; Toggle:UIBASE.TBitmapToggle;
  ExtendedToggle:UIBASE.TExtendedBitmapToggle; Button:UIBASE.TBitmapButton;

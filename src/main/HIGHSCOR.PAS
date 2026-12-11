@@ -67,15 +67,15 @@ type
   end;
 
 procedure SortHighScoreTables(UnusedWindow: Pointer);
-procedure HideHighScoreWindow(var Window: TScoreBitmapView);
+procedure HideHighScoreWindow(var Window: THighScoreFormView);
 procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
 procedure RedrawHighScoreRows(Window: Pointer);
 procedure ReadHighScoreFiles(UnusedWindow: Pointer);
 procedure WriteHighScoreFiles(UnusedWindow: Pointer);
-procedure ShowHighScoreWindow(var Window: TScoreBitmapView);
+procedure ShowHighScoreWindow(var Window: THighScoreFormView);
 procedure LoadHighScoreCaptions(UnusedWindow: Pointer);
-procedure InitializeHighScoreWindow(var Window: TScoreBitmapView);
-procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
+procedure InitializeHighScoreWindow(var Window: THighScoreFormView);
+procedure ReleaseHighScoreWindowBitmaps(Window: PHighScoreFormView);
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 procedure InitializeHighScoreResources(Window: Pointer);
 
@@ -160,7 +160,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d0412 }
 { ADDRESS: MAIN 0x00081b5c }
-procedure HideHighScoreWindow(var Window: TScoreBitmapView);
+procedure HideHighScoreWindow(var Window: THighScoreFormView);
 begin
   TControl(MAP.EndingFormPtr).Enabled := True;
   if Thighscoreform(@Window).ReturnToOptions <> 0 then
@@ -176,16 +176,16 @@ end;
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
-  HideHighScoreWindow(PScoreBitmapView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByteValue(HighscoreFormPtr)^));
+  HideHighScoreWindow(PHighScoreFormView(HighscoreFormPtr)^);
+  ReleaseHighScoreWindowBitmaps(PHighScoreFormView(@PByteValue(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: ENGLISH 0x000d0478 }
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
-  HideHighScoreWindow(PScoreBitmapView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByteValue(HighscoreFormPtr)^));
+  HideHighScoreWindow(PHighScoreFormView(HighscoreFormPtr)^);
+  ReleaseHighScoreWindowBitmaps(PHighScoreFormView(@PByteValue(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: ENGLISH 0x000d0495 }
@@ -615,7 +615,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d2117 }
 { ADDRESS: MAIN 0x00082579 }
-procedure ShowHighScoreWindow(var Window: TScoreBitmapView);
+procedure ShowHighScoreWindow(var Window: THighScoreFormView);
 begin
   InitializeHighScoreWindow(Window);
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
@@ -728,7 +728,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d29ac }
 { ADDRESS: MAIN 0x00082bf0 }
-procedure InitializeHighScoreWindow(var Window: TScoreBitmapView);
+procedure InitializeHighScoreWindow(var Window: THighScoreFormView);
 var
   UnusedFrameWords: array[0..2] of Word;
 begin
@@ -908,7 +908,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d319b }
 { ADDRESS: MAIN 0x0008310a }
-procedure ReleaseHighScoreWindowBitmaps(Window: PScoreBitmapView);
+procedure ReleaseHighScoreWindowBitmaps(Window: PHighScoreFormView);
 begin
   Thighscoreform(Window).HighScoreBackgroundBitmap.Free;
   Thighscoreform(Window).ActionButtonBitmap.Free;

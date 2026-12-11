@@ -711,7 +711,7 @@ function StretchBitmap(Bitmap: HBitmap; Height, Width: Integer;
 function DIBColorCount(BitCount: Word): Integer; forward;
 function PaletteFromInfoDIB(var Info: TBitmapInfo): HPalette; forward;
 function PaletteFromCoreDIB(var Info: TCoreDIBInfo): HPalette; forward;
-function DIBScanlineBytes(Width: LongInt): LongInt; forward;
+function DIBScanlineBytes(RowBits: LongInt): LongInt; forward;
 function IconScanlineBytes(Width: LongInt): LongInt; forward;
 procedure InitializeBitmapInfo(Bitmap: HBitmap; var Header: TBitmapInfoHeader;
   Colors: Word); forward;
@@ -1558,7 +1558,9 @@ begin
       if RefCount = 0 then
       begin
         if Handle <> 0 then DeleteObject(Handle);
-        if Resource = ResList then ResList := Resource^.Next else
+        if Resource = ResList then
+          ResList := Resource^.Next
+        else
         begin
           P := ResList;
           while P^.Next <> Resource do P := P^.Next;
@@ -1602,30 +1604,30 @@ var CanvasList: TList;
 {$F+}
 function ColorToRGB;
 begin
-  Result:=Color;
-  if Color<0 then Result:=GetSysColor(-Color-1);
+  Result := Color;
+  if Color < 0 then Result := GetSysColor(-Color - 1);
 end;
 
 {$F+}
 procedure PaletteChanged;
-var I:Integer;
+var I: Integer;
   {$F-}
-  procedure ClearColor(Resource:PResource);
+  procedure ClearColor(Resource: PResource);
   begin
-    while Resource<>nil do
+    while Resource <> nil do
     begin
       with Resource^ do
-      if (Handle<>0) and (Pen.Color<0) then
+      if (Handle <> 0) and (Pen.Color < 0) then
       begin
         DeleteObject(Handle);
-        Handle:=0;
+        Handle := 0;
       end;
-      Resource:=Resource^.Next;
+      Resource := Resource^.Next;
     end;
   end;
 {$F+}
 begin
-  for I:=0 to CanvasList.Count-1 do
+  for I := 0 to CanvasList.Count - 1 do
     TCanvas(CanvasList[I]).DeselectHandles;
   ClearColor(PenManager.ResList);
   ClearColor(BrushManager.ResList);
@@ -1633,15 +1635,15 @@ end;
 
 {$F+}
 function ColorToIdent;
-var I:Integer;
+var I: Integer;
 begin
-  Result:=False;
-  for I:=Low(Colors) to High(Colors) do
+  Result := False;
+  for I := Low(Colors) to High(Colors) do
   begin
-    if Colors[I].Value=Color then
+    if Colors[I].Value = Color then
     begin
-      Result:=True;
-      Ident:=StrPas(Colors[I].Name);
+      Result := True;
+      Ident := StrPas(Colors[I].Name);
       Exit;
     end;
   end;
@@ -1649,16 +1651,16 @@ end;
 
 {$F+}
 function IdentToColor;
-var I:Integer; Buffer:array[0..63]of Char;
+var I: Integer; Buffer: array[0..63] of Char;
 begin
-  Result:=False;
-  StrPLCopy(Buffer,Ident,SizeOf(Buffer)-1);
-  for I:=Low(Colors) to High(Colors) do
+  Result := False;
+  StrPLCopy(Buffer, Ident, SizeOf(Buffer) - 1);
+  for I := Low(Colors) to High(Colors) do
   begin
-    if StrIComp(Colors[I].Name,Buffer)=0 then
+    if StrIComp(Colors[I].Name, Buffer) = 0 then
     begin
-      Result:=True;
-      Color:=Colors[I].Value;
+      Result := True;
+      Color := Colors[I].Value;
       Exit;
     end;
   end;
@@ -1673,9 +1675,9 @@ end;
 {$F+}
 constructor TFont.Create;
 begin
-  FResource:=FontManager.AllocResource(DefFontData);
-  FColor:=clWindowText;
-  FPixelsPerInch:=ScreenLogPixels;
+  FResource := FontManager.AllocResource(DefFontData);
+  FColor := clWindowText;
+  FPixelsPerInch := ScreenLogPixels;
 end;
 
 {$F+}
@@ -1687,11 +1689,14 @@ end;
 {$F+}
 procedure TFont.Assign(Source: TPersistent);
 begin
-  if Source is TFont then begin
-    FontManager.AssignResource(Self,TFont(Source).FResource);
-    Color:=TFont(Source).Color;
-    if PixelsPerInch<>TFont(Source).PixelsPerInch then Size:=TFont(Source).Size;
-  end else inherited Assign(Source);
+  if Source is TFont then
+  begin
+    FontManager.AssignResource(Self, TFont(Source).FResource);
+    Color := TFont(Source).Color;
+    if PixelsPerInch <> TFont(Source).PixelsPerInch then Size := TFont(Source).Size;
+  end
+  else
+    inherited Assign(Source);
 end;
 
 {$F+}
@@ -1710,38 +1715,45 @@ end;
 {$F+}
 procedure TFont.SetColor(Value: TColor);
 begin
-  if FColor<>Value then begin FColor:=Value; Changed; end;
+  if FColor <> Value then
+  begin
+    FColor := Value;
+    Changed;
+  end;
 end;
 
 {$F+}
 function TFont.GetHandle: HFont;
-var LogFont:TLogFont;
+var LogFont: TLogFont;
 begin
-  with FResource^ do begin
-    if Handle=0 then begin
-      with LogFont do begin
-        lfHeight:=Font.Height;
-        lfWidth:=0;
-        lfEscapement:=0;
-        lfOrientation:=0;
-        if fsBold in Font.Style then lfWeight:=FW_BOLD else lfWeight:=FW_NORMAL;
-        lfItalic:=Byte(fsItalic in Font.Style);
-        lfUnderline:=Byte(fsUnderline in Font.Style);
-        lfStrikeOut:=Byte(fsStrikeOut in Font.Style);
-        lfCharSet:=DEFAULT_CHARSET;
-        StrPCopy(lfFaceName,Font.Name);
-        lfQuality:=DEFAULT_QUALITY;
-        lfOutPrecision:=OUT_DEFAULT_PRECIS;
-        lfClipPrecision:=CLIP_DEFAULT_PRECIS;
+  with FResource^ do
+  begin
+    if Handle = 0 then
+    begin
+      with LogFont do
+      begin
+        lfHeight := Font.Height;
+        lfWidth := 0;
+        lfEscapement := 0;
+        lfOrientation := 0;
+        if fsBold in Font.Style then lfWeight := FW_BOLD else lfWeight := FW_NORMAL;
+        lfItalic := Byte(fsItalic in Font.Style);
+        lfUnderline := Byte(fsUnderline in Font.Style);
+        lfStrikeOut := Byte(fsStrikeOut in Font.Style);
+        lfCharSet := DEFAULT_CHARSET;
+        StrPCopy(lfFaceName, Font.Name);
+        lfQuality := DEFAULT_QUALITY;
+        lfOutPrecision := OUT_DEFAULT_PRECIS;
+        lfClipPrecision := CLIP_DEFAULT_PRECIS;
         case Pitch of
-          fpVariable:lfPitchAndFamily:=VARIABLE_PITCH;
-          fpFixed:lfPitchAndFamily:=FIXED_PITCH;
-        else lfPitchAndFamily:=DEFAULT_PITCH;
+          fpVariable: lfPitchAndFamily := VARIABLE_PITCH;
+          fpFixed: lfPitchAndFamily := FIXED_PITCH;
+        else lfPitchAndFamily := DEFAULT_PITCH;
         end;
       end;
-      Handle:=CreateFontIndirect(LogFont);
+      Handle := CreateFontIndirect(LogFont);
     end;
-    Result:=Handle;
+    Result := Handle;
   end;
 end;
 
@@ -1753,27 +1765,28 @@ end;
 
 {$F+}
 procedure TFont.SetHeight(Value: Integer);
-var FontData:TFontData;
+var FontData: TFontData;
 begin
   GetData(FontData);
-  FontData.Height:=Value;
+  FontData.Height := Value;
   SetData(FontData);
 end;
 
 {$F+}
 function TFont.GetName: TFontName;
 begin
-  Result:=FResource^.Font.Name;
+  Result := FResource^.Font.Name;
 end;
 
 {$F+}
 procedure TFont.SetName(const Value: TFontName);
-var FontData:TFontData;
+var FontData: TFontData;
 begin
-  if Value<>'' then begin
+  if Value <> '' then
+  begin
     GetData(FontData);
-    FillChar(FontData.Name,SizeOf(FontData.Name),0);
-    FontData.Name:=Value;
+    FillChar(FontData.Name, SizeOf(FontData.Name), 0);
+    FontData.Name := Value;
     SetData(FontData);
   end;
 end;
@@ -1781,13 +1794,13 @@ end;
 {$F+}
 function TFont.GetSize: Integer;
 begin
-  Result:=-MulDiv(Height,72,FPixelsPerInch);
+  Result := -MulDiv(Height, 72, FPixelsPerInch);
 end;
 
 {$F+}
 procedure TFont.SetSize(Value: Integer);
 begin
-  Height:=-MulDiv(Value,FPixelsPerInch,72);
+  Height := -MulDiv(Value, FPixelsPerInch, 72);
 end;
 
 {$F+}
@@ -1798,10 +1811,10 @@ end;
 
 {$F+}
 procedure TFont.SetStyle(Value: TFontStyles);
-var FontData:TFontData;
+var FontData: TFontData;
 begin
   GetData(FontData);
-  FontData.Style:=Value;
+  FontData.Style := Value;
   SetData(FontData);
 end;
 
@@ -1813,18 +1826,18 @@ end;
 
 {$F+}
 procedure TFont.SetPitch(Value: TFontPitch);
-var FontData:TFontData;
+var FontData: TFontData;
 begin
   GetData(FontData);
-  FontData.Pitch:=Value;
+  FontData.Pitch := Value;
   SetData(FontData);
 end;
 
 {$F+}
 constructor TPen.Create;
 begin
-  FResource:=PenManager.AllocResource(DefPenData);
-  FMode:=pmCopy;
+  FResource := PenManager.AllocResource(DefPenData);
+  FMode := pmCopy;
 end;
 
 {$F+}
@@ -1836,10 +1849,13 @@ end;
 {$F+}
 procedure TPen.Assign(Source: TPersistent);
 begin
-  if Source is TPen then begin
-    PenManager.AssignResource(Self,TPen(Source).FResource);
-    Mode:=TPen(Source).Mode;
-  end else inherited Assign(Source);
+  if Source is TPen then
+  begin
+    PenManager.AssignResource(Self, TPen(Source).FResource);
+    Mode := TPen(Source).Mode;
+  end
+  else
+    inherited Assign(Source);
 end;
 
 {$F+}
@@ -1857,36 +1873,44 @@ end;
 
 {$F+}
 function TPen.GetColor: TColor;
-begin Result:=FResource^.Pen.Color; end;
+begin
+  Result := FResource^.Pen.Color;
+end;
 
 {$F+}
 procedure TPen.SetColor(Value: TColor);
-var PenData:TPenData;
+var PenData: TPenData;
 begin
   GetData(PenData);
-  PenData.Color:=Value;
+  PenData.Color := Value;
   SetData(PenData);
 end;
 
 {$F+}
 function TPen.GetHandle: HPen;
-var LogPen:TLogPen;
+var LogPen: TLogPen;
 begin
-  with FResource^ do begin
-    if Handle=0 then begin
-      LogPen.lopnStyle:=PenStyles[Pen.Style];
-      LogPen.lopnWidth.X:=Pen.Width;
-      LogPen.lopnColor:=ColorToRGB(Pen.Color);
-      Handle:=CreatePenIndirect(LogPen);
+  with FResource^ do
+  begin
+    if Handle = 0 then
+    begin
+      LogPen.lopnStyle := PenStyles[Pen.Style];
+      LogPen.lopnWidth.X := Pen.Width;
+      LogPen.lopnColor := ColorToRGB(Pen.Color);
+      Handle := CreatePenIndirect(LogPen);
     end;
-    Result:=Handle;
+    Result := Handle;
   end;
 end;
 
 {$F+}
 procedure TPen.SetMode(Value: TPenMode);
 begin
-  if FMode<>Value then begin FMode:=Value; Changed; end;
+  if FMode <> Value then
+  begin
+    FMode := Value;
+    Changed;
+  end;
 end;
 
 {$F+}
@@ -1897,10 +1921,10 @@ end;
 
 {$F+}
 procedure TPen.SetStyle(Value: TPenStyle);
-var PenData:TPenData;
+var PenData: TPenData;
 begin
   GetData(PenData);
-  PenData.Style:=Value;
+  PenData.Style := Value;
   SetData(PenData);
 end;
 
@@ -1912,12 +1936,13 @@ end;
 
 {$F+}
 procedure TPen.SetWidth(Value: Integer);
-var PenData:TPenData;
+var PenData: TPenData;
 begin
-  if Value>=0 then begin
-  GetData(PenData);
-  PenData.Width:=Value;
-  SetData(PenData);
+  if Value >= 0 then
+  begin
+    GetData(PenData);
+    PenData.Width := Value;
+    SetData(PenData);
   end;
 end;
 
@@ -2243,13 +2268,13 @@ end;
 {$F+}
 procedure TCanvas.DeselectHandles;
 begin
-  if (FHandle<>0) and
-    (State-[csFontValid,csPenValid,csBrushValid]<>State) then
+  if (FHandle <> 0) and
+    (State-[csFontValid, csPenValid, csBrushValid] <> State) then
   begin
-    SelectObject(FHandle,StockPen);
-    SelectObject(FHandle,StockBrush);
-    SelectObject(FHandle,StockFont);
-    State:=State-[csFontValid,csPenValid,csBrushValid];
+    SelectObject(FHandle, StockPen);
+    SelectObject(FHandle, StockBrush);
+    SelectObject(FHandle, StockFont);
+    State := State-[csFontValid, csPenValid, csBrushValid];
   end;
 end;
 
@@ -2383,35 +2408,36 @@ end;
 {$F-}
 procedure InvalidBitmap;
 begin
-  InvalidGraphic($F019);
+  InvalidGraphic(SInvalidBitmap);
 end;
 
 {$F-}
 procedure InvalidIcon;
 begin
-  InvalidGraphic($F01A);
+  InvalidGraphic(SInvalidIcon);
 end;
 
 {$F-}
 procedure InvalidMetafile;
 begin
-  InvalidGraphic($F01B);
+  InvalidGraphic(SInvalidMetafile);
 end;
 
 {$F-}
 procedure OutOfResources;
 begin
-  raise EOutOfResources.Create(LoadStr($F020));
+  raise EOutOfResources.Create(LoadStr(SOutOfResources));
 end;
 
 {$F+}
 function MemAlloc;
 var Mem:THandle;
 begin
-  if Size<65535 then GetMem(Result,Size)
-  else begin
-    Mem:=GlobalAlloc(HeapAllocFlags,Size);
-    Result:=GlobalLock(Mem);
+  if Size < 65535 then GetMem(Result, Size)
+  else
+  begin
+    Mem := GlobalAlloc(HeapAllocFlags, Size);
+    Result := GlobalLock(Mem);
   end;
 end;
 
@@ -2478,8 +2504,10 @@ var
 begin
   Result := 0;
   with Info do
-    if bmiHeader.biClrUsed <> 0 then ColorCount := bmiHeader.biClrUsed
-    else ColorCount := DIBColorCount(bmiHeader.biBitCount);
+    if bmiHeader.biClrUsed <> 0 then
+      ColorCount := bmiHeader.biClrUsed
+    else
+      ColorCount := DIBColorCount(bmiHeader.biBitCount);
   if ColorCount > 2 then
   begin
     PaletteSize := SizeOf(TLogPalette) + (ColorCount - 1) * SizeOf(TPaletteEntry);
@@ -2563,7 +2591,8 @@ begin
             OldPalette := SelectPalette(DC, Palette, False);
             RealizePalette(DC);
           end
-          else OldPalette := 0;
+          else
+            OldPalette := 0;
           try
             Bitmap := CreateDIBitmap(DC, Info^.bmiHeader, CBM_INIT, Bits, Info^, DIB_RGB_COLORS);
             if Bitmap = 0 then OutOfResources;
@@ -2684,13 +2713,14 @@ begin
     ReadInfoDIB(Stream, Bitmap, Palette, HeaderSize, Size)
   else if HeaderSize = SizeOf(TBitmapCoreHeader) then
     ReadCoreDIB(Stream, Bitmap, Palette, HeaderSize, Size)
-  else InvalidBitmap;
+  else
+    InvalidBitmap;
 end;
 
 {$F-}
-function DIBScanlineBytes(Width: LongInt): LongInt;
+function DIBScanlineBytes(RowBits: LongInt): LongInt;
 begin
-  Result := (Width + 31) div 32 * 4;
+  Result := (RowBits + 31) div 32 * 4;
 end;
 
 {$F-}
@@ -2821,7 +2851,7 @@ begin
       if DIBSize >= $FFFF then InvalidIcon;
       BI := MemAlloc(DIBSize);
       try
-        Stream.Seek(DIBOffset  - (HeaderLen + StartOffset), 1);
+        Stream.Seek(DIBOffset - (HeaderLen + StartOffset), 1);
         Stream.Read(BI^, DIBSize);
         TwoBitsFromDIB(BI^, XorBits, AndBits);
         GetObject(AndBits, SizeOf(WinTypes.TBitmap), @AndInfo);
@@ -2829,7 +2859,7 @@ begin
         with AndInfo do
           AndLen := bmWidthBytes * bmHeight * bmPlanes;
         with XorInfo do
-          XorLen :=  bmWidthBytes * bmHeight * bmPlanes;
+          XorLen := bmWidthBytes * bmHeight * bmPlanes;
         Length := AndLen + XorLen;
         ResData := MemAlloc(Length);
         try
@@ -2912,7 +2942,8 @@ begin
         16: biBitCount := 4;
         256: biBitCount := 8;
       end
-    else biBitCount := BitmapInfo.bmBitsPixel * BitmapInfo.bmPlanes;
+    else
+      biBitCount := BitmapInfo.bmBitsPixel * BitmapInfo.bmPlanes;
     biPlanes := 1;
     biXPelsPerMeter := 0;
     biYPelsPerMeter := 0;
@@ -3051,8 +3082,8 @@ begin
       try
         MonoDIB := BitmapDIB(MonoBitmap, 0, 2, MonoSize);
         try
-          MonoHeaderSize := 62;
-          ColorHeaderSize := 14;
+          MonoHeaderSize := SizeOf(TBitmapFileHeader) + SizeOf(TBitmapInfoHeader) + 2 * SizeOf(TRGBQuad);
+          ColorHeaderSize := SizeOf(TBitmapFileHeader);
           Length := SizeOf(CI) + SizeOf(List) + ColorSize - ColorHeaderSize + MonoSize - MonoHeaderSize;
           if WriteLength then Stream.Write(Length, SizeOf(Length));
           CI.wType := 1;
@@ -3302,7 +3333,7 @@ begin
         Changed(Self);
         Exit;
       end;
-  raise EInvalidGraphic.Create(FmtLoadStr($F01E, [Ext]));
+  raise EInvalidGraphic.Create(FmtLoadStr(SUnknownExtension, [Ext]));
 end;
 
 {$F+}
@@ -3576,13 +3607,13 @@ procedure TMetafile.LoadFromClipboardFormat(AFormat: Word; AData: THandle;
       APalette: HPALETTE);
 var MetaPict: PMetaFilePict;
 begin
-  if (AFormat <> CF_METAFILEPICT) or (AData = 0) then InvalidGraphic($F01F);
+  if (AFormat <> CF_METAFILEPICT) or (AData = 0) then InvalidGraphic(SUnknownClipboardFormat);
   MetaPict := GlobalLock(AData);
   try
     NewImage;
     with MetaPict^, FImage do
     begin
-      if (xExt < 1) or (yExt < 1) then InvalidGraphic($F01F);
+      if (xExt < 1) or (yExt < 1) then InvalidGraphic(SUnknownClipboardFormat);
       case mm of
         MM_HIMETRIC, MM_ISOTROPIC, MM_ANISOTROPIC: FInch := 2540;
         MM_HIENGLISH: FInch := 1000;
@@ -3681,7 +3712,7 @@ end;
 constructor TBitmapCanvas.Create(ABitmap: TBitmap);
 begin
   inherited Create;
-  FBitmap:=ABitmap;
+  FBitmap := ABitmap;
 end;
 
 {$F+}
@@ -3708,20 +3739,25 @@ end;
 
 {$F+}
 procedure TBitmapCanvas.CreateHandle;
-var DC:HDC;
+var DC: HDC;
 begin
-  if FBitmap<>nil then begin
+  if FBitmap <> nil then
+  begin
     FBitmap.HandleNeeded;
     DeselectBitmap(FBitmap.FImage.FHandle);
-    DC:=CreateCompatibleDC(0);
-    if FBitmap.FImage.FHandle<>0 then
-      FOldBitmap:=SelectObject(DC,FBitmap.FImage.FHandle)
-    else FOldBitmap:=0;
-    if FBitmap.FImage.FPalette<>0 then begin
-      FOldPalette:=SelectPalette(DC,FBitmap.FImage.FPalette,True);
+    DC := CreateCompatibleDC(0);
+    if FBitmap.FImage.FHandle <> 0 then
+      FOldBitmap := SelectObject(DC, FBitmap.FImage.FHandle)
+    else
+      FOldBitmap := 0;
+    if FBitmap.FImage.FPalette <> 0 then
+    begin
+      FOldPalette := SelectPalette(DC, FBitmap.FImage.FPalette, True);
       RealizePalette(DC);
-    end else FOldPalette:=0;
-    Handle:=DC;
+    end
+    else
+      FOldPalette := 0;
+    Handle := DC;
     BitmapCanvasList.Add(Self);
   end;
 end;
@@ -3766,7 +3802,7 @@ function CopyBitmap(Handle: HBitmap; Palette: HPalette; Width, Height: Integer;
 var
   { Native frame reserves 14 bytes with no accesses in this complete body. }
   UnusedFrameBytes: array[0..13] of Byte;
-  OldSourceBitmap, OldBitmap: HBitmap;
+  OldSourceBitmap, OldDestBitmap: HBitmap;
   ScreenDC, DestDC, SourceDC: HDC;
 begin
   Result := 0;
@@ -3780,14 +3816,15 @@ begin
       Result := CreateCompatibleBitmap(ScreenDC, Width, Height);
     if Result = 0 then OutOfResources;
     try
-      OldBitmap := SelectObject(DestDC, Result);
+      OldDestBitmap := SelectObject(DestDC, Result);
       if Canvas <> nil then
       begin
         WinProcs.FillRect(DestDC, Rect(0, 0, Width, Height), Canvas.Brush.Handle);
         SetTextColor(DestDC, ColorToRGB(Canvas.Font.Color));
         SetBkColor(DestDC, ColorToRGB(Canvas.Brush.Color));
       end
-      else PatBlt(DestDC, 0, 0, Width, Height, WHITENESS);
+      else
+        PatBlt(DestDC, 0, 0, Width, Height, WHITENESS);
       if Handle <> 0 then
       begin
         SourceDC := CreateCompatibleDC(ScreenDC);
@@ -3814,7 +3851,7 @@ begin
         end;
       end;
     except
-      SelectObject(DestDC, OldBitmap);
+      SelectObject(DestDC, OldDestBitmap);
       DeleteObject(Result);
       raise;
     end;
@@ -3876,10 +3913,12 @@ begin
       FImage.Release;
       FImage := TBitmap(Source).FImage;
     end
-    else NewImage(0, 0, 0, 0, False, nil);
+    else
+      NewImage(0, 0, 0, 0, False, nil);
     Changed(Self);
   end
-  else inherited Assign(Source);
+  else
+    inherited Assign(Source);
 end;
 
 {$F+}
@@ -3988,9 +4027,11 @@ end;
 {$F+}
 function TBitmap.GetTransparentColor: TColor;
 begin
-  if Monochrome then Result:=clWhite
-  else Result:=Canvas.Pixels[0,Height-1];
-  Result:=Result or $02000000;
+  if Monochrome then
+    Result := clWhite
+  else
+    Result := Canvas.Pixels[0, Height - 1];
+  Result := Result or $02000000;
 end;
 
 {$F+}
@@ -4049,7 +4090,7 @@ var
   NewBitmap: HBitmap;
   BitmapInfo: WinTypes.TBitmap;
 begin
-  if (AFormat <> CF_BITMAP) or (AData = 0) then InvalidGraphic($F01F);
+  if (AFormat <> CF_BITMAP) or (AData = 0) then InvalidGraphic(SUnknownClipboardFormat);
   FreeContext;
   GetObject(AData, SizeOf(BitmapInfo), @BitmapInfo);
   NewBitmap := CopyBitmap(AData, APalette, BitmapInfo.bmWidth, BitmapInfo.bmHeight,
@@ -4154,7 +4195,8 @@ begin
         Width := InfoHeader.biWidth;
         Monochrome := (InfoHeader.biPlanes = 1) and (InfoHeader.biBitCount = 1);
       end
-      else InvalidBitmap;
+      else
+        InvalidBitmap;
       MemoryStream.Position := 0;
 {$IFNDEF ENGLISH}
       Stream.Seek(SavedPosition + FileHeader.bfSize, 0);
@@ -4169,20 +4211,26 @@ end;
 
 {$F+}
 procedure TBitmap.SetHandle(Value: Word);
-var BitmapInfo:WinTypes.TBitmap; APalette:HPalette;
+var BitmapInfo: WinTypes.TBitmap; APalette: HPalette;
 begin
   with FImage do
-    if FHandle<>Value then begin
+    if FHandle <> Value then
+    begin
       FreeContext;
-      if Value<>0 then GetObject(Value,SizeOf(BitmapInfo),@BitmapInfo)
-      else FillChar(BitmapInfo,SizeOf(BitmapInfo),0);
-      if FRefCount=1 then begin
-        APalette:=FPalette;
-        FPalette:=0;
-      end else APalette:=CopyPalette(FPalette);
+      if Value <> 0 then
+        GetObject(Value, SizeOf(BitmapInfo), @BitmapInfo)
+      else
+        FillChar(BitmapInfo, SizeOf(BitmapInfo), 0);
+      if FRefCount = 1 then
+      begin
+        APalette := FPalette;
+        FPalette := 0;
+      end
+      else
+        APalette := CopyPalette(FPalette);
       try
-        NewImage(Value,APalette,BitmapInfo.bmWidth,BitmapInfo.bmHeight,
-          (BitmapInfo.bmPlanes=1) and (BitmapInfo.bmBitsPixel=1),nil);
+        NewImage(Value, APalette, BitmapInfo.bmWidth, BitmapInfo.bmHeight,
+          (BitmapInfo.bmPlanes = 1) and (BitmapInfo.bmBitsPixel = 1), nil);
       except
         DeleteObject(APalette);
         raise;
@@ -4206,8 +4254,9 @@ end;
 procedure TBitmap.SetMonochrome(Value: Boolean);
 begin
   with FImage do
-    if Value<>FMonochrome then begin
-      CopyImage(FHandle,FPalette,FWidth,FHeight,Value);
+    if Value <> FMonochrome then
+    begin
+      CopyImage(FHandle, FPalette, FWidth, FHeight, Value);
       Changed(Self);
     end;
 end;
@@ -4297,10 +4346,12 @@ begin
       TIcon(Source).FImage.Reference;
       FImage.Release;
       FImage := TIcon(Source).FImage;
-    end else
+    end
+    else
       NewImage(0, nil);
     Changed(Self);
-  end else
+  end
+  else
     inherited Assign(Source);
 end;
 
@@ -4430,13 +4481,13 @@ end;
 {$F+}
 procedure TIcon.SetHeight(Value: Integer);
 begin
-  InvalidOperation($F01D);
+  InvalidOperation(SChangeIconSize);
 end;
 
 {$F+}
 procedure TIcon.SetWidth(Value: Integer);
 begin
-  InvalidOperation($F01D);
+  InvalidOperation(SChangeIconSize);
 end;
 
 {$F+}
@@ -4451,14 +4502,14 @@ end;
 procedure TIcon.SaveToClipboardFormat(var Format: Word; var Data: THandle;
       var APalette: HPALETTE);
 begin
-  InvalidOperation($F0A8);
+  InvalidOperation(SIconToClipboard);
 end;
 
 {$F+}
 constructor TImageList.Create(AWidth, AHeight: Integer);
 begin
   inherited Create;
-  if (AHeight < 1) or (AWidth < 1) then InvalidOperation($F022);
+  if (AHeight < 1) or (AWidth < 1) then InvalidOperation(SInvalidImageSize);
   FImage := TBitmap.Create;
   FImage.Height := AHeight;
   FMask := TBitmap.Create;
@@ -4486,7 +4537,7 @@ begin
   if FUsed > FImage.Width then
   begin
     NewWidth := FImage.Width + LongInt(FDelta) * FWidth;
-    if NewWidth > 32768 then InvalidOperation($F023);
+    if NewWidth > 32768 then InvalidOperation(STooManyImages);
     FImage.Width := NewWidth;
   end;
   Result := FInfo.Count;
@@ -4498,7 +4549,7 @@ procedure TImageList.CheckImage(Value: TBitmap);
 begin
   if Value = nil then Exit;
   with Value do
-    if (Height <> FHeight) or (Width <> FWidth) then InvalidOperation($F024);
+    if (Height <> FHeight) or (Width <> FWidth) then InvalidOperation(SDimsDoNotMatch);
 end;
 
 {$F+}
@@ -4621,9 +4672,9 @@ begin
   IconHandleCache := THandleCache.Create;
   IconHandleCache.AddHandle(StockIcon);
   CanvasList := TList.Create;
-  MetafileFormatText := LoadStr($F052);
-  IconFormatText := LoadStr($F053);
-  BitmapFormatText := LoadStr($F054);
+  MetafileFormatText := LoadStr(SVMetafiles);
+  IconFormatText := LoadStr(SVIcons);
+  BitmapFormatText := LoadStr(SVBitmaps);
   RegisterIntegerConsts(TypeInfo(TColor), IdentToColor, ColorToIdent);
 end;
 

@@ -163,7 +163,7 @@ type
   private
     EndingBitmaps: array[0..3] of TBitmap;
     SummaryButtons: array[1..5] of TEndingSummaryButtonView;
-    UnrecoveredState: array[0..2171] of Byte;
+    SummaryLabelsAndFlags: array[0..2171] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -202,7 +202,7 @@ procedure TEndingScoresButton.Activate;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
   EndingWindow.Enabled := False;
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }

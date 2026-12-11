@@ -1016,7 +1016,7 @@ function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Last
   Actor: Byte): Boolean;
 var
   LastX, LastY: Byte;
-  Cost, PlacedTileCount: LongInt;
+  Cost, NewlyOwnedTileCount: LongInt;
   { Each Y word was pushed above its X word, forming a packed coordinate. }
   PackedStart: LongInt absolute StartX;
   PackedEnd: LongInt absolute EndX;
@@ -1032,14 +1032,14 @@ begin
       MAP.DragPreviewActiveFlag := 0;
     end
     else if UBERMENU.TryPlaceOwnedTileLine(Actor, Byte(StartX), Byte(StartY), Byte(EndX), Byte(EndY), LastX, LastY,
-      PlacedTileCount) then
+      NewlyOwnedTileCount) then
     begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
       UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByteValue(MAP.OverviewMapFormPtr)^);
       DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY, LastY) - 1),
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
-      Cost := MAP.ConstructionCosts.LinePlacementPerTile * PlacedTileCount;
+      Cost := MAP.ConstructionCosts.LinePlacementPerTile * NewlyOwnedTileCount;
       AdjustActorBalance(-Cost, Actor);
       if Actor = 1 then
       begin

@@ -7853,8 +7853,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);', body)
-        self.assertIn('DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
+        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);', body)
+        self.assertIn('DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
         self.assertIn('HighScoreForm.Enabled := True;', body)
         self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
 

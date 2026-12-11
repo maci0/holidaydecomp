@@ -10,7 +10,7 @@ uses UBERMENU;
 type
   TEventSite = packed record
     X, Y: Word;
-    { Variants gate the decreasing and increasing height-counter paths. }
+    { Variants gate the decreasing and increasing ElevationPixels paths. }
     PrimaryDescentVariant, PrimaryAscentVariant: Word;
     Kind, AlternateX, AlternateY: Word;
     AlternateDescentVariant, AlternateAscentVariant: Word;
@@ -1221,7 +1221,7 @@ var
   SkipSpriteUpdate: Boolean;
   MovementData: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  HalfSpriteWidth: Integer absolute MAP.ActorSpriteHalfWidth;
+  SpriteHalfWidth: Integer absolute MAP.ActorSpriteHalfWidth;
 begin
   SkipSpriteUpdate := False;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1804,7 +1804,7 @@ begin
           if (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 27) and
             (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 35) and (not SkipSpriteUpdate) then
           begin
-            HalfSpriteWidth :=
+            SpriteHalfWidth :=
               ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
                 PActorEventSlots(MAP.Slots)^[ActorIndex].SpriteIndex].Width div 2;
             MAP.SpriteHalfHeight :=
@@ -1813,7 +1813,7 @@ begin
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - SpriteHalfWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
@@ -1831,7 +1831,7 @@ begin
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetX :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],
-                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - HalfSpriteWidth;
+                  Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX) - SpriteHalfWidth;
             PActorEventSlots(MAP.Slots)^[ActorIndex + 100].PixelOffsetY :=
               Integer(ANIM.PCoordinateFrameBanks(MAP.ActorCoordinateFrameTablePtr)^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Motion],

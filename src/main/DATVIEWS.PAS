@@ -9,7 +9,7 @@ type
     HintKind: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
-  TScoreBitmapView = packed record
+  THighScoreFormView = packed record
     Pad180: array[0..383] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
@@ -23,7 +23,7 @@ type
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
-  PScoreBitmapView = ^TScoreBitmapView;
+  PHighScoreFormView = ^THighScoreFormView;
   TProgressImageAnchor = packed record
     Pad: array[0..0] of Byte;
   end;

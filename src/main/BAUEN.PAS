@@ -124,7 +124,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150221 }
-function ComputeActorAuctionBidLimit(ActorIndex: Byte; Budget: LongInt): LongInt;
+function ComputeActorAuctionBidLimit(ActorIndex: Byte; Amount: LongInt): LongInt;
 var
   BidLimit: LongInt;
   { ADDRESS: MAIN 0x00150167 }
@@ -133,10 +133,10 @@ var
     AvailableFunds: LongInt;
   begin
     AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) + MAP.FinanceTerms.LoanLimit;
-    if Budget > AvailableFunds then
+    if Amount > AvailableFunds then
       ComputeRandomizedBidBudget := 0
     else
-      ComputeRandomizedBidBudget := Budget + Random(1000) * (MinInt32(AvailableFunds, Budget * 3) - Budget) div 999;
+      ComputeRandomizedBidBudget := Amount + Random(1000) * (MinInt32(AvailableFunds, Amount * 3) - Amount) div 999;
   end;
 begin
   if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then

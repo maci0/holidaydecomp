@@ -119,7 +119,7 @@ procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
 function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
-  var LastX, LastY: Byte; var NewCount: LongInt): Boolean;
+  var LastX, LastY: Byte; var NewlyOwnedTileCount: LongInt): Boolean;
 procedure WriteConstructionDragState(var Stream: file);
 procedure ReadConstructionDragState(var Stream: file);
 
@@ -267,7 +267,7 @@ begin
           UnitFee := StepFeeUp(UnitFee);
     else
       with Entries^[Selected]^ do
-        CategoryPrice := DATEN.StepPriceUp(CategoryPrice, BuildingKind);
+        CategoryPrice := StepPriceUp(CategoryPrice, BuildingKind);
     end;
     DrawMenuRows(MenuMode);
   end;
@@ -1207,13 +1207,13 @@ end;
 
 { ADDRESS: MAIN 0x00103216 }
 function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
-  var LastX, LastY: Byte; var NewCount: LongInt): Boolean;
+  var LastX, LastY: Byte; var NewlyOwnedTileCount: LongInt): Boolean;
 var
   TileX, TileY: Byte;
   Changed: Boolean;
   StartSlopeKind, EndSlopeKind: Integer;
 begin
-  NewCount := 0;
+  NewlyOwnedTileCount := 0;
   DATEN.ActorFrameEnabled := 0;
   Changed := False;
   DragPreviewStartX := StartX;
@@ -1234,7 +1234,7 @@ begin
                 (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
-              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
               PlaceConstructionGroundTile(TileX, TileY);
               TileOwnerIdMap^[TileX, TileY] := Owner;
               Changed := True;
@@ -1249,7 +1249,7 @@ begin
                 (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
-              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
               PlaceConstructionGroundTile(TileX, TileY);
               TileOwnerIdMap^[TileX, TileY] := Owner;
               Changed := True;
@@ -1268,7 +1268,7 @@ begin
                 (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
-              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
               PlaceConstructionGroundTile(TileX, TileY);
               TileOwnerIdMap^[TileX, TileY] := Owner;
               Changed := True;
@@ -1283,7 +1283,7 @@ begin
                 (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
               ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
             begin
-              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+              if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
               PlaceConstructionGroundTile(TileX, TileY);
               TileOwnerIdMap^[TileX, TileY] := Owner;
               Changed := True;
@@ -1342,7 +1342,7 @@ begin
                   (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
-                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
                 PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
@@ -1357,7 +1357,7 @@ begin
                   (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
-                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
                 PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
@@ -1376,7 +1376,7 @@ begin
                   (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
-                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
                 PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;
@@ -1391,7 +1391,7 @@ begin
                   (ReadBoundedTerrainBaseKind(TileX, TileY) > LastRiverBridgeTerrainKind)) and
                 ((ReadBoundedTileOwnerId(TileX, TileY) = 0) or (Owner = ReadBoundedTileOwnerId(TileX, TileY))) then
               begin
-                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewCount);
+                if TileOwnerIdMap^[TileX, TileY] = 0 then Inc(NewlyOwnedTileCount);
                 PlaceConstructionCrossingTile(TileX, TileY);
                 TileOwnerIdMap^[TileX, TileY] := Owner;
                 Changed := True;

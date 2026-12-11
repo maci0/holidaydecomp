@@ -1172,11 +1172,11 @@ file = "src/main/library/WINPROCS.INC"
 size = 160
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "IsActorBankrupt"
+name = "IsActorNewlyBankrupt"
 file = "src/main/ABRECHNE.PAS"
-symbol = "IsActorBankrupt"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+symbol = "IsActorNewlyBankrupt"
+updated_by = "intake"
+updated_at = "2026-12-11T02:48:05+00:00"
 status = "EXACT"
 similarity = 95.238095
 

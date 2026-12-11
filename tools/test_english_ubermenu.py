@@ -35,7 +35,7 @@ def _fixture():
         (work / "MENUPROB.DPR").write_text("""program MenuProbe;
 uses Forms,Controls,ExtCtrls,Graphics,SysUtils,WinProcs,WinTypes,UBERMENU,MAP,DATEN,UIBASE;
 var Window:Tumenuform;Key:Word;Slots:array[0..8]of Word;
- Control:TControl;Form:TForm;LastX,LastY:Byte;NewCount:LongInt;
+ Control:TControl;Form:TForm;LastX,LastY:Byte;NewlyOwnedTileCount:LongInt;
 procedure CaptureBindings;
 begin
  Slots[0]:=Ofs(MAP.MenuWindowOffset);
@@ -58,7 +58,7 @@ begin
  Application.CreateForm(Tumenuform,Window);
  CaptureBindings;ProbeWindowOperations;
  InitializeMenu(PMenuWindowState(Window)^);
- if TryPlaceOwnedTileLine(1,0,0,0,0,LastX,LastY,NewCount) then;
+ if TryPlaceOwnedTileLine(1,0,0,0,0,LastX,LastY,NewlyOwnedTileCount) then;
  Window.BildMouseDown(nil,mbLeft,[],0,0);
  Window.BildMouseMove(nil,[],0,0);
  Window.BildMouseUp(nil,mbLeft,[],0,0);

@@ -126,9 +126,8 @@ type
     procedure Activate; virtual;
   end;
 
-  { View for the existing control-call sites. Recovered constructors install
-    the native near VMT pointer at +9. This declaration supplies partial call
-    signatures; its local stubs are not native providers. }
+  { Unreferenced control view. Recovered constructors install the native near
+    VMT pointer at +9. Its local stubs are not native providers. }
   TControlDispatchView = object
     Top, Left, Width, Height: Integer;
     Enabled: Byte;
@@ -285,8 +284,8 @@ procedure TOptionsScoresButton.Activate;
 var
   HighScoreForm: TControl absolute MAP.HighscoreFormPtr;
 begin
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
-  DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);
+  DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
   HighScoreForm.Enabled := True;
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;

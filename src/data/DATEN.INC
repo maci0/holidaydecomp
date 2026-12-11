@@ -27,7 +27,7 @@ const
     $01, $01);
   GameFeatureFlagHeadBytes: array[0..1] of Byte = (
     $01, $01);
-  GameFeatureFlags_L0002: array[0..3] of Byte = (
+  GameFeatureFlagTailBytes: array[0..3] of Byte = (
     $01, $01, $01, $01);
   NewsAudioAndPauseFlags: array[0..1] of Byte = (
     $01, $00);
@@ -492,7 +492,7 @@ var
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute SlopeCornerDeltaHeadBytes;
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
-  WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
+  WaveAudioInstalled: Byte absolute GameFeatureFlagTailBytes;
   MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;

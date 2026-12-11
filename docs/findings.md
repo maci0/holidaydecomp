@@ -25001,3 +25001,4 @@ These behave as in the shipped EXEs and stay in the source; each site carries a 
 | `SOUND` sabotage dispatch | The `AllowedKindIndex = 5` test never passes, so the sabotage-not-possible message never shows. |
 | `UIBASE` (line 755 comment) | A blit passes `Height` as both width and height. |
 | `STATEIO` media checks | The dialog result is tested although both branches halt. |
+| `ABRECHNE.UpdateRegionCompositeScores` | The per-band loop writes every band's mean into the single `WeightedMeanPercent`, overwriting the total computed just before it, so band 9 (or 50) decides; `BandScoreInputs` is never written and stays at the 50 that SCHLUSS sets. |

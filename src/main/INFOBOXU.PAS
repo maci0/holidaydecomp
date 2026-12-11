@@ -777,7 +777,7 @@ type
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;
-    TextRowMasks: PInfoBoxRowMasks;
+    RowVisibilityMasks: PInfoBoxRowMasks;
     TextRowsThroughBaseTerrainKind: array[0..30] of Byte;
     DisplayMode: ShortInt;
     DistanceLookupThroughBitmaps: array[0..60] of Byte;
@@ -790,7 +790,7 @@ begin
   for ButtonIndex := 0 to 8 do
     PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible := 0;
   for RowIndex := 0 to 16 do
-    if View.TextRowMasks^[View.DisplayMode, RowIndex] <> 0 then
+    if View.RowVisibilityMasks^[View.DisplayMode, RowIndex] <> 0 then
       DrawInfoBoxTextRow(RowIndex, Info);
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
@@ -940,7 +940,7 @@ type
   TInfoBoxResourceView = packed record
     Pad0: array[0..384] of Byte;
     Buffers: array[0..6] of Pointer;
-    StoredSizeThroughRegion: array[0..32] of Byte;
+    LayoutHeightThroughRegion: array[0..32] of Byte;
     Bitmaps: array[0..8] of Graphics.TBitmap;
   end;
 var
@@ -998,7 +998,7 @@ type
   end;
   TInfoBoxActionRule = packed record
     Pad0: array[0..9] of Byte;
-    Category: Word;
+    ClassID: Word;
     PadC: array[0..7] of Byte;
   end;
   TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
@@ -1015,7 +1015,7 @@ begin
       end;
     1:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] = 0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].ClassID] = 0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeDown(Fee)
         else
           with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceDown(Price);
@@ -1023,7 +1023,7 @@ begin
       end;
     2:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category] = 0 then
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].ClassID] = 0 then
           with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceUp(Price, Kind);

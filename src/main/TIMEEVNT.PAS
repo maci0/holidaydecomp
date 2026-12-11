@@ -1,7 +1,7 @@
 unit TIMEEVNT;
 {$F+}
 interface
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 procedure AdvanceTimedEvents;
 procedure LoadTimedEventsFromFile(FilePath: string);
 procedure AllocateAndLoadTimedEvents;
@@ -22,12 +22,12 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
   UEMAP2;
 {$ENDIF}
 
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 const
   ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Data := EventData;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
 end;
@@ -51,15 +51,15 @@ begin
             0:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                   0, Position.Value, False);
                 AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-                  MAP.TimedEventTablePtr^[Index].Data);
+                  MAP.TimedEventTablePtr^[Index].Amount);
               end;
             1:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
@@ -88,26 +88,26 @@ begin
                     end;
                 end;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                   0, Position.Value, False);
               end;
             3:
               begin
                 Position := MAP.TimedEventTablePtr^[Index].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
             4:
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                 0, Position.Value, False);
             5:
               begin
                 Position := MAP.TimedEventTablePtr^[Index].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].StartMessage.Lo,
-                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Data,
+                  MAP.TimedEventTablePtr^[Index].FirstNameIndex, 0, MAP.TimedEventTablePtr^[Index].Amount,
                   0, Position.Value, True);
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
@@ -130,7 +130,7 @@ begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[Index].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].EndMessage.Value,
-                MAP.TimedEventTablePtr^[Index].Data);
+                MAP.TimedEventTablePtr^[Index].Amount);
             end;
           2:
             if (TerrainEventFlags.StormSurgeActive <> 0) or
@@ -165,13 +165,13 @@ begin
           3:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-                MAP.TimedEventTablePtr^[Index].Data);
+                MAP.TimedEventTablePtr^[Index].Amount);
               MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
             end;
           5:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[Index].StartMessage.Value,
-                MAP.TimedEventTablePtr^[Index].Data);
+                MAP.TimedEventTablePtr^[Index].Amount);
               MAP.TimedEventTablePtr^[Index].ElapsedTicks := 0;
             end;
         end;
@@ -207,7 +207,7 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].Amount := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
@@ -253,7 +253,7 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].CompletionTick := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Data := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].Amount := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);

@@ -619,7 +619,7 @@ type
     case Byte of
       0: (KindSpecificFirstWord, KindSpecificSecondWord, KindSpecificThirdWord,
           KindSpecificFourthWord, KindSpecificTailWord: Integer);
-      1: (Target, Finish: TActorTilePair; Tail: Integer);
+      1: (Target, Origin: TActorTilePair; Tail: Integer);
   end;
   TActorStateDispatchSlots = array[0..MAP.LastActorSlotIndex] of TActorStateDispatchSlot;
   PActorStateDispatchSlots = ^TActorStateDispatchSlots;
@@ -960,7 +960,7 @@ begin
                     (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY =
                       PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord) then
                   begin
-                    PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Finish;
+                    PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Origin;
                     PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := 100;
                     PActorStateDispatchSlots(Slots)^[ActorIndex].Direction := ResolveAdjacentHarborHeading(ActorIndex);
                     if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then

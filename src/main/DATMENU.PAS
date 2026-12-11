@@ -17,8 +17,8 @@ type
 {$IFDEF ENGLISH}
   TImageBitmapFormView = DATVIEWS.TImageBitmapFormView;
   PImageBitmapFormView = DATVIEWS.PImageBitmapFormView;
-  TScoreBitmapView = DATVIEWS.TScoreBitmapView;
-  PScoreBitmapView = DATVIEWS.PScoreBitmapView;
+  THighScoreFormView = DATVIEWS.THighScoreFormView;
+  PHighScoreFormView = DATVIEWS.PHighScoreFormView;
 {$ELSE}
   TImageBitmapFormView = packed record
     FormFields: array[0..379] of Byte;
@@ -27,7 +27,7 @@ type
     HintKind: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
-  TScoreBitmapView = packed record
+  THighScoreFormView = packed record
     Pad180: array[0..383] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
@@ -37,7 +37,7 @@ type
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
-  PScoreBitmapView = ^TScoreBitmapView;
+  PHighScoreFormView = ^THighScoreFormView;
 {$ENDIF}
   TScoreControlView = packed record
     SkippedBeforeControls: array[0..399] of Byte;
@@ -850,17 +850,15 @@ begin
       PopulateFileMenuMapList(@Window);
       UIBASE.PBitmapList(@Window.FileListState)^.Draw(PMenuImageView(@Window)^.Image);
       Screen.Cursor := crDefault;
-{$IFDEF ENGLISH}
     end
     else
+{$IFDEF ENGLISH}
       case MAP.LocaleMode of
         0: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
         3: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
         1, 2: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
       end;
 {$ELSE}
-    end
-    else
       MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
 {$ENDIF}
   end

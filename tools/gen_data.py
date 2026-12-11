@@ -925,6 +925,7 @@ SPLITS = {
 
 NAMED_DATA_PIECES = {
     0x0060: "GameFeatureFlagHeadBytes",
+    0x0062: "GameFeatureFlagTailBytes",
     0x0070: "EndingAndBalanceFlagBytes",
     0x0072: "FinanceSelectionFlagBytes",
     0x0074: "PlayerColorOrderBytes",

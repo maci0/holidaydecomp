@@ -135,14 +135,14 @@ type
     Pad: array[0..$3B18] of Byte;
     PlayerDisplayName: string[255];
     Gap: array[0..45] of Byte;
-    Options: UIBASE.TOptionWords;
+    EconomyLevelSliderValue: UIBASE.TOptionWords;
   end;
 {$ELSE}
   TStartFormPlayerSetupView = packed record
     Pad: array[0..$3474] of Byte;
     PlayerDisplayName: string[255];
     Gap: array[0..45] of Byte;
-    Options: UIBASE.TOptionWords;
+    EconomyLevelSliderValue: UIBASE.TOptionWords;
   end;
 {$ENDIF}
   PStartFormPlayerSetupView = ^TStartFormPlayerSetupView;
@@ -333,7 +333,7 @@ begin
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.Options;
+          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
@@ -768,7 +768,7 @@ begin
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
-          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.Options;
+          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;

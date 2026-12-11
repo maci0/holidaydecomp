@@ -74,7 +74,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2] of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20] of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20] of Byte; CapacityPercent: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -89,16 +89,16 @@ type
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
-function IsActorBankrupt(ActorIndex: Byte): Boolean;
+function IsActorNewlyBankrupt(ActorIndex: Byte): Boolean;
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
-    IsActorBankrupt := False
+    IsActorNewlyBankrupt := False
   else if ActorIndex = 1 then
-    IsActorBankrupt :=
+    IsActorNewlyBankrupt :=
       (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit) and
       (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
-    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
+    IsActorNewlyBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
 
 { ADDRESS: MAIN 0x000100a2 }
@@ -305,7 +305,7 @@ begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0:
       begin
-        ScenarioLost := IsActorBankrupt(1);
+        ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
     1: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
@@ -319,20 +319,20 @@ begin
     9: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
     10:
       begin
-        ScenarioLost := IsActorBankrupt(1);
+        ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
     11: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
     12:
       begin
-        ScenarioLost := IsActorBankrupt(1);
+        ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
     13: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
 {$ENDIF}
     7:
       begin
-        ScenarioLost := IsActorBankrupt(1);
+        ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
   end;
@@ -670,6 +670,8 @@ begin
         WeightedMeanPercent := WeightedScoreSums.Total div CapacitySums.Total
       else
         WeightedMeanPercent := 50;
+      { kept: each band overwrites WeightedMeanPercent, so the total above is lost and band 9 wins;
+        BandScoreInputs is never written and keeps its initial 50. }
       for BandIndex := 0 to 9 do
         if CapacitySums.Bands[BandIndex] > 0 then
           WeightedMeanPercent := WeightedScoreSums.Bands[BandIndex] div CapacitySums.Bands[BandIndex]
@@ -728,14 +730,14 @@ begin
     ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
     if ActiveActorCount = 255 then
       ActiveActorCount := 0;
-    if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
+    if (Integer(CapacityPercent) - 1) div 20 >= ActiveActorCount then
     begin
       if FindClearRegionTileDistance(10, OriginTileX, OriginTileY,
         OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
         if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
           PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
     end
-    else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+    else if ((Integer(CapacityPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
       RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
@@ -751,14 +753,14 @@ begin
     ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
     if ActiveActorCount = 255 then
       ActiveActorCount := 0;
-    if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
+    if (Integer(CapacityPercent) - 1) div 20 >= ActiveActorCount then
     begin
       if FindClearFlatWaterTileDistance(10, OriginTileX, OriginTileY,
         OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
         if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
           PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
     end
-    else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+    else if ((Integer(CapacityPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
       RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
@@ -1827,7 +1829,7 @@ begin
     100:
       begin
         for G.LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          if IsActorBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] = 0) then
+          if IsActorNewlyBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] = 0) then
           begin
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex, G.LoopIndex, 0,
               (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
