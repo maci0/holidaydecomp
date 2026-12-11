@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build holiuvbe compare coverage clean
 
 check:
 	$(UV) sync --frozen
@@ -47,6 +47,9 @@ status-measure:
 
 build:
 	./build.sh
+
+holiuvbe:
+	$(UV) run --frozen python tools/build_holiuvbe.py --watcom-cd "$(WATCOM_CD)" --image "$(WIBO_IMAGE)"
 
 compare:
 	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16

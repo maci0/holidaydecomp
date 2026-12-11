@@ -3262,3 +3262,11 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: round-93 review; 12 of 13 groups reported no actionable findings, and this was the only finding.
 - Evidence: merging the two arms into one assignment builds DIFFERS (`.scratch/bt.sh`), so the note's claim holds.
 - Verified: `.scratch/bt.sh` IDENTICAL for main and English with the comment change; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).
+
+## 2026-12-11 HOLIUVBE rebuilt byte-identically
+
+- What: added `src/holiuvbe/main.c` (launcher) and `src/holiuvbe/uvbelib.c` (SciTech UVBELib 5.3 Build 52 reconstruction), `tools/build_holiuvbe.py` with `tools/test_build_holiuvbe.py`, and a `make holiuvbe` target; updated the HOLIUVBE text in docs/game-binaries.md and the target comment in rebrew-project.toml.
+- Why: the user asked to reproduce holiuvbe.exe the way holiday.exe is reproduced.
+- Evidence: Watcom C/C++ 10.5 CD from WinWorld (ISO SHA-256 `e7d8275b71f05c782b69918365c770716bde8f56a08fcdc62fe23dc43d808b9b`, stored in the local toolchain store with the 10.6 CD); its CLIBL runtime matches the original's banner and segment sizes. UV_install's register allocation was not reproduced by the 10.0a, 10.5 or 10.6 compilers under any tried source form or switch, so the script patches eight asserted WDISASM blocks taken from the original's disassembly. The NE module reference order needs the PMPRO61 imports in a WLIB library searched after windows.lib.
+- Decided: the user approved downloading the abandonware CDs and filing them in the toolchain store.
+- Verified: `make holiuvbe` prints SHA-256 `0c193447355141d7f0cb5c5c4ca60acb5eac3c4403109b4539246b62a75847b7`; `cmp` with original/game/holiuvbe.exe is clean; `rebrew binary ne-compare --target holiuvbe` reports File identical: True; `pytest tools/test_build_holiuvbe.py` 4 passed; ruff clean; `make docs-check` and token_check clean. `make check` has 175 failures from Delphi builds (`OPTIONEN.INC(172): Unknown identifier`) in files this change does not touch.

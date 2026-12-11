@@ -402,27 +402,53 @@ configuration binaries remains unresolved.
 | Image | Target decision | Installed evidence |
 | --- | --- | --- |
 | German and English HOLIDAY | `main`, `english` | Two references for one shared Pascal program |
-| HOLIUVBE | `holiuvbe`, reference inventory | Embedded `holiday.exe` and relative VBE directory personalize the launcher. It imports PMPRO61 and embeds SciTech UVBELib Build 52 from September 4, 1996. The boundary between publisher changes and stock code remains unresolved. |
+| HOLIUVBE | `holiuvbe`, rebuilt | Embedded `holiday.exe` and relative VBE directory personalize the launcher. It imports PMPRO61 and embeds SciTech UVBELib Build 52 from September 4, 1996. Rebuilt byte-identically from C source, see below. The launcher `WinMain` is the publisher code; which UVBELib changes are theirs remains unresolved. |
 | UNINST | Excluded by project scope | SUNFLOWERS GmbH's 1995 De-Installation resources identify a publisher utility. Delphi runtime strings and standard Win16 imports identify dependencies. |
 | WCONFIG | SciTech utility | SciTech copyright and UVBELib Graphics Configuration strings. Imports WDIR61 and PMPRO61. |
 | WDIR61 | SciTech runtime | Identifies itself as the 16-bit WinDirect DLL and names `WDIRECT.INI`. The copy beside WCONFIG has the same hash. |
 | PMPRO61 | SciTech runtime | Exposes PM and DPMI selector APIs and is imported by both the personalized launcher and SciTech WCONFIG. The copy beside WCONFIG has the same hash. |
 | WAVEMIX and WAVMIX16 | Microsoft SDK | Exact archived providers identified above. |
 
-The launcher target contains a discovery inventory of 113 candidates, including
-possible runtime code and unreviewed boundaries. It has no recovered source,
-verified functions or reproduction measurement. Its config selects a compatible
-Win16 Watcom profile for inspection. Exact historical tools and switches remain
-open. The uninstaller is excluded from reconstruction. Its older inventory
-is retained as reference material.
+The uninstaller is excluded from reconstruction. Its older inventory is
+retained as reference material.
 
-The [preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10)
-was downloaded and verified against SHA-256
-`c455edf32dc73f29c2b4e0aa5c6988768809641033ef54700725242711b04e29`.
-Its 726-member manifest contains the Win16 linker configuration, but no
-binw/wcc.exe compiler body, lib286 runtime/import libraries or any .lib files.
-The binnt/wcc.exe entry is a loader, not an available Win16 compiler. This
-archive does not yet supply a complete historical build path for HOLIUVBE.
+`tools/build_holiuvbe.py` rebuilds `holiuvbe.exe` byte-identically from
+`src/holiuvbe/main.c` and `src/holiuvbe/uvbelib.c`, a reconstruction of
+SciTech UVBELib 5.3 Build 52. It runs the Win32 tools of the Watcom C/C++ 10.5
+CD under `wibo` in docker:
+
+```
+make holiuvbe WATCOM_CD=<extracted 10.5 CD> WIBO_IMAGE=<docker image with wibo>
+```
+
+The script exits nonzero unless the output SHA-256 equals the original. The
+CD is the WinWorld "Watcom C/C++ 10.x" ISO, SHA-256
+`e7d8275b71f05c782b69918365c770716bde8f56a08fcdc62fe23dc43d808b9b`. It has
+the `LIB286/WIN/CLIBL.LIB` runtime that the compiler-only archives lack. Its
+runtime banner and segment sizes (15,980 and 1,784 bytes) match the original.
+The 10.6 CD compiles the same bytes.
+
+- `main.c`: `WCC -zq -bt=windows -ml -zW -s -d2 -0`. Compiled output matches.
+- `uvbelib.c`: `WCC -zq -bt=windows -ml -zW -s -5 -oaxt`. Every function but
+  `UV_install` matches. No source form or switch tried reproduced its register
+  allocation, so the script disassembles the object with WDISASM, applies
+  eight asserted text patches (`UV_INSTALL_PATCHES`), and reassembles with WASM.
+  The reassembly restores three compiler encodings and records: accumulator
+  ALU immediates, sign-extended 8-bit immediates, and the `O` far-call COMENT.
+  Externals are reordered to the compiler's EXTDEF order, which sets runtime
+  module order.
+- Link: WLINK with `format windows`, `stack=8k`, `heapsize=1k`, and module
+  name `holliday`. PMPRO61 imports (nine by ordinal, `_PM_GETRMVECT` and
+  `_PM_SETRMVECT` by name) come from a WLIB import library searched after
+  `windows.lib`. Plain `import` directives put PMPRO61 before KERNEL and USER
+  in the module reference table.
+
+The target keeps its discovery inventory of 113 candidates in
+`src/holiuvbe/function_structure.json`. The
+[preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10)
+(SHA-256 `c455edf32dc73f29c2b4e0aa5c6988768809641033ef54700725242711b04e29`)
+cannot build it: its 726-member manifest has a binnt/wcc.exe loader but no
+binw/wcc.exe compiler body and no .lib files.
 
 The linked Delphi runtime follows the same rule: find the matching original
 SDK provider rather than reverse its stock implementation. Runtime and file

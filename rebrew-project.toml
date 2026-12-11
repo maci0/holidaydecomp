@@ -40,7 +40,8 @@ source_ext = ".c,.cpp"
 module = "HOLIUVBE"
 
 [targets.holiuvbe.compiler]
-# Compatible inspection profile. The historical compiler build is unknown.
+# Inspection profile only. The exact build is tools/build_holiuvbe.py
+# (Watcom C/C++ 10.5 CD); see docs/game-binaries.md.
 profile = "watcom-2.0-win16"
 cflags = ""
 base_cflags = ""
