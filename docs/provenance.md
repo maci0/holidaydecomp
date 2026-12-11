@@ -3255,3 +3255,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: round-92 review. All 13 review groups reported no actionable findings; this layout inconsistency came up while checking the GFX/SOUND reviewer's note.
 - Evidence: a tail scan of the tracked `src/**/*.PAS` files found these seven src/main units with the blank line and 40 units without it.
 - Verified: `.scratch/bt.sh` IDENTICAL for main and English; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).
+
+## 2026-12-11 review round 93: ANIM identical-arm kept note
+
+- What: reworded the ANIM comment above the two identical `PixelOffsetY` arms to the tree's kept form: `{ kept: both arms store the same PixelOffsetY, but merging them changes the generated code. }`, matching MAP's SlopeKind notes.
+- Why: round-93 review; 12 of 13 groups reported no actionable findings, and this was the only finding.
+- Evidence: merging the two arms into one assignment builds DIFFERS (`.scratch/bt.sh`), so the note's claim holds.
+- Verified: `.scratch/bt.sh` IDENTICAL for main and English with the comment change; full gate (both builds, 127-column check, make metadata, make status-measure, make check 593 passed, make docs-check).

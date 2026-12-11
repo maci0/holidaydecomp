@@ -2336,7 +2336,7 @@ begin
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
       Maps.MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(PActorStates(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
-  { Both identical arms retain the native branch layout. }
+  { kept: both arms store the same PixelOffsetY, but merging them changes the generated code. }
   if PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord = 1 then
     Slots^[ActorIndex].PixelOffsetY :=
       PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
