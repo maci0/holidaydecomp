@@ -159,6 +159,7 @@ begin
       for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
         if Slots^[ActorIndex].Kind in [77..80] then
           ANIM.RemoveActorSlot(ActorIndex);
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     122, 121:
       for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
         if Slots^[ActorIndex].Kind in [65] then

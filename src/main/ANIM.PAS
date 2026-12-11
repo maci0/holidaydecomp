@@ -2122,6 +2122,7 @@ begin
           if (PSignedActorSlots(Slots)^[SlotIndex].TileX = Integer(Origin.X) + OffsetX) and
             (PSignedActorSlots(Slots)^[SlotIndex].TileY = Integer(Origin.Y) + OffsetY) then
             case Slots^[SlotIndex].Kind of
+              { kept: this label order is the native compare order; sorting the labels changes the generated code. }
               7, 10, 8, 11, 9, 12:
                 if Slots^[SlotIndex].SkipOcclusionAndTileCleanup = 0 then
                 begin

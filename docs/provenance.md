@@ -3227,3 +3227,17 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Evidence: sorting either case-label list built DIFFERS, so the order stays and the notes record why.
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 90: case label and arm order documented
+
+- What: kept notes above the 15 remaining unsorted case-label lists (ANIM 2125, BAUEN 589, BAUMENU 889/965/986/1102,
+  DARSTELL 337, DATMENU 417/452, ENDE 131, EREIGN 985/1239, GELDMENU 641-642, SOUND 162), matching the round-89 notes in
+  ABRECHNE and GELDMENU. docs/codegen-patterns.md gains "Case labels and arms": label and arm order are part of the
+  generated code; unsorted label lists carry a kept note, arms stay in native order without one.
+- Why: round-90 review groups c, d, g and l flagged unsorted labels and arms with no note; user asked to continue until
+  zero nitpicks with identical compilation. Nine of thirteen groups reported no actionable findings.
+- Evidence: `.scratch/unsorted_labels.py` lists every unsorted numeric label line; `.scratch/sortlabel.py` sorted each of
+  the 14 numeric lists one at a time and every build DIFFERS; sorting BAUMENU 1102's `VK_F1..VK_F12, Ord('1')..Ord('9'),
+  VK_PAUSE:` DIFFERS; moving INFOBOXU `DispatchInfoBoxAction`'s `3:` arm above `4:` DIFFERS.
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.

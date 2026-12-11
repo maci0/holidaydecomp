@@ -982,6 +982,7 @@ begin
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 80, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile, 80);
               end;
+            { kept: this label order is the native compare order; sorting the labels changes the generated code. }
             124, 123:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
@@ -1236,6 +1237,7 @@ begin
             (PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector <> 35) then
           begin
             case PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificSelector of
+              { kept: this label order is the native compare order; sorting the labels changes the generated code. }
               25, 26, 0..24, 29, 30, 31, 32, 36..60, 34:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue >
                   MovementData.Ranges[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].LastFrame then

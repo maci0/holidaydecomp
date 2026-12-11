@@ -886,6 +886,7 @@ begin
   begin
     Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
     case BuildingKind of
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       113, 117, 88, 92, 96, 100, 104:
         begin
           Obj.ChoiceVariants^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
@@ -962,6 +963,7 @@ begin
   Obj.BuildMode := Byte(MAP.ActiveMapToolMode);
   Obj.MainMenuItem := MAP.MainMenuItemIndex;
   case Obj.BuildMode of
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     10, 18, 14: Obj.LayoutIndex := 2;
   else
     Obj.LayoutIndex := 1;
@@ -983,6 +985,7 @@ begin
   Obj.BuildMode := Byte(MAP.ActiveMapToolMode);
   Obj.MainMenuItem := MAP.MainMenuItemIndex;
   case Obj.BuildMode of
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     10, 18, 14: Obj.LayoutIndex := 2;
   else
     Obj.LayoutIndex := 1;
@@ -1099,6 +1102,7 @@ end;
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
     VK_RIGHT:
       begin

@@ -334,6 +334,7 @@ begin
       1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
     end;
     case MapFacing of
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       2, 1:
         case Tile.Kind of
           40: Tile.Kind := 81;

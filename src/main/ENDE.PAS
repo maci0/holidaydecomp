@@ -128,6 +128,7 @@ begin
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     6, 4: SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,

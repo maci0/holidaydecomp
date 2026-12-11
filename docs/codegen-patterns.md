@@ -26,6 +26,10 @@ Signed and unsigned types select different comparison branches even if one test 
 
 Record assignment and `Move` can select different runtime providers even when the caller has the same instruction shape. The main timer uses an eight-byte record assignment for native forward copy; an overlap-safe `Move` selected a different routine.
 
+## Case labels and arms
+
+Label order and arm order are part of the generated code. Sorting any of the 17 unsorted label lists (for example ABRECHNE `7, 9, 8, 6:`) changes the EXE, and so does moving INFOBOXU `DispatchInfoBoxAction`'s `3:` arm above its `4:` arm. Unsorted label lists carry a `kept:` note; arms stay in native code order without one. Individual labels and a range label also compile differently ([seed-case labels](game-binaries.md)).
+
 ## Physical and mapped tails
 
 A native routine can end inside an explicitly allocated, zero-filled code tail. Comparing physical file bytes and comparing mapped instructions are different checks. The [code-tail tests](../tools/test_code_tail.py) cover declared zero completion and reject an invented tail without allocation.

@@ -638,6 +638,7 @@ begin
   case ItemIndex of
     5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     23, 24: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedLoanBitmap].Canvas.Handle;
+    { kept: these label orders are the native compare order; sorting the labels changes the generated code. }
     20, 18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
     21, 19: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
     15: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[FinancePressedCloseBitmap].Canvas.Handle;

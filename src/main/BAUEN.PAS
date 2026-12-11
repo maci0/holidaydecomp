@@ -586,6 +586,7 @@ var
             MeetsActorBuildSiteRules := False;
       end;
       case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
+        { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         11, 9:
           if HasNearbyOwnedClass01Tile then
             MeetsActorBuildSiteRules := False;

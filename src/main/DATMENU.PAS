@@ -414,6 +414,7 @@ begin
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
     1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     8, 10, 15, 17, 21, 19, 13: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
@@ -449,6 +450,7 @@ begin
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
     1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     8, 10, 13, 15, 19, 17: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
