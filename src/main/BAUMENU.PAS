@@ -74,7 +74,7 @@ procedure DrawBuildingPreview(var Obj: TBuildMenuState);
 procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuState);
 procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
-procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
+procedure RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
 procedure DrawBuildMenuControlText(ControlIndex: ShortInt; Alignment, FontIndex: Word; Text: string; var Obj: TBuildMenuState);
 procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildMenuState);
 procedure DrawSelectedBuildingDetails(var Obj: TBuildMenuState);
@@ -597,7 +597,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031468 }
-procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
+procedure RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: Word;
 begin
@@ -676,7 +676,7 @@ var
   RowTop: Integer;
 begin
   RowTop := Obj.ControlBounds^[Obj.LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
-  FillBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
+  RestoreBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
     GFX.DrawBitmapText(Obj.MenuImage, 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)

@@ -5710,11 +5710,11 @@ measured_at = "2026-12-09T01:28:31+00:00"
 size = 154
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "FillBuildMenuRect"
+name = "RestoreBuildMenuRect"
 file = "src/main/BAUMENU.PAS"
-symbol = "FillBuildMenuRect"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+symbol = "RestoreBuildMenuRect"
+updated_by = "intake"
+updated_at = "2026-12-11T06:44:00+00:00"
 status = "EXACT"
 similarity = 88.135593
 

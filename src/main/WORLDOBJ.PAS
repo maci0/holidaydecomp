@@ -885,16 +885,16 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 type
-  TPositionWords = packed record LowWord, HighWord: Integer; end;
+  TPositionWords = packed record X, Y: Integer; end;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var
   CoordinateWords: TPositionWords absolute Position;
 begin
   if Kind = MAP.PalmTreeTileKind then
-    DATEN.PlacePalmTree(CoordinateWords.HighWord, CoordinateWords.LowWord)
+    DATEN.PlacePalmTree(CoordinateWords.Y, CoordinateWords.X)
   else
-    InitializeConstructionFootprint(Kind, CoordinateWords.HighWord, CoordinateWords.LowWord, Actor, CategoryIndex);
+    InitializeConstructionFootprint(Kind, CoordinateWords.Y, CoordinateWords.X, Actor, CategoryIndex);
   AdjustActorBalance(-Amount, Actor);
   if Actor = 1 then
   begin

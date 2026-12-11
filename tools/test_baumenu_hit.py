@@ -43,9 +43,9 @@ class BaumenuHitTest(unittest.TestCase):
             click_methods.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
         destroy = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure FillBuildMenuRect", source.index("\nimplementation\n"))
+        start = source.index("procedure RestoreBuildMenuRect", source.index("\nimplementation\n"))
         rectangle = source[start:source.index("\nend;", start) + 5]
-        rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure FillBuildMenuRect("))
+        rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure RestoreBuildMenuRect("))
         mode_rect_bodies = []
         mode_rect_decls = []
         for name in ("RestoreBuildMenuControlBitmap", "DrawBuildingPreviewBackground", "DrawBuildMenuModeLabels", "RefreshBuildMenuForActiveTool", "ShowBuildMenuForActiveTool", "InitializeBuildMenu", "DrawBuildMenuControlText", "DrawBuildChoiceRow", "DrawPressedBuildMenuCloseButton", "RestoreBuildRotationButton", "DrawPressedBuildRotationButton", "DrawPressedBuildScrollUpButton", "DrawPressedBuildScrollDownButton", "DrawPressedBuildMenuKeepToolButton", "DrawPressedBuildMenuCancelButton", "ReleaseBuildRotationButton", "RestoreBuildMenuCloseButton", "RestoreBuildScrollUpButton", "RestoreBuildScrollDownButton", "DrawBuildMenuChoiceList"):
@@ -199,7 +199,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "FreeMem(P,SizeOf(TBuildMenuStrings));\n"
                            "GetMem(P,SizeOf(TBuildMenuModeWords));\nProbeObj.FirstVisibleChoice:=P;\nProbeObj.BuildMode:=9;\n"
                            "SelectBuildChoiceAtListY(0,ProbeObj);\nFreeMem(P,SizeOf(TBuildMenuModeWords));\n"
-                           "FillBuildMenuRect(0,0,1,1,ProbeObj);\n"
+                           "RestoreBuildMenuRect(0,0,1,1,ProbeObj);\n"
                            "RestoreBuildMenuCloseButton(@ProbeObj);RestoreBuildScrollUpButton(ProbeObj);RestoreBuildScrollDownButton(ProbeObj);\n"
                            "DrawBuildMenuControlText(1,0,9,'x',ProbeObj);\nDrawBuildChoiceRow(0,1,'x',ProbeObj);\nDrawPressedBuildMenuCloseButton(ProbeObj);\nReleaseBuildRotationButton(@ProbeObj);\nDrawPressedBuildRotationButton(ProbeObj);\nDrawPressedBuildScrollUpButton(ProbeObj);\nDrawPressedBuildScrollDownButton(ProbeObj);\nDrawPressedBuildMenuKeepToolButton(ProbeObj);\nDrawPressedBuildMenuCancelButton(ProbeObj);\nDrawBuildingPreviewBackground(ProbeObj);\nDrawBuildMenuModeLabels(ProbeObj);\nRefreshBuildMenuForActiveTool(ProbeObj);\nShowBuildMenuForActiveTool(ProbeObj);\nInitializeBuildMenu(ProbeObj);\n"
                            "GetMem(P,SizeOf(TBuildMenuModeBytes));\nProbeObj.ChoiceCounts:=P;\nFreeMem(P,SizeOf(TBuildMenuModeBytes));\n"

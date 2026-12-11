@@ -1585,6 +1585,7 @@ begin
           with G.RegionCursor^ do
             for G.CategoryIndex := 3 to 9 do
               case G.CategoryIndex of
+                { kept: this label order is the native compare order; sorting the labels changes the generated code. }
                 7, 9, 8, 6:
                   Boards[3].Full.CategoryValues[G.CategoryIndex] :=
                     MinInt32(Boards[0].Full.CategoryValues[G.CategoryIndex], Boards[2].Full.Total);

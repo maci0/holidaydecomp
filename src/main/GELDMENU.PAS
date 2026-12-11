@@ -592,6 +592,7 @@ var
   Image: Pointer;
 begin
   case Style of
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     4, 7, 5, 6: RestoreFinanceItemBackground(ItemIndex, @Window);
   end;
   Image := SelectFinanceItemImage(ItemIndex, @Window);

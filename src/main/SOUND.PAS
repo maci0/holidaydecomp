@@ -769,7 +769,7 @@ var
 begin
   case Kind of
     MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageSharkDiver: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, MAP.SharkActorKind);
+    MAP.SabotageSharkDiver: SpawnActorAtPosition(XY, MAP.SharkActorKind);
     MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);

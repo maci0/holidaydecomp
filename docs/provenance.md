@@ -3214,3 +3214,16 @@ The user asked to continue until a full review finds no nitpicks while both edit
   `GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)` argument also built DIFFERS, so the `@...^` wrapper stays.
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 89: build-menu restore name, position fields, sabotage alias, case-label kept notes
+
+- What: BAUMENU `FillBuildMenuRect` renamed `RestoreBuildMenuRect` (it SRCCOPYs the layout background back over the rect,
+  like its sibling `RestoreBuildMenuControlBitmap`); tools/test_baumenu_hit.py follows. WORLDOBJ `PlaceConstruction`
+  local `TPositionWords` fields `LowWord`/`HighWord` become `X`/`Y` (GFX.TMapPoint packs X low, Y high; the callees take
+  TileY/OriginY first). SOUND 772 passes the routine's `XY` alias instead of `MAP.PLongIntValue(@X)^`. ABRECHNE 1588
+  (`7, 9, 8, 6:`) and GELDMENU 595 (`4, 7, 5, 6:`) get kept notes on their label order.
+- Why: round-89 review groups d, h, k and l; user asked to continue until zero nitpicks with identical compilation. Nine of
+  thirteen groups reported no actionable findings.
+- Evidence: sorting either case-label list built DIFFERS, so the order stays and the notes record why.
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.
