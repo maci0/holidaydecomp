@@ -38,7 +38,7 @@ type
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
     SavedTail: array[0..59] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
+    WeightNumerators, WeightDenominators, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
   TMapByteValues = array[0..35000] of Byte;
   PMapByteValues = ^TMapByteValues;
@@ -76,7 +76,7 @@ type
     case Byte of
       0: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
         ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-        { Set during actor setup and cleared during drawing; no direct reads are recovered. }
+        { UnusedSlotFlag is set during actor setup and cleared during drawing; no direct reads are recovered. }
         UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
         KindSpecificState: Word;
         KindSpecificValue: LongInt;

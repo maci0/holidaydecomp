@@ -278,25 +278,13 @@ begin
   begin
     ReadLn(CaptionFile, TextLine);
     Window.SummaryLabels[4].Text := TextLine;
-    SkipEndingTextLines(@CaptionFile,
-{$IFDEF ENGLISH}
-      28
-{$ELSE}
-      16
-{$ENDIF}
-      );
+    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}28{$ELSE}16{$ENDIF});
   end
   else
   begin
     ReadLn(CaptionFile);
     if DATEN.EndingFinanceColorState[1] = 0 then
-      SkipEndingTextLines(@CaptionFile,
-{$IFDEF ENGLISH}
-        14
-{$ELSE}
-        8
-{$ENDIF}
-        );
+      SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
 {$IFDEF ENGLISH}
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
@@ -455,13 +443,7 @@ begin
     end;
 {$ENDIF}
     if DATEN.EndingFinanceColorState[1] <> 0 then
-      SkipEndingTextLines(@CaptionFile,
-{$IFDEF ENGLISH}
-        14
-{$ELSE}
-        8
-{$ENDIF}
-        );
+      SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
   end;
   ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[5].Text := TextLine + ' ' + GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));

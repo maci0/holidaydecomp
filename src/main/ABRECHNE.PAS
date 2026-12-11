@@ -602,8 +602,8 @@ begin
   ApplyWeightedScoreFactor :=
     MaxInt32(0,
       MinInt32(MaximumPercent,
-        (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score) +
-          ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
+        (((Bounds.WeightDenominators^[WeightIndex] - Bounds.WeightNumerators^[WeightIndex]) * Score) +
+          ((Bounds.WeightNumerators^[WeightIndex] * Score * Factor) div 50)) div Bounds.WeightDenominators^[WeightIndex]));
 end;
 
 { ADDRESS: MAIN 0x00010ea1 }
@@ -612,8 +612,8 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
-    CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2)) div
-      Bounds.Upper^[WeightIndex])));
+    CurrentScore + (((TargetScore - CurrentScore) * Bounds.WeightNumerators^[WeightIndex] +
+      (Bounds.WeightDenominators^[WeightIndex] div 2)) div Bounds.WeightDenominators^[WeightIndex])));
 end;
 
 { ADDRESS: MAIN 0x00010f37 }
@@ -2076,8 +2076,8 @@ begin
   BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
-  BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
@@ -2100,8 +2100,8 @@ begin
   BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
-  BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
@@ -2121,8 +2121,8 @@ begin
   for BoundIndex := 0 to 37 do
   begin
     ReadLn(DataFile);
-    Read(DataFile, Bounds.Lower^[BoundIndex]);
-    Read(DataFile, Bounds.Upper^[BoundIndex]);
+    Read(DataFile, Bounds.WeightNumerators^[BoundIndex]);
+    Read(DataFile, Bounds.WeightDenominators^[BoundIndex]);
     Read(DataFile, Bounds.PercentLower^[BoundIndex]);
     ReadLn(DataFile, Bounds.PercentUpper^[BoundIndex]);
   end;
@@ -2148,8 +2148,8 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
-  GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.WeightNumerators, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.WeightDenominators, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
   GetMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
@@ -2162,8 +2162,8 @@ procedure FreeAccountingTables;
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  FreeMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
-  FreeMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.WeightNumerators, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.WeightDenominators, SizeOf(TAccountingBoundValues));
   FreeMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
   FreeMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
 end;
