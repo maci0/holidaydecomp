@@ -281,7 +281,7 @@ the first four bytes for the demolition cost. No storage is added.
 ## Main layout and file menu views
 
 SCHIRM.MainControlLayoutRows views eleven packed rows of five signed Integers
-inside the existing Data1400_L0172 initializer. It covers 110 of the backing's
+inside the existing MainControlLayoutRowBytes initializer. It covers 110 of the backing's
 142 bytes; the final 32 bytes remain outside the view. The original initializer
 and its Data1400 owner are unchanged.
 
@@ -793,7 +793,7 @@ retain their native offsets and contents. This does not prove complete
 file equality or raw equality of the relocated pointers.
 
 FinanceModeNameIndices is the canonical six-byte signed view at DS:328E,
-backed by the existing 18-byte Data3200_L008E literal. The finance caption
+backed by the existing 18-byte FinanceModeAndTaxCycleBytes literal. The finance caption
 reader uses this view directly. Its former broad alias over Data3200 could
 let the linker discard the later literal after converting the following
 menu table. No storage or retention-only runtime call is added.

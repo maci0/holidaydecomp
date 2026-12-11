@@ -57,8 +57,8 @@ begin
  GridCaptured[13]:=SizeOf(MAP.IsometricGrid[10,60]);
  GridCaptured[14]:=Ofs(MAP.IsometricGrid[10,60].Y);
  GridCaptured[15]:=SizeOf(MAP.IsometricGrid[10,60].Y);
- GridCaptured[16]:=Ofs(MAP.UnknownMapSaveWord5FB2);
- GridCaptured[17]:=SizeOf(MAP.UnknownMapSaveWord5FB2);
+ GridCaptured[16]:=Ofs(MAP.SavedOnlyWord2);
+ GridCaptured[17]:=SizeOf(MAP.SavedOnlyWord2);
 end;
 procedure CaptureResourceSlots;
 begin
@@ -149,8 +149,8 @@ begin
  BitmapCaptured[11]:=SizeOf(MAP.SharedBitmapSlots.UpPressedBitmap);
  BitmapCaptured[12]:=Ofs(MAP.SharedBitmapSlots.DownPressedBitmap);
  BitmapCaptured[13]:=SizeOf(MAP.SharedBitmapSlots.DownPressedBitmap);
- BitmapCaptured[14]:=Ofs(MAP.TileAnchorB);
- BitmapCaptured[15]:=SizeOf(MAP.TileAnchorB);
+ BitmapCaptured[14]:=Ofs(MAP.WaveMixerHintAndCurrencyStorage);
+ BitmapCaptured[15]:=SizeOf(MAP.WaveMixerHintAndCurrencyStorage);
  BitmapCaptured[16]:=Ofs(MAP.ContextHintFormSlot);
  BitmapCaptured[17]:=SizeOf(MAP.ContextHintFormSlot);
  BitmapCaptured[18]:=Ofs(MAP.ContextHintFormSlot.FormPointer);

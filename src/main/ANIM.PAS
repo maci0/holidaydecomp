@@ -36,7 +36,7 @@ type
   TAnimationControlView = packed record
     Prefix: array[0..45] of Byte;
     Deltas: array[0..4] of TAnimationDirectionDelta;
-    UnresolvedControlFlag: Byte;
+    MissHolidayActorSpawned: Byte;
   end;
   { Non-owning typed view of logical SCHLUSS.Data3200 and the bytes after it, 3200..361F. }
   TAnimationLookupSpan = packed record
@@ -53,7 +53,7 @@ type
   TAnimationSpriteMetrics = packed record
     case Byte of
       0: (Height, Width, SourceX, SourceY, MaskX, MaskY: Integer;
-        UnresolvedBytes: array[0..7] of Byte; SheetIndex: Integer);
+        UnusedBytes: array[0..7] of Byte; SheetIndex: Integer);
       1: (UnsignedHeight, UnsignedWidth, UnsignedSourceX, UnsignedSourceY: Word);
       2: (Values: array[0..10] of Integer);
   end;
@@ -86,7 +86,7 @@ type
     Tail: array[0..93] of Byte;
   end;
 
-procedure ClearAnimationControlFlag;
+procedure ClearMissHolidayActorSpawned;
 function IsPackedPositionVisible(Position: LongInt): Byte;
 procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
 procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
@@ -147,9 +147,9 @@ var
   MissHolidayActorOffsets: TMissHolidayActorOffsetSpan absolute UBERMENU.Data3600;
 
 { ADDRESS: MAIN 0x00110002 }
-procedure ClearAnimationControlFlag;
+procedure ClearMissHolidayActorSpawned;
 begin
-  ControlData.UnresolvedControlFlag := 0;
+  ControlData.MissHolidayActorSpawned := 0;
 end;
 
 { ADDRESS: MAIN 0x0011000c }
@@ -654,7 +654,7 @@ begin
               end;
             65:
               begin
-                ControlData.UnresolvedControlFlag := 1;
+                ControlData.MissHolidayActorSpawned := 1;
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(
                   ActorIndex,

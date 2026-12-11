@@ -43,7 +43,7 @@ type
   end;
   { Field view of a whole TBaumenue instance: TForm fields, Baumenuebild, then PrivateStateStorage. }
   TBuildMenuState = packed record
-    Pad000: array[0..379] of Byte;
+    InheritedFormFields: array[0..379] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: PBuildMenuChoices;

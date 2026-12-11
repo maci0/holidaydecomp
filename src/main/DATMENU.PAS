@@ -21,7 +21,7 @@ type
   PScoreBitmapView = DATVIEWS.PScoreBitmapView;
 {$ELSE}
   TImageBitmapFormView = packed record
-    Pad17C: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     HintKind: ShortInt;
@@ -86,8 +86,8 @@ type
   TProgressWindowView = packed record
     Pad22: array[0..33] of Byte;
     MessageDrawWidth: Word;
-    UnresolvedWordAfterMessageWidth: Word;
-    Pad26: array[0..341] of Byte;
+    UnusedWordAfterMessageWidth: Word;
+    FormFieldsAfterMessageWidth: array[0..341] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;
     MessageText: string;
@@ -164,8 +164,8 @@ type
   PHighScoreTable = ^THighScoreTable;
   TUnusedFileMenuDispatchView = record
     Pad: array[0..31] of Byte;
-    Handler: function(UnresolvedLeadingWord, UnresolvedTrailingWord: Word;
-      UnresolvedLeadingPointer, UnresolvedTrailingPointer: Pointer): Byte;
+    Handler: function(UnusedLeadingWord, UnusedTrailingWord: Word;
+      UnusedLeadingPointer, UnusedTrailingPointer: Pointer): Byte;
   end;
   PUnusedFileMenuDispatchView = ^TUnusedFileMenuDispatchView;
   TFileMenuItemStorageView = packed record
@@ -174,7 +174,7 @@ type
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
-    Pad0: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: Pointer;
     Pad180: array[0..15] of Byte;
     Items: array[0..2] of TFileMenuItemStorageView;

@@ -26,7 +26,7 @@ type
   PNativeEndingCloseButton = ^TNativeEndingCloseButton;
   TNativeEndingCloseButton = object(TEndingCloseButton) end;
 const
-  PadData1A00_00B6_L0B20: array[0..41] of Byte = (
+  SavedGameMarkerText: array[0..41] of Byte = (
     $21, $49, $63, $68, $20, $62, $69, $6E, $20, $65, $69, $6E, $20, $61, $62, $67, $65, $73,
     $70, $65, $69, $63, $68, $65, $72, $74, $65, $73, $20, $53, $70, $69, $65, $6C, $00, $00,
     $00, $00, $00, $00, $00, $00);

@@ -638,7 +638,7 @@ _LINKED_DATA = {
     0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('LatestNewsSlotIndex', 0),
     0x6676: ('NewsPlaybackStartTick', 0), 0x6678: ('NewsPlaybackStartTick', 2),
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
-    0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
+    0x6056: ('ActiveMapToolMode', 0), 0x7342: ('WaveMixerHintAndCurrencyStorage', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('GraphicResourceStorage', 6), 0x54E6: ('GroundNumberTablePtr', 0),
@@ -726,9 +726,9 @@ _LINKED_DATA = {
     0x6FFE: ('VisibleActorCount', 0),
     0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginLowWord', 0), 0x7042: ('SpawnOriginHighWord', 0),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
-    0x728E: ('TileAnchorB', 72), 0x7290: ('TileAnchorB', 74),
-    0x733A: ('TileAnchorB', 244), 0x733C: ('TileAnchorB', 246),
-    0x733E: ('TileAnchorB', 248), 0x7340: ('TileAnchorB', 250),
+    0x728E: ('WaveMixerHintAndCurrencyStorage', 72), 0x7290: ('WaveMixerHintAndCurrencyStorage', 74),
+    0x733A: ('WaveMixerHintAndCurrencyStorage', 244), 0x733C: ('WaveMixerHintAndCurrencyStorage', 246),
+    0x733E: ('WaveMixerHintAndCurrencyStorage', 248), 0x7340: ('WaveMixerHintAndCurrencyStorage', 250),
 }
 
 
@@ -4147,18 +4147,18 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
-            (0x6338, 'NewsVolume'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'Pad552E'),
-            (0x5536, 'IsometricGridHead'), (0x5FB2, 'UnknownMapSaveWord5FB2'), (0x5FB4, 'UnknownMapSaveWord5FB4'),
-            (0x5FB6, 'UnknownMapSaveWord5FB6'), (0x5FB8, 'UnknownMapSaveWord5FB8'), (0x5FBA, 'UnknownMapSaveWord5FBA'), (0x5FBC, 'UnknownMapSaveWord5FBC'),
-            (0x604C, 'SavedMapPointBits'), (0x6050, 'UnknownMapSaveCell6050'), (0x6054, 'HoldMouseHistory'),
-            (0x605E, 'UnknownMapSaveWord605E'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
-            (0x6066, 'UnknownMapSaveWord6066'), (0x6068, 'UnknownMapSaveWord6068'), (0x606A, 'UnknownMapSaveWord606A'),
-            (0x606C, 'UnknownMapSaveWord606C'), (0x606E, 'UnknownMapSaveWord606E'), (0x6070, 'UnknownMapSaveWord6070'),
-            (0x6072, 'UnknownMapSaveWord6072'), (0x6074, 'UnknownMapSaveWord6074'), (0x6078, 'Pad6078'),
-            (0x607A, 'UnknownMapSaveWord607A'), (0x607C, 'UnknownMapSaveWord607C'), (0x607E, 'UnknownMapSaveWord607E'),
-            (0x6082, 'Pad6082'), (0x6086, 'RenderedTileImageHeightStorage'), (0x6088, 'RenderedObjectSheet'),
-            (0x608A, 'RenderedTilePaintedStorage'), (0x608C, 'Pad608C'), (0x608E, 'UnknownMapSaveWord608E'),
-            (0x6090, 'UnknownMapSaveSpan6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEnd'), (0x634C, 'DragPreviewActiveFlag'))})
+            (0x6338, 'NewsVolume'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'SavedOnlyWord1'),
+            (0x5536, 'IsometricGridHead'), (0x5FB2, 'SavedOnlyWord2'), (0x5FB4, 'SavedOnlyWord3'),
+            (0x5FB6, 'SavedOnlyWord4'), (0x5FB8, 'SavedOnlyWord5'), (0x5FBA, 'SavedOnlyWord6'), (0x5FBC, 'SavedOnlyWord7'),
+            (0x604C, 'SavedMapPointBits'), (0x6050, 'SavedOnlyCell'), (0x6054, 'HoldMouseHistory'),
+            (0x605E, 'SavedOnlyWord8'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
+            (0x6066, 'SavedOnlyWord9'), (0x6068, 'SavedOnlyWord10'), (0x606A, 'SavedOnlyWord11'),
+            (0x606C, 'SavedOnlyWord12'), (0x606E, 'SavedOnlyWord13'), (0x6070, 'SavedOnlyWord14'),
+            (0x6072, 'SavedOnlyWord15'), (0x6074, 'SavedOnlyWord16'), (0x6078, 'SavedOnlyWord17'),
+            (0x607A, 'SavedOnlyWord18'), (0x607C, 'SavedOnlyWord19'), (0x607E, 'SavedOnlyWord20'),
+            (0x6082, 'SavedOnlyWord21'), (0x6086, 'RenderedTileImageHeightStorage'), (0x6088, 'RenderedObjectSheet'),
+            (0x608A, 'RenderedTilePaintedStorage'), (0x608C, 'SavedOnlyWord22'), (0x608E, 'SavedOnlyWord23'),
+            (0x6090, 'SavedOnlySpan'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEnd'), (0x634C, 'DragPreviewActiveFlag'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
         for name, offset, runtime in (('WriteCoreGameState', 0x032E, 0x0CBE),
@@ -4215,7 +4215,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = {0x0040: ('GameModuleNameBytes', 0), 0x6456: ('BackgroundFormPtr', 0),
                     0x6544: ('AuctionStateStorage', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
-                    0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
+                    0x7342: ('WaveMixerHintAndCurrencyStorage', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
                     0x65C0: ('SabotageWindowStorage', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
                     0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
@@ -4863,7 +4863,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(actual[:3], bytes.fromhex('5589e5'))
         self.assertEqual(actual[-4:], bytes.fromhex('c9ca0400'))
         self.assertEqual(symbols['MapFacing'], (data_owner, 0x007C))
-        self.assertEqual(symbols['PadData1200_00CA_L0074'], (data_owner, 0x133E))
+        self.assertEqual(symbols['MapOrientationSetFlagBytes'], (data_owner, 0x133E))
         providers = {(4, offset): _native_symbols()[4, offset]
                      for offset in (0x06F1, 0x0697, 0x0C8B, 0x1413, 0x0BF4, 0x137C)}
         native_calls = decompile.internal_call_address_targets(native)
@@ -7679,7 +7679,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
         body = _german(next(body for decl, body in _segment_routines(9)
                             if decl == 'procedure InitializeSessionOptions;'))
-        self.assertIn('STATEIO.InitializeGameOptions; DATEN.ResetSessionFlags; ANIM.ClearAnimationControlFlag;',
+        self.assertIn('STATEIO.InitializeGameOptions; DATEN.ResetSessionFlags; ANIM.ClearMissHolidayActorSpawned;',
                       ' '.join(body.split()))
 
 

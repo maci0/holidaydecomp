@@ -110,9 +110,9 @@ type
         StartMessage, EndMessage, UnresolvedMessage: TTimedEventWordPair;
         BuildingKind: Byte;
         Pad25: array[0..2] of Byte;
-        Kind, Unknown2A: Word;
+        Kind, KindHighWord: Word;
         case Boolean of
-          False: (FirstNameIndex, Unknown2E: Word; Position: TTimedEventWordPair);
+          False: (FirstNameIndex, FirstNameIndexHighWord: Word; Position: TTimedEventWordPair);
           True: (FirstNamePair, PackedPosition: LongInt));
   end;
 const
@@ -280,9 +280,9 @@ type
     Pad: array[0..279] of Byte;
   end;
   TCompassButtonArrayView = packed record
-    Pad17C: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: Pointer;
-    Pad180: array[0..35] of Byte;
+    Bitmaps: array[0..35] of Byte;
     Items: array[0..3] of TCompassOpaqueItem;
   end;
   PCompassButtonArrayView = ^TCompassButtonArrayView;
@@ -316,10 +316,10 @@ type
   TRenovationCaptions = array[0..5] of string[20];
   TWindowUiStateView = packed record
     EnabledStates: array[0..16] of Byte;
-    UnresolvedAfterEnabledStates: Byte;
+    UnusedAfterEnabledStates: Byte;
     References: array[0..16] of Pointer;
     AdvertisingCaptionsPtr, RenovationCaptionsPtr: Pointer;
-    InfoBoxLatched, UnresolvedTail: Byte;
+    InfoBoxLatched, UnusedTail: Byte;
   end;
 
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
@@ -342,7 +342,7 @@ type
     Prefix: array[0..33] of Byte;
     CandidatePoints, SearchSeedPoints: Pointer;
     RouteStartPoints, RouteStartDirections: Pointer;
-    UnresolvedActorWordTables: array[0..3] of Pointer;
+    ConstructionActorWordTables: array[0..3] of Pointer;
     TaskIteration: LongInt;
   end;
   TConstructionCosts = packed record
@@ -362,10 +362,10 @@ type
   PAICategoryCostTable = ^TAICategoryCostTable;
   TEconomyModelStateView = packed record
     Statistics: TEconomyStatisticsView;
-    RoadConnectionDivisor, UnresolvedBeforeConversions: Byte;
+    RoadConnectionDivisor, UnusedBeforeConversions: Byte;
     RoadConnectionConversions: array[-1..4] of Byte;
     DecayProbabilities: array[0..2] of Byte;
-    UnresolvedBeforeCategoryCosts: Byte;
+    UnusedBeforeCategoryCosts: Byte;
     CategoryCosts: PAICategoryCostTable;
   end;
   TAIQueueView = packed record
@@ -406,11 +406,11 @@ type
     Prefix: array[0..5] of Byte;
     SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: Integer;
     Sheet, Pattern, OffsetX, Elevation: Integer;
-    UnresolvedBeforeKind: array[0..3] of Byte;
+    UnusedBeforeKind: array[0..3] of Byte;
     Kind: Byte;
-    UnresolvedAfterKind: Byte;
+    UnusedAfterKind: Byte;
     ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: Integer;
-    UnresolvedBeforeClipPosition: array[0..1] of Byte;
+    UnusedBeforeClipPosition: array[0..1] of Byte;
     ClipX, ClipY: Integer;
   end;
   TSpriteBackgroundScratchView = packed record
@@ -418,21 +418,21 @@ type
     ClipHeight, ClipWidth, ClipSourceX, ClipSourceY: Word;
     SkippedBeforeScreen: array[0..5] of Byte;
     ScreenX, ScreenY: Integer;
-    UnresolvedTail: array[0..1] of Byte;
+    UnusedTail: array[0..1] of Byte;
   end;
   TBitmapCanvasHandles = packed record
     case Byte of
       0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
-          Building5Canvas, AutoCanvas, UnresolvedBeforeGroundCanvas, GroundCanvas: Word;
-          UnresolvedBeforeBuilding9Canvas, Building9Canvas, UnresolvedAfterBuilding9Canvas: Word;
+          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: Word;
+          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: Word;
           GroundAnimationCanvas: Word;
-          UnresolvedBeforeFlightCanvas: array[0..2] of Word;
-          FlightCanvas, UnresolvedBeforeMainCanvas, MainCanvas: Word);
+          UnusedBeforeFlightCanvas: array[0..2] of Word;
+          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: Word);
       1: (Values: array[0..17] of Word);
   end;
   TEndMenuResourceState = packed record
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
-    PressedControlId, UnresolvedTail: Byte;
+    PressedControlId, UnusedTail: Byte;
   end;
   TSavedWindowPosition = packed record
     Left, Top: Integer;
@@ -457,7 +457,7 @@ type
     PlayerDisplayName: string[255];
   end;
   TGraphicResourceStateView = packed record
-    LowQualitySound, UnresolvedAfterSoundQuality: Byte;
+    LowQualitySound, UnusedAfterSoundQuality: Byte;
     GraphicPositionsPtr: PGraphicPositionTable;
     GroupPositionsPtr: PGroupPositionTable;
   end;
@@ -503,11 +503,11 @@ type
     NameEntryAction, PressedRegion: Byte;
     MapNameHead: Pointer;
     MapCount: Word;
-    MapListCached, UnresolvedTailByte: Byte;
+    MapListCached, UnusedTailByte: Byte;
   end;
   TToolPreviewStorageView = packed record
     ActorCount, TileX, TileY: Word;
-    AnimationFrame, UnresolvedTailByte: Byte;
+    AnimationFrame, UnusedTailByte: Byte;
   end;
   TOptionsFormSlotView = packed record
     Prefix: array[0..7] of Byte;
@@ -584,7 +584,7 @@ var
   GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
   GameDataDirectory: string[144] absolute GameDataPathHead;
   TextFilesDirectory: array[0..22] of Char;
-  Pad4E8B: Byte;
+  TextFilesPathTail: Byte;
   MusicDirectoryStorage: array[0..267] of Byte;
   MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
   BitmapPathHead: array[0..3] of Char;
@@ -609,7 +609,7 @@ var
   BuildingPositionPointerStorage: array[0..3] of Byte;
   BuildingPositionsPtr: PBuildingPositionWords absolute BuildingPositionPointerStorage;
   SabotageTargetSelectionFlag: Byte;
-  UnresolvedByteAfterSabotageFlag: Byte;
+  UnusedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
   DisplayHeight: Word;
   TerrainHeightMap: PTileByteGrid;
@@ -624,7 +624,7 @@ var
   CoarseMapValues: PCoarseMapValues;
   TileRegionIdHalfMap: PTileWordGrid;
   HighestRegionId: Word;
-  Pad552E: array[0..1] of Byte;
+  SavedOnlyWord1: array[0..1] of Byte;
   ViewportOriginX: Word;
   ViewportOriginXSigned: Integer absolute ViewportOriginX;
   ViewportOriginY: Word;
@@ -634,19 +634,19 @@ var
   IsometricGridHead: array[0..609] of Byte;
   IsometricGridTail: array[0..2073] of Byte;
   IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
-  UnknownMapSaveWord5FB2: Word;
-  UnknownMapSaveWord5FB4: Word;
-  UnknownMapSaveWord5FB6: Word;
-  UnknownMapSaveWord5FB8: Word;
-  UnknownMapSaveWord5FBA: Word;
-  UnknownMapSaveWord5FBC: Word;
+  SavedOnlyWord2: Word;
+  SavedOnlyWord3: Word;
+  SavedOnlyWord4: Word;
+  SavedOnlyWord5: Word;
+  SavedOnlyWord6: Word;
+  SavedOnlyWord7: Word;
   MainMenuItemWord: Word;
   MainMenuItemIndex: Byte absolute MainMenuItemWord;
   PalmAtlasDC: Word;
   HouseAtlasDC: Word;
-  Pad5FC4: array[0..9] of Byte;
+  CanvasHandlesBeforeGround: array[0..9] of Byte;
   GroundAtlasDC: Word;
-  Pad5FD0: array[0..17] of Byte;
+  CanvasHandlesBeforeMain: array[0..17] of Byte;
   MainMapCanvasHandle: Word;
   BitmapCanvases: TBitmapCanvasHandles absolute PalmAtlasDC;
   SharedBitmapStorage: array[0..69] of Byte;
@@ -660,7 +660,7 @@ var
   ModeButtonCanvasStorage: array[0..1] of Byte;
   ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
   SavedMapPointBits: Pointer;
-  UnknownMapSaveCell6050: Pointer;
+  SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
   UnresolvedByteAfterMouseHistory: Byte;
   ActiveMapToolMode: Word;
@@ -670,34 +670,34 @@ var
   HoveredTileX: Word;
   HoveredTileY: Word;
   HoveredTilePosition: LongInt absolute HoveredTileX;
-  UnknownMapSaveWord605E: Word;
-  Pad6060: array[0..1] of Byte;
+  SavedOnlyWord8: Word;
+  UnusedBeforeProjectedPixelX: array[0..1] of Byte;
   ProjectedPixelX: Word;
   ProjectedPixelY: Word;
-  UnknownMapSaveWord6066: Word;
-  UnknownMapSaveWord6068: Word;
-  UnknownMapSaveWord606A: Word;
-  UnknownMapSaveWord606C: Word;
-  UnknownMapSaveWord606E: Word;
-  UnknownMapSaveWord6070: Word;
-  UnknownMapSaveWord6072: Word;
-  UnknownMapSaveWord6074: Word;
+  SavedOnlyWord9: Word;
+  SavedOnlyWord10: Word;
+  SavedOnlyWord11: Word;
+  SavedOnlyWord12: Word;
+  SavedOnlyWord13: Word;
+  SavedOnlyWord14: Word;
+  SavedOnlyWord15: Word;
+  SavedOnlyWord16: Word;
   SpriteDescriptorIndex: Word;
-  Pad6078: array[0..1] of Byte;
-  UnknownMapSaveWord607A: Word;
-  UnknownMapSaveWord607C: Word;
-  UnknownMapSaveWord607E: Word;
+  SavedOnlyWord17: array[0..1] of Byte;
+  SavedOnlyWord18: Word;
+  SavedOnlyWord19: Word;
+  SavedOnlyWord20: Word;
   ProjectedCornerHeight: Byte;
   ProjectedTileVariant: Byte;
-  Pad6082: array[0..1] of Byte;
+  SavedOnlyWord21: array[0..1] of Byte;
   ElevationPixelOffset: Word;
   RenderedTileImageHeightStorage: Word;
   RenderedObjectSheet: Word;
   RenderedTilePaintedStorage: Word;
-  Pad608C: array[0..1] of Byte;
-  UnknownMapSaveWord608E: Word;
-  UnknownMapSaveSpan6090: array[0..670] of Byte;
-  UnresolvedByteAfterMapSaveSpan: Byte;
+  SavedOnlyWord22: array[0..1] of Byte;
+  SavedOnlyWord23: Word;
+  SavedOnlySpan: array[0..670] of Byte;
+  UnusedByteAfterSavedOnlySpan: Byte;
   MidiVolumePercent: LongInt;
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
@@ -868,7 +868,7 @@ var
   MenuTextTablePointer: array[0..3] of Byte;
   MenuSelectedIndex: Word;
   MenuEntriesOffset: Word;
-  Pad182E: array[0..1] of Byte;
+  MenuEntriesSelector: array[0..1] of Byte;
   MenuLastEntryIndex: Word;
   CompactActorFrameTablePtr: Pointer;
   ActorRouteMask: Word;
@@ -902,7 +902,7 @@ var
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationAmount: LongInt;
   EventCompensationEnabled: Byte;
-  UnresolvedByteAfterCompensationFlag: Byte;
+  UnusedByteAfterCompensationFlag: Byte;
   OilSpillCenterX: Word;
   OilSpillCenterY: Word;
   SabotageEventSlotsOffset: Word;
@@ -927,9 +927,9 @@ var
   OverviewMapFormPtr: Pointer;
   SoundReplayCountdownAnchor: TMapTilePoint;
   SwapP22B: TMapTilePoint;
-  TileAnchorB: array[0..259] of Byte;
-  ContextHintFormSlot: TContextHintFormSlot absolute TileAnchorB;
-  CurrencyDisplayState: TCurrencyDisplayState absolute TileAnchorB;
+  WaveMixerHintAndCurrencyStorage: array[0..259] of Byte;
+  ContextHintFormSlot: TContextHintFormSlot absolute WaveMixerHintAndCurrencyStorage;
+  CurrencyDisplayState: TCurrencyDisplayState absolute WaveMixerHintAndCurrencyStorage;
   StatusMessagesPtr: Pointer;
   SharedTextPointerStorage: array[0..19] of Byte;
   SharedTextPointers: TSharedTextPointerView absolute SharedTextPointerStorage;

@@ -1416,10 +1416,10 @@ begin
   BlockWrite(StateFile, MAP.AIConstruction.SearchSeedPoints^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, MAP.AIConstruction.RouteStartPoints^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, MAP.AIConstruction.RouteStartDirections^, SizeOf(TConstructionActorBytes));
-  BlockWrite(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[0]^, SizeOf(TConstructionActorWords));
-  BlockWrite(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[1]^, SizeOf(TConstructionActorWords));
-  BlockWrite(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[2]^, SizeOf(TConstructionActorWords));
-  BlockWrite(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[3]^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, MAP.AIConstruction.ConstructionActorWordTables[0]^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, MAP.AIConstruction.ConstructionActorWordTables[1]^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, MAP.AIConstruction.ConstructionActorWordTables[2]^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, MAP.AIConstruction.ConstructionActorWordTables[3]^, SizeOf(TConstructionActorWords));
   BlockWrite(StateFile, MAP.AIConstruction.TaskIteration, 4);
   BlockWrite(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
   BlockWrite(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
@@ -1454,10 +1454,10 @@ begin
   BlockRead(StateFile, MAP.AIConstruction.SearchSeedPoints^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, MAP.AIConstruction.RouteStartPoints^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, MAP.AIConstruction.RouteStartDirections^, SizeOf(TConstructionActorBytes));
-  BlockRead(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[0]^, SizeOf(TConstructionActorWords));
-  BlockRead(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[1]^, SizeOf(TConstructionActorWords));
-  BlockRead(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[2]^, SizeOf(TConstructionActorWords));
-  BlockRead(StateFile, MAP.AIConstruction.UnresolvedActorWordTables[3]^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, MAP.AIConstruction.ConstructionActorWordTables[0]^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, MAP.AIConstruction.ConstructionActorWordTables[1]^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, MAP.AIConstruction.ConstructionActorWordTables[2]^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, MAP.AIConstruction.ConstructionActorWordTables[3]^, SizeOf(TConstructionActorWords));
   BlockRead(StateFile, MAP.AIConstruction.TaskIteration, 4);
   BlockRead(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
   BlockRead(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
@@ -1499,11 +1499,11 @@ begin
     PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
     PPConstructionActorPoints(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] :=
       PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor] := Random(7);
-    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^[Actor] := 1;
-    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^[Actor] := Random(2) + 7;
-    PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^[Actor] :=
-      PPConstructionActorWords(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^[Actor];
+    PPConstructionActorWords(@MAP.AIConstruction.ConstructionActorWordTables[0])^^[Actor] := Random(7);
+    PPConstructionActorWords(@MAP.AIConstruction.ConstructionActorWordTables[1])^^[Actor] := 1;
+    PPConstructionActorWords(@MAP.AIConstruction.ConstructionActorWordTables[2])^^[Actor] := Random(2) + 7;
+    PPConstructionActorWords(@MAP.AIConstruction.ConstructionActorWordTables[3])^^[Actor] :=
+      PPConstructionActorWords(@MAP.AIConstruction.ConstructionActorWordTables[0])^^[Actor];
     PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := 9;
     PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := 2;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
@@ -1559,10 +1559,10 @@ var
   Actor, ChoiceCount, BuildingKind: Byte;
   RuleIndex: ShortInt;
 begin
-  GetMem(MAP.AIConstruction.UnresolvedActorWordTables[0], SizeOf(TConstructionActorWords));
-  GetMem(MAP.AIConstruction.UnresolvedActorWordTables[1], SizeOf(TConstructionActorWords));
-  GetMem(MAP.AIConstruction.UnresolvedActorWordTables[2], SizeOf(TConstructionActorWords));
-  GetMem(MAP.AIConstruction.UnresolvedActorWordTables[3], SizeOf(TConstructionActorWords));
+  GetMem(MAP.AIConstruction.ConstructionActorWordTables[0], SizeOf(TConstructionActorWords));
+  GetMem(MAP.AIConstruction.ConstructionActorWordTables[1], SizeOf(TConstructionActorWords));
+  GetMem(MAP.AIConstruction.ConstructionActorWordTables[2], SizeOf(TConstructionActorWords));
+  GetMem(MAP.AIConstruction.ConstructionActorWordTables[3], SizeOf(TConstructionActorWords));
   GetMem(MAP.AIConstruction.SearchSeedPoints, SizeOf(TConstructionActorPoints));
   GetMem(MAP.AIConstruction.CandidatePoints, SizeOf(TConstructionActorPoints));
   GetMem(MAP.AIConstruction.RouteStartPoints, SizeOf(TConstructionActorPoints));
@@ -1610,10 +1610,10 @@ begin
     GFX.ReleaseCoordinateQueue(PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
     GFX.ReleaseCoordinateQueue(PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
   end;
-  FreeMem(MAP.AIConstruction.UnresolvedActorWordTables[0], SizeOf(TConstructionActorWords));
-  FreeMem(MAP.AIConstruction.UnresolvedActorWordTables[1], SizeOf(TConstructionActorWords));
-  FreeMem(MAP.AIConstruction.UnresolvedActorWordTables[2], SizeOf(TConstructionActorWords));
-  FreeMem(MAP.AIConstruction.UnresolvedActorWordTables[3], SizeOf(TConstructionActorWords));
+  FreeMem(MAP.AIConstruction.ConstructionActorWordTables[0], SizeOf(TConstructionActorWords));
+  FreeMem(MAP.AIConstruction.ConstructionActorWordTables[1], SizeOf(TConstructionActorWords));
+  FreeMem(MAP.AIConstruction.ConstructionActorWordTables[2], SizeOf(TConstructionActorWords));
+  FreeMem(MAP.AIConstruction.ConstructionActorWordTables[3], SizeOf(TConstructionActorWords));
   FreeMem(MAP.AIConstruction.SearchSeedPoints, SizeOf(TConstructionActorPoints));
   FreeMem(MAP.AIConstruction.CandidatePoints, SizeOf(TConstructionActorPoints));
   FreeMem(MAP.AIConstruction.RouteStartPoints, SizeOf(TConstructionActorPoints));

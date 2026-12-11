@@ -60,7 +60,7 @@ def probe_source(root: Path) -> str:
         "procedure CheckToggle(var Control:TBitmapToggle);\nbegin\n"
         "  Control.Selected:=$EE;\nend;\n"
         "procedure CheckEndingScore(var Score:DATEN.TEndingScoreStateView);\nbegin\n"
-        "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnresolvedTailByte:=$CD;\nend;\n"
+        "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnusedTailByte:=$CD;\nend;\n"
         "procedure CheckSessionLabel(var LabelState:DATEN.TSessionLabelView);\nbegin\n"
         "  LabelState.Text[0]:=#$A5;\nend;\n"
         "procedure CheckFileMenuInput(var Window:DATMENU.TFileMenuControlView);\nbegin\n"

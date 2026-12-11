@@ -42,7 +42,7 @@ const
   TerrainEventFlagsSizeCheck = 1 div Ord(SizeOf(TTerrainEventFlags) = 3);
 type
   TSessionLabelView = packed record
-    UnresolvedPrefixBytes: array[0..1] of Byte;
+    UnusedPrefixBytes: array[0..1] of Byte;
     Text: string;
   end;
 const
@@ -50,7 +50,7 @@ const
 type
   TEndingScoreStateView = packed record
     RatingScore: LongInt;
-    HasRecordedHighScore, UnresolvedTailByte: Byte;
+    HasRecordedHighScore, UnusedTailByte: Byte;
   end;
 const
   EndingScoreStateSizeCheck = 1 div Ord(SizeOf(TEndingScoreStateView) = 6);
@@ -809,7 +809,7 @@ type
   PStrVec = ^TStrVec;
   TListItemsView = packed record
     Top, Left, Width: Word;
-    Pad06: array[0..8] of Byte;
+    HeightThroughBackgroundBitmap: array[0..8] of Byte;
     NormalFontIndex, SelectedFontIndex, RowHeight: Word;
     VisibleCapacity: Integer;
     Items: Pointer;
@@ -1291,7 +1291,7 @@ type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
     Image: TControl;
-    Pad188: array[0..19] of Byte;
+    ScrollImagesThroughStatusImage: array[0..19] of Byte;
     CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
     CompassToggle: TSessionToggleStorage;
@@ -1300,7 +1300,7 @@ type
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
     Image: Pointer;
-    Pad184: array[0..1298] of Byte;
+    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
     ValueToggle: TSessionToggleStorage;
     ValueToggleSelected: Byte;
   end;
@@ -1337,7 +1337,7 @@ type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
     Image: TControl;
-    Pad188: array[0..19] of Byte;
+    ScrollImagesThroughStatusImage: array[0..19] of Byte;
     CornerImage: Pointer;
     Pad1A0: array[0..619] of Byte;
     CompassToggle: TSessionToggleStorage;
@@ -1346,7 +1346,7 @@ type
   TSessionMoney = packed record
     Pad: array[0..383] of Byte;
     Image: Pointer;
-    Pad184: array[0..1298] of Byte;
+    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
     ValueToggle: TSessionToggleStorage;
     ValueToggleSelected: Byte;
   end;

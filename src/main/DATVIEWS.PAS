@@ -3,7 +3,7 @@ interface
 uses ExtCtrls, Graphics;
 type
   TImageBitmapFormView = packed record
-    Pad17C: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     HintKind: ShortInt;
@@ -41,8 +41,8 @@ type
   TProgressWindowView = packed record
     Pad22: array[0..33] of Byte;
     MessageDrawWidth: Word;
-    UnresolvedWordAfterMessageWidth: Word;
-    Pad26: array[0..341] of Byte;
+    UnusedWordAfterMessageWidth: Word;
+    FormFieldsAfterMessageWidth: array[0..341] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;
     MessageText: string;

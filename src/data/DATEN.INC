@@ -25,7 +25,7 @@ const
     $01, $01);
   NewsCategoryFlags23: array[0..1] of Byte = (
     $01, $01);
-  GameFeatureFlags_L0000: array[0..1] of Byte = (
+  GameFeatureFlagHeadBytes: array[0..1] of Byte = (
     $01, $01);
   GameFeatureFlags_L0002: array[0..3] of Byte = (
     $01, $01, $01, $01);
@@ -188,7 +188,7 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData0800_0000: array[0..257] of Byte = (
+  PlayerNamesTailBytes: array[0..257] of Byte = (
     $00, $00, $04, $4C, $69, $73, $61, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
@@ -310,7 +310,7 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1000_0000: array[0..307] of Byte = (
+  TileOwnerNamesLateBytes: array[0..307] of Byte = (
     $00, $00, $05, $4E, $69, $65, $6C, $73, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
@@ -344,14 +344,14 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00);
   LastOwnerNameTailBytes: array[0..1] of Byte = (
     $00, $00);
-  PadData1000_01F2: array[0..13] of Byte = (
+  LastOwnerNameEndBytes: array[0..13] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_0000_L0000: array[0..1] of Byte = (
+  LastOwnerNameFinalBytes: array[0..1] of Byte = (
     $00, $00);
-  PadData1200_0000_L0002: array[0..35] of Byte = (
+  TerrainSlopeTableOffsetBytes: array[0..35] of Byte = (
     $00, $13, $26, $26, $39, $39, $00, $00, $00, $4C, $19, $00, $3E, $00, $BA, $00, $46, $00,
     $7C, $00, $46, $00, $F0, $FF, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_0000_L0026: array[0..99] of Byte = (
+  SlopeCornerDeltaHeadBytes: array[0..99] of Byte = (
     $00, $00, $01, $00, $01, $00, $00, $00, $FF, $FF, $FF, $FF, $00, $00, $00, $00, $00, $00,
     $FF, $FF, $FF, $FF, $00, $00, $01, $00, $01, $00, $00, $00, $00, $00, $00, $00, $01, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $01, $00, $00, $00, $FF, $FF, $FF, $FF, $FF, $FF,
@@ -373,19 +373,19 @@ const
     $52, $01, $53, $01, $6B, $01, $6C, $01, $84, $01, $85, $01, $9D, $01, $9E, $01, $B6, $01,
     $B7, $01, $CF, $01, $D0, $01, $E8, $01, $E9, $01, $01, $02, $02, $02, $1A, $02, $1B, $02,
     $33, $02, $41, $02, $59, $02, $67, $02, $7F, $02, $00, $00, $00, $00);
-  PadData1200_00CA_L0056: array[0..1] of Byte = (
+  DeferBackgroundShowToTimerBytes: array[0..1] of Byte = (
     $01, $00);
-  PadData1200_00CA_L0058: array[0..13] of Byte = (
+  SelectedMapFileNameBytes: array[0..13] of Byte = (
     $08, $4C, $61, $73, $74, $2E, $6D, $61, $70, $00, $00, $00, $00, $00);
-  PadData1200_00CA_L0066: array[0..3] of Byte = (
+  StartMenuEconomyLevelSnapshotBytes: array[0..3] of Byte = (
     $00, $00, $00, $00);
-  PadData1200_00CA_L006A: array[0..7] of Byte = (
+  RenovationPeriodBytes: array[0..7] of Byte = (
     $00, $01, $01, $01, $01, $01, $01, $01);
-  PadData1200_00CA_L0072: array[0..1] of Byte = (
+  PlayerRatingPenaltyFlagBytes: array[0..1] of Byte = (
     $00, $00);
-  PadData1200_00CA_L0074: array[0..1] of Byte = (
+  MapOrientationSetFlagBytes: array[0..1] of Byte = (
     $00, $00);
-  PadData1200_00CA_L0076: array[0..9] of Byte = (
+  ClassCategoryHeadBytes: array[0..9] of Byte = (
     $03, $00, $00, $01, $01, $02, $02, $02, $03, $01);
   ClassCategoryTailBytes: array[0..1] of Byte = (
     $02, $02);
@@ -401,31 +401,31 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80, $13, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_018A_L002E: array[0..31] of Byte = (
+  CoarseEffectTerrainKindBytes: array[0..31] of Byte = (
     $13, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_018A_L004E: array[0..31] of Byte = (
+  BuildRouteSlopeKindBytes: array[0..31] of Byte = (
     $0F, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  PadData1200_018A_L006E: array[0..7] of Byte = (
+  RestrictedLineTerrainKindHeadBytes: array[0..7] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $78);
   Data1400_L0000: array[0..23] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00);
-  Data1400_L0018: array[0..31] of Byte = (
+  RevenueRateCappedBuildingKindBytes: array[0..31] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $E1, $19, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  Data1400_L0038: array[0..63] of Byte = (
+  ScenarioKindSetBytes: array[0..63] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80, $1E, $06, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $60,
     $28, $00, $00, $10, $00, $00, $00, $00, $00, $50, $00, $60, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  Data1400_L0078: array[0..1] of Byte = (
+  ActorCountStorage: array[0..1] of Byte = (
     $07, $08);
-  Data1400_L007A: array[0..19] of Byte = (
+  PlayerNameSelectionStrideBytes: array[0..19] of Byte = (
     $35, $00, $3B, $00, $3D, $00, $43, $00, $47, $00, $49, $00, $4F, $00, $53, $00, $57, $00,
     $59, $00);
-  Data1400_L008E: array[0..3] of Byte = (
+  WindowGeometryRestoreExclusionBytes: array[0..3] of Byte = (
     $0C, $4D, $00, $00);
   LabelVMT2Anchor: packed record end = ();
 type
@@ -437,12 +437,12 @@ type
   PNativeStartTextInput = ^TNativeStartTextInput;
   TNativeStartTextInput = object(TTextInputCallbacks) end;
 const
-  Data1400_L00CA: array[0..27] of Byte = (
+  BuildMenuCycleKeyBytes: array[0..27] of Byte = (
     $07, $00, $0B, $00, $14, $09, $0A, $0B, $0C, $0D, $0E, $0F, $0F, $11, $12, $13, $0A, $0B,
     $0C, $0D, $0E, $0F, $11, $11, $12, $13, $14, $09);
-  Data1400_L00E6: array[0..17] of Byte = (
+  ModeActivationButtonIndexBytes: array[0..17] of Byte = (
     $06, $07, $08, $09, $0A, $0B, $0C, $0D, $0E, $0F, $10, $11, $12, $13, $14, $15, $16, $00);
-  Data1400_L00F8: array[0..17] of Byte = (
+  ModeDeactivationButtonIndexBytes: array[0..17] of Byte = (
     $06, $07, $08, $09, $0A, $0B, $0C, $0D, $0E, $0F, $10, $11, $12, $13, $14, $15, $16, $00);
 
 const
@@ -455,7 +455,7 @@ var
   OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
   NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
   NewsCategory2Flag: ShortInt absolute NewsCategoryFlags23;
-  GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlags_L0000;
+  GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlagHeadBytes;
   NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
@@ -468,7 +468,7 @@ var
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
   LevelingMinHeightSeedByte: ShortInt absolute LevelingMinHeightSeedBytes;
-  PadData1200_0000: array[0..137] of Byte absolute PadData1200_0000_L0000;
+  PadData1200_0000: array[0..137] of Byte absolute LastOwnerNameFinalBytes;
   SlopeAndDisplayStorage: array[0..31] of Byte absolute SlopeCornerDeltaTailBytes;
   PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;
   ClassSlotsAndTerrainKindStorage: array[0..31] of Byte absolute ClassCategoryTailBytes;
@@ -488,8 +488,8 @@ var
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   MapImageWidthWord: Word absolute MapImageWidthBytes;
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
-  TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
-  SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
+  TerrainSlopeTableOffsets: array[0..35] of Byte absolute TerrainSlopeTableOffsetBytes;
+  SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute SlopeCornerDeltaHeadBytes;
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
@@ -499,29 +499,29 @@ var
   RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
-  ActorCountBytes: array[0..1] of Byte absolute Data1400_L0078;
-  PlayerNameSelectionStrides: array[0..9] of Integer absolute Data1400_L007A;
-  SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
-  StartMenuEconomyLevelSnapshot: UIBASE.TOptionWords absolute PadData1200_00CA_L0066;
-  DeferBackgroundShowToTimer: Byte absolute PadData1200_00CA_L0056;
-  RenovationPeriods: array[0..7] of Byte absolute PadData1200_00CA_L006A;
-  PlayerRatingPenaltyFlag: Byte absolute PadData1200_00CA_L0072;
-  MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;
-  ClassCategories: array[-1..11] of Byte absolute PadData1200_00CA_L0076;
-  CoarseEffectTerrainKinds: UIBASE.TByteSet absolute PadData1200_018A_L002E;
-  BuildRouteSlopeKinds: UIBASE.TByteSet absolute PadData1200_018A_L004E;
-  RestrictedLineTerrainKinds: UIBASE.TByteSet absolute PadData1200_018A_L006E;
+  ActorCountBytes: array[0..1] of Byte absolute ActorCountStorage;
+  PlayerNameSelectionStrides: array[0..9] of Integer absolute PlayerNameSelectionStrideBytes;
+  SelectedMapFileName: string[12] absolute SelectedMapFileNameBytes;
+  StartMenuEconomyLevelSnapshot: UIBASE.TOptionWords absolute StartMenuEconomyLevelSnapshotBytes;
+  DeferBackgroundShowToTimer: Byte absolute DeferBackgroundShowToTimerBytes;
+  RenovationPeriods: array[0..7] of Byte absolute RenovationPeriodBytes;
+  PlayerRatingPenaltyFlag: Byte absolute PlayerRatingPenaltyFlagBytes;
+  MapOrientationSetFlag: Byte absolute MapOrientationSetFlagBytes;
+  ClassCategories: array[-1..11] of Byte absolute ClassCategoryHeadBytes;
+  CoarseEffectTerrainKinds: UIBASE.TByteSet absolute CoarseEffectTerrainKindBytes;
+  BuildRouteSlopeKinds: UIBASE.TByteSet absolute BuildRouteSlopeKindBytes;
+  RestrictedLineTerrainKinds: UIBASE.TByteSet absolute RestrictedLineTerrainKindHeadBytes;
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;
   TerrainDisplayStructureKinds: UIBASE.TByteSet absolute TerrainDisplayKindSetHeadBytes;
-  ResetAmountBuildingKinds: UIBASE.TByteSet absolute Data1400_L0038;
-  RevenueRateCappedBuildingKinds: UIBASE.TByteSet absolute Data1400_L0018;
-  WindowGeometryRestoreExclusions: set of 0..16 absolute Data1400_L008E;
-  ModeActivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00E6;
-  ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00F8;
+  ResetAmountBuildingKinds: UIBASE.TByteSet absolute ScenarioKindSetBytes;
+  RevenueRateCappedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKindBytes;
+  WindowGeometryRestoreExclusions: set of 0..16 absolute WindowGeometryRestoreExclusionBytes;
+  ModeActivationButtonIndices: array[6..22] of ShortInt absolute ModeActivationButtonIndexBytes;
+  ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute ModeDeactivationButtonIndexBytes;
   ModeBarGeometry: UIBASE.TModeBarGeometry absolute MapImageHeightAndMenuBytes;
-  BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute Data1400_L00CA;
-  ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute PadData1200_0000_L0002;
-  ScenarioKindSets: packed record ResetAmount, Scenario11Objects: UIBASE.TByteSet; end absolute Data1400_L0038;
+  BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;
+  ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;
+  ScenarioKindSets: packed record ResetAmount, Scenario11Objects: UIBASE.TByteSet; end absolute ScenarioKindSetBytes;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;

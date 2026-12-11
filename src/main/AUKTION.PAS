@@ -93,7 +93,7 @@ procedure ReadAuctionState(var StateFile: file);
 procedure WriteAuctionState(var StateFile: file);
 var
   Pad3D9E: array[0..17] of Byte;
-  UnresolvedAuctionWord: Word;
+  UnusedAuctionWord: Word;
   Pad3DB2: array[0..27] of Byte;
 
 type

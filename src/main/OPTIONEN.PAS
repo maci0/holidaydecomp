@@ -373,7 +373,7 @@ type
   TBackgroundMusicPlayerView = packed record Pad: array[0..391] of Byte; Player: TMediaPlayer; end;
   TTrackFilename = string[12];
   TTrackFilenames = array[0..6] of TTrackFilename;
-  TTrackFilenameDataView = packed record Pad3000: array[0..469] of Byte; Names: TTrackFilenames; end;
+  TTrackFilenameDataView = packed record Prefix: array[0..469] of Byte; Names: TTrackFilenames; end;
 var
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }

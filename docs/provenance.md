@@ -2934,3 +2934,13 @@ The user asked to make the code more readable while keeping the 1:1 byte match. 
 - Asked: "Document those game bugs but don't touch them."
 - Change: GFX and GAMELOAD `ReleaseGameSession` note that `StatusStripBackgroundBitmap` and `GroundAnimation2Bitmap` (created in `LoadGameBitmaps`) are never freed (`rg` finds no `Free` of either). `docs/findings.md` gains a table of the original bugs kept for the byte match, pointing at each commented site.
 - Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree.
+
+## 2026-12-11: placeholder names replaced
+
+- Asked: "The goal is to have the code as readable as possible while remaining byte identical compilation. So no placeholder names or fixed addresses"; five read-only proposal passes (P to T) over 318 placeholder identifiers, each name backed by a reader, writer, overlay or exact layout span (file:line in each pass's report).
+- Change: role names for proven fields: MAP `KindHighWord`, `FirstNameIndexHighWord`, `ConstructionActorWordTables`, `WaveMixerHintAndCurrencyStorage` (was `TileAnchorB`), `MenuEntriesSelector`, `TextFilesPathTail`, `CanvasHandlesBefore*`; ANIM `MissHolidayActorSpawned` and `ClearMissHolidayActorSpawned`; GRAPHICS icon header `HotSpotX`/`HotSpotY`/`WidthBytes`/`PlaneCount`/`BitsPerPixel` (Win16 CURSORICONINFO layout).
+- Change: form-view spans named for the published fields they cover (`FormFields`, `FormFieldsAfterHeight`, `ScrollTimers`, `Bitmaps`, `MenuImage`, ...) in CREDIT, UEMAP2, MAP, DATMENU, DATVIEWS, INFOBOXU, GELDMENU, BAUMENU, UBERMENU, DATEN, MONITOR, OPTIONEN, ABRECHNE; START's `PadAfter<X>` control tails are `<X>Rest`.
+- Change: 28 generated data chunks get the name of the overlay they back through `NAMED_DATA_PIECES` in `tools/gen_data.py` (e.g. `RenovationPeriodBytes`, `ScenarioKindSetBytes`, `SavedGameMarkerText`); `gen_data.py --check` clean.
+- Change: fields nothing reads or writes start with `Unused`; MAP fields only saved and loaded are `SavedOnlyWord1`..`23`, `SavedOnlyCell`, `SavedOnlySpan`. No hex offset remains in those names.
+- Kept: GRAPHICS `UnknownHandleCache1..3` and UIBASE `UnknownStateByte` (assigned, role unproven); composite page bases (`Data1600`, `Data3200`, ...) viewed as several unrelated types; published form fields (RTTI).
+- Verified: both editions rebuild identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`) after each group; `make check` 522 passed, `make metadata` and `make docs-check` clean in the verify worktree. Tests that asserted old names were updated.

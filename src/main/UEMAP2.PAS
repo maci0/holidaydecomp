@@ -86,13 +86,13 @@ type
   TOverviewWindowView = packed record
     Pad000: array[0..35] of Byte;
     WindowHeight: Integer;
-    Pad26: array[0..341] of Byte;
+    FormFieldsAfterHeight: array[0..341] of Byte;
     HeadingImage: TImage;
     ReliefToggleImage: Pointer;
     VerticalScrollImage: Pointer;
     MenuImage: Pointer;
     MapImage: POverviewMapImageBounds;
-    Pad190: array[0..7] of Byte;
+    ScrollTimers: array[0..7] of Byte;
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
     ActiveControl: Byte;
@@ -1712,7 +1712,7 @@ end;
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
   TOverviewHeadingDragView = packed record
-    Pad00: array[0..435] of Byte;
+    Prefix: array[0..435] of Byte;
     DragOffset, Cursor: TPoint;
   end;
   POverviewHeadingDragView = ^TOverviewHeadingDragView;

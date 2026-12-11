@@ -659,10 +659,10 @@ type
 type
   PNativeIconImage = ^TNativeIconImage;
   TNativeIconImage = packed record
-    UnknownWord0, UnknownWord2: Word;
+    HotSpotX, HotSpotY: Word;
     Width, Height: Integer;
-    UnknownWord8: Word;
-    UnknownByte10, UnknownByte11: Byte;
+    WidthBytes: Word;
+    PlaneCount, BitsPerPixel: Byte;
   end;
 
 

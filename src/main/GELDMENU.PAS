@@ -54,20 +54,20 @@ type
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
-    Pad0: array[0..383] of Byte;
+    FormFieldsAndUeberschriftImage: array[0..383] of Byte;
     Image: TImage;
-    Pad1: array[0..3] of Byte;
+    MenuImage: array[0..3] of Byte;
     ViewMode: Byte;
-    Pad2: array[0..123] of Byte;
+    LabelsAndAccountValues: array[0..123] of Byte;
     PressedButton: Byte;
-    Pad3: array[0..1168] of Byte;
+    DragStateThroughTitleDoubleClick: array[0..1168] of Byte;
     ValueToggleStorage: Byte;
   end;
   PFinanceInteractionView = ^TFinanceInteractionView;
   TFinanceBackgroundBitmapView = object
-    Pad0: array[1..392] of Byte;
+    FormFieldsAndImages: array[1..392] of Byte;
     Mode: Byte;
-    Pad189: array[1..138] of Byte;
+    LabelsThroughFirstBitmap: array[1..138] of Byte;
     Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
   end;

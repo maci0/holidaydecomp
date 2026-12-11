@@ -526,7 +526,7 @@ Probe `g01draw172f-insert-forms`: 193-byte body, all native instructions; comple
 
 ## Initialize screen buffers and control pointers (2026-11-12)
 
-**Candidate:** `MAIN.0x0002064A`. Allocate buffers of C8, A8 and 7E bytes, call the existing configuration and form initializers, then copy the seventeen native table entries (two nil entries at indices 10/11). All source views reuse MAP storage: 7342 is TileAnchorB+FC, and the four-byte 6FB4 pointer view covers the declared Word plus adjacent two-byte Pad1822, claiming no new allocation or owner. The near 2:000E and far 2:0414 callee tails have no argument cleanup, matching their declarations. The allocation helper 33:0182 reads its Word size, invokes the allocator and returns DX:AX popping two. Every masked global displacement's relative difference is checked, including both words of each pointer.
+**Candidate:** `MAIN.0x0002064A`. Allocate buffers of C8, A8 and 7E bytes, call the existing configuration and form initializers, then copy the seventeen native table entries (two nil entries at indices 10/11). All source views reuse MAP storage: 7342 is WaveMixerHintAndCurrencyStorage+FC, and the four-byte 6FB4 pointer view covers the declared Word plus adjacent two-byte Pad1822, claiming no new allocation or owner. The near 2:000E and far 2:0414 callee tails have no argument cleanup, matching their declarations. The allocation helper 33:0182 reads its Word size, invokes the allocator and returns DX:AX popping two. Every masked global displacement's relative difference is checked, including both words of each pointer.
 
 Probe `g01initcontrols-direct-forms`: 283-byte body, all native instructions; complete bytes agree except explicitly excluded absolute global displacements and near/far-call operands at body offsets [7, 8, 9, 10, 12, 13, 16, 17, 22, 23, 24, 25, 27, 28, 31, 32, 36, 37, 38, 39, 41, 42, 45, 46, 48, 49, 51, 52, 53, 54, 56, 57, 60, 61, 63, 64, 67, 68, 70, 71, 74, 75, 77, 78, 81, 82, 84, 85, 88, 89, 91, 92, 95, 96, 98, 99, 102, 103, 105, 106, 109, 110, 112, 113, 116, 117, 119, 120, 123, 124, 126, 127, 130, 131, 133, 134, 137, 138, 140, 141, 144, 145, 147, 148, 151, 152, 154, 155, 158, 159, 161, 162, 165, 166, 168, 169, 172, 173, 175, 176, 179, 180, 182, 183, 186, 187, 189, 190, 193, 194, 198, 199, 201, 202, 206, 207, 209, 210, 212, 213, 216, 217, 219, 220, 223, 224, 226, 227, 230, 231, 233, 234, 237, 238, 240, 241, 244, 245, 247, 248, 251, 252, 254, 255, 258, 259, 261, 262, 265, 266, 268, 269, 272, 273, 275, 276, 279, 280]. Checks include relative global offsets. For the dummy callback, use the linked published callback instead of the compact isolated probe. Reference SHA-256 and Delphi 1 profile as above. `tools/regen_build_compare.py` builds the whole project; byte-match tool tests pass. Disassembly and relocations establish storage and call identities. Encoded segment-34 contents do not. No recorded raw byte verdict. Next: verify linked placement and remaining callers/callees.
 
@@ -1195,7 +1195,7 @@ Candidate body only. Raw linked equality unverified.
 ## G05 restore scaled integer formatting (2026-11-12)
 
 **Candidate:** GFX `6:13DA`, complete 62-byte / 23-instruction
-body. The native factor is the LongInt at DS7346, the final four bytes of MAP.TileAnchorB. The routine multiplies at LongInt width, converts to decimal, then invokes the bound near grouped formatter. No initial value is inferred from encoded DGROUP data.
+body. The native factor is the LongInt at DS7346, the final four bytes of MAP.WaveMixerHintAndCurrencyStorage. The routine multiplies at LongInt width, converts to decimal, then invokes the bound near grouped formatter. No initial value is inferred from encoded DGROUP data.
 `uv run --frozen python tools/byte_match.py --target 6:0x13da
 --source .scratch/g05-13da.pas --tag g05-13da` measures 23/23
 instruction shapes, F1 1.00, 24/62 common prefix and zero exact
@@ -4933,7 +4933,7 @@ pass. Live terrain restoration unchecked.
 Recovered all three focus/hit/hint paths, exact signed timer periods,
 calendar update, scrolling dispatch, random shaking and redraw order.
 The92B menu bounds at12C0 and hint-byte views at1626/1627/163C borrow the
-existing verified19074B logical initializer. The existing TileAnchorB
+existing verified19074B logical initializer. The existing WaveMixerHintAndCurrencyStorage
 contains the hint root at+FC; no new global storage. Money/overview image,
 rectangle, busy and mode offsets are checked against complete callees.
 P7376/P737A unchanged.
@@ -5369,7 +5369,7 @@ Complete ANIM17:868C (559 bytes) allocatesFA28 bytes for1601 forty-byte actors,
 transition rows. All three bounded layouts have compiler size assertions.
 The transition pointer is a zero-storage view of MAP.Pad717E, native6FDE.
 Countdowns span native723E..7291 and reuse the existing adjacent MAP
-SwapP22A/SwapP22B/TileAnchorB storage through a zero-storage86-byte view at
+SwapP22A/SwapP22B/WaveMixerHintAndCurrencyStorage storage through a zero-storage86-byte view at
 723C; this does not allocate another countdown bank. The twelve5386 result uses keep the reviewed Word-slot ABI through one named code-pointer literal, leaving the owning lane's procedure declaration unchanged. Complete
 4E18 own bytes confirm its Byte direction, Word actor, AL result and RETF4.
 
@@ -6847,7 +6847,7 @@ Recovered all state writes, seven selected-track comparisons, four signed
 LongInt slider ranges/values, bitmap draw and 45 embedded draw dispatches
 in native order. The receiver is a var TRecP at bp+6 with retf4. A packed
 local view aliases the existing receiver; it allocates no second instance.
-The $7342 root lies 252 bytes into the existing 260-byte MAP.TileAnchorB.
+The $7342 root lies 252 bytes into the existing 260-byte MAP.WaveMixerHintAndCurrencyStorage.
 Its callee is HIGHSCOR 8:3ead, whose own body tests +$24 before hiding it.
 Other direct callees' own bodies establish main-timer disable, image canvas
 Draw and TForm.Show; the existing 12:14f1 initializer is retained.
@@ -9454,7 +9454,7 @@ The actual-source root `.scratch/source-save-guard/PROBE.EXE` is 309 bytes versu
 
 ### Pause-form setup, 8:0x3A45 (2026-11-13)
 
-Recovered dialog preparation, native object probe, client size 350 by 210, signed centering, image bounds, bitmap creation/loading, full-client BitBlt and Show. The existing TileAnchorB allocation begins at logical 7246 and spans through 7349; its FC view binds the native 7342 pointer without new storage. Read the complete stock client-size setters/getters and the two game preparation callees before selecting their existing exports. The generated string view preserves the native Pascal-prefix path at 4F98.
+Recovered dialog preparation, native object probe, client size 350 by 210, signed centering, image bounds, bitmap creation/loading, full-client BitBlt and Show. The existing WaveMixerHintAndCurrencyStorage allocation begins at logical 7246 and spans through 7349; its FC view binds the native 7342 pointer without new storage. Read the complete stock client-size setters/getters and the two game preparation callees before selecting their existing exports. The generated string view preserves the native Pascal-prefix path at 4F98.
 
 The actual-source root `.scratch/source-pause-guard/PROBE.EXE` retains native 359 bytes and all 136 instruction shapes, F1 1.00. All 257 non-address bytes agree, with complete Pause1.BMP literal checked. Main-tree build, NE comparison and 49 focused tests pass; the images differ. Callee/data placement and actual pause rendering remain unverified; no raw-exact verdict is assigned.
 
@@ -11398,7 +11398,7 @@ The other branch uses `pleite.mid` and `ABPleite.avi`. Both streams open/play,
 with music and movie flags set in native order around message processing.
 The existing pause and panel methods retain their receivers and order.
 
-The help pointer at $7342 is a view at TileAnchorB+$FC: that allocation
+The help pointer at $7342 is a view at WaveMixerHintAndCurrencyStorage+$FC: that allocation
 starts at $7246 after two four-byte coordinate records and spans 260 bytes,
 so the four-byte pointer is within its last eight bytes. Complete callee
 `8:$3EAD` only zeros receiver Height when nonzero; the existing legacy object
@@ -14576,7 +14576,7 @@ reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575d
 `SOUND.Proc20_2577` restores the saved LongInt volume at native 6340, flushes
 WAVEMIX ordinal 9 when the session is nonzero, releases nonzero handles 1..42
 through ordinal 10, then closes the session through ordinal 11. The existing
-MAP.TileAnchorB allocation backs the wave-state view: handles start at +72,
+MAP.WaveMixerHintAndCurrencyStorage allocation backs the wave-state view: handles start at +72,
 the session remains +244, active +246, volume +248. MAP.Pad633C[4] backs 6340;
 no storage was added. Import ordinals were read from NE fixups, not names.
 
@@ -16268,7 +16268,7 @@ region and the compiler string-result temporary. Untouched config/info fields
 retain native behavior. Loaded flags are a 42-byte view wholly inside SOUND's
 Pad3E24 (indices 1..42 access native 3E24..3E4D); the existing word-counter view
 over adjacent MAP definitions is reused, and its end equals the first wave
-slot. No storage owner is duplicated. Wave state fits existing TileAnchorB,
+slot. No storage owner is duplicated. Wave state fits existing WaveMixerHintAndCurrencyStorage,
 and saved numeric volume reuses Pad633C and P6330's bit-storage view.
 
 Isolated control measures 113/113 instructions, F1 1.00 and 344 bytes,

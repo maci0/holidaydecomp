@@ -86,7 +86,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(pool(untyped), game)
         self.assertIn("RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;", source)
         self.assertIn("PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;", source)
-        self.assertIn("RenovationPeriods: array[0..7] of Byte absolute PadData1200_00CA_L006A;", source)
+        self.assertIn("RenovationPeriods: array[0..7] of Byte absolute RenovationPeriodBytes;", source)
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):
             with self.assertRaises(AssertionError):
                 gen_data.unit_source(image)

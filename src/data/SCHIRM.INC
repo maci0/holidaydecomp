@@ -16,7 +16,7 @@ type
   PNativeMainMinimizeButton = ^TNativeMainMinimizeButton;
   TNativeMainMinimizeButton = object(TMainMinimizeButton) end;
 const
-  Data1400_L0172: array[0..141] of Byte = (
+  MainControlLayoutRowBytes: array[0..141] of Byte = (
     $00, $00, $00, $00, $00, $00, $80, $02, $DF, $01, $01, $00, $00, $00, $00, $00, $10, $00,
     $10, $00, $00, $00, $10, $00, $00, $00, $60, $02, $10, $00, $01, $00, $70, $02, $00, $00,
     $10, $00, $10, $00, $00, $00, $00, $00, $10, $00, $80, $02, $12, $00, $00, $00, $00, $00,
@@ -70,4 +70,4 @@ type
 const
   MainControlLayoutSizeCheck = 1 div Ord(SizeOf(TMainControlLayoutRows) = 110);
 var
-  MainControlLayoutRows: TMainControlLayoutRows absolute Data1400_L0172;
+  MainControlLayoutRows: TMainControlLayoutRows absolute MainControlLayoutRowBytes;

@@ -32,7 +32,7 @@ class BaumenuPreviewTest(unittest.TestCase):
             + "var ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
+        names = ("PalmAtlasDC", "HouseAtlasDC", "CanvasHandlesBeforeGround", "GroundAtlasDC", "CanvasHandlesBeforeMain", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         canvases = re.search(r"(?ms)^  TBitmapCanvasHandles = packed record.*?^  end;", map_source)[0]
         declarations.append(next(line for line in map_source.splitlines() if line.startswith("  BitmapCanvases:")))
@@ -52,7 +52,7 @@ class BaumenuPreviewTest(unittest.TestCase):
                                           + "\nimplementation\n" + normalize + "begin RotateTileKindAndFrame:=0;end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
-                           "InspectViews(PalmAtlasDC,HouseAtlasDC,Pad5FC4,GroundAtlasDC,Pad5FD0,MainMapCanvasHandle,\n"
+                           "InspectViews(PalmAtlasDC,HouseAtlasDC,CanvasHandlesBeforeGround,GroundAtlasDC,CanvasHandlesBeforeMain,MainMapCanvasHandle,\n"
                            "  BuildingPositionPointerStorage,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
                            "DrawBuildingPreview(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))

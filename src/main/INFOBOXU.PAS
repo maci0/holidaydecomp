@@ -23,7 +23,7 @@ type
   TCompassStateView = packed record
     Pad: array[0..379] of Byte;
     Image: TImage;
-    Pad180: array[0..35] of Byte;
+    Bitmaps: array[0..35] of Byte;
     Buttons: array[0..3] of TCompassModeButtonState;
   end;
   PMapFileNameNode = ^TMapFileNameNode;
@@ -76,9 +76,9 @@ type
   TInfoBoxGroupButtonMaskTable = array[0..7, 0..8] of Byte;
   TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
   TInfoBoxBuildingView = packed record
-    Kind, Age, UnresolvedByte2: Byte;
+    Kind, Age, UnusedByte2: Byte;
     TileX, TileY: Word;
-    UnresolvedBeforeFee: array[0..10] of Byte;
+    UnusedBeforeFee: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
@@ -101,7 +101,7 @@ type
     Pad0: array[1..30] of Byte;
     StoredLeft: Word;
     StoredTop: Word;
-    Pad22: array[1..346] of Byte;
+    FormFieldsAfterTop: array[1..346] of Byte;
     Image: TImage;
     UseStoredScreenPosition: Byte;
     RowVisibilityMasks: Pointer;
@@ -113,7 +113,7 @@ type
     StoredHeight, StoredWidth: Integer;
     Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition: Byte;
     Money: LongInt;
-    Pad1AB: array[0..3] of Byte;
+    UnitValue: array[0..3] of Byte;
     Capacity: Integer;
     ValueRatioScore: Byte;
     Placement: PInfoBoxPlacementView;
@@ -149,7 +149,7 @@ type
   PFormImageAnchor = ^TFormImageAnchor;
   PMapLoaderControlState = ^TMapLoaderControlState;
   TMapLoaderControlState = packed record
-    Pad0: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: PFormImageAnchor;
     MapList: TEmbeddedControlListView;
     Buttons: array[0..3] of TMapLoaderButtonStorage;
@@ -707,9 +707,9 @@ end;
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 type
   TInfoBoxDescriptor = packed record
-    Pad0: array[0..383] of Byte;
+    FormFieldsAndInfoimage: array[0..383] of Byte;
     PreferRegionSelection: Byte;
-    Pad181: array[0..31] of Byte;
+    RowLayoutPointersAndSize: array[0..31] of Byte;
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
     DisplayMode: ShortInt;
     DistanceLookupValue, Condition: Byte;
@@ -717,7 +717,7 @@ type
     CountOrPercent: Integer;
     ValueRatioScore: Byte;
     Placement, ClassifiedNode, Region: Pointer;
-    Pad1BE: array[0..35] of Byte;
+    Bitmaps: array[0..35] of Byte;
     TileX, TileY: Integer;
   end;
 var
@@ -775,9 +775,9 @@ type
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;
     TextRowMasks: PInfoBoxRowMasks;
-    Pad185: array[0..30] of Byte;
+    TextRowsThroughBaseTerrainKind: array[0..30] of Byte;
     DisplayMode: ShortInt;
-    Pad1A5: array[0..60] of Byte;
+    DistanceLookupThroughBitmaps: array[0..60] of Byte;
     TileX, TileY: Integer;
   end;
 var
@@ -937,7 +937,7 @@ type
   TInfoBoxResourceView = packed record
     Pad0: array[0..384] of Byte;
     Buffers: array[0..6] of Pointer;
-    Pad19D: array[0..32] of Byte;
+    StoredSizeThroughRegion: array[0..32] of Byte;
     Bitmaps: array[0..8] of Graphics.TBitmap;
   end;
 var
@@ -990,7 +990,7 @@ type
   TInfoBoxActionView = packed record
     Pad0: array[0..416] of Byte;
     Kind: Byte;
-    Pad1A2: array[0..15] of Byte;
+    TerrainThroughValueRatioScore: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
   end;
   TInfoBoxActionRule = packed record

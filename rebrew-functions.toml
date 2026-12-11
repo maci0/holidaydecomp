@@ -31768,11 +31768,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "ClearAnimationControlFlag"
+name = "ClearMissHolidayActorSpawned"
 file = "src/main/ANIM.PAS"
-symbol = "ClearAnimationControlFlag"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "ClearMissHolidayActorSpawned"
+updated_by = "intake"
+updated_at = "2026-12-11T01:18:07+00:00"
 status = "EXACT"
 similarity = 100.0
 

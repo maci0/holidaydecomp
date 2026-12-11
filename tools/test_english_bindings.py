@@ -48,7 +48,7 @@ def _english_datmenu_fixture():
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
             "procedure CaptureCommonTextBindings;\nbegin\n"
             " CommonSlots[0] := Ofs(MAP.UpgradeDirectoryPath);\n"
-            " CommonSlots[1] := Ofs(MAP.TileAnchorB[$100]);\n"
+            " CommonSlots[1] := Ofs(MAP.WaveMixerHintAndCurrencyStorage[$100]);\n"
             " CommonSlots[2] := Ofs(MAP.SharedTextPointers.CommonCaptionsPtr);\n"
             " CommonSlots[3] := Ofs(MAP.SharedTextPointers.CurrencyTextPtr);\n"
             " CommonSlots[4] := Ofs(MAP.UnresolvedBuffer);\n"

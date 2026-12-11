@@ -973,13 +973,13 @@ type
   TAccountingPhaseStorageView = packed record
     Pad0: array[0..103] of Byte;
     OwnerLedgerRows: array[0..11, 0..7] of LongInt;
-    Pad4C6A: array[0..19] of Byte;
+    SavedTailAndBoundPointers: array[0..19] of Byte;
     RegionCursor: PRegionAccountingState;
     FirstChildReferenceCursor: PFirstAccountingChildRef;
     SecondChildReferenceCursor: PSecondAccountingChildRef;
     FirstChildCursor: PAccountingClassZeroNode;
     SecondChildCursor: PAccountingCategoryNode;
-    Pad4C92: array[0..3] of Byte;
+    PlacementValueCursor: array[0..3] of Byte;
     ScratchValue: LongInt;
     Pad4C9A: array[0..3] of Byte;
     Remainder: LongInt;
@@ -993,7 +993,7 @@ type
     CategoryRemainders: array[3..9] of LongInt;
     TileRating: Integer;
     RatingBandChanged: Boolean;
-    Pad4D47: Byte;
+    RatingBandReserved: Byte;
     FirstWeightedScore, SecondWeightedScore: LongInt;
   end;
   TEconomyDecayView = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;

@@ -924,18 +924,46 @@ SPLITS = {
 
 
 NAMED_DATA_PIECES = {
+    0x0060: "GameFeatureFlagHeadBytes",
     0x0070: "EndingAndBalanceFlagBytes",
     0x0072: "FinanceSelectionFlagBytes",
     0x0074: "PlayerColorOrderBytes",
+    0x0800: "PlayerNamesTailBytes",
+    0x1000: "TileOwnerNamesLateBytes",
+    0x11F2: "LastOwnerNameEndBytes",
+    0x1200: "LastOwnerNameFinalBytes",
+    0x1202: "TerrainSlopeTableOffsetBytes",
+    0x1226: "SlopeCornerDeltaHeadBytes",
     0x12AA: "SlopeCornerDeltaTailBytes",
     0x12BC: "MapImageWidthBytes",
     0x12BE: "MapImageHeightAndMenuBytes",
+    0x1320: "DeferBackgroundShowToTimerBytes",
+    0x1322: "SelectedMapFileNameBytes",
+    0x1330: "StartMenuEconomyLevelSnapshotBytes",
+    0x1334: "RenovationPeriodBytes",
+    0x133C: "PlayerRatingPenaltyFlagBytes",
+    0x133E: "MapOrientationSetFlagBytes",
+    0x1340: "ClassCategoryHeadBytes",
     0x134A: "ClassCategoryTailBytes",
     0x134C: "ClassSlotIndexBytes",
     0x1358: "TerrainLikeKindSetHeadBytes",
     0x136A: "TerrainLikeKindSetTailBytes",
     0x1378: "TerrainDisplayKindSetHeadBytes",
+    0x13B8: "CoarseEffectTerrainKindBytes",
+    0x13D8: "BuildRouteSlopeKindBytes",
+    0x13F8: "RestrictedLineTerrainKindHeadBytes",
+    0x1418: "RevenueRateCappedBuildingKindBytes",
+    0x1438: "ScenarioKindSetBytes",
+    0x1478: "ActorCountStorage",
+    0x147A: "PlayerNameSelectionStrideBytes",
+    0x148E: "WindowGeometryRestoreExclusionBytes",
+    0x14CA: "BuildMenuCycleKeyBytes",
+    0x14E6: "ModeActivationButtonIndexBytes",
+    0x14F8: "ModeDeactivationButtonIndexBytes",
+    0x1572: "MainControlLayoutRowBytes",
     0x18D0: "EndMenuBoundsContinuationBytes",
+    0x25D6: "SavedGameMarkerText",
+    0x328E: "FinanceModeAndTaxCycleBytes",
     0x34B0: "SpawnOffsetBackingBytes",
     0x36A0: "EventSiteBackingBytes",
     0x3CF4: "TerrainPathPointBoundsBytes",
@@ -1062,8 +1090,8 @@ def _data_layout(image):
     aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
     aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
-    aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute Data1400_L00CA;')
-    aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute PadData1200_0000_L0002;')
+    aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;')
+    aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;')
     for address, (name, _, _) in LOGICAL_VIEWS.items():
         if name == "ResetAmountBuildingKinds":
             scenario_owner = next(owner for start, _, owner in owners if start == address)
@@ -1357,7 +1385,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                 'const\n'
                 '  MainControlLayoutSizeCheck = 1 div Ord(SizeOf(TMainControlLayoutRows) = 110);\n'
                 'var\n'
-                '  MainControlLayoutRows: TMainControlLayoutRows absolute Data1400_L0172;\n'
+                '  MainControlLayoutRows: TMainControlLayoutRows absolute MainControlLayoutRowBytes;\n'
             )
         includes[unit + '.INC'] = text
     return includes

@@ -72,9 +72,9 @@ procedure LoadBuildingCategoryNames;
 procedure LoadSabotageText;
 procedure LoadErrorMessages;
 var
-  UnresolvedMonitorSpanFirstWord: Word;
-  Pad3D96: array[0..5] of Byte;
-  UnresolvedMonitorSpanLastWord: Word;
+  UnusedMonitorSpanFirstWord: Word;
+  UnusedMonitorSpanMiddleBytes: array[0..5] of Byte;
+  UnusedMonitorSpanLastWord: Word;
 type
   TFernseher = class(TForm)
     tvimage: TImage;
@@ -1101,7 +1101,7 @@ procedure InitializeSessionOptions;
 begin
   STATEIO.InitializeGameOptions;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetSessionFlags;
-  ANIM.ClearAnimationControlFlag;
+  ANIM.ClearMissHolidayActorSpawned;
 end;
 
 { ADDRESS: MAIN 0x00092a19 }
@@ -1191,7 +1191,7 @@ procedure SaveTerrainMapToFile(FileName: string);
 type
   TMonitorMapHeader = packed array[0..255] of Byte;
   TMonitorMapHeaders = packed record
-    Pad2E00: array[0..469] of Byte;
+    Prefix: array[0..469] of Byte;
     BeforeMap, AfterMap: TMonitorMapHeader;
   end;
 var
