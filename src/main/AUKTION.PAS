@@ -29,10 +29,10 @@ type
   end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
-    Form: Pointer;                    {6544}
-    Bidder: Integer;                  {6548}
-    Amounts: array[0..8] of LongInt;  {654A..656D}
-    Selector: Integer;                {656E}
+    Form: Pointer;
+    Bidder: Integer;
+    Amounts: array[0..8] of LongInt;
+    Selector: Integer;
     WorkBitmap, AuctionBackgroundBitmap, TitleStripWorkBitmap, AuctionPanelBitmap, ButtonStripWorkBitmap: Graphics.TBitmap;
     WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: Word;
     BlitSourceDC: Word;
@@ -40,24 +40,24 @@ type
     AnimationBitmapDC: Word;
     BidderSeat: Word;
     SavedOnlyByte, PressedRegion: Byte;
-    TitleCollapsed, Pad659B: Byte;
-    LastBidAmount: LongInt;                {659C}
-    Phase: Integer;                   {65A0}
-    Ticks, Limit, TickStamp: LongInt; {65A2,65A6,65AA}
-    Active: Boolean;                  {65AE}
-    Pad65AF: Byte;
-    Texts: PAuctionCaptions;          {65B0}
+    TitleCollapsed, UnusedAfterTitleCollapsed: Byte;
+    LastBidAmount: LongInt;
+    Phase: Integer;
+    Ticks, Limit, TickStamp: LongInt;
+    Active: Boolean;
+    UnusedAfterActive: Byte;
+    Texts: PAuctionCaptions;
     StageSpriteFrame, SideSpriteFrame: Word;
     StageSpriteAnimating, SideSpriteAnimating: Boolean;
     SelectedSabotageItem: ShortInt;
-    Pad65BB: Byte;
+    UnusedAfterSelectedSabotageItem: Byte;
   end;
   TSabotageDetailLabels = array[0..1] of string[20];
   PSabotageDetailLabels = ^TSabotageDetailLabels;
   TSabotageWindowView = packed record
     Form: Pointer;
     BackgroundBitmap, PreviewBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    PressedControlIndex, Pad65D1: Byte;
+    PressedControlIndex, UnusedAfterPressedControlIndex: Byte;
     DetailLabels: PSabotageDetailLabels;
   end;
   TSabotageListEntry = packed record
@@ -92,9 +92,9 @@ procedure FreeAuctionTextResources;
 procedure ReadAuctionState(var StateFile: file);
 procedure WriteAuctionState(var StateFile: file);
 var
-  Pad3D9E: array[0..17] of Byte;
+  UnusedAuctionBytesBeforeWord: array[0..17] of Byte;
   UnusedAuctionWord: Word;
-  Pad3DB2: array[0..27] of Byte;
+  UnusedAuctionBytesAfterWord: array[0..27] of Byte;
 
 type
   TAuktionsform = class(TForm)

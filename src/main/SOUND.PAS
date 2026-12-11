@@ -51,7 +51,7 @@ type
     Waves: array[0..42] of LongInt; { 1..MAP.SoundEffectCount used }
     MixSession: Word;
     Active: Boolean;
-    Pad733D: Byte;
+    UnusedAfterActive: Byte;
     StereoVolume: LongInt;
   end;
   PWaveMixerPlaybackView = ^TWaveMixerPlaybackView;

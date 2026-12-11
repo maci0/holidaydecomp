@@ -2971,3 +2971,11 @@ The user asked for good names on every identifier. A second full-file naming pas
 - Not changed: UIBASE slider `PointerX`/`PointerY` (mouse-up stores a plain position there, so `GrabOffset` would be wrong for that write); DARSTELL `TMapColumnRenderState` field names (renaming would rewrap most of `RenderMapColumns`); AUKTION `PByteValue` and `TPackedMapPointArgument` stay because PAUSE, CREDIT, MAPTOOLS, ABRECHNE and SCHIRM use them.
 - Evidence: per-name reads and writes from the review of each file; `rg -w` collision checks.
 - Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `gen_data.py --check`, `make docs-check` and `make metadata` clean in the verify worktree. Tests that asserted old names were updated.
+
+## 2026-12-11: address-named padding, round 70
+
+The user asked for no fixed addresses in names.
+
+- Change: 15 padding fields and globals named after their DS address (`Pad659B`, `Pad0DFC`, ...) become `UnusedAfter<preceding field>` (AUKTION's two global blocks: `UnusedAuctionBytesBeforeWord`, `UnusedAuctionBytesAfterWord`). The DS-address comments in AUKTION `TAuctionStateView` (`{6544}` ...) are removed.
+- Evidence: `rg -w` shows each name only at its declaration.
+- Verified: both editions rebuild identical (`cmp`); `make check` 522 passed; `make docs-check` and `make metadata` clean in the verify worktree.

@@ -561,11 +561,11 @@ var
   SecondChildAccountingCursor: Pointer;
   PlacementValueCursor: Pointer;
   AccountingTotal: LongInt;
-  Pad0DFC: array[0..3] of Byte;
+  UnusedAfterAccountingTotal: array[0..3] of Byte;
   AccountingRemainder: LongInt;
-  Pad0E04: array[0..3] of Byte;
+  UnusedAfterAccountingRemainder: array[0..3] of Byte;
   AccountingValueBandIndex: Byte;
-  Pad0E09: Byte;
+  UnusedAfterAccountingValueBandIndex: Byte;
   AccountingLoopIndex: Integer;
   AccountingFootprintX: Integer;
   AccountingFootprintY: Integer;
@@ -758,7 +758,7 @@ var
   NewsVideoPlaying: Byte;
   NewsSpeechOpen: Byte;
   NewsCenterOnEvent: Byte;
-  Pad662F: Byte;
+  UnusedAfterNewsCenterOnEvent: Byte;
   NewsMediaNamesPtr: Pointer;
   NewsTitleTextPtr: Pointer;
   SelectedNewsIndex: Word;

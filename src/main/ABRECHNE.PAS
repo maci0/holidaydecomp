@@ -981,14 +981,14 @@ type
     SecondChildCursor: PAccountingCategoryNode;
     PlacementValueCursor: array[0..3] of Byte;
     ScratchValue: LongInt;
-    Pad4C9A: array[0..3] of Byte;
+    UnusedAfterScratchValue: array[0..3] of Byte;
     Remainder: LongInt;
-    Pad4CA2: array[0..3] of Byte;
+    UnusedAfterRemainder: array[0..3] of Byte;
     ValueBandIndex: Byte;
-    Pad4CA7: Byte;
+    UnusedAfterValueBandIndex: Byte;
     LoopIndex, FootprintX, FootprintY: Integer;
     CategoryIndex: ShortInt;
-    Pad4CAF: Byte;
+    UnusedAfterCategoryIndex: Byte;
     CategoryBandRemainders: array[0..2, 0..9] of LongInt;
     CategoryRemainders: array[3..9] of LongInt;
     TileRating: Integer;
