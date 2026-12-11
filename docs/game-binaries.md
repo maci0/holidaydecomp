@@ -415,9 +415,9 @@ retained as reference material.
 `tools/build_holiuvbe.py` rebuilds `holiuvbe.exe` byte-identically from
 `src/holiuvbe/main.c` and `src/holiuvbe/uvbelib.c`, a reconstruction of
 SciTech UVBELib 5.3 Build 52. It runs the Win32 tools of the Watcom C/C++ 10.5
-CD under `wibo` in the recompile-toolchains `watcom-10.5-win16` image (branch
-`watcom-10.5-win16`, not yet released), which installs the CD's BINNT, BINW, H
-and LIB286:
+CD under `wibo` in the recompile-toolchains `watcom-10.5-win16` image (release
+1.21.0, [pending as PR 8](https://github.com/maci0/recompile-toolchains/pull/8)), which
+installs the CD's BINNT, BINW, H and LIB286:
 
 ```
 make holiuvbe WATCOM_IMAGE=rebrew/watcom:10.5-win16

@@ -3291,3 +3291,9 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: round-95 review; 10 of 13 groups reported no actionable findings.
 - Evidence: ApplyWeightedScoreFactor computes `((Upper - Lower) * Score + (Lower * Score * Factor) div 50) div Upper` and BlendTowardTargetScore blends by `Lower / Upper`, so the pair is a weight fraction; ABRECHNE.DAT rows such as `1 2 0 255` keep the real range in the third and fourth columns (`PercentLower`/`PercentUpper`).
 - Verified: `.scratch/bt.sh` IDENTICAL for main and English after each change; full gate (both builds, 127-column check, make metadata, make status-measure, make check 597 passed, make docs-check).
+
+## 2026-12-11 recompile-toolchains watcom-10.5-win16 sent upstream
+
+- What: docs/game-binaries.md now points at recompile-toolchains PR 8 (release 1.21.0) for the `watcom-10.5-win16` image instead of an unreleased branch.
+- Why: the user asked to fix the open upstream items. GitHub main had three commits the local mirror lacked, so the branch was rebased onto it and sent as a PR; the mirror push that diverged from GitHub was undone. The rebrew side (vendor 1.21.0, register the profile, trust winworldpc.com, smoke golden) is a rebrew PR that depends on PR 8.
+- Verified: recompile-toolchains `make lint` (with ShellCheck 0.12 findings fixed) and `make test` pass on the rebased branch; its toolchains.json is byte-identical to the copy vendored in rebrew; `rebrew toolchain smoke watcom-10.5-win16` OK; `make docs-check` clean.
