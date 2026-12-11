@@ -1,4 +1,4 @@
-"""Compare Watcom-compiled functions with the Delphi 1 reference bytes.
+"""Compare C-compiled functions with the Delphi 1 reference bytes.
 
     compare.py OBJ [--show]
 
@@ -94,23 +94,28 @@ def listing(code: bytes) -> list[str]:
 
 
 def main() -> int:
+    """A public NAME_Vn is variant n of TARGETS[NAME]; a target counts as exact if any variant is."""
     image = NeImage(ORIGINAL)
     candidates = read_omf(Path(sys.argv[1]))
     show = "--show" in sys.argv
-    exact = 0
-    for name, (seg, offset, size) in TARGETS.items():
+    exact = set()
+    for cname, code in sorted(candidates.items()):
+        name = cname.split("_V")[0]
+        if name not in TARGETS:
+            continue
+        seg, offset, size = TARGETS[name]
         want = mask_far_calls(logical_segment_bytes(image, seg)[offset:offset + size])
-        got = mask_far_calls(candidates.get(name, b""))
-        same = sum(a == b for a, b in zip(want, got))
-        exact += want == got
-        print(f"{name:30} {'EXACT' if want == got else 'diff '} delphi {len(want):3} watcom {len(got):3}"
-              f" same-prefix-bytes {next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got))):3}"
-              f" positional {same}")
+        got = mask_far_calls(code)
+        prefix = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
+        if want == got:
+            exact.add(name)
+        print(f"{cname:32} {'EXACT' if want == got else 'diff '} delphi {len(want):3} c {len(got):3}"
+              f" same-prefix-bytes {prefix:3} positional {sum(a == b for a, b in zip(want, got))}")
         if show and want != got:
             for left, right in zip(listing(want) + [""] * 40, listing(got) + [""] * 40):
                 if left or right:
                     print(f"    {left:42} | {right}")
-    print(f"exact {exact}/{len(TARGETS)}")
+    print(f"exact {len(exact)}/{len(TARGETS)}")
     return 0
 
 

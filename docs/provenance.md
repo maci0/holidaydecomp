@@ -3009,3 +3009,9 @@ The user asked to review again and to fix the items left blocked.
 - Change, other: stale EREIGN comment (`height-counter` to `ElevationPixels`); OPTIONEN `TControlDispatchView` comment says it is unreferenced; DATMENU save-menu language arms share their `end`/`else` lines; UBERMENU `StepPriceUp` unqualified like its siblings.
 - Documented, kept: ABRECHNE `UpdateRegionCompositeScores` band loop overwrites `WeightedMeanPercent` per band and never writes `BandScoreInputs` (comment at the site, row in `docs/findings.md`).
 - Verified: both editions rebuild identical (`cmp`) after each group; `make check` 593 passed; `make docs-check` and `make metadata` clean in the verify worktree.
+
+## 2026-12-11 — C compilers measured against Delphi 1 code
+
+The project owner asked how close a C compiler gets to the Delphi bytes. `experiments/c-match/` compiles ten hand-translated procedures and compares each with `original/holiday.exe`. Open Watcom 2.0 matched 0/10 over ten flag sets. Borland C++ 3.1 (`-ml -2 -O -r-`) matched 2/10, and 9/10 after `delphify.py`, a length-preserving object rewrite (BX→DI, `mov bp, sp` encoding, `pop bp`→`leave`). `GetOppositeCardinalDirection` stays unmatched. No build or gate depends on the experiment.
+
+Verified: `experiments/c-match/borland.sh` printed `raw: exact 2/10` and `delphify: exact 9/10`; `experiments/c-match/sweep.sh` printed `exact 0/10` for every flag set.
