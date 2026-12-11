@@ -3190,3 +3190,15 @@ The user asked to continue until a full review finds no nitpicks while both edit
   round-55 SCHIRM `+ (-126)`).
 - Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
   make status-measure pass; no source line over 127 columns.
+
+## 2026-12-11 review round 87: index parentheses, auction media-names alias, earthquake locals
+
+- What: EREIGN's four `MAP.TerrainTransitionsPtr^[(...)]` reads drop the parentheses around the whole index (continuations
+  re-indented to the bracket depth). AUKTION's local `ItemBitmapNames` alias of `MAP.NewsMediaNamesPtr` becomes `MediaNames`,
+  the name MONITOR uses for the same overlay. SOUND `ApplyEarthquakeDamageBatch` declares its three Word locals in one list.
+- Why: round-87 review groups c, e and h; user asked to continue until zero nitpicks with identical compilation. Ten of
+  thirteen groups reported no actionable findings.
+- Evidence: GRAPHICS 1457 `Pointer(@Points)^` passed as plain `Points` fails to compile (open array to untyped var), so it
+  stays.
+- Verified: both builds byte-identical (normal and --free-data); make check (593 passed), make docs-check and
+  make status-measure pass; no source line over 127 columns.

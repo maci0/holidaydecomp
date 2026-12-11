@@ -463,9 +463,7 @@ end;
 { ADDRESS: MAIN 0x00140d1c }
 procedure ApplyEarthquakeDamageBatch;
 var
-  SampleIndex: Word;
-  TileY: Word;
-  TileX: Word;
+  SampleIndex, TileY, TileX: Word;
   PackedTile: Pointer absolute TileX;
 begin
   for SampleIndex := 1 to 100 do
