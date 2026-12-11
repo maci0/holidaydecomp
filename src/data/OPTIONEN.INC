@@ -176,10 +176,10 @@ type
   PNativeOptionsOwnershipOverlayToggle = ^TNativeOptionsOwnershipOverlayToggle;
   TNativeOptionsOwnershipOverlayToggle = object(TOptionsOwnershipOverlayToggle) end;
 const
-  OptionsDamageOverlayToggleVMTAnchor: packed record end = ();
+  OptionsRatingOverlayToggleVMTAnchor: packed record end = ();
 type
-  PNativeOptionsDamageOverlayToggle = ^TNativeOptionsDamageOverlayToggle;
-  TNativeOptionsDamageOverlayToggle = object(TOptionsDamageOverlayToggle) end;
+  PNativeOptionsRatingOverlayToggle = ^TNativeOptionsRatingOverlayToggle;
+  TNativeOptionsRatingOverlayToggle = object(TOptionsRatingOverlayToggle) end;
 const
   OptionsNoOverlayToggleVMTAnchor: packed record end = ();
 type
@@ -257,7 +257,7 @@ var
   BytesOptionsDisastersEnabledToggleVMT: array[0..31] of Byte absolute OptionsDisastersEnabledToggleVMTAnchor;
   OptionsOwnershipOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsOwnershipOverlayToggleVMTAnchor;
   BytesOptionsOwnershipOverlayToggleVMT: array[0..31] of Byte absolute OptionsOwnershipOverlayToggleVMTAnchor;
-  OptionsDamageOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsDamageOverlayToggleVMTAnchor;
-  BytesOptionsDamageOverlayToggleVMT: array[0..31] of Byte absolute OptionsDamageOverlayToggleVMTAnchor;
+  OptionsRatingOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsRatingOverlayToggleVMTAnchor;
+  BytesOptionsRatingOverlayToggleVMT: array[0..31] of Byte absolute OptionsRatingOverlayToggleVMTAnchor;
   OptionsNoOverlayToggleVMT: UIBASE.TControlVMT6 absolute OptionsNoOverlayToggleVMTAnchor;
   BytesOptionsNoOverlayToggleVMT: array[0..31] of Byte absolute OptionsNoOverlayToggleVMTAnchor;

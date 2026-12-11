@@ -1543,16 +1543,16 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222396"]
-name = "OptionsDamageOverlayToggleVMT"
+name = "OptionsRatingOverlayToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeOptionsDamageOverlayToggle VMT. OptionsDamageOverlayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
+note = "Compiler-owned TNativeOptionsRatingOverlayToggle VMT. OptionsRatingOverlayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-11T05:57:03+00:00"
 
 ["MAIN.0x002223b6"]
 name = "OptionsNoOverlayToggleVMT"

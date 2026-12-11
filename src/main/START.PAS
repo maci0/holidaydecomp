@@ -236,8 +236,7 @@ type
     function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
-  { What MAP.BackgroundFormPtr points at: +0x184 holds the startup timer pointer, whose
-    record carries Tag at +0x0C. Types only, no allocation. }
+  { What MAP.BackgroundFormPtr points at: +0x184 holds the startup TTimer. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;
   TBackgroundFormView = packed record
     PadBeforeStartupTimer: array[0..387] of Byte; { 0x000 .. 0x183 }
@@ -245,11 +244,6 @@ type
     MusicPlayerAndFilmPanel: array[0..7] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Boolean;
-  end;
-  PTimerTagView = ^TTimerTagView;
-  TTimerTagView = packed record
-    PadBeforeTag: array[0..11] of Byte; { 0x00 .. 0x0B }
-    Tag: LongInt;                       { 0x0C }
   end;
 
   TTerrainPresetRowSliderView = packed record
@@ -754,7 +748,7 @@ begin
   DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
   SessionLabel.Text := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
   TForm(MAP.StartFormPtr).Hide;
-  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := 1000;
+  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Tag := 1000;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
   TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval := 1;
@@ -1427,7 +1421,7 @@ end;
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
   Hide;
-  PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := 700;
+  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Tag := 700;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;

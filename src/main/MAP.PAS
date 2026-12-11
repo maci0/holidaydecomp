@@ -816,7 +816,7 @@ var
   RenderGroundKind: Byte;
   RenderStructureKind: Byte;
   RenderTileVariant: Byte;
-  RenderDamageRectsPtr: Pointer;
+  RenderRatingMarkRectsPtr: Pointer;
   RenderOwnerMarkRectsPtr: Pointer;
   StartFormPtr: Pointer;
   StartNormalModeCaption: string;

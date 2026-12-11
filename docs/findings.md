@@ -9052,13 +9052,13 @@ No raw linked equality or new byte verdict is claimed.
 DARSTELL10:0E68..21B7 emits4943 bytes and1645 instructions, equal to the
 canonical native extent and shape count (F1 1.00). The source preserves
 frame12, signed first/last/scroll parameters, near ret6, native terrain,
-roof, object, owner and damage layers, the painted-row repeat and final
+roof, object, owner and occupancy-rating layers, the painted-row repeat and final
 fifteen-row overlay pass. All twenty BitBlt argument sequences and ROPs
 remain literal. Existing MAP/DataVal cells are views, not new allocations.
 
 The24-byte rectangle view retains signed heights and tops, unsigned widths
 and source coordinates. Heap transfer evidence bounds owner overlays as
-[1..3,1..8] rectangles (576 bytes) and damage overlays as[1..3,0..10]
+[1..3,1..8] rectangles (576 bytes) and occupancy-rating overlays as[1..3,0..10]
 (792). The one-based owner palette is independently reflected in native
 negative field displacements; logical palette73 contains0 through8.
 The nine table roots and13 Words/six Bytes reuse the76-byte render-state

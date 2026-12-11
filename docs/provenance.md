@@ -3150,3 +3150,17 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Verification:
   - `./build.sh main` and `./build.sh english` match `original/holiday.exe` and `original/holiday_en.exe` byte for byte, and both `--free-data` builds succeed.
   - `make check`: 593 passed. `make docs-check` passes.
+
+## 2026-12-11 review round 84: occupancy-rating overlay names, startup timer cast
+
+- What: renamed the DARSTELL "Damage" overlay names to RatingMark/Rating (TRatingMarkRectangleTableWords, field RatingMarks,
+  TRenderRatingRects/PRenderRatingRects, local RatingBand, RatingMarkRectangleWords, MAP.RenderRatingMarkRectsPtr) and the
+  OPTIONEN toggle to TOptionsRatingOverlayToggle/RatingOverlayToggle with its native VMT names (tools/gen_data.py,
+  src/data/OPTIONEN.INC, rebrew-data.toml 0x00222396 via `rebrew data set`); docs/findings.md DARSTELL prose now says
+  occupancy-rating. START drops TTimerTagView/PTimerTagView and writes `TTimer(...StartupTimer).Tag` directly.
+- Why: the layer draws each building's occupancy band, not damage. DARSTELL.PAS:787 picks the band from
+  `TileRatingMap div 10`; ABRECHNE.PAS:1276 fills that map with allocated quantity * 100 div capacity; the toggle caption in
+  TEXTE/OPTIONEN.TXT is "Auslastung"; the original DATA/DARSTELL.DAT:60 names the table gfxAuslastungszeigerpos.
+- Who: round-84 review group i finding; user asked to continue until zero nitpicks with identical compilation.
+- Verified: both builds byte-identical (normal and --free-data); make check, make docs-check and make status-measure pass;
+  no source line over 127 columns.

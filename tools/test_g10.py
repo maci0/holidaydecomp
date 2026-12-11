@@ -26,7 +26,7 @@ PROBE_UNIT_DECLARATIONS = {
     1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
     10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference', 'TMainModeImageView',
                       'PMainModeImageView', 'TRiverRotationRows', 'TRoadRotationRows', 'TRowStepPairs',
-                      'TColumnOffsetRows', 'TRowOffsetRows', 'TDamageRectangleWords', 'TOwnerMarkRectangleWords')),
+                      'TColumnOffsetRows', 'TRowOffsetRows', 'TRatingMarkRectangleWords', 'TOwnerMarkRectangleWords')),
 }
 
 
@@ -163,7 +163,7 @@ def add_types(source, declarations):
 
 
 RENDER_TABLE_TYPES = 'type\n' + source_types('DARSTELL', 'TSlopeRotationRows', 'TRiverRotations',
-                                              'TRoadRotations', 'TDamageRectangleTableWords',
+                                              'TRoadRotations', 'TRatingMarkRectangleTableWords',
                                               'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows') + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
 # Unit-level ABRECHNE, SCHLUSS and UBERMENU types that recovered bodies name.
 ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlacementTileRuleView',
@@ -409,7 +409,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '  RenderLimitY,RenderWorldX,RenderWorldY:Word;\n'
                           'RenderGroundMaskPending,RenderTerrainElevation,RenderSlopeKind,\n'
                           '  RenderGroundKind,RenderStructureKind,RenderTileVariant:Byte;\n'
-                          '  RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'+body.replace('MAP.','')+
+                          '  RenderRatingMarkRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'+body.replace('MAP.','')+
                           f'\nprocedure Run;var F:File;begin {name}(F);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-render-stream-{offset:04x}','Run;','-$S-')
         self.assertTrue(probes)
@@ -2098,7 +2098,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
-                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
+                          'Gap66A2:array[0..31]of Byte;RenderRatingMarkRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
                           '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-render-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2161,7 +2161,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
-                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'
+                          'Gap66A2:array[0..31]of Byte;RenderRatingMarkRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'
                           'procedure LoadRenderTablesFromFile;begin end;\n' + body.replace('MAP.', '') +
                           f'\nprocedure Run;begin {name};Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-render-memory-{offset:04x}-test', 'Run;', '-$S-')

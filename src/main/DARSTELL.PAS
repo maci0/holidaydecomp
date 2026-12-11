@@ -37,7 +37,7 @@ type
   PRoadSpritePositions = ^TRoadSpritePositions;
   TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
   PRiverSpritePositions = ^TRiverSpritePositions;
-  TDamageRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
+  TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of Integer;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of Integer;
   PSlopeRotationRows = ^TSlopeRotationRows;
 const
@@ -461,7 +461,7 @@ type
     ScreenY, DestinationY, LimitY, WorldX, WorldY: Integer;
     GroundMaskPending: Boolean;
     TerrainElevation, SlopeKind, GroundKind, StructureKind, TileVariant: Byte;
-    Damage, OwnerMarks: Pointer;
+    RatingMarks, OwnerMarks: Pointer;
   end;
   TRenderRects = GFX.TBuildingSpritePosition;
   TRenderRectsArray = GFX.TAllocatedBuildingSpritePositions;
@@ -476,8 +476,8 @@ type
   PRenderSteps = ^TRenderSteps;
   TRenderOwnerRects = array[1..3, 1..8] of TRenderRects;
   PRenderOwnerRects = ^TRenderOwnerRects;
-  TRenderDamageRects = array[1..3, 0..10] of TRenderRects;
-  PRenderDamageRects = ^TRenderDamageRects;
+  TRenderRatingRects = array[1..3, 0..10] of TRenderRects;
+  PRenderRatingRects = ^TRenderRatingRects;
   TGraphicPositionView = packed record
     Pad0: array[0..649] of Byte;
     SourceX, SourceY: Integer;
@@ -521,7 +521,7 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
-  Color, DamageLevel: Byte;
+  Color, RatingBand: Byte;
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
   R: TMapColumnRenderState absolute SlopeRotationTablePtr;
@@ -784,26 +784,26 @@ begin
             end
             else if DATEN.MapOverlayFlags[1] <> 0 then
             begin
-              DamageLevel := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
+              RatingBand := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
               ImageTop := R.ObjectElevation * 9 +
-                PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].Top;
-              R.HalfWidth := PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].HalfWidth;
+                PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].Top;
+              R.HalfWidth := PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].HalfWidth;
               R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth -
-                PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].UnsignedWidth * R.RowParity);
-              ImageHeight := PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].Height;
+                PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].UnsignedWidth * R.RowParity);
+              ImageHeight := PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].Height;
               R.DestinationY := R.ScreenY - ImageTop;
               if R.DestinationY <= R.LimitY then
               begin
                 WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
-                  PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].MaskX +
+                  PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].MaskX +
                     (32 - R.HalfWidth) * R.RowParity,
-                  PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].MaskY, SRCAND);
+                  PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].MaskY, SRCAND);
                 WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
-                  PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].SourceX +
+                  PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].SourceX +
                     (32 - R.HalfWidth) * R.RowParity,
-                  PRenderDamageRects(R.Damage)^[Objects^[SpriteIndex].Overlay, DamageLevel].SourceY, SRCPAINT);
+                  PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].SourceY, SRCPAINT);
                 Painted := 1;
               end;
             end;
@@ -1033,7 +1033,7 @@ type
   PRowStepPairs = ^TRowStepPairs;
   PColumnOffsetRows = ^TColumnOffsetRows;
   PRowOffsetRows = ^TRowOffsetRows;
-  PDamageRectangleWords = ^TDamageRectangleTableWords;
+  PRatingMarkRectangleWords = ^TRatingMarkRectangleTableWords;
   POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
 var
   RotationIndex: ShortInt;
@@ -1051,7 +1051,7 @@ var
   RowOffsetsX: PRowOffsetRows absolute RowTileXOffsetsPtr;
   ColumnOffsetsY: PColumnOffsetRows absolute ColumnTileYOffsetsPtr;
   RowOffsetsY: PRowOffsetRows absolute RowTileYOffsetsPtr;
-  DamageRectangleWords: PDamageRectangleWords absolute RenderDamageRectsPtr;
+  RatingMarkRectangleWords: PRatingMarkRectangleWords absolute RenderRatingMarkRectsPtr;
   OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
 begin
   {$I-}
@@ -1184,7 +1184,7 @@ begin
       for RectangleWordIndex := 0 to 11 do
       begin
         Read(RenderDataFile, IntegerValue);
-        DamageRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+        RatingMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1209,7 +1209,7 @@ end;
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
 begin
-  GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleTableWords));
+  GetMem(RenderRatingMarkRectsPtr, SizeOf(TRatingMarkRectangleTableWords));
   GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
   GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   GetMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
@@ -1235,7 +1235,7 @@ begin
   FreeMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
   FreeMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
   FreeMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
-  FreeMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleTableWords));
+  FreeMem(RenderRatingMarkRectsPtr, SizeOf(TRatingMarkRectangleTableWords));
   FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
 end;
 
@@ -1271,7 +1271,7 @@ begin
   BlockWrite(StateFile, RenderGroundKind, 1);
   BlockWrite(StateFile, RenderStructureKind, 1);
   BlockWrite(StateFile, RenderTileVariant, 1);
-  BlockWrite(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleTableWords));
+  BlockWrite(StateFile, RenderRatingMarkRectsPtr^, SizeOf(TRatingMarkRectangleTableWords));
   BlockWrite(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleTableWords));
   {$I+}
 end;
@@ -1308,7 +1308,7 @@ begin
   BlockRead(StateFile, RenderGroundKind, 1);
   BlockRead(StateFile, RenderStructureKind, 1);
   BlockRead(StateFile, RenderTileVariant, 1);
-  BlockRead(StateFile, RenderDamageRectsPtr^, SizeOf(TDamageRectangleTableWords));
+  BlockRead(StateFile, RenderRatingMarkRectsPtr^, SizeOf(TRatingMarkRectangleTableWords));
   BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleTableWords));
   {$I+}
 {$IFDEF FREE_DATA}

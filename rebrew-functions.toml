@@ -25218,11 +25218,11 @@ measured_at = "2026-12-09T01:28:32+00:00"
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TOptionsDamageOverlayToggle.Activate"
+name = "TOptionsRatingOverlayToggle.Activate"
 file = "src/main/OPTIONEN.PAS"
-symbol = "TOptionsDamageOverlayToggle.Activate"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+symbol = "TOptionsRatingOverlayToggle.Activate"
+updated_by = "intake"
+updated_at = "2026-12-11T05:59:51+00:00"
 status = "EXACT"
 similarity = 86.666666
 

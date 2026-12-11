@@ -50,7 +50,7 @@ type
   TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TOptionsDamageOverlayToggle = object(DATEN.TToggleCallbacks)
+  TOptionsRatingOverlayToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
   TOptionsNoOverlayToggle = object(DATEN.TToggleCallbacks)
@@ -208,7 +208,7 @@ type
     OverlayLabel: UIBASE.TTextLabel;
     AutomaticActionsLabel: UIBASE.TTextLabel;
     OwnershipOverlayToggle: TOptionsOwnershipOverlayToggle;
-    DamageOverlayToggle: TOptionsDamageOverlayToggle;
+    RatingOverlayToggle: TOptionsRatingOverlayToggle;
     NoOverlayToggle: TOptionsNoOverlayToggle;
   public
     procedure ShowOptionsWindow;
@@ -559,7 +559,7 @@ begin
   DATEN.MapOverlayFlags[1] := 0;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    DamageOverlayToggle.ClearSelection(bild);
+    RatingOverlayToggle.ClearSelection(bild);
     NoOverlayToggle.ClearSelection(bild);
   end;
   SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
@@ -567,7 +567,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
-procedure TOptionsDamageOverlayToggle.Activate;
+procedure TOptionsRatingOverlayToggle.Activate;
 begin
   DATEN.MapOverlayFlags[0] := 0;
   DATEN.MapOverlayFlags[1] := 1;
@@ -588,7 +588,7 @@ begin
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
     OwnershipOverlayToggle.ClearSelection(bild);
-    DamageOverlayToggle.ClearSelection(bild);
+    RatingOverlayToggle.ClearSelection(bild);
   end;
   SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
@@ -651,7 +651,7 @@ begin
   GameSpeedSlider.Maximum := 99;
   DisastersEnabledToggle.Selected := DATEN.GameFeatureFlags[5];
   OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
-  DamageOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
+  RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
   NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
   CloseButton.Enable(bild);
@@ -689,7 +689,7 @@ begin
   GameSpeedSlider.Enable(bild);
   DisastersEnabledToggle.Enable(bild);
   OwnershipOverlayToggle.Enable(bild);
-  DamageOverlayToggle.Enable(bild);
+  RatingOverlayToggle.Enable(bild);
   NoOverlayToggle.Enable(bild);
   HeaderLabel.Enable(bild);
   MusicVolumeLabel.Enable(bild);
@@ -761,7 +761,7 @@ begin
   System.ReadLn(OptionsFile, CaptionText);
   OwnershipOverlayToggle.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
-  DamageOverlayToggle.Text := CaptionText;
+  RatingOverlayToggle.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
   NoOverlayToggle.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
@@ -904,7 +904,7 @@ begin
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 295, 122, 16);
   PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 139, 122, 16);
-  PNativeOptionsDamageOverlayToggle(@DamageOverlayToggle)^.Initialize(
+  PNativeOptionsRatingOverlayToggle(@RatingOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 157, 122, 16);
   PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 179, 175, 122, 16);
@@ -984,7 +984,7 @@ begin
     UIBASE.HandleSliderMouseDown(X, Y, bild, GameSpeedSlider) or
     Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, DisastersEnabledToggle)) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, OwnershipOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, DamageOverlayToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, RatingOverlayToggle) or
     UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, NoOverlayToggle) then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -1075,7 +1075,7 @@ begin
       VK_F3: UIBASE.ToggleBitmapSelection(bild, NewsCategory2EnabledToggle);
       VK_F4: UIBASE.ToggleBitmapSelection(bild, NewsCategory3EnabledToggle);
       VK_F5: UIBASE.SelectBitmapToggle(bild, OwnershipOverlayToggle);
-      VK_F6: UIBASE.SelectBitmapToggle(bild, DamageOverlayToggle);
+      VK_F6: UIBASE.SelectBitmapToggle(bild, RatingOverlayToggle);
       VK_F7: UIBASE.SelectBitmapToggle(bild, NoOverlayToggle);
       VK_F9: UIBASE.ToggleBitmapSelection(bild, AutoFinanceDisplayToggle);
       VK_F10: UIBASE.ToggleBitmapSelection(bild, AuctionStartPromptToggle);

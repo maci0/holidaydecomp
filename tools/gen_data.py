@@ -132,7 +132,7 @@ COMPILER_CONTROL_TYPES = {
     0x230E: ('OPTIONEN.TOptionsAnimationsEnabledToggle', 'TNativeOptionsAnimationsEnabledToggle'),
     0x2356: ('OPTIONEN.TOptionsDisastersEnabledToggle', 'TNativeOptionsDisastersEnabledToggle'),
     0x2376: ('OPTIONEN.TOptionsOwnershipOverlayToggle', 'TNativeOptionsOwnershipOverlayToggle'),
-    0x2396: ('OPTIONEN.TOptionsDamageOverlayToggle', 'TNativeOptionsDamageOverlayToggle'),
+    0x2396: ('OPTIONEN.TOptionsRatingOverlayToggle', 'TNativeOptionsRatingOverlayToggle'),
     0x23B6: ('OPTIONEN.TOptionsNoOverlayToggle', 'TNativeOptionsNoOverlayToggle'),
     0x23D6: ('HIGHSCOR.THighScoreCloseButton', 'TNativeHighScoreCloseButton'),
     0x23FA: ('HIGHSCOR.THighScoreBackButton', 'TNativeHighScoreBackButton'),
@@ -579,8 +579,8 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2396: ('OptionsDamageOverlayToggleVMT', 280, (
-        'OPTIONEN.TOptionsDamageOverlayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x2396: ('OptionsRatingOverlayToggleVMT', 280, (
+        'OPTIONEN.TOptionsRatingOverlayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
