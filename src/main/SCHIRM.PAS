@@ -802,6 +802,7 @@ begin
     end;
   end
   else if Shift = [ssLeft, ssDouble] then
+    { kept: a one-label case; an if test changes the generated code. }
     case MAP.ActiveMapToolMode of
       22:
         begin

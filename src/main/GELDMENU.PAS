@@ -278,6 +278,7 @@ begin
     if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage, FinanceValueToggle) <> 0 then
       BildImage.Refresh
     else
+      { kept: a one-label case; an if test changes the generated code. }
       case FinanceViewMode of
         0:
           if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
@@ -344,6 +345,7 @@ var
 begin
   if Button = mbLeft then
   begin
+    { kept: a one-label case; an if test changes the generated code. }
     case FinanceViewMode of
       0:
         if FinancePressedButton = 23 then
@@ -846,6 +848,7 @@ const
 var
   Finance: TFinanceWindowStateView absolute Window;
 begin
+  { kept: a one-label case; an if test changes the generated code. }
   case Finance.ViewMode of
     0:
       begin

@@ -1343,6 +1343,7 @@ begin
   MAP.HoldMouseHistory := 0;
   { The empty test is kept: dropping it changes the generated code. }
   if 3 in TPointerShiftBits(MAP.PointerInput.ShiftBits) then
+    { kept: a one-label case; an if test changes the generated code. }
     case MAP.ActiveMapToolMode of
       16: ;
     end;

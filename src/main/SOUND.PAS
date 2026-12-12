@@ -658,6 +658,7 @@ begin
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           MAP.SabotageBomb:
+            { kept: a one-label case; an if test changes the generated code. }
             case Delay of
               9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, InitiatingActor, TargetOwner, 0, 0, XY, False);
             end;
@@ -677,6 +678,7 @@ begin
               1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, InitiatingActor, 0, 0, 0, XY, False);
             end;
           MAP.SabotageConstructionDelay:
+            { kept: a one-label case; an if test changes the generated code. }
             case Delay of
               10:
                 if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
@@ -690,6 +692,7 @@ begin
                   Delay := 0;
             end;
           MAP.SabotageSmearCampaign:
+            { kept: a one-label case; an if test changes the generated code. }
             case Delay of
               10: ActorStatusPtr^.Ratings[TargetOwner] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[TargetOwner] - 50);
             end;

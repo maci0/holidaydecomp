@@ -3325,3 +3325,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the earlier label scans covered all-numeric and mixed number/constant lists only; a scan of every case-label list with `Ord(...)`, `VK_*` or `MAP.*` labels, with the constants resolved, found these five out of order without a note.
 - Evidence: `.scratch/sorttest.sh` swapping the labels into ascending order builds DIFFERS for all five; VK_PAUSE = $13, VK_ESCAPE = 27, VK_SPACE = 32, VK_RETURN = 13, MAP.PAS 120-122 tile kinds 12/0/21.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. The other 11 review groups reported no findings.
+
+## 2026-12-12 review round 102: one-label case notes
+
+- What: `kept:` notes on the eight unnoted `case` statements whose only arm has one label (BAUMENU 1346, GELDMENU 281/347/849, SCHIRM 805, SOUND 661/680/693), matching the BAUEN note from round 98; docs/codegen-patterns.md states the rule and that one-arm cases with several labels or a range need no note.
+- Why: the round-102 BAUEN group noted GELDMENU 849 as an unnoted one-label case; a tree scan for one-arm cases found seven more, and a lone label reads like a leftover without the note.
+- Evidence: each site rewritten as an `if` test (SCHIRM 805 wrapped in `begin ... end` for its `else if` chain) builds DIFFERS; BACKGROU 570 as an `in [...]` set test also builds DIFFERS, and it stays as a multi-label case without a note.
+- Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. All 13 review groups reported no other findings.

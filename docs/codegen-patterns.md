@@ -28,7 +28,7 @@ Record assignment and `Move` can select different runtime providers even when th
 
 ## Case labels and arms
 
-Label order and arm order are part of the generated code. Sorting any of the 30 unsorted label lists (for example ABRECHNE `7, 9, 8, 6:` or UBERMENU `187, VK_ADD:`) changes the EXE, and so does moving INFOBOXU `DispatchInfoBoxAction`'s `3:` arm above its `4:` arm. Unsorted label lists carry a `kept:` note; arms stay in native code order without one. Individual labels and a range label also compile differently ([seed-case labels](game-binaries.md)).
+Label order and arm order are part of the generated code. Sorting any of the 30 unsorted label lists (for example ABRECHNE `7, 9, 8, 6:` or UBERMENU `187, VK_ADD:`) changes the EXE, and so does moving INFOBOXU `DispatchInfoBoxAction`'s `3:` arm above its `4:` arm. Unsorted label lists carry a `kept:` note; arms stay in native code order without one. The 9 `case` statements with a single one-label arm (for example GELDMENU `case FinanceViewMode of 0:`) also carry a `kept:` note, since each rewritten as an `if` test changes the EXE; one-arm cases with several labels or a range read as set tests and need none. Individual labels and a range label also compile differently ([seed-case labels](game-binaries.md)).
 
 ## Physical and mapped tails
 
