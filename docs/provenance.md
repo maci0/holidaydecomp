@@ -3332,3 +3332,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the round-102 BAUEN group noted GELDMENU 849 as an unnoted one-label case; a tree scan for one-arm cases found seven more, and a lone label reads like a leftover without the note.
 - Evidence: each site rewritten as an `if` test (SCHIRM 805 wrapped in `begin ... end` for its `else if` chain) builds DIFFERS; BACKGROU 570 as an `in [...]` set test also builds DIFFERS, and it stays as a multi-label case without a note.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. All 13 review groups reported no other findings.
+
+## 2026-12-12: update rebrew to 6.147.0
+
+- Change: rebrew pin and `[tool.uv.sources]` tag tarball moved from 6.122.0 to 6.147.0; `uv lock` updated only rebrew. `uv.lock` is in the status fingerprint, so `status.json` and both status graphics were regenerated (`make status-measure`, `make status-graphics`): only `source_sha256` and the `rebrew` version label changed.
+- Evidence: https://github.com/maci0/rebrew/releases/tag/v6.147.0.
+- Decided by: user request to update all rebrew users to the latest release.
+- Verified: `uv run --frozen rebrew --version` printed `rebrew 6.147.0`; `./build.sh main` and `./build.sh english` rebuild `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 590 passed, 6 skipped.
