@@ -73,8 +73,8 @@ procedure AllocateSabotageAndBuildingEventBuffers;
 procedure FreeSabotageBuffer;
 procedure AdvanceSabotageAndBuildingEvents;
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
-procedure WriteSoundEventState(var StateFile: file);
-procedure ReadSoundEventState(var StateFile: file);
+procedure WriteSabotageAndBuildingEventState(var StateFile: file);
+procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 {$IFNDEF ENGLISH}
 procedure SetWaveOutputVolume(Volume: LongInt);
 procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
@@ -970,7 +970,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0014232f }
-procedure WriteSoundEventState(var StateFile: file);
+procedure WriteSabotageAndBuildingEventState(var StateFile: file);
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
@@ -988,7 +988,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001423c9 }
-procedure ReadSoundEventState(var StateFile: file);
+procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 var
   Padding: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;

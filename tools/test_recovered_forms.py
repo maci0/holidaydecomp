@@ -331,7 +331,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         body = _method("THauptschirm", "HauptbildMouseMove")
-        self.assertIn("if Byte(Shift) = 0 then", body)
+        self.assertIn("if Shift = [] then", body)
         self.assertIn("HasPointerShiftState := 0", body)
         self.assertIn("HasPointerShiftState := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)

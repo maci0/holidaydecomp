@@ -1140,7 +1140,7 @@ begin
   UBERMENU.ReadConstructionDragState(StateFile);
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
   UEMAP2.ReadOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  SOUND.ReadSoundEventState(StateFile);
+  SOUND.ReadSabotageAndBuildingEventState(StateFile);
   Close(StateFile);
   {$I+}
 end;
@@ -1182,7 +1182,7 @@ begin
   UBERMENU.WriteConstructionDragState(StateFile);
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.WriteStateHook(StateFile);
   UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  SOUND.WriteSoundEventState(StateFile);
+  SOUND.WriteSabotageAndBuildingEventState(StateFile);
   Close(StateFile);
   {$I+}
 end;

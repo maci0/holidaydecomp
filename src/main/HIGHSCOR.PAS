@@ -66,7 +66,7 @@ type
     procedure Activate; virtual;
   end;
 
-procedure SortHighScoreTables(UnusedWindow: Pointer);
+procedure SortAndSaveHighScoreTables(UnusedWindow: Pointer);
 procedure HideHighScoreWindow(var Window: THighScoreFormView);
 procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
 procedure RedrawHighScoreRows(Window: Pointer);
@@ -125,7 +125,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
-procedure SortHighScoreTables(UnusedWindow: Pointer);
+procedure SortAndSaveHighScoreTables(UnusedWindow: Pointer);
 var
   SwapScore: LongInt;
   SwapText: string;
@@ -197,7 +197,7 @@ begin
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
-  SortHighScoreTables(@PByteValue(Window)^);
+  SortAndSaveHighScoreTables(@PByteValue(Window)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d055d }
@@ -732,7 +732,7 @@ procedure InitializeHighScoreWindow(var Window: THighScoreFormView);
 var
   UnusedFrameWords: array[0..2] of Word;
 begin
-  SortHighScoreTables(@Window);
+  SortAndSaveHighScoreTables(@Window);
   Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;
   Thighscoreform(@Window).ActionButtonBitmap := TBitmap.Create;
   Thighscoreform(@Window).PressedActionButtonBitmap := TBitmap.Create;

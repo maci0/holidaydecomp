@@ -3311,3 +3311,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the flag is set only when a queued cell matches and is the function result, and `Found` is the tree's name for that role; the one-label `case` reads like a leftover without the note.
 - Evidence: MAP.PAS 1019-1033; BAUEN one-label `case` rewritten as `if ... = 10 then if ...` builds DIFFERS.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. The other 11 review groups reported no findings.
+
+## 2026-12-12 review round 100: routine names that hide side effects, Shift test spelling
+
+- What: HIGHSCOR `SortHighScoreTables` renamed to `SortAndSaveHighScoreTables`; SOUND `WriteSoundEventState`/`ReadSoundEventState` renamed to `WriteSabotageAndBuildingEventState`/`ReadSabotageAndBuildingEventState`; SCHIRM `HauptbildMouseMove` tests `Shift = []` like its MouseDown and MouseUp siblings instead of `Byte(Shift) = 0`.
+- Why: the sort routine ends with `WriteHighScoreFiles`, so opening the window rewrites the score files; the SOUND routines save and load the sabotage and building event slots and no sound data, and the other MONITOR state routines are named after what they save; the three mouse handlers now spell the empty-shift test one way.
+- Evidence: HIGHSCOR.PAS SortAndSaveHighScoreTables body; SOUND.PAS state routine bodies and MONITOR.PAS 1120-1190 callers; SCHIRM.PAS 786/831/849.
+- Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata (renames only), make status-measure, make check (597 passed, with tools/test_english_highscores.py and tools/test_recovered_forms.py updated to the new source text) and make docs-check (41 pages) clean. The other 10 review groups reported no findings.

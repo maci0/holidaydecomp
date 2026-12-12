@@ -828,7 +828,7 @@ end;
 { ADDRESS: MAIN 0x00041ae6 }
 procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if Byte(Shift) = 0 then
+  if Shift = [] then
     HasPointerShiftState := 0
   else
     HasPointerShiftState := 1;

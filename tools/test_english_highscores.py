@@ -100,7 +100,7 @@ begin
  HIGHSCOR.InitializeHighScoreResources(@Window);
  HIGHSCOR.ReleaseHighScoreResources(@Window);
  HIGHSCOR.InitializeHighScoreWindow(Window); HIGHSCOR.ShowHighScoreWindow(Window);
- HIGHSCOR.SortHighScoreTables(@Window); HIGHSCOR.HideHighScoreWindow(Window);
+ HIGHSCOR.SortAndSaveHighScoreTables(@Window); HIGHSCOR.HideHighScoreWindow(Window);
  HIGHSCOR.RecordCurrentHighScore(S,S,S,1,@Window); HIGHSCOR.RedrawHighScoreRows(@Window);
  HIGHSCOR.ReleaseHighScoreWindowBitmaps(@Window);
  ScoreForm.BildMouseDown(nil,mbLeft,[],0,0); ScoreForm.BildMouseUp(nil,mbLeft,[],0,0);
@@ -225,7 +225,7 @@ class EnglishHighScoreTest(unittest.TestCase):
             for target, identity in zip(targets, offsets, strict=True):
                 self.assertEqual(sdk.setdefault(identity, target), target)
         games = {(14, 0x1ADF): unique("ReadHighScoreFiles"), (14, 0x2493): unique("LoadHighScoreCaptions"),
-                 (14, 0x1E08): unique("WriteHighScoreFiles"), (14, 0x109): unique("SortHighScoreTables"),
+                 (14, 0x1E08): unique("WriteHighScoreFiles"), (14, 0x109): unique("SortAndSaveHighScoreTables"),
                  (14, 0x412): unique("HideHighScoreWindow"), (14, 0x319B): unique("ReleaseHighScoreWindowBitmaps"),
                  (14, 0x5FF): unique("RedrawHighScoreRows"), (7, 0x353B): unique("DrawBitmapText"),
                  (26, 0x666): unique("SelectBitmapToggleAtPoint")}
@@ -233,7 +233,7 @@ class EnglishHighScoreTest(unittest.TestCase):
         # This does not compare SDK provider bodies or earn a linked verdict.
         cases = (("ReadHighScoreFiles", 0x1ADF, 783, 271, 388), ("WriteHighScoreFiles", 0x1E08, 783, 271, 388),
                  ("LoadHighScoreCaptions", 0x2493, 1214, 447, 770), ("InitializeHighScoreResources", 0x3234, 87, 28, 0),
-                 ("ReleaseHighScoreResources", 0x31ED, 71, 20, 0), ("SortHighScoreTables", 0x109, 777, 280, 266),
+                 ("ReleaseHighScoreResources", 0x31ED, 71, 20, 0), ("SortAndSaveHighScoreTables", 0x109, 777, 280, 266),
                  ("HideHighScoreWindow", 0x412, 73, 27, 0),
                  ("THighScoreBackButton.Activate", 0x45B, 29, 12, 0),
                  ("THighScoreCloseButton.Activate", 0x478, 29, 12, 0),
@@ -406,7 +406,7 @@ class EnglishHighScoreTest(unittest.TestCase):
             self.assertEqual(len(targets), len(identities), name)
             providers.update(zip(identities, targets, strict=True))
         providers.update(zip(((35, 0x15CD), (35, 0x164C)), calls("ProbeFileRead")[:2], strict=True))
-        providers.update({(14, 0x109): unique("SortHighScoreTables"), (14, 0x29AC): unique("InitializeHighScoreWindow"),
+        providers.update({(14, 0x109): unique("SortAndSaveHighScoreTables"), (14, 0x29AC): unique("InitializeHighScoreWindow"),
                           (14, 0x5FF): unique("RedrawHighScoreRows"), (7, 0x353B): unique("DrawBitmapText")})
         for name, start, size, count in (("InitializeHighScoreWindow", 0x29AC, 2031, 798),
                                        ("ShowHighScoreWindow", 0x2117, 866, 287)):
