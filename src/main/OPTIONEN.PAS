@@ -1038,6 +1038,7 @@ procedure TOptionenform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       VK_ESCAPE, VK_RETURN: CloseButton.Activate;
       VK_SPACE: CreditsButton.Activate;
       Ord('T'): ScoresButton.Activate;

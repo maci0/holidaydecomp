@@ -1331,6 +1331,7 @@ begin
         if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
           TForm(MAP.EndFormPtr).Show;
       Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(0);
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       Ord('2'), VK_PAUSE, Ord('P'): ToggleModeButtonFromKeyboard(1);
       Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(2);
       Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(3);
@@ -1340,6 +1341,7 @@ begin
       Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(7);
       Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(8);
       Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(21);
+      { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       219, Ord('I'): ToggleModeButtonFromKeyboard(22); { 219 is the German-layout sharp-s key }
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:

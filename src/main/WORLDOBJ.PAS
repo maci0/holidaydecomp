@@ -927,6 +927,7 @@ begin
   begin
     if SmallInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantCount) > 1 then
       case Kind of
+        { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind:
           Variant :=
             Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantSpan) *

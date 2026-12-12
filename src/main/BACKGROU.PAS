@@ -113,11 +113,7 @@ begin
     FilmPanel.Hide;
     backgroundimage.Hide;
     Timer1.Interval := 1;
-{$IFDEF ENGLISH}
-    Timer1.Tag := 110;
-{$ELSE}
-    Timer1.Tag := 100;
-{$ENDIF}
+    Timer1.Tag := {$IFDEF ENGLISH}110{$ELSE}100{$ENDIF};
     Timer1.Enabled := True;
     DATEN.DeferBackgroundShowToTimer := 0;
   end;

@@ -3318,3 +3318,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the sort routine ends with `WriteHighScoreFiles`, so opening the window rewrites the score files; the SOUND routines save and load the sabotage and building event slots and no sound data, and the other MONITOR state routines are named after what they save; the three mouse handlers now spell the empty-shift test one way.
 - Evidence: HIGHSCOR.PAS SortAndSaveHighScoreTables body; SOUND.PAS state routine bodies and MONITOR.PAS 1120-1190 callers; SCHIRM.PAS 786/831/849.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata (renames only), make status-measure, make check (597 passed, with tools/test_english_highscores.py and tools/test_recovered_forms.py updated to the new source text) and make docs-check (41 pages) clean. The other 10 review groups reported no findings.
+
+## 2026-12-12 review round 101: key and constant label-order notes, inline timer tag
+
+- What: kept label-order notes on five unsorted case-label lists that use key codes or named constants (SCHIRM `Ord('2'), VK_PAUSE, Ord('P'):` and `219, Ord('I'):`, WORLDOBJ `MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind:`, ENDE `VK_SPACE, VK_ESCAPE:`, OPTIONEN `VK_ESCAPE, VK_RETURN:`); docs/codegen-patterns.md count 25 to 30; BACKGROU `FormShow` sets `Timer1.Tag := {$IFDEF ENGLISH}110{$ELSE}100{$ENDIF};` in place of two language arms that differ in one literal.
+- Why: the earlier label scans covered all-numeric and mixed number/constant lists only; a scan of every case-label list with `Ord(...)`, `VK_*` or `MAP.*` labels, with the constants resolved, found these five out of order without a note.
+- Evidence: `.scratch/sorttest.sh` swapping the labels into ascending order builds DIFFERS for all five; VK_PAUSE = $13, VK_ESCAPE = 27, VK_SPACE = 32, VK_RETURN = 13, MAP.PAS 120-122 tile kinds 12/0/21.
+- Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. The other 11 review groups reported no findings.

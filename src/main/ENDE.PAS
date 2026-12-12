@@ -310,6 +310,7 @@ end;
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
+    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     VK_SPACE, VK_ESCAPE:
       if QuitInProgress = 0 then
       begin
