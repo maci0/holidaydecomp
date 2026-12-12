@@ -17,6 +17,14 @@ class TestStatusGraphics(unittest.TestCase):
         self.assertIn("Raw file equals reference", summary)
         self.assertIn("1,304 blocks", function_map)
 
+    def test_code_accounting_comes_from_status_json_not_the_original_binary(self):
+        # CI has no original/ executables; the graph must not depend on them.
+        measurements = json.loads(gen_status_graphics.STATUS_JSON.read_text())
+        measurements["measurement"] = {**measurements["measurement"],
+                                       "accounted_text_bytes": 3, "total_text_bytes": 7}
+        summary = gen_status_graphics.graphs(gen_status_graphics.status_report(measurements))
+        self.assertIn("main: Code accounting: 3 / 7 bytes", next(iter(summary.values())))
+
     def test_missing_measurement_fails_loud(self):
         with self.assertRaisesRegex(SystemExit, "no measurement; run make status-measure"):
             gen_status_graphics.status_report({})

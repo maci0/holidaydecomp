@@ -68,8 +68,11 @@ def report(measure: bool = False) -> dict:
         if previous.get("source_sha256") == fingerprint:
             measurement = previous.get("measurement")
             english_measurement = previous.get("english_measurement")
-    def measure_image(reference, artifact, raw):
+    def measure_image(target, reference, artifact, raw):
+        from rebrew.config import load_config
         from rebrew.formats import ne_analysis
+        from rebrew.status.collect import collect_status
+        accounting = collect_status(load_config(root=ROOT, target=target)).to_dict()
         original = ne_analysis.NeImage(ROOT / reference)
         rebuilt = ne_analysis.NeImage(ROOT / artifact)
         covered, total, segments = ne_analysis.comparison_content(original, rebuilt, 16)
@@ -84,12 +87,14 @@ def report(measure: bool = False) -> dict:
             "rebuilt_sha256": hashlib.sha256(rebuilt.data).hexdigest(),
             "segments": [{"index": index, "bytes": size, "covered_bytes": count}
                          for index, size, count in segments],
+            "accounted_text_bytes": accounting["accounted_text_bytes"],
+            "total_text_bytes": accounting["total_text_bytes"],
         }
 
     if measure:
-        measurement = measure_image("original/holiday.exe", "dist/HOLIDAY.EXE", "bin/main/HOLIDAY.EXE")
+        measurement = measure_image("main", "original/holiday.exe", "dist/HOLIDAY.EXE", "bin/main/HOLIDAY.EXE")
         if (ROOT / "original/holiday_en.exe").is_file() and (ROOT / "dist/HOLIDAYE.EXE").is_file():
-            english_measurement = measure_image("original/holiday_en.exe", "dist/HOLIDAYE.EXE", "bin/english/HOLIDAY.EXE")
+            english_measurement = measure_image("english", "original/holiday_en.exe", "dist/HOLIDAYE.EXE", "bin/english/HOLIDAY.EXE")
     return {
         "target": "main", "source_sha256": fingerprint,
         "source_files": len(source_paths()), "procedures": dict(sorted(totals.items())),

@@ -390,7 +390,9 @@
         "bytes": 43643,
         "covered_bytes": 43643
       }
-    ]
+    ],
+    "accounted_text_bytes": 407191,
+    "total_text_bytes": 601310
   },
   "english_measurement": {
     "metric": "whole-file matching-window union",
@@ -591,6 +593,8 @@
         "bytes": 43899,
         "covered_bytes": 43899
       }
-    ]
+    ],
+    "accounted_text_bytes": 61977,
+    "total_text_bytes": 616896
   }
 }

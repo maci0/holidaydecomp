@@ -3339,3 +3339,10 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Evidence: https://github.com/maci0/rebrew/releases/tag/v6.147.0.
 - Decided by: user request to update all rebrew users to the latest release.
 - Verified: `uv run --frozen rebrew --version` printed `rebrew 6.147.0`; `./build.sh main` and `./build.sh english` rebuild `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 590 passed, 6 skipped.
+
+## 2026-12-12: status graph code accounting from status.json
+
+- Change: `make status-measure` records each edition's `accounted_text_bytes` and `total_text_bytes` in `status.json`, and `tools/gen_status_graphics.py` reads them from there instead of from Rebrew's live status. Code accounting needs `original/holiday.exe` and `original/holiday_en.exe`, which CI does not have, so CI rendered `0 / 0 bytes (N/A)` and `gen_status_graphics.py --check` failed every `make check` on main since the graphs were added.
+- Evidence: the CI render differed from `assets/reconstruction-status.svg` only in the two code-accounting bars; the measured values (407,191 / 601,310 and 61,977 / 616,896 bytes) equal those already in the committed graph, so both SVGs are unchanged.
+- Decided by: user request to fix the red CI.
+- Verified: both editions rebuild identical to the originals (`cmp`); with `original/` executables, `dist/`, `bin/` and `build/` removed, `make check` passes (237 passed, 360 skipped). New test `test_code_accounting_comes_from_status_json_not_the_original_binary` failed before the change.
