@@ -1137,6 +1137,10 @@ begin
           Integer(ElevationPixelOffset) + ((1 - Integer(ViewportParityBias)) shl 4);
       end;
   end;
+{$IFDEF HD}
+  Inc(ScreenX, HDColumnInset * 32);
+  Inc(ScreenY, HDRowInset * 16);
+{$ENDIF}
 end;
 {$F+}
 
@@ -1323,6 +1327,10 @@ begin
         ProjectedRow := 19 - ProjectedRow;
       end;
   end;
+{$IFDEF HD}
+  Inc(ProjectedColumn, HDColumnInset div 2);
+  Inc(ProjectedRow, HDRowInset);
+{$ENDIF}
   case Slots^[SpriteOrActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
       68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:

@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd holiuvbe compare coverage clean
 
 check:
 	$(UV) sync --frozen
@@ -47,6 +47,9 @@ status-measure:
 
 build:
 	./build.sh
+
+hd:
+	./build.sh hd
 
 holiuvbe:
 	$(UV) run --frozen python tools/build_holiuvbe.py --image "$(WATCOM_IMAGE)"

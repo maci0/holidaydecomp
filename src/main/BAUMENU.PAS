@@ -1068,7 +1068,11 @@ begin
   Obj.MenuImage.Top := 0;
   RestoreBuildMenuControlBitmap(0, Obj);
   Obj.ActiveToolLayoutShown := 0;
+{$IFDEF HD}
+  TBaumenue(@Obj).Top := TControl(MAP.MainScreenFormPtr).Top + 59;
+{$ELSE}
   TBaumenue(@Obj).Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
+{$ENDIF}
   TBaumenue(@Obj).Left := Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1;
 end;
 
@@ -1390,12 +1394,16 @@ begin
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
+{$IFDEF HD}
+  DARSTELL.HDColumnOrigin(Column, Parity, WorldX, WorldY);
+{$ELSE}
   WorldX := PBuildMenuColumnOffsets(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginXSigned +
     PBuildMenuRowOffsets(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
   WorldY := PBuildMenuColumnOffsets(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginYSigned +
     PBuildMenuRowOffsets(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+{$ENDIF}
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then

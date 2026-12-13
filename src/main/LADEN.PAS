@@ -269,7 +269,11 @@ begin
   Bild.Width := Width;
   Bild.Top := 0;
   Bild.Left := 0;
+{$IFDEF HD}
+  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+{$ELSE}
   Top := Integer(MAP.DisplayHeight) - Height;
+{$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
   MapList.Enable(Bild);

@@ -44,6 +44,9 @@ begin
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
     Application.Title := 'Holiday Island';
+{$IFDEF HD}
+    STATEIO.ChooseHDLanguage;
+{$ENDIF}
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
     Application.CreateForm(TAuktionsform, MAP.AuctionDecisions.FormPtr);

@@ -44,6 +44,12 @@ const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
 
+{$IFDEF HD}
+var
+  HDMapWidth, HDMapHeight, HDColumnInset, HDRowInset, HDLastColumn: Integer;
+procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
+{$ENDIF}
+
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 procedure ScrollMapView(X, Y: Integer);
@@ -83,6 +89,25 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
+
+{$IFDEF HD}
+{ Every two columns repeat the native parity pattern one tile farther along each axis. }
+procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
+type
+  PColumns = ^TColumnOffsetRows;
+  PSteps = ^TRowStepPairs;
+  function Offset(Columns: PColumns; Steps: PSteps): Integer;
+  begin
+    Offset := Columns^[MapFacing, Parity, Column mod 2] +
+      ((Column - Column mod 2 - HDColumnInset) div 2) *
+      (Columns^[MapFacing, Parity, 2] - Columns^[MapFacing, Parity, 0]) -
+      (HDRowInset div 2) * (Steps^[MapFacing, 0] + Steps^[MapFacing, 1]);
+  end;
+begin
+  X := ViewportOriginXSigned + Offset(ColumnTileXOffsetsPtr, RowStepXTablePtr);
+  Y := ViewportOriginYSigned + Offset(ColumnTileYOffsetsPtr, RowStepYTablePtr);
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
@@ -126,6 +151,10 @@ type
 var
   Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
 begin
+{$IFDEF HD}
+  DATEN.MapOrientationSetFlag := 0;
+  RenderFullMapView;
+{$ELSE}
   if DATEN.MapOrientationSetFlag <> 0 then
   begin
     DATEN.MapOrientationSetFlag := 0;
@@ -270,6 +299,7 @@ begin
         else
           RenderFullMapView;
     end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000a075e }
@@ -546,7 +576,11 @@ begin
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
   else
+{$IFDEF HD}
+    R.LimitY := HDMapHeight;
+{$ELSE}
     R.LimitY := Size.Height;
+{$ENDIF}
   if Shift > 0 then
     StartRow := 26 - Shift
   else
@@ -560,15 +594,24 @@ begin
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
       Size.Height - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
+{$IFDEF HD}
+    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, HDMapHeight,
+      MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$ELSE}
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$ENDIF}
   for R.ColumnIndex := First to Last do
   begin
     R.ScreenY := StartRow * 16 + (-16);
+{$IFDEF HD}
+    HDColumnOrigin(R.ColumnIndex, R.ColumnParity, R.WorldX, R.WorldY);
+{$ELSE}
     R.WorldX := PRenderColumnOffsets(R.Tables[5])^[MapFacing, R.ColumnParity, R.ColumnIndex] + ViewportOriginXSigned +
       PRenderRowOffsets(R.Tables[6])^[MapFacing, R.ColumnParity, StartRow];
     R.WorldY := PRenderColumnOffsets(R.Tables[7])^[MapFacing, R.ColumnParity, R.ColumnIndex] + ViewportOriginYSigned +
       PRenderRowOffsets(R.Tables[8])^[MapFacing, R.ColumnParity, StartRow];
+{$ENDIF}
     R.RowParity := (1 - R.ColumnParity + StartRow) mod 2;
     R.GroundMaskPending := False;
     repeat
@@ -656,7 +699,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF HD}
                 if R.GroundMaskPending then
+{$ENDIF}
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
@@ -675,7 +720,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF HD}
                 if R.GroundMaskPending then
+{$ENDIF}
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
@@ -873,9 +920,15 @@ end;
 function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
   UpperBoundHeight: Integer): Boolean;
 begin
+{$IFDEF HD}
+  IsProjectedMapRangeVisible := (FirstColumn + HDColumnInset <= HDLastColumn) and
+    (LastColumn + HDColumnInset >= 0) and (UpperRow + HDRowInset >= 0) and
+    (LowerRow + HDRowInset <= HDMapHeight div 16 + 17 + LowerBoundHeight);
+{$ELSE}
   IsProjectedMapRangeVisible :=
     (FirstColumn <= LastViewportColumn) and (LastColumn >= 0) and
     (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow) and (((LowerBoundHeight * 9) div 32) + 42 >= LowerRow);
+{$ENDIF}
 end;
 {$F+}
 
@@ -1015,14 +1068,25 @@ end;
 { ADDRESS: MAIN 0x000a26c8 }
 procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
 begin
+{$IFDEF HD}
+  Inc(FirstColumn, HDColumnInset);
+  Inc(LastColumn, HDColumnInset);
+  if (LastColumn >= 0) and (FirstColumn <= HDLastColumn) then
+    RenderMapColumns(MaxInt32(FirstColumn, 0), MinInt32(LastColumn, HDLastColumn), 0);
+{$ELSE}
   if (LastColumn >= 0) and (FirstColumn <= LastViewportColumn) then
     RenderMapColumns(Word(MaxInt32(FirstColumn, 0)), Word(MinInt32(LastColumn, LastViewportColumn)), 0);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000a2700 }
 procedure RenderFullMapView;
 begin
+{$IFDEF HD}
+  RenderMapColumns(0, HDLastColumn, 0);
+{$ELSE}
   RenderMapColumns(0, LastViewportColumn, 0);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000a271b }

@@ -5,6 +5,9 @@ interface
 procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
 procedure ReadCoreGameState(var StateFile: file);
+{$IFDEF HD}
+procedure ChooseHDLanguage;
+{$ENDIF}
 procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
@@ -13,7 +16,11 @@ implementation
 uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, DIALOGS, SESSION,
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
-  UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
+  UBERMENU, SOUND, BAUEN, MAP, UEMAP2
+{$IFDEF HD}
+  , WinProcs, WinTypes
+{$ENDIF}
+  ;
 {$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
@@ -278,6 +285,27 @@ begin
   {$I+}
 end;
 
+{$IFDEF HD}
+procedure ChooseHDLanguage;
+var
+  Option: string;
+begin
+  Option := UpperCase(ParamStr(1));
+  if Option = '/DE' then
+    MAP.LocaleMode := 0
+  else if Option = '/EN' then
+    MAP.LocaleMode := 1
+  else
+    case WinProcs.MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
+      'Holiday Island HD', MB_YESNOCANCEL or MB_ICONQUESTION) of
+      IDNO: MAP.LocaleMode := 0;
+      IDYES: MAP.LocaleMode := 1;
+    else
+      Halt(0);
+    end;
+end;
+{$ENDIF}
+
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
@@ -302,7 +330,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case Byte(1) of
+    case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingSetupMessage;
       3: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       1, 2: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
@@ -330,13 +358,20 @@ begin
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
+{$IFDEF HD}
+  if MAP.LocaleMode = 0 then
+  begin
+    PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
+    MAP.UpgradeDirectoryPath := 'Deutsch\';
+  end;
+{$ENDIF}
 {$ENDIF}
   MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory + 'Szenario\';
   MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
-  case Byte(1) of
+  case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
     0:
       if SetupLine = '0' then
       begin
@@ -438,7 +473,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case Byte(1) of
+    case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingMediaMessage;
       3: MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
       1, 2: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';

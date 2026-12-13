@@ -39,6 +39,24 @@ make compare
 uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
 ```
 
+## Build Holiday Island HD
+
+With both retail references in `original/`, run `make hd`. The build compares both
+packaged retail executables byte for byte before compiling `dist/HOLIDAYHD.EXE`
+and `dist/HOLIDAYHD.MAP` with the `HD` and `FREE_DATA` switches.
+
+Use the settings art pack's HD installer to stage the 24-bit bitmaps and German
+text and speech alongside the English data. Launch from the installed game
+directory. Choose Deutsch or English at startup, or pass `/de` or `/en`. Both
+languages use the English edition's twelve scenario slots and save layout. The
+map window uses the available screen dimensions between 640×480 and 1920×1080.
+
+The HD build currently targets Win16 NE and runs under 32-bit Wine 8.0.
+Free Pascal 3.2.2 for Win32 stops at the Delphi 1 `Forms` dependency. A PE32 port
+needs compatible form classes and resources, fixed-width disk and state records,
+replacement of segmented pointers and 16-bit window and bitmap handles, and a
+Win32 audio backend for the `WAVEMIX` imports.
+
 ## Optional reference-based research
 
 To compare against a local game copy or derive the analysis-only data units,

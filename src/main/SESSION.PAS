@@ -46,6 +46,7 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, LocaleLetter);
+{$IFNDEF HD}
   case LocaleLetter of
     'E': MAP.LocaleMode := 2;
     'A': MAP.LocaleMode := 1;
@@ -53,6 +54,7 @@ begin
   else
     MAP.LocaleMode := 0;
   end;
+{$ENDIF}
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
@@ -189,6 +191,11 @@ begin
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
 end;
 
+{$IFDEF HD}
+const
+  MainScreenWindowIndex = 13;
+{$ENDIF}
+
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
 type
@@ -218,8 +225,14 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+{$IFDEF HD}
+        if WindowIndex = MainScreenWindowIndex then GeometryValue := 640;
+{$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+{$IFDEF HD}
+        if WindowIndex = MainScreenWindowIndex then GeometryValue := 479;
+{$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
         BlockWrite(StateFile, SavedFlag, 1);
@@ -239,20 +252,31 @@ var
   SavedFlag: Byte;
   GeometryValue: Integer;
   UnusedFramePointer: Pointer;
+{$IFDEF HD}
+  RestoreGeometry: Boolean;
+{$ENDIF}
 begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
+{$IFDEF HD}
+        RestoreGeometry := (WindowIndex <> MainScreenWindowIndex) and
+          not (WindowIndex in WindowGeometryRestoreExclusions);
+{$ENDIF}
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Top := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Left := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Width := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) - GFX.MaxInt32(LongInt(Height), 16));

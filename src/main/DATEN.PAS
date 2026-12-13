@@ -1265,6 +1265,9 @@ begin
   until RequiredMediaPresent;
 {$ENDIF}
   MONITOR.InitializeSessionOptions;
+{$IFDEF HD}
+  TControl(MAP.BackgroundFormPtr).Show;
+{$ENDIF}
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;

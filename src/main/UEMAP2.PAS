@@ -280,7 +280,11 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE;
+uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE
+{$IFDEF HD}
+  , DARSTELL
+{$ENDIF}
+  ;
 {$ELSE}
 uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, UIBASE;
 {$ENDIF}
@@ -707,13 +711,58 @@ end;
 var
   OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 
+{$IFDEF HD}
+function HDOverviewOutline(var Window: TOverviewWindowView): TRect;
+var
+  HorizontalGrowth, VerticalGrowth: Integer;
+begin
+  if MapFacing mod 2 = 0 then
+  begin
+    HorizontalGrowth := (HDMapWidth - 624) div 16;
+    VerticalGrowth := (HDMapHeight - 404) div 16;
+  end
+  else
+  begin
+    HorizontalGrowth := (HDMapHeight - 404) div 8;
+    VerticalGrowth := (HDMapWidth - 624) div 32;
+  end;
+  with Result do
+  begin
+    Left := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1 -
+      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6] - HorizontalGrowth div 2;
+    Top := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
+      Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7] - VerticalGrowth div 2;
+    Right := Left + OutlineGeometry.Rows[MapFacing, 0] + HorizontalGrowth;
+    Bottom := Top + OutlineGeometry.Rows[MapFacing, 1] + VerticalGrowth;
+  end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00171349 }
 procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
 var
   SourceDC, DestinationDC: Word;
+{$IFDEF HD}
+  Bounds: TRect;
+  PreviousMode: Integer;
+{$ENDIF}
 begin
   DestinationDC := TImage(Window.MapImage).Canvas.Handle;
   SourceDC := Window.ViewportOutlineBitmap.Canvas.Handle;
+{$IFDEF HD}
+  Bounds := HDOverviewOutline(Window);
+  PreviousMode := WinProcs.SetStretchBltMode(DestinationDC, COLORONCOLOR);
+  with Bounds do
+  begin
+    WinProcs.StretchBlt(DestinationDC, Left, Top, Right - Left, Bottom - Top, SourceDC,
+      OutlineGeometry.Rows[MapFacing, 2], OutlineGeometry.Rows[MapFacing, 3],
+      OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SRCAND);
+    WinProcs.StretchBlt(DestinationDC, Left, Top, Right - Left, Bottom - Top, SourceDC,
+      OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5],
+      OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SRCINVERT);
+  end;
+  WinProcs.SetStretchBltMode(DestinationDC, PreviousMode);
+{$ELSE}
   WinProcs.BitBlt(DestinationDC,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
       Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
@@ -728,11 +777,20 @@ begin
       OutlineGeometry.Rows[MapFacing, 7],
     OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
     OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5], SRCINVERT);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00171485 }
 procedure EraseOverviewViewportOutline(var Window: TOverviewWindowView);
 var
+{$IFDEF HD}
+  Bounds: TRect;
+begin
+  Bounds := HDOverviewOutline(Window);
+  with Bounds do
+    if (Right > 0) and (Bottom > 0) then
+      DrawOverviewPixels(GFX.MaxInt32(0, Left - 1), GFX.MaxInt32(0, Top - 1), Right, Bottom, Window);
+{$ELSE}
   OutlineX, OutlineY: Integer;
 begin
   OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
@@ -741,6 +799,7 @@ begin
     Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7];
   DrawOverviewPixels(OutlineX - 1, OutlineY - 1,
     OutlineGeometry.Rows[MapFacing, 0] + OutlineX, OutlineGeometry.Rows[MapFacing, 1] + OutlineY, Window);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00171504 }

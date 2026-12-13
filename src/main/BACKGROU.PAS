@@ -174,10 +174,18 @@ begin
     110:
       begin
         DeactivateWaveMixer;
+{$IFDEF HD}
+        WindowState := wsNormal;
+        MAP.DisplayWidth := Screen.Width;
+        MAP.DisplayHeight := Screen.Height;
+        SetBounds(0, 0, MAP.DisplayWidth, MAP.DisplayHeight);
+        backgroundimage.Stretch := True;
+{$ENDIF}
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
         FilmPanel.Top := (Height - FilmPanel.Height) div 2;
         FilmPanel.Left := (Width - FilmPanel.Width) div 2;
+{$IFNDEF HD}
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -208,6 +216,7 @@ begin
           MAP.DisplayWidth := Width;
           MAP.DisplayHeight := Height;
         end;
+{$ENDIF}
         backgroundimage.Width := MAP.DisplayWidth;
         backgroundimage.Height := MAP.DisplayHeight;
         backgroundimage.Top := 0;
@@ -271,6 +280,9 @@ begin
       end;
     430:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -281,6 +293,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 440;
       end;
@@ -292,6 +305,9 @@ begin
       end;
     450:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -302,6 +318,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 500;
       end;
@@ -379,6 +396,9 @@ begin
       end;
     1130:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -389,6 +409,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 10;
         Timer1.Tag := 1140;
       end;

@@ -1131,8 +1131,14 @@ var
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
+{$IFDEF HD}
+  WinProcs.StretchBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
+    SourceDC, LongInt(Left) * 640 div SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Width, 0,
+    LongInt(Width) * 640 div SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Width, 18, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
@@ -1159,8 +1165,16 @@ end;
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(S: string);
 begin
+{$IFDEF HD}
+  with SCHIRM.THauptschirm(MAP.MainScreenFormPtr) do
+  begin
+    RestoreInfoImageStrip(InfoImage.Width - 240, 240);
+    DrawBitmapText(InfoImage, 10, InfoImage.Width - 190, 1, 182, 1, 2, S);
+  end;
+{$ELSE}
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000622de }
