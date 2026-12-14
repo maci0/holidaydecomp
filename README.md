@@ -20,9 +20,9 @@ reconstruction before the HD changes.
 | --- | --- | --- | --- | --- | --- |
 | Win16 German | `HOLIDAY.EXE` | German | Classic | Retail | `./build.sh main` |
 | Win16 English | `HOLIDAYE.EXE` | English | Classic | Retail | `./build.sh english` |
-| Win16 HD | `HOLIDAYHD.EXE` | German or English | Up to 1920×1080, indexed or 24-bit | On or off | `make hd` |
+| Win16 HD | `HOLIDAYHD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make hd` |
 | Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
-| Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | Up to 1920×1080, indexed or 24-bit | On or off | `make win32` |
+| Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make win32` |
 
 Both `make hd` and `make win32` **rebuild and byte-compare both retail editions**
 before compiling the requested version. Only the two retail builds reproduce
@@ -33,8 +33,10 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 ### Graphical launcher
 
 Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Select a build,
-language and installed asset set. HD adds resolution, interface scale and terrain
-fixes. See [launcher setup](launcher/README.md) and the
+language and installed asset set. Choose **Original text** to use local game
+wording with the free artwork. HD defaults to the desktop size. Choose a
+preset or type a [custom size](docs/build.md#build-holiday-island-hd), then
+set the interface scale and terrain fixes. See [launcher setup](launcher/README.md) and the
 [free asset pack](https://github.com/maci0/holiday-free-data).
 
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
@@ -43,6 +45,9 @@ fixes. See [launcher setup](launcher/README.md) and the
 This in-game broadcast follows the windsurfing auction.
 
 ![Island Dispatch over a palm-lined coast in the English Win32 HD game](assets/win32-hd-news.png)
+
+[Open the full 3840×2160 island map](assets/win16-hd-4k.png) from Win16 HD.
+The 2× interface doubles the controls while the terrain stays at native scale.
 
 ## Reconstruction status
 
