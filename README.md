@@ -4,11 +4,40 @@
 
 # holidaydecomp
 
-Object Pascal reconstruction of both Win16 **Holiday Island** editions.
-This source builds byte-identical German and English executables without the
+Object Pascal reconstruction of **Holiday Island**. Both retail Win16 builds
+reproduce the German and English executables byte for byte without the
 original game EXEs. Naming and annotations are still improving.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/forms/README.md)
+
+## Choose a version
+
+All versions build from [one Pascal source tree](src/main). The
+[pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the
+reconstruction before the HD changes.
+
+| Version | Executable in `dist/` | Language | Graphics | Terrain fixes | Build |
+| --- | --- | --- | --- | --- | --- |
+| Win16 German | `HOLIDAY.EXE` | German | Classic | Retail | `./build.sh main` |
+| Win16 English | `HOLIDAYE.EXE` | English | Classic | Retail | `./build.sh english` |
+| Win16 HD | `HOLIDAYHD.EXE` | German or English | Up to 1920×1080, indexed or 24-bit | On or off | `make hd` |
+| Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
+| Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | Up to 1920×1080, indexed or 24-bit | On or off | `make win32` |
+
+Both `make hd` and `make win32` **rebuild and byte-compare both retail editions**
+before compiling the requested version. Only the two retail builds reproduce
+the original files. For the classic Win16 free pack, use the separate
+[`--free-data` builds](docs/build.md#build-holiday-island-hd). Use Win16 HD
+for bilingual play. The Win32 ports still need full gameplay and save testing.
+
+### Graphical launcher
+
+Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Select a build,
+language and installed asset set. HD adds resolution, interface scale and terrain
+fixes. See [launcher setup](launcher/README.md) and the
+[free asset pack](https://github.com/maci0/holiday-free-data).
+
+![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
 
 ## Reconstruction status
 

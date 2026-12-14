@@ -41,14 +41,44 @@ uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --wi
 
 ## Build Holiday Island HD
 
-With both retail references in `original/`, run `make hd`. The build compares both
-packaged retail executables byte for byte before compiling `dist/HOLIDAYHD.EXE`
-and `dist/HOLIDAYHD.MAP` with the `HD` and `FREE_DATA` switches.
+With both references in `original/`, run `make hd` for Win16 NE or `make win32`
+for both experimental PE32 builds. Each command first rebuilds both retail
+executables and stops on any byte difference. Win16 HD produces
+`dist/HOLIDAYHD.EXE` and `dist/HOLIDAYHD.MAP`. All three bilingual builds use
+`ENGLISH`, `FREE_DATA` and `BILINGUAL`. The HD builds also define `HD`.
 
-Use the settings art pack's HD installer to stage the 24-bit bitmaps and German
-text and speech alongside the English data. Both languages use the English
-edition's twelve scenario slots and save layout. Launch from the installed game
-directory.
+For Win32, install Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK
+with `BIN/DCC32.EXE` and `LIB/Obj`. Set `DELPHI32` to the SDK root. The build
+compiles the tracked forms as Win32 resources and writes `HOLIDAY32.EXE` and
+`HOLIDAY32HD.EXE` with their maps in `dist/`. The earlier Free Pascal 3.2.2
+attempt stopped at the Delphi 1 `Forms` dependency.
+
+To prepare the [launcher](../launcher/README.md) with a sibling
+[free data checkout](https://github.com/maci0/holiday-free-data), choose the
+commands for the editions you want. Each installer needs a new directory. The
+two classic Win16 free builds work without retail references.
+
+```sh
+mkdir -p play
+./build.sh main --free-data
+./build.sh english --free-data
+../holiday-free-data/install.sh german dist/free-data/main/HOLIDAY.EXE play/german-free
+../holiday-free-data/install.sh english dist/free-data/english/HOLIDAYE.EXE play/english-free
+make hd
+../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-rgb
+../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-free free
+make win32
+../holiday-free-data/install.sh classic32 dist/HOLIDAY32.EXE play/classic32-free
+../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-rgb
+../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-free free
+python3 launcher/holiday.py
+```
+
+The bilingual installers stage German text and speech alongside the English
+data. Both languages share the English edition's twelve scenario slots and
+save layout. HD installs 24-bit bitmaps where the artwork exceeds 256 colors.
+Use `free` to keep indexed bitmaps. For a direct launch, run the executable
+from its installed game directory. Win16 HD has been tested with 32-bit Wine 8.0.
 
 ```sh
 wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
@@ -62,12 +92,19 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
   It needs at least 1280×960 and rounds odd dimensions down to even pixels.
   Smaller windows use the default `/scale=1`.
 - `/skipintro` skips the introductory movies and title splash.
+- HD defaults to `/fixes`, clearing overlapping land, road and river pixels
+  before painting. `/original` restores the original mask conditions and can
+  bring back visible seams. It leaves HD sizing and runtime compatibility
+  changes in place. Win32 classic accepts only the language and intro options.
 
-The HD build currently targets Win16 NE and runs under 32-bit Wine 8.0.
-Free Pascal 3.2.2 for Win32 stops at the Delphi 1 `Forms` dependency. A PE32 port
-needs compatible form classes and resources, fixed-width disk and state records,
-replacement of segmented pointers and 16-bit window and bitmap handles, and a
-Win32 audio backend for the `WAVEMIX` imports.
+Win32 uses its own VCL controls and resources. The port replaces segmented
+pointers, widens window and bitmap handles and retains 16-bit fields in saved
+records. Gameplay and save compatibility still need testing.
+
+Use the pack's `WAVEMIX` runtime for Win32. The [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm)
+ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte
+playback record. Holiday expects 18 bytes. Renaming that DLL would call the
+wrong functions.
 
 ## Optional reference-based research
 
