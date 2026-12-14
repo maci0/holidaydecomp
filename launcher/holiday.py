@@ -26,10 +26,11 @@ ACCENT = "#8ce2c0"
 class Launcher:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.overrides: dict[tuple[str, str], Path] = {}
+        self.overrides: dict[str, Path] = {}
         variant, pack = launch.default_profile(launch.PLAY_ROOT)
         self.build = tk.StringVar(root, variant)
         self.assets = tk.StringVar(root, pack)
+        self.original_text = tk.BooleanVar(root, False)
         self.language = tk.StringVar(root, next(iter(launch.LANGUAGES)))
         self.bilingual_language = self.language.get()
         self.size = tk.StringVar(root, launch.SIZES[0])
@@ -64,7 +65,11 @@ class Launcher:
         ttk.Label(version_header, text="Game version", style="Heading.TLabel").pack(side="left")
         ttk.Label(version_header, text="32-bit builds are experimental", style="Muted.TLabel").pack(side="right")
         self.choices(body, {key: build.label for key, build in launch.BUILDS.items()}, self.build)
-        ttk.Label(body, text="Asset pack", style="Heading.TLabel").pack(anchor="w", pady=(15, 0))
+        asset_header = ttk.Frame(body)
+        asset_header.pack(fill="x", pady=(15, 0))
+        ttk.Label(asset_header, text="Asset pack", style="Heading.TLabel").pack(side="left")
+        self.original_text_choice = ttk.Checkbutton(asset_header, text="Original text", variable=self.original_text)
+        self.original_text_choice.pack(side="right")
         self.asset_choices = self.choices(body, launch.ASSETS, self.assets)
         ttk.Label(body, textvariable=self.asset_hint, style="Muted.TLabel").pack(anchor="w", pady=(6, 0))
 
@@ -81,6 +86,7 @@ class Launcher:
         options.pack(fill="x")
         self.language_choice = self.option(options, 0, "Language", self.language, tuple(launch.LANGUAGES))
         self.size_choice = self.option(options, 1, "Window size", self.size, launch.SIZES, editable=True)
+        self.size_choice.configure(height=len(launch.SIZES))
         self.scale_choice = self.option(options, 2, "Interface scale", self.scale, ("1×", "2×"))
 
         switches = ttk.Frame(body)
@@ -104,6 +110,7 @@ class Launcher:
         self.language_choice.bind("<<ComboboxSelected>>", self.save_language)
         self.build.trace_add("write", self.refresh)
         self.assets.trace_add("write", self.refresh)
+        self.original_text.trace_add("write", self.refresh)
         root.bind("<FocusIn>", self.update_status)
         self.refresh()
 
@@ -175,11 +182,11 @@ class Launcher:
         self.bilingual_language = self.language.get()
 
     @property
-    def profile(self) -> tuple[str, str]:
-        return self.build.get(), self.assets.get()
+    def profile(self) -> str:
+        return launch.installation_name(self.build.get(), self.assets.get(), self.original_text.get())
 
     def installation(self) -> Path:
-        return self.overrides.get(self.profile, launch.PLAY_ROOT / "-".join(self.profile))
+        return self.overrides.get(self.profile, launch.PLAY_ROOT / self.profile)
 
     def refresh(self, *_args: str) -> None:
         build = launch.BUILDS[self.build.get()]
@@ -187,6 +194,7 @@ class Launcher:
             self.assets.set("free")
             return
         self.asset_choices["rgb"].configure(state="normal" if build.hd else "disabled")
+        self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
         self.language.set(build.fixed_language or self.bilingual_language)
         self.language_choice.configure(state="disabled" if build.fixed_language else "readonly")
         self.size_choice.configure(state="normal" if build.hd else "disabled")

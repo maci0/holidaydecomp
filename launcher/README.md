@@ -16,9 +16,13 @@ Choose a game version and asset pack. The launcher looks in `play/<version>-<pac
 - **Free · HD** (`rgb`) uses the 24-bit replacement assets with either HD version.
 - **Original** (`original`) uses your own prepared retail media. Match the language of either 16-bit retail build. For bilingual builds, prepare the 12-scenario English set and the `Deutsch` files together with the appropriate runtime. See the [build and launch guide](../docs/build.md) and [retail installation instructions](../docs/install.md).
 
+**Original text** selects a separate `play/<version>-<pack>-text/` installation with free media and compatible retail text. Run the free pack's `install.sh` into that folder with `HOLIDAY_TEXT_DE` and/or `HOLIDAY_TEXT_EN` set to your extracted German and English installation roots. Both roots need `TEXTE`. The English root also needs `UPGRADE`.
+
 Each version and pack uses its own game folder for settings, scores and saves. The launcher starts the installed EXE from that folder and leaves installation to the game's setup process or the pack installer. For example, `play/hd32-rgb/` needs `HOLIDAY32HD.EXE` alongside the prepared HD files.
 
-Both HD versions and 32-bit Classic support English, German, the language saved by the game, an on-startup language prompt and **Skip intro**. The HD versions also support a custom window from 640×480 to 1920×1080, 1× or 2× interface scaling and a terrain fixes toggle. The game clamps the window to the available display. The 2× interface requires at least 1280×960 after clamping.
+Both HD versions and 32-bit Classic support English, German, saved language, an on-startup language prompt and **Skip intro**. HD also offers 1× or 2× interface scaling and a terrain fixes toggle.
+
+**Window size** offers presets including 1920×1080, ultrawide 3440×1440 and 4K 3840×2160. You can type any width × height from 640×480 up to 8192 pixels per axis and 35,389,440 pixels total. **Game default** fits the primary desktop within those limits. The game clips explicit sizes to the desktop. The 2× interface requires at least 1280×960 after clipping and rounds odd dimensions down to the nearest even pixel.
 
 ## Wine 8 on Linux
 

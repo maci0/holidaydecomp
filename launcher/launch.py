@@ -27,7 +27,12 @@ BUILDS = {
 }
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
 LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", "Deutsch": "/de"}
-SIZES = ("Game default", "640×480", "1024×768", "1280×720", "1280×960", "1600×1000", "1920×1080")
+SIZES = (
+    "Game default", "640×480", "1024×768", "1280×720", "1280×960", "1600×1000", "1920×1080",
+    "2560×1080", "2560×1440", "3440×1440", "3840×1600", "3840×2160", "5120×1440", "5120×2160", "7680×4320",
+)
+MAX_DIMENSION = 8192
+MAX_PIXELS = 8192 * 4320
 PLAY_ROOT = Path(__file__).resolve().parent.parent / "play"
 WINE8_IMAGE = "rebrew/delphi:1.0-win16"
 
@@ -56,6 +61,11 @@ def default_profile(play_root: Path) -> tuple[str, str]:
     return "hd", "rgb"
 
 
+def installation_name(variant: str, pack: str, original_text: bool) -> str:
+    suffix = "-text" if original_text and pack != "original" else ""
+    return f"{variant}-{pack}{suffix}"
+
+
 def launch_arguments(build: Build, language: str, size: str, scale: str,
                      fixes: bool, skip_intro: bool) -> list[str]:
     if build.fixed_language:
@@ -70,8 +80,10 @@ def launch_arguments(build: Build, language: str, size: str, scale: str,
             if dimensions is None:
                 raise ValueError("Enter the window size as width × height, for example 1280×720.")
             width, height = (int(value) for value in dimensions.groups())
-            if not (640 <= width <= 1920 and 480 <= height <= 1080):
-                raise ValueError("Window width must be 640–1920 and height 480–1080 pixels.")
+            if not (640 <= width <= MAX_DIMENSION and 480 <= height <= MAX_DIMENSION):
+                raise ValueError(f"Window width must be 640–{MAX_DIMENSION} and height 480–{MAX_DIMENSION} pixels.")
+            if width * height > MAX_PIXELS:
+                raise ValueError(f"Window dimensions must fit within {MAX_PIXELS:,} pixels in total.")
             if scale == "2×" and (width < 1280 or height < 960):
                 raise ValueError("2× interface scale requires a window of at least 1280×960.")
             args.append(f"/size={width}x{height}")

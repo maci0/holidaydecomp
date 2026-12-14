@@ -36,16 +36,33 @@ class LaunchArgumentsTest(unittest.TestCase):
                 self.assertEqual(launch.launch_arguments(build, "Ask on startup", "1920X1080", "2×", True, False),
                                  ["/lang", "/size=1920x1080", "/scale=2", "/fixes"])
 
+    def test_hd_large_presets_and_custom_windows(self):
+        for variant in ("hd", "hd32"):
+            for size in ("2560×1440", "3440×1440", "3840×2160", "4567×2049", "7680×4320", "8192×4320", "2160×8192"):
+                with self.subTest(variant=variant, size=size):
+                    args = launch.launch_arguments(launch.BUILDS[variant], "English", size, "2×", True, False)
+                    self.assertEqual(args, ["/en", f"/size={size.replace('×', 'x')}", "/scale=2", "/fixes"])
+
     def test_invalid_hd_dimensions_and_scale(self):
         build = launch.BUILDS["hd32"]
-        for invalid in ("1920", "-640x480", "６４０×４８０", "639x480", "640x479", "1921x1080", "1920x1081"):
+        for invalid in ("1920", "-640x480", "６４０×４８０", "639x480", "640x479", "8193x480", "640x8193"):
             with self.subTest(size=invalid), self.assertRaises(ValueError):
                 launch.launch_arguments(build, "English", invalid, "1×", True, False)
+        with self.assertRaisesRegex(ValueError, "35,389,440"):
+            launch.launch_arguments(build, "English", "8192x4321", "1×", True, False)
         with self.assertRaisesRegex(ValueError, "1280×960"):
             launch.launch_arguments(build, "English", "1280x720", "2×", True, False)
 
 
 class InstallationTest(unittest.TestCase):
+    def test_original_text_selects_a_separate_free_installation(self):
+        for pack in ("free", "rgb", "original"):
+            with self.subTest(pack=pack):
+                base = f"hd32-{pack}"
+                self.assertEqual(launch.installation_name("hd32", pack, False), base)
+                self.assertEqual(launch.installation_name("hd32", pack, True),
+                                 base if pack == "original" else f"{base}-text")
+
     def test_prefers_an_installed_16_bit_build(self):
         with tempfile.TemporaryDirectory() as directory:
             play = Path(directory)
