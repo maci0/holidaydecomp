@@ -448,6 +448,11 @@ const
 const
   ComputerOpponentCountIndex = 0;
   LastConfiguredActorIndex = 1;
+{$IFDEF HD_WIN32}
+  PlayerNames: array[0..7] of string[255] = ('Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
+  TileOwnerDisplayNames: array[0..8] of string[255] = (
+    'keiner', 'Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
+{$ENDIF}
 
 var
   AccountingScoreInput: ShortInt absolute AccountingScoreBytes;
@@ -497,10 +502,12 @@ var
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;
+{$IFNDEF HD_WIN32}
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
+{$ENDIF}
   ActorCountBytes: array[0..1] of Byte absolute ActorCountStorage;
-  PlayerNameSelectionStrides: array[0..9] of Integer absolute PlayerNameSelectionStrideBytes;
+  PlayerNameSelectionStrides: array[0..9] of SmallInt absolute PlayerNameSelectionStrideBytes;
   SelectedMapFileName: string[12] absolute SelectedMapFileNameBytes;
   StartMenuEconomyLevelSnapshot: UIBASE.TOptionWords absolute StartMenuEconomyLevelSnapshotBytes;
   DeferBackgroundShowToTimer: Byte absolute DeferBackgroundShowToTimerBytes;
