@@ -802,8 +802,12 @@ begin
 {$IFDEF HD}
               if R.GroundMaskPending or FixTerrainMasks then
 {$ELSE}
+{$IFDEF HD_WIN32}
+              if R.GroundMaskPending then
+{$ELSE}
 {$IFNDEF FREE_DATA}
               if R.GroundMaskPending then
+{$ENDIF}
 {$ENDIF}
 {$ENDIF}
               begin
