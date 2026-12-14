@@ -1193,14 +1193,18 @@ type
     TitleDoubleClick: Byte;
   end;
   PTimerMoney = ^TTimerMoney;
+{$IFDEF HD_WIN32}
+  TTimerOverview = UEMAP2.TOverviewWindowView;
+{$ELSE}
   TTimerOverview = packed record
-    Prefix: array[0..391] of Byte;
+    FormFields: array[1..392] of Byte;
     MenuImage: TImage;
     Gap: array[0..129] of Byte;
-    Rects: UEMAP2.POverviewLayoutBounds;
+    LayoutControlBounds: UEMAP2.POverviewLayoutBounds;
     HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
   end;
+{$ENDIF}
   PTimerOverview = ^TTimerOverview;
   TTimerHints = packed record
     case Byte of
@@ -1252,26 +1256,28 @@ begin
           end;
       end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
-      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
+      if (TWinControl(@FormFields[1]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+        TControl(@FormFields[1]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
 {$IFDEF HD}
-          if UEMAP2.HitTestOverviewControl((CursorPos.X - (MenuImage.Left + TControl(@Prefix[0]).Left)) div UIScale,
-            (CursorPos.Y - (TControl(@Prefix[0]).Top + MenuImage.Top)) div UIScale,
+          if UEMAP2.HitTestOverviewControl(
+            (CursorPos.X - (TImage(MenuImage).Left + TControl(@FormFields[1]).Left)) div UIScale,
+            (CursorPos.Y - (TControl(@FormFields[1]).Top + TImage(MenuImage).Top)) div UIScale,
 {$ELSE}
-          if UEMAP2.HitTestOverviewControl(CursorPos.X - (MenuImage.Left + TControl(@Prefix[0]).Left),
-            CursorPos.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
+          if UEMAP2.HitTestOverviewControl(CursorPos.X - (TImage(MenuImage).Left + TControl(@FormFields[1]).Left),
+            CursorPos.Y - (TControl(@FormFields[1]).Top + TImage(MenuImage).Top),
 {$ENDIF}
-            OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
+            OverviewItem, UEMAP2.POverviewWindowView(@FormFields[1])^) <> 0 then
           begin
-            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
-                 MenuImage.Left + TControl(@Prefix[0]).Left,
-              Integer(Rects^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
-                 TControl(@Prefix[0]).Top + MenuImage.Top,
+            HELP.ShowContextHint(
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
+                 TImage(MenuImage).Left + TControl(@FormFields[1]).Left,
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
+                 TControl(@FormFields[1]).Top + TImage(MenuImage).Top,
               Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
-            TWinControl(@Prefix[0]).SetFocus;
+            TWinControl(@FormFields[1]).SetFocus;
             Found := True;
             Break;
           end;
