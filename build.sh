@@ -34,7 +34,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
                 defines='ENGLISH;FREE_DATA;BILINGUAL;HD_WIN32'
                 if [ "$name" = HOLIDAY32HD ]; then defines="$defines;HD"; fi
                 wine "$compiler" -Q -B -CG -GD "-U$units" '-AWinTypes=Windows;WinProcs=Windows' \
-                    "-D$defines" '-$H-' '-$J+' '-$A-' '-$Z1' HOLIDAY.DPR
+                    "-D$defines" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" HOLIDAY.DPR
                 mv HOLIDAY.exe "$name.EXE"
                 mv HOLIDAY.map "$name.MAP"
             done

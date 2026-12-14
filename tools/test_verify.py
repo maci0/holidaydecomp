@@ -94,4 +94,5 @@ esac
             for name, extra_define in (("HOLIDAY32", ""), ("HOLIDAY32HD", ";HD")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-DENGLISH;FREE_DATA;BILINGUAL;HD_WIN32{extra_define}", options)
+                self.assertEqual(options[-5:], ["-$H-", "-$J+", "-$A-", "-$Z1", "HOLIDAY.DPR"])
                 self.assertTrue((root / f"dist/{name}.MAP").is_file())
