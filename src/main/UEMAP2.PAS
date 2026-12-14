@@ -280,7 +280,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE
 {$IFDEF HD}
   , DARSTELL
 {$ENDIF}
@@ -1070,7 +1071,7 @@ begin
   MaximumScrollValue := Window.VerticalScrollMaximum;
   ScrollValue := Window.VerticalScrollValue;
   TrackStartY := 16;
-  TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
+  TrackEndY := TImage(Window.VerticalScrollImage).{$IFDEF HD}Picture.{$ENDIF}Height - 16 - 19;
   ThumbY := ((ScrollValue - MinimumScrollValue) * (TrackEndY - TrackStartY) +
       (MaximumScrollValue - MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewVerticalThumbY := ThumbY;
@@ -1085,7 +1086,7 @@ begin
   MaximumScrollValue := Window.VerticalScrollMaximum;
   ThumbPixelY := ThumbY;
   TrackStartY := 16;
-  TrackEndY := TImage(Window.VerticalScrollImage).Height - 16 - 19;
+  TrackEndY := TImage(Window.VerticalScrollImage).{$IFDEF HD}Picture.{$ENDIF}Height - 16 - 19;
   ScrollValue := ((ThumbPixelY - TrackStartY) * (MaximumScrollValue - MinimumScrollValue) +
       (TrackEndY - TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
   OverviewVerticalThumbYToScrollValue := ScrollValue;
@@ -1172,11 +1173,11 @@ begin
     StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
     StartOverviewVerticalScroll(1, @POverviewWindowView(Self)^);
   end
-  else if NSScrollbild.Height - 16 <= Y then
+  else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 <= Y then
   begin
     SourceDC := TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
     NSScrollbild.Refresh;
     PlaySoundEffect(9);
@@ -1214,8 +1215,8 @@ begin
       ThumbPixelY := Y - Integer(State.VerticalThumbGrabY);
       if ThumbPixelY < 0 then
         ThumbPixelY := 0
-      else if NSScrollbild.Height - 14 < ThumbPixelY then
-        ThumbPixelY := NSScrollbild.Height - 14;
+      else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 14 < ThumbPixelY then
+        ThumbPixelY := NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 14;
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POverviewWindowView(Self)^) -
           Integer(State.MapScrollPixelY)), POverviewWindowView(Self)^);
     end;
@@ -1587,6 +1588,9 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1;
   Image.Left := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left);
   Image.Top := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top);
+{$IFDEF HD}
+  ScaleChild(Image);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0017346a }
@@ -1672,6 +1676,10 @@ begin
   end
   else if Shift = [ssRight] then
   begin
+{$IFDEF HD}
+    with POverviewWindowView(Self)^ do
+      PanOverviewMap(X - MapImageWidth div 2, Y - MapImageHeight div 2, POverviewWindowView(Self)^);
+{$ELSE}
     POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
       TImage(POverviewWindowView(Self)^.MapImage).Left +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Right) -
@@ -1683,6 +1691,7 @@ begin
     WinProcs.GetCursorPos(CursorPos);
     PanOverviewMap(-POverviewPanAnchorView(Self)^.X + CursorPos.X, -POverviewPanAnchorView(Self)^.Y + CursorPos.Y,
       POverviewWindowView(Self)^);
+{$ENDIF}
     SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
     TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   end;
@@ -1694,9 +1703,9 @@ var
   UnusedFrameLongA, UnusedFrameLongB: LongInt;
 begin
   if X < 0 then Exit;
-  if X > POverviewWindowView(Self)^.MapImage^.Width then Exit;
+  if X > POverviewWindowView(Self)^.{$IFDEF HD}MapImageWidth{$ELSE}MapImage^.Width{$ENDIF} then Exit;
   if Y < 0 then Exit;
-  if Y > POverviewWindowView(Self)^.MapImage^.Height then Exit;
+  if Y > POverviewWindowView(Self)^.{$IFDEF HD}MapImageHeight{$ELSE}MapImage^.Height{$ENDIF} then Exit;
   if Shift <> [ssLeft] then Exit;
   EraseOverviewViewportOutline(POverviewWindowView(Self)^);
   X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
@@ -1761,7 +1770,7 @@ begin
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -1816,7 +1825,8 @@ begin
   end
   else if State.PressedControl = 1 then
     if State.HeadingDoubleClick = 0 then
-      Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
+      Height :=
+      (Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
   State.PressedControl := 0;
 end;
 
@@ -1824,11 +1834,13 @@ end;
 procedure ResizeOverviewForLayout(var Window: TOverviewWindowView);
 begin
   TUebersichtsmap2(@Window).Height := 0;
-  TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
+  TUebersichtsmap2(@Window).Width :=
+      (Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
   LayoutOverviewControls(Window);
   SelectOverviewLayer(10, Window);
   SyncOverviewScrollThumbs(Window);
-  TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
+  TUebersichtsmap2(@Window).Height :=
+      (Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00173eee }
@@ -1858,15 +1870,18 @@ begin
   if Window.WindowHeight > 0 then
   begin
     TUebersichtsmap2(@Window).Height := 0;
-    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
+    TUebersichtsmap2(@Window).Width :=
+      (Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
     LayoutOverviewControls(Window);
     SelectOverviewLayer(10, Window);
     SyncOverviewScrollThumbs(Window);
-    TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
+    TUebersichtsmap2(@Window).Height :=
+      (Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
   end
   else
   begin
-    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
+    TUebersichtsmap2(@Window).Width :=
+      (Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
     LayoutOverviewControls(Window);
     SelectOverviewLayer(10, Window);
     SyncOverviewScrollThumbs(Window);
@@ -1888,7 +1903,11 @@ begin
   TControl(@Window).BringToFront;
   SyncOverviewScrollThumbs(Window);
   DrawOverviewCloseCaption(Window);
-  TControl(@Window).Height := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom + 1;
+  TControl(@Window).Height :=
+      (Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom + 1){$IFDEF HD} * UIScale{$ENDIF};
+{$IFDEF HD}
+  RaiseGamePanel(TForm(@Window), TControl(MAP.MainScreenFormPtr));
+{$ENDIF}
   PlaySoundEffect(13);
 end;
 
@@ -2020,7 +2039,8 @@ begin
   Window.LayerIndex := 5;
   LayoutOverviewControls(Window);
   TForm(@Window).Height := 0;
-  TForm(@Window).Width := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right + 1;
+  TForm(@Window).Width :=
+      (Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right + 1){$IFDEF HD} * UIScale{$ENDIF};
   TForm(@Window).Top := 0;
   TForm(@Window).Left := 0;
   Window.MapScrollPixelX :=

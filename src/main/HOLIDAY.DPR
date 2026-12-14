@@ -31,6 +31,9 @@ type
 var
   ModuleState: TModuleState absolute MAP.ModuleHandleWord;
   SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
+{$IFDEF HD}
+  FormIndex: Integer;
+{$ENDIF}
 {$ELSE}
 var
   ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
@@ -43,9 +46,11 @@ begin
   ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
-    Application.Title := 'Holiday Island';
 {$IFDEF HD}
+    Application.Title := 'Holiday Island HD';
     STATEIO.ChooseHDLanguage;
+{$ELSE}
+    Application.Title := 'Holiday Island';
 {$ENDIF}
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
@@ -66,6 +71,10 @@ begin
     Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
+{$IFDEF HD}
+    for FormIndex := 0 to Screen.FormCount - 1 do
+      Screen.Forms[FormIndex].Caption := Application.Title;
+{$ENDIF}
     Application.Run;
 {$IFDEF ENGLISH}
     SetErrorMode(SavedErrorMode);

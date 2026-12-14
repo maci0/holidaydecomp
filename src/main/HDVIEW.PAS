@@ -1,0 +1,189 @@
+unit HDVIEW;
+{ Imported only by the HD build. Keep physical pixels out of the native control tables. }
+interface
+uses Classes, Controls, Forms, ExtCtrls, Graphics;
+
+var
+  WindowWidth, WindowHeight, UIScale: Integer;
+  SkipIntro: Boolean;
+
+function ReadHDOptions: Byte;
+procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
+procedure ScaleChild(Image: TImage);
+procedure RaiseGamePanel(Panel: TForm; Main: TControl);
+procedure ScaleImage(Image: TImage);
+procedure ScalePanel(Window: TForm; Image: TImage);
+
+implementation
+uses SysUtils, WinTypes, WinProcs;
+
+function ReadHDOptions: Byte;
+var
+  I, Split, Language: Integer;
+  Option: string;
+  Settings: array[0..255] of Char;
+
+  procedure Usage;
+  begin
+    MessageBox(0, 'HOLIDAYHD [/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/skipintro]',
+      'Holiday Island HD', MB_OK);
+    Halt(1);
+  end;
+
+  function Dimension(Value: string; Minimum, Maximum: Integer): Integer;
+  var
+    N, Error, J: Integer;
+  begin
+    if (Length(Value) = 0) or (Length(Value) > 4) then Usage;
+    for J := 1 to Length(Value) do
+      if not (Value[J] in ['0'..'9']) then Usage;
+    Val(Value, N, Error);
+    if (Error <> 0) or (N < Minimum) or (N > Maximum) then Usage;
+    Dimension := N;
+  end;
+
+begin
+  StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
+  Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
+  WindowWidth := 1920;
+  WindowHeight := 1080;
+  UIScale := 1;
+  SkipIntro := False;
+  for I := 1 to ParamCount do
+  begin
+    Option := UpperCase(ParamStr(I));
+    if Option = '/DE' then Language := 0
+    else if Option = '/EN' then Language := 1
+    else if Option = '/LANG' then Language := 2
+    else if Option = '/SKIPINTRO' then SkipIntro := True
+    else if Copy(Option, 1, 7) = '/SCALE=' then
+      UIScale := Dimension(Copy(Option, 8, 255), 1, 2)
+    else if Copy(Option, 1, 6) = '/SIZE=' then
+    begin
+      Split := Pos('X', Option);
+      if Split < 8 then Usage;
+      WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, 1920);
+      WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, 1080);
+    end
+    else Usage;
+  end;
+  if WindowWidth > Screen.Width then WindowWidth := Screen.Width;
+  if WindowHeight > Screen.Height then WindowHeight := Screen.Height;
+  if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
+  if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
+  WindowWidth := WindowWidth div UIScale * UIScale;
+  WindowHeight := WindowHeight div UIScale * UIScale;
+  if (Language <> 0) and (Language <> 1) then
+    case MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
+      'Holiday Island HD', MB_YESNOCANCEL or MB_ICONQUESTION) of
+      IDNO: Language := 0;
+      IDYES: Language := 1;
+    else
+      Halt(0);
+    end;
+  if Language = 0 then WritePrivateProfileString('Game', 'Language', '0', Settings)
+  else WritePrivateProfileString('Game', 'Language', '1', Settings);
+  ReadHDOptions := Language;
+end;
+
+procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
+var
+  Fitted: Graphics.TBitmap;
+  SourceDC, DestDC: Word;
+begin
+  if W = Strip.Width then Exit;
+  Fitted := Graphics.TBitmap.Create;
+  try
+    Fitted.Width := W;
+    Fitted.Height := Strip.Height;
+    SourceDC := Strip.Canvas.Handle;
+    DestDC := Fitted.Canvas.Handle;
+    BitBlt(DestDC, 0, 0, L, Strip.Height, SourceDC, 0, 0, SRCCOPY);
+    StretchBlt(DestDC, L, 0, W-L-R, Strip.Height, SourceDC, L, 0, Strip.Width-L-R, Strip.Height, SRCCOPY);
+    BitBlt(DestDC, W-R, 0, R, Strip.Height, SourceDC, Strip.Width-R, 0, SRCCOPY);
+    Strip.Assign(Fitted);
+  finally
+    Fitted.Free;
+  end;
+end;
+
+{ Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
+type
+  TScaledInput = class(TComponent)
+  public
+    Down, Up: TMouseEvent;
+    Move: TMouseMoveEvent;
+    procedure MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure MouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+  end;
+
+procedure TScaledInput.MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Down(Sender, Button, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure TScaledInput.MouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Up(Sender, Button, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure TScaledInput.MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+begin
+  Move(Sender, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure ScaleImage(Image: TImage);
+var
+  Input: TScaledInput;
+  I: Integer;
+begin
+  if UIScale = 1 then Exit;
+  { Canvas creates the native bitmap. TPicture.GetBitmap has no implementation here. }
+  if Image.Canvas = nil then Exit;
+  Image.Picture.Graphic.Width := Image.Width;
+  Image.Picture.Graphic.Height := Image.Height;
+  Image.Stretch := True;
+  Image.SetBounds(Image.Left, Image.Top, Image.Width * UIScale, Image.Height * UIScale);
+  for I := 0 to Image.ComponentCount - 1 do
+    if Image.Components[I] is TScaledInput then Exit;
+  Input := TScaledInput.Create(Image);
+  Input.Down := Image.OnMouseDown;
+  Input.Up := Image.OnMouseUp;
+  Input.Move := Image.OnMouseMove;
+  if Assigned(Input.Down) then Image.OnMouseDown := Input.MouseDown;
+  if Assigned(Input.Up) then Image.OnMouseUp := Input.MouseUp;
+  if Assigned(Input.Move) then Image.OnMouseMove := Input.MouseMove;
+end;
+
+procedure RaiseGamePanel(Panel: TForm; Main: TControl);
+begin
+  if Panel.Left + Panel.Width > Main.Left + WindowWidth then
+    Panel.Left := Main.Left + WindowWidth - Panel.Width;
+  if Panel.Top + Panel.Height > Main.Top + WindowHeight then
+    Panel.Top := Main.Top + WindowHeight - Panel.Height;
+  if Panel.Left < Main.Left then Panel.Left := Main.Left;
+  if Panel.Top < Main.Top then Panel.Top := Main.Top;
+  { Native panels start at zero height. Raise them after restoring their bounds. }
+  if Panel.Visible then
+    SetWindowPos(Panel.Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
+end;
+
+procedure ScaleChild(Image: TImage);
+begin
+  if UIScale = 1 then Exit;
+  Image.Left := Image.Left * UIScale;
+  Image.Top := Image.Top * UIScale;
+  ScaleImage(Image);
+end;
+
+procedure ScalePanel(Window: TForm; Image: TImage);
+begin
+  Window.Caption := Application.Title;
+  if UIScale = 1 then Exit;
+  ScaleImage(Image);
+  Window.SetBounds((Screen.Width - Image.Width) div 2, (Screen.Height - Image.Height) div 2,
+    Image.Width, Image.Height);
+end;
+
+end.

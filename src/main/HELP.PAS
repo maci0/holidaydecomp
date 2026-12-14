@@ -29,7 +29,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
   SOUND, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
@@ -48,6 +49,10 @@ begin
     Height := 16;
   end;
   TForm(HintForm).Width := 150;
+{$IFDEF HD}
+  ScaleImage(THelpform(HintForm).Bild);
+  TForm(HintForm).Width := THelpform(HintForm).Bild.Width;
+{$ENDIF}
   TForm(HintForm).Height := 0;
   TForm(HintForm).Show;
 end;
@@ -66,10 +71,11 @@ begin
     THelpform(@HintForm).HintKind := Kind;
     THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
     GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, 1, DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
-    TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) - 16)));
+    TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
+      {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF})));
     TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - TForm(@HintForm).Width)));
     TForm(@HintForm).Enabled := False;
-    TForm(@HintForm).Height := 16;
+    TForm(@HintForm).Height := {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF};
     TControl(@HintForm).BringToFront;
   end;
   DATEN.UnusedHelpSetting := 10;

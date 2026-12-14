@@ -167,7 +167,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
@@ -359,7 +360,15 @@ end;
 
 { ADDRESS: MAIN 0x000407dc }
 procedure ScrollMainMapViewport(DeltaX, DeltaY: Integer; var Window: TMainWindowStateView);
+{$IFDEF HD}
+var
+  OldX, OldY: Integer;
+{$ENDIF}
 begin
+{$IFDEF HD}
+  OldX := Window.ScrollCoordinateX;
+  OldY := Window.ScrollCoordinateY;
+{$ENDIF}
   ANIM.ClearToolPreviewActors;
   case DATEN.MapFacing of
     0:
@@ -371,7 +380,9 @@ begin
         Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
           Window.VerticalMaximum));
         SetViewportOriginFromScrollCoordinates(Window);
+{$IFNDEF HD}
         DARSTELL.ScrollMapView(DeltaX, DeltaY);
+{$ENDIF}
       end;
     1:
       begin
@@ -382,7 +393,9 @@ begin
         Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
           Window.HorizontalMaximum));
         SetViewportOriginFromScrollCoordinates(Window);
+{$IFNDEF HD}
         DARSTELL.ScrollMapView(-DeltaY, DeltaX);
+{$ENDIF}
       end;
     2:
       begin
@@ -393,7 +406,9 @@ begin
         Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.VerticalMinimum),
           Window.VerticalMaximum));
         SetViewportOriginFromScrollCoordinates(Window);
+{$IFNDEF HD}
         DARSTELL.ScrollMapView(-DeltaX, -DeltaY);
+{$ENDIF}
       end;
     3:
       begin
@@ -404,43 +419,48 @@ begin
         Window.ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(Window.ScrollCoordinateY, Window.HorizontalMinimum),
           Window.HorizontalMaximum));
         SetViewportOriginFromScrollCoordinates(Window);
+{$IFNDEF HD}
         DARSTELL.ScrollMapView(DeltaY, -DeltaX);
+{$ENDIF}
       end;
   end;
+{$IFDEF HD}
+  DARSTELL.ScrollMapView(Window.ScrollCoordinateX - OldX, Window.ScrollCoordinateY - OldY);
+{$ENDIF}
   ANIM.RenderAnimationFrame;
 end;
 
 {$IFDEF HD}
-procedure SizeMapScrollbar(Track: Graphics.TBitmap; Width, Height: Integer; Vertical: Boolean);
 const
-  Arrow = 16;
+  HDArrow = 16;
+  HDThumb = 20;
+  HDInset = 2 * HDArrow + HDThumb;
+
+function HDDragDelta(Offset, TrackLength, Minimum, Maximum, Position: Integer): Integer;
+var
+  Travel, Pixel: LongInt;
+begin
+  Travel := TrackLength - HDInset;
+  Pixel := GFX.MaxInt32(0, GFX.MinInt32(Travel, Offset - HDArrow));
+  HDDragDelta := Minimum + (Pixel * (Maximum - Minimum) + Travel div 2) div Travel - Position;
+end;
+
+procedure FitVerticalTrack(Track: Graphics.TBitmap; Width, Height: Integer);
 var
   SizedTrack: Graphics.TBitmap;
   SourceDC, DestinationDC: Word;
 begin
-  if (Track.Width = Width) and (Track.Height = Height) then Exit;
+  if (Track.Height = Height) and (Track.Width = Width) then Exit;
   SizedTrack := Graphics.TBitmap.Create;
   try
     SizedTrack.Width := Width;
     SizedTrack.Height := Height;
     SourceDC := Track.Canvas.Handle;
     DestinationDC := SizedTrack.Canvas.Handle;
-    if Vertical then
-    begin
-      BitBlt(DestinationDC, 0, 0, Width, Arrow, SourceDC, 0, 0, SRCCOPY);
-      StretchBlt(DestinationDC, 0, Arrow, Width, Height - 2 * Arrow,
-        SourceDC, 0, Arrow, Track.Width, Track.Height - 2 * Arrow, SRCCOPY);
-      BitBlt(DestinationDC, 0, Height - Arrow, Width, Arrow,
-        SourceDC, 0, Track.Height - Arrow, SRCCOPY);
-    end
-    else
-    begin
-      BitBlt(DestinationDC, 0, 0, Arrow, Height, SourceDC, 0, 0, SRCCOPY);
-      StretchBlt(DestinationDC, Arrow, 0, Width - 2 * Arrow, Height,
-        SourceDC, Arrow, 0, Track.Width - 2 * Arrow, Track.Height, SRCCOPY);
-      BitBlt(DestinationDC, Width - Arrow, 0, Arrow, Height,
-        SourceDC, Track.Width - Arrow, 0, SRCCOPY);
-    end;
+    BitBlt(DestinationDC, 0, 0, Width, HDArrow, SourceDC, 0, 0, SRCCOPY);
+    StretchBlt(DestinationDC, 0, HDArrow, Width, Height - 2 * HDArrow,
+      SourceDC, 0, HDArrow, Track.Width, Track.Height - 2 * HDArrow, SRCCOPY);
+    BitBlt(DestinationDC, 0, Height - HDArrow, Width, HDArrow, SourceDC, 0, Track.Height - HDArrow, SRCCOPY);
     Track.Assign(SizedTrack);
   finally
     SizedTrack.Free;
@@ -458,7 +478,7 @@ begin
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Height := Height;
 {$IFDEF HD}
-  SizeMapScrollbar(Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap), Width, Height, True);
+  FitVerticalTrack(Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap), Width, Height);
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(Window).NSScrollbild.Canvas.Handle;
@@ -487,7 +507,11 @@ begin
   Maximum := Window.VerticalMaximum;
   Position := Window.VerticalPosition;
   ArrowSize := ScrollArrowPixels;
+{$IFDEF HD}
+  TravelExtent := THauptschirm(@Window).NSScrollbild.Picture.Height - HDInset + ArrowSize;
+{$ELSE}
   TravelExtent := THauptschirm(@Window).NSScrollbild.Height - ScrollArrowPixels - ThumbTravelInset;
+{$ENDIF}
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
       (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   VerticalMapScrollbarThumbY := ThumbPosition;
@@ -527,6 +551,9 @@ begin
   else if NewPosition > Window.VerticalMaximum then
     NewPosition := Window.VerticalMaximum;
   ScrollDelta := NewPosition - Window.VerticalPosition;
+{$IFDEF HD}
+  if ScrollDelta = 0 then Exit;
+{$ENDIF}
   RestoreVerticalMapScrollbarBackground(@Window);
   Window.VerticalPosition := NewPosition;
   DrawVerticalMapScrollbarThumb(Window);
@@ -542,7 +569,7 @@ var
   SourceDC, DestinationDC: Word;
 begin
   if Shift = [ssLeft] then
-    if Y <= 16 then
+    if Y {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
     begin
       SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
@@ -552,11 +579,11 @@ begin
       StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
     end
-    else if NSScrollbild.Height - 16 <= Y then
+    else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 <= Y then
     begin
       SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
       DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -567,7 +594,8 @@ begin
       StepVerticalMapScrollbar(-16, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 2;
     end
-    else if LongInt(Y) > VerticalMapScrollbarThumbY(PMainWindowStateView(Self)^) + 15 then
+    else if LongInt(Y) > VerticalMapScrollbarThumbY(PMainWindowStateView(Self)^) +
+      {$IFDEF HD}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepVerticalMapScrollbar(16, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 3;
@@ -585,6 +613,11 @@ procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState
 var
   ThumbOffset: LongInt;
 begin
+{$IFDEF HD}
+  if (ssLeft in Shift) and (VerticalThumbDragging <> 0) then
+    StepVerticalMapScrollbar(HDDragDelta(Y - VerticalThumbGrabOffset, NSScrollbild.Picture.Height,
+      VerticalMinimum, VerticalMaximum, VerticalPosition), PMainWindowStateView(Self)^);
+{$ELSE}
   if (ssLeft in Shift) and (VerticalThumbDragging <> 0) and (Y > 16) and (NSScrollbild.Height - 16 > Y) then
   begin
     ThumbOffset := Y - VerticalThumbGrabOffset;
@@ -596,6 +629,7 @@ begin
         LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PMainWindowStateView(Self)^);
     PreviousThumbOffset := ThumbOffset;
   end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000410b6 }
@@ -607,7 +641,8 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16, SourceDC, 0, NSScrollbild.Height - 16, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16,
+      SourceDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, SRCCOPY);
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -633,7 +668,7 @@ begin
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Height := Height;
 {$IFDEF HD}
-  SizeMapScrollbar(Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap), Width, Height, False);
+  FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap), Width, HDArrow, HDArrow);
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(Window).WOScrollbild.Canvas.Handle;
@@ -662,7 +697,11 @@ begin
   Maximum := Window.HorizontalMaximum;
   Position := Window.HorizontalPosition;
   ArrowSize := ScrollArrowPixels;
+{$IFDEF HD}
+  TravelExtent := THauptschirm(@Window).WOScrollbild.Picture.Width - HDInset + ArrowSize;
+{$ELSE}
   TravelExtent := THauptschirm(@Window).WOScrollbild.Width - ScrollArrowPixels - ThumbTravelInset;
+{$ENDIF}
   ThumbPosition := ((Position - Minimum) * (TravelExtent - ArrowSize) +
       (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   HorizontalMapScrollbarThumbX := ThumbPosition;
@@ -702,6 +741,9 @@ begin
   else if NewPosition > Window.HorizontalMaximum then
     NewPosition := Window.HorizontalMaximum;
   ScrollDelta := NewPosition - Window.HorizontalPosition;
+{$IFDEF HD}
+  if ScrollDelta = 0 then Exit;
+{$ENDIF}
   RestoreHorizontalMapScrollbarBackground(@Window);
   Window.HorizontalPosition := NewPosition;
   DrawHorizontalMapScrollbarThumb(Window);
@@ -717,7 +759,7 @@ var
   SourceDC, DestinationDC: Word;
 begin
   if Shift = [ssLeft] then
-    if X <= 16 then
+    if X {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
     begin
       SourceDC := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
@@ -727,11 +769,11 @@ begin
       StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
     end
-    else if WOScrollbild.Width - 16 <= X then
+    else if WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16 <= X then
     begin
       SourceDC := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(DestinationDC, WOScrollbild.Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -742,7 +784,8 @@ begin
       StepHorizontalMapScrollbar(-18, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 6;
     end
-    else if LongInt(X) > HorizontalMapScrollbarThumbX(PMainWindowStateView(Self)^) + 15 then
+    else if LongInt(X) > HorizontalMapScrollbarThumbX(PMainWindowStateView(Self)^) +
+      {$IFDEF HD}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepHorizontalMapScrollbar(18, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 7;
@@ -761,6 +804,11 @@ var
   ThumbOffset: Integer;
   UnusedFrameWord: Word;
 begin
+{$IFDEF HD}
+  if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) then
+    StepHorizontalMapScrollbar(HDDragDelta(X - HorizontalThumbGrabOffset, WOScrollbild.Picture.Width,
+      HorizontalMinimum, HorizontalMaximum, HorizontalPosition), PMainWindowStateView(Self)^);
+{$ELSE}
   if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) and (X > 16) and (WOScrollbild.Width - 16 > X) then
   begin
     ThumbOffset := X - HorizontalThumbGrabOffset;
@@ -773,6 +821,7 @@ begin
         LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PMainWindowStateView(Self)^);
     PreviousThumbOffset := ThumbOffset;
   end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0004181f }
@@ -784,7 +833,8 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     DestinationDC := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, WOScrollbild.Width - 16, 0, 16, 16, SourceDC, WOScrollbild.Width - 16, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, 16, 16,
+      SourceDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, SRCCOPY);
     RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -860,8 +910,13 @@ begin
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(CursorPos);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+{$IFDEF HD}
+    ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / 32),
+      Round((CursorPos.Y - MapPanAnchor.Y) / 16), PMainWindowStateView(Self)^);
+{$ELSE}
     ScrollMainMapViewport((-MapPanAnchor.X + CursorPos.X) div 32,
       (-MapPanAnchor.Y + CursorPos.Y) div 18, PMainWindowStateView(Self)^);
+{$ENDIF}
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
@@ -909,7 +964,11 @@ begin
   WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
   PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - TControl(MAP.MainScreenFormPtr).Left;
   PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - TControl(MAP.MainScreenFormPtr).Top;
+{$IFDEF HD}
+  TForm(MAP.MainScreenFormPtr).ClientHeight := 16 * UIScale;
+{$ELSE}
   TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00041bd9 }
@@ -969,27 +1028,34 @@ var
 {$ENDIF}
 begin
 {$IFDEF HD}
-  W := GFX.MaxInt32(640, GFX.MinInt32(1920, MAP.DisplayWidth));
-  H := GFX.MaxInt32(480, GFX.MinInt32(1080, MAP.DisplayHeight));
-  HDMapWidth := W - 16;
-  HDMapHeight := H - 76;
+  W := HDVIEW.WindowWidth;
+  H := HDVIEW.WindowHeight;
+  HDMapWidth := W - 16 * UIScale;
+  HDMapHeight := H - 75 * UIScale;
   HDLastColumn := (HDMapWidth - 1) div 32;
-  HDColumnInset := ((W - 640 + 64) div 128) * 2;
-  HDRowInset := ((H - 480 + 32) div 64) * 2;
+  HDColumnInset := ((HDMapWidth - 624 + 64) div 128) * 2;
+  HDRowInset := ((HDMapHeight - 404 + 32) div 64) * 2;
   MainControlLayoutRows[WindowRow].Width := W;
-  MainControlLayoutRows[WindowRow].Height := H - 1;
-  MainControlLayoutRows[HeadingImageRow].Width := W - 32;
-  MainControlLayoutRows[InfoStripRow].Width := W;
-  MainControlLayoutRows[ButtonImageRow].Left := (W - 640) div 2;
+  MainControlLayoutRows[WindowRow].Height := H;
+  MainControlLayoutRows[HeadingImageRow].Left := 16 * UIScale;
+  MainControlLayoutRows[HeadingImageRow].Width := W div UIScale - 32;
+  MainControlLayoutRows[InfoStripRow].Top := 16 * UIScale;
+  MainControlLayoutRows[InfoStripRow].Width := W div UIScale;
+  MainControlLayoutRows[ButtonImageRow].Left := (W - 640 * UIScale) div 2;
+  MainControlLayoutRows[ButtonImageRow].Top := 34 * UIScale;
+  MainControlLayoutRows[MainMapImageRow].Top := 59 * UIScale;
   MainControlLayoutRows[MainMapImageRow].Width := HDMapWidth;
   MainControlLayoutRows[MainMapImageRow].Height := HDMapHeight;
+  MainControlLayoutRows[VerticalScrollbarRow].Top := 59 * UIScale;
   MainControlLayoutRows[VerticalScrollbarRow].Left := HDMapWidth;
-  MainControlLayoutRows[VerticalScrollbarRow].Height := HDMapHeight;
-  MainControlLayoutRows[StatusStripRow].Top := H - 17;
-  MainControlLayoutRows[HorizontalScrollbarRow].Top := H - 17;
-  MainControlLayoutRows[HorizontalScrollbarRow].Width := HDMapWidth - MainControlLayoutRows[StatusStripRow].Width;
+  MainControlLayoutRows[VerticalScrollbarRow].Height := HDMapHeight div UIScale;
+  MainControlLayoutRows[StatusStripRow].Top := H - 16 * UIScale;
+  MainControlLayoutRows[HorizontalScrollbarRow].Top := H - 16 * UIScale;
+  MainControlLayoutRows[HorizontalScrollbarRow].Left := MainControlLayoutRows[StatusStripRow].Width * UIScale;
+  MainControlLayoutRows[HorizontalScrollbarRow].Width := HDMapWidth div UIScale -
+    MainControlLayoutRows[StatusStripRow].Width;
   MainControlLayoutRows[CompassButtonRow].Left := HDMapWidth;
-  MainControlLayoutRows[CompassButtonRow].Top := H - 17;
+  MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
   with Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap) do
     TForm(Window).Color := WinProcs.GetPixel(Canvas.Handle, Width - 1, Height div 2);
   with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
@@ -1019,38 +1085,30 @@ end;
 
 { ADDRESS: MAIN 0x00041df3 }
 procedure RestoreMainWindowImageStrips(Window: Pointer);
-{$IFDEF HD}
-var
-  Heading, OriginalHeading: Graphics.TBitmap;
-{$ENDIF}
 begin
+{$IFDEF HD}
+  FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap),
+    THauptschirm(Window).InfoImage.Width, 128, 128);
+{$ENDIF}
   GFX.RestoreInfoImageStrip(0, THauptschirm(Window).InfoImage.Width);
   GFX.RestoreStatusImageStrip(0, THauptschirm(Window).Statusimage.Width);
   THauptschirm(Window).Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
 {$IFDEF HD}
-  Heading := Graphics.TBitmap.Create;
-  try
-    with THauptschirm(Window).Ueberschriftbild do
-    begin
-      OriginalHeading := Graphics.TBitmap(Picture.Graphic);
-      Heading.Width := Width;
-      Heading.Height := Height;
-      WinProcs.StretchBlt(Heading.Canvas.Handle, 0, 0, Width, Height,
-        OriginalHeading.Canvas.Handle, 0, 0, OriginalHeading.Width, OriginalHeading.Height, SRCCOPY);
-      OriginalHeading.Assign(Heading);
-    end;
-  finally
-    Heading.Free;
-  end;
+  with THauptschirm(Window).Ueberschriftbild do FitStrip(Graphics.TBitmap(Picture.Graphic), Width, 84, 84);
 {$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00041e4f }
 procedure DrawMainWindowHeading(UnusedWindow: Pointer);
 begin
+{$IFDEF HD}
+  GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
+    MainControlLayoutRows[HeadingImageRow].Width, 1, 1, Application.Title);
+{$ELSE}
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, 1,
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
@@ -1105,12 +1163,19 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
+{$IFDEF HD}
+          if GELDMENU.HitTestFinanceItem((CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left)) div UIScale,
+            (CursorPos.Y - (TControl(@Prefix[0]).Top + Menu.Top)) div UIScale,
+{$ELSE}
           if GELDMENU.HitTestFinanceItem(CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left),
             CursorPos.Y - (TControl(@Prefix[0]).Top + Menu.Top),
+{$ENDIF}
             FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(ItemBounds^[FinanceItem].Left + Menu.Left + TControl(@Prefix[0]).Left,
-              ItemBounds^[FinanceItem].Bottom + TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
+            HELP.ShowContextHint(ItemBounds^[FinanceItem].Left{$IFDEF HD} * UIScale{$ENDIF} +
+                 Menu.Left + TControl(@Prefix[0]).Left,
+              ItemBounds^[FinanceItem].Bottom{$IFDEF HD} * UIScale{$ENDIF} +
+                 TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
               DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
@@ -1123,12 +1188,19 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
+{$IFDEF HD}
+          if UEMAP2.HitTestOverviewControl((CursorPos.X - (MenuImage.Left + TControl(@Prefix[0]).Left)) div UIScale,
+            (CursorPos.Y - (TControl(@Prefix[0]).Top + MenuImage.Top)) div UIScale,
+{$ELSE}
           if UEMAP2.HitTestOverviewControl(CursorPos.X - (MenuImage.Left + TControl(@Prefix[0]).Left),
             CursorPos.Y - (TControl(@Prefix[0]).Top + MenuImage.Top),
+{$ENDIF}
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left) + MenuImage.Left + TControl(@Prefix[0]).Left,
-              Integer(Rects^[LayoutIndex, OverviewItem].Bottom) + TControl(@Prefix[0]).Top + MenuImage.Top,
+            HELP.ShowContextHint(Integer(Rects^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
+                 MenuImage.Left + TControl(@Prefix[0]).Left,
+              Integer(Rects^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
+                 TControl(@Prefix[0]).Top + MenuImage.Top,
               Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
@@ -1140,14 +1212,20 @@ begin
     begin
       WinProcs.GetCursorPos(CursorPos);
       { 34 and 59: top and bottom of the ButtonImageRow strip in MainControlLayoutRows. }
+{$IFDEF HD}
+      if (CursorPos.Y >= Top + ButtonImage.Top) and (CursorPos.Y < Top + Hauptbild.Top) and
+        (CursorPos.X >= Left + ButtonImage.Left) and (CursorPos.X < Left + ButtonImage.Left + ButtonImage.Width) then
+{$ELSE}
       if (Top + 34 <= CursorPos.Y) and (Top + 59 >= CursorPos.Y) and
         (CursorPos.X >= Left) and (Left + Width >= CursorPos.X) then
+{$ENDIF}
       begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> BAUMENU.NoMainMenuItem then
         begin
 {$IFDEF HD}
-          HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left + ButtonImage.Left, Top + 59,
+          HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
+            Top + Hauptbild.Top,
 {$ELSE}
           HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
 {$ENDIF}
@@ -1300,6 +1378,20 @@ begin
   THauptschirm(@Window).MainMinimizeButton.Initialize(
     @THauptschirm(@Window).MinimizeBitmap, @THauptschirm(@Window).PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
   THauptschirm(@Window).MainMinimizeButton.Enable(THauptschirm(@Window).Kleinbild);
+{$IFDEF HD}
+  with THauptschirm(@Window) do
+  begin
+    ScaleImage(Ueberschriftbild);
+    ScaleImage(InfoImage);
+    ScaleImage(ButtonImage);
+    ScaleImage(Statusimage);
+    ScaleImage(NSScrollbild);
+    ScaleImage(WOScrollbild);
+    ScaleImage(eckimage);
+    ScaleImage(CloseBild);
+    ScaleImage(Kleinbild);
+  end;
+{$ENDIF}
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
@@ -1310,6 +1402,13 @@ procedure ActivateMainWindowAfterStartup(Window: Pointer);
 begin
 {$IFDEF HD}
   TControl(MAP.BackgroundFormPtr).Hide;
+  with THauptschirm(Window) do
+  begin
+    TControl(MAP.CompassFormPtr).Left := Left + Width - TControl(MAP.CompassFormPtr).Width;
+    TControl(MAP.CompassFormPtr).Top := Top;
+    TControl(MAP.BuildMenuFormPtr).Left := Left + Width - TControl(MAP.BuildMenuFormPtr).Width - 1;
+    TControl(MAP.BuildMenuFormPtr).Top := Top + Hauptbild.Top;
+  end;
 {$ENDIF}
   DATEN.RestoreGameWindowsOnActivate := 1;
   THauptschirm(Window).AnimationsTimer.Enabled := True;

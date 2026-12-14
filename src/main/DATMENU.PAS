@@ -233,7 +233,8 @@ procedure DeleteSelectedMapFile(var Window: TFileMenuControlView);
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, WAVEFX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, WAVEFX,
   SOUND, MAP;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
@@ -550,7 +551,7 @@ begin
       WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
       TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(MAP.FileMenuState.FormPtr).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(MAP.FileMenuState.FormPtr).Top;
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16;
+      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
 {$ELSE}
   if Button = mbLeft then
@@ -718,7 +719,8 @@ begin
       if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1;
+      TForm(MAP.FileMenuState.FormPtr).ClientHeight :=
+        (PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1){$IFDEF HD} * UIScale{$ENDIF};
     MAP.FileMenuState.PressedRegion := 0;
   end;
 {$ELSE}
@@ -1070,6 +1072,9 @@ begin
   DestinationDC := Dateimenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, TForm(MAP.FileMenuState.FormPtr).ClientWidth,
     TForm(MAP.FileMenuState.FormPtr).ClientHeight, SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  ScalePanel(Self, Dateimenuebild);
+{$ENDIF}
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(
     @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);

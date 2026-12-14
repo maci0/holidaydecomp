@@ -37,7 +37,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
   WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU,
@@ -157,7 +158,7 @@ begin
     GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TSabowin(SabotageWindowState.Form).Left;
     DragOffset.Y := DragOffset.Y - TSabowin(SabotageWindowState.Form).Top;
-    TSabowin(SabotageWindowState.Form).ClientHeight := 16;
+    TSabowin(SabotageWindowState.Form).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
@@ -228,7 +229,11 @@ begin
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
+{$IFDEF HD}
+    TSabowin(SabotageWindowState.Form).ClientHeight := (Tables.SabotageControlBounds[SabotageWindowRegion].Bottom) * UIScale;
+{$ELSE}
     TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00053079 }
@@ -334,6 +339,9 @@ begin
     Tables.SabotageControlBounds[SabotageWindowRegion].Right - Tables.SabotageControlBounds[SabotageWindowRegion].Left,
     Tables.SabotageControlBounds[SabotageWindowRegion].Bottom - Tables.SabotageControlBounds[SabotageWindowRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  ScalePanel(Self, Saboimage);
+{$ENDIF}
   Textefestlegen;
   Saboimage.Refresh;
   PlaySoundEffect(13);

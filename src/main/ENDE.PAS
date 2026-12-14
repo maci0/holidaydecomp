@@ -38,7 +38,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
@@ -182,7 +183,7 @@ begin
       WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
       PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - Left;
       PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - Top;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
 end;
 
@@ -243,7 +244,11 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
       { +6 is region 0 Bottom. }
+{$IFDEF HD}
+      Height := (PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1) * UIScale;
+{$ELSE}
       Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+{$ENDIF}
     MAP.EndMenuResources.PressedControlId := 0;
   end;
 end;
@@ -294,6 +299,9 @@ begin
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   DestinationDC := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  ScalePanel(Self, EndeImage);
+{$ENDIF}
   DrawEndMenuCaptions(@PByteValue(Self)^);
   EndeImage.Refresh;
 end;

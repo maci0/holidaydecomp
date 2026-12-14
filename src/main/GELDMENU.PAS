@@ -225,7 +225,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
 uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
@@ -450,7 +451,7 @@ begin
     WinProcs.GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
-    TControl(MAP.FinanceMenuFormPtr).Height := 16;
+    TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     FinanceTitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
@@ -478,7 +479,11 @@ begin
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
+{$IFDEF HD}
+    TControl(MAP.FinanceMenuFormPtr).Height := (FinanceItemBounds^[0].Bottom + 1) * UIScale;
+{$ELSE}
     TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[0].Bottom + 1;
+{$ENDIF}
   FinancePressedButton := 0;
 end;
 
@@ -1144,7 +1149,12 @@ begin
   Window.PressedButton := 17;
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
+{$IFDEF HD}
+  TControl(@Window).Height := (PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1) * UIScale;
+  RaiseGamePanel(TForm(@Window), TControl(MAP.MainScreenFormPtr));
+{$ELSE}
   TControl(@Window).Height := PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1;
+{$ENDIF}
   PlaySoundEffect(13);
   if Window.ViewMode = 1 then
     PlaySoundEffect(37)
@@ -1307,6 +1317,14 @@ begin
   Finance.Menu.Height := Finance.ItemBounds^[8].Bottom + 1;
   Finance.Menu.Left := Finance.ItemBounds^[3].Left;
   Finance.Menu.Top := Finance.ItemBounds^[3].Top;
+{$IFDEF HD}
+  ScaleChild(Finance.Heading);
+  ScaleChild(Finance.Image);
+  ScaleChild(Finance.Menu);
+  TForm(@Window).Width := TForm(@Window).Width * UIScale;
+  TForm(@Window).Left := (Screen.Width + HDVIEW.WindowWidth) div 2 - TForm(@Window).Width;
+  TForm(@Window).Top := (Screen.Height - HDVIEW.WindowHeight) div 2;
+{$ENDIF}
   DrawFinanceHeading(PFinanceInteractionView(@Window)^);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
   OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Enable(Finance.Menu);

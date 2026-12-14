@@ -669,7 +669,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
 {$ENDIF}
@@ -1800,6 +1801,9 @@ begin
   TControl(Window.StartImage).Width := 500;
   TControl(Window.StartImage).Top := 0;
   TControl(Window.StartImage).Left := 0;
+{$IFDEF HD}
+  ScalePanel(TForm(@Window), TImage(Window.StartImage));
+{$ENDIF}
   TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
   TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
   MAP.StartScenarioModeActive := 0;

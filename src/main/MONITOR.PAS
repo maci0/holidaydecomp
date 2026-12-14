@@ -99,7 +99,8 @@ type
   end;
 implementation
 {$IFDEF ENGLISH}
-uses WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
   OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
@@ -137,15 +138,15 @@ begin
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
     InfoBox.SetFocus;
-    TV.Panel1.Left := 9;
-    TV.Panel1.Top := 25;
-    TV.Panel1.Width := 332;
+    TV.Panel1.Left := 9{$IFDEF HD} * UIScale{$ENDIF};
+    TV.Panel1.Top := 25{$IFDEF HD} * UIScale{$ENDIF};
+    TV.Panel1.Width := 332{$IFDEF HD} * UIScale{$ENDIF};
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
     TV.MediaPlayer1.Open;
     TV.MediaPlayer1.Play;
     Application.ProcessMessages;
-    TV.Panel1.Height := 256;
+    TV.Panel1.Height := 256{$IFDEF HD} * UIScale{$ENDIF};
     Main.AnimationsTimer.Enabled := SavedTimerEnabled;
   end;
 end;
@@ -496,8 +497,8 @@ begin
         end;
       TV.Left := 0;
     end;
-    TV.ClientWidth := 352;
-    TV.ClientHeight := 335;
+    TV.ClientWidth := 352{$IFDEF HD} * UIScale{$ENDIF};
+    TV.ClientHeight := 335{$IFDEF HD} * UIScale{$ENDIF};
     TV.tvimage.Top := 16;
     TV.tvimage.Left := 0;
     TV.tvleiimage.Width := 352;
@@ -506,6 +507,10 @@ begin
     TV.tvleiimage.Left := 0;
     TV.tvimage.Width := 352;
     TV.tvimage.Height := 319;
+{$IFDEF HD}
+    ScaleChild(TV.tvleiimage);
+    ScaleChild(TV.tvimage);
+{$ENDIF}
     DrawNewsEntry(NewsIndex);
     Handles.Source := TitleBackground.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
@@ -516,6 +521,9 @@ begin
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
+{$IFDEF HD}
+    RaiseGamePanel(TV, TControl(MAP.MainScreenFormPtr));
+{$ENDIF}
     PlaySoundEffect(13);
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
@@ -676,7 +684,11 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TV.Left;
     DragOffset.Y := DragOffset.Y - TV.Top;
+{$IFDEF HD}
+    TV.ClientHeight := 16 * UIScale;
+{$ELSE}
     TV.ClientHeight := 16;
+{$ENDIF}
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
@@ -691,8 +703,13 @@ var
 begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 5) then
     MAP.NewsMonitorCloseRequested := 1;
+{$IFDEF HD}
+  if PressedRegion = 6 then
+    TV.ClientHeight := 335 * UIScale;
+{$ELSE}
   if PressedRegion = 6 then
     TV.ClientHeight := 335;
+{$ENDIF}
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := TitleBackground.Canvas.Handle;
@@ -1055,7 +1072,7 @@ begin
     if TitleCollapsed = 0 then
     begin
       TitleExpandedHeight := Height;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
     TitleCollapsed := Byte(ssDouble in Shift);
   end

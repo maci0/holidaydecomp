@@ -157,7 +157,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
@@ -599,6 +600,9 @@ begin
   TControl(State.Image).Width := 320;
   TControl(State.Image).Top := 0;
   TControl(State.Image).Left := 0;
+{$IFDEF HD}
+  ScalePanel(TForm(@State), TImage(State.Image));
+{$ENDIF}
   TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
   TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
 end;
@@ -677,7 +681,7 @@ begin
       if TitleCollapsed = 0 then
       begin
         TitleExpandedHeight := Height;
-        Height := 16;
+        Height := 16{$IFDEF HD} * UIScale{$ENDIF};
       end;
       TitleCollapsed := Byte(ssDouble in Shift);
     end;

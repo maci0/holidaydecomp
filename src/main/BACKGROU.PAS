@@ -47,7 +47,8 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
@@ -178,7 +179,8 @@ begin
         WindowState := wsNormal;
         MAP.DisplayWidth := Screen.Width;
         MAP.DisplayHeight := Screen.Height;
-        SetBounds(0, 0, MAP.DisplayWidth, MAP.DisplayHeight);
+        SetBounds((Screen.Width - HDVIEW.WindowWidth) div 2, (Screen.Height - HDVIEW.WindowHeight) div 2,
+          HDVIEW.WindowWidth, HDVIEW.WindowHeight);
         backgroundimage.Stretch := True;
 {$ENDIF}
         FilmPanel.Height := 320;
@@ -217,11 +219,34 @@ begin
           MAP.DisplayHeight := Height;
         end;
 {$ENDIF}
+{$IFDEF HD}
+        if LongInt(Width) * 4 > LongInt(Height) * 5 then
+        begin
+          backgroundimage.Height := Height;
+          backgroundimage.Width := Height * 5 div 4;
+        end
+        else
+        begin
+          backgroundimage.Width := Width;
+          backgroundimage.Height := Width * 4 div 5;
+        end;
+        backgroundimage.Left := (Width - backgroundimage.Width) div 2;
+        backgroundimage.Top := (Height - backgroundimage.Height) div 2;
+        if SkipIntro then
+        begin
+          FilmPanel.Hide;
+          Enabled := False;
+          backgroundimage.Enabled := False;
+          Timer1.Tag := 100;
+        end
+        else Timer1.Tag := 300;
+{$ELSE}
         backgroundimage.Width := MAP.DisplayWidth;
         backgroundimage.Height := MAP.DisplayHeight;
         backgroundimage.Top := 0;
         backgroundimage.Left := 0;
         Timer1.Tag := 300;
+{$ENDIF}
         Timer1.Interval := 1;
       end;
     300:
@@ -277,6 +302,14 @@ begin
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
+{$IFDEF HD}
+        if SkipIntro then
+        begin
+          Timer1.Tag := 450;
+          Timer1.Interval := 1;
+          backgroundimage.Show;
+        end;
+{$ENDIF}
       end;
     430:
       begin
@@ -350,6 +383,9 @@ begin
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
+{$IFDEF HD}
+        if SkipIntro then Timer1.Tag := 1200;
+{$ENDIF}
         Timer1.Interval := 1;
       end;
     1111:

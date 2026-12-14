@@ -54,7 +54,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
   SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
@@ -283,6 +284,9 @@ begin
     DownButton.Enable(Bild);
   LoadButton.Enable(Bild);
   CancelButton.Enable(Bild);
+{$IFDEF HD}
+  ScalePanel(Self, Bild);
+{$ENDIF}
   Bild.Refresh;
   Show;
   BringToFront;

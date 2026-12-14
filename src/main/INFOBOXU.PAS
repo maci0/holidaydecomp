@@ -214,7 +214,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
@@ -839,10 +840,17 @@ begin
   Info.Image.Left := 0;
   Info.Image.Width := Info.WidthRef^;
   Info.Image.Height := Info.HeightRef^;
+{$IFDEF HD}
+  if UIScale > 1 then Info.Image.Picture.Graphic := nil;
+{$ENDIF}
   RedrawInfoBox(Info);
   TForm(@Info).Width := Info.LayoutWidth;
   Info.Image.Width := Info.LayoutWidth;
   Info.Image.Height := Info.LayoutHeight;
+{$IFDEF HD}
+  ScaleImage(Info.Image);
+  TForm(@Info).Width := Info.Image.Width;
+{$ENDIF}
   if Info.UseStoredScreenPosition <> 0 then
   begin
     TForm(@Info).Left := AnchorX;
@@ -850,17 +858,21 @@ begin
   end
   else
   begin
-    if AnchorX + InfoBoxCursorClearance + Info.LayoutWidth < TForm(MainScreenFormPtr).ClientWidth then
+    if AnchorX + InfoBoxCursorClearance + Info.LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} <
+        TForm(MainScreenFormPtr).ClientWidth then
       TForm(@Info).Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
     else
-      TForm(@Info).Left := AnchorX - InfoBoxCursorGap - Info.LayoutWidth + TForm(MainScreenFormPtr).Left;
-    if AnchorY + InfoBoxCursorClearance + Info.LayoutHeight < TForm(MainScreenFormPtr).ClientHeight then
+      TForm(@Info).Left := AnchorX - InfoBoxCursorGap - Info.LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} +
+        TForm(MainScreenFormPtr).Left;
+    if AnchorY + InfoBoxCursorClearance + Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} <
+        TForm(MainScreenFormPtr).ClientHeight then
       TForm(@Info).Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
     else
-      TForm(@Info).Top := AnchorY - InfoBoxCursorGap - Info.LayoutHeight + TForm(MainScreenFormPtr).Top;
+      TForm(@Info).Top := AnchorY - InfoBoxCursorGap - Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} +
+        TForm(MainScreenFormPtr).Top;
   end;
   TForm(@Info).BringToFront;
-  TForm(@Info).Height := Info.LayoutHeight;
+  TForm(@Info).Height := Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00071e83 }

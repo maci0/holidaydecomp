@@ -177,7 +177,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
   MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FREE_DATA}, BACKGROU{$ENDIF};
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
@@ -659,6 +660,11 @@ begin
   WindowView.Image1.Hide;
   TControl(@WindowView).Height := 320;
   TControl(@WindowView).Width := 432;
+{$IFDEF HD}
+  WindowView.Bild.Width := 432;
+  WindowView.Bild.Height := 320;
+  ScalePanel(TForm(@WindowView), WindowView.Bild);
+{$ENDIF}
   TControl(@WindowView).Top := (Integer(MAP.DisplayHeight) - TControl(@WindowView).Height) div 2;
   TControl(@WindowView).Left := (Integer(MAP.DisplayWidth) - TControl(@WindowView).Width) div 2;
   WindowView.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');

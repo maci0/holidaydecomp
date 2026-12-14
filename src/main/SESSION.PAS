@@ -23,7 +23,8 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2, UIBASE;
@@ -194,6 +195,7 @@ end;
 {$IFDEF HD}
 const
   MainScreenWindowIndex = 13;
+  ScaledWindows = [0, 1, 3..9, 12, 15, 16];
 {$ENDIF}
 
 {$F-}
@@ -227,11 +229,13 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
 {$IFDEF HD}
         if WindowIndex = MainScreenWindowIndex then GeometryValue := 640;
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
 {$IFDEF HD}
         if WindowIndex = MainScreenWindowIndex then GeometryValue := 479;
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
@@ -272,9 +276,15 @@ begin
         if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Left := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
+{$IFDEF HD}
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
+{$ENDIF}
         if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Width := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
+{$IFDEF HD}
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
+{$ENDIF}
         if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then

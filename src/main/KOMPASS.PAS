@@ -53,7 +53,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ENDIF}
@@ -161,6 +162,9 @@ begin
   Bild.Left := 0;
   Top := 0;
   Left := Integer(MAP.DisplayWidth) - Width;
+{$IFDEF HD}
+  ScalePanel(Self, Bild);
+{$ENDIF}
   Height := 0;
   Show;
 end;
@@ -200,6 +204,9 @@ begin
   TKompassform(@Window).ModeButtons[2].Draw(TKompassform(@Window).Bild);
   TKompassform(@Window).ModeButtons[3].Draw(TKompassform(@Window).Bild);
   TForm(@Window).Height := TKompassform(@Window).Bild.Height;
+{$IFDEF HD}
+  RaiseGamePanel(TForm(@Window), TControl(MAP.MainScreenFormPtr));
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00073243 }
@@ -248,7 +255,7 @@ begin
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;

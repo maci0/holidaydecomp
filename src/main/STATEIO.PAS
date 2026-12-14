@@ -18,7 +18,7 @@ uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, D
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, SOUND, BAUEN, MAP, UEMAP2
 {$IFDEF HD}
-  , WinProcs, WinTypes
+  , HDVIEW
 {$ENDIF}
   ;
 {$ELSE}
@@ -287,22 +287,8 @@ end;
 
 {$IFDEF HD}
 procedure ChooseHDLanguage;
-var
-  Option: string;
 begin
-  Option := UpperCase(ParamStr(1));
-  if Option = '/DE' then
-    MAP.LocaleMode := 0
-  else if Option = '/EN' then
-    MAP.LocaleMode := 1
-  else
-    case WinProcs.MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
-      'Holiday Island HD', MB_YESNOCANCEL or MB_ICONQUESTION) of
-      IDNO: MAP.LocaleMode := 0;
-      IDYES: MAP.LocaleMode := 1;
-    else
-      Halt(0);
-    end;
+  MAP.LocaleMode := ReadHDOptions;
 end;
 {$ENDIF}
 

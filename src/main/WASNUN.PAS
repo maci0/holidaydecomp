@@ -37,7 +37,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP,
   UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
@@ -85,6 +86,10 @@ begin
     Top := 0;
     Left := 0;
   end;
+{$IFDEF HD}
+  TForm(@Window).Caption := Application.Title;
+  ScaleImage(TWasNunForm(@Window).Bild);
+{$ENDIF}
   TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
   TForm(@Window).Width := TWasNunForm(@Window).Bild.Width;
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;

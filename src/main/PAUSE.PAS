@@ -30,7 +30,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, DATEN, SCHIRM, ENDE, SABOTAGE, GFX, DATMENU,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, DATEN, SCHIRM, ENDE, SABOTAGE, GFX, DATMENU,
   MONITOR, SOUND, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
@@ -58,6 +59,9 @@ begin
   DestinationDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight,
     SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  ScalePanel(TForm(PauseWindow), TPauseform(PauseWindow).Pausebild);
+{$ENDIF}
   TForm(PauseWindow).Show;
 end;
 

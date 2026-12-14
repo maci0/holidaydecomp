@@ -150,10 +150,40 @@ type
   end;
 var
   Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
+{$IFDEF HD}
+  Across, Down, Pixels: Integer;
+{$ENDIF}
 begin
 {$IFDEF HD}
-  DATEN.MapOrientationSetFlag := 0;
-  RenderFullMapView;
+  case MapFacing of
+    0: begin Across := X; Down := Y; end;
+    1: begin Across := Y; Down := -X; end;
+    2: begin Across := -X; Down := -Y; end;
+    3: begin Across := -Y; Down := X; end;
+  end;
+  if MapOrientationSetFlag <> 0 then
+  begin
+    MapOrientationSetFlag := 0;
+    RenderFullMapView;
+  end
+  else if (Down <> 0) or Odd(Across) or (Abs(Across) >= HDLastColumn) then
+    RenderFullMapView
+  else if Across <> 0 then
+  begin
+    { Even shifts preserve the alternating column origins and the actor-free backing bitmap. }
+    MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+    Pixels := Abs(Across) * 32;
+    if Across > 0 then
+    begin
+      BitBlt(MainMapCanvasHandle, 0, 0, HDMapWidth - Pixels, HDMapHeight, MainMapCanvasHandle, Pixels, 0, SRCCOPY);
+      RedrawMapColumnRange(HDLastColumn - Across - HDColumnInset, HDLastColumn - HDColumnInset);
+    end
+    else
+    begin
+      BitBlt(MainMapCanvasHandle, Pixels, 0, HDMapWidth - Pixels, HDMapHeight, MainMapCanvasHandle, 0, 0, SRCCOPY);
+      RedrawMapColumnRange(-HDColumnInset, -Across - 1 - HDColumnInset);
+    end;
+  end;
 {$ELSE}
   if DATEN.MapOrientationSetFlag <> 0 then
   begin

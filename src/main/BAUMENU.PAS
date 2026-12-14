@@ -143,7 +143,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
@@ -231,7 +232,7 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     PBuildMenuState(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -330,7 +331,11 @@ begin
   end;
   if (PBuildMenuState(Self)^.PressedControl = 2) and (PBuildMenuState(Self)^.TitleDoubleClick = 0) then
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
+{$IFDEF HD}
+      Baumenuebild.Height;
+{$ELSE}
       PBuildMenuState(Self)^.ControlBounds^[PBuildMenuState(Self)^.LayoutIndex, 0].Bottom + 1;
+{$ENDIF}
   PBuildMenuState(Self)^.PressedControl := 0;
 end;
 
@@ -973,6 +978,10 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   DrawBuildMenuModeLabels(Obj);
   DrawSelectedBuildingDetails(Obj);
@@ -996,14 +1005,23 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   DrawBuildMenuModeLabels(Obj);
   DrawSelectedBuildingDetails(Obj);
   Obj.MenuImage.Refresh;
   TBaumenue(@Obj).BringToFront;
   Obj.ActiveToolLayoutShown := 1;
+{$IFDEF HD}
+  TBaumenue(@Obj).Height := Obj.MenuImage.Height;
+  RaiseGamePanel(TBaumenue(@Obj), TControl(MAP.MainScreenFormPtr));
+{$ELSE}
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left, Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
+{$ENDIF}
   PlaySoundEffect(13);
 end;
 
@@ -1066,10 +1084,14 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   Obj.ActiveToolLayoutShown := 0;
 {$IFDEF HD}
-  TBaumenue(@Obj).Top := TControl(MAP.MainScreenFormPtr).Top + 59;
+  TBaumenue(@Obj).Top := TControl(MAP.MainScreenFormPtr).Top + 59 * UIScale;
 {$ELSE}
   TBaumenue(@Obj).Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
 {$ENDIF}

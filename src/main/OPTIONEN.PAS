@@ -231,7 +231,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
   DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
@@ -924,6 +925,9 @@ begin
   bild.Left := 0;
   Top := 0;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+{$IFDEF HD}
+  ScalePanel(Self, bild);
+{$ENDIF}
   LoadOptionsText;
 end;
 
@@ -996,7 +1000,7 @@ begin
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;

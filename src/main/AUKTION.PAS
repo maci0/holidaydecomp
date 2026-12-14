@@ -117,7 +117,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
   LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
@@ -428,6 +429,15 @@ begin
     TAuktionsform(Auction.Form).knopfimage.Height := 65;
     TAuktionsform(Auction.Form).leiste.Width := 340;
     TAuktionsform(Auction.Form).leiste.Height := 16;
+{$IFDEF HD}
+    with TAuktionsform(Auction.Form) do
+    begin
+      ScaleChild(AuktionsImage);
+      ScaleChild(knopfimage);
+      ScaleChild(leiste);
+      SetBounds((Screen.Width - 340 * UIScale) div 2, (Screen.Height - 316 * UIScale) div 2, 340 * UIScale, 316 * UIScale);
+    end;
+{$ENDIF}
     Auction.WorkBitmap := Graphics.TBitmap.Create;
     Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktbild.BMP');
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
@@ -654,7 +664,7 @@ begin
     GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TAuktionsform(Auction.Form).Left;
     DragOffset.Y := DragOffset.Y - TAuktionsform(Auction.Form).Top;
-    TAuktionsform(Auction.Form).ClientHeight := 16;
+    TAuktionsform(Auction.Form).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     Auction.TitleCollapsed := Byte(ssDouble in Shift);
   end;
 end;
@@ -679,7 +689,8 @@ end;
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Auction.PressedRegion = 5) and (Auction.TitleCollapsed = 0) then TAuktionsform(Auction.Form).ClientHeight := 316;
+  if (Auction.PressedRegion = 5) and (Auction.TitleCollapsed = 0) then
+    TAuktionsform(Auction.Form).ClientHeight := 316{$IFDEF HD} * UIScale{$ENDIF};
   if PointInAuctionRegion(X, Y, 6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.TitleStripWorkBitmap := Graphics.TBitmap.Create;
   Auction.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');

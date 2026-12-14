@@ -40,7 +40,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
 {$ENDIF}
@@ -81,6 +82,9 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   TCreditform(@Window).CreditCornerCloseButton.Enable(TCreditform(@Window).Bild);
+{$IFDEF HD}
+  ScalePanel(TForm(@Window), TCreditform(@Window).Bild);
+{$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   TForm(@Window).Show;
 end;

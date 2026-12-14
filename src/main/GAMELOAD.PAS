@@ -339,6 +339,10 @@ begin
   TObject(MAP.SharedBitmapSlots.ThumbBitmap).Free;
   TObject(MAP.AdditionalBitmapSlots.AutoBitmap).Free;
   TObject(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Free;
+{$IFDEF HD}
+  TObject(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Free;
+  TObject(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap).Free;
+{$ENDIF}
   ReleaseGameResources;
 end;
 end.

@@ -118,7 +118,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ENDIF}
@@ -833,6 +834,9 @@ begin
   Thighscoreform(@Window).Bild.Width := 640;
   Thighscoreform(@Window).Bild.Top := 0;
   Thighscoreform(@Window).Bild.Left := 0;
+{$IFDEF HD}
+  ScalePanel(TForm(@Window), Thighscoreform(@Window).Bild);
+{$ENDIF}
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
   case DATEN.ScenarioIndex of
