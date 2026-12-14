@@ -148,7 +148,12 @@ begin
     BitBlt(DestDC, 0, 0, L, Strip.Height, SourceDC, 0, 0, SRCCOPY);
     StretchBlt(DestDC, L, 0, W-L-R, Strip.Height, SourceDC, L, 0, Strip.Width-L-R, Strip.Height, SRCCOPY);
     BitBlt(DestDC, W-R, 0, R, Strip.Height, SourceDC, Strip.Width-R, 0, SRCCOPY);
+{$IFDEF HD_WIN32}
+    { Rebind the existing canvas to the resized bitmap. }
+    Strip.Handle := Fitted.ReleaseHandle;
+{$ELSE}
     Strip.Assign(Fitted);
+{$ENDIF}
   finally
     Fitted.Free;
   end;

@@ -494,7 +494,11 @@ begin
     StretchBlt(DestinationDC, 0, HDArrow, Width, Height - 2 * HDArrow,
       SourceDC, 0, HDArrow, Track.Width, Track.Height - 2 * HDArrow, SRCCOPY);
     BitBlt(DestinationDC, 0, Height - HDArrow, Width, HDArrow, SourceDC, 0, Track.Height - HDArrow, SRCCOPY);
+{$IFDEF HD_WIN32}
+    Track.Handle := SizedTrack.ReleaseHandle;
+{$ELSE}
     Track.Assign(SizedTrack);
+{$ENDIF}
   finally
     SizedTrack.Free;
   end;
@@ -1131,6 +1135,9 @@ begin
   GFX.RestoreInfoImageStrip(0, THauptschirm(Window).InfoImage.Width);
   GFX.RestoreStatusImageStrip(0, THauptschirm(Window).Statusimage.Width);
   THauptschirm(Window).Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
+{$IFDEF HD_WIN32}
+  THauptschirm(Window).Ueberschriftbild.Picture.Bitmap.PixelFormat := pf24bit;
+{$ENDIF}
 {$IFDEF HD}
   with THauptschirm(Window).Ueberschriftbild do FitStrip(Graphics.TBitmap(Picture.Graphic), Width, 84, 84);
 {$ENDIF}
@@ -1430,9 +1437,11 @@ begin
     ScaleImage(Kleinbild);
   end;
 {$ENDIF}
+{$IFNDEF HD_WIN32}
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0004283b }
@@ -1451,8 +1460,19 @@ begin
   DATEN.RestoreGameWindowsOnActivate := 1;
   THauptschirm(Window).AnimationsTimer.Enabled := True;
   TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;
+{$IFDEF HD_WIN32}
+  WORLDOBJ.AdjustActorBalance(0, 1);
+  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  with THauptschirm(Window) do
+  begin
+    Show;
+    SetWindowPos(Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
+    SetForegroundWindow(Handle);
+  end;
+{$ELSE}
 {$IFDEF HD}
   TControl(Window).BringToFront;
+{$ENDIF}
 {$ENDIF}
 end;
 
