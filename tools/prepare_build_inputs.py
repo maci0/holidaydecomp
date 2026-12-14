@@ -49,18 +49,30 @@ def win32_resources(directory: Path, icon: bytes, forms: list[dfm.Component]) ->
 
 
 def prepare(root: Path = ROOT, target: str = "main", *, free_data: bool = False,
-            win32_dir: Path | None = None) -> None:
+            win16_dir: Path | None = None, win32_dir: Path | None = None) -> None:
+    if win16_dir is not None and win32_dir is not None:
+        raise ValueError('Choose one alternate staging directory')
     if win32_dir is not None and (target != 'english' or not free_data):
         raise ValueError('Win32 requires the English form layout and free icon')
     resource_name = {"main": "HOLIDAY.RES", "english": "HOLIDAYE.RES"}[target]
     source = root / 'src/main'
     data = root / 'src/data'
+    stage = win16_dir or win32_dir
+    if (free_data and stage is None) or (stage is not None and stage.resolve() == source.resolve()):
+        raise ValueError('Alternate resources require a staging directory outside src/main')
+    output = stage or source
+    if stage is not None:
+        stage.mkdir(parents=True, exist_ok=True)
+        for unit in (*source.glob('*.PAS'), source / 'HOLIDAY.DPR'):
+            if unit.name != 'GRAPHICS.PAS':
+                shutil.copyfile(unit, stage / unit.name)
     for include in sorted(data.glob('*.INC')):
         if not (source / (include.stem + '.PAS')).is_file():
             raise ValueError('No owning source unit for ' + include.name)
-        shutil.copyfile(include, source / include.name)
-    for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
-        shutil.copyfile(root / 'src/runtime' / name, source / name)
+        shutil.copyfile(include, output / include.name)
+    if win32_dir is None:
+        for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
+            shutil.copyfile(root / 'src/runtime' / name, output / name)
     icon_name = 'free-data-icon.json' if free_data else 'icon.json'
     icon, prefix = icon_resources(json.loads((data / icon_name).read_text()))
     forms = load_forms(root / "src/forms/layouts.json", target=target)
@@ -72,7 +84,7 @@ def prepare(root: Path = ROOT, target: str = "main", *, free_data: bool = False,
         win32_resources(win32_dir, icon, forms)
         resource_name = 'HOLIDAYE.rc'
     else:
-        (source / resource_name).write_bytes(prefix + resource(forms))
+        (output / resource_name).write_bytes(prefix + resource(forms))
     print(f"Prepared {resource_name} and owner data includes from source")
 
 
@@ -80,6 +92,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", choices=("main", "english"), default="main")
     parser.add_argument("--free-data", action="store_true")
-    parser.add_argument("--win32-dir", type=Path)
+    stage_args = parser.add_mutually_exclusive_group()
+    stage_args.add_argument("--win16-dir", type=Path)
+    stage_args.add_argument("--win32-dir", type=Path)
     args = parser.parse_args()
-    prepare(target=args.target, free_data=args.free_data, win32_dir=args.win32_dir)
+    prepare(target=args.target, free_data=args.free_data, win16_dir=args.win16_dir, win32_dir=args.win32_dir)

@@ -31,8 +31,22 @@ class VerifyTest(unittest.TestCase):
             build.write_bytes((Path(__file__).resolve().parent.parent / "build.sh").read_bytes())
             build.chmod(0o755)
             tools = {
-                "uv": 'case "$*" in *HOLIDAYHD.EXE*) touch dist/HOLIDAYHD.EXE;; '
-                      '*--win32-dir*) touch win32-prepared;; esac\n',
+                "uv": '''set -eu
+case "$*" in
+    *--win16-dir*) touch "$8/HOLIDAY.DPR" ;;
+    *--win32-dir*) touch win32-prepared ;;
+    *--dcc-args=*FREE_DATA*)
+        test -f "$6"
+        test "$6" != src/main/HOLIDAY.DPR
+        status=${DCC_STATUS:-0}
+        if [ "$status" -ne 0 ]; then exit "$status"; fi
+        printf '%s\\n' "$@" > compiler-options
+        while [ "$1" != --output ]; do shift; done
+        mkdir -p "$(dirname "$2")"
+        mv compiler-options "$2"
+        ;;
+esac
+''',
                 "winepath": 'printf "%s\\n" "$2"\n',
                 "i686-w64-mingw32-windres": "exit 0\n",
                 "wine": 'printf "%s\\n" "$@" > HOLIDAY.exe\ntouch HOLIDAY.map\n',
@@ -44,10 +58,6 @@ class VerifyTest(unittest.TestCase):
             (root / "sdk/BIN").mkdir(parents=True)
             (root / "sdk/BIN/DCC32.EXE").touch()
             env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "DELPHI32": str(root / "sdk")}
-            (root / "src/main").mkdir(parents=True)
-            (root / "src/data").mkdir()
-            for filename in ("src/main/HOLIDAY.DPR", "src/main/STATEIO.PAS", "src/data/MAP.INC"):
-                (root / filename).touch()
             (root / "original").mkdir()
             (root / "dist").mkdir()
             editions = [("holiday.exe", "HOLIDAY.EXE"), ("holiday_en.exe", "HOLIDAYE.EXE")]
@@ -63,9 +73,24 @@ class VerifyTest(unittest.TestCase):
                         self.assertEqual(result.returncode, 1)
                         self.assertFalse((root / marker).exists())
                     output.write_bytes(b"retail")
-                subprocess.run([build, variant], env=env, check=True)
-                self.assertTrue((root / marker).exists())
 
+            for target, args, marker, defines in (
+                ("english", ["hd"], "dist/HOLIDAYHD.EXE", "-DENGLISH;FREE_DATA;BILINGUAL;HD"),
+                ("main", ["main", "--free-data"], "dist/free-data/main/HOLIDAY.EXE", "-DFREE_DATA"),
+                ("english", ["english", "--free-data"], "dist/free-data/english/HOLIDAYE.EXE", "-DFREE_DATA"),
+            ):
+                with self.subTest(args=args):
+                    output = root / marker
+                    failed = subprocess.run([build, *args], env=env | {"DCC_STATUS": "19"}, check=False)
+                    self.assertEqual(failed.returncode, 19)
+                    self.assertFalse(output.exists())
+                    subprocess.run([build, *args], env=env, check=True)
+                    options = output.read_text().splitlines()
+                    self.assertEqual(options[6:9], ["--target", target, f"--dcc-args={defines}"])
+                    self.assertIn(marker.replace(".EXE", ".MAP"), options)
+
+            subprocess.run([build, "win32"], env=env, check=True)
+            self.assertTrue((root / "win32-prepared").exists())
             for name, extra_define in (("HOLIDAY32", ""), ("HOLIDAY32HD", ";HD")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-DENGLISH;FREE_DATA;BILINGUAL;HD_WIN32{extra_define}", options)

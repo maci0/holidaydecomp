@@ -1,6 +1,19 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+
+build_free_win16() {
+    target=$1
+    output=$2
+    work=$3
+    defines=$4
+    mkdir -p "$work"
+    stage=$(mktemp -d "$work/source.XXXXXX")
+    uv run --frozen python tools/prepare_build_inputs.py "$target" --free-data --win16-dir "$stage"
+    exec uv run --frozen rebrew build delphi "$stage/HOLIDAY.DPR" --target "$target" \
+        "--dcc-args=$defines" --output "$output.EXE" --map "$output.MAP" --work-dir "$work"
+}
+
 if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
     ./build.sh main
     cmp original/holiday.exe dist/HOLIDAY.EXE
@@ -14,10 +27,6 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         mkdir -p build dist
         work=$(mktemp -d build/win32.XXXXXX)
         uv run --frozen python tools/prepare_build_inputs.py english --free-data --win32-dir "$work"
-        for unit in src/main/*.PAS src/data/*.INC src/main/HOLIDAY.DPR; do
-            # Use the Win32 VCL Graphics unit.
-            if [ "$unit" != src/main/GRAPHICS.PAS ]; then cp "$unit" "$work/"; fi
-        done
         (
             cd "$work"
             i686-w64-mingw32-windres -J rc -O res -i HOLIDAYE.rc -o HOLIDAYE.RES
@@ -33,10 +42,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         mv "$work"/HOLIDAY32*.EXE "$work"/HOLIDAY32*.MAP dist/
         exit 0
     fi
-    uv run --frozen python tools/prepare_build_inputs.py english --free-data
-    exec uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target english \
-        --dcc-args='-DENGLISH;FREE_DATA;BILINGUAL;HD' --output dist/HOLIDAYHD.EXE \
-        --map dist/HOLIDAYHD.MAP --work-dir build/hd
+    build_free_win16 english dist/HOLIDAYHD build/hd '-DENGLISH;FREE_DATA;BILINGUAL;HD'
 fi
 
 target=${1:-main}
@@ -50,14 +56,11 @@ if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --free-data ]; }; then
 fi
 
 if [ "${2:-}" = --free-data ]; then
-    uv run --frozen python tools/prepare_build_inputs.py "$target" --free-data
     executable=HOLIDAY
     if [ "$target" = english ]; then
         executable=HOLIDAYE
     fi
-    output="dist/free-data/$target/$executable"
-    exec uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target "$target" \
-        --dcc-args=-DFREE_DATA --output "$output.EXE" --map "$output.MAP" --work-dir "build/$target"
+    build_free_win16 "$target" "dist/free-data/$target/$executable" "build/$target" -DFREE_DATA
 fi
 
 uv run --frozen python tools/prepare_build_inputs.py "$target"
