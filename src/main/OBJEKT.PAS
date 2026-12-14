@@ -16,7 +16,7 @@ procedure UpdateActorTwoStepNegativeYOffsets(ActorIndex: Word);
 procedure UpdateActorTwoStepNegativeXOffsets(ActorIndex: Word);
 procedure AdvanceActorSlotState(ActorIndex: Word);
 var
-  TerrainPathPointBounds: array[0..12, 0..3] of Integer absolute UBERMENU.TerrainPathPointBoundsBytes;
+  TerrainPathPointBounds: array[0..12, 0..3] of SmallInt absolute UBERMENU.TerrainPathPointBoundsBytes;
 
 implementation
 
@@ -171,9 +171,14 @@ begin
     TargetY := Integer(Slots^[ActorIndex].TileY) + Random(Word(SearchWidth)) - (SearchWidth - 1) div 2;
     if IsActorNavigationTileClear(TargetY, TargetX, ActorIndex) then
     begin
+{$IFNDEF HD_WIN32}
       AttemptIndex := LastAttempt;
+{$ENDIF}
       PActorStates(Slots)^[ActorIndex].KindSpecificFirstWord := TargetX;
       PActorStates(Slots)^[ActorIndex].KindSpecificSecondWord := TargetY;
+{$IFDEF HD_WIN32}
+      Break;
+{$ENDIF}
     end
     else if AttemptIndex = LastAttempt then
       RemoveActorSlot(ActorIndex);
@@ -215,7 +220,7 @@ type
   end;
   TActorDetourDirectionOrderView = packed record
     Prefix: array[0..115] of Byte;
-    Rows: array[0..7, 0..5] of Integer;
+    Rows: array[0..7, 0..5] of SmallInt;
   end;
 var
   ProbeIndex, ChoiceIndex: Word;
@@ -609,18 +614,18 @@ end;
 procedure AdvanceActorSlotState(ActorIndex: Word);
 type
   { Native reserves BP-6 without reading or writing it. }
-  TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: Integer; end;
-  TActorTilePair = packed record X, Y: Integer; end;
+  TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: SmallInt; end;
+  TActorTilePair = packed record X, Y: SmallInt; end;
   TActorStateDispatchSlot = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: Integer;
+    TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: SmallInt;
     Pad: array[0..7] of Byte;
     UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificCounter: Integer;
+    KindSpecificCounter: SmallInt;
     KindSpecificLimit: LongInt;
     case Byte of
       0: (KindSpecificFirstWord, KindSpecificSecondWord, KindSpecificThirdWord,
-          KindSpecificFourthWord, KindSpecificTailWord: Integer);
-      1: (Target, Origin: TActorTilePair; Tail: Integer);
+          KindSpecificFourthWord, KindSpecificTailWord: SmallInt);
+      1: (Target, Origin: TActorTilePair; Tail: SmallInt);
   end;
   TActorStateDispatchSlots = array[0..MAP.LastActorSlotIndex] of TActorStateDispatchSlot;
   PActorStateDispatchSlots = ^TActorStateDispatchSlots;
@@ -630,7 +635,7 @@ type
   end;
   TActorProbeRotationView = packed record
     Prefix: array[0..211] of Byte;
-    Steps: array[0..3, 0..1] of Integer;
+    Steps: array[0..3, 0..1] of SmallInt;
   end;
   TActorRouteDirectionView = packed record
     Prefix: array[0..401] of Byte;
@@ -638,11 +643,15 @@ type
   end;
   TActorMotionTimings = packed record
     Prefix: array[0..99] of Byte;
-    LimitsByDirection: array[0..7] of Integer;
+    LimitsByDirection: array[0..7] of SmallInt;
   end;
+{$IFDEF HD_WIN32}
+const
+  ActorStrideCheck = 1 div Ord(SizeOf(TActorStateDispatchSlot) = SizeOf(MAP.TObjectSlotView));
+{$ENDIF}
 var
   Frame: TActorStepProbeFrame;
-  RouteMask: Integer absolute MAP.ActorRouteMask;
+  RouteMask: SmallInt absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
   Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;

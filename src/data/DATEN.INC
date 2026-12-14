@@ -527,7 +527,7 @@ var
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
 
 type
-  TTerrainSlopeHeightTable = array[0..18] of Integer;
+  TTerrainSlopeHeightTable = array[0..18] of SmallInt;
   TTerrainSlopeHeightView = packed record
     LeadWord: Word;
     ThirdByte: Byte;

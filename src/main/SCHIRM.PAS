@@ -32,7 +32,11 @@ type
   { What MAP.EndFormPtr points at: ENDE.TEndeform, whose private QuitInProgress (+0x180, after EndeImage) is not
     visible here. FormKeyDown, TMainCloseButton.Activate and CloseButtonDblClick read it; nothing here is allocated. }
   TEndMenuQuitStateView = packed record
+{$IFDEF HD_WIN32}
+    Pad: array[1..VclFormBytes + 4] of Byte;
+{$ELSE}
     Pad: array[0..383] of Byte; { 0x000 .. 0x17f }
+{$ENDIF}
     QuitInProgress: Byte;       { 0x180 }
   end;
   PEndMenuQuitStateView = ^TEndMenuQuitStateView;
@@ -45,23 +49,39 @@ type
     WriteMainWindowState and ReadMainWindowState stream twenty-two of them, ScrollCoordinateX and Y as one 4-byte block.
     Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
+{$IFDEF HD_WIN32}
+    SkippedBeforeScrollState: array[1..VclFormBytes + 60] of Byte;
+{$ELSE}
     SkippedBeforeScrollState: array[0..439] of Byte;                                           { 0x000 .. 0x1b7 }
-    HorizontalThumbGrabOffset: Integer;                                                        { 0x1b8 .. 0x1b9 }
-    VerticalThumbGrabOffset: Integer;                                                          { 0x1ba .. 0x1bb }
-    VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;                               { 0x1bc .. 0x1c1 }
-    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;                         { 0x1c2 .. 0x1c7 }
+{$ENDIF}
+    HorizontalThumbGrabOffset: SmallInt;                                                        { 0x1b8 .. 0x1b9 }
+    VerticalThumbGrabOffset: SmallInt;                                                          { 0x1ba .. 0x1bb }
+    VerticalMaximum, VerticalMinimum, VerticalPosition: SmallInt;                               { 0x1bc .. 0x1c1 }
+    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: SmallInt;                         { 0x1c2 .. 0x1c7 }
     PreviousThumbOffset: LongInt;                                                              { 0x1c8 .. 0x1cb }
     HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte; { 0x1cc .. 0x1cf }
     UpArrowPressed, DownArrowPressed: Byte;                                                    { 0x1d0 .. 0x1d1 }
     MapPanAnchor: TMapPanAnchor;                                                               { 0x1d2 .. 0x1d5 }
     AccountingTicks, CalendarTicks: Word;                                                      { 0x1d6 .. 0x1d9 }
     TitleDoubleClick: Byte;                                                                    { 0x1da }
+{$IFDEF HD_WIN32}
+    MinimizeButtonStorage: array[1..SizeOf(TMainMinimizeButton)] of Byte;
+{$ELSE}
     MinimizeButtonStorage: array[0..277] of Byte;                                              { 0x1db .. 0x2f0 }
+{$ENDIF}
+{$IFDEF HD_WIN32}
+    CloseButtonStorage: array[1..SizeOf(TMainCloseButton)] of Byte;
+{$ELSE}
     CloseButtonStorage: array[0..277] of Byte;                                                 { 0x2f1 .. 0x406 }
+{$ENDIF}
     HasPointerShiftState: Byte;                                                                { 0x407 }
-    ScrollCoordinateX: Integer;                                                                { 0x408 .. 0x409 }
-    ScrollCoordinateY: Integer;                                                                { 0x40a .. 0x40b }
+    ScrollCoordinateX: SmallInt;                                                                { 0x408 .. 0x409 }
+    ScrollCoordinateY: SmallInt;                                                                { 0x40a .. 0x40b }
+{$IFDEF HD_WIN32}
+    SkippedCompassTogglePrefix: array[1..SizeOf(UIBASE.TTextLabel)] of Byte;
+{$ELSE}
     SkippedCompassTogglePrefix: array[0..270] of Byte;                                         { 0x40c .. 0x51a }
+{$ENDIF}
     CompassToggleSelected: Byte;                                                               { 0x51b }
   end;
   PMainWindowStateView = ^TMainWindowStateView;
@@ -115,9 +135,9 @@ type
     Kleinbild: TImage;
   private
     CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;
-    HorizontalThumbGrabOffset, VerticalThumbGrabOffset: Integer;
-    VerticalMaximum, VerticalMinimum, VerticalPosition: Integer;
-    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: Integer;
+    HorizontalThumbGrabOffset, VerticalThumbGrabOffset: SmallInt;
+    VerticalMaximum, VerticalMinimum, VerticalPosition: SmallInt;
+    HorizontalMaximum, HorizontalMinimum, HorizontalPosition: SmallInt;
     PreviousThumbOffset: LongInt;
     HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte;
     UpArrowPressed, DownArrowPressed: Byte;
@@ -127,7 +147,7 @@ type
     MainMinimizeButton: TMainMinimizeButton;
     MainCloseButton: TMainCloseButton;
     HasPointerShiftState: Byte;
-    ScrollCoordinateX, ScrollCoordinateY: Integer;
+    ScrollCoordinateX, ScrollCoordinateY: SmallInt;
     MainCompassToggle: TMainCompassToggle;
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
@@ -168,7 +188,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}
-  WINPROCS, WINTYPES, SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
+  WINPROCS, {$IFNDEF HD_WIN32}WINTYPES, {$ENDIF}SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
@@ -448,7 +468,7 @@ end;
 procedure FitVerticalTrack(Track: Graphics.TBitmap; Width, Height: Integer);
 var
   SizedTrack: Graphics.TBitmap;
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if (Track.Height = Height) and (Track.Width = Width) then Exit;
   SizedTrack := Graphics.TBitmap.Create;
@@ -471,7 +491,7 @@ end;
 { ADDRESS: MAIN 0x00040a55 }
 procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Left := Left;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Top := Top;
@@ -520,7 +540,7 @@ end;
 { ADDRESS: MAIN 0x00040bf4 }
 procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(@Window).NSScrollbild.Canvas.Handle;
@@ -532,7 +552,7 @@ end;
 { ADDRESS: MAIN 0x00040c8b }
 procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(Window).NSScrollbild.Canvas.Handle;
@@ -566,7 +586,7 @@ end;
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Shift = [ssLeft] then
     if Y {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
@@ -635,7 +655,7 @@ end;
 { ADDRESS: MAIN 0x000410b6 }
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if DownArrowPressed <> 0 then
   begin
@@ -661,7 +681,7 @@ end;
 { ADDRESS: MAIN 0x000411dd }
 procedure InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Left := Left;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Top := Top;
@@ -710,7 +730,7 @@ end;
 { ADDRESS: MAIN 0x0004137c }
 procedure DrawHorizontalMapScrollbarThumb(var Window: TMainWindowStateView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(@Window).WOScrollbild.Canvas.Handle;
@@ -722,7 +742,7 @@ end;
 { ADDRESS: MAIN 0x00041413 }
 procedure RestoreHorizontalMapScrollbarBackground(Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   DestinationDC := THauptschirm(Window).WOScrollbild.Canvas.Handle;
@@ -756,7 +776,7 @@ end;
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Shift = [ssLeft] then
     if X {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
@@ -827,7 +847,7 @@ end;
 { ADDRESS: MAIN 0x0004181f }
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if RightArrowPressed <> 0 then
   begin
@@ -1323,9 +1343,9 @@ end;
 { ADDRESS: MAIN 0x00042501 }
 procedure InitializeMainWindowControls(var Window: TMainWindowStateView);
 const
-  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278);
-  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278);
-  MainCompassToggleSizeCheck = 1 div Ord(SizeOf(TMainCompassToggle) = 280);
+  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278 + ControlExtraBytes);
+  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278 + ControlExtraBytes);
+  MainCompassToggleSizeCheck = 1 div Ord(SizeOf(TMainCompassToggle) = 280 + ControlExtraBytes);
 begin
   Window.HorizontalThumbDragging := 0;
   Window.VerticalThumbDragging := 0;
@@ -1418,15 +1438,36 @@ begin
 {$ENDIF}
 end;
 
+{$IFDEF HD_WIN32}
+procedure ProcessStartupMessages;
+var
+  Timer: TTimer;
+  SavedTag: Integer;
+begin
+  Timer := THintergrund(MAP.BackgroundFormPtr).Timer1;
+  SavedTag := Timer.Tag;
+  Timer.Tag := 0;
+  try
+    Application.ProcessMessages;
+  finally
+    Timer.Tag := SavedTag;
+  end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow(Sender: TObject);
 var
   SavedTag: Pointer;
 begin
+{$IFDEF HD_WIN32}
+  ProcessStartupMessages;
+{$ELSE}
   SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
   PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
   Application.ProcessMessages;
   PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
+{$ENDIF}
   DARSTELL.RenderFullMapView;
 end;
 
@@ -1528,10 +1569,14 @@ var
     SavedTag: Pointer;
   begin
     MAP.MainMenuItemIndex := ModeIndex;
+{$IFDEF HD_WIN32}
+    ProcessStartupMessages;
+{$ELSE}
     SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
     PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
     Application.ProcessMessages;
     PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
+{$ENDIF}
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;
 {$F+}

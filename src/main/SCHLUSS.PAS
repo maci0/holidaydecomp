@@ -79,7 +79,7 @@ type
   end;
   PPointerSlot = ^Pointer;
   TEndingBitmapView = packed record
-    Pad: array[0..403] of Byte;
+    Pad: array[1..VclFormBytes + 24] of Byte;
     SummaryBitmap: TObject;
     MovieFrameBitmap: TObject;
     SummaryButtonBitmap: TObject;
@@ -99,7 +99,7 @@ type
     TextAlignment, FontIndex: Word;
   end;
   TEndingWindowView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[1..VclFormBytes] of Byte;
     Bild: TImage;
     Panel1: TPanel;
     Filmplayer: TMediaPlayer;

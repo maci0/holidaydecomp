@@ -6,7 +6,7 @@ unit MAP;
 {$F+}
 interface
 
-uses Classes;
+uses Classes{$IFDEF HD_WIN32}, Windows, UIBASE{$ENDIF};
 
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
@@ -244,9 +244,9 @@ type
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
   PByteValue = ^Byte;
-  TViewportColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
-  TViewportRowOffsets = array[0..3, 0..1, 0..26] of Integer;
-  TViewportSteps = array[0..3, 0..1] of Integer;
+  TViewportColumnOffsets = array[0..3, 0..1, 0..19] of SmallInt;
+  TViewportRowOffsets = array[0..3, 0..1, 0..26] of SmallInt;
+  TViewportSteps = array[0..3, 0..1] of SmallInt;
   TBuildingNameRows = array[0..126] of string[255];
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
@@ -277,7 +277,7 @@ type
     CellY: Byte;
   end;
   TBackgroundStartupModeView = packed record
-    Pad: array[0..399] of Byte;
+    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 19{$ELSE}399{$ENDIF}] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
@@ -340,7 +340,7 @@ procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
 type
   TPointerInputState = packed record
-    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;
+    MouseX, MouseY, PreviousMouseX, PreviousMouseY: SmallInt;
     ShiftBits, UnusedAfterShiftBits: Byte;
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
@@ -410,38 +410,38 @@ const
 type
   TSpriteRenderStateView = packed record
     Prefix: array[0..5] of Byte;
-    SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: Integer;
-    Sheet, Pattern, OffsetX, Elevation: Integer;
+    SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: SmallInt;
+    Sheet, Pattern, OffsetX, Elevation: SmallInt;
     UnusedBeforeKind: array[0..3] of Byte;
     Kind: Byte;
     UnusedAfterKind: Byte;
-    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: Integer;
+    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: SmallInt;
     UnusedBeforeClipPosition: array[0..1] of Byte;
-    ClipX, ClipY: Integer;
+    ClipX, ClipY: SmallInt;
   end;
   TSpriteBackgroundScratchView = packed record
     Prefix: array[0..39] of Byte;
     ClipHeight, ClipWidth, ClipSourceX, ClipSourceY: Word;
     SkippedBeforeScreen: array[0..5] of Byte;
-    ScreenX, ScreenY: Integer;
+    ScreenX, ScreenY: SmallInt;
     UnusedTail: array[0..1] of Byte;
   end;
   TBitmapCanvasHandles = packed record
     case Byte of
-      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
-          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: Word;
-          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: Word;
-          GroundAnimationCanvas: Word;
-          UnusedBeforeFlightCanvas: array[0..2] of Word;
-          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: Word);
-      1: (Values: array[0..17] of Word);
+      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          GroundAnimationCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          UnusedBeforeFlightCanvas: array[0..2] of {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF});
+      1: (Values: array[0..17] of {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF});
   end;
   TEndMenuResourceState = packed record
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnusedTail: Byte;
   end;
   TSavedWindowPosition = packed record
-    Left, Top: Integer;
+    Left, Top: SmallInt;
   end;
   TAuctionDecisionView = packed record
     SavedOnlyEventWord: Word;
@@ -473,10 +473,10 @@ type
   end;
   TActorLedgerAndWaveView = packed record
     Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
-    PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
+    PrimaryWaveDivisor, SecondaryWaveDivisor: SmallInt;
   end;
   TIsometricGridPoint = packed record
-    X, Y: Integer;
+    X, Y: SmallInt;
   end;
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
   TSharedTextPointerView = packed record
@@ -484,7 +484,7 @@ type
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
   end;
   TSharedBitmapSlots = packed record
-    BackgroundCanvasDC: Word;
+    BackgroundCanvasDC: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
     BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Pointer;
     SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Pointer;
@@ -541,10 +541,10 @@ const
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
-  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
+  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = {$IFDEF HD_WIN32}72{$ELSE}70{$ENDIF});
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
-  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 36);
+  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = {$IFDEF HD_WIN32}72{$ELSE}36{$ENDIF});
   EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
   ConstructionCostsSizeCheck = 1 div Ord(SizeOf(TConstructionCosts) = 8);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
@@ -632,9 +632,9 @@ var
   HighestRegionId: Word;
   SavedOnlyWord1: array[0..1] of Byte;
   ViewportOriginX: Word;
-  ViewportOriginXSigned: Integer absolute ViewportOriginX;
+  ViewportOriginXSigned: SmallInt absolute ViewportOriginX;
   ViewportOriginY: Word;
-  ViewportOriginYSigned: Integer absolute ViewportOriginY;
+  ViewportOriginYSigned: SmallInt absolute ViewportOriginY;
   PackedViewportOrigin: LongInt absolute ViewportOriginX;
   ViewportParityBias: Word;
   IsometricGridHead: array[0..609] of Byte;
@@ -648,6 +648,7 @@ var
   SavedOnlyWord7: Word;
   MainMenuItemWord: Word;
   MainMenuItemIndex: Byte absolute MainMenuItemWord;
+{$IFNDEF HD_WIN32}
   PalmAtlasDC: Word;
   HouseAtlasDC: Word;
   CanvasHandlesBeforeGround: array[0..9] of Byte;
@@ -656,15 +657,29 @@ var
   MainMapCanvasHandle: Word;
   BitmapCanvases: TBitmapCanvasHandles absolute PalmAtlasDC;
   SharedBitmapStorage: array[0..69] of Byte;
+{$ELSE}
+  BitmapCanvases: TBitmapCanvasHandles;
+  PalmAtlasDC: Windows.HDC absolute BitmapCanvases;
+  HouseAtlasDC, GroundAtlasDC, MainMapCanvasHandle: Windows.HDC;
+  SharedBitmapStorage: array[1..SizeOf(TSharedBitmapSlots)] of Byte;
+{$ENDIF}
   SharedBitmapSlots: TSharedBitmapSlots absolute SharedBitmapStorage;
   LeftScrollPressedBitmap: Pointer;
   RightScrollPressedBitmap: Pointer;
   AdditionalBitmapStorage: array[0..15] of Byte;
   AdditionalBitmapSlots: TAdditionalBitmapSlots absolute AdditionalBitmapStorage;
+{$IFDEF HD_WIN32}
+  WindowDragCursor, WindowDragOffset: Windows.TPoint;
+{$ELSE}
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
+{$ENDIF}
+{$IFDEF HD_WIN32}
+  ModeButtonCanvasHandle: Windows.HDC;
+{$ELSE}
   ModeButtonCanvasStorage: array[0..1] of Byte;
   ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
+{$ENDIF}
   SavedMapPointBits: Pointer;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
@@ -749,7 +764,7 @@ var
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
   FontBitmap: Pointer;
-  FontCanvasHandle: Word;
+  FontCanvasHandle: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
   InfoBoxTablesStorage: array[0..19] of Byte;
   InfoBoxTables: TInfoBoxTablePointers absolute InfoBoxTablesStorage;
   InfoBoxFormPtr: Pointer;
@@ -868,13 +883,21 @@ var
   ActorLoanRequestFlags: array[0..7] of Byte;
   ActorLedgerAndWaveStorage: array[0..131] of Byte;
   ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
+{$IFDEF HD_WIN32}
+  MenuWindowOffset: Pointer;
+{$ELSE}
   MenuWindowOffset: Word;
   MenuWindowSelector: array[0..1] of Byte;
+{$ENDIF}
   MenuMode: Word;
   MenuTextTablePointer: array[0..3] of Byte;
   MenuSelectedIndex: Word;
+{$IFDEF HD_WIN32}
+  MenuEntriesOffset: Pointer;
+{$ELSE}
   MenuEntriesOffset: Word;
   MenuEntriesSelector: array[0..1] of Byte;
+{$ENDIF}
   MenuLastEntryIndex: Word;
   CompactActorFrameTablePtr: Pointer;
   ActorRouteMask: Word;
@@ -888,7 +911,7 @@ var
   ActorCoordinateFrameTablePtr: Pointer;
   ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
-  SpriteHalfHeight: Integer absolute SpriteHalfHeightStorage;
+  SpriteHalfHeight: SmallInt absolute SpriteHalfHeightStorage;
   ActorSpriteMetricsTablePtr: Pointer;
   SpawnedWhaleCount: Word;
   SpawnedSharkCount: Word;
@@ -2179,7 +2202,7 @@ end;
 { ADDRESS: MAIN 0x00163904 }
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 type
-  TTerrainPolygonPoint = packed record X, Y: Integer; end;
+  TTerrainPolygonPoint = packed record X, Y: SmallInt; end;
 const
   PolygonRadiusLimit = 50;
   PolygonRaiseHeightLimit = 20;

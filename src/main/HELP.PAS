@@ -39,7 +39,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 { ADDRESS: MAIN 0x00083d02 }
 procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
 begin
-  THelpform(HintForm).HintBitmap := TBitmap.Create;
+  THelpform(HintForm).HintBitmap := Graphics.TBitmap.Create;
   THelpform(HintForm).HintBitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
   with THelpform(HintForm).Bild do
   begin

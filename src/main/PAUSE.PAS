@@ -53,7 +53,7 @@ begin
   TPauseform(PauseWindow).Pausebild.Left := 0;
   TPauseform(PauseWindow).Pausebild.Height := 210;
   TPauseform(PauseWindow).Pausebild.Width := 350;
-  TPauseform(PauseWindow).PauseBitmap := TBitmap.Create;
+  TPauseform(PauseWindow).PauseBitmap := Graphics.TBitmap.Create;
   TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Pause1.BMP');
   SourceDC := TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
   DestinationDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;

@@ -5,7 +5,7 @@ unit ANIM;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils;
+uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 
 type
   TMapImageReceiver = packed record
@@ -13,7 +13,7 @@ type
   end;
   PMapImageReceiver = ^TMapImageReceiver;
   TAnimationMapWindowView = packed record
-    Pad: array[0..387] of Byte;
+    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
     MapImage: PMapImageReceiver;
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
@@ -26,12 +26,12 @@ type
         KindSpecificState: Word;
         KindSpecificValue: LongInt;
         KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
-      True: (SignedSpriteIndex: Integer);
+      True: (SignedSpriteIndex: SmallInt);
   end;
   { 1600 is MAP.LastActorSlotIndex; MAP is not visible in this interface. }
   TSignedActorSlots = array[0..1600] of TSignedActorSlotView;
   PSignedActorSlots = ^TSignedActorSlots;  { Non-owning signed-coordinate view of MAP.Slots. }
-  TAnimationDirectionDelta = packed record X, Y: Integer; end;
+  TAnimationDirectionDelta = packed record X, Y: SmallInt; end;
   { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TAnimationControlView = packed record
     Prefix: array[0..45] of Byte;
@@ -42,26 +42,26 @@ type
   TAnimationLookupSpan = packed record
     Prefix: array[0..383] of Byte;
     StructureOffsets: array[0..3, 104..107] of TAnimationDirectionDelta;
-    FacingSpriteBases: array[0..3, 53..58] of Integer;
-    SpriteOffsets: array[0..3, 0..7] of Integer;
+    FacingSpriteBases: array[0..3, 53..58] of SmallInt;
+    SpriteOffsets: array[0..3, 0..7] of SmallInt;
     case Boolean of
-      False: (MotionRows: array[0..3, 0..15] of Integer;
+      False: (MotionRows: array[0..3, 0..15] of SmallInt;
         FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
-        FacingFrameRows: array[0..3, 0..39] of Integer);
+        FacingFrameRows: array[0..3, 0..39] of SmallInt);
       True: (UnsignedMotionRows: array[0..3, 0..15] of Word);
   end;
   TAnimationSpriteMetrics = packed record
     case Byte of
-      0: (Height, Width, SourceX, SourceY, MaskX, MaskY: Integer;
-        UnusedBytes: array[0..7] of Byte; SheetIndex: Integer);
+      0: (Height, Width, SourceX, SourceY, MaskX, MaskY: SmallInt;
+        UnusedBytes: array[0..7] of Byte; SheetIndex: SmallInt);
       1: (UnsignedHeight, UnsignedWidth, UnsignedSourceX, UnsignedSourceY: Word);
-      2: (Values: array[0..10] of Integer);
+      2: (Values: array[0..10] of SmallInt);
   end;
   TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
   PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
   TAnimationFrame = packed record
     case Boolean of
-      False: (X, Y, Direction: Integer);
+      False: (X, Y, Direction: SmallInt);
       True: (UnsignedX, UnsignedY, UnsignedDirection: Word);
   end;
   TAnimationFrames = array[0..7, 0..15] of TAnimationFrame;
@@ -74,7 +74,7 @@ type
     Offsets: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
-  TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
+  TAnimationFrameRange = packed record LastFrame, InitialFrame: SmallInt; end;
   TAnimationMovementData = packed record
     Prefix: array[0..31] of Byte;
     Ranges: array[0..15] of TAnimationFrameRange;
@@ -85,6 +85,14 @@ type
     DirectionToMotion: array[0..15] of Byte;
     Tail: array[0..93] of Byte;
   end;
+
+{$IFDEF HD_WIN32}
+const
+  ActorSlotSizeCheck = 1 div Ord(SizeOf(TSignedActorSlotView) = 40);
+  AnimationFrameSizeCheck = 1 div Ord(SizeOf(TAnimationFrame) = 6);
+  SpriteMetricsSizeCheck = 1 div Ord(SizeOf(TAnimationSpriteMetrics) = 22);
+  MovementTableSizeCheck = 1 div Ord(SizeOf(TAnimationMovementData) = 512);
+{$ENDIF}
 
 procedure ClearMissHolidayActorSpawned;
 function IsPackedPositionVisible(Position: LongInt): Byte;
@@ -207,7 +215,7 @@ begin
       PActorStates(Slots)^[ActorIndex].KindSpecificState := 0;
       PActorStates(Slots)^[ActorIndex].KindSpecificValue := Value;
       Slots^[ActorIndex].SpriteIndex := 0;
-      ActorIndex := ActorSlotHighWaterStart - 1;
+      {$IFDEF HD_WIN32}Break{$ELSE}ActorIndex := ActorSlotHighWaterStart - 1{$ENDIF};
     end;
 end;
 
@@ -837,7 +845,7 @@ begin
             end;
         end;
         if ActorIndex = Integer(ActorSlotHighWater) then UsedHighWaterSlot := True;
-        ActorIndex := ActorSlotHighWater;
+        {$IFDEF HD_WIN32}Break{$ELSE}ActorIndex := ActorSlotHighWater{$ENDIF};
       end;
     if (UsedHighWaterSlot = True) and (Integer(ActorSlotHighWater) < 1400) then Inc(ActorSlotHighWater);
   end
@@ -926,7 +934,7 @@ begin
           Slots^[PairedActorIndex].UnusedSlotFlag := 1;
           Slots^[PairedActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[PairedActorIndex].Visible := 1;
-          ActorIndex := 1500;
+          {$IFDEF HD_WIN32}Break{$ELSE}ActorIndex := 1500{$ENDIF};
         end
         else
         begin
@@ -954,8 +962,13 @@ begin
           Slots^[PairedActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[PairedActorIndex].Visible := 1;
           UpdateHelicopterSpritesAndOffsets(ActorIndex);
+{$IFNDEF HD_WIN32}
           ActorIndex := 1500;
+{$ENDIF}
           PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := 1;
+{$IFDEF HD_WIN32}
+          Break;
+{$ENDIF}
         end;
 end;
 
@@ -986,7 +999,7 @@ begin
             RemoveActorSlot(ActorIndex);
             RemoveFirstOriginLinkedActor := True;
             PrimaryActorTileStateMap^[TileX, TileY] := 255;
-            ActorIndex := ActorSlotHighWater;
+            {$IFDEF HD_WIN32}Break{$ELSE}ActorIndex := ActorSlotHighWater{$ENDIF};
           end;
         32, 33:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
@@ -994,7 +1007,7 @@ begin
             RemoveActorSlot(ActorIndex);
             RemoveFirstOriginLinkedActor := True;
             PrimaryActorTileStateMap^[TileX, TileY] := 255;
-            ActorIndex := ActorSlotHighWater;
+            {$IFDEF HD_WIN32}Break{$ELSE}ActorIndex := ActorSlotHighWater{$ENDIF};
           end;
       end;
 end;
@@ -1081,7 +1094,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001130ba }
-procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: Integer; ActorIndex: Word);
+procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: SmallInt; ActorIndex: Word);
 begin
   case MapFacing of
     0:
@@ -1148,7 +1161,7 @@ end;
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
   TMapImageWindowView = packed record
-    Pad: array[0..387] of Byte;
+    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
     Image: TImage;
   end;
   PMapImageWindowView = ^TMapImageWindowView;
@@ -1269,7 +1282,7 @@ end;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 type
-  TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: Integer; end;
+  TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: SmallInt; end;
   TOcclusionTileView = packed record
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
@@ -1281,14 +1294,14 @@ type
   TTileDrawParametersView = packed record
     Prefix: array[0..1] of Byte;
     SpriteBase: array[0..9] of Byte;
-    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: Integer;
+    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
   end;
-  TRenderHandles = array[0..8] of Word;
+  TRenderHandles = array[0..17] of HDC;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
-  SourceDC: Word;
-  ProjectedColumn: Integer absolute MAP.ProjectedTileColumn;
-  ProjectedRow: Integer absolute MAP.ProjectedTileRow;
+  SourceDC: HDC;
+  ProjectedColumn: SmallInt absolute MAP.ProjectedTileColumn;
+  ProjectedRow: SmallInt absolute MAP.ProjectedTileRow;
   Frame: Byte;
   Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;

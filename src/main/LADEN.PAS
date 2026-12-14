@@ -225,7 +225,7 @@ end;
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
   TMapLoaderLoadTimer = packed record
-    Pad0: array[0..387] of Byte;
+    Pad0: array[1..VclFormBytes + 8] of Byte;
     Timer: TTimer;
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
@@ -244,10 +244,11 @@ end;
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 const
-  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = 278);
-  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = 278);
-  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = 278);
-  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = 278);
+  ButtonBytes = 278 + ControlExtraBytes;
+  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = ButtonBytes);
+  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = ButtonBytes);
+  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = ButtonBytes);
+  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = ButtonBytes);
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');

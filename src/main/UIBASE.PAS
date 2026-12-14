@@ -7,6 +7,16 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics;
 
+const
+{$IFDEF HD_WIN32}
+  VclFormBytes = 752;
+  { Four wider coordinates and a four-byte virtual method table pointer. }
+  ControlExtraBytes = 10;
+{$ELSE}
+  VclFormBytes = 380;
+  ControlExtraBytes = 0;
+{$ENDIF}
+
 type
   TBooleanControlBoundsView = packed record
     Top: Integer;
@@ -251,7 +261,7 @@ procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS;
+uses WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
 {$ELSE}
 uses WinProcs;
 {$ENDIF}
@@ -1379,4 +1389,9 @@ begin
     Insert(Char(CharacterCode), Input.Text, Input.Cursor);
   end;
 end;
+{$IFDEF HD_WIN32}
+initialization
+  if TForm.InstanceSize <> VclFormBytes then
+    raise Exception.Create('Unsupported Win32 VCL form layout');
+{$ENDIF}
 end.

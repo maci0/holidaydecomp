@@ -371,7 +371,10 @@ end;
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
-  TBackgroundMusicPlayerView = packed record Pad: array[0..391] of Byte; Player: TMediaPlayer; end;
+  TBackgroundMusicPlayerView = packed record
+    Pad: array[1..VclFormBytes + 12] of Byte;
+    Player: TMediaPlayer;
+  end;
 var
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }

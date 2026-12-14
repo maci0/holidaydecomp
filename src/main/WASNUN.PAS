@@ -68,9 +68,9 @@ procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
   GetMem(TWasNunForm(@Window).ProgressMessageBuffer, SizeOf(TProgressMessageTable));
   LoadProgressMessages(@Window);
-  TWasNunForm(@Window).ProgressBackgroundBitmap := TBitmap.Create;
-  TWasNunForm(@Window).ProgressPercentBaseBitmap := TBitmap.Create;
-  TWasNunForm(@Window).ProgressPercentOverlayBitmap := TBitmap.Create;
+  TWasNunForm(@Window).ProgressBackgroundBitmap := Graphics.TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentBaseBitmap := Graphics.TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentOverlayBitmap := Graphics.TBitmap.Create;
   TWasNunForm(@Window).ProgressBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'WasNun.bmp');
   TWasNunForm(@Window).ProgressPercentBaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Prozent.bmp');
   TWasNunForm(@Window).ProgressPercentOverlayBitmap.LoadFromFile(MAP.BitmapDirectory + 'Prozentp.bmp');

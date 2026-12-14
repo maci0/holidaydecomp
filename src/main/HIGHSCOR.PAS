@@ -734,11 +734,11 @@ var
   UnusedFrameWords: array[0..2] of Word;
 begin
   SortAndSaveHighScoreTables(@Window);
-  Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;
-  Thighscoreform(@Window).ActionButtonBitmap := TBitmap.Create;
-  Thighscoreform(@Window).PressedActionButtonBitmap := TBitmap.Create;
-  Thighscoreform(@Window).CategoryToggleBitmap := TBitmap.Create;
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap := TBitmap.Create;
+  Thighscoreform(@Window).HighScoreBackgroundBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).ActionButtonBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).PressedActionButtonBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).CategoryToggleBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
   Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');

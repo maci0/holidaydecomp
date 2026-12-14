@@ -115,8 +115,13 @@ begin
   BlockWrite(StateFile, SavedOnlyWord6, 2);
   BlockWrite(StateFile, SavedOnlyWord7, 2);
   BlockWrite(StateFile, MainMenuItemWord, 1);
+{$IFDEF HD_WIN32}
+  WriteSavedPoint(StateFile, WindowDragCursor);
+  WriteSavedPoint(StateFile, WindowDragOffset);
+{$ELSE}
   BlockWrite(StateFile, WindowDragCursor, 4);
   BlockWrite(StateFile, WindowDragOffset, 4);
+{$ENDIF}
   BlockWrite(StateFile, SavedMapPointBits, 4);
   BlockWrite(StateFile, SavedOnlyCell, 4);
   BlockWrite(StateFile, HoldMouseHistory, 1);
@@ -233,8 +238,13 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord6, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);
   BlockRead(StateFile, MAP.MainMenuItemWord, 1);
+{$IFDEF HD_WIN32}
+  ReadSavedPoint(StateFile, MAP.WindowDragCursor);
+  ReadSavedPoint(StateFile, MAP.WindowDragOffset);
+{$ELSE}
   BlockRead(StateFile, MAP.WindowDragCursor, 4);
   BlockRead(StateFile, MAP.WindowDragOffset, 4);
+{$ENDIF}
   BlockRead(StateFile, MAP.SavedMapPointBits, 4);
   BlockRead(StateFile, MAP.SavedOnlyCell, 4);
   BlockRead(StateFile, MAP.HoldMouseHistory, 1);

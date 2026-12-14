@@ -1,22 +1,22 @@
 unit DATVIEWS;
 interface
-uses ExtCtrls, Graphics;
+uses ExtCtrls, Graphics{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 type
   TImageBitmapFormView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[0..{$IFDEF HD_WIN32}VclFormBytes - 1{$ELSE}379{$ENDIF}] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     HintKind: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   THighScoreFormView = packed record
-    Pad180: array[0..383] of Byte;
+    Pad180: array[0..{$IFDEF HD_WIN32}VclFormBytes + 3{$ELSE}383{$ENDIF}] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
 {$IFDEF ENGLISH}
-    Pad190: array[0..4499] of Byte;
+    Pad190: array[0..4499{$IFDEF HD_WIN32} + 16 * ControlExtraBytes{$ENDIF}] of Byte;
 {$ELSE}
     Pad190: array[0..2807] of Byte;
 {$ENDIF}

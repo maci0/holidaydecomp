@@ -1,7 +1,7 @@
 unit HDVIEW;
 { Imported only by the HD build. Keep physical pixels out of the native control tables. }
 interface
-uses Classes, Controls, Forms, ExtCtrls, Graphics;
+uses {$IFDEF HD_WIN32}Windows, {$ENDIF}Classes, Controls, Forms, ExtCtrls, Graphics;
 
 var
   WindowWidth, WindowHeight, UIScale: Integer;
@@ -14,8 +14,32 @@ procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
 
+{$IFDEF HD_WIN32}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+{$ENDIF}
+
 implementation
-uses SysUtils, {$IFDEF HD_WIN32}Windows{$ELSE}WinTypes, WinProcs{$ENDIF};
+uses SysUtils{$IFNDEF HD_WIN32}, WinTypes, WinProcs{$ENDIF};
+
+{$IFDEF HD_WIN32}
+{ Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
+{$I-}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+begin
+  BlockWrite(Stream, Point.X, 2);
+  BlockWrite(Stream, Point.Y, 2);
+end;
+
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+begin
+  BlockRead(Stream, Point.X, 2);
+  BlockRead(Stream, Point.Y, 2);
+  Point.X := SmallInt(Point.X);
+  Point.Y := SmallInt(Point.Y);
+end;
+{$I+}
+{$ENDIF}
 
 function ReadHDOptions: Byte;
 var

@@ -9,6 +9,8 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 const
+  FinanceDragExtraBytes = 2 * (SizeOf(WinTypes.TPoint) - 4);
+  FinanceControlExtraBytes = FinanceDragExtraBytes + 4 * ControlExtraBytes;
   FinanceFirstLabelIndex = 28;
   FinanceLastLabelIndex = 52;
   FinanceMode0Bitmap = 1;
@@ -46,28 +48,28 @@ type
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
-    Pad: array[0..392] of Byte;
+    Pad: array[1..VclFormBytes + 13] of Byte;
     ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
-    PadB: array[0..1280] of Byte;
+    PadB: array[0..1280 + FinanceControlExtraBytes] of Byte;
     ItemBounds: PFinanceByteIndexedItemBounds;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
-    FormFieldsAndUeberschriftImage: array[0..383] of Byte;
+    FormFieldsAndUeberschriftImage: array[1..VclFormBytes + 4] of Byte;
     Image: TImage;
     MenuImage: array[0..3] of Byte;
     ViewMode: Byte;
     LabelsAndAccountValues: array[0..123] of Byte;
     PressedButton: Byte;
-    DragStateThroughTitleDoubleClick: array[0..1168] of Byte;
+    DragStateThroughTitleDoubleClick: array[0..1168 + FinanceControlExtraBytes] of Byte;
     ValueToggleStorage: Byte;
   end;
   PFinanceInteractionView = ^TFinanceInteractionView;
   TFinanceBackgroundBitmapView = object
-    FormFieldsAndImages: array[1..392] of Byte;
+    FormFieldsAndImages: array[1..VclFormBytes + 12] of Byte;
     ViewMode: Byte;
-    LabelsThroughFirstBitmap: array[1..138] of Byte;
+    LabelsThroughFirstBitmap: array[1..138 + FinanceDragExtraBytes] of Byte;
     Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
   end;
@@ -129,7 +131,7 @@ const
 
 type
   TFinanceWindowStateView = packed record
-    Pad: array[0..379] of Byte;
+    Pad: array[1..VclFormBytes] of Byte;
     Heading, Image, Menu: TImage;
     ViewMode: Byte;
     WindowLabels: PFinanceWindowLabels;
@@ -148,12 +150,16 @@ type
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
+{$IFDEF HD_WIN32}
+  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 2397);
+{$ELSE}
   FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
+{$ENDIF}
 
 function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TFinanceItemTableView): Byte;
 function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceWindowStateView): Pointer;
-function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TFinanceItemTableView): Word;
-function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
+function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TFinanceItemTableView): HDC;
+function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): HDC;
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PFinanceItemTableView);
 procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: string; var Window: TFinanceItemTableView);
 procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TFinanceItemTableView);
@@ -252,7 +258,7 @@ type
   TFinanceCaptionControlView = UIBASE.TBitmapControlCallView;
   PFinanceCaptionControlView = ^TFinanceCaptionControlView;
 const
-  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
+  FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
 begin
   DATEN.EndingFinanceColorState[2] := Selected;
   PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^.ValueCaption.Text :=
@@ -569,13 +575,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e0c8b }
-function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TFinanceItemTableView): Word;
+function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TFinanceItemTableView): HDC;
 begin
   GetFinanceItemImageDC := TImage(SelectFinanceItemImage(ItemIndex, @Window)).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x000e0cbd }
-function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
+function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): HDC;
 begin
   GetFinanceItemBackgroundDC := TFinanceBackgroundBitmapView(Window).SelectBitmap(ItemIndex).Canvas.Handle;
 end;
@@ -583,7 +589,7 @@ end;
 { ADDRESS: MAIN 0x000e0cef }
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PFinanceItemTableView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
   DestinationDC := GetFinanceItemImageDC(ItemIndex, Window^);
@@ -639,7 +645,7 @@ end;
 { ADDRESS: MAIN 0x000e1178 }
 procedure DrawFinancePressedItem(ItemIndex: ShortInt; var Window: TFinanceItemTableView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
   case ItemIndex of
@@ -706,7 +712,7 @@ end;
 { ADDRESS: MAIN 0x000e14b4 }
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   DestinationDC := Window.Image.Canvas.Handle;
   SourceDC := Window.Bitmaps[FinanceGraphColorsBitmap].Canvas.Handle;
@@ -848,8 +854,8 @@ end;
 { ADDRESS: MAIN 0x000e1d1f }
 procedure RefreshFinanceValueCaptions(var Window: TFinanceInteractionView);
 const
-  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271);
-  ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280);
+  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
+  ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280 + ControlExtraBytes);
 var
   Finance: TFinanceWindowStateView absolute Window;
 begin
@@ -903,7 +909,7 @@ end;
 { ADDRESS: MAIN 0x000e1f79 }
 procedure DrawFinanceMenuSelection(var Window: TFinanceItemTableView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
   SelectedItemIndex: ShortInt;
   Finance: TFinanceWindowStateView absolute Window;
 begin
@@ -1399,8 +1405,13 @@ begin
   BlockWrite(Stream, Window.ViewMode, 1);
   BlockWrite(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockWrite(Stream, Window.PressedButton, 1);
+{$IFDEF HD_WIN32}
+  WriteSavedPoint(Stream, Window.DragOffset);
+  WriteSavedPoint(Stream, Window.DragPosition);
+{$ELSE}
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
+{$ENDIF}
   BlockWrite(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
   BlockWrite(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));
@@ -1414,8 +1425,13 @@ begin
   BlockRead(Stream, Window.ViewMode, 1);
   BlockRead(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockRead(Stream, Window.PressedButton, 1);
+{$IFDEF HD_WIN32}
+  ReadSavedPoint(Stream, Window.DragOffset);
+  ReadSavedPoint(Stream, Window.DragPosition);
+{$ELSE}
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);
+{$ENDIF}
   BlockRead(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
   BlockRead(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));

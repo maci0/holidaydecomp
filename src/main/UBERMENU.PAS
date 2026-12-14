@@ -16,7 +16,7 @@ type
     Condition: Byte;
     Next: PMenuEntryView;
     case Byte of
-      0: (RequestedQuantity: LongInt; ClassZeroCount: Integer; UnitFee: LongInt);
+      0: (RequestedQuantity: LongInt; ClassZeroCount: SmallInt; UnitFee: LongInt);
       1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
@@ -59,11 +59,15 @@ type
     SliderTailAfterValue: array[0..13] of Byte;
   end;
   TMenuWindowState = packed record
+{$IFDEF HD_WIN32}
+    FormFields: array[1..VclFormBytes] of Byte;
+{$ELSE}
     Pad0: array[0..33] of Byte;
     Width, Height: Integer;
     Pad26: array[0..2] of Byte;
     Visible: Byte;
     PadBeforeImage: array[0..337] of Byte;
+{$ENDIF}
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -80,13 +84,17 @@ type
     CloseBitmap: Graphics.TBitmap;
     ClosePressedBitmap: Graphics.TBitmap;
     PercentGaugeBitmap: Graphics.TBitmap;
+{$IFDEF HD_WIN32}
+    RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: UIBASE.TBitmapButton;
+{$ELSE}
     RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
+{$ENDIF}
     TitleDragging: Byte;
     TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
     TitleExpandedHeight: Word;
     TitleCollapsed: Byte;
     BackgroundBitmap: Graphics.TBitmap;
-    ScrollBar: TMenuScrollState;
+    ScrollBar: {$IFDEF HD_WIN32}TMenuScrollBar{$ELSE}TMenuScrollState{$ENDIF};
   end;
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
@@ -199,7 +207,7 @@ procedure RefreshMenu;
 var
   State: PMenuWindowState absolute MenuWindowOffset;
 begin
-  if State^.Visible <> 0 then
+  if {$IFDEF HD_WIN32}TForm(State).Visible{$ELSE}State^.Visible <> 0{$ENDIF} then
   begin
     DrawMenuRows(MenuMode);
     Tumenuform(State).bild.Refresh;
@@ -209,8 +217,8 @@ end;
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
@@ -223,8 +231,8 @@ end;
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
@@ -235,8 +243,8 @@ end;
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
@@ -256,8 +264,8 @@ end;
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
@@ -299,9 +307,9 @@ var
   Count, Index: Integer;
   Menu: Tumenuform absolute MenuWindowOffset;
   Mode: Word absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
-  Last: Integer absolute MenuLastEntryIndex;
+  Last: SmallInt absolute MenuLastEntryIndex;
   FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
@@ -415,7 +423,7 @@ end;
 procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
   ButtonIndex: Integer;
-  SourceDC: Word;
+  SourceDC: HDC;
   Menu: Tumenuform absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
@@ -470,8 +478,8 @@ var
   Menu: Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
-  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
   TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).RepairButton)^.Enable(State.Image);
@@ -531,15 +539,16 @@ end;
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State: TMenuWindowState);
 const
-  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = 278) and
-      (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
-      (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
-  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
+  ButtonBytes = 278 + ControlExtraBytes;
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ButtonBytes) and
+      (SizeOf(TMenuLocateButton) = ButtonBytes) and (SizeOf(TMenuDecreaseButton) = ButtonBytes) and
+      (SizeOf(TMenuIncreaseButton) = ButtonBytes) and (SizeOf(TMenuCloseButton) = ButtonBytes));
+  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF HD_WIN32}76{$ELSE}62{$ENDIF});
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
 begin
   Mode := 0;
   Selected := 0;
@@ -603,8 +612,8 @@ begin
 {$IFDEF HD}
   ScalePanel(TForm(@State), TImage(State.Image));
 {$ENDIF}
-  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
@@ -637,8 +646,8 @@ end;
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
 {$IFDEF ENGLISH}
   PreviousMode: Integer;
 {$ENDIF}
@@ -722,9 +731,9 @@ end;
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   Menu: Tumenuform absolute MenuWindowOffset;
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of

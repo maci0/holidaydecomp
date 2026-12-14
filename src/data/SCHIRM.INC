@@ -64,7 +64,7 @@ var
 
 type
   TMainControlLayoutRow = packed record
-    HideControl, Left, Top, Width, Height: Integer;
+    HideControl, Left, Top, Width, Height: SmallInt;
   end;
   TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;
 const

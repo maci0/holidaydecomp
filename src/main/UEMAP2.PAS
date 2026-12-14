@@ -6,7 +6,7 @@ unit Uemap2;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
+uses {$IFDEF HD_WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
   TOverviewScrollTimerTag = packed record
@@ -42,8 +42,8 @@ type
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
     PressedControl: Byte;
-    MapImageWidth: Integer;
-    MapImageHeight: Integer;
+    MapImageWidth: SmallInt;
+    MapImageHeight: SmallInt;
     ReliefEnabled: Byte;
     SavedOnlyFirstWord: Word;
     SavedOnlySecondWord: Word;
@@ -55,15 +55,19 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
+{$IFDEF HD_WIN32}
+    HeadingDragOffset, HeadingDragCursor: TPoint;
+{$ELSE}
     HeadingDragOffsetBytes: array[0..7] of Byte;
-    HorizontalThumbGrabX: Integer;
+{$ENDIF}
+    HorizontalThumbGrabX: SmallInt;
     VerticalThumbGrabY: Word;
-    VerticalScrollMaximum, VerticalScrollMinimum: Integer;
+    VerticalScrollMaximum, VerticalScrollMinimum: SmallInt;
     VerticalScrollValue: Word;
-    HorizontalScrollMaximum: Integer;
-    HorizontalScrollMinimum: Integer;
-    HorizontalScrollValue: Integer;
-    PanAnchorX, PanAnchorY: Integer;
+    HorizontalScrollMaximum: SmallInt;
+    HorizontalScrollMinimum: SmallInt;
+    HorizontalScrollValue: SmallInt;
+    PanAnchorX, PanAnchorY: SmallInt;
     SavedOnlyTailWord: Word;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
@@ -85,9 +89,13 @@ type
     LayoutIndex: ShortInt;
   end;
   TOverviewWindowView = packed record
+{$IFDEF HD_WIN32}
+    FormFields: array[1..VclFormBytes] of Byte;
+{$ELSE}
     Pad000: array[0..35] of Byte;
-    WindowHeight: Integer;
+    WindowHeight: SmallInt;
     FormFieldsAfterHeight: array[0..341] of Byte;
+{$ENDIF}
     HeadingImage: TImage;
     ReliefToggleImage: Pointer;
     VerticalScrollImage: Pointer;
@@ -97,8 +105,8 @@ type
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
     PressedControl: Byte;
-    MapImageWidth: Integer;
-    MapImageHeight: Integer;
+    MapImageWidth: SmallInt;
+    MapImageHeight: SmallInt;
     ReliefEnabled: Byte;
     SavedOnlyFirstWord: Word;
     SavedOnlySecondWord: Word;
@@ -110,15 +118,19 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
+{$IFDEF HD_WIN32}
+    HeadingDragOffset, HeadingDragCursor: TPoint;
+{$ELSE}
     HeadingDragOffsetBytes: array[0..7] of Byte;
-    HorizontalThumbGrabX: Integer;
+{$ENDIF}
+    HorizontalThumbGrabX: SmallInt;
     VerticalThumbGrabY: Word;
-    VerticalScrollMaximum, VerticalScrollMinimum: Integer;
-    VerticalScrollValue: Integer;
-    HorizontalScrollMaximum: Integer;
-    HorizontalScrollMinimum: Integer;
-    HorizontalScrollValue: Integer;
-    PanAnchorX, PanAnchorY: Integer;
+    VerticalScrollMaximum, VerticalScrollMinimum: SmallInt;
+    VerticalScrollValue: SmallInt;
+    HorizontalScrollMaximum: SmallInt;
+    HorizontalScrollMinimum: SmallInt;
+    HorizontalScrollValue: SmallInt;
+    PanAnchorX, PanAnchorY: SmallInt;
     SavedOnlyTailWord: Word;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
@@ -141,16 +153,18 @@ type
   end;
   POverviewWindowView = ^TOverviewWindowView;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
+{$IFNDEF HD_WIN32}
   TMainViewportProjectionView = packed record
     Pad: array[0..1031] of Byte;
     ScrollCoordinateX: Integer;
     ScrollCoordinateY: Integer;
   end;
   PMainViewportProjectionView = ^TMainViewportProjectionView;
+{$ENDIF}
   { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
   TOverviewOutlineGeometry = packed record
     Prefix: array[0..383] of Byte;
-    Rows: array[0..3, 0..9] of Integer;
+    Rows: array[0..3, 0..9] of SmallInt;
   end;
 
 function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
@@ -281,13 +295,19 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}
-  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE
+  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF HD_WIN32}, UIBASE{$ENDIF}
 {$IFDEF HD}
   , DARSTELL
 {$ENDIF}
   ;
 {$ELSE}
 uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, UIBASE;
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+type
+  TBitmap = Graphics.TBitmap;
+  PMainViewportProjectionView = SCHIRM.PMainWindowStateView;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x001702e9 }
@@ -598,7 +618,7 @@ var
   PixelX, PixelY: Integer;
   UnusedFrameWords: array[0..3] of Integer;
   CellY, CellX, PixelRemainderY, PixelRemainderX: Integer;
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   DestinationDC := TImage(Window.MapImage).Canvas.Handle;
   SourceDC := Window.MapTileAtlas.Canvas.Handle;
@@ -636,7 +656,11 @@ begin
     while PixelX <= Integer(RightPixel) + 1 do
     begin
       OverviewPixelsToMapCell(PixelX, PixelY, CellX, CellY, PixelRemainderX, PixelRemainderY, Window);
+{$IFDEF HD_WIN32}
+      if GFX.IsValidMapPoint(CellX, CellY) then
+{$ELSE}
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
+{$ENDIF}
         if MAP.TerrainBaseKindMap^[CellX, CellY] <> MAP.WaterTerrainKind then
           WinProcs.BitBlt(DestinationDC, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2,
             2, 2, SourceDC, AtlasX(CellX, CellY), AtlasY(CellX, CellY), SRCCOPY);
@@ -742,7 +766,7 @@ end;
 { ADDRESS: MAIN 0x00171349 }
 procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 {$IFDEF HD}
   Bounds: TRect;
   PreviousMode: Integer;
@@ -960,7 +984,7 @@ end;
 { ADDRESS: MAIN 0x00171a6e }
 procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
 var
-  DestinationDC: Word;
+  DestinationDC: HDC;
 begin
   DestinationDC := TImage(Window.MapImage).Canvas.Handle;
   if Integer(Window.MapScrollPixelX) + DeltaX > Window.HorizontalScrollMaximum then
@@ -992,7 +1016,7 @@ end;
 { ADDRESS: MAIN 0x00171c74 }
 procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Button = mbLeft then
   begin
@@ -1011,7 +1035,7 @@ end;
 { ADDRESS: MAIN 0x00171d21 }
 procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Button = mbLeft then
   begin
@@ -1095,7 +1119,7 @@ end;
 { ADDRESS: MAIN 0x0017200e }
 procedure DrawOverviewVerticalThumb(var Window: TOverviewWindowView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationDC := TImage(Window.VerticalScrollImage).Canvas.Handle;
@@ -1132,7 +1156,11 @@ end;
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
+{$IFDEF HD_WIN32}
+  case NSScrolltimer.Tag of
+{$ELSE}
   case POverviewVerticalTimerView(Self)^.Timer^.Direction of
+{$ENDIF}
     0: ;
     1: StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
     2: StepOverviewVerticalScroll(-30, POverviewWindowView(Self)^);
@@ -1160,7 +1188,7 @@ end;
 { ADDRESS: MAIN 0x0017222b }
 procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Y < 16 then
   begin
@@ -1302,7 +1330,7 @@ end;
 { ADDRESS: MAIN 0x00172785 }
 procedure DrawOverviewHorizontalThumb(var Window: TOverviewWindowView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationDC := TImage(Window.MenuImage).Canvas.Handle;
@@ -1339,7 +1367,11 @@ end;
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
+{$IFDEF HD_WIN32}
+  case WOScrolltimer.Tag of
+{$ELSE}
   case POverviewHorizontalTimerView(Self)^.Timer^.Direction of
+{$ENDIF}
     0: ;
     1: StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
     2: StepOverviewHorizontalScroll(-30, POverviewWindowView(Self)^);
@@ -1367,7 +1399,7 @@ end;
 { ADDRESS: MAIN 0x001729a2 }
 procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   if Button <> mbLeft then Exit;
   if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
@@ -1525,7 +1557,7 @@ end;
 { ADDRESS: MAIN 0x0017303e }
 procedure SelectOverviewLayer(ControlIndex: ShortInt; var Window: TOverviewWindowView);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   if ControlIndex <> 10 then
     if Window.SelectedLayerControl = ControlIndex then
@@ -1565,7 +1597,7 @@ end;
 { ADDRESS: MAIN 0x001731f8 }
 procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
   SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
@@ -1596,7 +1628,7 @@ end;
 { ADDRESS: MAIN 0x0017346a }
 procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
   SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
@@ -1732,7 +1764,7 @@ end;
 { ADDRESS: MAIN 0x00173ac3 }
 procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   if Integer(State.LayoutControlBounds^[State.LayoutIndex, 2].Right) >= X then
   begin
@@ -1765,11 +1797,19 @@ begin
   else
   begin
     State.PressedControl := 1;
+{$IFDEF HD_WIN32}
+    WinProcs.GetCursorPos(State.HeadingDragOffset);
+    State.HeadingDragOffset.X := State.HeadingDragOffset.X -
+      TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
+    State.HeadingDragOffset.Y := State.HeadingDragOffset.Y -
+      TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
+{$ELSE}
     WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
     PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
+{$ENDIF}
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
@@ -1777,21 +1817,31 @@ end;
 
 { ADDRESS: MAIN 0x00173c9b }
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+{$IFNDEF HD_WIN32}
 type
   TOverviewHeadingDragView = packed record
     Prefix: array[0..435] of Byte;
     DragOffset, Cursor: TPoint;
   end;
   POverviewHeadingDragView = ^TOverviewHeadingDragView;
+{$ENDIF}
 begin
   if ssLeft in Shift then
     if State.PressedControl = 1 then
     begin
+{$IFDEF HD_WIN32}
+      WinProcs.GetCursorPos(State.HeadingDragCursor);
+      Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
+        GFX.MaxInt32(0, State.HeadingDragCursor.X - State.HeadingDragOffset.X));
+      Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
+        GFX.MaxInt32(0, State.HeadingDragCursor.Y - State.HeadingDragOffset.Y));
+{$ELSE}
       WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.DragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.Y - POverviewHeadingDragView(Self)^.DragOffset.Y))));
+{$ENDIF}
     end;
 end;
 
@@ -1867,7 +1917,7 @@ end;
 procedure ResetOverviewToLargeLayout(var Window: TOverviewWindowView);
 begin
   Window.LayoutIndex := 0;
-  if Window.WindowHeight > 0 then
+  if {$IFDEF HD_WIN32}TForm(@Window).Height{$ELSE}Window.WindowHeight{$ENDIF} > 0 then
   begin
     TUebersichtsmap2(@Window).Height := 0;
     TUebersichtsmap2(@Window).Width :=
@@ -2138,8 +2188,13 @@ begin
   BlockWrite(Stream, Window.ScrollUpPressed, 1);
   BlockWrite(Stream, Window.ScrollDownPressed, 1);
   BlockWrite(Stream, Window.MapScrollPixelX, 4);
+{$IFDEF HD_WIN32}
+  WriteSavedPoint(Stream, Window.HeadingDragOffset);
+  WriteSavedPoint(Stream, Window.HeadingDragCursor);
+{$ELSE}
   BlockWrite(Stream, Window.HeadingDragOffsetBytes[0], 4);
   BlockWrite(Stream, Window.HeadingDragOffsetBytes[4], 4);
+{$ENDIF}
   BlockWrite(Stream, Window.HorizontalThumbGrabX, 2);
   BlockWrite(Stream, Window.VerticalThumbGrabY, 2);
   BlockWrite(Stream, Window.VerticalScrollMaximum, 2);
@@ -2172,8 +2227,13 @@ begin
   BlockRead(Stream, Window.ScrollUpPressed, 1);
   BlockRead(Stream, Window.ScrollDownPressed, 1);
   BlockRead(Stream, Window.MapScrollPixelX, 4);
+{$IFDEF HD_WIN32}
+  ReadSavedPoint(Stream, Window.HeadingDragOffset);
+  ReadSavedPoint(Stream, Window.HeadingDragCursor);
+{$ELSE}
   BlockRead(Stream, Window.HeadingDragOffsetBytes[0], 4);
   BlockRead(Stream, Window.HeadingDragOffsetBytes[4], 4);
+{$ENDIF}
   BlockRead(Stream, Window.HorizontalThumbGrabX, 2);
   BlockRead(Stream, Window.VerticalThumbGrabY, 2);
   BlockRead(Stream, Window.VerticalScrollMaximum, 2);

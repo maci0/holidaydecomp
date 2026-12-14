@@ -13,7 +13,7 @@ type
     procedure Activate; virtual;
   end;
   TCreditWindowStateView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[1..VclFormBytes] of Byte;
     Image: TImage;
     BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
     CloseButton, CornerCloseButton: TCreditCloseButton;
@@ -55,7 +55,7 @@ end;
 { ADDRESS: MAIN 0x00063c42 }
 procedure ShowCredits(var Window);
 const
-  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = 952);
+  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = VclFormBytes + 572 + 2 * ControlExtraBytes);
 begin
   TCreditform(@Window).CreditBackgroundBitmap := Graphics.TBitmap.Create;
   TCreditform(@Window).CreditButtonBitmap := Graphics.TBitmap.Create;

@@ -426,7 +426,7 @@ type
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
 var
-  DestinationDC: Word;
+  DestinationDC: HDC;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
   FirstTile, VariantSpan, Pad10: Word;
   Column, Row: Integer;
@@ -549,7 +549,7 @@ end;
 { ADDRESS: MAIN 0x000310a9 }
 procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
   SelectedKind: Integer absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
@@ -570,7 +570,7 @@ end;
 { ADDRESS: MAIN 0x000311ce }
 procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
@@ -589,7 +589,7 @@ end;
 { ADDRESS: MAIN 0x00031374 }
 procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -604,7 +604,7 @@ end;
 { ADDRESS: MAIN 0x00031468 }
 procedure RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
@@ -764,7 +764,7 @@ end;
 { ADDRESS: MAIN 0x00031d7d }
 procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -779,7 +779,7 @@ end;
 { ADDRESS: MAIN 0x00031e6d }
 procedure DrawPressedBuildRotationButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -794,7 +794,7 @@ end;
 { ADDRESS: MAIN 0x00031f61 }
 procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -810,7 +810,7 @@ end;
 { ADDRESS: MAIN 0x00032069 }
 procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -826,7 +826,7 @@ end;
 { ADDRESS: MAIN 0x00032171 }
 procedure DrawPressedBuildScrollUpButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;
@@ -847,7 +847,7 @@ end;
 { ADDRESS: MAIN 0x00032278 }
 procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
   DestinationDC := Obj.MenuImage.Canvas.Handle;

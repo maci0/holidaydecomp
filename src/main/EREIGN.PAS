@@ -21,7 +21,7 @@ const
 var
   EventSites: TEventSiteTable absolute UBERMENU.EventSiteBackingBytes;
 type
-  TSpawnOffset = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;
+  TSpawnOffset = packed record X1, Y1, X2, Y2, X3, Y3: SmallInt; end;
   TSpawnOffsetTable = array[0..3] of TSpawnOffset;
 const
   SpawnOffsetsSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetTable) = 48);
@@ -53,7 +53,7 @@ label CheckFootprint;
 type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
-  TToolPreviewView = packed record ActorCount, TileX, TileY: Integer; Tail: Word; end;
+  TToolPreviewView = packed record ActorCount, TileX, TileY: SmallInt; Tail: Word; end;
   TSabotageActionView = packed record
     Pad: array[0..545] of Byte;
     Cost: LongInt;
@@ -71,8 +71,8 @@ var
   ConstructionCost: LongInt;
   PreviewInvalid: Boolean;
   AllowedKindIndex: Integer;
-  StartX: Integer absolute MAP.DragPreviewStartX;
-  StartY: Integer absolute MAP.DragPreviewStartY;
+  StartX: SmallInt absolute MAP.DragPreviewStartX;
+  StartY: SmallInt absolute MAP.DragPreviewStartY;
   Endpoint: GFX.TSignedMapPoint absolute MAP.DragPreviewEnd;
   Origin: GFX.TSignedMapPoint absolute MAP.PreviewOriginStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
@@ -444,8 +444,12 @@ begin
             end
             else
             begin
+{$IFDEF HD_WIN32}
+              Exit;
+{$ELSE}
               ScanX := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
               ScanY := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
+{$ENDIF}
             end;
         else
           if not PreviewInvalid then
@@ -649,8 +653,8 @@ begin
 end;
 
 var
-  DestinationDC: Word absolute MAP.MainMapCanvasHandle;
-  SourceDC: Word absolute MAP.SharedBitmapStorage;
+  DestinationDC: HDC absolute MAP.MainMapCanvasHandle;
+  SourceDC: HDC absolute MAP.SharedBitmapStorage;
 
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
@@ -694,7 +698,7 @@ type
   TEventCoordPair = packed record
     case Word of
       0: (Value: LongInt);
-      1: (X, Y: Integer);
+      1: (X, Y: SmallInt);
   end;
 var
   UnusedFrameLongA, SpawnCoord, OffsetCoord, UnusedFrameLongB: LongInt;
@@ -913,7 +917,7 @@ end;
 { ADDRESS: MAIN 0x00122373 }
 procedure SpawnWorldAndViewportActors;
 type
-  TTileOffset = packed record X, Y: Integer; end;
+  TTileOffset = packed record X, Y: SmallInt; end;
   TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
   TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
   TSpawnOffsetPairView = packed record
@@ -1194,13 +1198,13 @@ procedure AdvanceActorEventState(ActorIndex: Word);
 type
   TEventPoint = packed record
     case Byte of
-      0: (X, Y: Integer);
+      0: (X, Y: SmallInt);
       1: (Value: LongInt);
       2: (Raw: Pointer);
   end;
   TActorEventSlot = packed record
     Position: TEventPoint;
-    PixelOffsetX, PixelOffsetY, KindSpecificSelector: Integer;
+    PixelOffsetX, PixelOffsetY, KindSpecificSelector: SmallInt;
     SpriteIndex: Word;
     Pad: array[0..7] of Byte;
     UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
@@ -1208,7 +1212,7 @@ type
     { Used as an action frame index or a timing counter, depending on state. }
     KindSpecificValue: LongInt;
     TargetPosition: TEventPoint;
-    OriginTileX, OriginTileY, ElevationPixels: Integer;
+    OriginTileX, OriginTileY, ElevationPixels: SmallInt;
   end;
   TActorEventSlots = array[0..MAP.LastActorSlotIndex] of TActorEventSlot;
   PActorEventSlots = ^TActorEventSlots;
@@ -1225,7 +1229,7 @@ var
   SkipSpriteUpdate: Boolean;
   MovementData: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  SpriteHalfWidth: Integer absolute MAP.ActorSpriteHalfWidth;
+  SpriteHalfWidth: SmallInt absolute MAP.ActorSpriteHalfWidth;
 begin
   SkipSpriteUpdate := False;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1873,7 +1877,7 @@ end;
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type
-  TSoundReplayCountdownView = packed record TicksRemaining: array[1..MAP.SoundEffectCount] of Integer; end;
+  TSoundReplayCountdownView = packed record TicksRemaining: array[1..MAP.SoundEffectCount] of SmallInt; end;
 const
   FirstUpdatedActorSlot = MAP.LastReservedActorSlot + 1;
   SoundCountdownViewSizeCheck = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);

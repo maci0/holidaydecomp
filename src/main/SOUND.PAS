@@ -317,7 +317,7 @@ end;
 { ADDRESS: MAIN 0x0014074d }
 procedure BeginOilSpill(var OutputPosition);
 type
-  TPlacementCoord = packed record X, Y: Integer; end;
+  TPlacementCoord = packed record X, Y: SmallInt; end;
 var
   AttemptIndex, StepIndex: Integer;
   Coord, Next: TPlacementCoord;
@@ -335,7 +335,9 @@ begin
         (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = SandTerrainKind) or
         (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = SandTerrainKind)) then
     begin
+{$IFNDEF HD_WIN32}
       AttemptIndex := 1000;
+{$ENDIF}
       for StepIndex := 0 to 50 do
       begin
         Next.X := Coord.X + Random(3) - 1;
@@ -352,6 +354,9 @@ begin
             end;
         end;
       end;
+{$IFDEF HD_WIN32}
+      Break;
+{$ENDIF}
     end;
   end;
   OutCoord := Coord;
@@ -382,12 +387,21 @@ begin
     end;
 end;
 
+{$IFDEF HD_WIN32}
+function PackTile(X, Y: Integer): LongInt;
+begin
+  PackTile := Word(X) or (LongInt(Word(Y)) shl 16);
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x001409ea }
 procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
   TileY, TileX, ActorIndex: Integer;
   SavedSoundEffectsEnabled: Byte;
+{$IFNDEF HD_WIN32}
   PackedTile: Pointer absolute TileX;
+{$ENDIF}
 begin
   SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[1];
   DATEN.GameFeatureFlags[1] := 0;
@@ -398,7 +412,7 @@ begin
             (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
-        WORLDOBJ.DemolishTileOrBuilding(PackedTile, 0);
+        WORLDOBJ.DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
         if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
           for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
@@ -415,7 +429,9 @@ end;
 procedure ApplyStormSurge;
 var
   TileY, TileX, ActorIndex: Integer;
+{$IFNDEF HD_WIN32}
   PackedTile: Pointer absolute TileX;
+{$ENDIF}
 begin
   EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   EventCompensationAmount := 0;
@@ -428,7 +444,7 @@ begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
             EventCompensationAmount := EventCompensationAmount +
               GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
-          WORLDOBJ.DemolishTileOrBuilding(PackedTile, 0);
+          WORLDOBJ.DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
           ((PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255)) then
@@ -465,7 +481,9 @@ end;
 procedure ApplyEarthquakeDamageBatch;
 var
   SampleIndex, TileY, TileX: Word;
+{$IFNDEF HD_WIN32}
   PackedTile: Pointer absolute TileX;
+{$ENDIF}
 begin
   for SampleIndex := 1 to 100 do
   begin
@@ -477,7 +495,7 @@ begin
         EventCompensationAmount := EventCompensationAmount +
           PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
-      DemolishTileOrBuilding(PackedTile, 0);
+      DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
     end;
   end;
 end;
@@ -581,16 +599,18 @@ type
 var
   TileY, TileX: Integer;
   Kind: Byte;
+{$IFNDEF HD_WIN32}
   PackedTile: Pointer absolute X;
+{$ENDIF}
 begin
   Kind := StructureTileKindMap^[X, Y];
   ClearTileActorsAndSpawnDemolition(Y, X);
-  DemolishTileOrBuilding(PackedTile, 0);
+  DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
     for TileX := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
       for TileY := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
-        SpawnActorAtPosition(MAP.PLongIntValue(@TileX)^, 219);
+        SpawnActorAtPosition({$IFDEF HD_WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;
 
 { ADDRESS: MAIN 0x001410c6 }
@@ -598,8 +618,11 @@ procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
   TargetY, TargetX, AttemptIndex: Integer;
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt absolute X;
+  XY: LongInt {$IFNDEF HD_WIN32}absolute X{$ENDIF};
 begin
+{$IFDEF HD_WIN32}
+  XY := PackTile(X, Y);
+{$ENDIF}
   for AttemptIndex := 1 to 5 do
     if FindClearFlatWaterTileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
@@ -769,8 +792,11 @@ end;
 procedure ApplySuccessfulSabotageEffects(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt absolute X;
+  XY: LongInt {$IFNDEF HD_WIN32}absolute X{$ENDIF};
 begin
+{$IFDEF HD_WIN32}
+  XY := PackTile(X, Y);
+{$ENDIF}
   case Kind of
     MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSharkDiver: SpawnActorAtPosition(XY, MAP.SharkActorKind);
@@ -790,8 +816,11 @@ end;
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt absolute X;
+  XY: LongInt {$IFNDEF HD_WIN32}absolute X{$ENDIF};
 begin
+{$IFDEF HD_WIN32}
+  XY := PackTile(X, Y);
+{$ENDIF}
   ActorStatusPtr^.Ratings[Actor] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
     MAP.SabotagePiranhas:
@@ -822,11 +851,14 @@ type
   PSabotageCostViews = ^TSabotageCostViews;
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt absolute X;
+  XY: LongInt {$IFNDEF HD_WIN32}absolute X{$ENDIF};
   EventIndex: Integer;
   Queued: Boolean;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
+{$IFDEF HD_WIN32}
+  XY := PackTile(X, Y);
+{$ENDIF}
   WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
   if Actor = 1 then
   begin
@@ -881,8 +913,11 @@ type
 var
   AllowedKindIndex: Integer;
   Coord: GFX.TMapPoint;
-  PackedTile: LongInt absolute X;
+  PackedTile: LongInt {$IFNDEF HD_WIN32}absolute X{$ENDIF};
 begin
+{$IFDEF HD_WIN32}
+  PackedTile := PackTile(X, Y);
+{$ENDIF}
   if not GFX.IsValidPackedMapPoint(PackedTile) then
     GFX.ShowStatusMessage(MAP.StatusOutsideMap)
   else if TileOwnerIdMap^[X, Y] = Actor then

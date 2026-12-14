@@ -1362,7 +1362,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
             text += (
                 '\n'
                 'type\n'
-                '  TTerrainSlopeHeightTable = array[0..18] of Integer;\n'
+                '  TTerrainSlopeHeightTable = array[0..18] of SmallInt;\n'
                 '  TTerrainSlopeHeightView = packed record\n'
                 '    LeadWord: Word;\n'
                 '    ThirdByte: Byte;\n'
@@ -1380,7 +1380,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                 '\n'
                 'type\n'
                 '  TMainControlLayoutRow = packed record\n'
-                '    HideControl, Left, Top, Width, Height: Integer;\n'
+                '    HideControl, Left, Top, Width, Height: SmallInt;\n'
                 '  end;\n'
                 '  TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;\n'
                 'const\n'

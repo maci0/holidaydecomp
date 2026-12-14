@@ -40,7 +40,7 @@ type
   PHighScoreFormView = ^THighScoreFormView;
 {$ENDIF}
   TScoreControlView = packed record
-    SkippedBeforeControls: array[0..399] of Byte;
+    SkippedBeforeControls: array[1..VclFormBytes + 20] of Byte;
     CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
     Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
     Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
@@ -55,7 +55,7 @@ type
   PScoreControlView = ^TScoreControlView;
 const
 {$IFDEF ENGLISH}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = 4905);
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 4525 + 16 * ControlExtraBytes);
 {$ELSE}
   ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = 3213);
 {$ENDIF}
@@ -112,9 +112,13 @@ type
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
+{$IFDEF HD_WIN32}
+    List: array[0..40] of Byte;
+{$ELSE}
     List: array[0..22] of Byte;
+{$ENDIF}
     FileNames: PFileMenuNameRows;
-    SelectedRowIndex: Word;
+    SelectedRowIndex: {$IFDEF HD_WIN32}Integer{$ELSE}Word{$ENDIF};
     RowCount, FirstVisibleRow: Integer;
   end;
   { Unconstructed native dispatch view; its reserved methods install no VMT. }
@@ -128,19 +132,24 @@ type
   end;
   PMenuControlDispatchView = ^TMenuControlDispatchView;
   TFileMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
+    Left, Top, Right, Bottom: SmallInt;
   end;
   { Target-specific bounds view; existing data owns the rectangles. }
   TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;
   PFileMenuBoundsRows = ^TFileMenuBoundsRows;
   TFileMenuControlView = packed record
-    SkippedBeforeNameInput: array[0..383] of Byte;
+    SkippedBeforeNameInput: array[1..VclFormBytes + 4] of Byte;
     FileNameInput: UIBASE.TTextInput;
     FileListState: TFileListSelectionView;
     FileListUpButton, FileListDownButton: UIBASE.TBitmapButton;
   end;
 const
+{$IFDEF HD_WIN32}
+  FileListSizeCheck = 1 div Ord(SizeOf(TFileListSelectionView) = SizeOf(UIBASE.TBitmapList));
+  FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = 1674);
+{$ELSE}
   FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = 1248);
+{$ENDIF}
 type
   PFileMenuControlView = ^TFileMenuControlView;
   TFileList = object(DATEN.TListCallbacks)
@@ -173,7 +182,7 @@ type
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[1..VclFormBytes] of Byte;
     Image: Pointer;
     Pad180: array[0..15] of Byte;
     Items: array[0..2] of TFileMenuItemStorageView;
@@ -328,9 +337,9 @@ end;
 { ADDRESS: MAIN 0x00080327 }
 procedure RestoreFileMenuRegionBackground(RegionIndex: ShortInt; Window: PMenuImageView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+  SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -409,14 +418,14 @@ end;
 { ADDRESS: MAIN 0x000805a4 }
 procedure DrawPressedFileMenuButton(RegionIndex: ShortInt; Window: PMenuImageView);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
 {$IFDEF ENGLISH}
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
-    1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    8, 10, 15, 17, 21, 19, 13: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+    8, 10, 15, 17, 21, 19, 13: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -450,9 +459,9 @@ begin
 {$ELSE}
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
-    1: SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    8, 10, 13, 15, 19, 17: SourceDC := TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+    8, 10, 13, 15, 19, 17: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -1051,7 +1060,7 @@ end;
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow(Sender: TObject);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
@@ -1062,13 +1071,13 @@ begin
   Dateimenuebild.Left := 0;
   Dateimenuebild.Width := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Right + 1;
   Dateimenuebild.Height := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1;
-  MAP.FileMenuState.BackgroundBitmapPtr := TBitmap.Create;
+  MAP.FileMenuState.BackgroundBitmapPtr := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
-  TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
+  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
 {$ELSE}
-  TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
+  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
 {$ENDIF}
-  SourceDC := TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+  SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
   DestinationDC := Dateimenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, TForm(MAP.FileMenuState.FormPtr).ClientWidth,
     TForm(MAP.FileMenuState.FormPtr).ClientHeight, SourceDC, 0, 0, SRCCOPY);

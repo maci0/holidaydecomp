@@ -34,15 +34,13 @@ type
     Values, XCoordinates, YCoordinates: Pointer;
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
-  { NormalizeMapPoint indexes this 16-byte record and reads Width (+6) and VariantSpan (+10)
-    as words. DARSTELL's TTileRenderDefinitionView splits +6 and +8 into bytes, so GFX keeps
-    its own. The fields are Integer because the body divides by them signed (cdq/idiv, not
-    xor dx,dx/div). }
+  { NormalizeMapPoint divides by signed words at +6 and +10 (cdq/idiv).
+    DARSTELL splits +6 and +8 into bytes in TTileRenderDefinitionView. }
   TMultiTileFootprintView = packed record
     VariantCount, QuarterTurnKind: Word;
-    FirstObjectIndex: Integer;
-    Width, Height: Integer;
-    VariantSpan, FramePeriod: Integer;
+    FirstObjectIndex: SmallInt;
+    Width, Height: SmallInt;
+    VariantSpan, FramePeriod: SmallInt;
     ObjectSheetIndex: Word;
   end;
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
@@ -77,14 +75,14 @@ type
     placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
-    BuildTime: Integer;
+    BuildTime: SmallInt;
     Category: Word;
     Capacity: SmallInt;
     BaseScore: TPlacementBaseScore;
     ClassID: Word;
     BuildChoiceExclusionCode: Word;
     TerrainPlacementRule, SlopePlacementRule: Word;
-    CoarseMapScalePercent: Integer;
+    CoarseMapScalePercent: SmallInt;
   end;
   TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
@@ -103,12 +101,12 @@ type
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record
-    Height: Integer;
+    Height: SmallInt;
     case Byte of
-      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
-          OverlayIndex, Behind, GroundFlag, Occlusion: Integer);
+      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: SmallInt;
+          OverlayIndex, Behind, GroundFlag, Occlusion: SmallInt);
       1: (UnsignedWidth, SourceX, SourceY, MaskX, MaskY: Word;
-          Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
+          Top: SmallInt; HalfWidth: Word; Overlay: SmallInt; Roof, Ground, Reserved: Word);
   end;
   TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
 const
@@ -131,7 +129,7 @@ type
     constructor Initialize;
   end;
   TSignedMapPoint = packed record
-    X, Y: Integer;
+    X, Y: SmallInt;
   end;
   TGlyphByteTable = array[0..255] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
@@ -866,6 +864,10 @@ begin
   MAP.BitmapCanvases.Building5Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
   MAP.BitmapCanvases.AutoCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
   MAP.GroundAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.GroundAtlasBitmap).Canvas.Handle;
+{$IFDEF HD_WIN32}
+  MAP.BitmapCanvases.HouseCanvas := MAP.HouseAtlasDC;
+  MAP.BitmapCanvases.GroundCanvas := MAP.GroundAtlasDC;
+{$ENDIF}
   MAP.BitmapCanvases.Building9Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
   MAP.BitmapCanvases.GroundAnimationCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
   MAP.BitmapCanvases.FlightCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
@@ -1127,7 +1129,7 @@ end;
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
@@ -1138,7 +1140,7 @@ end;
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;

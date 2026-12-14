@@ -239,7 +239,7 @@ type
   { What MAP.BackgroundFormPtr points at: +0x184 holds the startup TTimer. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;
   TBackgroundFormView = packed record
-    PadBeforeStartupTimer: array[0..387] of Byte; { 0x000 .. 0x183 }
+    PadBeforeStartupTimer: array[1..VclFormBytes + 8] of Byte;
     StartupTimer: Pointer;                        { 0x184 }
     MusicPlayerAndFilmPanel: array[0..7] of Byte;
     LoadMapFlag: Byte;
