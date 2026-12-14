@@ -2,12 +2,13 @@
 
 From the repository root, run `python launcher/holiday.py` with Python 3.10 or later and Tk. On Linux, use a compatible `wine` on `PATH` and set `WINEPREFIX` as needed. Wine 8.0 with 32-bit support has run the original 16-bit editions. On Windows, the launcher starts the EXE directly. The 16-bit builds require Windows with Win16 support.
 
-Choose a game version and asset pack. The launcher looks in `play/<version>-<pack>/` and shows whether the executable is present. It opens on 16-bit HD with Free HD assets when installed, and checks other folders if that executable is missing. **Browse…** selects an existing installation for that combination. **Reset** returns to the default folder. A custom folder selection lasts until the launcher closes.
+Choose a game version, asset pack and **Language**. For **16-bit Classic**, switching between **Deutsch** and **English** selects the matching executable and installation folder. The other versions use one executable for both languages.
+
+The launcher checks `play/<version>-<pack>/` for the executable, preferring 16-bit HD with Free HD assets when installed. **Browse…** selects an existing installation until the launcher closes. **Reset** restores the default folder.
 
 | Game version | Folder prefix | Executable |
 | --- | --- | --- |
-| 16-bit German | `german` | `HOLIDAY.EXE` |
-| 16-bit English | `english` | `HOLIDAYE.EXE` |
+| 16-bit Classic | `german` (DE) or `english` (EN) | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) |
 | 16-bit HD | `hd` | `HOLIDAYHD.EXE` |
 | 32-bit Classic | `classic32` | `HOLIDAY32.EXE` |
 | 32-bit HD | `hd32` | `HOLIDAY32HD.EXE` |

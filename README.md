@@ -18,8 +18,7 @@ reconstruction before the HD changes.
 
 | Version | Executable in `dist/` | Language | Graphics | Terrain fixes | Build |
 | --- | --- | --- | --- | --- | --- |
-| Win16 German | `HOLIDAY.EXE` | German | Classic | Retail | `./build.sh main` |
-| Win16 English | `HOLIDAYE.EXE` | English | Classic | Retail | `./build.sh english` |
+| Win16 Classic | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) | German or English | Classic | Retail | `./build.sh main` (DE) or `./build.sh english` (EN) |
 | Win16 HD | `HOLIDAYHD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make hd` |
 | Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
 | Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make win32` |
@@ -32,9 +31,10 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 
 ### Graphical launcher
 
-Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Select a build,
-language and installed asset set. Choose **Original text** to use local game
-wording with the free artwork. HD defaults to the desktop size. Choose a
+Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
+and asset pack. **Language** selects the matching executable and folder for
+16-bit Classic. **Original text** uses local game wording with the free artwork.
+HD defaults to the desktop size. Choose a
 preset or type a [custom size](docs/build.md#build-holiday-island-hd), then
 set the interface scale and terrain fixes. See [launcher setup](launcher/README.md) and the
 [free asset pack](https://github.com/maci0/holiday-free-data).
