@@ -265,6 +265,9 @@ procedure ScheduleAuction(Selector, Amount: LongInt);
 var
   UnusedFrameWord: Word;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then Exit;
+{$ENDIF}
   Auction.Amounts[0] := Amount;
   Auction.LastBidAmount := Auction.Amounts[0];
   Auction.Selector := Integer(Selector);

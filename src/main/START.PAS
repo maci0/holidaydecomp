@@ -850,6 +850,19 @@ var
 begin
   DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
   SessionLabel.Text := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch then
+  begin
+    DATEN.ActiveCompany := 1;
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
+    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.LocalCompanyCount;
+    DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
+    DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
+    DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
+    DATEN.TileOwnerDisplayNames[2] := DATEN.PlayerNames[1];
+    DATEN.RenovationPeriods[1] := DATEN.RenovationPeriods[0];
+  end;
+{$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
   TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Tag := 1000;
   PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
@@ -1543,6 +1556,9 @@ begin
   TImage(Window.StartImage).Canvas.Draw(0, 0, Window.BackgroundBitmap);
   Window.TerrainPresetRowSlider.Enable(Window.StartImage);
   Window.TerrainPresetColumnSlider.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  if not DATEN.LanMatch then
+{$ENDIF}
   Window.OpponentCountSlider.Enable(Window.StartImage);
   Window.RiverCountSlider.Enable(Window.StartImage);
   Window.StartGameButton.Enable(Window.StartImage);
@@ -1550,15 +1566,29 @@ begin
   Window.EconomyLevelCaptionLabel.Enable(Window.StartImage);
   Window.EconomyLevelCenterLabel.Enable(Window.StartImage);
   Window.EconomyLevelRightLabel.Enable(Window.StartImage);
-  Window.ScenarioModeButton.Enable(Window.StartImage);
-  Window.LoadGameButton.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  if not DATEN.LanMatch then
+  begin
+{$ENDIF}
+    Window.ScenarioModeButton.Enable(Window.StartImage);
+    Window.LoadGameButton.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  end;
+{$ENDIF}
   Window.ExitButton.Enable(Window.StartImage);
   Window.FullWidthLabel.Enable(Window.StartImage);
   Window.CreditHeaderLabel.Enable(Window.StartImage);
   Window.ColorRowLeftLabel.Enable(Window.StartImage);
-  Window.PlayerNameLabel.Enable(Window.StartImage);
-  Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
-  Window.OpponentCountLabel.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  if not DATEN.LanMatch then
+  begin
+{$ENDIF}
+    Window.PlayerNameLabel.Enable(Window.StartImage);
+    Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
+    Window.OpponentCountLabel.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  end;
+{$ENDIF}
   Window.TerrainPresetRowLeftLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowCenterLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowRightLabel.Enable(Window.StartImage);
@@ -1572,6 +1602,9 @@ begin
   Window.Mode0Toggle.Enable(Window.StartImage);
   Window.Mode2Toggle.Enable(Window.StartImage);
   Window.Mode1Toggle.Enable(Window.StartImage);
+{$IFDEF MULTIPLAYER}
+  if not DATEN.LanMatch then
+{$ENDIF}
   Window.PlayerNameInput.Enable(Window.StartImage);
   Window.YellowToggle.Enable(Window.StartImage);
   Window.OrangeToggle.Enable(Window.StartImage);
@@ -1910,6 +1943,11 @@ begin
   TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch then
+    if MAP.LocaleMode = 0 then TStartform(@Window).StartGameButton.Text := '2 Spieler'
+    else TStartform(@Window).StartGameButton.Text := '2 players';
+{$ENDIF}
   UIBASE.PBitmapButton(@Window.ScenarioModeButton)^.Text := MAP.StartNormalModeCaption;
   with TStartform(@Window).EconomyLevelSlider do
   begin

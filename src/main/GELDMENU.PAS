@@ -166,7 +166,11 @@ procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TFinanceItemTa
 procedure DrawFinancePressedItem(ItemIndex: ShortInt; var Window: TFinanceItemTableView);
 function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
 function GetFinanceAccountValue(AccountIndex: ShortInt; Window: PFinanceWindowStateView): LongInt;
-procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView);
+procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView
+  {$IFDEF MULTIPLAYER}; Actor: Byte = 0{$ENDIF});
+{$IFDEF MULTIPLAYER}
+procedure SelectLanFinanceCompany;
+{$ENDIF}
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer; var Window: TFinanceWindowStateView);
@@ -231,7 +235,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
@@ -282,7 +286,8 @@ end;
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-    if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage, FinanceValueToggle) <> 0 then
+    if {$IFDEF MULTIPLAYER}(not LanMatch) and{$ENDIF}
+      (UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage, FinanceValueToggle) <> 0) then
       BildImage.Refresh
     else
       { kept: a one-label case; an if test changes the generated code. }
@@ -360,7 +365,7 @@ begin
           RestoreFinanceReleasedItem(23, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, 1);
+            WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
@@ -372,7 +377,7 @@ begin
           RestoreFinanceReleasedItem(24, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, 1);
+            WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
@@ -384,8 +389,9 @@ begin
           RestoreFinanceReleasedItem(18, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            DATEN.RenovationPeriods[0] := RenovationCycles.Next[DATEN.RenovationPeriods[0]];
-            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]],
+              PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
           PlaySoundEffect(10);
@@ -395,8 +401,10 @@ begin
           RestoreFinanceReleasedItem(19, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            DATEN.RenovationPeriods[0] := RenovationCycles.Previous[DATEN.RenovationPeriods[0]];
-            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(Self)^);
+            DATEN.RenovationPeriods[ActiveCompany - 1] :=
+              RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]],
+              PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
           PlaySoundEffect(10);
@@ -406,11 +414,11 @@ begin
           RestoreFinanceReleasedItem(20, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
-              Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) - 1));
-            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+            MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
+              Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) - 1));
+            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]],
               PFinanceItemTableView(Self)^);
-            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
@@ -421,11 +429,11 @@ begin
           RestoreFinanceReleasedItem(21, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            MAP.ActorStatusPtr^.AdvertisingLevels[1] :=
-              Byte(GFX.MinInt32(7, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[1]) + 1));
-            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+            MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
+              Byte(GFX.MinInt32(7, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) + 1));
+            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]],
               PFinanceItemTableView(Self)^);
-            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
@@ -454,7 +462,7 @@ begin
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
     FinancePressedButton := 6;
-    WinProcs.GetCursorPos(FinanceDragOffset);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
     TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF HD} * UIScale{$ENDIF};
@@ -467,7 +475,7 @@ procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShif
 begin
   if (FinancePressedButton = 6) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(FinanceDragPosition);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(FinanceDragPosition);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
     Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
   end;
@@ -690,9 +698,32 @@ begin
   GetFinanceAccountValue := Window^.AccountValues[AccountIndex];
 end;
 
-{ ADDRESS: MAIN 0x000e1419 }
-procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView);
+{$IFDEF MULTIPLAYER}
+var
+  LanFinanceAccounts: array[1..LocalCompanyCount] of TFinanceAccountValues;
+
+procedure SelectLanFinanceCompany;
 begin
+  with PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^ do
+    AccountValues := LanFinanceAccounts[ActiveCompany];
+  RefreshFinanceTotalsIfVisible(PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+end;
+{$ENDIF}
+
+{ ADDRESS: MAIN 0x000e1419 }
+procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView
+  {$IFDEF MULTIPLAYER}; Actor: Byte{$ENDIF});
+begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    if Actor = 0 then Actor := ActiveCompany;
+    Inc(LanFinanceAccounts[Actor][AccountIndex], Amount);
+    if Actor = ActiveCompany then
+      Window^.AccountValues[AccountIndex] := LanFinanceAccounts[Actor][AccountIndex];
+    Exit;
+  end;
+{$ENDIF}
   Window^.AccountValues[AccountIndex] := Window^.AccountValues[AccountIndex] + Amount;
 end;
 
@@ -1018,6 +1049,9 @@ procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
 var
   PreviousIndex, CurrentIndex: ShortInt;
 begin
+{$IFDEF MULTIPLAYER}
+  FillChar(LanFinanceAccounts, SizeOf(LanFinanceAccounts), 0);
+{$ENDIF}
   PreviousIndex := FinanceAccountArrayLow;
   CurrentIndex := FinanceAccountPeriodFirst;
   while PreviousIndex <= FinanceAccountPreviousTotal do
@@ -1033,7 +1067,29 @@ end;
 procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
 var
   PreviousIndex, CurrentIndex: ShortInt;
+{$IFDEF MULTIPLAYER}
+  Company: Byte;
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    for Company := 1 to LocalCompanyCount do
+    begin
+      LanFinanceAccounts[Company][FinanceAccountPeriodTotal] := 0;
+      for CurrentIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
+        Inc(LanFinanceAccounts[Company][FinanceAccountPeriodTotal], LanFinanceAccounts[Company][CurrentIndex]);
+      for CurrentIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodTotal do
+      begin
+        PreviousIndex := CurrentIndex - (FinanceAccountPeriodFirst - FinanceAccountArrayLow);
+        LanFinanceAccounts[Company][PreviousIndex] := LanFinanceAccounts[Company][CurrentIndex];
+        LanFinanceAccounts[Company][CurrentIndex] := 0;
+      end;
+    end;
+    SelectLanFinanceCompany;
+    Exit;
+  end;
+{$ENDIF}
   RefreshFinanceAccountTotals(Window^);
   PreviousIndex := FinanceAccountArrayLow;
   CurrentIndex := FinanceAccountPeriodFirst;
@@ -1060,11 +1116,12 @@ begin
   case Window.ViewMode of
     0:
       begin
-        DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[1]],
+        DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]],
           PFinanceItemTableView(@Window)^);
-        DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+        DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-        DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[0]], PFinanceItemTableView(@Window)^);
+        DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]],
+              PFinanceItemTableView(@Window)^);
         for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
           if PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex] >= 0 then
             DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceWindowStateView(@Window)^.AccountValues[ItemIndex]),
@@ -1133,9 +1190,10 @@ end;
 { ADDRESS: MAIN 0x000e2ab8 }
 procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 begin
-  Window.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
-  Window.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
-  Window.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  Window.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(ActiveCompany);
+  Window.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(ActiveCompany);
+  Window.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(ActiveCompany) -
+    WORLDOBJ.GetActorLoanBalance(ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x000e2b11 }
@@ -1264,9 +1322,10 @@ begin
     end;
   LoadFinanceWindowData(PFinanceItemTableView(@Window)^);
   for AccountIndex := FinanceAccountArrayLow to FinanceAccountPeriodTotal do Finance.AccountValues[AccountIndex] := 0;
-  Finance.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(1);
-  Finance.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(1);
-  Finance.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(1) - WORLDOBJ.GetActorLoanBalance(1);
+  Finance.AccountValues[FinanceAccountBalance] := WORLDOBJ.GetActorBalance(ActiveCompany);
+  Finance.AccountValues[FinanceAccountLoan] := -WORLDOBJ.GetActorLoanBalance(ActiveCompany);
+  Finance.AccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(ActiveCompany) -
+    WORLDOBJ.GetActorLoanBalance(ActiveCompany);
   Finance.Bitmaps[FinanceGraphColorsBitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceMode0Bitmap] := Graphics.TBitmap.Create;
   Finance.Bitmaps[FinanceMode1Bitmap] := Graphics.TBitmap.Create;

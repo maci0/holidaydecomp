@@ -294,7 +294,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF HD_WIN32}, UIBASE{$ENDIF}
 {$IFDEF HD}
   , DARSTELL
@@ -1720,7 +1720,7 @@ begin
       TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
         Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
-    WinProcs.GetCursorPos(CursorPos);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
     PanOverviewMap(-POverviewPanAnchorView(Self)^.X + CursorPos.X, -POverviewPanAnchorView(Self)^.Y + CursorPos.Y,
       POverviewWindowView(Self)^);
 {$ENDIF}
@@ -1798,13 +1798,13 @@ begin
   begin
     State.PressedControl := 1;
 {$IFDEF HD_WIN32}
-    WinProcs.GetCursorPos(State.HeadingDragOffset);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(State.HeadingDragOffset);
     State.HeadingDragOffset.X := State.HeadingDragOffset.X -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     State.HeadingDragOffset.Y := State.HeadingDragOffset.Y -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
 {$ELSE}
-    WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
     PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
@@ -1830,13 +1830,13 @@ begin
     if State.PressedControl = 1 then
     begin
 {$IFDEF HD_WIN32}
-      WinProcs.GetCursorPos(State.HeadingDragCursor);
+      {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(State.HeadingDragCursor);
       Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
         GFX.MaxInt32(0, State.HeadingDragCursor.X - State.HeadingDragOffset.X));
       Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
         GFX.MaxInt32(0, State.HeadingDragCursor.Y - State.HeadingDragOffset.Y));
 {$ELSE}
-      WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
+      {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.DragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),

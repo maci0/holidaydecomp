@@ -37,6 +37,9 @@ var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then Exit;
+{$ENDIF}
   Inc(MAP.EventClockStorage);
   for Index := 0 to MAP.TimedEventCount - 1 do
     if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then

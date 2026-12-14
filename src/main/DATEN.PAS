@@ -7,6 +7,19 @@ interface
 
 uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 
+{$IFDEF MULTIPLAYER}
+const
+  LocalCompanyCount = 2;
+var
+  LanMatch: Boolean;
+  ActiveCompany: Byte;
+function IsHumanCompany(Actor: Byte): Boolean;
+function LanCompanyName(Actor: Byte): string;
+{$ELSE}
+const
+  ActiveCompany = 1;
+{$ENDIF}
+
 const
 {$IFDEF ENGLISH}
   CommonMenuCaptionCount = 25;
@@ -174,6 +187,19 @@ uses DIALOGS, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIR
 uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
+{$IFDEF MULTIPLAYER}
+function IsHumanCompany(Actor: Byte): Boolean;
+begin
+  IsHumanCompany := (Actor = 1) or (LanMatch and (Actor = 2));
+end;
+
+function LanCompanyName(Actor: Byte): string;
+begin
+  if MAP.LocaleMode = 0 then LanCompanyName := 'Spieler ' + IntToStr(Actor)
+  else LanCompanyName := 'Player ' + IntToStr(Actor);
+end;
 {$ENDIF}
 
 type
@@ -867,7 +893,7 @@ begin
     if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, Condition) then
     begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
-      if Actor = 1 then
+      if Actor = ActiveCompany then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition),
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -875,7 +901,7 @@ begin
       end;
       Condition := 127;
     end
-    else if Actor = 1 then
+    else if Actor = ActiveCompany then
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
@@ -894,14 +920,14 @@ begin
                   GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
-      if Actor = 1 then
+      if Actor = ActiveCompany then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
     end
-  else if Actor = 1 then
+  else if Actor = ActiveCompany then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 

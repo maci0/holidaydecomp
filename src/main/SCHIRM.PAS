@@ -192,7 +192,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -252,7 +252,7 @@ var
   { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
   PackedTile: LongInt absolute CellAndAnchor;
 begin
-  WinProcs.GetCursorPos(CursorPos);
+  {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
   BAUMENU.ReadCursorMapCell(CellAndAnchor);
   CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;
   CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;
@@ -951,7 +951,7 @@ begin
   begin
     MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
-    WinProcs.GetCursorPos(CursorPos);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
 {$IFDEF HD}
     ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / 32),
@@ -1234,7 +1234,7 @@ begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.TitleDoubleClick = 0) then
       begin
-        WinProcs.GetCursorPos(CursorPos);
+        {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
 {$IFDEF HD}
           if GELDMENU.HitTestFinanceItem((CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left)) div UIScale,
@@ -1259,7 +1259,7 @@ begin
       if (TWinControl(@FormFields[1]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@FormFields[1]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
       begin
-        WinProcs.GetCursorPos(CursorPos);
+        {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
 {$IFDEF HD}
           if UEMAP2.HitTestOverviewControl(
@@ -1285,7 +1285,7 @@ begin
     if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and
       (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
-      WinProcs.GetCursorPos(CursorPos);
+      {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
       { 34 and 59: top and bottom of the ButtonImageRow strip in MainControlLayoutRows. }
 {$IFDEF HD}
       if (CursorPos.Y >= Top + ButtonImage.Top) and (CursorPos.Y < Top + Hauptbild.Top) and
@@ -1491,7 +1491,7 @@ begin
   THauptschirm(Window).AnimationsTimer.Enabled := True;
   TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;
 {$IFDEF HD_WIN32}
-  WORLDOBJ.AdjustActorBalance(0, 1);
+  WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   with THauptschirm(Window) do
   begin
@@ -1499,6 +1499,9 @@ begin
     SetWindowPos(Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
     SetForegroundWindow(Handle);
   end;
+{$IFDEF MULTIPLAYER}
+  StartLanGame;
+{$ENDIF}
 {$ELSE}
 {$IFDEF HD}
   TControl(Window).BringToFront;
@@ -1719,6 +1722,9 @@ begin
     case Key of
       Ord('G'):
         begin
+{$IFDEF MULTIPLAYER}
+          if LanMatch then Exit;
+{$ENDIF}
           WORLDOBJ.AdjustActorBalance(1000000000, 1);
           DATEN.ScenarioStateFlags[1] := 1;
         end;

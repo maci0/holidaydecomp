@@ -176,6 +176,9 @@ function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
+{$IFDEF HD_WIN32}
+function PackTile(X, Y: Integer): LongInt;
+{$ENDIF}
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
@@ -398,7 +401,7 @@ begin
   end;
   Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
-    if Actor = 1 then
+    if Actor = ActiveCompany then
     begin
       ResultCode := MAP.StatusPlayerCannotAfford;
       goto Done;
@@ -414,13 +417,21 @@ ScanColumns:
   if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 < ScanX then
     goto NextRow;
   if ResultCode <> 0 then goto NextRow;
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
+    (MAP.TileOwnerIdMap^[ScanX, ScanY] <> Actor) then
+  begin
+    ResultCode := MAP.StatusNotYourProperty;
+    goto AfterBaseChecks;
+  end;
+{$ENDIF}
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
       (BuildingKind <> MAP.PalmTreeTileKind) then
     begin
       Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
-        if Actor = 1 then
+        if Actor = ActiveCompany then
           ResultCode := MAP.StatusPlayerCannotAfford;
     end;
   if ResultCode <> 0 then goto AfterBaseChecks;
@@ -882,6 +893,13 @@ begin
   else
     PointWithinBounds := False;
 end;
+
+{$IFDEF HD_WIN32}
+function PackTile(X, Y: Integer): LongInt;
+begin
+  PackTile := Word(X) or (LongInt(Word(Y)) shl 16);
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);

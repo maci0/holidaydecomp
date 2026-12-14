@@ -387,13 +387,6 @@ begin
     end;
 end;
 
-{$IFDEF HD_WIN32}
-function PackTile(X, Y: Integer): LongInt;
-begin
-  PackTile := Word(X) or (LongInt(Word(Y)) shl 16);
-end;
-{$ENDIF}
-
 { ADDRESS: MAIN 0x001409ea }
 procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
@@ -860,7 +853,7 @@ begin
   XY := PackTile(X, Y);
 {$ENDIF}
   WORLDOBJ.AdjustActorBalance(-PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost, Actor);
-  if Actor = 1 then
+  if Actor = ActiveCompany then
   begin
     GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -PSabotageCostViews(SabotageActionsPtr)^[Kind].Cost,
       @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -922,7 +915,8 @@ begin
     GFX.ShowStatusMessage(MAP.StatusOutsideMap)
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(MAP.StatusAlreadyYours)
-  else if (Actor = 1) and (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
+  else if (Actor = ActiveCompany) and
+    (PSabotageActionViews(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of

@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 multiplayer holiuvbe compare coverage clean
 
 check:
 	$(UV) sync --frozen
@@ -48,7 +48,7 @@ status-measure:
 build:
 	./build.sh
 
-hd win32:
+hd win32 multiplayer:
 	./build.sh $@
 
 holiuvbe:
