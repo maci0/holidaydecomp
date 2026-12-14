@@ -8,6 +8,13 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
+{$IFDEF HD_WIN32}
+function IsMidiPlayerOpen: Boolean;
+function TryOpenMidiPlayer: Boolean;
+procedure PlayOpenMidiPlayer;
+procedure CloseOpenMidiPlayer;
+{$ENDIF}
+
 {$IFDEF FREE_DATA}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
@@ -55,6 +62,55 @@ uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
 uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+var
+  MidiPlayerOpen: Boolean;
+
+function IsMidiPlayerOpen: Boolean;
+begin
+  Result := MidiPlayerOpen;
+end;
+
+procedure CloseOpenMidiPlayer;
+begin
+  if not MidiPlayerOpen then Exit;
+  MidiPlayerOpen := False;
+  try
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+  except
+    on EMCIDeviceError do ;
+  end;
+end;
+
+function TryOpenMidiPlayer: Boolean;
+begin
+  CloseOpenMidiPlayer;
+  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+    try
+      Open;
+      MidiPlayerOpen := Error = 0;
+    except
+      on EMCIDeviceError do MidiPlayerOpen := False;
+    end;
+  Result := MidiPlayerOpen;
+  if not Result then DATEN.MusicOptionsView.Enabled := 0;
+end;
+
+procedure PlayOpenMidiPlayer;
+begin
+  if not MidiPlayerOpen then Exit;
+  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+    try
+      Play;
+      if Error = 0 then Exit;
+    except
+      on EMCIDeviceError do ;
+    end;
+  CloseOpenMidiPlayer;
+  DATEN.MusicOptionsView.Enabled := 0;
+end;
 {$ENDIF}
 
 {$IFDEF FREE_DATA}
@@ -301,13 +357,21 @@ begin
     422:
       begin
         MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+{$IFDEF HD_WIN32}
+        TryOpenMidiPlayer;
+{$ELSE}
         MusikMediaPlayer.Open;
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 424;
       end;
     424:
       begin
+{$IFDEF HD_WIN32}
+        PlayOpenMidiPlayer;
+{$ELSE}
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
+{$ENDIF}
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
 {$IFDEF BILINGUAL}

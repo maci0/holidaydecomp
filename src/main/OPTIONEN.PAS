@@ -231,7 +231,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF HD_WIN32}BACKGROU, {$ENDIF}
   WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
   DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
 {$ELSE}
@@ -308,6 +308,9 @@ begin
     StartMusicPlayback
   else
     StopMusicPlayback;
+{$IFDEF HD_WIN32}
+  Selected := DATEN.MusicOptionsView.Enabled;
+{$ENDIF}
 end;
 
 var
@@ -394,16 +397,25 @@ begin
     end;
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
+{$IFDEF HD_WIN32}
+      BACKGROU.CloseOpenMidiPlayer;
+{$ELSE}
       Music^.Player.Stop;
       Music^.Player.Eject;
       Music^.Player.Close;
+{$ENDIF}
     end;
     SelectedTrack := TrackNumber - 1;
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
+{$IFDEF HD_WIN32}
+      if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+      TOptionenform(MAP.OptionsFormSlot.FormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
+{$ELSE}
       Music^.Player.Open;
       Music^.Player.Play;
+{$ENDIF}
     end;
   end
   else

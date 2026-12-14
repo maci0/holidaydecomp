@@ -55,6 +55,13 @@ type
   TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
 
+{$IFDEF HD_WIN32}
+  PIntegerValue = ^SmallInt;
+var
+  { Win32 links the native prefixes and continuation separately. }
+  FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
+{$ENDIF}
+
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
 function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
@@ -283,7 +290,13 @@ begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
-  { +4 and +6 are region 0 (the whole window) Right and Bottom. }
+{$IFDEF HD_WIN32}
+  Move(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset], FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset],
+    SizeOf(TEndMenuBoundsRows) - SizeOf(EndMenuBoundsContinuationBytes));
+  Move(EndMenuBoundsContinuationBytes, FileEndMenuBoundsBytes[SizeOf(DATMENU.FileEndMenuBoundsBytes)],
+    SizeOf(EndMenuBoundsContinuationBytes));
+{$ENDIF}
+  { +4 and +6 are region 0 Right and Bottom. }
   Top := (Integer(MAP.DisplayHeight) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
   Left := (Integer(MAP.DisplayWidth) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
   Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;

@@ -22,7 +22,7 @@ reconstruction before the HD changes.
 | Win16 HD | `HOLIDAYHD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make hd` |
 | Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
 | Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make win32` |
-| Win32 HD, LAN (experimental) | `HOLIDAY32MP.EXE` | Host selects German or English | Host display settings | On or off | `make multiplayer` |
+| Win32 HD, LAN (experimental) | `HOLIDAY32MP.EXE` | German or English per player | Local display settings | On or off | `make multiplayer` |
 
 `make hd`, `make win32` and `make multiplayer` **rebuild and byte-compare both
 retail editions** before compiling the requested version. Only the two retail builds reproduce

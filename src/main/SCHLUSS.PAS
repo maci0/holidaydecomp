@@ -163,7 +163,11 @@ type
   private
     EndingBitmaps: array[0..3] of TBitmap;
     SummaryButtons: array[1..5] of TEndingSummaryButtonView;
+{$IFDEF HD_WIN32}
+    SummaryLabelsAndFlags: array[1..8 * SizeOf(TEndingSummaryLabelView) + 4] of Byte;
+{$ELSE}
     SummaryLabelsAndFlags: array[0..2171] of Byte;
+{$ENDIF}
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -549,8 +553,22 @@ begin
   BitmapView.MovieFrameBitmap.Free;
 end;
 
+{$IFDEF HD_WIN32}
+procedure FinishQuit(var WindowView: TEndingWindowView);
+begin
+  WindowView.Panel1.Hide;
+  CloseEndingWindow(WindowView);
+  GAMELOAD.ReleaseGameSession;
+  Application.Terminate;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000d0e68 }
 procedure PlayQuitMovie(var WindowView: TEndingWindowView);
+{$IFDEF HD_WIN32}
+var
+  MovieOpen: Boolean;
+{$ENDIF}
 begin
   TControl(@WindowView).Height := 330;
   TControl(@WindowView).Width := 442;
@@ -562,9 +580,31 @@ begin
   TControl(MAP.DummyFormPtr).Enabled := True;
   DeactivateWaveMixer;
   WindowView.Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
+{$IFDEF HD_WIN32}
+  MovieOpen := False;
+  with WindowView.Filmplayer do
+    try
+      Open;
+      MovieOpen := Error = 0;
+      if MovieOpen then
+      begin
+        Play;
+        WindowView.FilmPlaying := Ord(Error = 0);
+      end;
+    except
+      on EMCIDeviceError do WindowView.FilmPlaying := 0;
+    end;
+  if WindowView.FilmPlaying = 0 then
+  begin
+    if MovieOpen then WindowView.Filmplayer.Close;
+    FinishQuit(WindowView);
+    Exit;
+  end;
+{$ELSE}
   WindowView.Filmplayer.Open;
   WindowView.Filmplayer.Play;
   WindowView.FilmPlaying := 1;
+{$ENDIF}
   Application.ProcessMessages;
   WindowView.Panel1.Show;
   WindowView.Panel1.BringToFront;
@@ -746,6 +786,11 @@ begin
         end;
       1:
         begin
+{$IFDEF HD_WIN32}
+          WindowView.Filmplayer.Close;
+          FinishQuit(WindowView);
+          Exit;
+{$ELSE}
           WindowView.Filmplayer.Stop;
           WindowView.Filmplayer.Eject;
           WindowView.Filmplayer.Close;
@@ -753,6 +798,7 @@ begin
           CloseEndingWindow(PEndingWindowView(EndingWindow)^);
           {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
           Halt(0);
+{$ENDIF}
         end;
     end;
     ActivateWaveMixer;

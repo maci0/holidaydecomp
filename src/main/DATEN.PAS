@@ -1310,8 +1310,12 @@ begin
 {$ENDIF}
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+{$IFDEF HD_WIN32}
+  if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+{$ELSE}
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+{$ENDIF}
 {$IFDEF ENGLISH}
   TControl(MAP.BackgroundFormPtr).Enabled := False;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled := False;
@@ -1353,10 +1357,15 @@ type
   PSessionMoney = ^TSessionMoney;
 {$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
+  else BACKGROU.TryOpenMidiPlayer;
+{$ELSE}
   if MusicOptionsView.Enabled = 0 then
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+{$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
@@ -1412,13 +1421,20 @@ type
   PSessionMoney = ^TSessionMoney;
 {$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
+  else if not BACKGROU.IsMidiPlayerOpen then
+    if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+{$ENDIF}
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
+{$IFNDEF HD_WIN32}
   if MusicOptionsView.Enabled = 0 then
   begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
   end;
+{$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));

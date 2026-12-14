@@ -110,6 +110,25 @@ ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte
 playback record. Holiday expects 18 bytes. Renaming that DLL would call the
 wrong functions.
 
+### Win32 MIDI regression check
+
+- In WinPE without an MCI MIDI driver, run `HOLIDAY32MP.EXE /host /en /skipintro /size=1024x768`
+  from a complete installation. Start an island and open **Options**. The game reaches setup and
+  the map without a media error. Switching music on leaves it disabled and gameplay continues.
+- On the same system, run `HOLIDAY32MP.EXE /join=192.168.1.10 /de /skipintro /size=1024x768`
+  using a reachable host's address. The connection screen appears and the map opens after approval.
+- On a Windows system with working MCI MIDI, start a solo game. In **Options**, switch music off and
+  on, then select another enabled track. Confirm playback stops, resumes and switches tracks.
+
+### Win32 quit dialog regression check
+
+- Open a map and click the main window's top-left **X**. At 1024×768 the quit
+  dialog opens centered at 185×85. Drag its title strip, release it and
+  cancel. Open it again and confirm the quit button works.
+- Repeat at `/scale=2` on a desktop of at least 1280×960. The dialog opens at
+  370×170 and restores that height after dragging.
+- Confirm the game exits with code 0 after the movie. Repeat on WinPE without an AVI driver. The game should skip the movie and exit cleanly.
+
 ## Play on a LAN
 
 `make multiplayer` rebuilds and compares both retail editions before writing
