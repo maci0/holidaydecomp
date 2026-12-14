@@ -130,7 +130,12 @@ begin
 end;
 
 var
+{$IFDEF HD_WIN32}
+  { The wider cache would overlap the options form pointer. }
+  MapFileCache: TMapFileNameCache;
+{$ELSE}
   MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x0007385b }

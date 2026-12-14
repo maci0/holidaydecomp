@@ -808,6 +808,7 @@ type
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
+{$IFNDEF HD_WIN32}
   TListItemsView = packed record
     Top, Left, Width: Word;
     HeightThroughBackgroundBitmap: array[0..8] of Byte;
@@ -817,8 +818,13 @@ type
     SelectedIndex: Integer;
     ItemCount, FirstVisibleIndex: Integer;
   end;
+{$ENDIF}
 var
+{$IFDEF HD_WIN32}
+  ListState: UIBASE.TBitmapList absolute Self;
+{$ELSE}
   ListState: TListItemsView absolute Self;
+{$ENDIF}
   ItemIndex: Integer;
   VisibleRow: Word;
 begin
@@ -1292,6 +1298,7 @@ end;
 
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
+{$IFNDEF HD_WIN32}
 type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
@@ -1310,6 +1317,7 @@ type
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
+{$ENDIF}
 begin
   if MusicOptionsView.Enabled = 0 then
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
@@ -1320,24 +1328,36 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+{$IFDEF HD_WIN32}
+  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
+    if ValueToggle.Selected <> FinanceToggleSelection then
+      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
+{$ELSE}
   if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+{$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
   RefreshModeButtonBar;
+{$IFDEF HD_WIN32}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
+{$ELSE}
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+{$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
+{$IFNDEF HD_WIN32}
 type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
@@ -1356,6 +1376,7 @@ type
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
+{$ENDIF}
 begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
@@ -1369,20 +1390,32 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+{$IFDEF HD_WIN32}
+  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
+    if ValueToggle.Selected <> FinanceToggleSelection then
+      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
+{$ELSE}
   if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+{$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
   RefreshModeButtonBar;
+{$IFDEF HD_WIN32}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+  TControl(MAP.MainScreenFormPtr).Enabled := True;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
+{$ELSE}
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
   PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+{$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;

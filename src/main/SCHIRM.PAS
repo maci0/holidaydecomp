@@ -152,6 +152,7 @@ type
 {$IFDEF HD_WIN32}
   public
     procedure ClearCompassSelection;
+    procedure DrawCompassSelection;
 {$ENDIF}
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
@@ -207,6 +208,11 @@ procedure THauptschirm.ClearCompassSelection;
 begin
   MainCompassToggle.ClearSelection(eckimage);
   eckimage.Refresh;
+end;
+
+procedure THauptschirm.DrawCompassSelection;
+begin
+  MainCompassToggle.Draw(eckimage);
 end;
 {$ENDIF}
 

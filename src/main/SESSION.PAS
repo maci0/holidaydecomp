@@ -254,7 +254,7 @@ type
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: Integer;
+  GeometryValue: {$IFDEF HD_WIN32}SmallInt{$ELSE}Integer{$ENDIF};
   UnusedFramePointer: Pointer;
 {$IFDEF HD}
   RestoreGeometry: Boolean;
