@@ -1967,9 +1967,9 @@ type
   TOverviewGameDirectoryPath = string[144];
   THeadingCaptionLines = array[1..1] of string[255];
   PHeadingCaptionLines = ^THeadingCaptionLines;
-  TPressedAtlasBoundWords = array[16..21, 0..3] of Integer;
+  TPressedAtlasBoundWords = array[16..21, 0..3] of SmallInt;
   PPressedAtlasBoundWords = ^TPressedAtlasBoundWords;
-  TLayoutBoundWords = array[0..1, 0..21, 0..3] of Integer;
+  TLayoutBoundWords = array[0..1, 0..21, 0..3] of SmallInt;
   PLayoutBoundWords = ^TLayoutBoundWords;
 const
   BoundsFieldWidth = 5;

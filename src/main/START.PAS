@@ -134,6 +134,7 @@ type
   TStartGreenToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
+{$IFNDEF HD_WIN32}
   TStartWindowTextView = packed record
 {$IFDEF ENGLISH}
     PadBeforeStartGameButtonText: array[0..763] of Byte;
@@ -214,7 +215,7 @@ type
     PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
     AuxiliaryButtonText: string;
   end;
-  PStartWindowTextView = ^TStartWindowTextView;
+{$ENDIF}
   PShortString = ^string;
   TStartImageView = packed record
     Pad: array[0..0] of Byte;
@@ -281,6 +282,105 @@ type
     MaximumHighWord: Word;
     Value: LongInt;
   end;
+{$IFDEF HD_WIN32}
+  TStartWindowStateView = packed record
+    FormFields: array[1..VclFormBytes] of Byte;
+    StartImage: TImage;
+    SliderDecreaseBitmap: TBitmap;
+    SliderIncreaseBitmap: TBitmap;
+    SliderDecreasePressedBitmap: TBitmap;
+    SliderIncreasePressedBitmap: TBitmap;
+    SliderThumbBitmap: TBitmap;
+    SliderTrackBitmap: TBitmap;
+    ButtonBitmap: TBitmap;
+    ButtonPressedBitmap: TBitmap;
+    ModeToggleBitmap: TBitmap;
+    ModeToggleSelectedBitmap: TBitmap;
+{$IFDEF ENGLISH}
+    ScenarioToggleBitmap: TBitmap;
+    ScenarioToggleSelectedBitmap: TBitmap;
+{$ENDIF}
+    YellowToggleBitmap: TBitmap;
+    OrangeToggleBitmap: TBitmap;
+    RedToggleBitmap: TBitmap;
+    PurpleToggleBitmap: TBitmap;
+    PinkToggleBitmap: TBitmap;
+    CyanToggleBitmap: TBitmap;
+    BlueToggleBitmap: TBitmap;
+    GreenToggleBitmap: TBitmap;
+    YellowToggleSelectedBitmap: TBitmap;
+    OrangeToggleSelectedBitmap: TBitmap;
+    RedToggleSelectedBitmap: TBitmap;
+    PurpleToggleSelectedBitmap: TBitmap;
+    PinkToggleSelectedBitmap: TBitmap;
+    CyanToggleSelectedBitmap: TBitmap;
+    BlueToggleSelectedBitmap: TBitmap;
+    GreenToggleSelectedBitmap: TBitmap;
+    TerrainPresetRowSlider: TStartTerrainPresetRowSlider;
+    TerrainPresetColumnSlider: TStartTerrainPresetColumnSlider;
+    OpponentCountSlider: TStartOpponentCountSlider;
+    RiverCountSlider: TStartRiverCountSlider;
+    StartGameButton: TStartGameButton;
+    ScenarioModeButton: TStartScenarioModeButton;
+    LoadGameButton: TStartLoadButton;
+    ExitButton: TStartExitButton;
+    FullWidthLabel: DATEN.TLabelCallbacks;
+    CreditHeaderLabel: DATEN.TLabelCallbacks;
+    FirstCreditNameLabel: DATEN.TLabelCallbacks;
+    SecondCreditNameLabel: DATEN.TLabelCallbacks;
+    ThirdCreditNameLabel: DATEN.TLabelCallbacks;
+    SecondaryWideLabel: DATEN.TLabelCallbacks;
+    OpponentCountRowMiddleLabel: DATEN.TLabelCallbacks;
+    OpponentCountLabel: DATEN.TLabelCallbacks;
+    TerrainPresetRowLeftLabel: DATEN.TLabelCallbacks;
+    TerrainPresetRowCenterLabel: DATEN.TLabelCallbacks;
+    TerrainPresetRowRightLabel: DATEN.TLabelCallbacks;
+    TerrainPresetColumnLeftLabel: DATEN.TLabelCallbacks;
+    TerrainPresetColumnCenterLabel: DATEN.TLabelCallbacks;
+    TerrainPresetColumnRightLabel: DATEN.TLabelCallbacks;
+    RiverCountLeftLabel: DATEN.TLabelCallbacks;
+    RiverCountCenterLabel: DATEN.TLabelCallbacks;
+    RiverCountRightLabel: DATEN.TLabelCallbacks;
+    TerrainGeneratorModeLabel: DATEN.TLabelCallbacks;
+    ColorRowLeftLabel: DATEN.TLabelCallbacks;
+    PlayerNameLabel: DATEN.TLabelCallbacks;
+    EconomyLevelCaptionLabel: DATEN.TLabelCallbacks;
+    EconomyLevelCenterLabel: DATEN.TLabelCallbacks;
+    EconomyLevelRightLabel: DATEN.TLabelCallbacks;
+    Mode0Toggle: TStartMode0Toggle;
+    Mode2Toggle: TStartMode2Toggle;
+    Mode1Toggle: TStartMode1Toggle;
+    YellowToggle: TStartYellowToggle;
+    OrangeToggle: TStartOrangeToggle;
+    RedToggle: TStartRedToggle;
+    PurpleToggle: TStartPurpleToggle;
+    PinkToggle: TStartPinkToggle;
+    CyanToggle: TStartCyanToggle;
+    BlueToggle: TStartBlueToggle;
+    GreenToggle: TStartGreenToggle;
+    ScenarioDescriptionLabel: DATEN.TLabelCallbacks;
+    Scenario1Toggle: TStartScenario1Toggle;
+    Scenario2Toggle: TStartScenario2Toggle;
+    Scenario3Toggle: TStartScenario3Toggle;
+    Scenario4Toggle: TStartScenario4Toggle;
+    Scenario5Toggle: TStartScenario5Toggle;
+    Scenario6Toggle: TStartScenario6Toggle;
+{$IFDEF ENGLISH}
+    Scenario8Toggle: TStartScenario8Toggle;
+    Scenario9Toggle: TStartScenario9Toggle;
+    Scenario10Toggle: TStartScenario10Toggle;
+    Scenario11Toggle: TStartScenario11Toggle;
+    Scenario12Toggle: TStartScenario12Toggle;
+    Scenario13Toggle: TStartScenario13Toggle;
+{$ENDIF}
+    AuxiliaryButton: TStartAuxiliaryButton;
+    BackgroundBitmap: TBitmap;
+    PlayerNameInput: DATEN.TTextInputCallbacks;
+    EconomyLevelSlider: TStartEconomyLevelSlider;
+  end;
+  TStartModeControlsView = TStartWindowStateView;
+  TStartWindowTextView = TStartWindowStateView;
+{$ELSE}
   TStartWindowStateView = packed record
     FormFieldsBeforeWindowWords: array[0..33] of Byte;
     UnusedFirstWindowWord: Word;
@@ -547,7 +647,9 @@ type
     PlayerNameInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
+{$ENDIF}
   PStartModeControlsView = ^TStartModeControlsView;
+  PStartWindowTextView = ^TStartWindowTextView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
   { Indexed by owner id: element N is DATEN.PlayerColorOrder[N - 1]. }
@@ -773,25 +875,25 @@ begin
     begin
       MAP.StartScenarioModeActive := 1;
       DATEN.ScenarioIndex := 1;
-      OpponentCountRowMiddleLabel.Disable(StartImage, @BackgroundBitmap);
-      OpponentCountLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetRowLeftLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetRowCenterLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetRowRightLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetColumnLeftLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetColumnCenterLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetColumnRightLabel.Disable(StartImage, @BackgroundBitmap);
-      RiverCountLeftLabel.Disable(StartImage, @BackgroundBitmap);
-      RiverCountCenterLabel.Disable(StartImage, @BackgroundBitmap);
-      RiverCountRightLabel.Disable(StartImage, @BackgroundBitmap);
-      TerrainGeneratorModeLabel.Disable(StartImage, @BackgroundBitmap);
-      Mode0Toggle.Disable(StartImage, @BackgroundBitmap);
-      Mode2Toggle.Disable(StartImage, @BackgroundBitmap);
-      Mode1Toggle.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetRowSlider.Disable(StartImage, @BackgroundBitmap);
-      TerrainPresetColumnSlider.Disable(StartImage, @BackgroundBitmap);
-      OpponentCountSlider.Disable(StartImage, @BackgroundBitmap);
-      RiverCountSlider.Disable(StartImage, @BackgroundBitmap);
+      OpponentCountRowMiddleLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      OpponentCountLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetRowLeftLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetRowCenterLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetRowRightLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetColumnLeftLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetColumnCenterLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetColumnRightLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      RiverCountLeftLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      RiverCountCenterLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      RiverCountRightLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainGeneratorModeLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Mode0Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Mode2Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Mode1Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetRowSlider.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      TerrainPresetColumnSlider.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      OpponentCountSlider.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      RiverCountSlider.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       UIBASE.PBitmapButton(@ScenarioModeButton)^.Text := MAP.StartScenarioModeCaption;
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
@@ -821,20 +923,20 @@ begin
     begin
       MAP.StartScenarioModeActive := 0;
       DATEN.ScenarioIndex := 0;
-      ScenarioDescriptionLabel.Disable(StartImage, @BackgroundBitmap);
-      Scenario1Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario2Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario3Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario4Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario5Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario6Toggle.Disable(StartImage, @BackgroundBitmap);
+      ScenarioDescriptionLabel.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario1Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario2Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario3Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario4Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario5Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario6Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
 {$IFDEF ENGLISH}
-      Scenario8Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario9Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario10Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario11Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario12Toggle.Disable(StartImage, @BackgroundBitmap);
-      Scenario13Toggle.Disable(StartImage, @BackgroundBitmap);
+      Scenario8Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario9Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario10Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario11Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario12Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+      Scenario13Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
 {$ENDIF}
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
@@ -1064,7 +1166,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1077,7 +1179,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1103,7 +1205,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[1];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1116,7 +1218,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[1];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1142,7 +1244,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[2];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1155,7 +1257,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[2];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1181,7 +1283,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[3];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1194,7 +1296,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[3];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1220,7 +1322,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[4];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1233,7 +1335,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[4];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1259,7 +1361,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[5];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
@@ -1272,7 +1374,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[5];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ENDIF}
@@ -1297,7 +1399,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[6];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1320,7 +1422,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[7];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1343,7 +1445,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[8];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1366,7 +1468,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[9];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1389,7 +1491,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[10];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1412,7 +1514,7 @@ begin
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[11];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, @BackgroundBitmap);
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 end;
@@ -1494,57 +1596,57 @@ begin
   Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  Window^.FullWidthText := Line;
+  Window^.{$IFDEF HD_WIN32}FullWidthLabel.Text{$ELSE}FullWidthText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.CreditHeaderText := Line;
+  Window^.{$IFDEF HD_WIN32}CreditHeaderLabel.Text{$ELSE}CreditHeaderText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.StartGameButtonText := Line;
+  Window^.{$IFDEF HD_WIN32}StartGameButton.Text{$ELSE}StartGameButtonText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.ColorRowLeftText := Line;
+  Window^.{$IFDEF HD_WIN32}ColorRowLeftLabel.Text{$ELSE}ColorRowLeftText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.OpponentCountRowMiddleText := Line;
+  Window^.{$IFDEF HD_WIN32}OpponentCountRowMiddleLabel.Text{$ELSE}OpponentCountRowMiddleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainGeneratorModeText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainGeneratorModeLabel.Text{$ELSE}TerrainGeneratorModeText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Mode0ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Mode0Toggle.Text{$ELSE}Mode0ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Mode1ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Mode1Toggle.Text{$ELSE}Mode1ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Mode2ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Mode2Toggle.Text{$ELSE}Mode2ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetRowLeftText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetRowLeftLabel.Text{$ELSE}TerrainPresetRowLeftText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetRowCenterText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetRowCenterLabel.Text{$ELSE}TerrainPresetRowCenterText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetRowRightText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetRowRightLabel.Text{$ELSE}TerrainPresetRowRightText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetColumnLeftText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnLeftLabel.Text{$ELSE}TerrainPresetColumnLeftText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetColumnCenterText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnCenterLabel.Text{$ELSE}TerrainPresetColumnCenterText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.TerrainPresetColumnRightText := Line;
+  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnRightLabel.Text{$ELSE}TerrainPresetColumnRightText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.RiverCountLeftText := Line;
+  Window^.{$IFDEF HD_WIN32}RiverCountLeftLabel.Text{$ELSE}RiverCountLeftText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.RiverCountCenterText := Line;
+  Window^.{$IFDEF HD_WIN32}RiverCountCenterLabel.Text{$ELSE}RiverCountCenterText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.RiverCountRightText := Line;
+  Window^.{$IFDEF HD_WIN32}RiverCountRightLabel.Text{$ELSE}RiverCountRightText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.PlayerNameText := Line;
+  Window^.{$IFDEF HD_WIN32}PlayerNameLabel.Text{$ELSE}PlayerNameText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   ReadLn(CaptionFile, Line);
-  Window^.AuxiliaryButtonText := Line;
+  Window^.{$IFDEF HD_WIN32}AuxiliaryButton.Text{$ELSE}AuxiliaryButtonText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.LoadGameButtonText := Line;
+  Window^.{$IFDEF HD_WIN32}LoadGameButton.Text{$ELSE}LoadGameButtonText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   ReadLn(CaptionFile, Line);
   MAP.StartNormalModeCaption := Line;
   ReadLn(CaptionFile, Line);
-  Window^.EconomyLevelCaptionText := Line;
+  Window^.{$IFDEF HD_WIN32}EconomyLevelCaptionLabel.Text{$ELSE}EconomyLevelCaptionText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.EconomyLevelCenterText := Line;
+  Window^.{$IFDEF HD_WIN32}EconomyLevelCenterLabel.Text{$ELSE}EconomyLevelCenterText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
-  Window^.EconomyLevelRightText := Line;
+  Window^.{$IFDEF HD_WIN32}EconomyLevelRightLabel.Text{$ELSE}EconomyLevelRightText{$ENDIF} := Line;
   Close(CaptionFile);
 {$IFDEF ENGLISH}
   Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
@@ -1553,54 +1655,54 @@ begin
 {$ENDIF}
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  Window^.Scenario1ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario1Toggle.Text{$ELSE}Scenario1ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[0] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario2ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario2Toggle.Text{$ELSE}Scenario2ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[1] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario3ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario3Toggle.Text{$ELSE}Scenario3ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[2] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario4ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario4Toggle.Text{$ELSE}Scenario4ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[3] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario5ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario5Toggle.Text{$ELSE}Scenario5ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[4] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario6ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario6Toggle.Text{$ELSE}Scenario6ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[5] := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioModeCaption := Line;
 {$IFDEF ENGLISH}
   ReadLn(CaptionFile, Line);
-  Window^.Scenario8ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario8Toggle.Text{$ELSE}Scenario8ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[6] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario9ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario9Toggle.Text{$ELSE}Scenario9ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[7] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario10ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario10Toggle.Text{$ELSE}Scenario10ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[8] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario11ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario11Toggle.Text{$ELSE}Scenario11ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[9] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario12ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario12Toggle.Text{$ELSE}Scenario12ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[10] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.Scenario13ToggleText := Line;
+  Window^.{$IFDEF HD_WIN32}Scenario13Toggle.Text{$ELSE}Scenario13ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[11] := Line;
 {$ENDIF}

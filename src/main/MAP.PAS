@@ -27,6 +27,10 @@ const
   AccountingBlockBytes = 384;
 
 type
+{$IFDEF HD_WIN32}
+  { Game data and file paths use length-prefixed strings. }
+  PString = ^ShortString;
+{$ENDIF}
   TGroundFrameEntry = packed record
     FrameCount: Word;
     FirstSprite: Word;

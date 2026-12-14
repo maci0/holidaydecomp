@@ -6,7 +6,7 @@ unit Baumenu;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 
 const
   { Main-menu items are the mode-bar cells 0..22; this value means none. }
@@ -15,8 +15,8 @@ const
 type
   TBuildMenuHitCell = packed record
     case Byte of
-      0: (Left, Top, Right, Bottom: Integer);
-      1: (Coordinates: array[0..3] of Integer);
+      0: (Left, Top, Right, Bottom: SmallInt);
+      1: (Coordinates: array[0..3] of SmallInt);
   end;
   TBuildMenuHitTable = array[1..2, 0..31] of TBuildMenuHitCell;
   PBuildMenuHitTable = ^TBuildMenuHitTable;
@@ -27,13 +27,13 @@ type
   PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuModeBytes = array[9..20] of Byte;
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
-  TBuildMenuModeWords = array[9..20] of Integer;
+  TBuildMenuModeWords = array[9..20] of SmallInt;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of SmallInt;
   PBuildMenuChoices = ^TBuildMenuChoices;
   TBuildMenuModeMap = packed record
     Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
+    Modes: array[0..11] of SmallInt;
   end;
   TBuildMenuBitmaps = packed record
     GrassBackground, SandBackground: Graphics.TBitmap;
@@ -43,7 +43,7 @@ type
   end;
   { Field view of a whole TBaumenue instance: TForm fields, Baumenuebild, then PrivateStateStorage. }
   TBuildMenuState = packed record
-    InheritedFormFields: array[0..379] of Byte;
+    InheritedFormFields: array[0..{$IFDEF HD_WIN32}VclFormBytes - 1{$ELSE}379{$ENDIF}] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: PBuildMenuChoices;

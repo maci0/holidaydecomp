@@ -385,9 +385,18 @@ begin
         START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
         if Byte(ScenarioModeFlag) <> 0 then
         begin
+{$IFDEF HD_WIN32}
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.PStartWindowStateView(MAP.StartFormPtr)^.PlayerNameInput.Text;
+{$ELSE}
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
+{$ENDIF}
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+{$IFDEF HD_WIN32}
+          DATEN.StartMenuEconomyLevelSnapshot :=
+            UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
+{$ELSE}
           DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
+{$ENDIF}
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
