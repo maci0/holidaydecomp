@@ -1393,6 +1393,11 @@ end;
 { ADDRESS: MAIN 0x000339c2 }
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 type
+  TBuildMenuMapForm = packed record
+    Prefix: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
+    Image: TImage;
+  end;
+  PBuildMenuMapForm = ^TBuildMenuMapForm;
   TBuildMenuColumnOffsets = MAP.TViewportColumnOffsets;
   PBuildMenuColumnOffsets = ^TBuildMenuColumnOffsets;
   TBuildMenuRowOffsets = MAP.TViewportRowOffsets;
@@ -1407,12 +1412,12 @@ var
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
 begin
-  X := X - TControl(MAP.MainScreenFormPtr).Left - THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Left;
+  X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Width, X);
-  Y := Y - TControl(MAP.MainScreenFormPtr).Top - THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Top;
+  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width, X);
+  Y := Y - TControl(MAP.MainScreenFormPtr).Top - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Height, Y);
+  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height, Y);
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;

@@ -1165,12 +1165,16 @@ end;
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
+{$IFDEF HD_WIN32}
+  TTimerRects = GELDMENU.TFinanceByteIndexedItemBounds;
+{$ELSE}
   TTimerRects = array[0..255] of TRect;
+{$ENDIF}
   PTimerRects = ^TTimerRects;
   TTimerMoney = packed record
-    Prefix: array[0..387] of Byte;
+    Prefix: array[0..VclFormBytes + 7] of Byte;
     Menu: TImage;
-    Gap: array[0..1289] of Byte;
+    Gap: array[0..1289 + GELDMENU.FinanceControlExtraBytes] of Byte;
     ItemBounds: PTimerRects;
     TitleDoubleClick: Byte;
   end;
