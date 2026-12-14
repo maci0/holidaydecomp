@@ -138,7 +138,12 @@ begin
 {$ELSE}
   TWasNunForm(@Window).ProgressIndicatorPercent := Integer(TWasNunForm(@Window).ProgressPercent);
   PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(TWasNunForm(@Window).Bild);
+{$IFDEF HD}
+  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, TWasNunForm(@Window).ProgressBackgroundBitmap.Width,
+    1, 1, TWasNunForm(@Window).ProgressMessageText);
+{$ELSE}
   DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, Window.MessageDrawWidth, 1, 1, TWasNunForm(@Window).ProgressMessageText);
+{$ENDIF}
 {$ENDIF}
   TWasNunForm(@Window).Bild.Refresh;
 end;
