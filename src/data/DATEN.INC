@@ -449,6 +449,13 @@ const
   ComputerOpponentCountIndex = 0;
   LastConfiguredActorIndex = 1;
 {$IFDEF HD_WIN32}
+  { Signed corner deltas assembled from the three Win16 storage ranges. }
+  SlopeCornerHeightDeltas: array[0..18, 0..2] of SmallInt = (
+    (0, 1, 1), (-1, -1, 0), (0, -1, -1), (1, 1, 0),
+    (0, 1, 0), (0, 0, 1), (-1, -1, -1), (1, 0, 0),
+    (1, 2, 1), (-1, 0, 1), (-1, -2, -1), (1, 0, -1),
+    (1, 1, 1), (-1, 0, 0), (0, -1, 0), (0, 0, -1),
+    (0, 0, 0), (-1, 0, -1), (1, 0, 1));
   PlayerNames: array[0..7] of string[255] = ('Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
   TileOwnerDisplayNames: array[0..8] of string[255] = (
     'keiner', 'Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
@@ -494,7 +501,9 @@ var
   MapImageWidthWord: Word absolute MapImageWidthBytes;
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute TerrainSlopeTableOffsetBytes;
+{$IFNDEF HD_WIN32}
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute SlopeCornerDeltaHeadBytes;
+{$ENDIF}
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlagTailBytes;

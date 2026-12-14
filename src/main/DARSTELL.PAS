@@ -149,7 +149,7 @@ type
     Width, Height: SmallInt;
   end;
 var
-  Dimensions: TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
+  Dimensions: TRenderDimensions {$IFNDEF HD_WIN32}absolute DATEN.SlopeAndDisplayStorage{$ENDIF};
 {$IFDEF HD}
   Across, Down, Pixels: Integer;
 {$ENDIF}
@@ -185,6 +185,10 @@ begin
     end;
   end;
 {$ELSE}
+{$IFDEF HD_WIN32}
+  Dimensions.Width := DATEN.MapImageWidthWord;
+  Dimensions.Height := DATEN.MapImageHeightWord;
+{$ENDIF}
   if DATEN.MapOrientationSetFlag <> 0 then
   begin
     DATEN.MapOrientationSetFlag := 0;
@@ -554,7 +558,9 @@ type
     River: PRiverSpritePositions;
   end;
   TRenderBackground = packed record
+{$IFNDEF HD_WIN32}
     Pad0: array[0..1] of Byte;
+{$ENDIF}
     SlopeTableOffsets: array[0..9] of Byte;
     RoofHeight, Reserved, SourceX, SourceY, MaskX, MaskY, Top: SmallInt;
   end;
@@ -567,7 +573,9 @@ type
     Values: array[0..8] of Byte;
   end;
   TRenderSize = packed record
+{$IFNDEF HD_WIN32}
     Pad0: array[0..19] of Byte;
+{$ENDIF}
     Height: SmallInt;
   end;
   TRenderImage = packed record
@@ -592,8 +600,13 @@ var
   Roots: TRenderResourceRoots absolute GraphicResourceStorage;
   Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
   Objects: PRenderRectsArray absolute BuildingPositionPointerStorage;
+{$IFDEF HD_WIN32}
+  Size: TRenderSize absolute DATEN.MapImageHeightWord;
+  Background: TRenderBackground absolute DATEN.TerrainSlopeTableOffsets;
+{$ELSE}
   Size: TRenderSize absolute DATEN.SlopeAndDisplayStorage;
   Background: TRenderBackground absolute DATEN.PadData1200_0000;
+{$ENDIF}
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
   PlayerColors: TPlayerColorView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;
