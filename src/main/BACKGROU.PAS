@@ -504,6 +504,24 @@ begin
       begin
         SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
         Timer1.Enabled := False;
+{$IFDEF MULTIPLAYER}
+        if LanMatch and (LanResumeFile <> '') then
+        begin
+          try
+            DATEN.RestoreMainMapScrollbarBackgrounds;
+            LoadSavedGame(LanResumeFile, True);
+            LanResumeFile := '';
+            DATEN.ApplyAudioAndRefreshWindows;
+          except
+            on E: Exception do
+            begin
+              MessageDlg(E.Message, mtError, [mbOK], 0);
+              Application.Terminate;
+              Exit;
+            end;
+          end;
+        end;
+{$ENDIF}
         if LoadMapFlag <> 0 then
         begin
           WASNUN.ShowProgressMessage(0, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));

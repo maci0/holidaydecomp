@@ -1221,6 +1221,9 @@ var
   StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
   FramePhase: Integer absolute DATEN.ScheduledEventPhaseBytes;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanSimulationPaused then Exit;
+{$ENDIF}
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
   begin

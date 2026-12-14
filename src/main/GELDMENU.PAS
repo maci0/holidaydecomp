@@ -170,6 +170,9 @@ procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window
   {$IFDEF MULTIPLAYER}; Actor: Byte = 0{$ENDIF});
 {$IFDEF MULTIPLAYER}
 procedure SelectLanFinanceCompany;
+function LanPreviousFinanceTotal(Company: Byte): LongInt;
+procedure ReadLanFinanceAccounts(var StateFile: file);
+procedure WriteLanFinanceAccounts(var StateFile: file);
 {$ENDIF}
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
@@ -701,6 +704,21 @@ end;
 {$IFDEF MULTIPLAYER}
 var
   LanFinanceAccounts: array[1..LocalCompanyCount] of TFinanceAccountValues;
+
+function LanPreviousFinanceTotal(Company: Byte): LongInt;
+begin
+  Result := LanFinanceAccounts[Company][FinanceAccountPreviousTotal];
+end;
+
+procedure ReadLanFinanceAccounts(var StateFile: file);
+begin
+  BlockRead(StateFile, LanFinanceAccounts, SizeOf(LanFinanceAccounts));
+end;
+
+procedure WriteLanFinanceAccounts(var StateFile: file);
+begin
+  BlockWrite(StateFile, LanFinanceAccounts, SizeOf(LanFinanceAccounts));
+end;
 
 procedure SelectLanFinanceCompany;
 begin

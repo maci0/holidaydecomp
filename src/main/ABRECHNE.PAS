@@ -23,7 +23,8 @@ procedure FreeAccountingTables;
 implementation
 
 {$IFDEF ENGLISH}
-uses HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
+uses {$IFDEF MULTIPLAYER}LANGAME, LANSTATE, {$ENDIF}
+  HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
   LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU,
@@ -354,6 +355,16 @@ var
   SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    LanOutcome := DecideLanOutcome(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^),
+      ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
+      GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
+    if LanOutcome <> LanInProgress then LANGAME.ShowLanOutcome;
+    Exit;
+  end;
+{$ENDIF}
   if DATEN.EndingFinanceColorState[1] = 0 then
     if HasPlayerWonScenario then
     begin
@@ -2108,8 +2119,7 @@ begin
       AccountingClock.Tick := 0;
       if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1 then RunAnnualAccountingRollover;
     end;
-    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1) and (AccountingClock.Tick = 5)
-      {$IFDEF MULTIPLAYER}and not LanMatch{$ENDIF} then CheckScenarioOutcome;
+    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1) and (AccountingClock.Tick = 5) then CheckScenarioOutcome;
     RunAccountingPhase(Word(AccountingClock.Tick));
   end;
 end;

@@ -58,8 +58,13 @@ procedure FreeNewsMonitorResources;
 procedure WriteNewsMonitorState(var StateFile: file);
 procedure ReadNewsMonitorState(var StateFile: file);
 procedure InitializeSessionOptions;
-procedure LoadSavedGame(FileName: string);
+procedure LoadSavedGame(FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF}
+  {$IFDEF MULTIPLAYER}; ForLan: Boolean = False{$ENDIF});
 procedure SaveGameToFile(FileName: string);
+{$IFDEF MULTIPLAYER}
+function IsLanSave(const FileName: AnsiString): Boolean;
+procedure SaveLanGame(const FileName: AnsiString);
+{$ENDIF}
 procedure SaveTerrainMapToFile(FileName: string);
 procedure LoadBuildingPositions;
 procedure LoadBuildingNumbers;
@@ -102,7 +107,7 @@ type
   end;
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
@@ -1135,15 +1140,78 @@ begin
   ANIM.ClearMissHolidayActorSpawned;
 end;
 
+{$IFDEF MULTIPLAYER}
+procedure CheckSaveName(const FileName: AnsiString);
+begin
+  if (CompareText(ExtractFileExt(FileName), '.lan') <> 0) or (Length(ExpandFileName(FileName)) > 255) then
+    raise EInOutError.Create('Use a .lan filename with a path no longer than 255 characters.');
+end;
+
+procedure OpenLanRead(var StateFile: file; const FileName: AnsiString);
+var
+  SavedMode: Byte;
+begin
+  AssignFile(StateFile, FileName);
+  SavedMode := FileMode;
+  FileMode := fmOpenRead or fmShareDenyWrite;
+  try
+    Reset(StateFile, 1);
+  finally
+    FileMode := SavedMode;
+  end;
+end;
+
+function IsLanSave(const FileName: AnsiString): Boolean;
+var
+  StateFile: file;
+begin
+  Result := False;
+  try
+    CheckSaveName(FileName);
+    OpenLanRead(StateFile, FileName);
+    try
+      Result := LANSTATE.CheckLanSave(StateFile);
+    finally
+      CloseFile(StateFile);
+    end;
+  except
+    on EInOutError do Result := False;
+  end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00092a19 }
-procedure LoadSavedGame(FileName: string);
+procedure LoadSavedGame(FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF}
+  {$IFDEF MULTIPLAYER}; ForLan: Boolean{$ENDIF});
 var
   StateFile: file;
   Header: array[0..255] of Byte;
+{$IFDEF MULTIPLAYER}
+  Turn: TLanSavedTurn;
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  if ForLan then
+  begin
+    OpenLanRead(StateFile, FileName);
+    try
+      if not LANSTATE.CheckLanSave(StateFile) then
+        raise EInOutError.Create('The LAN save is damaged or uses an unsupported version.');
+    except
+      CloseFile(StateFile);
+      raise;
+    end;
+  end
+  else
+  begin
+{$ENDIF}
   {$I-}
   Assign(StateFile, FileName);
   Reset(StateFile, 1);
+{$IFDEF MULTIPLAYER}
+  end;
+  try
+{$ENDIF}
   BlockRead(StateFile, Header, 6);
   STATEIO.ReadCoreGameState(StateFile);
   SCHLUSS.ReadRegionState(StateFile);
@@ -1171,21 +1239,64 @@ begin
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
   UEMAP2.ReadOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
   SOUND.ReadSabotageAndBuildingEventState(StateFile);
+{$IFDEF MULTIPLAYER}
+    if ForLan then
+    begin
+      {$I+}
+      if IOResult <> 0 then raise EInOutError.Create('Could not read the LAN game state.');
+      GELDMENU.ReadLanFinanceAccounts(StateFile);
+      BlockRead(StateFile, Turn, SizeOf(Turn));
+      ActiveCompany := Turn.Company;
+      LanOutcome := Turn.Outcome;
+      LanWaitingForGuest := (ActiveCompany = 2) and (LanOutcome = LanInProgress);
+      GELDMENU.SelectLanFinanceCompany;
+    end;
+  finally
+    if not ForLan then
+      {$I-}
+      Close(StateFile)
+    else
+    begin
+      IOResult;
+      {$I+}
+      CloseFile(StateFile);
+    end;
+  end;
+{$ELSE}
   Close(StateFile);
+{$ENDIF}
   {$I+}
 end;
 
+{$IFDEF MULTIPLAYER}
+procedure WriteGameSave(FileName: AnsiString; ForLan: Boolean);
+{$ELSE}
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
+{$ENDIF}
 var
   StateFile: file;
-begin
 {$IFDEF MULTIPLAYER}
-  if LanMatch then Exit;
+  Turn: TLanSavedTurn;
 {$ENDIF}
+begin
   {$I-}
   Assign(StateFile, FileName);
+{$IFDEF MULTIPLAYER}
+  if ForLan then
+  begin
+    {$I+}
+    Rewrite(StateFile, 1);
+  end
+  else
+    {$I-}
+    Rewrite(StateFile, 1);
+  try
+    if ForLan then BlockWrite(StateFile, LanSaveTag, SizeOf(LanSaveTag))
+    else
+{$ELSE}
   Rewrite(StateFile, 1);
+{$ENDIF}
   BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
   STATEIO.WriteCoreGameState(StateFile);
   SCHLUSS.WriteRegionState(StateFile);
@@ -1199,9 +1310,16 @@ begin
   BAUEN.WriteBuildState(StateFile);
   DARSTELL.WriteRenderState(StateFile);
   DATMENU.WriteStateHook(StateFile);
+{$IFDEF MULTIPLAYER}
+  if not ForLan then
+  begin
+{$ENDIF}
   Close(StateFile);
   Reset(StateFile, 1);
   Seek(StateFile, FileSize(StateFile));
+{$IFDEF MULTIPLAYER}
+  end;
+{$ENDIF}
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile);
   GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.WriteGameCalendar(StateFile);
@@ -1216,9 +1334,59 @@ begin
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.WriteStateHook(StateFile);
   UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSabotageAndBuildingEventState(StateFile);
+{$IFDEF MULTIPLAYER}
+    if ForLan then
+    begin
+      {$I+}
+      if IOResult <> 0 then raise EInOutError.Create('Could not write the LAN game state.');
+      GELDMENU.WriteLanFinanceAccounts(StateFile);
+      Turn.Company := ActiveCompany;
+      Turn.Outcome := LanOutcome;
+      BlockWrite(StateFile, Turn, SizeOf(Turn));
+      LANSTATE.FinishLanSave(StateFile);
+    end;
+  finally
+    if not ForLan then
+      {$I-}
+      Close(StateFile)
+    else
+    begin
+      IOResult;
+      {$I+}
+      CloseFile(StateFile);
+    end;
+  end;
+{$ELSE}
   Close(StateFile);
+{$ENDIF}
   {$I+}
 end;
+
+{$IFDEF MULTIPLAYER}
+procedure SaveGameToFile(FileName: string);
+begin
+  if not LanMatch then WriteGameSave(FileName, False);
+end;
+
+procedure SaveLanGame(const FileName: AnsiString);
+var
+  Destination, Directory: AnsiString;
+  TempName: array[0..MAX_PATH - 1] of Char;
+begin
+  CheckSaveName(FileName);
+  Destination := ExpandFileName(FileName);
+  Directory := ExtractFilePath(Destination);
+  if GetTempFileName(PChar(Directory), 'HLA', 0, TempName) = 0 then RaiseLastOSError;
+  try
+    if StrLen(TempName) > 255 then raise EInOutError.Create('The temporary save path is too long.');
+    WriteGameSave(AnsiString(TempName), True);
+    if not MoveFileEx(TempName, PChar(Destination), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+      RaiseLastOSError;
+  finally
+    WinProcs.DeleteFile(TempName);
+  end;
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);

@@ -772,6 +772,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  {$IFDEF MULTIPLAYER}Dialogs, MONITOR, {$ENDIF}
   GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
@@ -853,6 +854,9 @@ begin
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
   begin
+    DATEN.LanResumeFile := '';
+    DATEN.LanWaitingForGuest := False;
+    DATEN.LanOutcome := 0;
     DATEN.ActiveCompany := 1;
     DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.LocalCompanyCount;
@@ -1002,7 +1006,38 @@ end;
 
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
+{$IFDEF MULTIPLAYER}
+var
+  Dialog: TOpenDialog;
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch then
+  begin
+    Dialog := TOpenDialog.Create(nil);
+    try
+      if MAP.LocaleMode = 0 then Dialog.Title := 'LAN-Spiel laden'
+      else Dialog.Title := 'Load LAN game';
+      Dialog.Filter := 'Holiday Island LAN (*.lan)|*.lan';
+      Dialog.DefaultExt := 'lan';
+      Dialog.InitialDir := MAP.MapScenarioSoundPaths.MapDirectory;
+      Dialog.Options := [ofFileMustExist, ofPathMustExist, ofNoChangeDir];
+      if Dialog.Execute then
+        if IsLanSave(Dialog.FileName) then
+        begin
+          TStartform(MAP.StartFormPtr).StartGameButton.Activate;
+          DATEN.LanResumeFile := Dialog.FileName;
+        end
+        else if MAP.LocaleMode = 0 then
+          MessageDlg('Dieser LAN-Spielstand fehlt, ist besch'#228'digt oder hat ein anderes Format.', mtError, [mbOK], 0)
+        else
+          MessageDlg('The LAN save is missing, damaged or uses an unsupported format.', mtError, [mbOK], 0);
+    finally
+      Dialog.Free;
+    end;
+    Exit;
+  end;
+{$ENDIF}
   TControl(MAP.StartFormPtr).Enabled := False;
   MAP.LoadGameFormPtr := Pointer(TLadenForm.Create(Application));
   TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
@@ -1571,10 +1606,10 @@ begin
   begin
 {$ENDIF}
     Window.ScenarioModeButton.Enable(Window.StartImage);
-    Window.LoadGameButton.Enable(Window.StartImage);
 {$IFDEF MULTIPLAYER}
   end;
 {$ENDIF}
+  Window.LoadGameButton.Enable(Window.StartImage);
   Window.ExitButton.Enable(Window.StartImage);
   Window.FullWidthLabel.Enable(Window.StartImage);
   Window.CreditHeaderLabel.Enable(Window.StartImage);
@@ -1945,8 +1980,16 @@ begin
   LoadStartWindowText(PStartWindowTextView(@Window));
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
-    if MAP.LocaleMode = 0 then TStartform(@Window).StartGameButton.Text := '2 Spieler'
-    else TStartform(@Window).StartGameButton.Text := '2 players';
+    if MAP.LocaleMode = 0 then
+    begin
+      TStartform(@Window).StartGameButton.Text := '2 Spieler';
+      TStartform(@Window).LoadGameButton.Text := 'LAN-Spiel laden';
+    end
+    else
+    begin
+      TStartform(@Window).StartGameButton.Text := '2 players';
+      TStartform(@Window).LoadGameButton.Text := 'Load LAN game';
+    end;
 {$ENDIF}
   UIBASE.PBitmapButton(@Window.ScenarioModeButton)^.Text := MAP.StartNormalModeCaption;
   with TStartform(@Window).EconomyLevelSlider do
