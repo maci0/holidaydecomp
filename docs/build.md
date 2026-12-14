@@ -87,7 +87,8 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 - Choose Deutsch or English at first launch. A writable game directory keeps the
   choice in `HOLHD.INI`. Use `/lang` to choose again or `/de` or `/en` to set it.
 - `/size=WIDTHxHEIGHT` requests a centered window from 640×480 to 1920×1080.
-  The default is 1920×1080, capped to the desktop.
+  The default is 1920×1080, capped to the desktop. On a 3840×2160 desktop
+  both HD builds center a 1920×1080 window. Native 4K is unsupported.
 - `/scale=2` doubles bitmap controls while keeping the map at native scale.
   It needs at least 1280×960 and rounds odd dimensions down to even pixels.
   Smaller windows use the default `/scale=1`.
