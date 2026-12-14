@@ -191,7 +191,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -1096,6 +1096,11 @@ begin
     Width := HDMapWidth;
     Height := HDMapHeight;
   end;
+{$ELSE}
+{$IFDEF BILINGUAL}
+  MainControlLayoutRows[WindowRow].Width := HDVIEW.WindowWidth;
+  MainControlLayoutRows[WindowRow].Height := HDVIEW.WindowHeight;
+{$ENDIF}
 {$ENDIF}
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;

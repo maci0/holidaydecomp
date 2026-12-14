@@ -1,13 +1,13 @@
 unit HDVIEW;
-{ Imported only by the HD build. Keep physical pixels out of the native control tables. }
+{ Keep physical pixels out of the native control tables. }
 interface
 uses {$IFDEF HD_WIN32}Windows, {$ENDIF}Classes, Controls, Forms, ExtCtrls, Graphics;
 
 var
   WindowWidth, WindowHeight, UIScale: Integer;
-  SkipIntro: Boolean;
+  SkipIntro, FixTerrainMasks: Boolean;
 
-function ReadHDOptions: Byte;
+function ReadLaunchOptions: Byte;
 procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
 procedure ScaleChild(Image: TImage);
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
@@ -41,19 +41,29 @@ end;
 {$I+}
 {$ENDIF}
 
-function ReadHDOptions: Byte;
+function ReadLaunchOptions: Byte;
+const
+  GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF};
 var
-  I, Split, Language: Integer;
+  I, Language: Integer;
+{$IFDEF HD}
+  Split: Integer;
+{$ENDIF}
   Option: string;
   Settings: array[0..255] of Char;
 
   procedure Usage;
   begin
-    MessageBox(0, 'HOLIDAYHD [/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/skipintro]',
-      'Holiday Island HD', MB_OK);
+{$IFDEF HD}
+    MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/skipintro]' +
+      ' [/original | /fixes]', GameTitle, MB_OK);
+{$ELSE}
+    MessageBox(0, '[/en | /de | /lang] [/skipintro]', GameTitle, MB_OK);
+{$ENDIF}
     Halt(1);
   end;
 
+{$IFDEF HD}
   function Dimension(Value: string; Minimum, Maximum: Integer): Integer;
   var
     N, Error, J: Integer;
@@ -65,12 +75,19 @@ var
     if (Error <> 0) or (N < Minimum) or (N > Maximum) then Usage;
     Dimension := N;
   end;
+{$ENDIF}
 
 begin
   StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
   Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
+{$IFDEF HD}
+  FixTerrainMasks := True;
   WindowWidth := 1920;
   WindowHeight := 1080;
+{$ELSE}
+  WindowWidth := 640;
+  WindowHeight := 480;
+{$ENDIF}
   UIScale := 1;
   SkipIntro := False;
   for I := 1 to ParamCount do
@@ -80,6 +97,9 @@ begin
     else if Option = '/EN' then Language := 1
     else if Option = '/LANG' then Language := 2
     else if Option = '/SKIPINTRO' then SkipIntro := True
+{$IFDEF HD}
+    else if Option = '/ORIGINAL' then FixTerrainMasks := False
+    else if Option = '/FIXES' then FixTerrainMasks := True
     else if Copy(Option, 1, 7) = '/SCALE=' then
       UIScale := Dimension(Copy(Option, 8, 255), 1, 2)
     else if Copy(Option, 1, 6) = '/SIZE=' then
@@ -89,17 +109,20 @@ begin
       WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, 1920);
       WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, 1080);
     end
+{$ENDIF}
     else Usage;
   end;
+{$IFDEF HD}
   if WindowWidth > Screen.Width then WindowWidth := Screen.Width;
   if WindowHeight > Screen.Height then WindowHeight := Screen.Height;
   if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
   if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;
   WindowHeight := WindowHeight div UIScale * UIScale;
+{$ENDIF}
   if (Language <> 0) and (Language <> 1) then
     case MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
-      'Holiday Island HD', MB_YESNOCANCEL or MB_ICONQUESTION) of
+      GameTitle, MB_YESNOCANCEL or MB_ICONQUESTION) of
       IDNO: Language := 0;
       IDYES: Language := 1;
     else
@@ -107,7 +130,7 @@ begin
     end;
   if Language = 0 then WritePrivateProfileString('Game', 'Language', '0', Settings)
   else WritePrivateProfileString('Game', 'Language', '1', Settings);
-  ReadHDOptions := Language;
+  ReadLaunchOptions := Language;
 end;
 
 procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);

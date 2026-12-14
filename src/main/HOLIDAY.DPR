@@ -37,7 +37,7 @@ var
 var
   ModuleState: TModuleState absolute MAP.ModuleHandleWord;
   SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
   FormIndex: Integer;
 {$ENDIF}
 {$ELSE}
@@ -48,7 +48,7 @@ var
 {$ENDIF}
 begin
 {$IFDEF HD_WIN32}
-  InstanceLock := CreateMutex(nil, False, 'Holiday Island HD');
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF});
   if InstanceLock = 0 then Halt;
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
@@ -67,9 +67,11 @@ begin
 {$ENDIF}
 {$IFDEF HD}
     Application.Title := 'Holiday Island HD';
-    STATEIO.ChooseHDLanguage;
 {$ELSE}
     Application.Title := 'Holiday Island';
+{$ENDIF}
+{$IFDEF BILINGUAL}
+    STATEIO.ConfigureBilingualLaunch;
 {$ENDIF}
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
@@ -90,7 +92,7 @@ begin
     Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
     for FormIndex := 0 to Screen.FormCount - 1 do
       Screen.Forms[FormIndex].Caption := Application.Title;
 {$ENDIF}

@@ -8,6 +8,7 @@ build/
 bin/
 output/
 dist/
+/play/
 original/*
 !original/README.md
 extracted/

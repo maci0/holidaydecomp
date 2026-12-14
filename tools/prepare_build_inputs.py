@@ -33,7 +33,25 @@ def icon_resources(model):
     return icon, resources
 
 
-def prepare(root=ROOT, target="main", *, free_data=False):
+def win32_resources(directory: Path, icon: bytes, forms: list[dfm.Component]) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / 'HD.ico').write_bytes(icon)
+    lines = ['LANGUAGE 0, 0', 'MAINICON ICON "HD.ico"']
+    for form in forms:
+        name = form.cls.upper()
+        stream = b'TPF0' + dfm.encode(form)
+        parsed, end = dfm.parse_form(stream)
+        if end != len(stream) or dfm.encode(parsed) != stream[4:]:
+            raise ValueError(f'Invalid form stream for {name}')
+        (directory / f'{name}.dfm').write_bytes(stream)
+        lines.append(f'{name} RCDATA "{name}.dfm"')
+    (directory / 'HOLIDAYE.rc').write_text('\n'.join(lines) + '\n')
+
+
+def prepare(root: Path = ROOT, target: str = "main", *, free_data: bool = False,
+            win32_dir: Path | None = None) -> None:
+    if win32_dir is not None and (target != 'english' or not free_data):
+        raise ValueError('Win32 requires the English form layout and free icon')
     resource_name = {"main": "HOLIDAY.RES", "english": "HOLIDAYE.RES"}[target]
     source = root / 'src/main'
     data = root / 'src/data'
@@ -50,7 +68,11 @@ def prepare(root=ROOT, target="main", *, free_data=False):
     if any(name == 'Icon.Data' for name, _ in main.props):
         raise ValueError('Icon.Data already has a source owner')
     main.props.insert(10, ('Icon.Data', dfm.Binary(icon)))
-    (source / resource_name).write_bytes(prefix + resource(forms))
+    if win32_dir is not None:
+        win32_resources(win32_dir, icon, forms)
+        resource_name = 'HOLIDAYE.rc'
+    else:
+        (source / resource_name).write_bytes(prefix + resource(forms))
     print(f"Prepared {resource_name} and owner data includes from source")
 
 
@@ -58,5 +80,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", choices=("main", "english"), default="main")
     parser.add_argument("--free-data", action="store_true")
+    parser.add_argument("--win32-dir", type=Path)
     args = parser.parse_args()
-    prepare(target=args.target, free_data=args.free_data)
+    prepare(target=args.target, free_data=args.free_data, win32_dir=args.win32_dir)

@@ -5,8 +5,8 @@ interface
 procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
 procedure ReadCoreGameState(var StateFile: file);
-{$IFDEF HD}
-procedure ChooseHDLanguage;
+{$IFDEF BILINGUAL}
+procedure ConfigureBilingualLaunch;
 {$ENDIF}
 procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
@@ -17,7 +17,7 @@ uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, D
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, SOUND, BAUEN, MAP, UEMAP2
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
   , HDVIEW
 {$ENDIF}
   ;
@@ -295,10 +295,10 @@ begin
   {$I+}
 end;
 
-{$IFDEF HD}
-procedure ChooseHDLanguage;
+{$IFDEF BILINGUAL}
+procedure ConfigureBilingualLaunch;
 begin
-  MAP.LocaleMode := ReadHDOptions;
+  MAP.LocaleMode := ReadLaunchOptions;
 end;
 {$ENDIF}
 
@@ -326,7 +326,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingSetupMessage;
       3: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       1, 2: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
@@ -354,7 +354,7 @@ begin
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
   if MAP.LocaleMode = 0 then
   begin
     PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
@@ -367,7 +367,7 @@ begin
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
-  case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
+  case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
     0:
       if SetupLine = '0' then
       begin
@@ -469,7 +469,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF HD}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingMediaMessage;
       3: MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
       1, 2: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';

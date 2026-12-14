@@ -71,7 +71,7 @@ procedure ReadRenderState(var StateFile: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
+uses WINPROCS, {$IFDEF HD}HDVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses WinProcs, DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
@@ -611,6 +611,12 @@ begin
   R.Tables[2] := RotatedRoadTilesPtr;
   R.Tables[3] := RowStepXTablePtr;
   R.Tables[4] := RowStepYTablePtr;
+{$IFNDEF HD}
+  R.Tables[5] := ColumnTileXOffsetsPtr;
+  R.Tables[6] := RowTileXOffsetsPtr;
+  R.Tables[7] := ColumnTileYOffsetsPtr;
+  R.Tables[8] := RowTileYOffsetsPtr;
+{$ENDIF}
   R.RatingMarks := RenderRatingMarkRectsPtr;
   R.OwnerMarks := RenderOwnerMarkRectsPtr;
 {$ENDIF}
@@ -746,9 +752,7 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
-{$IFNDEF HD}
-                if R.GroundMaskPending then
-{$ENDIF}
+                if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
@@ -767,9 +771,7 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
-{$IFNDEF HD}
-                if R.GroundMaskPending then
-{$ENDIF}
+                if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
                 begin
                   WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
@@ -797,8 +799,12 @@ begin
             if R.DestinationY <= R.LimitY then
             begin
               { Clear overlapping edges before compositing replacement terrain. }
+{$IFDEF HD}
+              if R.GroundMaskPending or FixTerrainMasks then
+{$ELSE}
 {$IFNDEF FREE_DATA}
               if R.GroundMaskPending then
+{$ENDIF}
 {$ENDIF}
               begin
                 WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],

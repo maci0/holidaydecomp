@@ -47,7 +47,7 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, LocaleLetter);
-{$IFNDEF HD}
+{$IFNDEF BILINGUAL}
   case LocaleLetter of
     'E': MAP.LocaleMode := 2;
     'A': MAP.LocaleMode := 1;

@@ -1,11 +1,11 @@
 UV ?= uv
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 holiuvbe compare coverage clean
 
 check:
 	$(UV) sync --frozen
-	$(UV) run --frozen ruff check tools
-	$(UV) run --frozen pytest
+	$(UV) run --frozen ruff check tools launcher
+	$(UV) run --frozen python -m pytest tools launcher
 	$(UV) run --frozen python tools/gen_rebrew_functions.py --check
 	$(UV) run --frozen python tools/gen_status.py --check
 	$(UV) run --frozen python tools/gen_status_graphics.py --check
@@ -48,8 +48,8 @@ status-measure:
 build:
 	./build.sh
 
-hd:
-	./build.sh hd
+hd win32:
+	./build.sh $@
 
 holiuvbe:
 	$(UV) run --frozen python tools/build_holiuvbe.py --image "$(WATCOM_IMAGE)"

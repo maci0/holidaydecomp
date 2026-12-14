@@ -6,6 +6,9 @@ import shutil
 import tempfile
 import unittest
 
+from rebrew.formats import dfm
+
+from gen_forms import load_forms
 from prepare_build_inputs import ROOT, icon_resources, prepare
 
 
@@ -38,11 +41,31 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertNotEqual(free, normal)
                 self.assertTrue(free.startswith(replacement_prefix))
                 self.assertIn(replacement_icon, free)
+            win32 = root / 'win32'
+            english_resource = (source / 'HOLIDAYE.RES').read_bytes()
+            prepare(root, target='english', free_data=True, win32_dir=win32)
+            self.assertEqual((source / 'HOLIDAYE.RES').read_bytes(), english_resource)
+            self.assertEqual((win32 / 'HD.ico').read_bytes(), replacement_icon)
+            rc = (win32 / 'HOLIDAYE.rc').read_text().splitlines()
+            self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "HD.ico"'])
+            forms = load_forms(root / 'src/forms/layouts.json', target='english')
+            self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms])
+            for form in forms:
+                stream = (win32 / f'{form.cls.upper()}.dfm').read_bytes()
+                self.assertTrue(stream.startswith(b'TPF0'))
+                if form.cls == 'THauptschirm':
+                    form.props.insert(10, ('Icon.Data', dfm.Binary(replacement_icon)))
+                self.assertEqual(stream[4:], dfm.encode(form))
             for include in (root / 'src/data').glob('*.INC'):
                 self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
             for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
                 self.assertEqual((source / name).read_bytes(), (root / 'src/runtime' / name).read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))
+
+    def test_win32_requires_free_data_and_english_layout(self):
+        for target, free_data in (('main', True), ('english', False)):
+            with self.subTest(target=target, free_data=free_data), self.assertRaises(ValueError):
+                prepare(Path('unused'), target=target, free_data=free_data, win32_dir=Path('unused'))
 
     def test_malformed_icon_is_rejected(self):
         model = json.loads((ROOT / 'src/data/icon.json').read_text())

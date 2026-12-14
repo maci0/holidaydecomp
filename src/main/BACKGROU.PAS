@@ -47,7 +47,7 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
@@ -182,6 +182,11 @@ begin
         SetBounds((Screen.Width - HDVIEW.WindowWidth) div 2, (Screen.Height - HDVIEW.WindowHeight) div 2,
           HDVIEW.WindowWidth, HDVIEW.WindowHeight);
         backgroundimage.Stretch := True;
+{$ELSE}
+{$IFDEF BILINGUAL}
+        WindowState := wsNormal;
+        SetBounds(0, 0, HDVIEW.WindowWidth, HDVIEW.WindowHeight);
+{$ENDIF}
 {$ENDIF}
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
@@ -232,6 +237,13 @@ begin
         end;
         backgroundimage.Left := (Width - backgroundimage.Width) div 2;
         backgroundimage.Top := (Height - backgroundimage.Height) div 2;
+{$ELSE}
+        backgroundimage.Width := MAP.DisplayWidth;
+        backgroundimage.Height := MAP.DisplayHeight;
+        backgroundimage.Top := 0;
+        backgroundimage.Left := 0;
+{$ENDIF}
+{$IFDEF BILINGUAL}
         if SkipIntro then
         begin
           FilmPanel.Hide;
@@ -241,10 +253,6 @@ begin
         end
         else Timer1.Tag := 300;
 {$ELSE}
-        backgroundimage.Width := MAP.DisplayWidth;
-        backgroundimage.Height := MAP.DisplayHeight;
-        backgroundimage.Top := 0;
-        backgroundimage.Left := 0;
         Timer1.Tag := 300;
 {$ENDIF}
         Timer1.Interval := 1;
@@ -302,7 +310,7 @@ begin
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
         if SkipIntro then
         begin
           Timer1.Tag := 450;
@@ -383,7 +391,7 @@ begin
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
-{$IFDEF HD}
+{$IFDEF BILINGUAL}
         if SkipIntro then Timer1.Tag := 1200;
 {$ENDIF}
         Timer1.Interval := 1;
