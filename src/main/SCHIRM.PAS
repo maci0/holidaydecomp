@@ -248,7 +248,7 @@ end;
 procedure ShowInfoBoxAtCursor(UnusedWindow: Pointer);
 var
   CursorPos: TPoint;
-  CellAndAnchor: array[0..3] of Integer;
+  CellAndAnchor: array[0..3] of SmallInt;
   { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
   PackedTile: LongInt absolute CellAndAnchor;
 begin

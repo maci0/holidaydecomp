@@ -459,6 +459,8 @@ const
   PlayerNames: array[0..7] of string[255] = ('Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
   TileOwnerDisplayNames: array[0..8] of string[255] = (
     'keiner', 'Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
+  TerrainLikeStructureKinds: UIBASE.TByteSet = [12, 36, 255];
+  TerrainDisplayStructureKinds: UIBASE.TByteSet = [11, 12, 36, 52, 255];
 {$ENDIF}
 
 var
@@ -527,8 +529,10 @@ var
   PalmGrowthTerrainKinds: UIBASE.TByteSet absolute PalmGrowthTerrainKindBytes;
   BuildRouteSlopeKinds: UIBASE.TByteSet absolute BuildRouteSlopeKindBytes;
   RestrictedLineTerrainKinds: UIBASE.TByteSet absolute RestrictedLineTerrainKindHeadBytes;
+{$IFNDEF HD_WIN32}
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;
   TerrainDisplayStructureKinds: UIBASE.TByteSet absolute TerrainDisplayKindSetHeadBytes;
+{$ENDIF}
   ResetAmountBuildingKinds: UIBASE.TByteSet absolute ScenarioKindSetBytes;
   RevenueRateCappedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKindBytes;
   WindowGeometryRestoreExclusions: set of 0..16 absolute WindowGeometryRestoreExclusionBytes;

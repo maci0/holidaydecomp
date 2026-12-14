@@ -1410,7 +1410,7 @@ var
   Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
   WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels: Integer;
   Found: Boolean;
-  ResultPoint: TPoint absolute OutputPoint;
+  ResultPoint: GFX.TSignedMapPoint absolute OutputPoint;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
