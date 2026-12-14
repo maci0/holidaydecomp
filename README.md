@@ -39,6 +39,11 @@ fixes. See [launcher setup](launcher/README.md) and the
 
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
 
+**Win32 HD at 1280×720** with the [free 24-bit artwork](https://maci0.github.io/holiday-free-data/browser/).
+This in-game broadcast follows the windsurfing auction.
+
+![Island Dispatch over a palm-lined coast in the English Win32 HD game](assets/win32-hd-news.png)
+
 ## Reconstruction status
 
 ![Code accounting, function verdicts and packaged-file equality for the German and English targets](assets/reconstruction-status.svg)
