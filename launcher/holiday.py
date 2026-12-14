@@ -28,7 +28,8 @@ class Launcher:
         self.root = root
         self.overrides: dict[str, Path] = {}
         variant, pack = launch.default_profile(launch.PLAY_ROOT)
-        self.version = tk.StringVar(root, "classic16" if launch.BUILDS[variant].fixed_language else variant)
+        version = "hd32" if variant == "mp32" else variant
+        self.version = tk.StringVar(root, "classic16" if launch.BUILDS[variant].fixed_language else version)
         self.assets = tk.StringVar(root, pack)
         self.original_text = tk.BooleanVar(root, False)
         self.language_preference = next(iter(launch.LANGUAGES))
@@ -38,6 +39,7 @@ class Launcher:
         self.fixes = tk.BooleanVar(root, True)
         self.skip_intro = tk.BooleanVar(root, False)
         self.use_wine8 = tk.BooleanVar(root, False)
+        self.two_players = tk.BooleanVar(root, variant == "mp32")
         self.directory = tk.StringVar(root)
         self.asset_hint = tk.StringVar(root)
         self.status = tk.StringVar(root)
@@ -96,8 +98,7 @@ class Launcher:
         self.intro_choice = ttk.Checkbutton(switches, text="Skip intro", variable=self.skip_intro)
         self.intro_choice.pack(side="left")
         self.wine8_choice = ttk.Checkbutton(switches, text="Wine 8 compatibility (Docker)", variable=self.use_wine8)
-        if sys.platform == "linux":
-            self.wine8_choice.pack(side="right")
+        self.two_players_choice = ttk.Checkbutton(switches, text="Two players", variable=self.two_players)
 
         ttk.Separator(root).pack(fill="x")
         footer = ttk.Frame(root, padding=(32, 13, 32, 14), style="Footer.TFrame")
@@ -111,6 +112,7 @@ class Launcher:
         self.version.trace_add("write", self.refresh)
         self.assets.trace_add("write", self.refresh)
         self.original_text.trace_add("write", self.refresh)
+        self.two_players.trace_add("write", self.refresh)
         root.bind("<FocusIn>", self.update_status)
         self.refresh()
 
@@ -185,7 +187,7 @@ class Launcher:
 
     @property
     def variant(self) -> str:
-        return launch.variant_for(self.version.get(), self.language.get())
+        return launch.variant_for(self.version.get(), self.language.get(), two_players=self.two_players.get())
 
     @property
     def profile(self) -> str:
@@ -224,6 +226,13 @@ class Launcher:
         self.fixes_choice.configure(state="normal" if build.hd else "disabled")
         self.intro_choice.configure(state="disabled" if build.fixed_language else "normal")
         self.wine8_choice.configure(state="normal" if build.win16 else "disabled")
+        if version == "hd32":
+            self.wine8_choice.pack_forget()
+            self.two_players_choice.pack(side="right")
+        else:
+            self.two_players_choice.pack_forget()
+            if sys.platform == "linux":
+                self.wine8_choice.pack(side="right")
 
         hints = {
             "free": "8-bit replacement graphics, sound and scenarios.",

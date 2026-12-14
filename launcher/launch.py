@@ -23,6 +23,7 @@ BUILDS = {
     "hd": Build("HOLIDAYHD.EXE", hd=True),
     "classic32": Build("HOLIDAY32.EXE", win16=False),
     "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
+    "mp32": Build("HOLIDAY32MP.EXE", hd=True, win16=False),
 }
 VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
 CLASSIC16_VARIANTS = {build.fixed_language: variant for variant, build in BUILDS.items() if build.fixed_language}
@@ -50,7 +51,7 @@ def find_executable(directory: Path, build: Build) -> Path | None:
 
 
 def default_profile(play_root: Path) -> tuple[str, str]:
-    for variant in ("hd", "german", "english", "hd32", "classic32"):
+    for variant in ("hd", "german", "english", "hd32", "classic32", "mp32"):
         build = BUILDS[variant]
         packs = ("rgb", "free", "original") if build.hd else ("free", "original")
         for pack in packs:
@@ -62,7 +63,9 @@ def default_profile(play_root: Path) -> tuple[str, str]:
     return "hd", "rgb"
 
 
-def variant_for(version: str, language: str) -> str:
+def variant_for(version: str, language: str, *, two_players: bool = False) -> str:
+    if version == "hd32" and two_players:
+        return "mp32"
     return CLASSIC16_VARIANTS[language] if version == "classic16" else version
 
 
