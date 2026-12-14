@@ -28,11 +28,11 @@ class Launcher:
         self.root = root
         self.overrides: dict[str, Path] = {}
         variant, pack = launch.default_profile(launch.PLAY_ROOT)
-        self.build = tk.StringVar(root, variant)
+        self.version = tk.StringVar(root, "classic16" if launch.BUILDS[variant].fixed_language else variant)
         self.assets = tk.StringVar(root, pack)
         self.original_text = tk.BooleanVar(root, False)
-        self.language = tk.StringVar(root, next(iter(launch.LANGUAGES)))
-        self.bilingual_language = self.language.get()
+        self.language_preference = next(iter(launch.LANGUAGES))
+        self.language = tk.StringVar(root, self.language_preference)
         self.size = tk.StringVar(root, launch.SIZES[0])
         self.scale = tk.StringVar(root, "1×")
         self.fixes = tk.BooleanVar(root, True)
@@ -64,7 +64,7 @@ class Launcher:
         version_header.pack(fill="x")
         ttk.Label(version_header, text="Game version", style="Heading.TLabel").pack(side="left")
         ttk.Label(version_header, text="32-bit builds are experimental", style="Muted.TLabel").pack(side="right")
-        self.choices(body, {key: build.label for key, build in launch.BUILDS.items()}, self.build)
+        self.choices(body, launch.VERSIONS, self.version)
         asset_header = ttk.Frame(body)
         asset_header.pack(fill="x", pady=(15, 0))
         ttk.Label(asset_header, text="Asset pack", style="Heading.TLabel").pack(side="left")
@@ -108,7 +108,7 @@ class Launcher:
         self.play_button.pack(side="right")
 
         self.language_choice.bind("<<ComboboxSelected>>", self.save_language)
-        self.build.trace_add("write", self.refresh)
+        self.version.trace_add("write", self.refresh)
         self.assets.trace_add("write", self.refresh)
         self.original_text.trace_add("write", self.refresh)
         root.bind("<FocusIn>", self.update_status)
@@ -148,7 +148,8 @@ class Launcher:
                   bordercolor=[("focus", ACCENT), ("selected", "#5d9d8a")])
         style.configure("TCheckbutton", indicatorbackground=SURFACE, indicatorforeground="#102a24",
                         indicatormargin=(0, 0, 7, 0))
-        style.map("TCheckbutton", indicatorbackground=[("selected", "!disabled", ACCENT)])
+        style.map("TCheckbutton", background=[("disabled", BACKGROUND), ("active", BACKGROUND)],
+                  indicatorbackground=[("selected", "!disabled", ACCENT)])
         style.configure("Footer.TFrame", background="#0c1c23")
         style.configure("Status.TLabel", background="#0c1c23", foreground=MUTED)
         style.configure("Ready.TLabel", background="#0c1c23", foreground=ACCENT)
@@ -179,24 +180,45 @@ class Launcher:
         return choice
 
     def save_language(self, _event: tk.Event[tk.Misc]) -> None:
-        self.bilingual_language = self.language.get()
+        self.language_preference = self.language.get()
+        self.refresh()
+
+    @property
+    def variant(self) -> str:
+        return launch.variant_for(self.version.get(), self.language.get())
 
     @property
     def profile(self) -> str:
-        return launch.installation_name(self.build.get(), self.assets.get(), self.original_text.get())
+        return launch.installation_name(self.variant, self.assets.get(), self.original_text.get())
 
-    def installation(self) -> Path:
-        return self.overrides.get(self.profile, launch.PLAY_ROOT / self.profile)
+    def installation(self, profile: str | None = None) -> Path:
+        profile = self.profile if profile is None else profile
+        return self.overrides.get(profile, launch.PLAY_ROOT / profile)
+
+    def installed_classic_language(self) -> str:
+        for language, variant in launch.CLASSIC16_VARIANTS.items():
+            profile = launch.installation_name(variant, self.assets.get(), self.original_text.get())
+            try:
+                if launch.find_executable(self.installation(profile), launch.BUILDS[variant]):
+                    return language
+            except OSError:
+                continue
+        return next(iter(launch.CLASSIC16_VARIANTS))
 
     def refresh(self, *_args: str) -> None:
-        build = launch.BUILDS[self.build.get()]
-        if self.assets.get() == "rgb" and not build.hd:
+        version = self.version.get()
+        classic16 = version == "classic16"
+        if self.assets.get() == "rgb" and (classic16 or not launch.BUILDS[version].hd):
             self.assets.set("free")
             return
+        language = self.language_preference
+        if classic16 and language not in launch.CLASSIC16_VARIANTS:
+            language = self.installed_classic_language()
+        self.language.set(language)
+        self.language_choice.configure(values=tuple(launch.CLASSIC16_VARIANTS if classic16 else launch.LANGUAGES))
+        build = launch.BUILDS[self.variant]
         self.asset_choices["rgb"].configure(state="normal" if build.hd else "disabled")
         self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
-        self.language.set(build.fixed_language or self.bilingual_language)
-        self.language_choice.configure(state="disabled" if build.fixed_language else "readonly")
         self.size_choice.configure(state="normal" if build.hd else "disabled")
         self.scale_choice.configure(state="readonly" if build.hd else "disabled")
         self.fixes_choice.configure(state="normal" if build.hd else "disabled")
@@ -216,7 +238,7 @@ class Launcher:
         self.update_status()
 
     def update_status(self, _event: tk.Event[tk.Misc] | None = None) -> None:
-        build = launch.BUILDS[self.build.get()]
+        build = launch.BUILDS[self.variant]
         try:
             executable = launch.find_executable(self.installation(), build)
         except OSError:
@@ -238,7 +260,7 @@ class Launcher:
         self.refresh()
 
     def play(self) -> None:
-        build = launch.BUILDS[self.build.get()]
+        build = launch.BUILDS[self.variant]
         use_wine8 = sys.platform == "linux" and build.win16 and self.use_wine8.get()
         try:
             executable = launch.find_executable(self.installation(), build)

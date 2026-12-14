@@ -11,7 +11,6 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Build:
-    label: str
     executable: str
     fixed_language: str = ""
     hd: bool = False
@@ -19,12 +18,14 @@ class Build:
 
 
 BUILDS = {
-    "german": Build("16-bit German", "HOLIDAY.EXE", "Deutsch"),
-    "english": Build("16-bit English", "HOLIDAYE.EXE", "English"),
-    "hd": Build("16-bit HD", "HOLIDAYHD.EXE", hd=True),
-    "classic32": Build("32-bit Classic", "HOLIDAY32.EXE", win16=False),
-    "hd32": Build("32-bit HD", "HOLIDAY32HD.EXE", hd=True, win16=False),
+    "german": Build("HOLIDAY.EXE", "Deutsch"),
+    "english": Build("HOLIDAYE.EXE", "English"),
+    "hd": Build("HOLIDAYHD.EXE", hd=True),
+    "classic32": Build("HOLIDAY32.EXE", win16=False),
+    "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
 }
+VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
+CLASSIC16_VARIANTS = {build.fixed_language: variant for variant, build in BUILDS.items() if build.fixed_language}
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
 LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", "Deutsch": "/de"}
 SIZES = (
@@ -59,6 +60,10 @@ def default_profile(play_root: Path) -> tuple[str, str]:
             except OSError:
                 continue
     return "hd", "rgb"
+
+
+def variant_for(version: str, language: str) -> str:
+    return CLASSIC16_VARIANTS[language] if version == "classic16" else version
 
 
 def installation_name(variant: str, pack: str, original_text: bool) -> str:

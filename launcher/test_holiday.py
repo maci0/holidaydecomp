@@ -9,11 +9,21 @@ from launcher import launch
 
 
 class LaunchArgumentsTest(unittest.TestCase):
-    def test_win16_retail_has_no_launch_flags(self):
-        for variant in ("german", "english"):
-            with self.subTest(variant=variant):
-                self.assertEqual(launch.launch_arguments(launch.BUILDS[variant], "English", "bad size", "2×",
-                                                          False, True), [])
+    def test_win16_classic_language_maps_to_its_retail_executable_without_flags(self):
+        for language, variant, executable in (("Deutsch", "german", "HOLIDAY.EXE"),
+                                             ("English", "english", "HOLIDAYE.EXE")):
+            with self.subTest(language=language):
+                self.assertEqual(launch.variant_for("classic16", language), variant)
+                build = launch.BUILDS[variant]
+                self.assertEqual(build.executable, executable)
+                self.assertEqual(launch.installation_name(variant, "free", False), f"{variant}-free")
+                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True), [])
+
+    def test_bilingual_versions_keep_one_executable_for_all_languages(self):
+        for version in ("hd", "classic32", "hd32"):
+            for language in launch.LANGUAGES:
+                with self.subTest(version=version, language=language):
+                    self.assertEqual(launch.variant_for(version, language), version)
 
     def test_classic32_passes_only_language_and_intro(self):
         build = launch.BUILDS["classic32"]
@@ -73,6 +83,14 @@ class InstallationTest(unittest.TestCase):
                     folder.mkdir()
                     (folder / launch.BUILDS[variant].executable).touch()
                     self.assertEqual(launch.default_profile(play), (variant, pack))
+
+    def test_detects_an_english_only_classic_installation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            play = Path(directory)
+            folder = play / "english-free"
+            folder.mkdir()
+            (folder / "HOLIDAYE.EXE").touch()
+            self.assertEqual(launch.default_profile(play), ("english", "free"))
 
     def test_each_build_finds_its_own_executable(self):
         with tempfile.TemporaryDirectory() as directory:
