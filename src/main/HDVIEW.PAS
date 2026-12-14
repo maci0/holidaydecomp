@@ -15,7 +15,7 @@ procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
 
 implementation
-uses SysUtils, WinTypes, WinProcs;
+uses SysUtils, {$IFDEF HD_WIN32}Windows{$ELSE}WinTypes, WinProcs{$ENDIF};
 
 function ReadHDOptions: Byte;
 var
@@ -89,7 +89,7 @@ end;
 procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
 var
   Fitted: Graphics.TBitmap;
-  SourceDC, DestDC: Word;
+  SourceDC, DestDC: HDC;
 begin
   if W = Strip.Width then Exit;
   Fitted := Graphics.TBitmap.Create;
