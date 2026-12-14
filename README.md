@@ -22,9 +22,10 @@ reconstruction before the HD changes.
 | Win16 HD | `HOLIDAYHD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make hd` |
 | Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
 | Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make win32` |
+| Win32 HD, LAN (experimental) | `HOLIDAY32MP.EXE` | Host selects German or English | Host display settings | On or off | `make multiplayer` |
 
-Both `make hd` and `make win32` **rebuild and byte-compare both retail editions**
-before compiling the requested version. Only the two retail builds reproduce
+`make hd`, `make win32` and `make multiplayer` **rebuild and byte-compare both
+retail editions** before compiling the requested version. Only the two retail builds reproduce
 the original files. For the classic Win16 free pack, use the separate
 [`--free-data` builds](docs/build.md#build-holiday-island-hd). Use Win16 HD
 for bilingual play. The Win32 ports still need full gameplay and save testing.
@@ -34,12 +35,19 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
 and asset pack. **Language** selects the matching executable and folder for
 16-bit Classic. **Original text** uses local game wording with the free artwork.
-HD defaults to the desktop size. Choose a
-preset or type a [custom size](docs/build.md#build-holiday-island-hd), then
+HD defaults to the desktop size. Choose a preset or type a
+[custom size](docs/build.md#build-holiday-island-hd), then
 set the interface scale and terrain fixes. See [launcher setup](launcher/README.md) and the
 [free asset pack](https://github.com/maci0/holiday-free-data).
 
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
+
+For [two-player LAN play](docs/build.md#play-on-a-lan), select **32-bit HD**
+on both computers. Choose **Host LAN** and start an island with **2 players**.
+Once the map opens, choose **Join LAN** on the second computer and enter
+the host's IPv4 address. The host approves the guest with **Allow Guest**.
+Each player runs a company on the same island. Use **Pass turn** and **End Turn**
+to switch control. Play on a trusted network. This mode has no saves or encryption.
 
 **Win32 HD at 1280×720** with the [free 24-bit artwork](https://maci0.github.io/holiday-free-data/browser/).
 This in-game broadcast follows the windsurfing auction.

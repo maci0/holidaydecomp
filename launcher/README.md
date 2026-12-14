@@ -29,9 +29,11 @@ Both HD versions and 32-bit Classic support English, German, saved language, an 
 
 Select **32-bit HD** to choose between **Solo**, **Host LAN** and **Join LAN**. Both LAN modes use `HOLIDAY32MP.EXE` from `play/mp32-<pack>/`, with the `-text` suffix when using **Original text** with a free pack. The launcher prefers a solo installation when available and selects **Host LAN** if it finds only a multiplayer installation.
 
-1. On the host computer, select **Host LAN** and choose the language and HD settings for the game. Share this computer’s local IPv4 address with your guest.
-2. On the guest computer, select **Join LAN** and enter the host’s IPv4 address. The game connects over TCP port 17492.
-3. Approve the guest on the host computer. The guest views the host’s game in the host’s language.
+1. Select **Host LAN**, choose the language and HD settings, then click **Host LAN game**. Select **2 players** in the game. When the map opens, share the IPv4 address shown on the host.
+2. On the guest computer, select **Join LAN** and enter that IPv4 address. Click **Join LAN game** to connect over TCP port 17492.
+3. On the host, verify the guest’s address and select **Allow Guest**. Use **Pass turn** to give the guest control of company 2. The guest uses **End Turn** to return control.
+
+Use a trusted network. The guest sees the host’s game in the host’s language. [LAN setup and limits](../docs/build.md#play-on-a-lan) cover resolution, reconnection and unsupported game modes.
 
 ## Wine 8 on Linux
 
