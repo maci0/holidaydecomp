@@ -5,6 +5,7 @@
 - Make the committed Pascal the source: remove the template generator and its tools; native bindings come from the source address comments.
 - Condense Markdown and comments; add `tools/token_check.py` to catch dropped addresses, numbers, spans and links.
 - Run the Python suite in parallel under pytest-xdist and add `make coverage` (slipcover).
+- Update uv to 0.13.15, ruff to 0.17.7 and the setup-uv action to v10.4.2.
 
 ## 0.21.0
 

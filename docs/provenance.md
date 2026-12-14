@@ -3346,3 +3346,9 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Evidence: the CI render differed from `assets/reconstruction-status.svg` only in the two code-accounting bars; the measured values (407,191 / 601,310 and 61,977 / 616,896 bytes) equal those already in the committed graph, so both SVGs are unchanged.
 - Decided by: user request to fix the red CI.
 - Verified: both editions rebuild identical to the originals (`cmp`); with `original/` executables, `dist/`, `bin/` and `build/` removed, `make check` passes (237 passed, 360 skipped). New test `test_code_accounting_comes_from_status_json_not_the_original_binary` failed before the change.
+
+## 2026-12-15: update uv to 0.13.15 and ruff to 0.17.7
+
+- Change: uv moved from 0.13.10 to 0.13.15 in `required-version`, the CI workflow and the README; CI's `astral-sh/setup-uv` moved from v5 to v10.4.2; the ruff dev pin moved from 0.16.9 to 0.17.7, and `uv lock` changed only ruff. `uv.lock` is in the status fingerprint, so `status.json` was regenerated with `make status-measure`: only `source_sha256` changed.
+- Decided by: user request to update uv, ruff and ty across their repositories.
+- Verified: `./build.sh main` and `./build.sh english` rebuild `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 617 passed, 6 skipped.
