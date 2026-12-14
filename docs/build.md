@@ -137,10 +137,20 @@ share the island and its running calendar. The host keeps its HD resolution.
 The guest view fits the game windows within 1920×1080 and uses the host's game
 language. Launch without `/host` or `/join` for the usual solo setup.
 
+Use **Save LAN game** or Ctrl+S on the host during either player's turn. Choose
+**Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
+are separate from the solo `.map` files. If Player 2 held the saved turn, the
+calendar waits for the guest to reconnect or the host to reclaim the turn.
+
+At the January accounting check in 2056, the higher net worth wins and equal
+net worth draws. Before then, one company wins if the other goes bankrupt.
+Bankruptcy requires net worth below the negative loan limit and a loss in the
+previous year's accounts. Both companies going bankrupt at the same check is a
+draw. The result freezes the match and can be saved.
+
 LAN play supports two human companies on a generated island. Scenarios, computer
-opponents, auctions, scripted disasters, insurance, saves and automatic win conditions are
-unavailable. Use a trusted LAN. The connection sends game images and mouse input
-without encryption.
+opponents, auctions, scripted disasters and insurance are unavailable. Use a
+trusted LAN. The connection sends game images and mouse input without encryption.
 
 ## Optional reference-based research
 

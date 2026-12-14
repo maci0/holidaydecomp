@@ -11,8 +11,9 @@ uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 const
   LocalCompanyCount = 2;
 var
-  LanMatch: Boolean;
-  ActiveCompany: Byte;
+  LanMatch, LanWaitingForGuest: Boolean;
+  ActiveCompany, LanOutcome: Byte;
+  LanResumeFile: AnsiString;
 function IsHumanCompany(Actor: Byte): Boolean;
 function LanCompanyName(Actor: Byte): string;
 {$ELSE}
