@@ -550,7 +550,7 @@ end;
 procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
-  SelectedKind: Integer absolute MAP.SelectedConstructionKindStorage;
+  SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
   { The terrain placement rule also selects the preview background. }
