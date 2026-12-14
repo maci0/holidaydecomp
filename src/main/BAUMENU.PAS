@@ -934,7 +934,11 @@ begin
       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 3]) then
     begin
       FoundIndex := ChoiceIndex;
+{$IFDEF HD_WIN32}
+      Break;
+{$ELSE}
       ChoiceIndex := Integer(Obj.ChoiceCounts^[Mode]) - 1;
+{$ENDIF}
     end;
   if FoundIndex <> 255 then
   begin
@@ -1352,7 +1356,11 @@ begin
 {$ELSE}
       GetMainMenuItemUnderCursor := ItemIndex;
 {$ENDIF}
+{$IFDEF HD_WIN32}
+      Break;
+{$ELSE}
       ItemIndex := 22;
+{$ENDIF}
     end;
 {$IFDEF ENGLISH}
   if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then

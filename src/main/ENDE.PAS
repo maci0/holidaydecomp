@@ -50,7 +50,7 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
 
 type
   TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
+    Left, Top, Right, Bottom: SmallInt;
   end;
   TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
@@ -70,7 +70,7 @@ end;
 { ADDRESS: MAIN 0x000434ca }
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
@@ -123,7 +123,7 @@ end;
 { ADDRESS: MAIN 0x000436ce }
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
@@ -237,7 +237,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;
@@ -278,7 +278,7 @@ type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
@@ -330,7 +330,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;

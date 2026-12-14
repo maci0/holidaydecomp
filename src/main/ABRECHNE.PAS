@@ -39,10 +39,10 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TPackedTilePosition = packed record TileX, TileY: Integer; end;
+  TPackedTilePosition = packed record TileX, TileY: SmallInt; end;
   TTouristTileStorageView = packed record
     Pad0: array[0..2] of Byte;
-    AnchorTileX, AnchorTileY: Integer;
+    AnchorTileX, AnchorTileY: SmallInt;
     Pad7: array[7..18] of Byte;
     case Boolean of
       False: (TilePositions: array[0..5] of LongInt; TileCount: Byte);
@@ -52,18 +52,18 @@ type
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
   TAccountingClassZeroNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
+    TileX, TileY: SmallInt;
     Condition: Byte;
     Next: PAccountingClassZeroNode;
     RequestedQuantity: LongInt;
     case Boolean of
-      False: (ClassZeroCount: Integer; Fee: LongInt; ValueRatioScore: Byte);
-      True: (AllocatedQuantity: Integer);
+      False: (ClassZeroCount: SmallInt; Fee: LongInt; ValueRatioScore: Byte);
+      True: (AllocatedQuantity: SmallInt);
   end;
   PAccountingCategoryNode = ^TAccountingCategoryNode;
   TAccountingCategoryNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: Integer;
+    TileX, TileY: SmallInt;
     Condition: Byte;
     Next: PAccountingCategoryNode;
     AllocatedQuantity, RequestedQuantity: LongInt;
@@ -74,7 +74,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2] of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20] of Byte; CapacityPercent: Byte);
+      0: (OriginTileX, OriginTileY: SmallInt; Pad7: array[7..20] of Byte; CapacityPercent: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -86,6 +86,15 @@ type
     CategoryLowerTargets, CategoryUpperTargets: array[0..10] of LongInt;
   end;
   TAccountingSaveBlock = array[0..383] of Byte;
+{$IFDEF HD_WIN32}
+  TAccountingSaveStorage = packed record
+    Header: TAccountingStateHeaderView;
+    Block: TAccountingSaveBlock;
+  end;
+const
+  AccountingHeaderSizeCheck = 1 div Ord(SizeOf(TAccountingStateHeaderView) = AccountingHeaderBytes);
+  AccountingSaveBlockSizeCheck = 1 div Ord(SizeOf(TAccountingSaveBlock) = AccountingBlockBytes);
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -963,7 +972,7 @@ type
     case Boolean of False: (Full: TAccountingBoard); True: (FirstBandRow: TAccountingBandRow);
   end;
   TRegionAccountingState = packed record
-    RegionId: Integer;
+    RegionId: SmallInt;
     ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
     BandCompositePercents: array[0..9] of Byte;
     WeightedMeanPercent: Byte;
@@ -977,31 +986,9 @@ type
   end;
   TFirstAccountingChildRef = packed record Child: PAccountingClassZeroNode; Next: PFirstAccountingChildRef; end;
   TSecondAccountingChildRef = packed record Child: PAccountingCategoryNode; Next: PSecondAccountingChildRef; end;
-  TAccountingPhaseStorageView = packed record
-    Pad0: array[0..103] of Byte;
+  TAccountingLedgerView = packed record
+    Prefix: array[0..103] of Byte;
     OwnerLedgerRows: array[0..11, 0..7] of LongInt;
-    SavedTailAndBoundPointers: array[0..19] of Byte;
-    RegionCursor: PRegionAccountingState;
-    FirstChildReferenceCursor: PFirstAccountingChildRef;
-    SecondChildReferenceCursor: PSecondAccountingChildRef;
-    FirstChildCursor: PAccountingClassZeroNode;
-    SecondChildCursor: PAccountingCategoryNode;
-    PlacementValueCursor: array[0..3] of Byte;
-    ScratchValue: LongInt;
-    UnusedAfterScratchValue: array[0..3] of Byte;
-    Remainder: LongInt;
-    UnusedAfterRemainder: array[0..3] of Byte;
-    ValueBandIndex: Byte;
-    UnusedAfterValueBandIndex: Byte;
-    LoopIndex, FootprintX, FootprintY: Integer;
-    CategoryIndex: ShortInt;
-    UnusedAfterCategoryIndex: Byte;
-    CategoryBandRemainders: array[0..2, 0..9] of LongInt;
-    CategoryRemainders: array[3..9] of LongInt;
-    TileRating: Integer;
-    RatingBandChanged: Boolean;
-    UnusedAfterRatingBandChanged: Byte;
-    FirstWeightedScore, SecondWeightedScore: LongInt;
   end;
   TEconomyDecayView = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;
   TGlobalAccountingView = packed record
@@ -1012,7 +999,12 @@ type
   PGlobalAccountingView = ^TGlobalAccountingView;
   TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
 var
-  G: TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
+  Ledger: TAccountingLedgerView absolute ProgramAndAccountingStorage;
+  RegionCursor: PRegionAccountingState absolute MAP.RegionAccountingCursor;
+  FirstChildReference: PFirstAccountingChildRef absolute MAP.FirstChildReferenceCursor;
+  SecondChildReference: PSecondAccountingChildRef absolute MAP.SecondChildReferenceCursor;
+  FirstChildCursor: PAccountingClassZeroNode absolute MAP.FirstChildAccountingCursor;
+  SecondChildCursor: PAccountingCategoryNode absolute MAP.SecondChildAccountingCursor;
   EconomyModel: TEconomyDecayView absolute EconomyModelStorage;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
@@ -1021,129 +1013,139 @@ var
   FirstChildHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
   SecondChildHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot: TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
+{$IFDEF HD_WIN32}
+  LoopIndex, FootprintX, FootprintY: SmallInt;
+  CategoryIndex: ShortInt;
+{$ELSE}
+  LoopIndex: Integer absolute MAP.AccountingLoopIndex;
+  FootprintX: Integer absolute MAP.AccountingFootprintX;
+  FootprintY: Integer absolute MAP.AccountingFootprintY;
+  CategoryIndex: ShortInt absolute MAP.AccountingCategoryIndex;
+{$ENDIF}
 begin
   case Phase of
     2:
-      for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        G.OwnerLedgerRows[0, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[1, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[2, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[3, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[4, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[5, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[6, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[7, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[8, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[9, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[10, G.LoopIndex] := 0;
-        G.OwnerLedgerRows[11, G.LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[0, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[1, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[2, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[3, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[4, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[5, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[6, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[7, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[8, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[9, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[10, LoopIndex] := 0;
+        Ledger.OwnerLedgerRows[11, LoopIndex] := 0;
       end;
     4:
       begin
-        G.OwnerLedgerRows[8, 1] := ComputeActorCompanyCharge(1);
-        G.OwnerLedgerRows[9, 1] := -ComputeSelectedPropertyValueCharge;
-        G.OwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
-        for G.LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          G.OwnerLedgerRows[10, G.LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(G.LoopIndex)) div 6;
-        G.OwnerLedgerRows[9, 1] := G.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        Ledger.OwnerLedgerRows[8, 1] := ComputeActorCompanyCharge(1);
+        Ledger.OwnerLedgerRows[9, 1] := -ComputeSelectedPropertyValueCharge;
+        Ledger.OwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
+        for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          Ledger.OwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
+        Ledger.OwnerLedgerRows[9, 1] := Ledger.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          G.ScratchValue :=
-            -G.OwnerLedgerRows[10, G.LoopIndex] + G.OwnerLedgerRows[9, G.LoopIndex] - G.OwnerLedgerRows[8, G.LoopIndex];
-          G.OwnerLedgerRows[11, G.LoopIndex] := G.OwnerLedgerRows[11, G.LoopIndex] + G.ScratchValue;
-          WORLDOBJ.AdjustActorBalance(G.ScratchValue, Byte(G.LoopIndex));
+          MAP.AccountingTotal :=
+            -Ledger.OwnerLedgerRows[10, LoopIndex] + Ledger.OwnerLedgerRows[9, LoopIndex] -
+            Ledger.OwnerLedgerRows[8, LoopIndex];
+          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+          WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8, -G.OwnerLedgerRows[8, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8, -Ledger.OwnerLedgerRows[8, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10, -G.OwnerLedgerRows[10, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10, -Ledger.OwnerLedgerRows[10, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, G.OwnerLedgerRows[9, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, Ledger.OwnerLedgerRows[9, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     6:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
             Boards[0].Full.Total := 0;
-            for G.LoopIndex := 0 to 9 do Boards[0].Full.Bands[G.LoopIndex] := 0;
-            G.FirstChildReferenceCursor := FirstChildReferences;
-            while G.FirstChildReferenceCursor <> nil do
+            for LoopIndex := 0 to 9 do Boards[0].Full.Bands[LoopIndex] := 0;
+            FirstChildReference := FirstChildReferences;
+            while FirstChildReference <> nil do
             begin
-              with G.FirstChildReferenceCursor^.Child^ do
+              with FirstChildReference^.Child^ do
                 Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] :=
                   Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
-              G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
+              FirstChildReference := FirstChildReference^.Next;
             end;
-            for G.LoopIndex := 0 to 9 do Boards[0].Full.Total := Boards[0].Full.Total + Boards[0].Full.Bands[G.LoopIndex];
+            for LoopIndex := 0 to 9 do Boards[0].Full.Total := Boards[0].Full.Total + Boards[0].Full.Bands[LoopIndex];
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     8:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
           { The "with" is kept: dropping it changes the generated code. }
-          with G.RegionCursor^ do UpdateRegionCompositeScores(G.RegionCursor);
-          G.RegionCursor := G.RegionCursor^.Next;
+          with RegionCursor^ do UpdateRegionCompositeScores(RegionCursor);
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     10:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
             RequestedTotal := 0;
             AllowedTotal := 0;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     12:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 0), 0),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 1), 1),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 2), 2);
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     14:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do ValueRatioScore := ComputeBaseValueRatioScore(Fee, WeightedTargetPercent);
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          with FirstChildCursor^ do ValueRatioScore := ComputeBaseValueRatioScore(Fee, WeightedTargetPercent);
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     16:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            G.FirstChildReferenceCursor := FirstChildReferences;
-            while G.FirstChildReferenceCursor <> nil do
+            FirstChildReference := FirstChildReferences;
+            while FirstChildReference <> nil do
             begin
-              with G.FirstChildReferenceCursor^.Child^ do
+              with FirstChildReference^.Child^ do
               begin
-                G.FirstWeightedScore := ApplyWeightedScoreFactor(
+                MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
                       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3),
@@ -1151,68 +1153,68 @@ begin
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
                     NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
                   NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 7), 7);
-                G.SecondWeightedScore :=
+                MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
-                      G.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
+                      MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                  (BuildingRules^[Kind].Capacity * G.SecondWeightedScore + 50) div PercentDivisor);
+                  (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
-              G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
+              FirstChildReference := FirstChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     18:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            G.FirstChildReferenceCursor := FirstChildReferences;
-            while G.FirstChildReferenceCursor <> nil do
+            FirstChildReference := FirstChildReferences;
+            while FirstChildReference <> nil do
             begin
-              with G.FirstChildReferenceCursor^.Child^ do
-                G.RegionCursor^.RequestedTotal := G.RegionCursor^.RequestedTotal + RequestedQuantity;
-              G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
+              with FirstChildReference^.Child^ do
+                RegionCursor^.RequestedTotal := RegionCursor^.RequestedTotal + RequestedQuantity;
+              FirstChildReference := FirstChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     20:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do AllowedTotal := MinInt32(Boards[0].Full.CategoryValues[6], RequestedTotal);
-          G.RegionCursor := G.RegionCursor^.Next;
+          with RegionCursor^ do AllowedTotal := MinInt32(Boards[0].Full.CategoryValues[6], RequestedTotal);
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     22:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            G.FirstChildReferenceCursor := FirstChildReferences;
-            G.Remainder := 0;
-            while G.FirstChildReferenceCursor <> nil do
+            FirstChildReference := FirstChildReferences;
+            MAP.AccountingRemainder := 0;
+            while FirstChildReference <> nil do
             begin
-              with G.FirstChildReferenceCursor^.Child^ do
+              with FirstChildReference^.Child^ do
                 if AllowedTotal < RequestedTotal then
                 begin
                   if RequestedTotal > 0 then
                   begin
-                    G.ScratchValue := RequestedQuantity * G.RegionCursor^.AllowedTotal;
-                    G.Remainder := G.Remainder + G.ScratchValue mod G.RegionCursor^.RequestedTotal;
-                    AllocatedQuantity := G.ScratchValue div G.RegionCursor^.RequestedTotal;
-                    if G.Remainder >= G.RegionCursor^.RequestedTotal then
+                    MAP.AccountingTotal := RequestedQuantity * RegionCursor^.AllowedTotal;
+                    MAP.AccountingRemainder := MAP.AccountingRemainder + MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
+                    AllocatedQuantity := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
+                    if MAP.AccountingRemainder >= RegionCursor^.RequestedTotal then
                     begin
                       Inc(AllocatedQuantity);
-                      G.Remainder := G.Remainder - G.RegionCursor^.RequestedTotal;
+                      MAP.AccountingRemainder := MAP.AccountingRemainder - RegionCursor^.RequestedTotal;
                     end;
                     AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                   end
@@ -1221,69 +1223,69 @@ begin
                 end
                 else
                   AllocatedQuantity := RequestedQuantity;
-              G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
+              FirstChildReference := FirstChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     24:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
           { The empty test is kept: dropping it changes the generated code. }
-          with G.FirstChildCursor^ do if TileOwnerIdMap^[TileX, TileY] = 1 then;
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          with FirstChildCursor^ do if TileOwnerIdMap^[TileX, TileY] = 1 then;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     26:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee
+              Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee
             else
-              G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee;
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+              Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     28:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+              Ledger.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
-              G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+              Ledger.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     29: UBERMENU.RefreshMenu;
     30:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
           begin
-            G.TileRating := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
-            if G.TileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
-              G.RatingBandChanged := True
+            MAP.AccountingTileRating := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
+            if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
+              MAP.AccountingRatingBandChanged := True
             else
-              G.RatingBandChanged := False;
-            for G.FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
-              for G.FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
-                TileRatingMap^[G.FootprintX, G.FootprintY] := G.TileRating;
-            if G.RatingBandChanged then
+              MAP.AccountingRatingBandChanged := False;
+            for FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
+              for FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
+                TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
+            if MAP.AccountingRatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                 Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
@@ -1292,62 +1294,62 @@ begin
                   Footprints^[Kind].Height + TileY - 1);
             end;
           end;
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     32:
       begin
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          G.ScratchValue := G.OwnerLedgerRows[0, G.LoopIndex] - G.OwnerLedgerRows[4, G.LoopIndex] +
-            G.OwnerLedgerRows[1, G.LoopIndex] - G.OwnerLedgerRows[5, G.LoopIndex];
-          G.OwnerLedgerRows[11, G.LoopIndex] := G.OwnerLedgerRows[11, G.LoopIndex] + G.ScratchValue;
-          WORLDOBJ.AdjustActorBalance(G.ScratchValue, Byte(G.LoopIndex));
+          MAP.AccountingTotal := Ledger.OwnerLedgerRows[0, LoopIndex] - Ledger.OwnerLedgerRows[4, LoopIndex] +
+            Ledger.OwnerLedgerRows[1, LoopIndex] - Ledger.OwnerLedgerRows[5, LoopIndex];
+          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+          WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0, G.OwnerLedgerRows[0, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0, Ledger.OwnerLedgerRows[0, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4, -G.OwnerLedgerRows[4, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4, -Ledger.OwnerLedgerRows[4, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1, G.OwnerLedgerRows[1, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1, Ledger.OwnerLedgerRows[1, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5, -G.OwnerLedgerRows[5, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5, -Ledger.OwnerLedgerRows[5, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     34:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            for G.LoopIndex := 0 to 9 do Boards[1].Full.Bands[G.LoopIndex] := 0;
-            G.FirstChildReferenceCursor := FirstChildReferences;
-            while G.FirstChildReferenceCursor <> nil do
+            for LoopIndex := 0 to 9 do Boards[1].Full.Bands[LoopIndex] := 0;
+            FirstChildReference := FirstChildReferences;
+            while FirstChildReference <> nil do
             begin
-              with G.FirstChildReferenceCursor^.Child^ do
+              with FirstChildReference^.Child^ do
               begin
-                G.ValueBandIndex := QuantizeBaseValueBand(Fee);
-                G.RegionCursor^.Boards[1].Full.Bands[G.ValueBandIndex] :=
-                  G.RegionCursor^.Boards[1].Full.Bands[G.ValueBandIndex] + AllocatedQuantity;
+                MAP.AccountingValueBandIndex := QuantizeBaseValueBand(Fee);
+                RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] :=
+                  RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] + AllocatedQuantity;
               end;
-              G.FirstChildReferenceCursor := G.FirstChildReferenceCursor^.Next;
+              FirstChildReference := FirstChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     36:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^.Boards[1].FirstBandRow do
+          with RegionCursor^.Boards[1].FirstBandRow do
           begin
             Total := 0;
-            for G.LoopIndex := 0 to 9 do Total := Total + Bands[G.LoopIndex];
+            for LoopIndex := 0 to 9 do Total := Total + Bands[LoopIndex];
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     38:
@@ -1355,73 +1357,73 @@ begin
         with GlobalAccountingSlot.State^.SecondBoard.FirstBandRow do
         begin
           Total := 0;
-          for G.LoopIndex := 0 to 9 do Bands[G.LoopIndex] := 0;
+          for LoopIndex := 0 to 9 do Bands[LoopIndex] := 0;
         end;
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
             GlobalAccountingSlot.State^.SecondBoard.Full.Total :=
               GlobalAccountingSlot.State^.SecondBoard.Full.Total + Boards[1].Full.Total;
-            for G.LoopIndex := 0 to 9 do
-              GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex] :=
-                GlobalAccountingSlot.State^.SecondBoard.Full.Bands[G.LoopIndex] + Boards[1].Full.Bands[G.LoopIndex];
+            for LoopIndex := 0 to 9 do
+              GlobalAccountingSlot.State^.SecondBoard.Full.Bands[LoopIndex] :=
+                GlobalAccountingSlot.State^.SecondBoard.Full.Bands[LoopIndex] + Boards[1].Full.Bands[LoopIndex];
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     40:
       begin
-        for G.LoopIndex := 1 to 8 do WORLDOBJ.SetActorClassZeroCount(0, Byte(G.LoopIndex));
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        for LoopIndex := 1 to 8 do WORLDOBJ.SetActorClassZeroCount(0, Byte(LoopIndex));
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             WORLDOBJ.SetActorClassZeroCount(AllocatedQuantity + WORLDOBJ.GetActorClassZeroCount(TileOwnerIdMap^[TileX, TileY]),
               TileOwnerIdMap^[TileX, TileY]);
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     50:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do Boards[2].FirstBandRow := Boards[1].FirstBandRow;
-          G.RegionCursor := G.RegionCursor^.Next;
+          with RegionCursor^ do Boards[2].FirstBandRow := Boards[1].FirstBandRow;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     52:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          WORLDOBJ.TransformStatisticsVector(@G.RegionCursor^.Boards[2]);
-          G.RegionCursor := G.RegionCursor^.Next;
+          WORLDOBJ.TransformStatisticsVector(@RegionCursor^.Boards[2]);
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     54:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 10), 10),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 11), 11),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 12), 12);
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     56:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
           begin
             ValueRatioScore :=
               ComputeCategoryValueRatioScore((Price * 100) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
@@ -1430,21 +1432,21 @@ begin
               QuantizeCategoryValueBand((Price * 100) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
                 ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     57:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
             ClearAccountingBoardTail(@Boards[0]);
-            G.SecondChildReferenceCursor := SecondChildReferences;
-            while G.SecondChildReferenceCursor <> nil do
+            SecondChildReference := SecondChildReferences;
+            while SecondChildReference <> nil do
             begin
-              with G.SecondChildReferenceCursor^.Child^ do
+              with SecondChildReference^.Child^ do
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
                   Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] :=
                     Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] +
@@ -1453,30 +1455,30 @@ begin
                   Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
                     Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
                     BuildingRules^[Kind].Capacity;
-              G.SecondChildReferenceCursor := G.SecondChildReferenceCursor^.Next;
+              SecondChildReference := SecondChildReference^.Next;
             end;
-            for G.CategoryIndex := 0 to 2 do
-              for G.LoopIndex := 0 to 9 do
-                Boards[0].Full.CategoryRows[G.CategoryIndex].Total := Boards[0].Full.CategoryRows[G.CategoryIndex].Total +
-                  Boards[0].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex];
+            for CategoryIndex := 0 to 2 do
+              for LoopIndex := 0 to 9 do
+                Boards[0].Full.CategoryRows[CategoryIndex].Total := Boards[0].Full.CategoryRows[CategoryIndex].Total +
+                  Boards[0].Full.CategoryRows[CategoryIndex].Bands[LoopIndex];
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     58:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            G.SecondChildReferenceCursor := SecondChildReferences;
-            while G.SecondChildReferenceCursor <> nil do
+            SecondChildReference := SecondChildReferences;
+            while SecondChildReference <> nil do
             begin
-              with G.SecondChildReferenceCursor^.Child^ do
+              with SecondChildReference^.Child^ do
               begin
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
-                  G.FirstWeightedScore := ApplyWeightedScoreFactor(
+                  MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
                       ApplyWeightedScoreFactor(
                         ApplyWeightedScoreFactor(
@@ -1491,7 +1493,7 @@ begin
                       16),
                     NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 17), 17)
                 else
-                  G.FirstWeightedScore := ApplyWeightedScoreFactor(
+                  MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
                       ApplyWeightedScoreFactor(
                         ApplyWeightedScoreFactor(50,
@@ -1501,196 +1503,197 @@ begin
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20),
                       20),
                     NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 21), 21);
-                G.SecondWeightedScore :=
+                MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
-                      LongInt(ValueRatioScore), 22), G.FirstWeightedScore, 23);
+                      LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                  (BuildingRules^[Kind].Capacity * G.SecondWeightedScore + 50) div PercentDivisor);
+                  (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
-              G.SecondChildReferenceCursor := G.SecondChildReferenceCursor^.Next;
+              SecondChildReference := SecondChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     60:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
             ClearAccountingBoardTail(@Boards[2]);
             ClearAccountingBoardTail(@Boards[3]);
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     62:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            G.SecondChildReferenceCursor := SecondChildReferences;
-            while G.SecondChildReferenceCursor <> nil do
+            SecondChildReference := SecondChildReferences;
+            while SecondChildReference <> nil do
             begin
-              with G.SecondChildReferenceCursor^.Child^ do
+              with SecondChildReference^.Child^ do
               begin
-                G.CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
+                CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                 case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                   1:
                     begin
-                      Boards[2].Full.CategoryRows[G.CategoryIndex].Total :=
-                        Boards[2].Full.CategoryRows[G.CategoryIndex].Total + RequestedQuantity;
-                      Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] :=
-                        Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] + RequestedQuantity;
+                      Boards[2].Full.CategoryRows[CategoryIndex].Total :=
+                        Boards[2].Full.CategoryRows[CategoryIndex].Total + RequestedQuantity;
+                      Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] :=
+                        Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] + RequestedQuantity;
                     end;
                   2:
-                    Boards[2].Full.CategoryValues[G.CategoryIndex] :=
-                      Boards[2].Full.CategoryValues[G.CategoryIndex] + RequestedQuantity;
+                    Boards[2].Full.CategoryValues[CategoryIndex] :=
+                      Boards[2].Full.CategoryValues[CategoryIndex] + RequestedQuantity;
                 end;
               end;
-              G.SecondChildReferenceCursor := G.SecondChildReferenceCursor^.Next;
+              SecondChildReference := SecondChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     64:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
-            for G.CategoryIndex := 0 to 2 do
+          with RegionCursor^ do
+            for CategoryIndex := 0 to 2 do
             begin
-              G.Remainder := 0;
-              for G.LoopIndex := 9 downto 0 do
+              MAP.AccountingRemainder := 0;
+              for LoopIndex := 9 downto 0 do
               begin
-                Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex] := MinInt32(
-                  Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex],
-                  Boards[2].Full.Bands[G.LoopIndex] + G.Remainder);
-                G.Remainder := Boards[2].Full.Bands[G.LoopIndex] + G.Remainder -
-                  Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[G.LoopIndex];
+                Boards[3].Full.CategoryRows[CategoryIndex].Bands[LoopIndex] := MinInt32(
+                  Boards[2].Full.CategoryRows[CategoryIndex].Bands[LoopIndex],
+                  Boards[2].Full.Bands[LoopIndex] + MAP.AccountingRemainder);
+                MAP.AccountingRemainder := Boards[2].Full.Bands[LoopIndex] + MAP.AccountingRemainder -
+                  Boards[3].Full.CategoryRows[CategoryIndex].Bands[LoopIndex];
               end;
             end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     66:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
-            for G.CategoryIndex := 3 to 9 do
-              case G.CategoryIndex of
+          with RegionCursor^ do
+            for CategoryIndex := 3 to 9 do
+              case CategoryIndex of
                 { kept: this label order is the native compare order; sorting the labels changes the generated code. }
                 7, 9, 8, 6:
-                  Boards[3].Full.CategoryValues[G.CategoryIndex] :=
-                    MinInt32(Boards[0].Full.CategoryValues[G.CategoryIndex], Boards[2].Full.Total);
+                  Boards[3].Full.CategoryValues[CategoryIndex] :=
+                    MinInt32(Boards[0].Full.CategoryValues[CategoryIndex], Boards[2].Full.Total);
               else
-                Boards[3].Full.CategoryValues[G.CategoryIndex] :=
-                  MinInt32(Boards[2].Full.CategoryValues[G.CategoryIndex], Boards[2].Full.Total);
+                Boards[3].Full.CategoryValues[CategoryIndex] :=
+                  MinInt32(Boards[2].Full.CategoryValues[CategoryIndex], Boards[2].Full.Total);
               end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     68:
       begin
-        G.RegionCursor := RegionHead;
-        while G.RegionCursor <> nil do
+        RegionCursor := RegionHead;
+        while RegionCursor <> nil do
         begin
-          with G.RegionCursor^ do
+          with RegionCursor^ do
           begin
-            for G.CategoryIndex := 0 to 2 do
-              for G.LoopIndex := 0 to 9 do G.CategoryBandRemainders[G.CategoryIndex, G.LoopIndex] := 0;
-            for G.CategoryIndex := 3 to 9 do G.CategoryRemainders[G.CategoryIndex] := 0;
-            G.SecondChildReferenceCursor := SecondChildReferences;
-            while G.SecondChildReferenceCursor <> nil do
+            for CategoryIndex := 0 to 2 do
+              for LoopIndex := 0 to 9 do MAP.CategoryBandRemainders[CategoryIndex, LoopIndex] := 0;
+            for CategoryIndex := 3 to 9 do MAP.CategoryRemainders[CategoryIndex] := 0;
+            SecondChildReference := SecondChildReferences;
+            while SecondChildReference <> nil do
             begin
-              with G.SecondChildReferenceCursor^.Child^ do
+              with SecondChildReference^.Child^ do
                 if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
-                  G.CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
+                  CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                   case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                     1:
-                      if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] =
-                        Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
+                      if Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] =
+                        Boards[3].Full.CategoryRows[CategoryIndex].Bands[ValueBand] then
                         AllocatedQuantity := RequestedQuantity
-                      else if Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] > 0 then
+                      else if Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] > 0 then
                       begin
-                        G.ScratchValue := Boards[3].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] * RequestedQuantity;
-                        G.CategoryBandRemainders[G.CategoryIndex, ValueBand] :=
-                          G.CategoryBandRemainders[G.CategoryIndex, ValueBand] +
-                          G.ScratchValue mod Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
-                        AllocatedQuantity := G.ScratchValue div Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
-                        if G.CategoryBandRemainders[G.CategoryIndex, ValueBand] >=
-                          Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand] then
+                        MAP.AccountingTotal := Boards[3].Full.CategoryRows[CategoryIndex].Bands[ValueBand] * RequestedQuantity;
+                        MAP.CategoryBandRemainders[CategoryIndex, ValueBand] :=
+                          MAP.CategoryBandRemainders[CategoryIndex, ValueBand] +
+                          MAP.AccountingTotal mod Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
+                        AllocatedQuantity := MAP.AccountingTotal div
+                          Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
+                        if MAP.CategoryBandRemainders[CategoryIndex, ValueBand] >=
+                          Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] then
                         begin
                           Inc(AllocatedQuantity);
-                          G.CategoryBandRemainders[G.CategoryIndex, ValueBand] :=
-                            G.CategoryBandRemainders[G.CategoryIndex, ValueBand] -
-                            Boards[2].Full.CategoryRows[G.CategoryIndex].Bands[ValueBand];
+                          MAP.CategoryBandRemainders[CategoryIndex, ValueBand] :=
+                            MAP.CategoryBandRemainders[CategoryIndex, ValueBand] -
+                            Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
                         end;
                         AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                       end;
                     2:
-                      if Boards[2].Full.CategoryValues[G.CategoryIndex] =
-                        Boards[3].Full.CategoryValues[G.CategoryIndex] then
+                      if Boards[2].Full.CategoryValues[CategoryIndex] =
+                        Boards[3].Full.CategoryValues[CategoryIndex] then
                         AllocatedQuantity := RequestedQuantity
-                      else if Boards[2].Full.CategoryValues[G.CategoryIndex] > 0 then
+                      else if Boards[2].Full.CategoryValues[CategoryIndex] > 0 then
                       begin
-                        G.ScratchValue := Boards[3].Full.CategoryValues[G.CategoryIndex] * RequestedQuantity;
-                        G.CategoryRemainders[G.CategoryIndex] :=
-                          G.CategoryRemainders[G.CategoryIndex] +
-                          G.ScratchValue mod Boards[2].Full.CategoryValues[G.CategoryIndex];
-                        AllocatedQuantity := G.ScratchValue div Boards[2].Full.CategoryValues[G.CategoryIndex];
-                        if G.CategoryRemainders[G.CategoryIndex] >= Boards[2].Full.CategoryValues[G.CategoryIndex] then
+                        MAP.AccountingTotal := Boards[3].Full.CategoryValues[CategoryIndex] * RequestedQuantity;
+                        MAP.CategoryRemainders[CategoryIndex] :=
+                          MAP.CategoryRemainders[CategoryIndex] +
+                          MAP.AccountingTotal mod Boards[2].Full.CategoryValues[CategoryIndex];
+                        AllocatedQuantity := MAP.AccountingTotal div Boards[2].Full.CategoryValues[CategoryIndex];
+                        if MAP.CategoryRemainders[CategoryIndex] >= Boards[2].Full.CategoryValues[CategoryIndex] then
                         begin
                           Inc(AllocatedQuantity);
-                          G.CategoryRemainders[G.CategoryIndex] :=
-                            G.CategoryRemainders[G.CategoryIndex] - Boards[2].Full.CategoryValues[G.CategoryIndex];
+                          MAP.CategoryRemainders[CategoryIndex] :=
+                            MAP.CategoryRemainders[CategoryIndex] - Boards[2].Full.CategoryValues[CategoryIndex];
                         end;
                         AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                       end;
                   end;
                 end;
-              G.SecondChildReferenceCursor := G.SecondChildReferenceCursor^.Next;
+              SecondChildReference := SecondChildReference^.Next;
             end;
           end;
-          G.RegionCursor := G.RegionCursor^.Next;
+          RegionCursor := RegionCursor^.Next;
         end;
       end;
     70:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             CapacityPercent := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     71: UBERMENU.RefreshMenu;
     72:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
           begin
-            G.TileRating := CapacityPercent;
-            if G.TileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
-              G.RatingBandChanged := True
+            MAP.AccountingTileRating := CapacityPercent;
+            if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
+              MAP.AccountingRatingBandChanged := True
             else
-              G.RatingBandChanged := False;
-            for G.FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
-              for G.FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
-                TileRatingMap^[G.FootprintX, G.FootprintY] := G.TileRating;
-            if G.RatingBandChanged then
+              MAP.AccountingRatingBandChanged := False;
+            for FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
+              for FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
+                TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
+            if MAP.AccountingRatingBandChanged then
             begin
               UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                 Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
@@ -1699,159 +1702,161 @@ begin
                   Footprints^[Kind].Height + TileY - 1);
             end;
           end;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     74:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
-              G.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
+              Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(CapacityPercent) * Price + 50) div PercentDivisor
             else
-              G.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] := G.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
+              Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(CapacityPercent) * Price + 50) div PercentDivisor;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     76:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
-              G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+              Ledger.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
-              G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
-                G.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+              Ledger.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
+                Ledger.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     78:
       begin
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          G.ScratchValue := G.OwnerLedgerRows[2, G.LoopIndex] - G.OwnerLedgerRows[6, G.LoopIndex] +
-            G.OwnerLedgerRows[3, G.LoopIndex] - G.OwnerLedgerRows[7, G.LoopIndex];
-          G.OwnerLedgerRows[11, G.LoopIndex] := G.OwnerLedgerRows[11, G.LoopIndex] + G.ScratchValue;
-          WORLDOBJ.AdjustActorBalance(G.ScratchValue, Byte(G.LoopIndex));
+          MAP.AccountingTotal := Ledger.OwnerLedgerRows[2, LoopIndex] - Ledger.OwnerLedgerRows[6, LoopIndex] +
+            Ledger.OwnerLedgerRows[3, LoopIndex] - Ledger.OwnerLedgerRows[7, LoopIndex];
+          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+          WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2, G.OwnerLedgerRows[2, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2, Ledger.OwnerLedgerRows[2, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6, -G.OwnerLedgerRows[6, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6, -Ledger.OwnerLedgerRows[6, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3, G.OwnerLedgerRows[3, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3, Ledger.OwnerLedgerRows[3, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -G.OwnerLedgerRows[7, 1],
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -Ledger.OwnerLedgerRows[7, 1],
           @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     80:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             if (Condition > 0) and (EconomyModel.DecayProbabilities[0] > Random(100)) then Dec(Condition);
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     82:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             if (Condition > 0) and
               (EconomyModel.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
                 Random(100)) then
               Dec(Condition);
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     88:
       with ActorStatusPtr^ do
       begin
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          ClassZeroValueTotals[G.LoopIndex] := 0;
-          ClassOneOrTwoValueTotals[G.LoopIndex] := 0;
+          ClassZeroValueTotals[LoopIndex] := 0;
+          ClassOneOrTwoValueTotals[LoopIndex] := 0;
         end;
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
               ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
               ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     90:
       begin
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] := 0;
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] := 0;
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] :=
               ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] +
               LongInt(ValueRatioScore) * BuildingRules^[Kind].Capacity;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          if ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex] > 0 then
-            ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] :=
-              ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] div ActorStatusPtr^.ClassOneOrTwoValueTotals[G.LoopIndex]
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          if ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex] > 0 then
+            ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] :=
+              ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] div ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex]
           else
-            ActorStatusPtr^.WeightedValueRatioAverages[G.LoopIndex] := 50;
+            ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] := 50;
       end;
     92:
       with ActorStatusPtr^ do
-        for G.LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          if ClassZeroValueTotals[G.LoopIndex] > 0 then
-            ClassCapacityRatioScores[G.LoopIndex] := MaxInt32(0, MinInt32(MaximumPercent,
-              (ClassOneOrTwoValueTotals[G.LoopIndex] * 5) div ClassZeroValueTotals[G.LoopIndex]))
+          if ClassZeroValueTotals[LoopIndex] > 0 then
+            ClassCapacityRatioScores[LoopIndex] := MaxInt32(0, MinInt32(MaximumPercent,
+              (ClassOneOrTwoValueTotals[LoopIndex] * 5) div ClassZeroValueTotals[LoopIndex]))
           else
-            ClassCapacityRatioScores[G.LoopIndex] := 50;
-          Ratings[G.LoopIndex] := BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[G.LoopIndex]),
-              NormalizeScorePercent(WeightedValueRatioAverages[G.LoopIndex], 36), 36),
-            LongInt(ClassCapacityRatioScores[G.LoopIndex]), 37);
+            ClassCapacityRatioScores[LoopIndex] := 50;
+          Ratings[LoopIndex] := BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Ratings[LoopIndex]),
+              NormalizeScorePercent(WeightedValueRatioAverages[LoopIndex], 36), 36),
+            LongInt(ClassCapacityRatioScores[LoopIndex]), 37);
         end;
     100:
       begin
-        for G.LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          if IsActorNewlyBankrupt(Byte(G.LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] = 0) then
+        for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          if IsActorNewlyBankrupt(Byte(LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] = 0) then
           begin
-            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex, G.LoopIndex, 0,
-              (ComputeActorPropertyValue(Byte(G.LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
-            ActorStatusPtr^.BankruptcyEventIssuedBytes[G.LoopIndex] := 1;
+            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex, LoopIndex, 0,
+              (ComputeActorPropertyValue(Byte(LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
+            ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] := 1;
           end;
         if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
         begin
-          G.ScratchValue := ComputeActorNetWorth(1);
-          if G.ScratchValue > 100000 then
+          MAP.AccountingTotal := ComputeActorNetWorth(1);
+          if MAP.AccountingTotal > 100000 then
             if MAP.TimedEventTablePtr^[12].StartThreshold = 1 then
               {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(12, 1, 0, 100000, 0, ViewportOriginY, ViewportOriginX)
-            else if G.ScratchValue > 1000000 then
+            else if MAP.AccountingTotal > 1000000 then
               if MAP.TimedEventTablePtr^[16].StartThreshold = 1 then
                 {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(16, 1, 0, 1000000, 0, ViewportOriginY,
                   ViewportOriginX)
-              else if G.ScratchValue > 10000000 then
+              else if MAP.AccountingTotal > 10000000 then
                 if MAP.TimedEventTablePtr^[18].StartThreshold = 1 then
                   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(18, 1, 0, 10000000, 0, ViewportOriginY,
                     ViewportOriginX);
@@ -1859,10 +1864,10 @@ begin
       end;
     120:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          case G.SecondChildCursor^.Kind of
+          case SecondChildCursor^.Kind of
             26:
               case Random(2) of
                 0: AdjustOriginActorsNearClearRegionRoadTile(17);
@@ -1884,35 +1889,35 @@ begin
                 1: AdjustOriginActorsNearClearFlatWaterTile(33);
               end;
           end;
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     130:
       begin
-        G.FirstChildCursor := FirstChildHead;
-        while G.FirstChildCursor <> nil do
+        FirstChildCursor := FirstChildHead;
+        while FirstChildCursor <> nil do
         begin
-          with G.FirstChildCursor^ do
+          with FirstChildCursor^ do
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if BuildingRules^[Kind].Capacity = AllocatedQuantity then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);
-          G.FirstChildCursor := G.FirstChildCursor^.Next;
+          FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
     132:
       begin
-        G.SecondChildCursor := SecondChildHead;
-        while G.SecondChildCursor <> nil do
+        SecondChildCursor := SecondChildHead;
+        while SecondChildCursor <> nil do
         begin
-          with G.SecondChildCursor^ do
+          with SecondChildCursor^ do
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
               if CapacityPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
               else if ValueRatioScore < MaximumPercent then
                 Price := DATEN.StepPriceDown(Price);
-          G.SecondChildCursor := G.SecondChildCursor^.Next;
+          SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
     139:
@@ -2011,8 +2016,8 @@ var
         True: (LowWord, HighWord: Word);
     end;
     TInfoBoxWindowView = packed record
-      Pad0: array[0..481] of Byte;
-      TileX, TileY: Integer;
+      Pad0: array[0..{$IFDEF HD_WIN32}SizeOf(INFOBOXU.TInfoBoxState) - 6{$ELSE}481{$ENDIF}] of Byte;
+      TileX, TileY: SmallInt;
       Active: Byte;
     end;
     PInfoBoxWindowView = ^TInfoBoxWindowView;
@@ -2065,7 +2070,11 @@ end;
 procedure ReadAccountingStateFromFile(var StateFile: file);
 var
   StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+{$IFDEF HD_WIN32}
+  SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
+{$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
+{$ENDIF}
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
@@ -2077,7 +2086,7 @@ begin
   BlockRead(StateFile, StateHeader.BaseTargetRange, 4);
   BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
+  BlockRead(StateFile, {$IFDEF HD_WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -2089,7 +2098,11 @@ end;
 procedure WriteAccountingStateToFile(var StateFile: file);
 var
   StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
+{$IFDEF HD_WIN32}
+  SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
+{$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
+{$ENDIF}
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
@@ -2101,7 +2114,7 @@ begin
   BlockWrite(StateFile, StateHeader.BaseTargetRange, 4);
   BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
+  BlockWrite(StateFile, {$IFDEF HD_WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -2114,6 +2127,9 @@ procedure LoadAccountingTablesFromFile;
 var
   DataFile: Text;
   BoundIndex: ShortInt;
+{$IFDEF HD_WIN32}
+  AccountingCategoryIndex: ShortInt;
+{$ENDIF}
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin

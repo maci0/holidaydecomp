@@ -111,15 +111,19 @@ end;
 procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(CompassFormPtr^);
+{$IFDEF HD_WIN32}
+  THauptschirm(MainScreenFormPtr).ClearCompassSelection;
+{$ELSE}
   UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)^.ClearSelection(
     PMainCompassControlView(MainScreenFormPtr)^.CompassImage);
   TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
 const
-  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278);
+  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278 + ControlExtraBytes);
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;

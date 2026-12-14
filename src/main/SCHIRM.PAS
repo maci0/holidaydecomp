@@ -149,6 +149,10 @@ type
     HasPointerShiftState: Byte;
     ScrollCoordinateX, ScrollCoordinateY: SmallInt;
     MainCompassToggle: TMainCompassToggle;
+{$IFDEF HD_WIN32}
+  public
+    procedure ClearCompassSelection;
+{$ENDIF}
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
     procedure InfoboxInselbuttonClick(Sender: TObject);
@@ -188,13 +192,22 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}
-  WINPROCS, {$IFNDEF HD_WIN32}WINTYPES, {$ENDIF}SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
+  WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
+  SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+procedure THauptschirm.ClearCompassSelection;
+begin
+  MainCompassToggle.ClearSelection(eckimage);
+  eckimage.Refresh;
+end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00040456 }
@@ -1302,7 +1315,7 @@ begin
     TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Random(7)) - 3;
     if AccountingTicks = 1 then SOUND.ApplyEarthquakeDamageBatch;
   end;
-  if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then MONITOR.UpdateNewsMonitorPlayback;
+  if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     EREIGN.AdvanceEventActors;

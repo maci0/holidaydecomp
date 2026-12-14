@@ -306,7 +306,7 @@ begin
             end;
           end
           else if WindowIndex = 9 then
-            if Visible then MONITOR.CloseNewsMonitor;
+            if Visible then CloseNewsMonitor;
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;

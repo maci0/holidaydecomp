@@ -23,6 +23,12 @@ uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM
 
 type
   PPointerSlot = ^Pointer;
+{$IFDEF HD_WIN32}
+var
+  InstanceLock: THandle;
+  SavedErrorMode: UINT;
+  FormIndex: Integer;
+{$ELSE}
   TModuleState = packed record
     Module: Word;
   end;
@@ -39,13 +45,26 @@ var
   ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
 {$ENDIF}
 
+{$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island HD');
+  if InstanceLock = 0 then Halt;
+  if GetLastError = ERROR_ALREADY_EXISTS then
+  begin
+    CloseHandle(InstanceLock);
+    Halt;
+  end;
+  SavedErrorMode := SetErrorMode($8001);
+  try
+{$ELSE}
 {$IFDEF ENGLISH}
   SavedErrorMode := SetErrorMode($8001);
 {$ENDIF}
   ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
+{$ENDIF}
 {$IFDEF HD}
     Application.Title := 'Holiday Island HD';
     STATEIO.ChooseHDLanguage;
@@ -76,8 +95,14 @@ begin
       Screen.Forms[FormIndex].Caption := Application.Title;
 {$ENDIF}
     Application.Run;
+{$IFDEF HD_WIN32}
+  finally
+    SetErrorMode(SavedErrorMode);
+    CloseHandle(InstanceLock);
+{$ELSE}
 {$IFDEF ENGLISH}
     SetErrorMode(SavedErrorMode);
+{$ENDIF}
 {$ENDIF}
   end;
 end.

@@ -917,7 +917,7 @@ begin
     if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
     begin
       Screen.Cursor := crHourGlass;
-      DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
+      {$IFDEF HD_WIN32}SysUtils.{$ENDIF}DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
         Window.FileListState.FileNames^[Integer(Window.FileListState.SelectedRowIndex)] + '.map');
       MAP.FileMenuState.MapListCached := 0;
       UIBASE.PBitmapList(@Window.FileListState)^.RestoreBackground(TDateimenue(@Window).Dateimenuebild,

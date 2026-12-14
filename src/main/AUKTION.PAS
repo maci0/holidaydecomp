@@ -17,32 +17,34 @@ type
   PAuctionCaptions = ^TAuctionCaptions;
 
   TAuctionRegionBounds = packed record
-    Left, Top, Right, Bottom: Integer;
+    Left, Top, Right, Bottom: SmallInt;
   end;
 
   PShortString = ^string;
   PByteValue = ^Byte;
   TPackedMapPointArgument = packed record
     case Byte of
-      0: (X, Y: Integer);
+      0: (X, Y: SmallInt);
       1: (Value: Pointer);
   end;
+  TAuctionCanvasHandle = {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+  TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
     Form: Pointer;
-    Bidder: Integer;
+    Bidder: SmallInt;
     Amounts: array[0..8] of LongInt;
-    Selector: Integer;
+    Selector: SmallInt;
     WorkBitmap, AuctionBackgroundBitmap, TitleStripWorkBitmap, AuctionPanelBitmap, ButtonStripWorkBitmap: Graphics.TBitmap;
-    WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: Word;
-    BlitSourceDC: Word;
+    WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: TAuctionCanvasHandle;
+    BlitSourceDC: TAuctionCanvasHandle;
     AuctionAnimationBitmap: Graphics.TBitmap;
-    AnimationBitmapDC: Word;
+    AnimationBitmapDC: TAuctionCanvasHandle;
     BidderSeat: Word;
     SavedOnlyByte, PressedRegion: Byte;
     TitleCollapsed, UnusedAfterTitleCollapsed: Byte;
     LastBidAmount: LongInt;
-    Phase: Integer;
+    Phase: SmallInt;
     Ticks, Limit, TickStamp: LongInt;
     Active: Boolean;
     UnusedAfterActive: Byte;
@@ -65,7 +67,7 @@ type
     ImageName: string[12];
     Description, UsableOnText: string;
     Cost: LongInt;
-    AllowedBuildingKinds: array[0..SabotageAllowedBuildingCount - 1] of Integer;
+    AllowedBuildingKinds: array[0..SabotageAllowedBuildingCount - 1] of SmallInt;
   end;
   TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
@@ -76,8 +78,8 @@ type
   TAuctionSabotageTablesView = packed record
     Prefix: array[0..83] of Byte;
     AuctionRegions: array[0..6] of TAuctionRegionBounds;
-    StageSpritePositions: array[0..6] of TPoint;
-    SideSpritePositions: array[0..3] of TPoint;
+    StageSpritePositions: array[0..6] of TAuctionSpritePosition;
+    SideSpritePositions: array[0..3] of TAuctionSpritePosition;
     SabotageControlBounds: array[0..14] of TAuctionRegionBounds;
     SabotageKeyboardOrder: array[0..9] of Byte;
     SabotageRowToItem: array[0..SabotageActionCount - 1] of Byte;
@@ -125,6 +127,8 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
   GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ENDIF}
 
+const
+  AuctionStateViewSizeCheck = 1 div Ord(SizeOf(TAuctionStateView) = SizeOf(MAP.TAuctionDecisionView));
 var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
   Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
@@ -392,10 +396,15 @@ begin
       Bidder := Random(7) + 2;
       if Auction.Amounts[Integer(Bidder)] > Offer then
       begin
+{$IFNDEF HD_WIN32}
         Attempt := 100;
+{$ENDIF}
         Auction.Bidder := Integer(Bidder);
         Auction.Amounts[0] := Offer;
         SettleWinningAuctionBid;
+{$IFDEF HD_WIN32}
+        Break;
+{$ENDIF}
       end;
     end
   else if Auction.Selector = 22 then

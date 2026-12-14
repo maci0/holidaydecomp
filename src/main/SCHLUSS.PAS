@@ -62,7 +62,7 @@ const
 type
   PRegionState = ^TRegionState;
   TRegionState = packed record
-    RegionId: Integer;
+    RegionId: SmallInt;
     ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
     BandCompositePercents: array[0..9] of Byte;
     WeightedMeanPercent: Byte;

@@ -23,6 +23,8 @@ const
   SoundEffectCount = 42;
   SoundEffect3Alias = 43;
   SoundEffect2Alias = 44;
+  AccountingHeaderBytes = 108;
+  AccountingBlockBytes = 384;
 
 type
   TGroundFrameEntry = packed record
@@ -450,7 +452,7 @@ type
     SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
     Selector: Word;
-    SkippedBeforeSabotageItem: array[0..73] of Byte;
+    SkippedBeforeSabotageItem: array[0..73{$IFDEF HD_WIN32} + 7 * (SizeOf(HDC) - SizeOf(Word)){$ENDIF}] of Byte;
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
   end;
@@ -520,7 +522,7 @@ type
     FormPtr: Pointer;
   end;
 const
-  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = {$IFDEF HD_WIN32}140{$ELSE}126{$ENDIF});
   ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
   PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
@@ -556,9 +558,13 @@ var
 {$IFDEF ENGLISH}
   ModuleHandleWord: Word;
 {$ENDIF}
-  ProgramAndAccountingStorage: array[0..107] of Byte;
+{$IFDEF HD_WIN32}
+  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes + AccountingBlockBytes - 1] of Byte;
+{$ELSE}
+  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes - 1] of Byte;
   { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
   AccountingSaveBlockHead: array[0..80] of LongInt;
+{$ENDIF}
   AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
@@ -572,29 +578,41 @@ var
   UnusedAfterAccountingRemainder: array[0..3] of Byte;
   AccountingValueBandIndex: Byte;
   UnusedAfterAccountingValueBandIndex: Byte;
-  AccountingLoopIndex: Integer;
-  AccountingFootprintX: Integer;
-  AccountingFootprintY: Integer;
+  AccountingLoopIndex: SmallInt;
+  AccountingFootprintX: SmallInt;
+  AccountingFootprintY: SmallInt;
   AccountingCategoryIndex: ShortInt;
   CategoryBandRemainders: array[0..2, 0..9] of LongInt;
   CategoryRemainders: array[3..9] of LongInt;
-  AccountingTileRating: Integer;
+  AccountingTileRating: SmallInt;
   AccountingRatingBandChanged: Boolean;
   UnusedAfterAccountingRatingBandChanged: Byte;
   FirstWeightedScore: LongInt;
   SecondWeightedScore: LongInt;
   InstallationDirectoryStorage: array[0..145] of Byte;
   InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
+{$IFNDEF HD_WIN32}
   GameDataPathHead: array[0..0] of Char;
   GameDataPathTail: array[0..143] of Byte;
+{$ELSE}
+  GameDataPathHead: array[0..145] of Char;
+{$ENDIF}
   GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
   GameDataDirectory: string[144] absolute GameDataPathHead;
+{$IFNDEF HD_WIN32}
   TextFilesDirectory: array[0..22] of Char;
   TextFilesPathTail: Byte;
+{$ELSE}
+  TextFilesDirectory: array[0..144] of Char;
+{$ENDIF}
   MusicDirectoryStorage: array[0..267] of Byte;
   MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
+{$IFNDEF HD_WIN32}
   BitmapPathHead: array[0..3] of Char;
   BitmapPathTail: array[0..243] of Byte;
+{$ELSE}
+  BitmapPathHead: array[0..247] of Char;
+{$ENDIF}
   BitmapPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
   MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
@@ -637,9 +655,13 @@ var
   ViewportOriginYSigned: SmallInt absolute ViewportOriginY;
   PackedViewportOrigin: LongInt absolute ViewportOriginX;
   ViewportParityBias: Word;
+{$IFDEF HD_WIN32}
+  IsometricGrid: TIsometricCoordinateGrid;
+{$ELSE}
   IsometricGridHead: array[0..609] of Byte;
   IsometricGridTail: array[0..2073] of Byte;
   IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
+{$ENDIF}
   SavedOnlyWord2: Word;
   SavedOnlyWord3: Word;
   SavedOnlyWord4: Word;
@@ -756,7 +778,7 @@ var
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: LongInt;
-  AuctionStateStorage: array[0..125] of Byte;
+  AuctionStateStorage: array[0..SizeOf(TAuctionDecisionView) - 1] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
   SabotageWindowStorage: array[0..21] of Byte;
@@ -785,21 +807,20 @@ var
   SelectedNewsIndex: Word;
   NewsQueuePtr: Pointer;
   NewsTemplateTablePtrs: array[0..2] of Pointer;
-  NewsWindowLeft: Word;
-  NewsWindowTop: Word;
+  NewsWindowLeft, NewsWindowTop: {$IFDEF HD_WIN32}SmallInt{$ELSE}Word{$ENDIF};
   NewsPressedRegionStorage: array[0..1] of Byte;
   NewsWindowBackgroundBitmap: Pointer;
   NewsEntryPhotoPtrStorage: array[0..3] of Byte;
   NewsTitleBackgroundBitmap: Pointer;
-  NewsCanvasHandleBytes: array[0..5] of Byte;
+  NewsCanvasHandleBytes: array[0..{$IFDEF HD_WIN32}3 * SizeOf(HDC) - 1{$ELSE}5{$ENDIF}] of Byte;
   NewsMonitorCloseRequested: Byte;
   NewsMonitorInputReady: Byte;
   LatestNewsSlotIndex: Word;
   NewsButtonStripBitmap: Pointer;
-  NewsButtonStripCanvasHandleStorage: array[0..1] of Byte;
+  NewsButtonStripCanvasHandleStorage: array[0..{$IFDEF HD_WIN32}SizeOf(HDC) - 1{$ELSE}1{$ENDIF}] of Byte;
   NewsAnimationBitmap: Pointer;
-  NewsPlaybackStateBytes: array[0..5] of Byte;
-  NewsPlaybackStartTick: LongInt;
+  NewsPlaybackStateBytes: array[0..{$IFDEF HD_WIN32}SizeOf(HDC) + SizeOf(LongInt) - 1{$ELSE}5{$ENDIF}] of Byte;
+  NewsPlaybackStartTick: {$IFDEF HD_WIN32}DWORD{$ELSE}LongInt{$ENDIF};
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
@@ -867,6 +888,9 @@ var
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
   FinanceMenuFormPtr: PByteValue;
+{$IFDEF HD_WIN32}
+  PlacementHeadOffset, RegionHeadOffset, FirstRegionChildHeadOffset, SecondRegionChildHeadOffset: Pointer;
+{$ELSE}
   PlacementHeadOffset: Word;
   PlacementHeadSelector: Word;
   RegionHeadOffset: Word;
@@ -875,6 +899,7 @@ var
   FirstRegionChildHeadSelector: Word;
   SecondRegionChildHeadOffset: Word;
   SecondRegionChildHeadSelector: Word;
+{$ENDIF}
   PlacementNodeCount: Word;
   FirstRegionChildCount: Word;
   SecondRegionChildCount: Word;
@@ -924,9 +949,14 @@ var
   VisibleActorsPtr: PActorSortEntries;
   SpriteRenderScratchStorage: array[0..59] of Byte;
   SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
+{$IFDEF HD_WIN32}
+  SpawnOriginPosition: LongInt;
+  SpawnOriginLowWord: Word absolute SpawnOriginPosition;
+{$ELSE}
   SpawnOriginLowWord: Word;
   SpawnOriginHighWord: Word;
   SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;
+{$ENDIF}
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationAmount: LongInt;
@@ -934,10 +964,14 @@ var
   UnusedByteAfterCompensationFlag: Byte;
   OilSpillCenterX: Word;
   OilSpillCenterY: Word;
+{$IFDEF HD_WIN32}
+  SabotageEventSlotsOffset, BuildingEventSlotsOffset: Pointer;
+{$ELSE}
   SabotageEventSlotsOffset: Word;
   SabotageEventSlotsSelector: Word;
   { SOUND reads this word and the next as one far pointer, so its selector is AIWaitTicks[0]. }
   BuildingEventSlotsOffset: Word;
+{$ENDIF}
   AIWaitTicks: array[0..7] of Word;
   AIRedevelopmentTicks: array[0..7] of Word;
   AIConstructionStorage: array[0..69] of Byte;

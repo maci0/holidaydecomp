@@ -105,7 +105,7 @@ end;
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   DestinationDC := Saboimage.Canvas.Handle;
   case ControlIndex of
@@ -241,7 +241,7 @@ procedure TSabowin.Textefestlegen;
 var
   ItemIndex: ShortInt;
   DisplayRow: Integer;
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   Schreibaufunpressedbutton(SabotageCancelRegion, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
   Schreibaufunpressedbutton(SabotageApplyRegion, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
@@ -308,7 +308,7 @@ end;
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
   DestinationDC := Saboimage.Canvas.Handle;
@@ -322,7 +322,7 @@ end;
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow(Sender: TObject);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
   TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;

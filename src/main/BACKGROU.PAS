@@ -369,7 +369,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GAMELOAD.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
+        SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
@@ -493,7 +493,7 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
+          LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -502,18 +502,18 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
-            8: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
-            9: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
-            10: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
-            11: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
-            12: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
-            13: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
+            1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            8: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
+            9: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
+            10: LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
+            11: LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
+            12: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
+            13: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
@@ -811,7 +811,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GFX.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
+        SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
@@ -928,7 +928,7 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
+          LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -937,12 +937,12 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
           PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;

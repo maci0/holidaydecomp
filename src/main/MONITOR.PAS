@@ -25,22 +25,25 @@ type
     Stamp: LongInt;
     FirstNameIndex, SecondNameIndex: Word;
     FirstAmount, SecondAmount: LongInt;
-    TemplateCode: Integer;
+    TemplateCode: SmallInt;
     Kind: Word;
     DateText: string;
     case Boolean of
       False: (EventPoint, PreviousViewportOrigin: LongInt);
       True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
   end;
-  TSharedNewsPlayback = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
-  TSharedMonitorHandles = packed record Source, Dest, Back: Word; end;
-  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: Integer; end;
+  TNewsCanvasHandle = {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+  TSharedNewsPlayback = packed record SpriteCanvasHandle: TNewsCanvasHandle; Phase: LongInt; end;
+  TSharedMonitorHandles = packed record Source, Dest, Back: TNewsCanvasHandle; end;
+  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
   TSharedMonitorControlBounds = packed record
     Pad: array[0..81] of Byte;
     Regions: array[0..6] of TSharedMonitorBounds;
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
+const
+  NewsQueueEntrySizeCheck = 1 div Ord(SizeOf(TNewsQueueEntry) = 284);
 procedure CloseNewsMonitor;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
   FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean);
@@ -113,7 +116,7 @@ var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Playback: TSharedNewsPlayback absolute MAP.NewsPlaybackStateBytes;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  ButtonStripHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
+  ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 
 {$F-}
@@ -339,7 +342,11 @@ begin
           Queue^[ShiftIndex].EventPoint := Queue^[ShiftIndex + 1].EventPoint;
           Queue^[ShiftIndex].PreviousViewportOrigin := Queue^[ShiftIndex + 1].PreviousViewportOrigin;
         end;
+{$IFDEF HD_WIN32}
+      Break;
+{$ELSE}
       SlotIndex := 25;
+{$ENDIF}
     end;
   MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
   Queue^[MAP.SelectedNewsIndex].Stamp := EventClock;
@@ -651,13 +658,9 @@ end;
 
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
-type
-  TMonitorCanvasHandles = packed record
-    Source, Dest, Back: Word;
-  end;
 var
   ButtonBitmaps: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
-  Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
+  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
@@ -933,7 +936,12 @@ begin
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
   BlockWrite(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
+{$IFDEF HD_WIN32}
+  BlockWrite(StateFile, MAP.NewsWindowLeft, 2);
+  BlockWrite(StateFile, MAP.NewsWindowTop, 2);
+{$ELSE}
   BlockWrite(StateFile, MAP.NewsWindowLeft, 4);
+{$ENDIF}
   BlockWrite(StateFile, MAP.NewsCenterOnEvent, 1);
   BlockWrite(StateFile, MAP.NewsPressedRegionStorage[0], 1);
   BlockWrite(StateFile, MAP.NewsMonitorCloseRequested, 1);
@@ -950,7 +958,12 @@ begin
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
   BlockRead(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
+{$IFDEF HD_WIN32}
+  BlockRead(StateFile, MAP.NewsWindowLeft, 2);
+  BlockRead(StateFile, MAP.NewsWindowTop, 2);
+{$ELSE}
   BlockRead(StateFile, MAP.NewsWindowLeft, 4);
+{$ENDIF}
   BlockRead(StateFile, MAP.NewsCenterOnEvent, 1);
   BlockRead(StateFile, MAP.NewsPressedRegionStorage[0], 1);
   BlockRead(StateFile, MAP.NewsMonitorCloseRequested, 1);

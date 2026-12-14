@@ -84,7 +84,7 @@ type
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
   TInfoBoxPlacementView = packed record
     Pad0: array[0..4] of Byte;
-    TicksRemaining: Integer;
+    TicksRemaining: SmallInt;
     Kind: Byte;
   end;
   PInfoBoxPlacementView = ^TInfoBoxPlacementView;
@@ -98,10 +98,14 @@ type
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
   TInfoBoxState = object
+{$IFDEF HD_WIN32}
+    FormFields: array[1..VclFormBytes] of Byte;
+{$ELSE}
     Pad0: array[1..30] of Byte;
     StoredLeft: Word;
     StoredTop: Word;
     FormFieldsAfterTop: array[1..346] of Byte;
+{$ENDIF}
     Image: TImage;
     UseStoredScreenPosition: Byte;
     RowVisibilityMasks: Pointer;
@@ -114,7 +118,7 @@ type
     Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition: Byte;
     Money: LongInt;
     UnitValue: array[0..3] of Byte;
-    CountOrPercent: Integer;
+    CountOrPercent: SmallInt;
     ValueRatioScore: Byte;
     Placement: PInfoBoxPlacementView;
     Building: PInfoBoxBuildingView;
@@ -197,7 +201,7 @@ type
     InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoDistanceLookupValue, InfoCondition: Byte;
     InfoMoney: LongInt;
     InfoUnreadAfterMoney: array[0..3] of Byte;
-    InfoCountOrPercent: Integer;
+    InfoCountOrPercent: SmallInt;
     InfoValueRatioScore: Byte;
     InfoPlacement: PInfoBoxPlacementView;
     InfoBuilding: PInfoBoxBuildingView;
@@ -237,6 +241,8 @@ const
   InfoBoxBackgroundBitmapIndex = 8;
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
+  InfoBoxImageEnd = VclFormBytes + SizeOf(TImage);
+  InfoBoxKindOffset = InfoBoxImageEnd + 1 + 7 * SizeOf(Pointer) + 2 * SizeOf(Integer);
 
 { ADDRESS: MAIN 0x0007014b }
 procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
@@ -247,7 +253,7 @@ type
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
   TInfoBoxCategoryNames = TInfoBoxCategoryTable;
   PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
-  TInfoBoxMapPoint = packed record TileX, TileY: Integer; end;
+  TInfoBoxMapPoint = packed record TileX, TileY: SmallInt; end;
   PInfoBoxMapPoint = ^TInfoBoxMapPoint;
 const
   LeadingTextAlignmentColumn = 0;
@@ -711,18 +717,18 @@ end;
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 type
   TInfoBoxDescriptor = packed record
-    FormFieldsAndInfoimage: array[0..383] of Byte;
+    FormFieldsAndInfoimage: array[0..InfoBoxImageEnd - 1] of Byte;
     PreferRegionSelection: Byte;
-    RowLayoutPointersAndSize: array[0..31] of Byte;
+    RowLayoutPointersAndSize: array[0..7 * SizeOf(Pointer) + 2 * SizeOf(Integer) - 1] of Byte;
     StructureKind, MaxTerrainCornerHeight, BaseTerrainKind: Byte;
     DisplayMode: ShortInt;
     DistanceLookupValue, Condition: Byte;
     TotalValue, UnitValue: LongInt;
-    CountOrPercent: Integer;
+    CountOrPercent: SmallInt;
     ValueRatioScore: Byte;
     Placement, ClassifiedNode, Region: Pointer;
-    Bitmaps: array[0..35] of Byte;
-    TileX, TileY: Integer;
+    Bitmaps: array[0..9 * SizeOf(Graphics.TBitmap) - 1] of Byte;
+    TileX, TileY: SmallInt;
   end;
 var
   View: TInfoBoxDescriptor absolute State;
@@ -777,12 +783,12 @@ type
   TInfoBoxRowMasks = TInfoBoxRowMaskTable;
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxVisibilityView = packed record
-    Pad0: array[0..384] of Byte;
+    Pad0: array[0..InfoBoxImageEnd] of Byte;
     RowVisibilityMasks: PInfoBoxRowMasks;
-    TextRowsThroughBaseTerrainKind: array[0..30] of Byte;
+    TextRowsThroughBaseTerrainKind: array[0..6 * SizeOf(Pointer) + 2 * SizeOf(Integer) + 2] of Byte;
     DisplayMode: ShortInt;
     DistanceLookupThroughBitmaps: array[0..60] of Byte;
-    TileX, TileY: Integer;
+    TileX, TileY: SmallInt;
   end;
 var
   RowIndex, GroupIndex, ButtonIndex: ShortInt;
@@ -879,7 +885,11 @@ end;
 procedure TInfoBoxState.ShowAtStoredPosition;
 begin
   UseStoredScreenPosition := 1;
+{$IFDEF HD_WIN32}
+  PositionAndShowInfoBox(TForm(@Self).Left, TForm(@Self).Top, PackedMapPoint, Self);
+{$ELSE}
   PositionAndShowInfoBox(StoredLeft, StoredTop, PackedMapPoint, Self);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00071eac }
@@ -904,7 +914,8 @@ end;
 { ADDRESS: MAIN 0x00071f69 }
 procedure InitializeInfoBox(var Window);
 const
-  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = 487);
+  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = VclFormBytes +
+    {$IFDEF HD_WIN32}111{$ELSE}107{$ENDIF});
 var
   Info: TInfoBoxState absolute Window;
 begin
@@ -950,9 +961,9 @@ procedure FreeInfoBoxResources(Window: TForm);
 type
   PInfoBoxResourceView = ^TInfoBoxResourceView;
   TInfoBoxResourceView = packed record
-    Pad0: array[0..384] of Byte;
+    Pad0: array[0..InfoBoxImageEnd] of Byte;
     Buffers: array[0..6] of Pointer;
-    LayoutHeightThroughRegion: array[0..32] of Byte;
+    LayoutHeightThroughRegion: array[0..2 * SizeOf(Integer) + 28] of Byte;
     Bitmaps: array[0..8] of Graphics.TBitmap;
   end;
 var
@@ -1003,7 +1014,7 @@ type
       1: (Lo, Hi: Word);
   end;
   TInfoBoxActionView = packed record
-    Pad0: array[0..416] of Byte;
+    Pad0: array[0..InfoBoxKindOffset - 1] of Byte;
     Kind: Byte;
     TerrainThroughValueRatioScore: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
@@ -1103,8 +1114,8 @@ procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSta
 var
   RawShift: Byte absolute Shift;
 begin
-  if MONITOR.TFernseher(MAP.MonitorFormPtr).Visible then
-    MONITOR.TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
+  if TFernseher(MAP.MonitorFormPtr).Visible then
+    TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
   else if (RawShift = 0) or (RawShift = 1) then
     case Key of
       VK_RETURN, VK_ESCAPE: HideInfoBox(@PInfoBoxState(Self)^);

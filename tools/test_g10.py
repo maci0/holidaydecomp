@@ -784,6 +784,9 @@ class LaneBodiesTest(unittest.TestCase):
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '')
+        phase_storage = map_source.split('  RegionAccountingCursor:', 1)[1].split('  InstallationDirectoryStorage:', 1)[0]
+        probe_source = probe_source.replace('ProgramAndAccountingStorage:array[0..717]of Byte;',
+            'ProgramAndAccountingStorage:array[0..507]of Byte;\n  RegionAccountingCursor:' + phase_storage)
         probe_source = probe_source.replace('ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;')
         probe_source = probe_source.replace('ActorLiquidationEventIndex', '10')
         probe_source = probe_source.replace('TimedEventTableStorage:array[0..3]of Byte;',
